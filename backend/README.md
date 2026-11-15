@@ -1,0 +1,46 @@
+# Haushaltsapp Entwicklungsbackend
+
+Node.js 22+ (eingebaute `node:sqlite`-Datenbank, keine zusätzlichen npm-Abhängigkeiten).
+
+## Lokal starten
+
+```bash
+cd backend
+npm test
+npm start
+```
+
+Standard: `http://127.0.0.1:8787`; Test-Endpunkt `GET /health`.
+
+Für einen lokalen iPhone-Test im selben WLAN:
+```bash
+DEV_HOST=0.0.0.0 npm start
+```
+
+Auf Windows PowerShell stattdessen:
+```powershell
+$env:DEV_HOST="0.0.0.0"
+npm start
+```
+
+Dann die LAN-IP des Rechners in `mobile/.env` als `EXPO_PUBLIC_API_URL=http://DEINE-LAN-IP:8787` eintragen.
+
+## API (Entwicklungsstand)
+
+- `POST /auth/register` / `POST /auth/login` / `POST /auth/logout`
+- `GET /me`
+- `GET /households`, `POST /households`
+- `POST /households/:id/invitations` (method: `code` oder `email`)
+- `POST /invitations/preview`, `POST /invitations/accept`
+- `POST /households/:id/invitations/:id/revoke`
+- `GET /households/:id/members`, `POST /households/:id/leave`
+- `GET/POST /personal-entries`
+- `GET/POST /households/:id/entries`
+
+Mit Ausnahme von Registrierung und Login benötigen Endpunkte `Authorization: Bearer <token>`.
+
+**Datenschutzmodell:** Bei `private_shared_funds` erhalten andere Mitglieder nur `id`, `amount_cents` und `booked_on`. Persönliche Buchungen sind nur für ihren Eigentümer abrufbar. Einladungscodes sind einmalig und laufen ab.
+
+## Sicherheitsgrenzen
+
+Nur für Entwicklung mit Testdaten! Das Backend gibt Einladungscodes direkt an den Ersteller zurück, versendet keine E-Mails, hat keinen HTTPS-Terminator, keine Kontoverifikation, kein Backup-/Export-/Löschkonzept und keine vollständige Produktionshärtung. Niemals unverändert öffentlich bereitstellen.
