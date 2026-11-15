@@ -1,29 +1,31 @@
 # Projektstatus – Haushaltsapp
 
-Stand: Version 0.4 – Teilimport in GitHub (Entwicklerprototyp)
+Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
 
 ## In GitHub vorhanden
-- React-Native-/Expo-Projektkonfiguration
-- Mobile API-Schnittstelle für Registrierung, Login, Haushalte und Einladungen
-- Node.js-/SQLite-Entwicklungsbackend (`backend/server.js`)
-- Integrationstest für Einladungen, Mitgliedschaften und private Haushaltsbuchungen (`backend/test.js`)
-- GitHub Actions für automatische Backend-Tests
+- `mobile/App.js` – mobile Hauptoberfläche mit Buchung, Budget, Analyse, Einstellungen
+- `mobile/src/database.js` – lokale SQLite-Datenhaltung für Buchungen, Kategorien, Geschäfte und Budgets
+- `mobile/src/SharedHouseholds.js` – Testoberfläche für Anmeldung und Einladungen
+- `mobile/src/householdApi.js` – HTTP-Client für Haushaltsbackend
+- `backend/server.js` – Node.js-/SQLite-Entwicklungsbackend
+- `backend/test.js` – Tests für Einladungen und Zugriffstrennung
+- `.github/workflows/backend-tests.yml` – automatischer Backend-Testlauf
 
-## Aus dem lokalen v0.4-Paket noch zu importieren
-- `mobile/App.js` – mobile Hauptoberfläche
-- `mobile/src/database.js` – lokale SQLite-Buchungen
-- `mobile/src/SharedHouseholds.js` – gemeinsame Haushalte im UI
+## Zu prüfen
+- Die übertragenen mobilen Dateien wurden noch nicht mit Expo auf einem Gerät gebündelt oder ausgeführt.
+- GitHub-Actions-Ergebnis des Backend-Tests prüfen.
+- API-Client und Backend-Antwortformate Ende-zu-Ende testen.
 
-## Nicht produktionsreif
-- Keine Cloud-Synchronisierung lokaler Finanzbuchungen
-- Kein öffentlich abgesichertes Backend, kein HTTPS-Hosting
-- Keine Bankanbindung, OCR, E-Mail-Versand oder App-Store-Veröffentlichung
-- Authentifizierung und Datenhaltung nur für Testdaten
+## Noch nicht umgesetzt
+- Synchronisierung der lokalen Buchungen zwischen Geräten
+- Öffentlich erreichbares, sicher gehärtetes Backend mit HTTPS
+- Bankverbindung, Beleg-OCR, echter E-Mail-Versand
+- Installierbare iOS-Testversion oder gehostete Browser-Testversion
+- Produktionsreife Sicherheit, Datenschutz und Lösch-/Exportprozesse
 
 ## Nächste Schritte
-1. Fehlende v0.4-App-Dateien übertragen und Expo-Abhängigkeiten prüfen.
-2. Automatische Tests auf GitHub kontrollieren.
-3. Buchungen mit Backend synchronisieren, Sichtbarkeitsregeln serverseitig testen.
-4. iPhone-Testweg ohne Windows-PC vorbereiten.
+1. GitHub Actions und mobile Expo-Buildprüfung erfolgreich durchlaufen lassen.
+2. Datenmodell und API-Integration für gemeinsame Buchungen vervollständigen.
+3. Sicheren iPhone-Testweg ohne Windows-PC vorbereiten.
 
-**Keine echten Finanzdaten oder produktiven Passwörter in der Entwicklerdemo verwenden.**
+**Nur Testdaten verwenden.**
