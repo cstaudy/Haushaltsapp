@@ -1,0 +1,84 @@
+'use strict';
+// Dependency-free DEVELOPMENT backend. Node.js 22+ required.
+const http = require('node:http');
+const crypto = require('node:crypto');
+const { DatabaseSync } = require('node:sqlite');
+const path = require('node:path');
+const PORT = Number(process.env.PORT || 8787);
+const db = new DatabaseSync(process.env.DB_PATH || path.join(__dirname, 'dev.sqlite'));
+db.exec(`PRAGMA foreign_keys=ON; PRAGMA journal_mode=WAL;
+CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY,email TEXT UNIQUE NOT NULL,password_hash TEXT NOT NULL,created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS sessions(token_hash TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id),expires_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS households(id TEXT PRIMARY KEY,name TEXT NOT NULL,created_by TEXT NOT NULL REFERENCES users(id));
+CREATE TABLE IF NOT EXISTS members(household_id TEXT NOT NULL REFERENCES households(id),user_id TEXT NOT NULL REFERENCES users(id),role TEXT NOT NULL CHECK(role IN ('owner','admin','member')),PRIMARY KEY(household_id,user_id));
+CREATE TABLE IF NOT EXISTS invitations(id TEXT PRIMARY KEY,household_id TEXT NOT NULL REFERENCES households(id),invited_by TEXT NOT NULL REFERENCES users(id),intended_email TEXT,token_hash TEXT UNIQUE NOT NULL,expires_at INTEGER NOT NULL,status TEXT NOT NULL DEFAULT 'pending',accepted_by TEXT);
+CREATE TABLE IF NOT EXISTS personal_entries(id TEXT PRIMARY KEY,owner_id TEXT NOT NULL REFERENCES users(id),amount_cents INTEGER NOT NULL,booked_on TEXT NOT NULL,merchant TEXT,category TEXT);
+CREATE TABLE IF NOT EXISTS household_entries(id TEXT PRIMARY KEY,household_id TEXT NOT NULL REFERENCES households(id),author_id TEXT NOT NULL REFERENCES users(id),visibility TEXT NOT NULL CHECK(visibility IN ('shared','private_shared_funds')),amount_cents INTEGER NOT NULL,booked_on TEXT NOT NULL,merchant TEXT,category TEXT,notes TEXT);
+CREATE INDEX IF NOT EXISTS idx_entries_household ON household_entries(household_id);
+CREATE INDEX IF NOT EXISTS idx_invites_token ON invitations(token_hash);`);
+const uid=()=>crypto.randomUUID();
+const token=()=>crypto.randomBytes(32).toString('base64url');
+const digest=s=>crypto.createHash('sha256').update(s).digest('hex');
+const email=s=>String(s||'').trim().toLowerCase();
+const hashPassword=p=>{const salt=crypto.randomBytes(16);return `${salt.toString('hex')}:${crypto.scryptSync(p,salt,64).toString('hex')}`};
+const checkPassword=(p,h)=>{const [salt,hex]=h.split(':');const a=crypto.scryptSync(p,Buffer.from(salt,'hex'),64),b=Buffer.from(hex,'hex');return a.length===b.length&&crypto.timingSafeEqual(a,b)};
+const query=(sql,...params)=>db.prepare(sql).get(...params);
+const all=(sql,...params)=>db.prepare(sql).all(...params);
+const run=(sql,...params)=>db.prepare(sql).run(...params);
+const fail=(status,message)=>{const e=new Error(message);e.status=status;throw e};
+const requireString=(v,max=120)=>typeof v==='string'&&v.trim().length>0&&v.length<=max;
+const dateOk=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&!Number.isNaN(Date.parse(v+'T00:00:00Z'));
+const limits=new Map();
+function throttle(key,max=20,windowMs=60000){const now=Date.now(),item=limits.get(key);if(!item||item.until<now){limits.set(key,{count:1,until:now+windowMs});return}if(++item.count>max)fail(429,'Zu viele Versuche. Bitte später erneut versuchen.')}
+function auth(req){const match=/^Bearer (\S+)$/.exec(req.headers.authorization||'');if(!match)fail(401,'Anmeldung erforderlich');const session=query('SELECT user_id FROM sessions WHERE token_hash=? AND expires_at>?',digest(match[1]),Date.now());if(!session)fail(401,'Sitzung ungültig oder abgelaufen');return session.user_id}
+function membership(householdId,userId){const m=query('SELECT role FROM members WHERE household_id=? AND user_id=?',householdId,userId);if(!m)fail(403,'Kein Zugriff auf diesen Haushalt');return m}
+function admin(householdId,userId){const m=membership(householdId,userId);if(!['owner','admin'].includes(m.role))fail(403,'Administratorberechtigung erforderlich')}
+function entryDTO(e,userId){if(e.visibility==='private_shared_funds'&&e.author_id!==userId)return {id:e.id,amount_cents:e.amount_cents,booked_on:e.booked_on};return {id:e.id,amount_cents:e.amount_cents,booked_on:e.booked_on,merchant:e.merchant,category:e.category,notes:e.notes,visibility:e.visibility,author_id:e.author_id}}
+function send(res,status,data){res.writeHead(status,{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'});res.end(JSON.stringify(data))}
+function body(req){return new Promise((resolve,reject)=>{let s='';req.on('data',c=>{s+=c;if(s.length>20000){reject(Object.assign(new Error('Anfrage zu groß'),{status:413}));req.destroy()}});req.on('end',()=>{try{resolve(s?JSON.parse(s):{})}catch{reject(Object.assign(new Error('Ungültiges JSON'),{status:400}))}});req.on('error',reject)})}
+async function handler(req,res){try{
+ const url=new URL(req.url,'http://localhost');const p=url.pathname,m=req.method;
+ if(m==='GET'&&p==='/health')return send(res,200,{ok:true,mode:'development'});
+ const b=['POST','PATCH'].includes(m)?await body(req):{};
+ const ip=req.socket.remoteAddress||'unknown';
+ if(m==='POST'&&p==='/auth/register'){
+  throttle('register:'+ip,8,60000);const e=email(b.email);if(!/^\S+@\S+\.\S+$/.test(e)||e.length>254||typeof b.password!=='string'||b.password.length<12||b.password.length>256)fail(400,'Gültige E-Mail und Passwort mit mindestens 12 Zeichen erforderlich');
+  if(query('SELECT id FROM users WHERE email=?',e))fail(409,'E-Mail bereits registriert');const id=uid();run('INSERT INTO users VALUES(?,?,?,?)',id,e,hashPassword(b.password),new Date().toISOString());return send(res,201,{id,email:e});
+ }
+ if(m==='POST'&&p==='/auth/login'){
+  throttle('login:'+ip,12,60000);const u=query('SELECT * FROM users WHERE email=?',email(b.email));if(!u||typeof b.password!=='string'||!checkPassword(b.password,u.password_hash))fail(401,'Ungültige Zugangsdaten');const t=token();run('INSERT INTO sessions VALUES(?,?,?)',digest(t),u.id,Date.now()+24*3600*1000);return send(res,200,{token:t,user:{id:u.id,email:u.email}});
+ }
+ const userId=auth(req);
+ if(m==='POST'&&p==='/auth/logout'){const t=req.headers.authorization.slice(7);run('DELETE FROM sessions WHERE token_hash=?',digest(t));return send(res,200,{ok:true})}
+ if(m==='GET'&&p==='/me'){const u=query('SELECT id,email FROM users WHERE id=?',userId);return send(res,200,u)}
+ if(m==='POST'&&p==='/households'){
+  if(!requireString(b.name,100))fail(400,'Haushaltsname fehlt');const id=uid();db.exec('BEGIN IMMEDIATE');try{run('INSERT INTO households VALUES(?,?,?)',id,b.name.trim(),userId);run('INSERT INTO members VALUES(?,?,?)',id,userId,'owner');db.exec('COMMIT')}catch(e){db.exec('ROLLBACK');throw e}return send(res,201,{id,name:b.name.trim()});
+ }
+ if(m==='GET'&&p==='/households')return send(res,200,all('SELECT h.id,h.name,m.role FROM households h JOIN members m ON m.household_id=h.id WHERE m.user_id=?',userId));
+ let match=p.match(/^\/households\/([^/]+)\/invitations$/);
+ if(m==='POST'&&match){const hid=match[1];admin(hid,userId);throttle('invite:'+userId,10,3600000);const method=b.method;if(!['email','code'].includes(method))fail(400,'method muss email oder code sein');const target=method==='email'?email(b.email):null;if(method==='email'&&!/^\S+@\S+\.\S+$/.test(target))fail(400,'Gültige E-Mail erforderlich');const t=token(),id=uid(),ttl=method==='email'?48*3600*1000:15*60*1000,expires=Date.now()+ttl;run('INSERT INTO invitations(id,household_id,invited_by,intended_email,token_hash,expires_at) VALUES(?,?,?,?,?,?)',id,hid,userId,target,digest(t),expires);return send(res,201,{id,expires_at:new Date(expires).toISOString(),development_token:t,notice:'Nur Entwicklungsmodus: Token nicht produktiv in API-Antworten ausgeben. E-Mail-Versand fehlt.'})}
+ if(m==='POST'&&p==='/invitations/preview'){
+  throttle('preview:'+ip,30,60000);if(typeof b.token!=='string')fail(400,'Token fehlt');const i=query('SELECT i.*,h.name FROM invitations i JOIN households h ON h.id=i.household_id WHERE i.token_hash=?',digest(b.token));if(!i||i.status!=='pending'||i.expires_at<=Date.now())fail(404,'Einladung nicht verfügbar');const u=query('SELECT email FROM users WHERE id=?',userId);if(i.intended_email&&i.intended_email!==u.email)fail(403,'Einladung ist für ein anderes Konto bestimmt');return send(res,200,{household_name:i.name,expires_at:new Date(i.expires_at).toISOString()});
+ }
+ if(m==='POST'&&p==='/invitations/accept'){
+  throttle('accept:'+userId,20,60000);if(typeof b.token!=='string')fail(400,'Token fehlt');db.exec('BEGIN IMMEDIATE');try{const i=query('SELECT * FROM invitations WHERE token_hash=?',digest(b.token));if(!i||i.status!=='pending'||i.expires_at<=Date.now())fail(410,'Einladung abgelaufen oder bereits verwendet');const u=query('SELECT email FROM users WHERE id=?',userId);if(i.intended_email&&i.intended_email!==u.email)fail(403,'Einladung ist für ein anderes Konto bestimmt');if(query('SELECT 1 FROM members WHERE household_id=? AND user_id=?',i.household_id,userId))fail(409,'Bereits Mitglied');run('INSERT INTO members VALUES(?,?,?)',i.household_id,userId,'member');run("UPDATE invitations SET status='accepted',accepted_by=? WHERE id=?",userId,i.id);db.exec('COMMIT');return send(res,200,{household_id:i.household_id,joined:true})}catch(e){db.exec('ROLLBACK');throw e}
+ }
+ match=p.match(/^\/households\/([^/]+)\/invitations\/([^/]+)\/revoke$/);
+ if(m==='POST'&&match){admin(match[1],userId);const r=run("UPDATE invitations SET status='revoked' WHERE id=? AND household_id=? AND status='pending'",match[2],match[1]);if(!r.changes)fail(404,'Offene Einladung nicht gefunden');return send(res,200,{revoked:true})}
+ match=p.match(/^\/households\/([^/]+)\/members$/);
+ if(m==='GET'&&match){membership(match[1],userId);return send(res,200,all('SELECT u.id,u.email,m.role FROM members m JOIN users u ON u.id=m.user_id WHERE m.household_id=?',match[1]))}
+ match=p.match(/^\/households\/([^/]+)\/leave$/);
+ if(m==='POST'&&match){const hid=match[1],role=membership(hid,userId).role;if(role==='owner')fail(409,'Eigentümer muss Haushalt erst übertragen oder auflösen');run('DELETE FROM members WHERE household_id=? AND user_id=?',hid,userId);return send(res,200,{left:true})}
+ if(m==='POST'&&p==='/personal-entries'){
+  if(!Number.isSafeInteger(b.amount_cents)||!dateOk(b.booked_on))fail(400,'Betrag in Cent und Datum erforderlich');const id=uid();run('INSERT INTO personal_entries VALUES(?,?,?,?,?,?)',id,userId,b.amount_cents,b.booked_on,b.merchant||null,b.category||null);return send(res,201,{id})}
+ if(m==='GET'&&p==='/personal-entries')return send(res,200,all('SELECT id,amount_cents,booked_on,merchant,category FROM personal_entries WHERE owner_id=? ORDER BY booked_on DESC',userId));
+ match=p.match(/^\/households\/([^/]+)\/entries$/);
+ if(match){const hid=match[1];membership(hid,userId);
+  if(m==='POST'){if(!Number.isSafeInteger(b.amount_cents)||!dateOk(b.booked_on)||!['shared','private_shared_funds'].includes(b.visibility))fail(400,'Betrag, Datum und Sichtbarkeit erforderlich');const id=uid();run('INSERT INTO household_entries VALUES(?,?,?,?,?,?,?,?,?)',id,hid,userId,b.visibility,b.amount_cents,b.booked_on,b.merchant||null,b.category||null,b.notes||null);return send(res,201,{id})}
+  if(m==='GET')return send(res,200,all('SELECT * FROM household_entries WHERE household_id=? ORDER BY booked_on DESC',hid).map(e=>entryDTO(e,userId)));
+ }
+ fail(404,'Endpunkt nicht gefunden');
+ }catch(e){send(res,e.status||500,{error:e.status?e.message:'Interner Serverfehler'})}}
+const server=http.createServer(handler);
+if(require.main===module)server.listen(PORT,process.env.DEV_HOST||'127.0.0.1',()=>console.log(`Development API: http://127.0.0.1:${PORT}`));
+module.exports={server,db};
