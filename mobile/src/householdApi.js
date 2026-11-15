@@ -1,0 +1,28 @@
+// Entwicklungs-API-Client. Nicht mit echten Finanzdaten verwenden.
+// Base URL auf dem Smartphone: LAN-IP des Entwicklungsrechners, nicht localhost.
+export function createHouseholdApi(baseUrl, getSessionToken) {
+  async function request(method, endpoint, payload) {
+    const token = await getSessionToken();
+    const response = await fetch(`${baseUrl}${endpoint}`, {
+      method,
+      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      ...(payload === undefined ? {} : { body: JSON.stringify(payload) }),
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
+    return data;
+  }
+  return {
+    register: (email, password) => request('POST', '/auth/register', { email, password }),
+    login: (email, password) => request('POST', '/auth/login', { email, password }),
+    logout: () => request('POST', '/auth/logout'),
+    createHousehold: (name) => request('POST', '/households', { name }),
+    listHouseholds: () => request('GET', '/households'),
+    inviteByEmail: (id, email) => request('POST', `/households/${encodeURIComponent(id)}/invitations`, { method: 'email', email }),
+    createInviteCode: (id) => request('POST', `/households/${encodeURIComponent(id)}/invitations`, { method: 'code' }),
+    previewInvite: (token) => request('POST', '/invitations/preview', { token }),
+    acceptInvite: (token) => request('POST', '/invitations/accept', { token }),
+    listHouseholdEntries: (id) => request('GET', `/households/${encodeURIComponent(id)}/entries`),
+    addHouseholdEntry: (id, entry) => request('POST', `/households/${encodeURIComponent(id)}/entries`, entry),
+  };
+}
