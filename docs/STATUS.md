@@ -1,21 +1,29 @@
 # Projektstatus – Haushaltsapp
 
-Stand: Version 0.4 (Entwicklerprototyp)
+Stand: Version 0.4 – Teilimport in GitHub (Entwicklerprototyp)
 
-## Bereits lokal entwickelt
-- React-Native-/Expo-App mit lokaler Haushaltsplanung
-- Node.js-/SQLite-Testbackend mit Benutzerregistrierung und Haushalts-Einladungen
-- Demo-Oberfläche für gemeinsame Haushalte
+## In GitHub vorhanden
+- React-Native-/Expo-Projektkonfiguration
+- Mobile API-Schnittstelle für Registrierung, Login, Haushalte und Einladungen
+- Node.js-/SQLite-Entwicklungsbackend (`backend/server.js`)
+- Integrationstest für Einladungen, Mitgliedschaften und private Haushaltsbuchungen (`backend/test.js`)
+- GitHub Actions für automatische Backend-Tests
 
-## Noch nicht produktionsreif
-- Kein öffentlich betriebenes Backend und keine Cloud-Synchronisierung der Finanzbuchungen
-- Keine Bankanbindung, kein OCR, kein E-Mail-Versand
-- Keine Produktionsabsicherung für echte Finanzdaten
+## Aus dem lokalen v0.4-Paket noch zu importieren
+- `mobile/App.js` – mobile Hauptoberfläche
+- `mobile/src/database.js` – lokale SQLite-Buchungen
+- `mobile/src/SharedHouseholds.js` – gemeinsame Haushalte im UI
+
+## Nicht produktionsreif
+- Keine Cloud-Synchronisierung lokaler Finanzbuchungen
+- Kein öffentlich abgesichertes Backend, kein HTTPS-Hosting
+- Keine Bankanbindung, OCR, E-Mail-Versand oder App-Store-Veröffentlichung
+- Authentifizierung und Datenhaltung nur für Testdaten
 
 ## Nächste Schritte
-1. Bestehenden Quellcode von v0.4 vollständig in dieses Repository übernehmen.
-2. Mobile Erfassung und serverseitige gemeinsame Buchungen verbinden.
-3. Automatisierte Tests für Berechtigungen und Datenschutz ergänzen.
-4. Browser-Testversion (PWA) für iPhone ohne lokalen Computer evaluieren.
+1. Fehlende v0.4-App-Dateien übertragen und Expo-Abhängigkeiten prüfen.
+2. Automatische Tests auf GitHub kontrollieren.
+3. Buchungen mit Backend synchronisieren, Sichtbarkeitsregeln serverseitig testen.
+4. iPhone-Testweg ohne Windows-PC vorbereiten.
 
-**Keine echten Finanzdaten in der Entwicklerdemo verwenden.**
+**Keine echten Finanzdaten oder produktiven Passwörter in der Entwicklerdemo verwenden.**
