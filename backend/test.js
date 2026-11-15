@@ -1,0 +1,34 @@
+'use strict';
+const {test}=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const os=require('node:os');const path=require('node:path');
+process.env.DB_PATH=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'haushalt-test-')),'test.sqlite');
+const {server}=require('./server');
+test('Einladungen und Datenzugriff',async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const base=`http://127.0.0.1:${server.address().port}`;
+async function call(method,url,data,token){const res=await fetch(base+url,{method,headers:{'content-type':'application/json',...(token?{authorization:'Bearer '+token}:{})},body:data?JSON.stringify(data):undefined});return {status:res.status,data:await res.json()}}
+try{
+ const pw='secure-example-passphrase-123';
+ for(const e of ['a@example.test','b@example.test','c@example.test'])assert.equal((await call('POST','/auth/register',{email:e,password:pw})).status,201);
+ const a=(await call('POST','/auth/login',{email:'a@example.test',password:pw})).data.token;
+ const b=(await call('POST','/auth/login',{email:'b@example.test',password:pw})).data.token;
+ const c=(await call('POST','/auth/login',{email:'c@example.test',password:pw})).data.token;
+ const hid=(await call('POST','/households',{name:'Unser Zuhause'},a)).data.id;
+ assert.equal((await call('GET',`/households/${hid}/entries`,null,b)).status,403);
+ const inv=(await call('POST',`/households/${hid}/invitations`,{method:'email',email:'b@example.test'},a)).data;
+ assert.equal((await call('POST','/invitations/preview',{token:inv.development_token},c)).status,403);
+ assert.equal((await call('POST','/invitations/accept',{token:inv.development_token},c)).status,403);
+ assert.equal((await call('POST','/invitations/accept',{token:inv.development_token},b)).status,200);
+ assert.equal((await call('POST','/invitations/accept',{token:inv.development_token},b)).status,410);
+ assert.equal((await call('POST',`/households/${hid}/invitations`,{method:'code'},b)).status,403);
+ assert.equal((await call('POST','/personal-entries',{amount_cents:1200,booked_on:'2026-11-15',merchant:'Privat'},a)).status,201);
+ assert.equal((await call('GET','/personal-entries',null,b)).data.length,0);
+ await call('POST',`/households/${hid}/entries`,{amount_cents:6840,booked_on:'2026-11-15',visibility:'private_shared_funds',merchant:'SPAR',category:'Lebensmittel',notes:'vertraulich'},a);
+ await call('POST',`/households/${hid}/entries`,{amount_cents:2000,booked_on:'2026-11-15',visibility:'shared',merchant:'dm',category:'Drogerie'},a);
+ const entries=(await call('GET',`/households/${hid}/entries`,null,b)).data;
+ assert.equal(entries.length,2);const privateEntry=entries.find(x=>x.amount_cents===6840);
+ assert.deepEqual(Object.keys(privateEntry).sort(),['amount_cents','booked_on','id']);
+ assert.equal(entries.find(x=>x.amount_cents===2000).merchant,'dm');
+ assert.equal((await call('POST',`/households/${hid}/leave`,{},b)).status,200);
+ assert.equal((await call('GET',`/households/${hid}/entries`,null,b)).status,403);
+ const revoke=(await call('POST',`/households/${hid}/invitations`,{method:'code'},a)).data;
+ assert.equal((await call('POST',`/households/${hid}/invitations/${revoke.id}/revoke`,{},a)).status,200);
+ assert.equal((await call('POST','/invitations/accept',{token:revoke.development_token},c)).status,410);
+}finally{await new Promise(r=>server.close(r))}});
