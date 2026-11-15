@@ -1,0 +1,14 @@
+node_modules/
+.expo/
+dist/
+build/
+.env
+.env.*
+!.env.example
+*.sqlite
+*.sqlite3
+*.db
+*.db-wal
+*.db-shm
+.DS_Store
+coverage/
