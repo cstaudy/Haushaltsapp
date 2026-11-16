@@ -33,3 +33,14 @@ test('expense and receipt postings use exclusive transactions',()=>{
   assert.doesNotMatch(fn,/await db\.runAsync\(/);
  }
 });
+
+test('manual account edits serialize read, audit and balance update',()=>{
+ const fn=body('updateFinancialAccount');
+ assert.match(fn,/withExclusiveTransactionAsync\(async tx=>/);
+ assert.match(fn,/account_balance_adjustments/);
+ assert.doesNotMatch(fn,/await db\.(?:getFirstAsync|runAsync)\(/);
+});
+test('budget spending counts only active expense entries',()=>{
+ const fn=body('getPeriodReport');
+ assert.match(fn,/e\.kind='expense' AND a\.category_id=b\.category_id/);
+});
