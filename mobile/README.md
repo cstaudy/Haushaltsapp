@@ -37,3 +37,7 @@ Beim erfolgreichen Anmelden sowie beim Wechsel der App in den Vordergrund versuc
 ### Synchronisierungsfehler (aktueller Stand)
 
 Die Warteschlange stoppt beim ersten Fehler, damit spätere Buchungen nicht ungeordnet übersprungen werden. Die Oberfläche zeigt den Grund (abgelaufene Anmeldung 401, fehlende Haushaltsberechtigung 403, Konflikt 409 oder Netzwerkproblem) und behält alle unbestätigten Buchungen. HTTP-Fehler beim erstmaligen Speichern löschen den Entwurf nicht mehr. **Die Warteschlange ist weiterhin unverschlüsselt**; eine sichere Verschlüsselung ist noch nicht umgesetzt und darf nicht durch die verschlüsselte Sitzungstoken-Speicherung verwechselt werden. Bitte keine echten Finanzdaten verwenden.
+
+### Gleichzeitige Wiederholungen
+
+Die Offline-Warteschlange verwendet pro angemeldetem Konto einen gemeinsamen laufenden Synchronisierungsauftrag. Ein zweiter Aufruf übernimmt dessen Ergebnis, statt dieselben offenen Buchungen parallel erneut zu senden. Das Backend sichert die Buchung zusätzlich durch `request_id` ab. Nach dem Wiederöffnen wird auch der zuletzt ausgewählte Haushalt aktualisiert. Die zugehörigen Backend-Regressionstests wurden erweitert; ein erfolgreicher Testlauf ist noch nicht bestätigt.
