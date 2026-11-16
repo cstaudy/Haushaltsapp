@@ -164,3 +164,15 @@ Eine zuverlässige Haushalts-Finanzapp für den Projektinhaber und seine Freundi
 **Teststatus:** Commits erstellt; tatsächlicher Expo-Start und iPhone-Test noch nicht durchgeführt. Keine bestätigten CI-Ergebnisse. Benutzer hat Windows-PC. **Erste Tests nur mit fiktiven Beträgen**, keine echten Bankdaten vor Sicherheits- und Backup-Prüfung. Expo Go ersetzt keinen sicheren Backend-Dienst für gemeinsame Live-Daten.
 
 **Nächste Schritte:** Nutzer startet `docs/WINDOWS-IPHONE-START.md` auf Windows; Fehler-Screenshots aus Expo/PowerShell analysieren; SQLite-Migration und persistente Banknamen auf iPhone bestätigen; danach Sicherheits- und Synchronisationskonzept.
+
+## Aktualisierung 2026-11-16 – Kategorien bearbeiten vor iPhone-Test
+
+**Commits:** `6c122c99bc1dffd328467990a85c4e034b806334`, `dc6b73a8ed1591f2fc7b84af1b2f02dcacbe762c`.
+
+**Dateien:** `mobile/src/database.js`, `mobile/App.js`.
+
+**Umgesetzt:** Haupt- und Unterkategorien lassen sich in der lokalen iPhone-Oberfläche umbenennen. Die Änderung aktualisiert nur den Kategorienamen; referenzierende Buchungen behalten ihre Kategorie-ID. Doppelte Namen innerhalb derselben Ebene und der unklare Name `Sonstiges` werden bei Neuanlage/Umbenennung abgelehnt.
+
+**Status:** GitHub-Commits erstellt; keine bestätigten CI- oder iPhone-Tests. Kategorien-Sortierung, Bearbeiten bestehender Buchungen und umfassende individuelle Privat/Gemeinsam-UX sind noch offen. Bestehende Privat-/Gemeinsam-Synchronisation ist eine separate Backend-Funktion und ohne laufenden Dienst nicht verfügbar.
+
+**Nächste Schritte:** iPhone-UI und Kategorie-Umbenennung auf Windows/Expo Go prüfen; Bearbeitungsabläufe für Einnahmen/Ausgaben/Fixkosten/Abos vervollständigen; klare Eigentums-/Sichtbarkeitskennzeichnung im gesamten Produkt einheitlich machen; Datenschutz und Backup vor echten Kontodaten prüfen.
