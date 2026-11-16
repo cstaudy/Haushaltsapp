@@ -16,7 +16,7 @@ CREATE TABLE IF NOT EXISTS financial_accounts(id INTEGER PRIMARY KEY,household_i
 CREATE TABLE IF NOT EXISTS recurring_costs(id INTEGER PRIMARY KEY,household_id INTEGER NOT NULL,name TEXT NOT NULL,amount_cents INTEGER NOT NULL,day_of_month INTEGER NOT NULL CHECK(day_of_month BETWEEN 1 AND 31),category_id INTEGER,FOREIGN KEY(household_id) REFERENCES households(id));
 CREATE TABLE IF NOT EXISTS settings(household_id INTEGER PRIMARY KEY,detail TEXT NOT NULL DEFAULT 'standard');`);
 if(!(await db.getFirstAsync('SELECT id FROM households LIMIT 1')))await db.runAsync('INSERT INTO households(name) VALUES(?)','Mein Haushalt');
-for(const name of ['Lebensmittel','Drogerie & Pflege','Haushalt','Wohnen','Mobilität','Freizeit','Gesundheit','Tierhaltung','Sonstiges'])await db.runAsync('INSERT OR IGNORE INTO categories(name,parent_id) VALUES(?,NULL)',name);
+for(const name of ['Lebensmittel','Drogerie & Pflege','Haushalt','Wohnen','Mobilität','Freizeit','Gesundheit','Tierhaltung','Versicherungen','Tabak & Zigaretten','Abonnements','Kommunikation & Internet','Kreditkosten','Sonstiges'])await db.runAsync('INSERT OR IGNORE INTO categories(name,parent_id) VALUES(?,NULL)',name);
 }
 export async function migrateV02(){return true}
 export async function saveIncome({householdId,amountCents,date,description}){const db=await getDb();await db.runAsync("INSERT INTO entries(household_id,kind,amount_cents,booked_on,description) VALUES(?,'income',?,?,?)",householdId,amountCents,date,description||'')}
