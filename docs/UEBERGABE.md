@@ -440,3 +440,13 @@ Eine zuverlässige Haushalts-Finanzapp für den Projektinhaber und seine Freundi
 **Ausführungsstand:** Lokale Umgebung verfügt zwar über Node 22, aber nicht über eine zugängliche vollständige Kopie des privaten GitHub-Repositories; Netzwerkzugriff auf GitHub aus der Laufzeitumgebung schlug fehl. Daher **keine lokalen Backend- oder PWA-Tests ausgeführt**. GitHub-Abfrage des vorherigen Commits ergab keine bestätigten Workflow-Runs; ein grüner CI-Lauf ist nicht belegt. Auch dieser Commit ist kein Testnachweis.
 
 **Nächste Schritte:** In GitHub Actions den Push-Lauf für den Workflow `Project quality checks` kontrollieren, bei Fehlern Logs prüfen und beheben. Dann Browser-Zwei-Konten-Tests, HTTPS-/Backup-/iPhone-Abnahme. Keine echten Finanzdaten bis zur Abnahme.
+
+## 2026-11-17 – Browser-Sitzungsende und Navigation abgesichert
+
+**Commits:** `95583095f2efbb75c6269e2b0f16ad8c020900f1` (`docs/browser-test/pilot-login.html`), `cef2723e8528e75e7d9d5b41d2145e1adb1f5ead` (`scripts/check-pwa.cjs`).
+
+**Ergebnis:** Bei HTTP 401 auf authentifizierte Pilot-Anfragen wird die Sitzung lokal geleert und die Anmeldung wieder eingeblendet. Bei `pagehide` wird der gesamte flüchtige Zustand geleert statt nur der Token; beim Wiederherstellen aus dem Back-Forward-Cache (`pageshow.persisted`) wird erneute Anmeldung verlangt. Auch die ausstehende neue Buchung (`pendingEntry`) wird beim Logout/Session-Ende zurückgesetzt. Statische Prüfungen für 401, Seitennavigation und Wiederherstellung ergänzt.
+
+**Teststatus:** Nur Quellcode und statische Assertions ergänzt; **nicht lokal ausgeführt**. GitHub-Statusabfrage für `73241ec55ac09ae33df0eed04c3e349781b46832` ergab keine Statusmeldungen, daher weiterhin kein bestätigter grüner CI-Lauf. Kein Browser-/Zwei-iPhone-End-to-End-Nachweis.
+
+**Offen:** Backend bleibt Entwicklungsstand ohne öffentliche Freigabe. Nur fiktive Daten. Nächste Schritte: tatsächliche CI-Läufe/Node-22-Tests nachweisen, Fehler beheben, Zwei-Konten-Browserfälle und HTTPS-/Backup-/iPhone-Abnahme durchführen.
