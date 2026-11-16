@@ -102,3 +102,15 @@ Eine zuverlässige Haushalts-Finanzapp für den Projektinhaber und seine Freundi
 **Prüfstatus:** Änderungen in GitHub committed; **kein bestätigter erfolgreicher CI-Testlauf**, keine sichere Bereitstellung, kein TestFlight-Build. Noch keine iPhone-Anmeldung freigegeben.
 
 **Nächster Schritt:** Tatsächliche CI-Ergebnisse für Backend und Mobile prüfen; eventuelle Fehler beheben; sichere Einladungszustellung und HTTPS-Hosting implementieren; erst danach echte Geräteanmeldung anhand `docs/ERSTER-IPHONE-TEST.md`.
+
+## Aktualisierung 2026-11-16 – Wiederholungs- und Testlaufprüfungen
+
+**Commits:** `0819c5a1fdc6b16384541c2e2d5823f4de063519`, `f0656b204857e8a34ca8b9cc4021a3562b17068b`.
+
+**Geänderte Dateien:** `backend/pilot.test.js`, `docs/ERSTER-IPHONE-TEST.md`.
+
+**Ergebnis:** Integrationstests prüfen jetzt, dass Wiederholungen privater und gemeinsamer Buchungsanfragen mit identischer `request_id` dieselbe Buchung liefern (HTTP 200 statt zweitem INSERT) und dass ein anderer Betrag bei gleichem Schlüssel HTTP 409 ergibt. Die Geräte-Testanleitung enthält konkrete Schritte zur Überprüfung von GitHub Actions und `npm test` mit Node 22.
+
+**Prüfstatus:** Commits auf GitHub gespeichert. Abfrage von Workflow-Läufen für den letzten Commit ergab **keine zugeordneten Pull-Request-Läufe**; das beweist weder Erfolg noch Fehlschlag der Push-Workflows. **Kein bestätigter erfolgreicher Testlauf** und noch keine iPhone-Freigabe.
+
+**Nächster Schritt:** GitHub Actions unter `https://github.com/cstaudy/Haushaltsapp/actions` direkt prüfen oder `cd backend && npm test` mit Node 22 in vertrauenswürdiger Umgebung ausführen. Danach Fehler beheben, sichere Einladung und HTTPS-Bereitstellung fertigstellen, iPhone-Build erstellen und erst dann die beiden Pilotkonten anmelden.
