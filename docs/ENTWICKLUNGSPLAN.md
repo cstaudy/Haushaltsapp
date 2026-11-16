@@ -307,3 +307,12 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [ ] Sichere Session-Erneuerung, Netzwerkfehler und Logout-Widerruf prüfen.
 - [ ] Gemeinsame Buchungen und getrennte private Buchungen über API integrieren.
 - [ ] Zwei iPhones und PWA-Hosting nur mit fiktiven Testdaten abnehmen.
+
+## 2026-11-17 – Pilot-Haushalt und Einladungen
+
+- [x] UI zum Erstellen eines gemeinsamen Testhaushalts integriert (`c6c284e`).
+- [x] UI für Einladung des zweiten freigegebenen Kontos in verwaltbaren Haushalten ergänzt (`c6c284e`).
+- [x] Statische PWA-Prüfungen um Haushalts- und Einladungsformulare erweitert (`8461a93`).
+- [ ] CI- und End-to-End-Tests tatsächlich ausführen; zwei Konten auf getrennten Geräten testen.
+- [ ] Persönliche und gemeinsame Buchungen sicher per API anzeigen/erfassen; private Daten strikt trennen.
+- [ ] Sichere HTTPS-Bereitstellung, Datenschutzprüfung, Backup und iPhone-Installation vorbereiten.
