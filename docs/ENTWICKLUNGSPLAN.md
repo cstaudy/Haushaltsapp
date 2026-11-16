@@ -233,3 +233,12 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [ ] HTTPS, sichere Secrets, Backup/Restore und Datenschutzfreigabe vor externem Pilotbetrieb sicherstellen.
 - [ ] EAS-Simulator-Build ausführen und iPhone-UI prüfen; Simulator ist kein physisches iPhone.
 - [ ] Bei vorhandener bezahlter Apple-Developer-Mitgliedschaft signierten Build erzeugen und zwei TestFlight-Einladungen versenden; ohne Mitgliedschaft Expo-Go-Lokaltest.
+
+## Fortschritt 2026-11-16 – TestFlight statt APK
+
+- [x] Eigenes `iphone-test`-Profil für signierten iOS-TestFlight-Build ergänzen (`d2dab33`).
+- [x] Windows-Anleitung für EAS-Build, TestFlight-Einreichung und zwei Tester dokumentieren (`bfccd5f`).
+- [ ] EAS-Projekt und eindeutige iOS Bundle-ID mit dem eigenen Apple-/Expo-Konto einrichten.
+- [ ] Nach Freigabe durch Apple signierten iOS-Build erzeugen, bei TestFlight einreichen und zwei Tester einladen.
+- [ ] TestFlight-App auf beiden echten iPhones installieren und manuelle Testfälle protokollieren.
+- [ ] Sichere Zwei-Personen-Synchronisierung mit separaten privaten Daten vor produktiver Nutzung integrieren und prüfen.
