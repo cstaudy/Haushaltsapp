@@ -410,3 +410,13 @@ Eine zuverlässige Haushalts-Finanzapp für den Projektinhaber und seine Freundi
 **Tests:** Checks ergänzt, aber **nicht ausgeführt**; CI-Status und reale Server-/iPhone-End-to-End-Tests weiterhin offen. Konfliktverhalten ist nur durch die vorhandene Backend-Logik vorgesehen, noch nicht geräteübergreifend nachgewiesen.
 
 **Grenzen:** Keine Produktionsfreigabe, kein öffentliches Hosting, keine echten Finanzdaten. Backend ist separat über HTTPS einzurichten. UI ist kein Ersatz für serverseitige Rechte. Bestehende Offline-Demo bleibt getrennt. Nächste Schritte: CI und Zwei-Konten-Tests mit Konflikten, Fehlerfällen und Session-Ablauf; Datenschutzprüfung und sichere Bereitstellung.
+
+## 2026-11-17 – Erweiterte Zwei-Personen- und Konflikttests im Backend
+
+**Commit:** `8af1da8ea4ebc623aa41baf5ef4b897b7c4d2fb3` (`backend/pilot.test.js`).
+
+**Ergebnis:** Bestehenden geschlossenen Integrationstest erweitert um verweigertes Bearbeiten/Löschen fremder privater Einträge, eigene private Änderung mit Versionssteigerung, 409 bei veralteter Version, idempotente Wiederholung von Änderung/Löschung, verweigertes Bearbeiten/Löschen fremder gemeinsamer Einträge durch gewöhnliche Mitglieder, gemeinsame Änderung mit 409 bei veralteter Version, Konflikt bei veraltetem Löschen, aktualisierte gemeinsame Sicht und idempotentes Löschen.
+
+**Tests:** **Nur Testcode geschrieben und committed, nicht ausgeführt.** Keine behaupteten grünen Tests, kein CI-Nachweis und keine Geräteprüfung. Bestehender Workflow sollte `backend/pilot.test.js` über `npm test` ausführen; Push-Workflow-Status konnte hier nicht verifiziert werden.
+
+**Nächste Schritte:** Node-22-Testlauf und CI-Ergebnisse prüfen, Fehler beheben, anschließend echte Browser- und Zwei-iPhone-Tests gegen geschlossenes HTTPS-Backend durchführen. Bis zur Sicherheitsabnahme nur fiktive Daten, keine produktive Nutzung. Beide Dokumente weiter aktuell halten.
