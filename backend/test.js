@@ -33,8 +33,9 @@ try{
  assert.equal((await call('GET','/personal-entries',null,a)).data.find(x=>x.id===first.data.id).request_id,idem.request_id);
  assert.equal((await call('PATCH',`/personal-entries/${first.data.id}`,{amount_cents:-2150,merchant:'Korrigiert',expected_version:1},b)).status,404);
  assert.equal((await call('PATCH',`/personal-entries/${first.data.id}`,{amount_cents:0,expected_version:1},a)).status,400);
- assert.equal((await call('PATCH',`/personal-entries/${first.data.id}`,{amount_cents:-2150,merchant:'Korrigiert'},a)).status,200);
+ assert.equal((await call('PATCH',`/personal-entries/${first.data.id}`,{amount_cents:-2150,merchant:'Korrigiert',expected_version:1,request_id:'edit_personal_123456789'},a)).status,200);
  assert.equal((await call('GET','/personal-entries',null,a)).data.find(x=>x.id===first.data.id).amount_cents,-2150);
+ assert.equal((await call('PATCH',`/personal-entries/${first.data.id}`,{amount_cents:-2150,merchant:'Korrigiert',expected_version:1,request_id:'edit_personal_123456789'},a)).data.duplicate,true);
  assert.equal((await call('PATCH',`/personal-entries/${first.data.id}`,{amount_cents:-2200,expected_version:1},a)).status,409);
  assert.equal((await call('DELETE',`/personal-entries/${first.data.id}`,null,a)).status,200);
 
@@ -59,8 +60,10 @@ try{
  assert.equal((await call('POST','/personal-entries',{amount_cents:1777,booked_on:'2026-11-15',request_id:householdRetry.request_id},a)).status,409);
  assert.equal((await call('GET',`/households/${hid}/entries`,null,a)).data.filter(x=>x.merchant==='Idempotent').length,1);
  assert.equal((await call('PATCH',`/households/${hid}/entries/${sharedFirst.data.id}`,{amount_cents:1800,expected_version:1},b)).status,403);
- assert.equal((await call('PATCH',`/households/${hid}/entries/${sharedFirst.data.id}`,{amount_cents:1800,expected_version:1},a)).status,200);
+ assert.equal((await call('PATCH',`/households/${hid}/entries/${sharedFirst.data.id}`,{amount_cents:1800,expected_version:1,request_id:'edit_household_123456789'},a)).status,200);
  assert.equal((await call('GET',`/households/${hid}/entries`,null,b)).data.find(x=>x.id===sharedFirst.data.id).amount_cents,1800);
+ assert.equal((await call('PATCH',`/households/${hid}/entries/${sharedFirst.data.id}`,{amount_cents:1800,expected_version:1,request_id:'edit_household_123456789'},a)).data.duplicate,true);
+ assert.equal((await call('PATCH',`/households/${hid}/entries/${sharedFirst.data.id}`,{amount_cents:1900,expected_version:1,request_id:'edit_household_123456789'},a)).status,409);
  assert.equal((await call('PATCH',`/households/${hid}/entries/${sharedFirst.data.id}`,{amount_cents:1900,expected_version:1},a)).status,409);
  const hiddenId=(await call('GET',`/households/${hid}/entries`,null,b)).data.find(x=>x.amount_cents===6840).id;
  assert.equal((await call('PATCH',`/households/${hid}/entries/${hiddenId}`,{merchant:'Leak',expected_version:1},b)).status,403);
