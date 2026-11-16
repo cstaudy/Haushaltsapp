@@ -222,3 +222,14 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [ ] Überträge zwischen privaten und gemeinsamen Planungsbereichen separat erfassen, ohne Einnahmen doppelt zu zählen.
 - [ ] Browser-Vorschau auf Mobilgeräten testen; kein Hosting ohne vorherige Freigabe.
 - [ ] Zwei-Personen-Zugriffsregeln und Synchronisierung für ausdrücklich gemeinsame Einnahmen und Ausgaben testen.
+
+## Fortschritt 2026-11-16 – Zwei Testzugänge und iPhone-Verteilung
+
+- [x] iOS-Simulator-Buildprofil ohne Apple-Signatur in `mobile/eas.json` ergänzen (`30e012d`).
+- [x] Zwei-Testkonten-Pilot, Berechtigungsprüfungen und iPhone-Freigabestufen dokumentieren (`75dab24`).
+- [ ] Vorhandene Backend-Tests erneut ausführen und Ergebnisse festhalten.
+- [ ] Native iPhone-Oberfläche an geschützte Zwei-Personen-Test-API anbinden und Berechtigungen Ende-zu-Ende testen.
+- [ ] Zwei echte Testidentitäten erst nach sicherer Bereitstellung und privater Einrichtung anlegen.
+- [ ] HTTPS, sichere Secrets, Backup/Restore und Datenschutzfreigabe vor externem Pilotbetrieb sicherstellen.
+- [ ] EAS-Simulator-Build ausführen und iPhone-UI prüfen; Simulator ist kein physisches iPhone.
+- [ ] Bei vorhandener bezahlter Apple-Developer-Mitgliedschaft signierten Build erzeugen und zwei TestFlight-Einladungen versenden; ohne Mitgliedschaft Expo-Go-Lokaltest.
