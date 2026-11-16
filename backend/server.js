@@ -74,6 +74,11 @@ async function handler(req,res){try{
  if(m==='POST'&&p==='/personal-entries'){
   if(!amountOk(b.amount_cents)||!dateOk(b.booked_on)||!optionalText(b.merchant,120)||!optionalText(b.category,80))fail(400,'Ungültiger Betrag, Datum oder Text');const id=uid();run('INSERT INTO personal_entries VALUES(?,?,?,?,?,?)',id,userId,b.amount_cents,b.booked_on,b.merchant||null,b.category||null);return send(res,201,{id})}
  if(m==='GET'&&p==='/personal-entries')return send(res,200,all('SELECT id,amount_cents,booked_on,merchant,category FROM personal_entries WHERE owner_id=? ORDER BY booked_on DESC',userId));
+ match=p.match(/^\/personal-entries\/([^/]+)$/);
+ if(m==='DELETE'&&match){const result=run('DELETE FROM personal_entries WHERE id=? AND owner_id=?',match[1],userId);if(!result.changes)fail(404,'Buchung nicht gefunden');return send(res,200,{deleted:true})}
+ match=p.match(/^\/households\/([^/]+)\/entries\/([^/]+)$/);
+ if(m==='DELETE'&&match){const hid=match[1],id=match[2];const role=membership(hid,userId).role;const e=query('SELECT author_id FROM household_entries WHERE household_id=? AND id=?',hid,id);if(!e)fail(404,'Buchung nicht gefunden');if(e.author_id!==userId&&!['owner','admin'].includes(role))fail(403,'Keine Berechtigung zum Löschen');run('DELETE FROM household_entries WHERE household_id=? AND id=?',hid,id);return send(res,200,{deleted:true})}
+
  match=p.match(/^\/households\/([^/]+)\/entries$/);
  if(match){const hid=match[1];membership(hid,userId);
   if(m==='POST'){if(!amountOk(b.amount_cents)||!dateOk(b.booked_on)||!['shared','private_shared_funds'].includes(b.visibility)||!optionalText(b.merchant,120)||!optionalText(b.category,80)||!optionalText(b.notes,1000))fail(400,'Ungültiger Betrag, Datum, Text oder Sichtbarkeit');const id=uid();run('INSERT INTO household_entries VALUES(?,?,?,?,?,?,?,?,?)',id,hid,userId,b.visibility,b.amount_cents,b.booked_on,b.merchant||null,b.category||null,b.notes||null);return send(res,201,{id})}
