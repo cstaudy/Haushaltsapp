@@ -29,7 +29,7 @@ const email=s=>String(s||'').trim().toLowerCase();
 // Optional closed two-person pilot: set BOTH email addresses before starting the server.
 const pilotRaw=process.env.PILOT_ALLOWED_EMAILS;
 const pilotEmails=pilotRaw===undefined?null:pilotRaw.split(',').map(x=>x.trim().toLowerCase());
-if(pilotEmails&&(!pilotEmails.every(x=>/^\\S+@\\S+\\.\\S+$/.test(x))||pilotEmails.length!==2||new Set(pilotEmails).size!==2))throw Error('PILOT_ALLOWED_EMAILS requires exactly two distinct valid email addresses');
+if(pilotEmails&&(!pilotEmails.every(x=>/^\S+@\S+\.\S+$/.test(x))||pilotEmails.length!==2||new Set(pilotEmails).size!==2))throw Error('PILOT_ALLOWED_EMAILS requires exactly two distinct valid email addresses');
 const pilotAllowed=e=>!pilotEmails||pilotEmails.includes(e);
 // A reachable pilot server must never silently fall back to open registration.
 const bindHost=process.env.DEV_HOST||'127.0.0.1';
@@ -118,7 +118,7 @@ async function handler(req,res){try{
  if(m==='POST'&&p==='/auth/logout'){const t=req.headers.authorization.slice(7);run('DELETE FROM sessions WHERE token_hash=?',digest(t));return send(res,200,{ok:true})}
  if(m==='GET'&&p==='/me'){const u=query('SELECT id,email FROM users WHERE id=?',userId);return send(res,200,u)}
  if(m==='POST'&&p==='/households'){
-  if(!requireString(b.name,100))fail(400,'Haushaltsname fehlt');const id=uid();db.exec('BEGIN IMMEDIATE');try{run('INSERT INTO households VALUES(?,?,?)',id,b.name.trim(),userId);run('INSERT INTO members VALUES(?,?,?)',id,userId,'owner');db.exec('COMMIT')}catch(e){db.exec('ROLLBACK');throw e}return send(res,201,{id,name:b.name.trim()});
+  if(!requireString(b.name,100))fail(400,'Haushaltsname fehlt');const id=uid();db.exec('BEGIN IMMEDIATE');try{if(pilotEmails&&query('SELECT 1 FROM households LIMIT 1'))fail(409,'Im privaten Test ist nur ein gemeinsamer Haushalt erlaubt');run('INSERT INTO households VALUES(?,?,?)',id,b.name.trim(),userId);run('INSERT INTO members VALUES(?,?,?)',id,userId,'owner');db.exec('COMMIT')}catch(e){db.exec('ROLLBACK');throw e}return send(res,201,{id,name:b.name.trim()});
  }
  if(m==='GET'&&p==='/households')return send(res,200,all('SELECT h.id,h.name,m.role FROM households h JOIN members m ON m.household_id=h.id WHERE m.user_id=?',userId));
  let match=p.match(/^\/households\/([^/]+)\/invitations$/);
