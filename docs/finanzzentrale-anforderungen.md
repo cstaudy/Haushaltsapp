@@ -102,3 +102,9 @@ Die App stellt einen sinnvollen, auswählbaren Grundbaukasten bereit. Nutzer akt
 **Automatische Summen:** getrennte Anzeigen für `Vorgemerkt / wartet auf Freigabe`, `Freigegebene gemeinsame Ausgaben`, `Von mir bezahlt`, `Mein Anteil` und `Ausgleich offen`. Nur freigegebene Beträge fließen in die endgültige gemeinsame Abrechnung; offene Posten werden separat gezeigt. Für einen Haushalt mit mehr als zwei Mitgliedern müssen Anteile pro Person berechnet werden, ohne automatisch 50/50 anzunehmen. Keine automatische Geldüberweisung ohne gesonderte Freigabe.
 
 **Implementierungsstatus:** Diese gegenseitige Freigabe und die automatischen Ausgleichssummen sind noch **nicht** im bestehenden gemeinsamen Online-Testbereich umgesetzt. Zuerst Datenmodell, Berechtigungs- und Konflikttests, dann UI und Zwei-iPhone-Test. Bestehende Online-Buchungen dürfen bei einer Migration nicht unbemerkt als bestätigt gelten.
+
+## Präzisierung: gemeinsames Einkaufsjournal statt zwingender Ausgleich
+
+Primärer Nutzerfall: Person A kauft am Montag für 60 € Lebensmittel, Person B am Mittwoch für 40 €. Beide Einkäufe bleiben als **zwei einzelne, datierte Buchungen** mit erkennbarer zahlender Person erhalten; der gemeinsame Bereich summiert automatisch **100 € Lebensmittelausgaben** und zeigt zusätzlich **A: 60 €, B: 40 €** sowie die Anzahl der Einkäufe. Filter nach Zeitraum, Kategorie und zahlender Person. Die Buchungen werden für die Auswertung aggregiert, **nicht** zu einer einzigen Buchung verschmolzen. Änderungen an einer Buchung aktualisieren die Summen.
+
+Die Ausgleichsrechnung (z. B. 50/50) ist **optional** und darf nicht ungefragt eine Schuld erzeugen. Gegenseitige Prüfung ist ein davon unabhängiger Status. Bereits erfasste, noch nicht bestätigte Einkäufe dürfen in einer ausdrücklich als `vorläufig` gekennzeichneten Übersicht sichtbar sein; die bestätigte Summe bleibt getrennt. Auch persönliche Einkäufe werden nicht automatisch in gemeinsame Summen übernommen.
