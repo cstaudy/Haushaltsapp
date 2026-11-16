@@ -276,3 +276,13 @@ Eine zuverlässige Haushalts-Finanzapp für den Projektinhaber und seine Freundi
 **Tests:** Keine neue Testausführung bestätigt; vorhandene Tests nicht als frisch erfolgreich ausgegeben. Keine öffentlichen URLs oder Finanzdaten freigegeben. Produkt bleibt Haushaltsplanung ohne Überweisungen.
 
 **Nächste Schritte:** Backend- und Mobile-Verbindung in geschützter Testumgebung integrieren, Tests ausführen, echte zwei-Personen-Berechtigungen auf zwei Geräten prüfen, sichere Hosting-Entscheidung treffen, erst dann signierte TestFlight-Freigabe nach Vorliegen der Apple-Voraussetzungen. Quellen: https://docs.expo.dev/submit/testflight/ und https://docs.expo.dev/troubleshooting/expo-go-version-mismatch/.
+
+## Aktualisierung 2026-11-16 – eigenständige iPhone-TestFlight-Version vorbereiten
+
+**Commits:** `d2dab333ee7e12d3f21188a67801cef821f884c4`, `bfccd5f46364052ce91e5a72bfcc57554644c8bb`.
+
+**Dateien:** `mobile/eas.json` (neues `iphone-test`-Profil mit `distribution: store`), `docs/IPHONE-TESTFLIGHT-START.md` (Windows-Anleitung für EAS-Build, Signierung, Einreichung, zwei TestFlight-Einladungen und Testfälle).
+
+**Status:** TestFlight-Konfiguration vorbereitet, aber **kein EAS-Build, keine signierte IPA, keine App-Store-Connect-Veröffentlichung, keine TestFlight-Einladungen und keine realen Zwei-Personen-Testkonten**. iOS Bundle-ID und EAS-Projektzuordnung müssen beim Einrichten mit dem Apple-/Expo-Konto festgelegt werden. Apple-Developer-Mitgliedschaft erforderlich. Die native App ist noch nicht Ende-zu-Ende gekoppelt. Keine echten Finanzdaten verwenden.
+
+**Nächste Schritte:** Nach Vorliegen der Apple-/Expo-Konten EAS konfigurieren, signierten Test-Build starten und TestFlight-Einladungen einrichten. Davor oder parallel sichere gemeinsame Backend-Synchronisierung und Datenschutztests abschließen. Nur Haushaltsplanung, keine Banküberweisungen.
