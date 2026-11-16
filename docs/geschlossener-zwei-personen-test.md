@@ -49,3 +49,10 @@ Beide Testpersonen verwenden ein iPhone. TestFlight mit zwei individuell eingela
 5. **Dritten Zugang ausschließen:** Nicht freigegebene Registrierung, Anmeldung, bestehende Sitzung und Haushaltszugriff verweigern.
 
 **Noch offen:** Die aktuelle mobile App speichert primär lokal in SQLite; ein auf beiden iPhones nutzbarer gemeinsamer Datenbestand und die dazugehörige abgesicherte Anmeldung sind noch zu integrieren. Die Backend-Allowlist wird nur aktiv, wenn `PILOT_ALLOWED_EMAILS` mit genau zwei unterschiedlichen Adressen gesetzt ist. Ohne diese Einstellung bleibt die Entwicklungsregistrierung offen und ist **nicht** für einen öffentlich erreichbaren Testserver geeignet.
+
+## Technische Konfiguration des geschlossenen Piloten
+
+- Backend: `PILOT_ALLOWED_EMAILS=person1@example.test,person2@example.test` mit den zwei tatsächlichen Adressen **nur als geschützte Server-Umgebungsvariable**, nicht im Git-Repository. Jede andere Registrierung, Anmeldung und authentifizierte Anfrage wird zurückgewiesen.
+- Backend: `DEV_HOST=0.0.0.0` (oder eine andere Nicht-Loopback-Adresse) startet nur, wenn die Zwei-Personen-Allowlist korrekt konfiguriert ist. Standardmäßig bindet das Entwicklungsbackend ausschließlich an `127.0.0.1`.
+- Mobile: `EXPO_PUBLIC_REQUIRE_HTTPS=1` verhindert den Start des API-Clients mit einer unverschlüsselten HTTP-Adresse. `EXPO_PUBLIC_API_URL` muss dann eine echte `https://`-Adresse sein. **Dies prüft nur das URL-Schema, nicht Zertifikatsqualität oder Serverhärtung.**
+- HTTPS-Terminierung, sichere Bereitstellung, Apple-TestFlight-Einladungen und ein realer Test auf beiden iPhones stehen noch aus. Ein ungeschützter LAN-Server ist nicht als privater Pilot freigegeben.
