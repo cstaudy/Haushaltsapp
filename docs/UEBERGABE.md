@@ -176,3 +176,15 @@ Eine zuverlässige Haushalts-Finanzapp für den Projektinhaber und seine Freundi
 **Status:** GitHub-Commits erstellt; keine bestätigten CI- oder iPhone-Tests. Kategorien-Sortierung, Bearbeiten bestehender Buchungen und umfassende individuelle Privat/Gemeinsam-UX sind noch offen. Bestehende Privat-/Gemeinsam-Synchronisation ist eine separate Backend-Funktion und ohne laufenden Dienst nicht verfügbar.
 
 **Nächste Schritte:** iPhone-UI und Kategorie-Umbenennung auf Windows/Expo Go prüfen; Bearbeitungsabläufe für Einnahmen/Ausgaben/Fixkosten/Abos vervollständigen; klare Eigentums-/Sichtbarkeitskennzeichnung im gesamten Produkt einheitlich machen; Datenschutz und Backup vor echten Kontodaten prüfen.
+
+## Aktualisierung 2026-11-16 – Abonnements getrennt anzeigen
+
+**Commit:** `56debf664e329bef6fcf12fb0f6e9c2d8e8ac5e1`.
+
+**Datei:** `mobile/App.js`.
+
+**Ergebnis:** Die lokale Fixkostenansicht zeigt Einträge der Kategorie `Abonnements` separat von weiteren regelmäßigen Zahlungen. Bestehende Bearbeitungsbuttons und Datenspeicherung bleiben unverändert. Die gemeinsame monatliche Fixkostensumme enthält weiterhin beide Gruppen; kein Datenbankschema geändert.
+
+**Status:** Änderung auf GitHub committed, aber weder Syntax-/CI-Test noch iPhone-Lauf bestätigt. Die Einteilung erfolgt nur anhand der Hauptkategorie `Abonnements`; echte Vertragsverwaltung, Kündigungsfristen und automatische Bankbuchungen sind nicht implementiert.
+
+**Nächste Schritte:** Expo-Go-Start auf Windows, Bildschirm und Gruppierung überprüfen; anschließend Abo-spezifische Felder (Intervall, Fälligkeit, Kündigung) sorgfältig planen und weitere Bearbeiten-Funktionen vervollständigen. Datenschutzprüfung vor echten Daten.
