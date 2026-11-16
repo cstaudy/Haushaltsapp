@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#173f46"><title>Haushaltsplaner – geschlossener Pilotzugang</title>
 <style>
-:root{font-family:system-ui,-apple-system,sans-serif;color:#19343b;background:#f5f7f8}*{box-sizing:border-box}body{margin:0}.wrap{max-width:540px;margin:0 auto;padding:24px 16px 60px}h1{font-size:26px}.card{background:white;border:1px solid #dce7e8;border-radius:18px;padding:20px;margin:16px 0}label{display:grid;gap:6px;font-weight:650;font-size:14px;margin:14px 0}input{width:100%;font:inherit;padding:12px;border:1px solid #9db4b8;border-radius:10px}button{font:inherit;border:0;border-radius:10px;background:#16695f;color:white;padding:12px 16px;font-weight:650;cursor:pointer}button.secondary{background:#e6f0ef;color:#204a49}button:disabled{opacity:.55}.muted{color:#576d73;font-size:14px;line-height:1.5}.warning{background:#fff1d5;padding:14px;border-radius:12px}.status{min-height:24px}.error{color:#a12c2c}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}li{margin:9px 0}a{color:#14665e}
+:root{font-family:system-ui,-apple-system,sans-serif;color:#19343b;background:#f5f7f8}*{box-sizing:border-box}body{margin:0}.wrap{max-width:540px;margin:0 auto;padding:24px 16px 60px}h1{font-size:26px}.card{background:white;border:1px solid #dce7e8;border-radius:18px;padding:20px;margin:16px 0}label{display:grid;gap:6px;font-weight:650;font-size:14px;margin:14px 0}input,select{width:100%;font:inherit;padding:12px;border:1px solid #9db4b8;border-radius:10px}button{font:inherit;border:0;border-radius:10px;background:#16695f;color:white;padding:12px 16px;font-weight:650;cursor:pointer}button.secondary{background:#e6f0ef;color:#204a49}button:disabled{opacity:.55}.muted{color:#576d73;font-size:14px;line-height:1.5}.warning{background:#fff1d5;padding:14px;border-radius:12px}.status{min-height:24px}.error{color:#a12c2c}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}li{margin:9px 0}a{color:#14665e}
 </style></head><body><main class="wrap"><p><a href="./index.html">← Zur lokalen Demo</a></p><h1>Geschlossener Testzugang</h1><p class="warning"><strong>Entwicklungsfunktion – noch keine freigegebene Online-App.</strong> Nur erfundene Testdaten. Ein sicher konfigurierter HTTPS-Backendserver und zwei freigegebene Testkonten sind erforderlich. Dieser Zugang synchronisiert die lokale Browser-Demo nicht.</p>
 <section class="card" id="login-section"><h2>Anmelden</h2><form id="login-form"><label>HTTPS-Adresse des Testservers<input name="api" id="api" type="url" placeholder="https://api.beispiel.test" required autocomplete="off"></label><label>E-Mail<input name="email" type="email" autocomplete="username" required maxlength="254"></label><label>Passwort<input name="password" type="password" autocomplete="current-password" required minlength="12"></label><button id="login-button" type="submit">Anmelden</button></form><p class="muted">Der Server muss zuvor vom Projektbetreiber sicher eingerichtet worden sein. Das Passwort und der Sitzungstoken werden nicht dauerhaft im Browser gespeichert. Nach einem Neuladen ist eine erneute Anmeldung nötig.</p></section>
-<section class="card" id="session-section" hidden><div class="row"><strong id="who"></strong><button class="secondary" id="logout" type="button">Abmelden</button></div><h2>Meine Haushalte</h2><div id="households"></div><h2>Einladungen</h2><div id="inbox"></div><button class="secondary" id="refresh" type="button">Aktualisieren</button><p class="muted">Hier werden ausschließlich Haushalte und Einladungen aus dem geschlossenen Testbackend angezeigt. Buchungen aus der lokalen Demo werden nicht übertragen.</p></section>
+<section class="card" id="session-section" hidden><div class="row"><strong id="who"></strong><button class="secondary" id="logout" type="button">Abmelden</button></div><h2>Meine Haushalte</h2><div id="households"></div><details><summary>Testhaushalt erstellen</summary><form id="create-household"><label>Haushaltsname<input name="name" maxlength="100" required placeholder="Unser Testhaushalt"></label><button type="submit">Haushalt erstellen</button></form><p class="muted">Im geschlossenen Pilot ist nur ein gemeinsamer Haushalt erlaubt.</p></details><details><summary>Partnerin oder Partner einladen</summary><form id="invite-partner"><label>Haushalt<select id="invite-household" name="household" required></select></label><label>E-Mail des freigegebenen zweiten Testkontos<input type="email" name="email" required maxlength="254"></label><button type="submit">Einladung senden</button></form><p class="muted">Nur Haushaltsverwaltung kann einladen. Keine E-Mail wird versendet; die Einladung erscheint im Posteingang des zweiten Testkontos.</p></details><h2>Einladungen</h2><div id="inbox"></div><button class="secondary" id="refresh" type="button">Aktualisieren</button><p class="muted">Hier werden ausschließlich Haushalte und Einladungen aus dem geschlossenen Testbackend angezeigt. Buchungen aus der lokalen Demo werden nicht übertragen.</p></section>
 <p class="status" id="status" role="status" aria-live="polite"></p></main><script>
 'use strict';
 let apiOrigin=null,sessionToken=null;
@@ -46,6 +46,9 @@ function showItems(target,items,description){
 async function refresh(){
  const [households,inbox]=await Promise.all([request('/households'),request('/invitations/inbox')]);
  showItems($('households'),households,'Haushalte');
+ const chooser=$('invite-household');chooser.replaceChildren();
+ for(const h of households){if(!['owner','admin'].includes(h.role))continue;const opt=document.createElement('option');opt.value=h.id;opt.textContent=h.name;chooser.append(opt)}
+ $('invite-partner').querySelector('button').disabled=chooser.options.length===0;
  showItems($('inbox'),inbox,'Einladungen');
 }
 $('login-form').addEventListener('submit',async event=>{
@@ -62,6 +65,20 @@ $('login-form').addEventListener('submit',async event=>{
   try{await refresh()}catch(e){status('Angemeldet, aber Haushalte konnten nicht geladen werden: '+e.message,true)}
  }catch(e){status(e.message||'Verbindung fehlgeschlagen',true)}
  finally{button.disabled=false}
+});
+$('create-household').addEventListener('submit',async event=>{
+ event.preventDefault();const form=event.currentTarget,button=form.querySelector('button');button.disabled=true;
+ try{const name=String(new FormData(form).get('name')).trim();if(!name)throw Error('Haushaltsname fehlt');
+  await request('/households',{method:'POST',body:JSON.stringify({name})});form.reset();await refresh();status('Testhaushalt erstellt.');
+ }catch(e){status(e.message,true)}finally{button.disabled=false}
+});
+$('invite-partner').addEventListener('submit',async event=>{
+ event.preventDefault();const form=event.currentTarget,button=form.querySelector('button');button.disabled=true;
+ try{const data=new FormData(form),id=String(data.get('household')),email=String(data.get('email')).trim();
+  if(!id||!email)throw Error('Haushalt und E-Mail erforderlich');
+  await request('/households/'+encodeURIComponent(id)+'/invitations',{method:'POST',body:JSON.stringify({method:'email',email})});
+  form.reset();await refresh();status('Einladung erstellt. Das zweite Testkonto kann sie im Posteingang annehmen.');
+ }catch(e){status(e.message,true)}finally{button.disabled=false}
 });
 $('refresh').addEventListener('click',async()=>{try{await refresh();status('Aktualisiert.')}catch(e){status(e.message,true)}});
 $('logout').addEventListener('click',async()=>{try{await request('/auth/logout',{method:'POST'})}catch{status('Server-Abmeldung nicht bestätigt. Bitte Serververbindung prüfen.',true)}finally{clearSession()}});
