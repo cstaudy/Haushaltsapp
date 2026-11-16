@@ -224,3 +224,17 @@ Eine zuverlässige Haushalts-Finanzapp für den Projektinhaber und seine Freundi
 **Sicherheits-/Hostingstatus:** Repository ist **privat**. Es wurde **keine öffentliche Website und kein Hosting** eingerichtet. Daher existiert noch **kein verifizierter direkt öffnender iPhone-Link**. GitHub-Dateiansicht ist keine laufende Web-App. Veröffentlichung einer Vorschau erst nach ausdrücklicher Zustimmung; keine echten Finanzdaten in dieser Demo. Browser-Prototyp ist technisch getrennt von der Expo-App und nicht automatisch mit ihr synchronisiert.
 
 **Teststatus:** Dateien in GitHub committed, aber keine bestätigte Ausführung im Browser oder auf dem iPhone. Nächster Schritt: Nutzer entscheidet, ob ein öffentlich erreichbarer Link für eine **rein fiktive Demo** erlaubt ist oder eine private Bereitstellung bevorzugt wird. Danach Hosting einrichten und Link real prüfen.
+
+## Aktualisierung 2026-11-16 – verbindliche Produktgrenze: Haushaltsplanung
+
+**Commits:** `093ab98f9e6d5841c1f5fa5ad26552b4c0810154`, `ad8fd13aee4a4785ed024f1f637a5ed8278ae96f`.
+
+**Dateien:** `docs/browser-test/index.html`, `README.md`.
+
+**Verbindlicher Nutzerwunsch:** Die App dient **nur der Haushaltsplanung**. Zwei getrennte private Bereiche und genau ein gemeinsamer Haushalt. Gemeinsam sichtbar sind nur ausdrücklich als gemeinsam erfasste **Einnahmen und Ausgaben** (später auch gemeinsam geplante Budgets und Fixkosten). Keine Überweisungen, keine Zahlungsaufträge, kein Onlinebanking. Bankname und manuelle Kontostände sind optional, nicht der Fokus. Keine automatische Offenlegung privater Daten.
+
+**Umgesetzt:** Browser-Vorschau sprachlich auf Planung ausgerichtet; Bankzugriff und Zahlungen ausdrücklich ausgeschlossen. README dokumentiert die Produktgrenze und kennzeichnet historische lokale Umbuchungslogik als keine echte Überweisung. Die technische Kontoumbuchungsfunktion wurde in diesem Schritt nicht entfernt.
+
+**Status/Tests:** GitHub-Commits erstellt. Keine Browser- oder iPhone-Laufzeittests bestätigt. Browser-Vorschau ist noch nicht gehostet, Repository privat. Gemeinsame Synchronisierung nicht live; nicht behaupten, dass zwei iPhones schon gekoppelt sind. Keine echten Finanzdaten verwenden.
+
+**Nächste Schritte:** sichere zwei-Personen-Einladung und Berechtigungen für gemeinsame Einnahmen/Ausgaben in Testumgebung implementieren und testen; Browser-Demo nur nach geklärter Hosting-/Privatsphäre-Freigabe bereitstellen; anschließend iPhone-UX mit Testdaten prüfen. Vorherige Implementierungen dürfen keine Überweisungsfunktion suggerieren.
