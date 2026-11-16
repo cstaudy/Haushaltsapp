@@ -264,3 +264,15 @@ Eine zuverlässige Haushalts-Finanzapp für den Projektinhaber und seine Freundi
 **Grenzen:** Änderung betrifft **nur die Browser-Vorschau**, nicht das native SQLite-Datenmodell. Keine technische Erkennung von Doppelzählungen oder Überträgen; der Hinweis allein verhindert falsche Eingaben nicht. Bestehende Browserdaten werden nicht automatisch migriert. Die Demo ist nicht gehostet, nicht gekoppelt und nur für erfundene Werte gedacht.
 
 **Tests:** GitHub-Commit erstellt; keine bestätigten Browser-, iPhone- oder automatisierten Tests. Nächste Schritte: native Einnahmenkategorien und sichere Migration entwerfen, Demo im Browser testen, gemeinsame/private Buchungen mit zwei Testkonten autorisieren und prüfen.
+
+## Aktualisierung 2026-11-16 – Zwei-Testkonten-Pilot und iPhone-Freigabe vorbereitet
+
+**Commits:** `30e012d57500686e155593392ffa51f82f8c3ba7`, `75dab2412faca5ec845cb530e80e0e668c80a3cf`.
+
+**Dateien:** `mobile/eas.json` (neues `ios-simulator`-Buildprofil), `docs/ZWEI-TESTKONTEN-IPHONE-FREIGABE.md` (Testidentitäten, Berechtigungsmatrix, iPhone-Wege und Sicherheitsgrenzen).
+
+**Stand:** Vorhandenes Node-22-Backend hat bereits Pilot-E-Mail-Allowlist, separate Setup-Codes, Einladungspostfach und API-Tests. Zwei reale Konten sind **nicht** erstellt; kein Backend bereitgestellt; keine echte Kopplung und kein TestFlight-Build. Platzhalter `person-a@example.test` und `person-b@example.test` sind keine echten Postfächer. Simulatorprofil ist nicht auf physischen iPhones installierbar. Expo SDK 54 ist laut Expo derzeit noch über Expo Go aus dem iOS App Store nutzbar, solange kompatibel. TestFlight benötigt bezahlte Apple-Developer-Mitgliedschaft. Nicht behaupten, dass ein Build oder eine Testfreigabe bereits erfolgt ist.
+
+**Tests:** Keine neue Testausführung bestätigt; vorhandene Tests nicht als frisch erfolgreich ausgegeben. Keine öffentlichen URLs oder Finanzdaten freigegeben. Produkt bleibt Haushaltsplanung ohne Überweisungen.
+
+**Nächste Schritte:** Backend- und Mobile-Verbindung in geschützter Testumgebung integrieren, Tests ausführen, echte zwei-Personen-Berechtigungen auf zwei Geräten prüfen, sichere Hosting-Entscheidung treffen, erst dann signierte TestFlight-Freigabe nach Vorliegen der Apple-Voraussetzungen. Quellen: https://docs.expo.dev/submit/testflight/ und https://docs.expo.dev/troubleshooting/expo-go-version-mismatch/.
