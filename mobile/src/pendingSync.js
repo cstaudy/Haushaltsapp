@@ -4,7 +4,7 @@ import * as SQLite from 'expo-sqlite';
 import * as SecureStore from 'expo-secure-store';
 let connection;
 const activeSyncs=new Map();
-const secretKey=id=>'pending_'+id.replace(/-/g,'_');
+const secretKey=id=>'pending_'+id; // Preserve the full request ID; no key collisions from normalization.
 async function readPayload(row){
  const key=secretKey(row.id);
  let secret=await SecureStore.getItemAsync(key);
@@ -27,16 +27,16 @@ async function db(){
 export async function enqueuePending(owner,kind,householdId,payload){
  const d=await db();
  if(!/^[A-Za-z0-9_-]{16,100}$/.test(payload.request_id||''))throw new Error('Ungültige Buchungskennung');
- const existing=await d.getFirstAsync('SELECT id FROM pending WHERE id=?',payload.request_id);
- if(existing)return;
+ const existing=await d.getFirstAsync('SELECT owner,kind,household_id FROM pending WHERE id=?',payload.request_id);
+ if(existing){if(existing.owner!==owner||existing.kind!==kind||existing.household_id!==(householdId||null))throw new Error('Buchungskennung ist bereits anders zugeordnet');const stored=await readPayload({...existing,id:payload.request_id,payload:''});if(JSON.stringify(stored)!==JSON.stringify(payload))throw new Error('Buchungskennung wurde mit anderen Daten verwendet');return;}
  const key=secretKey(payload.request_id);
  await SecureStore.setItemAsync(key,JSON.stringify(payload));
  try{
   await d.runAsync("INSERT INTO pending(id,owner,kind,household_id,payload,created_at) VALUES(?,?,?,?,?,?)",payload.request_id,owner,kind,householdId||null,'',new Date().toISOString());
- }catch(e){await SecureStore.deleteItemAsync(key).catch(()=>{});throw e}
+ }catch(e){throw e} // An orphaned secure value is safer than deleting data during an ambiguous write.
 }
 export async function listPending(owner){const d=await db();const rows=await d.getAllAsync('SELECT * FROM pending WHERE owner=? ORDER BY created_at,id',owner);return Promise.all(rows.map(async r=>({...r,payload:await readPayload(r)})))}
-export async function removePending(owner,id){const d=await db();await d.runAsync('DELETE FROM pending WHERE owner=? AND id=?',owner,id);await SecureStore.deleteItemAsync(secretKey(id))}
+export async function removePending(owner,id){const d=await db();const result=await d.runAsync('DELETE FROM pending WHERE owner=? AND id=?',owner,id);if(result.changes)await SecureStore.deleteItemAsync(secretKey(id)).catch(()=>{});}
 export async function syncPending(owner,api){
  // Share an in-flight promise for the same account to avoid concurrent replay.
  if(activeSyncs.has(owner))return activeSyncs.get(owner);
