@@ -146,3 +146,16 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [ ] Getrennt: sichere Synchronisierung zwischen den iPhones planen und bereitstellen.
 
 **Abgrenzung:** Expo Go auf beiden iPhones ist noch keine synchronisierte Zwei-Personen-App. Echte Bankzugänge niemals in die App eingeben.
+
+## Produktpriorität 2026-11-16 – verständlich, individuell, privat und gemeinsam
+
+- [x] Konkrete Kategorien statt `Sonstiges` bei Neuanlage/Umbenennung erzwingen (`6c122c9`).
+- [x] Haupt- und Unterkategorien lokal umbenennen, ohne Buchungszuordnungen zu verlieren (`dc6b73a`).
+- [ ] Alle Buchungstypen mit verständlichem Bearbeiten-/Korrigieren-Ablauf versehen; Datenhistorie schützen.
+- [ ] Fixkosten und Abos klar trennen, individuell ein-/ausblendbare Bereiche aufräumen.
+- [ ] Private und gemeinsame Datensätze in jeder relevanten Ansicht eindeutig kennzeichnen; Backend-Zugriffsregeln prüfen.
+- [ ] Startseite nach Wichtigkeit gestalten: Konten, verfügbares Geld, Fixkosten, Abos, nächste Fälligkeiten.
+- [ ] Auf iPhone mit Expo Go tatsächlich testen, Screenshots auswerten, Barrierefreiheit und Migration prüfen.
+- [ ] Erst nach Sicherheits-, Backup- und Synchronisierungsprüfung echte Finanzdaten einsetzen.
+
+**Hinweis:** Die oben als offen markierten Punkte sind ausdrücklich noch nicht fertig. Ein Windows-PC steht für den ersten Expo-Go-Test zur Verfügung.
