@@ -242,3 +242,13 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [ ] Nach Freigabe durch Apple signierten iOS-Build erzeugen, bei TestFlight einreichen und zwei Tester einladen.
 - [ ] TestFlight-App auf beiden echten iPhones installieren und manuelle Testfälle protokollieren.
 - [ ] Sichere Zwei-Personen-Synchronisierung mit separaten privaten Daten vor produktiver Nutzung integrieren und prüfen.
+
+## 2026-11-16 – kostenloser iPhone-PWA-Pfad (statt kostenpflichtigem TestFlight)
+
+- [x] Bestehende Browser-Demo mit PWA-Manifest, eigenem Icon, iPhone-Metadaten und statischem Offline-Cache ausstatten (`f86a47d`, `ead9797`, `a8a4bfb`, `37d2765`).
+- [ ] Sichere HTTPS-Bereitstellung einer **getrennten Demo** festlegen; privates GitHub-Repository nicht öffentlich machen.
+- [ ] PWA auf beiden iPhones über Safari → Teilen → Zum Home-Bildschirm installieren und Offline-Verhalten prüfen.
+- [ ] PNG-Icons für iOS-Home-Screen ergänzen und auf Geräten testen.
+- [ ] Zwei getrennte Konten und einen geteilten Haushalt mit authentifiziertem Backend integrieren; private Daten strikt abgrenzen.
+- [ ] HTTPS, sichere Secrets, Berechtigungstests, Backups und Datenschutzprüfung vor echten Haushaltsdaten abschließen.
+- [ ] Keine Bankanbindung, Überweisungen oder Zahlungsinitiation.
