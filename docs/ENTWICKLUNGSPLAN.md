@@ -403,3 +403,10 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [ ] Node-22-/PWA-Tests und CI-Lauf tatsächlich erfolgreich nachweisen.
 - [ ] Nach ausdrücklicher Freigabe separate statische HTTPS-Demo für iPhone-Browser/Zum-Home-Bildschirm vorbereiten; Repository privat lassen.
 - [ ] Zwei-Konten-Synchronisierung erst nach Backend-Sicherheits-, Backup- und Gerätetests anbieten.
+
+## 2026-11-17 – Getrennte öffentliche Browser-Demo
+
+- [x] Eigenständige statische Demo-Dateien in `public-demo/` erstellt (Commits `b0ad1c7`, `4522a19`, `b987292`, `c7ea0a1`).
+- [x] Geschlossene Pilot-Anmeldeseite aus öffentlicher Demo entfernt; statische Isolationsprüfungen ergänzt (`9318a92`).
+- [ ] Render-Arbeitsbereich vom Nutzer bestätigen lassen; erst dann statische HTTPS-Demo veröffentlichen und URL prüfen.
+- [ ] CI-/Browser-/iPhone-Tests nachweisen; ausschließlich fiktive Daten, keine Bank-API.
