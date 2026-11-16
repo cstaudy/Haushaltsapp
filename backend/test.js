@@ -30,6 +30,7 @@ try{
  assert.equal(first.status,201);assert.equal(retry.status,200);assert.equal(retry.data.id,first.data.id);assert.equal(retry.data.duplicate,true);
  assert.equal((await call('POST','/personal-entries',{...idem,amount_cents:-2000},a)).status,409);
  assert.equal((await call('GET','/personal-entries',null,a)).data.filter(x=>x.merchant==='Wiederholung').length,1);
+ assert.equal((await call('DELETE',`/personal-entries/${first.data.id}`,null,a)).status,200);
 
  assert.equal((await call('POST','/personal-entries',{amount_cents:1200,booked_on:'2026-02-30'},a)).status,400);
  assert.equal((await call('POST','/personal-entries',{amount_cents:0,booked_on:'2026-11-15'},a)).status,400);
