@@ -37,7 +37,12 @@ try{
  assert.equal((await call('GET','/personal-entries',null,a)).data.find(x=>x.id===first.data.id).amount_cents,-2150);
  assert.equal((await call('PATCH',`/personal-entries/${first.data.id}`,{amount_cents:-2150,merchant:'Korrigiert',expected_version:1,request_id:'edit_personal_123456789'},a)).data.duplicate,true);
  assert.equal((await call('PATCH',`/personal-entries/${first.data.id}`,{amount_cents:-2200,expected_version:1},a)).status,409);
- assert.equal((await call('DELETE',`/personal-entries/${first.data.id}`,null,a)).status,200);
+ const delPersonal={expected_version:2,request_id:'delete_personal_123456789'};
+ assert.equal((await call('POST',`/personal-entries/${first.data.id}/delete`,{...delPersonal,expected_version:1},a)).status,409);
+ assert.equal((await call('POST',`/personal-entries/${first.data.id}/delete`,delPersonal,a)).status,200);
+ assert.equal((await call('POST',`/personal-entries/${first.data.id}/delete`,delPersonal,a)).data.duplicate,true);
+ assert.equal((await call('POST',`/personal-entries/${first.data.id}/delete`,{...delPersonal,expected_version:3},a)).status,409);
+
 
  assert.equal((await call('POST','/personal-entries',{amount_cents:1200,booked_on:'2026-02-30'},a)).status,400);
  assert.equal((await call('POST','/personal-entries',{amount_cents:0,booked_on:'2026-11-15'},a)).status,400);
@@ -67,7 +72,12 @@ try{
  assert.equal((await call('PATCH',`/households/${hid}/entries/${sharedFirst.data.id}`,{amount_cents:1900,expected_version:1},a)).status,409);
  const hiddenId=(await call('GET',`/households/${hid}/entries`,null,b)).data.find(x=>x.amount_cents===6840).id;
  assert.equal((await call('PATCH',`/households/${hid}/entries/${hiddenId}`,{merchant:'Leak',expected_version:1},b)).status,403);
- assert.equal((await call('DELETE',`/households/${hid}/entries/${sharedFirst.data.id}`,null,a)).status,200);
+ const delHousehold={expected_version:2,request_id:'delete_household_123456789'};
+ assert.equal((await call('POST',`/households/${hid}/entries/${sharedFirst.data.id}/delete`,{...delHousehold,expected_version:1},a)).status,409);
+ assert.equal((await call('POST',`/households/${hid}/entries/${sharedFirst.data.id}/delete`,delHousehold,b)).status,403);
+ assert.equal((await call('POST',`/households/${hid}/entries/${sharedFirst.data.id}/delete`,delHousehold,a)).status,200);
+ assert.equal((await call('POST',`/households/${hid}/entries/${sharedFirst.data.id}/delete`,delHousehold,a)).data.duplicate,true);
+
  const entries=(await call('GET',`/households/${hid}/entries`,null,b)).data;
  assert.equal(entries.length,2);const privateEntry=entries.find(x=>x.amount_cents===6840);
  assert.deepEqual(Object.keys(privateEntry).sort(),['amount_cents','booked_on','id','version']);
