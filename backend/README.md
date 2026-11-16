@@ -56,3 +56,11 @@ Die Integrationstests prüfen insbesondere: fremde persönliche Buchungen sind n
 ### Änderungen bestehender Buchungen (Entwicklung)
 
 `PATCH /personal-entries/:id` erlaubt dem Eigentümer die Änderung einzelner Felder `amount_cents`, `booked_on`, `merchant` und `category`. `PATCH /households/:hid/entries/:id` erlaubt dem Autor oder einer berechtigten Haushaltsverwaltung die Änderung von `amount_cents`, `booked_on`, `visibility`, `merchant`, `category` und `notes`. Bei einer fremden Buchung mit `private_shared_funds` dürfen Administratoren ausschließlich Betrag und Datum ändern, nicht die vertraulichen Details oder die Sichtbarkeit. Betrag und Datum werden serverseitig geprüft. Diese Änderungen benötigen aktuell eine Verbindung; Offline-Änderungswarteschlange und Konfliktversionierung fehlen noch.
+
+## Browser-PWA-Anbindung (vorbereitet, noch nicht freigegeben)
+
+Für einen **einzelnen explizit erlaubten Browser-Ursprung** kann optional `PILOT_WEB_ORIGIN=https://DEINE-TEST-DOMAIN` gesetzt werden. Nur exakt dieser HTTPS-Ursprung erhält CORS-Antwortheader. Für lokale Tests sind `http://localhost:PORT` oder `http://127.0.0.1:PORT` zulässig. Ohne diese Variable werden Browser-Anfragen mit `Origin` abgewiesen. Vorab-Anfragen (`OPTIONS`) erlauben nur `GET`, `POST`, `PATCH`, `DELETE` und die Header `Authorization`, `Content-Type`.
+
+**Wichtig:** CORS ist **kein Authentifizierungs- oder Datenschutzmechanismus**. Skripte außerhalb eines Browsers können weiterhin direkte HTTP-Anfragen senden; die API muss jeden Zugriff authentifizieren und autorisieren. Ein erlaubter Ursprung allein rechtfertigt **keine** öffentliche Serverfreigabe. Für ein Netzwerk-Binding gelten weiterhin `PILOT_ALLOWED_EMAILS`, getrennte `PILOT_SETUP_CODES` und `PILOT_BEHIND_HTTPS_PROXY=1`; HTTPS-Proxy, Secrets, Backups und Sicherheitsabnahme sind zusätzlich erforderlich. **Keine echten Finanzdaten.**
+
+Der Test `backend/browser-origin.test.js` prüft zulässige und abgewiesene Browser-Ursprünge sowie Preflight-Anfragen; `npm test` führt ihn zusammen mit den bisherigen Tests aus. Ein erfolgreicher CI-Lauf muss gesondert bestätigt werden.
