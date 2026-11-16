@@ -105,3 +105,9 @@ Unter **Mehr → Einrichtung** führt ein dreistufiger Assistent zu **Konten**, 
 Unter **Mehr → Gemeinsame Finanzplanung** können zwei geplante Monatsbeiträge und beliebig benannte gemeinsame Monatsbudgets auf dem aktuellen Gerät gespeichert, geändert und entfernt werden. Die Ansicht berechnet die Beitragssumme, geplante Budgets und den unverplanten Rest automatisch. Ein negativer Rest ist erlaubt und zeigt eine Überplanung an.
 
 **Wichtig:** Diese Planung ist noch **nicht** mit dem gemeinsamen Online-Haushalt verbunden. Der Beitrag der zweiten Person ist eine manuelle Planannahme und keine von ihr bestätigte Zusage. Die Beträge sind nicht automatisch von privaten Konten abgeleitet. Die Ansicht berechnet noch **keine tatsächlichen gemeinsamen Ausgaben**, keinen Ausgleich und keine gegenseitigen Freigaben. Nur Testdaten verwenden. Die neuen Änderungen sind noch nicht auf einem echten iPhone getestet.
+
+## Ausgabenanalyse: frei wählbarer Zeitraum
+
+Unter **Analyse → Zeitraum** sind zunächst **2026-11-01 bis 2026-11-30** vorbelegt. Nach **Zeitraum auswerten** berechnet die lokale SQLite-Auswertung Einnahmen, Gesamtausgaben, Kategorien und Geschäfte für diesen Zeitraum. Start- und Enddatum sind **einschließlich**; intern wird der Folgetag des Enddatums als exklusive SQL-Grenze verwendet. Ungültige Daten und umgekehrte Intervalle werden abgewiesen. Andere Zeiträume lassen sich im Format JJJJ-MM-TT eingeben; die bisherigen Schnellfilter bleiben erhalten.
+
+Die Auswertung betrifft ausschließlich das **lokale persönliche Haushaltsbuch**, nicht die Online-Buchungen des verbundenen Haushalts. Es werden keine Beispielbuchungen automatisch angelegt. Noch nicht auf einem echten iPhone oder in einer vollständigen Expo-Build-Pipeline geprüft.
