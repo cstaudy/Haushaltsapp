@@ -27,7 +27,7 @@
 ## 2. Bewusst gemeinsamer Haushalt
 
 1. A legt **einen** gemeinsamen Haushalt an.
-2. A lädt **nur** B über ihre freigegebene E-Mail-Adresse ein. B öffnet nach eigener Anmeldung **Meine Einladungen laden** und nimmt die Einladung im eigenen Konto an. A darf die Einladung nicht im eigenen Posteingang sehen; ein fremdes Konto darf sie nicht annehmen.
+2. A öffnet im gemeinsamen Haushalt **Persönlich einladen** und lädt **nur** B über ihre freigegebene E-Mail-Adresse ein. B öffnet nach eigener Anmeldung **Meine Einladungen laden** und nimmt die Einladung im eigenen Konto an. A darf die Einladung nicht im eigenen Posteingang sehen; ein fremdes Konto darf sie nicht annehmen.
 3. A legt eine ausdrücklich gemeinsame Testausgabe von 20,00 € an. Sie muss auf **beiden** Geräten erscheinen.
 4. A legt eine Ausgabe aus gemeinsamen Mitteln mit **privaten Details** an. B darf nur die erlaubten Finanzdaten, nicht Händler/Kategorie/Notizen sehen.
 5. App auf beiden Geräten neu starten und Anzeige/Sync erneut prüfen.
@@ -72,3 +72,13 @@ npm test
 Der Test verwendet temporäre SQLite-Datenbanken. Erwartet werden **null fehlgeschlagene Tests**. Insbesondere `pilot.test.js` (Anmeldung, Rechte, Datenschutz, doppelte Anfragen) und `pilot-config.test.js` (Startverweigerung bei fehlender Konfiguration) müssen erfolgreich sein. Ein fehlgeschlagener Test ist eine **Freigabesperre**, keine Warnung.
 
 **Aktueller Nachweisstatus:** Die Testfälle wurden ins Repository committed, ein tatsächlich erfolgreicher Lauf ist noch nicht dokumentiert. Keine grünen Ergebnisse behaupten, solange sie nicht anhand des Workflows oder eines echten Node-Testprotokolls überprüft wurden.
+
+## 6. Einladung – konkrete iPhone-Bedienfolge
+
+1. **iPhone A:** Mit erstem Testkonto anmelden, Haushalt öffnen und unter **Persönlich einladen** die zweite freigegebene E-Mail-Adresse eintragen. **Einladung senden** drücken.
+2. **iPhone B:** Mit zweitem Testkonto anmelden und **Meine Einladungen laden** drücken. Der Haushalt muss als offene persönliche Einladung erscheinen.
+3. **iPhone B:** **Einladung annehmen** drücken. Der Haushalt muss danach auf beiden Geräten als gemeinsamer Haushalt sichtbar sein.
+4. Erneut **Meine Einladungen laden** drücken: Die angenommene Einladung darf nicht mehr offen angezeigt werden.
+5. **Negativprüfung:** Ohne Anmeldung ist der Posteingang nicht abrufbar; Person A darf die Einladung nicht anstelle von B annehmen.
+
+Die veralteten Code-Schaltflächen sind aus der mobilen Oberfläche entfernt; das Backend behält alte Code-Endpunkte ausschließlich für lokale Entwicklungsumgebungen außerhalb des geschlossenen Piloten. **Dieser Ablauf ist implementiert, aber noch nicht auf zwei Geräten abgenommen.**
