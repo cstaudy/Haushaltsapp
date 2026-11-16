@@ -128,3 +128,12 @@ Die Ausgleichsrechnung (z. B. 50/50) ist **optional** und darf nicht ungefragt e
 - Übersicht je Monat: gemeinsam verfügbar, geplant, tatsächlich ausgegeben (nach Kategorie und zahlender Person), vorgemerkt/unbestätigt, bereits gebunden, Restbudget und optional Ausgleich. Geplante und tatsächliche Ausgaben sind **unterschiedliche Kennzahlen**.
 - Eine Änderung an gemeinsamen Beiträgen oder Budgetregeln soll transparent und von den betroffenen Personen bestätigbar sein; persönliche Daten bleiben unabhängig davon privat.
 - **Implementierungsstatus:** Dieses gemeinsame Beitrags- und Budgetmodell ist als Ziel spezifiziert, noch nicht in der nativen App oder im Online-Backend vollständig umgesetzt.
+
+## Gemeinsame Bereichsauswertung und freiwilliger Kostenausgleich
+
+- Im gemeinsamen Haushalt sind ausdrücklich geteilte Ausgaben **tabellarisch nach Zeitraum, Bereich/Kategorie, Buchung und zahlender Person** sichtbar. Kategorieansicht: Gesamtausgaben, von Person A bezahlt, von Person B bezahlt, jeweiliger vereinbarter Sollanteil und Differenz. Die Summe der Einzelbuchungen muss mit den Bereichs- und Haushaltsgesamtwerten übereinstimmen.
+- **Erfasst von** und **bezahlt von** sind getrennte Datenfelder. Ein Eintrag darf nicht ohne Beleg der zahlenden Person zugerechnet werden, nur weil diese ihn erfasst hat. Private Einträge und geschützte Details dürfen nicht über Auswertungen offengelegt werden.
+- Die Aufteilung ist **optional**, pro gemeinsamem Haushalt bzw. Bereich konfigurierbar: 50/50, frei vereinbarte Prozentwerte oder keine Aufteilung. Die Anteile müssen zusammen 100 % ergeben. Korrekturen müssen transparent nachvollziehbar sein und eine erneute Zustimmung auslösen, falls eine Bestätigung aktiviert ist.
+- Beispiel: Lebensmittel 300 €, A zahlt 180 €, B zahlt 120 €. Bei 50/50 soll jede Person 150 € tragen. Der **optionale** Ausgleich wäre B an A 30 €. Kein automatischer Zahlungsauftrag, keine automatische Schuld und keine wertende Formulierung.
+- Geplante Budgets, tatsächliche Zahlungen und rechnerische Ausgleichsvorschläge getrennt ausweisen; bei fehlendem Zahler keine scheinbar präzise Ausgleichsberechnung. Aufteilung darf auch vollständig deaktiviert werden.
+- **Status:** Die derzeitige Online-Testübersicht gruppiert nur nach erfassender Person, nicht nach tatsächlich zahlender Person. Zahlerfeld, Kategorieauswertung und optionale Ausgleichsberechnung sind noch umzusetzen.
