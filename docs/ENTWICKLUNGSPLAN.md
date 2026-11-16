@@ -316,3 +316,12 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [ ] CI- und End-to-End-Tests tatsächlich ausführen; zwei Konten auf getrennten Geräten testen.
 - [ ] Persönliche und gemeinsame Buchungen sicher per API anzeigen/erfassen; private Daten strikt trennen.
 - [ ] Sichere HTTPS-Bereitstellung, Datenschutzprüfung, Backup und iPhone-Installation vorbereiten.
+
+## 2026-11-17 – getrennte Buchungsansichten im Browser-Pilot
+
+- [x] Nur-Lesen-Ansicht für private Buchungen der angemeldeten Person ergänzt (`0f7842e`).
+- [x] Haushaltsauswahl und gemeinsame Buchungsansicht mit Kennzeichnung verborgener privater Details ergänzt (`0f7842e`).
+- [x] Statische PWA-Prüfungen um getrennte Ansichten erweitert (`d6cc541`).
+- [ ] CI tatsächlich prüfen und Datenschutz-End-to-End-Test mit zwei Konten durchführen.
+- [ ] Sichere Buchungserfassung mit expliziter Freigabe, serverseitiger Validierung und Idempotenz ergänzen.
+- [ ] HTTPS-Pilotserver, Backup und zwei iPhones vor Nutzung mit realen Daten abnehmen.
