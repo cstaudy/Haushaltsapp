@@ -184,3 +184,9 @@ Das Formular **Neue Buchung** bietet für Ausgaben optional Kamera, Galerie oder
 - `mobile/tests/receiptFiles.test.cjs` ergänzt Cent-Rechentests; GitHub Actions unter `.github/workflows/mobile-unit-tests.yml` führt die Node-Tests bei passenden Änderungen automatisch aus.
 
 **Verbleibende Einschränkungen:** MIME wird aus Picker-Metadaten abgeleitet und nicht anhand von Dateisignaturen verifiziert. Kein iPhone-/Expo-End-to-End-Test, keine umfassende Datenbank-Integrationstest-Suite, keine atomare Transaktion zwischen Dateisystem und SQLite, keine verschlüsselte Dokumentablage oder Backup-/Sync-Strategie. GitHub Actions wurde angelegt; der erfolgreiche Workflow-Lauf ist noch nicht bestätigt.
+
+## Buchungsjournal und Stornierung
+
+Unter **Mehr → Buchungsjournal** zeigt die App bis zu 100 aktuelle Buchungen des ausgewählten Haushalts, mit Datum, Betrag, Beschreibung bzw. Geschäft, Kategorien und Beleganzahl. `voidBooking` markiert eine Einnahme/Ausgabe innerhalb einer SQLite-Transaktion als `void_income` bzw. `void_expense`; die ursprüngliche Buchung und zugeordnete Belege bleiben für die Nachvollziehbarkeit erhalten. Bereits stornierte Buchungen können nicht erneut storniert werden. Berichte verwenden weiterhin nur `income` und `expense`, wodurch stornierte Buchungen aus aktiven Summen fallen. **Keine Löschung des Buchungsverlaufs.**
+
+**Wichtige Abgrenzung:** Einnahmen/Ausgaben im bisherigen lokalen Journal verändern die manuell gepflegten Kontostände **nicht automatisch**. Deshalb passt auch eine Stornierung keinen Kontostand an. Dies ist keine vollständige doppelte Buchführung und noch kein Kontoabgleich. Bevor echte Konto-Abbuchungen eingebaut werden, sind Kontozuordnung, Transaktionsjournal, idempotente Buchung und automatische Gegenbuchungen erforderlich. Integrationstests und iPhone-Test stehen noch aus.
