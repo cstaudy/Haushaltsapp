@@ -90,3 +90,15 @@ Eine zuverlässige Haushalts-Finanzapp für den Projektinhaber und seine Freundi
 **Prüfstatus:** Commits auf GitHub gespeichert. Kein bestätigter erfolgreicher Testlauf, kein gehosteter TLS-Server, kein iOS-TestFlight-Build. **Noch nicht für echte Anmeldung auf den iPhones freigegeben.**
 
 **Nächster Schritt:** GitHub Actions für `backend-tests.yml` und `mobile-unit-tests.yml` tatsächlich auswerten; gegebenenfalls Fehler beheben. Danach sichere HTTPS-Hosting-Konfiguration und Zwei-Personen-Registrierung Ende-zu-Ende testen. Nicht nach echten E-Mail-Adressen oder Geheimnissen im Chat fragen, solange kein sicherer Bereitstellungsweg vorhanden ist.
+
+## Aktualisierung 2026-11-16 – Startkonfigurationstests und iPhone-Abnahme
+
+**Commits:** `31e902376b8bd1c4e9cc6af62dd4cb1c36333ef7`, `a5d1e9e32fa81a3979eaaf7123ec79a92afea37a`, `be1c750d24b2d81da9610db6f042bf78d3b613a0`, `47f00648ed5097638cd69df6358ba2a60f128713`.
+
+**Geänderte Dateien:** `backend/pilot-config.test.js` (neu), `backend/package.json`, `.github/workflows/backend-tests.yml`, `docs/ERSTER-IPHONE-TEST.md` (neu).
+
+**Ergebnis:** Neue eigenständige Node-Tests starten das Backend in isolierten Unterprozessen und prüfen das sichere Scheitern bei fehlenden/identischen Pilot-Setup-Codes, fehlender Netzwerk-Proxy-Bestätigung und fehlender E-Mail-Allowlist. Diese Tests laufen nun bei `npm test` mit und werden von GitHub Actions auf Syntax geprüft. Ausführliche iPhone-Abnahmecheckliste mit Registrierung, privaten/gemeinsamen Buchungen, vertraulichen Details, Entzug, Offline-Test und manuellem VKB-Konto erstellt.
+
+**Prüfstatus:** Änderungen in GitHub committed; **kein bestätigter erfolgreicher CI-Testlauf**, keine sichere Bereitstellung, kein TestFlight-Build. Noch keine iPhone-Anmeldung freigegeben.
+
+**Nächster Schritt:** Tatsächliche CI-Ergebnisse für Backend und Mobile prüfen; eventuelle Fehler beheben; sichere Einladungszustellung und HTTPS-Hosting implementieren; erst danach echte Geräteanmeldung anhand `docs/ERSTER-IPHONE-TEST.md`.
