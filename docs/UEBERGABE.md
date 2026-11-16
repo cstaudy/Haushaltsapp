@@ -298,3 +298,13 @@ Eine zuverlässige Haushalts-Finanzapp für den Projektinhaber und seine Freundi
 **Offen:** Es gibt **noch keinen bereitgestellten HTTPS-Link**. GitHub-Repository bleibt privat. Keine Freigabe zur Veröffentlichung des Codes oder der Demo erhalten. Zwei echte private Konten und sichere serverseitige Rechte sind noch nicht mit der PWA verbunden. Es wurden keine automatisierten Tests oder iPhone-Installationen ausgeführt. SVG-Icon als Apple-Touch-Icon auf echten Geräten verifizieren; für bestmögliche Kompatibilität später PNG-Icons ergänzen.
 
 **Nächste Schritte:** Hosting-Entscheidung für ausschließlich statische, datenschutzgeprüfte Demo (keine Veröffentlichung des privaten Repos ohne Zustimmung); HTTPS-Bereitstellung und Installation auf zwei iPhones testen; danach Login, Backend, sichere Synchronisierung und Zwei-Personen-Zugriffsrechte implementieren und testen. Bis dahin nur fiktive Werte.
+
+## Aktualisierung 2026-11-16 – Projektfertigstellung und Qualitätsprüfungen
+
+**Commits:** `66491ff2dd08cf07c70d3eec0ebf4f3f2baf912a` (`.github/workflows/project-quality.yml`), `860a67d154738a6b59d2831201f91accd112cd63` (`scripts/check-pwa.cjs`), `0583d176c1ec76e4f2f1996e50d040b2af01bb77` (`docs/PROJEKT-FERTIGSTELLUNG.md`).
+
+**Ergebnis:** CI-Workflow für Node-22-Backend-Integrationstests und statische PWA-Shell-Prüfungen ergänzt; zentrales Architektur-/Meilenstein-/Abnahmedokument angelegt. Native Expo-App und Browser-PWA bleiben separate Oberflächen, sollen später dieselben geprüften API-Verträge nutzen. Verbindliche Regel: nach **jeder** Entwicklungsänderung beide Dateien `docs/UEBERGABE.md` und `docs/ENTWICKLUNGSPLAN.md` aktualisieren.
+
+**Tests:** Workflow wurde hinzugefügt, aber **kein erfolgreicher CI-Lauf bestätigt**; keine iPhone-Installation und keine End-to-End-Tests durchgeführt.
+
+**Risiken/offen:** PWA noch ohne gehosteten HTTPS-Link und Zwei-Personen-Synchronisierung; Backend nicht produktionssicher; keine realen Testkonten; keine öffentliche Freigabe. Nächster Schritt: CI-Ergebnis kontrollieren und Fehler beheben, danach API-Vertrag und sichere PWA-Authentifizierung entwickeln. Nur fiktive Daten.
