@@ -60,3 +60,15 @@ Eine Buchung benötigt eindeutige ID, Konto, Betrag, Währung, Datum, Typ, Kateg
 - Beleg- und Bankvorschläge müssen vor der Übernahme kontrollierbar und korrigierbar sein; Herkunft und Änderungen nachvollziehbar.
 - Gemeinsame Haushaltsdaten dürfen private Buchungsdetails nicht offenlegen.
 - Diese Navigation ist eine Zielvorgabe; die bestehende native App verwendet noch andere Tabs.
+
+## Universeller Dokumentenimport (verbindliche Erweiterung)
+
+**Nicht nur Kassenbons:** Nutzer können Fotos aufnehmen, vorhandene Bilder/Screenshots auswählen und Dateien (insbesondere PDF, JPG, PNG, CSV; weitere unterstützte Formate nach Prüfung) für alle Finanzbereiche importieren. Die Eingangsansicht fragt nach dem Dokumenttyp oder schlägt ihn vor: Kassenbon, Rechnung, Kreditvertrag/Kreditinformation, Versicherungsvertrag, Mietvertrag, Gehaltsabrechnung, Kontoauszug, sonstiges Dokument. Der Import kann sowohl zentral unter **Mehr → Dokumente** als auch kontextbezogen bei Konto, Kredit, Fixkosten oder Buchung gestartet werden.
+
+**Ablauf:** (1) Quelle auswählen, (2) Original lokal sicher speichern, (3) Inhalt nur nach Zustimmung auslesen, (4) Dokumenttyp und Felder als *Vorschlag* erkennen, (5) Original neben bearbeitbaren Feldern anzeigen, (6) Nutzer bestätigt Ziel und Werte, (7) erst danach Konto/Kredit/Fixkosten/Buchung aktualisieren. Bei mehreren Dokumenten zu einem Vorgang Widersprüche anzeigen, nicht still überschreiben. Herkunft, Datum, Korrekturen und Verknüpfung zum Original dokumentieren. Keine automatische Buchung aus einer bloßen Rechnung oder einem Kreditvertrag.
+
+**Feldvorschläge:** Kredit: Kreditgeber, Vertragsnummer (geschützt), Ursprungsbetrag, Restschuld mit Stichtag, Soll-/Effektivzins, Rate, Fälligkeit, Laufzeit, Sondertilgung. Versicherung/Fixkosten: Anbieter, Betrag, Intervall, Fälligkeit, Laufzeit/Kündigungsfrist. Gehalt: Arbeitgeber, Netto, Auszahlungstag. Kontoauszug: Konto, Anfangs-/Endsaldo, Zeitraum und Transaktionen mit Dublettenprüfung. Kassenbon: Geschäft, Datum, Gesamtbetrag und Einzelpositionen. Unklare Werte als unbekannt markieren statt raten.
+
+**Sicherheit:** Vor OCR oder externer KI-Verarbeitung Einwilligung und Anbieter/Verarbeitungsort offenlegen. Standardmäßig keine ungefragte Cloud-Übertragung. Dateien nur mit geeigneter lokaler Verschlüsselung, Zugriffskontrolle und Lösch-/Exportmöglichkeit speichern; besonders sensible Angaben maskieren. Mehrseitige PDFs, schlechte Fotos und passwortgeschützte Dateien mit verständlichen Fehlerhinweisen behandeln. Vor einer produktiven Freigabe Datenschutz- und Sicherheitstests durchführen.
+
+**Implementierungsphasen:** A) Universeller Import-Einstieg und Dokumenttyp-Zuordnung; B) sichere lokale Dateiablage und Vorschau; C) Extraktion/OCR und Freigabeformular je Dokumenttyp; D) konsistente Verbuchung/Verknüpfung, Dubletten und Synchronisation. Bis B–D umgesetzt sind, keine automatische Erkennung oder dauerhafte sichere Ablage versprechen.
