@@ -31,6 +31,11 @@ test('closed pilot: only two approved identities can register, log in and join',
   assert.equal((await call('POST','/invitations/accept',{token:invitation.data.development_token},partner)).status,200);
   const privateWrite=await call('POST','/personal-entries',{amount_cents:-1250,booked_on:'2026-11-16',merchant:'Nur privat',request_id:'pilot-private-001'},owner);
   assert.equal(privateWrite.status,201);
+  const duplicatePrivate=await call('POST','/personal-entries',{amount_cents:-1250,booked_on:'2026-11-16',merchant:'Nur privat',request_id:'pilot-private-001'},owner);
+  assert.equal(duplicatePrivate.status,200,'retry must not create duplicate private expense');
+  assert.equal(duplicatePrivate.data.id,privateWrite.data.id);
+  const changedRetry=await call('POST','/personal-entries',{amount_cents:-999,booked_on:'2026-11-16',merchant:'Nur privat',request_id:'pilot-private-001'},owner);
+  assert.equal(changedRetry.status,409,'same request key with changed amount must be rejected');
   const ownerPrivate=await call('GET','/personal-entries',null,owner);
   const partnerPrivate=await call('GET','/personal-entries',null,partner);
   assert.equal(ownerPrivate.status,200);assert.equal(partnerPrivate.status,200);
@@ -38,6 +43,9 @@ test('closed pilot: only two approved identities can register, log in and join',
   assert.equal(partnerPrivate.data.some(entry=>entry.id===privateWrite.data.id),false,'private booking must never leak to partner');
   const sharedWrite=await call('POST',`/households/${household}/entries`,{amount_cents:-2000,booked_on:'2026-11-16',visibility:'shared',merchant:'Gemeinsam',request_id:'pilot-shared-001'},owner);
   assert.equal(sharedWrite.status,201);
+  const duplicateShared=await call('POST',`/households/${household}/entries`,{amount_cents:-2000,booked_on:'2026-11-16',visibility:'shared',merchant:'Gemeinsam',request_id:'pilot-shared-001'},owner);
+  assert.equal(duplicateShared.status,200,'retry must not create duplicate shared expense');
+  assert.equal(duplicateShared.data.id,sharedWrite.data.id);
   const partnerShared=await call('GET',`/households/${household}/entries`,null,partner);
   assert.equal(partnerShared.status,200);
   assert.equal(partnerShared.data.some(entry=>entry.id===sharedWrite.data.id),true,'explicitly shared booking must be visible to partner');
