@@ -1,0 +1,33 @@
+name: Browser-Demo-Check
+on:
+  push:
+    paths:
+      - 'docs/demo/**'
+      - '.github/workflows/demo-check.yml'
+  pull_request:
+    paths:
+      - 'docs/demo/**'
+      - '.github/workflows/demo-check.yml'
+jobs:
+  check-demo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate browser demo JavaScript syntax
+        run: |
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const html = fs.readFileSync('docs/demo/index.html','utf8');
+          const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)];
+          if (scripts.length !== 1) throw new Error('Expected exactly one inline script');
+          fs.writeFileSync('/tmp/haushaltsapp-demo-check.js',scripts[0][1]);
+          NODE
+          node --check /tmp/haushaltsapp-demo-check.js
+          node --check docs/demo/sw.js
+      - name: Validate required PWA files
+        run: |
+          node -e "const fs=require('fs');const m=JSON.parse(fs.readFileSync('docs/demo/manifest.webmanifest'));if(m.display!=='standalone')process.exit(1)"
+          test -s docs/demo/icon.svg
