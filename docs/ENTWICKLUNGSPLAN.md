@@ -389,3 +389,10 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [x] Statische Prüfungen für drei getrennte Erfolgs-/Refresh-Fehlermeldungen ergänzt (`ea43478`).
 - [ ] Fehlerfälle bei langsamer/unterbrochener Verbindung automatisiert und im Browser testen.
 - [ ] GitHub Actions/Node-22-Testlauf erfolgreich nachweisen und Zwei-Konten-HTTPS-Pilot prüfen.
+
+## 2026-11-17 – Idempotenz bei verlorenen Antworten
+
+- [x] Integrationstest für wiederholtes Erstellen nach verlorener Antwort ohne Doppelbuchung ergänzt (`33a3e0a`).
+- [x] Tests für Payload-Konflikt bei gleichem Schlüssel, getrennte Schlüsselbereiche pro Konto, einmalige Versionssteigerung bei wiederholtem PATCH und wiederholtes Löschen ergänzt.
+- [ ] Testlauf unter Node 22 und CI-Auswertung tatsächlich nachweisen.
+- [ ] Browser- und Zwei-Geräte-Netzwerkfehlertests mit fiktiven Daten durchführen.
