@@ -114,3 +114,17 @@ Eine zuverlässige Haushalts-Finanzapp für den Projektinhaber und seine Freundi
 **Prüfstatus:** Commits auf GitHub gespeichert. Abfrage von Workflow-Läufen für den letzten Commit ergab **keine zugeordneten Pull-Request-Läufe**; das beweist weder Erfolg noch Fehlschlag der Push-Workflows. **Kein bestätigter erfolgreicher Testlauf** und noch keine iPhone-Freigabe.
 
 **Nächster Schritt:** GitHub Actions unter `https://github.com/cstaudy/Haushaltsapp/actions` direkt prüfen oder `cd backend && npm test` mit Node 22 in vertrauenswürdiger Umgebung ausführen. Danach Fehler beheben, sichere Einladung und HTTPS-Bereitstellung fertigstellen, iPhone-Build erstellen und erst dann die beiden Pilotkonten anmelden.
+
+## Aktualisierung 2026-11-16 – persönliche Einladungen im angemeldeten Konto
+
+**Commits:** `2f420d218278f1353409d3ea90b9d99446748399`, `08ca65eda48356a286e74fae90f669fd08e71586`, `c55b27090b4da762426faf904468127a29cd09e2`, `a9d48a6561b2d68b196ea41103136dd516cb78e4`, `f6c53df3cecbb514681901d78e729dd6680471f8`.
+
+**Geänderte Dateien:** `backend/server.js`, `backend/pilot.test.js`, `mobile/src/householdApi.js`, `mobile/src/SharedHouseholds.js`, `docs/ERSTER-IPHONE-TEST.md`.
+
+**Ergebnis:** Im geschlossenen Zwei-Personen-Pilot gibt die Einladungserstellung keinen `development_token` mehr zurück. Neue authentifizierte Endpunkte `GET /invitations/inbox` und `POST /invitations/accept-by-id` liefern nur an die eingeladene E-Mail gebundene Einladungen bzw. erlauben nur deren Annahme. Mobile Oberfläche enthält **Meine Einladungen laden** und **Einladung annehmen**. Tests decken fehlende Token-Exposition, isolierte Posteingänge, unberechtigte Annahme und Einmaligkeit ab.
+
+**Prüfstatus:** GitHub-Commits erfolgreich; **kein bestätigter erfolgreicher Node-/GitHub-Actions-Testlauf**, kein HTTPS-Testserver und kein installierter iPhone-Build. Code ist nicht gleich Gerätefreigabe.
+
+**Offene Risiken:** Der alte Entwicklungs-Code-Einladungsweg bleibt für lokale Nicht-Pilot-Umgebungen vorhanden. Die mobile Oberfläche zeigt auch noch Entwicklungs-Code-Bedienelemente, die im geschlossenen Pilot 403 liefern; diese vor TestFlight ausblenden. Authentifizierung/Session-Sicherheit und tatsächliche Synchronisierung auf Geräten müssen noch verifiziert werden.
+
+**Nächster Schritt:** CI-Teststatus real prüfen, mobile Einladungselemente für geschlossenen Pilot aufräumen, sichere HTTPS-Infrastruktur und TestFlight vorbereiten. Abnahme in `docs/ERSTER-IPHONE-TEST.md`.
