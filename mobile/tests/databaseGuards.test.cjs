@@ -44,3 +44,10 @@ test('budget spending counts only active expense entries',()=>{
  const fn=body('getPeriodReport');
  assert.match(fn,/e\.kind='expense' AND a\.category_id=b\.category_id/);
 });
+
+test('account-linked postings and transfers reject nonnumeric account identifiers',()=>{
+ const booking=body('saveAccountLinkedBooking');
+ const transfer=body('transferBetweenAccounts');
+ for(const expression of ['Number.isSafeInteger(householdId)','Number.isSafeInteger(accountId)'])assert.ok(booking.includes(expression));
+ for(const expression of ['Number.isSafeInteger(householdId)','Number.isSafeInteger(fromId)','Number.isSafeInteger(toId)'])assert.ok(transfer.includes(expression));
+});
