@@ -364,3 +364,15 @@ Eine zuverlässige Haushalts-Finanzapp für den Projektinhaber und seine Freundi
 **Tests:** Prüfcode aktualisiert, aber **nicht ausgeführt**; keine bestätigten CI-Läufe, keine zwei iPhones und keine End-to-End-Verbindung. Browser-Oberfläche ist nicht produktionsreif.
 
 **Offen/Risiken:** Login benötigt separat konfiguriertes geschlossenes HTTPS-Backend; keine öffentliche Bereitstellung; lokale Demo-Buchungen bleiben vollständig unsynchronisiert. Keine echten Finanzdaten, kein Banking. Nächster Schritt: Tests verifizieren, sichere private/gemeinsame Buchungsansichten aus der API ergänzen und Privatsphäre auf zwei Testkonten prüfen.
+
+## 2026-11-17 – Servergestützte Leseansichten für private und gemeinsame Buchungen
+
+**Commits:** `0f7842ef2cfa37ab3a9302c6d5e2bb779c250167` (`docs/browser-test/pilot-login.html`), `d6cc541b502f16f16880a185d6595a11f22ad8b4` (`scripts/check-pwa.cjs`).
+
+**Ergebnis:** Getrennte Nur-Lesen-Ansichten im geschlossenen Browser-Pilot für `GET /personal-entries` und `GET /households/:id/entries`, mit Auswahl eines eigenen Haushalts. Anzeige als Datum, EUR-Betrag und nur serverseitig freigegebene Details. Für fremde `private_shared_funds`-Buchungen wird „Private Details verborgen“ angezeigt. Keine Speicherung der geladenen Serverdaten in LocalStorage, keine automatische Übernahme lokaler Demo-Einträge. Statische Prüfungen ergänzt.
+
+**Tests:** Statische Checks ergänzt, aber **nicht ausgeführt**; CI-Lauf und Zwei-Konten-End-to-End-Test nicht bestätigt. Keine iPhone-Abnahme.
+
+**Risiken:** Datenschutz hängt von Backend-Berechtigungsprüfungen ab, nicht von versteckten UI-Feldern. Pilotoberfläche erfordert separat eingerichtetes HTTPS-Backend; keine öffentliche Freigabe, kein Hosting und keine produktive Synchronisierung. Der Sondermodus `private_shared_funds` zeigt Betrag/Datum an andere Mitglieder und muss fachlich abgenommen werden. Nur fiktive Daten.
+
+**Nächste Schritte:** CI und Backend-Berechtigungstests verifizieren; UI mit zwei Testkonten prüfen; Schreibformular für persönliche/gemeinsame Buchungen mit expliziter Sichtbarkeit und stabilen Request-IDs ergänzen; Fehler-/Offlinefälle absichern; erst danach iPhone-Testfreigabe.
