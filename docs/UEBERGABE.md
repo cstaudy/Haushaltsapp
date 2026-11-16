@@ -460,3 +460,13 @@ Eine zuverlässige Haushalts-Finanzapp für den Projektinhaber und seine Freundi
 **Tests:** Änderungen committed, **nicht lokal ausgeführt**. Kein bestätigter grüner CI-Lauf oder Zwei-Geräte-End-to-End-Test. Netzwerkfehler vor Empfang einer Serverbestätigung bleiben naturgemäß ungewiss; die UUID-Wiederholungslogik dient diesem Fall.
 
 **Nächste Schritte:** CI-/Node-22-Tests tatsächlich ausführen, Browser-Fehlerfälle gezielt simulieren, zwei getrennte Konten und HTTPS-Backend abnehmen. Bis dahin nur fiktive Daten.
+
+## 2026-11-17 – Wiederholungsversuche nach verlorener Serverantwort
+
+**Commit:** `33a3e0aeadf654e0aeb01e3d835d1b4646a8acd6` (`backend/pilot.test.js`).
+
+**Ergebnis:** Integrationstest ergänzt, der einen verlorenen Antwortempfang nach erfolgreicher Verarbeitung simuliert: identischer `request_id`-Wiederholungsversuch für `POST /personal-entries` muss dieselbe ID ohne Doppelbuchung liefern; veränderter Payload mit gleichem Schlüssel muss 409 ergeben. Zwei Konten dürfen gleiche Schlüssel unabhängig voneinander verwenden. Für `PATCH /personal-entries/:id` wird nach Retry die Version 2 statt 3 erwartet; veränderter Retry muss 409 liefern. Versioniertes Löschen wird zweimal mit gleichem Schlüssel aufgerufen und muss ohne wiederkehrende Buchung bestätigt werden.
+
+**Tests:** Testcode committed, **nicht ausgeführt**. Kein bestätigter GitHub-Actions-/Node-22-Lauf, keine echte Netzunterbrechung oder Zwei-iPhone-Abnahme. Die Simulation wiederholt Requests, nicht den tatsächlichen Transportabbruch.
+
+**Nächste Schritte:** Automatisierte Tests in Node 22 ausführen und CI nachweisen, dann Verbindungsabbrüche im Browser mit zwei Testkonten simulieren; HTTPS, Backup/Restore und Datenschutz vor echten Daten abnehmen.
