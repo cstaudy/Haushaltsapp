@@ -17,10 +17,20 @@ export async function removePending(owner,id){const d=await db();await d.runAsyn
 export async function syncPending(owner,api){
  const pending=await listPending(owner);let sent=0;
  for(const item of pending){
-  if(item.kind==='personal')await api.addPersonalEntry(item.payload);
-  else if(item.kind==='household')await api.addHouseholdEntry(item.household_id,item.payload);
-  else throw new Error('Unbekannter Warteschlangentyp');
+  try{
+   if(item.kind==='personal')await api.addPersonalEntry(item.payload);
+   else if(item.kind==='household')await api.addHouseholdEntry(item.household_id,item.payload);
+   else throw new Error('Unbekannter Warteschlangentyp');
+  }catch(error){
+   // Never silently discard an unconfirmed entry. Stop on the first error:
+   // 401 = login required, 403/409/4xx = user intervention required,
+   // network/5xx = retry later. Later entries stay in order.
+   return {sent,remaining:pending.length-sent,error:{
+    status:error.status||null,
+    message:error.message||'Übertragung fehlgeschlagen'
+   }};
+  }
   await removePending(owner,item.id);sent++;
  }
- return sent;
+ return {sent,remaining:0,error:null};
 }
