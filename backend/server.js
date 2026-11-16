@@ -48,6 +48,18 @@ function createOnce(userId,key,scope,payload,insert){
   db.exec('COMMIT');return result;
  }catch(e){db.exec('ROLLBACK');throw e}
 }
+function updateOnce(userId,key,scope,payload,apply){
+ if(!key)return apply();
+ const hash=digest(JSON.stringify([scope,payload]));
+ db.exec('BEGIN IMMEDIATE');
+ try{
+  const old=query('SELECT payload_hash,entry_id FROM request_dedup WHERE user_id=? AND request_key=?',userId,key);
+  if(old){if(old.payload_hash!==hash)fail(409,'Anfrageschlüssel bereits für andere Daten verwendet');db.exec('COMMIT');return {id:old.entry_id,duplicate:true}}
+  const result=apply();
+  run('INSERT INTO request_dedup VALUES(?,?,?,?)',userId,key,hash,result.id);
+  db.exec('COMMIT');return result;
+ }catch(e){db.exec('ROLLBACK');throw e}
+}
 const versionOk=v=>Number.isSafeInteger(v)&&v>=1;
 const optionalText=(v,max)=>v===undefined||v===null||(typeof v==='string'&&v.length<=max);
 const limits=new Map();
@@ -104,8 +116,11 @@ async function handler(req,res){try{
  if(m==='POST'&&p==='/personal-entries'){
   if(!amountOk(b.amount_cents)||!dateOk(b.booked_on)||!optionalText(b.merchant,120)||!optionalText(b.category,80)||!requestKeyOk(b.request_id))fail(400,'Ungültiger Betrag, Datum, Text oder Anfrageschlüssel');const payload=[b.amount_cents,b.booked_on,b.merchant||null,b.category||null];const result=createOnce(userId,b.request_id,'personal',payload,()=>{const id=uid();run('INSERT INTO personal_entries(id,owner_id,amount_cents,booked_on,merchant,category) VALUES(?,?,?,?,?,?)',id,userId,...payload);return {id}});return send(res,result.duplicate?200:201,result)}
  if(m==='GET'&&p==='/personal-entries')return send(res,200,all('SELECT e.id,e.amount_cents,e.booked_on,e.version,e.merchant,e.category,d.request_key request_id FROM personal_entries e LEFT JOIN request_dedup d ON d.entry_id=e.id AND d.user_id=e.owner_id WHERE e.owner_id=? ORDER BY e.booked_on DESC',userId));
- match=p.match(/^\\/personal-entries\\/([^/]+)$/);
+ match=p.match(/^\/personal-entries\/([^/]+)$/);
  if(m==='PATCH'&&match){
+  if(!requestKeyOk(b.request_id))fail(400,'Ungültiger Anfrageschlüssel');
+  const payload=[b.expected_version,b.amount_cents,b.booked_on,b.merchant,b.category];
+  const result=updateOnce(userId,b.request_id,'personal_update:'+match[1],payload,()=>{
   const current=query('SELECT * FROM personal_entries WHERE id=? AND owner_id=?',match[1],userId);
   if(!current)fail(404,'Buchung nicht gefunden');
   if(!versionOk(b.expected_version))fail(400,'Buchungsversion erforderlich');
@@ -116,13 +131,18 @@ async function handler(req,res){try{
   if(!amountOk(amount)||!dateOk(booked)||!optionalText(merchant,120)||!optionalText(category,80))fail(400,'Ungültige Buchungsdaten');
   const updated=run('UPDATE personal_entries SET amount_cents=?,booked_on=?,merchant=?,category=?,version=version+1 WHERE id=? AND owner_id=? AND version=?',amount,booked,merchant,category,match[1],userId,b.expected_version);
   if(!updated.changes)fail(409,'Buchung wurde zwischenzeitlich geändert. Bitte aktualisieren.');
-  return send(res,200,{id:match[1],updated:true,version:b.expected_version+1});
+  return {id:match[1],updated:true,version:b.expected_version+1};
+  });
+  return send(res,200,result);
  }
  match=p.match(/^\/personal-entries\/([^/]+)$/);
  if(m==='DELETE'&&match){const result=run('DELETE FROM personal_entries WHERE id=? AND owner_id=?',match[1],userId);if(!result.changes)fail(404,'Buchung nicht gefunden');return send(res,200,{deleted:true})}
- match=p.match(/^\\/households\\/([^/]+)\\/entries\\/([^/]+)$/);
+ match=p.match(/^\/households\/([^/]+)\/entries\/([^/]+)$/);
  if(m==='PATCH'&&match){
-  const hid=match[1],id=match[2];const role=membership(hid,userId).role;
+  if(!requestKeyOk(b.request_id))fail(400,'Ungültiger Anfrageschlüssel');
+  const hid=match[1],id=match[2];
+  const payload=[b.expected_version,b.amount_cents,b.booked_on,b.visibility,b.merchant,b.category,b.notes];
+  const result=updateOnce(userId,b.request_id,'household_update:'+hid+':'+id,payload,()=>{const role=membership(hid,userId).role;
   const current=query('SELECT * FROM household_entries WHERE household_id=? AND id=?',hid,id);
   if(!current)fail(404,'Buchung nicht gefunden');
   if(!versionOk(b.expected_version))fail(400,'Buchungsversion erforderlich');
@@ -130,7 +150,7 @@ async function handler(req,res){try{
   // Administrators may correct the shared amount/date, but cannot read or alter
   // another author's private purchase details or visibility.
   if(current.visibility==='private_shared_funds'&&current.author_id!==userId){
-   if(Object.keys(b).some(k=>!['amount_cents','booked_on','expected_version'].includes(k)))fail(403,'Private Details dürfen nicht bearbeitet werden');
+   if(Object.keys(b).some(k=>!['amount_cents','booked_on','expected_version','request_id'].includes(k)))fail(403,'Private Details dürfen nicht bearbeitet werden');
   }
   const amount=b.amount_cents===undefined?current.amount_cents:b.amount_cents;
   const booked=b.booked_on===undefined?current.booked_on:b.booked_on;
@@ -141,7 +161,9 @@ async function handler(req,res){try{
   if(!amountOk(amount)||!dateOk(booked)||!['shared','private_shared_funds'].includes(visibility)||!optionalText(merchant,120)||!optionalText(category,80)||!optionalText(notes,1000))fail(400,'Ungültige Buchungsdaten');
   const updated=run('UPDATE household_entries SET amount_cents=?,booked_on=?,visibility=?,merchant=?,category=?,notes=?,version=version+1 WHERE id=? AND household_id=? AND version=?',amount,booked,visibility,merchant,category,notes,id,hid,b.expected_version);
   if(!updated.changes)fail(409,'Buchung wurde zwischenzeitlich geändert. Bitte aktualisieren.');
-  return send(res,200,{id,updated:true,version:b.expected_version+1});
+  return {id,updated:true,version:b.expected_version+1};
+  });
+  return send(res,200,result);
  }
  match=p.match(/^\/households\/([^/]+)\/entries\/([^/]+)$/);
  if(m==='DELETE'&&match){const hid=match[1],id=match[2];const role=membership(hid,userId).role;const e=query('SELECT author_id FROM household_entries WHERE household_id=? AND id=?',hid,id);if(!e)fail(404,'Buchung nicht gefunden');if(e.author_id!==userId&&!['owner','admin'].includes(role))fail(403,'Keine Berechtigung zum Löschen');run('DELETE FROM household_entries WHERE household_id=? AND id=?',hid,id);return send(res,200,{deleted:true})}
