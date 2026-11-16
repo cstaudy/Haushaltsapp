@@ -23,3 +23,9 @@ Die App verwendet `expo-sqlite` für lokale Speicherung.
 - Keine Bankanbindung, kein Belegscan/OCR, kein echter E-Mail-Versand.
 - Lokale Haushalte sind keine sichere Mehrbenutzer-Datentrennung.
 - **Noch nicht alle lokalen v0.4-Quelldateien in dieses Repository importiert.**
+
+## Offline-Warteschlange (Entwicklung)
+
+Im Bereich „Gemeinsamer Haushalt (Test)“ werden neue private und gemeinsame Online-Buchungen vor dem Senden in einer lokalen SQLite-Warteschlange gespeichert. Bei einem Netzwerkfehler bleiben sie erhalten, auch nach einem App-Neustart. Über „Jetzt synchronisieren“ werden sie in Reihenfolge erneut gesendet und erst nach erfolgreicher Serverbestätigung aus der Warteschlange gelöscht. Eine stabile `request_id` verhindert doppelte Speicherung bei Wiederholungen. Die Warteschlange ist pro Benutzer-ID getrennt; abgemeldete Daten bleiben auf dem Gerät und werden erst beim erneuten Anmelden desselben Kontos angezeigt.
+
+**Datenschutz:** Die SQLite-Warteschlange ist derzeit **nicht verschlüsselt**. Deshalb ausschließlich erfundene Testbuchungen verwenden. Eine verschlüsselte Datenablage, Hintergrund-Synchronisierung, Konfliktbehandlung, Wiederherstellung bei abgelaufener Sitzung und eine produktive Serveranbindung fehlen noch. Auch die bereits vorhandenen lokalen Buchungen außerhalb dieses Testbereichs werden nicht automatisch synchronisiert.
