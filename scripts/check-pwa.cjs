@@ -21,6 +21,8 @@ assert.match(html, /serviceWorker\.register\('\.\/service-worker\.js'\)/);
 assert.match(html, /location\.protocol === 'https:'/);
 assert.match(html, /keine Synchronisierung/i);
 assert.match(html, /id="export-demo"/);
+assert.match(html, /id="reset-demo"/);
+assert.match(html, /data=defaults\(\);editing=null/);
 assert.match(html, /haushaltsapp-demo-backup/);
 assert.match(html, /nicht verschlüsselt/);
 assert.match(sw, /caches\.open\(CACHE\)/);
