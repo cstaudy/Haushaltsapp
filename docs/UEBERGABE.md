@@ -286,3 +286,15 @@ Eine zuverlässige Haushalts-Finanzapp für den Projektinhaber und seine Freundi
 **Status:** TestFlight-Konfiguration vorbereitet, aber **kein EAS-Build, keine signierte IPA, keine App-Store-Connect-Veröffentlichung, keine TestFlight-Einladungen und keine realen Zwei-Personen-Testkonten**. iOS Bundle-ID und EAS-Projektzuordnung müssen beim Einrichten mit dem Apple-/Expo-Konto festgelegt werden. Apple-Developer-Mitgliedschaft erforderlich. Die native App ist noch nicht Ende-zu-Ende gekoppelt. Keine echten Finanzdaten verwenden.
 
 **Nächste Schritte:** Nach Vorliegen der Apple-/Expo-Konten EAS konfigurieren, signierten Test-Build starten und TestFlight-Einladungen einrichten. Davor oder parallel sichere gemeinsame Backend-Synchronisierung und Datenschutztests abschließen. Nur Haushaltsplanung, keine Banküberweisungen.
+
+## 2026-11-16 – kostenlose iPhone-PWA (erste technische Stufe)
+
+**Commits:** `f86a47d2bfa6615c9cd9336fca56cd7354a2a737` (HTML), `ead9797ddd9bdab7235a1ee4d2dae13eeee3adb7` (Manifest), `a8a4bfb1a5b9c7cdd6663ae148ef56ab9b3f0103` (SVG-Icon), `37d27658128982424937311cd11772b1990bf4f2` (Service Worker).
+
+**Dateien:** `docs/browser-test/index.html`, `docs/browser-test/manifest.webmanifest`, `docs/browser-test/icon.svg`, `docs/browser-test/service-worker.js`.
+
+**Ergebnis:** Die bestehende lokale Browser-Demo wurde für die Installation als iPhone-Home-Screen-Web-App vorbereitet (Standalone-Metadaten, Icon, statischer Offline-Cache). Service Worker wird nur unter HTTPS registriert. Die Demodaten bleiben ausschließlich im jeweiligen Browser-LocalStorage; kein echter Login, keine Synchronisierung, keine Serververbindung, keine Bankanbindung.
+
+**Offen:** Es gibt **noch keinen bereitgestellten HTTPS-Link**. GitHub-Repository bleibt privat. Keine Freigabe zur Veröffentlichung des Codes oder der Demo erhalten. Zwei echte private Konten und sichere serverseitige Rechte sind noch nicht mit der PWA verbunden. Es wurden keine automatisierten Tests oder iPhone-Installationen ausgeführt. SVG-Icon als Apple-Touch-Icon auf echten Geräten verifizieren; für bestmögliche Kompatibilität später PNG-Icons ergänzen.
+
+**Nächste Schritte:** Hosting-Entscheidung für ausschließlich statische, datenschutzgeprüfte Demo (keine Veröffentlichung des privaten Repos ohne Zustimmung); HTTPS-Bereitstellung und Installation auf zwei iPhones testen; danach Login, Backend, sichere Synchronisierung und Zwei-Personen-Zugriffsrechte implementieren und testen. Bis dahin nur fiktive Werte.
