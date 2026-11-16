@@ -10,6 +10,7 @@
 - [x] Bei Netzwerkbindung ohne Allowlist den Serverstart verweigern.
 - [x] Option für HTTPS-Pflicht im mobilen API-Client hinzufügen.
 - [x] Tests für Pilotregistrierung, Drittzugriff und Einladungen ergänzen.
+- [x] Vorhandenen Backend-GitHub-Actions-Workflow um ausdrückliche Syntaxprüfung des Pilot-Sicherheitstests erweitern (`7d8e29c`).
 - [ ] **Unmittelbar:** Backend-Tests (`cd backend && npm test`) und mobile Tests (`node --test mobile/tests/*.test.cjs`) erfolgreich ausführen bzw. CI-Ergebnis verifizieren; auftretende Fehler beheben.
 - [ ] Pilotmodus gegen unerlaubte zusätzliche Haushalte, Rechteausweitung, fremde Sitzungen und Widerruf testen.
 - [ ] Einladungstokens nicht mehr in API-Antworten offenlegen; sicheres persönliches Einladungsverfahren und Token-Widerruf prüfen.
@@ -47,6 +48,6 @@
 
 ## Nächster geplanter Arbeitsschritt
 
-1. Tatsächlichen Teststatus von `backend/pilot.test.js` und den SQLite-Integrationstests ermitteln.
+1. Tatsächlichen GitHub-Actions-Teststatus von `backend/pilot.test.js` (Workflow `.github/workflows/backend-tests.yml`) und den SQLite-Integrationstests ermitteln; bisher nicht bestätigt.
 2. Tests reparieren und Grenzfälle ergänzen, bevor der Pilotserver bereitgestellt wird.
 3. Übergabe und diesen Plan **im selben Entwicklungszyklus** aktualisieren, mit Commit-ID und offenen Risiken.
