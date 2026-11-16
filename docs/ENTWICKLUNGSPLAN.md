@@ -203,3 +203,13 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [ ] Browser-Vorschau erst nach Entscheidung zur privaten oder öffentlichen Demo-Bereitstellung hosten; keinen ungeprüften Link versprechen.
 - [ ] Historische interne Kontoumbuchungsoberfläche hinsichtlich Produktfokus prüfen und gegebenenfalls ausblenden; **keine** echte Banküberweisung implementieren.
 - [ ] Datenschutz, Backup, Sicherheit und reale iPhone-Tests vor echten Finanzdaten abschließen.
+
+## Fortschritt 2026-11-16 – schlanke, sinnvolle Kategorien
+
+- [x] 16 verständliche Standardkategorien für neue native Datenbanken und neue Browser-Vorschauen festlegen (`b5704f0`, `ccb53d4`).
+- [x] `Sonstiges` und `Tabak & Zigaretten` nicht als neue Standardkategorien anbieten.
+- [x] Bestehende Kategorien und Buchungsreferenzen unangetastet lassen; keine destruktive Migration.
+- [ ] Bestehende Kategorien auf Wunsch verlustfrei zusammenführen; keine automatische Löschung historischer Zuordnungen.
+- [ ] Nützliche Unterkategorien nur bei Bedarf anzeigen (z. B. Wohnen: Miete, Strom; Abonnements: Streaming, Software).
+- [ ] Einnahmenarten getrennt von Ausgabenkategorien modellieren; Rücklagen als Planung statt automatisch als Ausgabe behandeln.
+- [ ] Kategorien, Abos und Privatsphäre auf echten iPhones mit Testdaten überprüfen.
