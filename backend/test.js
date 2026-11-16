@@ -19,6 +19,10 @@ try{
  assert.equal((await call('POST','/invitations/accept',{token:inv.development_token},b)).status,410);
  assert.equal((await call('POST',`/households/${hid}/invitations`,{method:'code'},b)).status,403);
  assert.equal((await call('POST','/personal-entries',{amount_cents:1200,booked_on:'2026-11-15',merchant:'Privat'},a)).status,201);
+ assert.equal((await call('POST','/personal-entries',{amount_cents:1200,booked_on:'2026-02-30'},a)).status,400);
+ assert.equal((await call('POST','/personal-entries',{amount_cents:0,booked_on:'2026-11-15'},a)).status,400);
+ assert.equal((await call('POST','/personal-entries',{amount_cents:1200,booked_on:'2026-11-15',merchant:'x'.repeat(121)},a)).status,400);
+ assert.equal((await call('POST',`/households/${hid}/entries`,{amount_cents:1200,booked_on:'2026-11-15',visibility:'shared',notes:'x'.repeat(1001)},a)).status,400);
  assert.equal((await call('GET','/personal-entries',null,b)).data.length,0);
  await call('POST',`/households/${hid}/entries`,{amount_cents:6840,booked_on:'2026-11-15',visibility:'private_shared_funds',merchant:'SPAR',category:'Lebensmittel',notes:'vertraulich'},a);
  await call('POST',`/households/${hid}/entries`,{amount_cents:2000,booked_on:'2026-11-15',visibility:'shared',merchant:'dm',category:'Drogerie'},a);
