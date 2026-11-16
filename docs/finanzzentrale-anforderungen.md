@@ -49,3 +49,14 @@ Fixkosten ist **eine Eigenschaft der Buchung**, nicht exklusiv eine Kategorie. N
 
 ## Buchungsmodell
 Eine Buchung benötigt eindeutige ID, Konto, Betrag, Währung, Datum, Typ, Kategoriezuordnung(en), optional Beleg, Quelle, Änderungsstand und Verknüpfung zu Fixkosten/Kredit. Saldo und Prognose getrennt berechnen. Bei Krediten Zinsen als Aufwand und Tilgung als Schuldabbau modellieren.
+
+## Verbindliche UX-Leitlinien: einfach und übersichtlich
+- Fünf Hauptbereiche: **Start**, **Konten**, **Analyse**, **Fixkosten**, **Mehr**. Kredite als Unterbereich bei Konten/Verpflichtungen; Sparziele, Belege, gemeinsamer Haushalt und Einstellungen unter Mehr.
+- Start zeigt auf einen Blick Ist-Kontostände, verfügbare Mittel, nächste Fälligkeiten und eine klare Schaltfläche „Neue Buchung“.
+- Keine Doppelpflege: Eine bestätigte Buchung wirkt sich konsistent auf Konto, Kategorie, Budget und ggf. Fixkosten/Kredit aus.
+- Wenige Pflichtfelder beim Erfassen; zusätzliche Details erst bei Bedarf einblenden. Kategorien mit optionalen Unterkategorien und frei editierbarer Zuordnung.
+- Immer sichtbare Trennung zwischen **gebucht**, **geplant** und **prognostiziert**. Keine geplanten Abbuchungen als bereits ausgegeben zählen.
+- Deutsche Beschriftung, Euro als Standard, große gut lesbare Beträge, barrierearme Bedienelemente und iPhone-taugliche Navigation.
+- Beleg- und Bankvorschläge müssen vor der Übernahme kontrollierbar und korrigierbar sein; Herkunft und Änderungen nachvollziehbar.
+- Gemeinsame Haushaltsdaten dürfen private Buchungsdetails nicht offenlegen.
+- Diese Navigation ist eine Zielvorgabe; die bestehende native App verwendet noch andere Tabs.
