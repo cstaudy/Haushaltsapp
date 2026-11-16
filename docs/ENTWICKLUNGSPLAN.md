@@ -193,3 +193,13 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [ ] Bereitstellung klären: privates GitHub-Repository nicht ohne Erlaubnis öffentlich machen. Nur Demo ohne echte Finanzdaten veröffentlichen, wenn Nutzer zustimmt.
 - [ ] Tatsächliche Browser- und iPhone-Funktionstests durchführen, Fehler beheben und erst dann einen funktionierenden Link nennen.
 - [ ] Vorschau nicht mit produktiver iPhone-App verwechseln; lokale Speicherung, Datenschutz und private/gemeinsame Synchronisierung separat fertigstellen.
+
+## Verbindliche Produktentscheidung 2026-11-16
+
+- [x] Produkt ausdrücklich als **Haushaltsplanung ohne Überweisungen, Zahlungsaufträge oder Bankzugriff** definieren (`ad8fd13`).
+- [x] Browser-Vorschau sprachlich auf Planung und freiwillige manuelle Konten ausrichten (`093ab98`).
+- [ ] Private Einnahmen/Ausgaben pro Person technisch strikt trennen; gemeinsame Einnahmen/Ausgaben nur nach ausdrücklicher Wahl teilen.
+- [ ] Zwei persönliche Testzugänge und einen gemeinsamen Haushalt mit sicherer Einladung, nachvollziehbaren Änderungen und Berechtigungstests fertigstellen.
+- [ ] Browser-Vorschau erst nach Entscheidung zur privaten oder öffentlichen Demo-Bereitstellung hosten; keinen ungeprüften Link versprechen.
+- [ ] Historische interne Kontoumbuchungsoberfläche hinsichtlich Produktfokus prüfen und gegebenenfalls ausblenden; **keine** echte Banküberweisung implementieren.
+- [ ] Datenschutz, Backup, Sicherheit und reale iPhone-Tests vor echten Finanzdaten abschließen.
