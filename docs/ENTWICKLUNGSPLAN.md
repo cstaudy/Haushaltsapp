@@ -367,3 +367,10 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [x] CI-Statusabfrage für `8af1da8` versucht; keine bestätigten Runs oder Statusmeldungen abrufbar.
 - [ ] Node-22-Testlauf und GitHub-Actions-Push-Workflow erfolgreich nachweisen; Fehler beheben.
 - [ ] Zwei-Personen-Tests im Browser und auf iPhones durchführen; HTTPS und Backup prüfen.
+
+## 2026-11-17 – CI-Zuverlässigkeit und Dokumentation
+
+- [x] CI-Pfadfilter für `scripts/check-pwa.cjs` bei Push und Pull Request ergänzt (`73241ec`).
+- [x] Backend-README an tatsächlich vorhandene Versions-/Löschendpunkte angepasst (`f544325`).
+- [ ] Erfolgreichen GitHub-Actions-Lauf für Backend und PWA nachweisen; mögliche Fehler beheben.
+- [ ] Zwei-Konten-End-to-End-Tests, HTTPS-Proxy, Backup/Restore und iPhone-Abnahme durchführen.
