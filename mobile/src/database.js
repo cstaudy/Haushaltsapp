@@ -1,3 +1,4 @@
+import {checkedBalanceChange} from './moneyRules';
 import * as SQLite from 'expo-sqlite';
 let dbPromise;
 export const getDb=()=>dbPromise||(dbPromise=SQLite.openDatabaseAsync('haushaltsplaner.db'));
@@ -78,7 +79,8 @@ export async function transferToSavingsGoal(householdId,accountId,goalId,amountC
   const account=await db.getFirstAsync('SELECT id,balance_cents FROM financial_accounts WHERE id=? AND household_id=?',accountId,householdId);
   const goal=await db.getFirstAsync('SELECT id FROM savings_goals WHERE id=? AND household_id=?',goalId,householdId);
   if(!account||!goal)throw Error('Konto oder Sparziel nicht gefunden');
-  if(account.balance_cents<amountCents)throw Error('Der erfasste Kontostand reicht für diesen Übertrag nicht aus');
+  const nextBalance=checkedBalanceChange(account.balance_cents,amountCents,'out');
+  if(nextBalance<0)throw Error('Übertrag würde das Quellkonto ins Minus bringen. Bitte Kontostand prüfen; Überziehung wird hier nicht automatisch erlaubt.');
   const updated=await db.runAsync('UPDATE financial_accounts SET balance_cents=balance_cents-?,as_of=? WHERE id=? AND household_id=? AND balance_cents>=?',amountCents,bookedOn,accountId,householdId,amountCents);
   if(updated.changes!==1)throw Error('Kontostand konnte nicht aktualisiert werden');
   await db.runAsync('INSERT INTO savings_deposits(goal_id,amount_cents,booked_on,source_account_id) VALUES(?,?,?,?)',goalId,amountCents,bookedOn,accountId);
@@ -95,6 +97,8 @@ export async function reverseSavingsDeposit(householdId,depositId){
   if(d.source_account_id!=null){
    const account=await db.getFirstAsync('SELECT id FROM financial_accounts WHERE id=? AND household_id=?',d.source_account_id,householdId);
    if(!account)throw Error('Quellkonto fehlt; Rücknahme nicht möglich');
+   const balance=await db.getFirstAsync('SELECT balance_cents FROM financial_accounts WHERE id=? AND household_id=?',d.source_account_id,householdId);
+   checkedBalanceChange(balance.balance_cents,d.amount_cents,'in');
    await db.runAsync('UPDATE financial_accounts SET balance_cents=balance_cents+? WHERE id=? AND household_id=?',d.amount_cents,d.source_account_id,householdId);
   }
   const result=await db.runAsync('DELETE FROM savings_deposits WHERE id=?',depositId);
