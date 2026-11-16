@@ -43,6 +43,15 @@ try{
  assert.equal((await call('GET','/personal-entries',null,a)).data.length,0);
  await call('POST',`/households/${hid}/entries`,{amount_cents:6840,booked_on:'2026-11-15',visibility:'private_shared_funds',merchant:'SPAR',category:'Lebensmittel',notes:'vertraulich'},a);
  await call('POST',`/households/${hid}/entries`,{amount_cents:2000,booked_on:'2026-11-15',visibility:'shared',merchant:'dm',category:'Drogerie'},a);
+ const householdRetry={amount_cents:1777,booked_on:'2026-11-15',visibility:'shared',merchant:'Idempotent',request_id:'household_retry_123456789'};
+ const sharedFirst=await call('POST',`/households/${hid}/entries`,householdRetry,a);
+ const sharedRetry=await call('POST',`/households/${hid}/entries`,householdRetry,a);
+ assert.equal(sharedFirst.status,201);assert.equal(sharedRetry.status,200);
+ assert.equal(sharedRetry.data.id,sharedFirst.data.id);
+ assert.equal((await call('POST',`/households/${hid}/entries`,{...householdRetry,amount_cents:1778},a)).status,409);
+ assert.equal((await call('POST','/personal-entries',{amount_cents:1777,booked_on:'2026-11-15',request_id:householdRetry.request_id},a)).status,409);
+ assert.equal((await call('GET',`/households/${hid}/entries`,null,a)).data.filter(x=>x.merchant==='Idempotent').length,1);
+ assert.equal((await call('DELETE',`/households/${hid}/entries/${sharedFirst.data.id}`,null,a)).status,200);
  const entries=(await call('GET',`/households/${hid}/entries`,null,b)).data;
  assert.equal(entries.length,2);const privateEntry=entries.find(x=>x.amount_cents===6840);
  assert.deepEqual(Object.keys(privateEntry).sort(),['amount_cents','booked_on','id']);
