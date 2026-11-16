@@ -51,3 +51,7 @@ Neue Offline-Buchungsdetails werden vor dem Eintrag in die SQLite-Warteschlange 
 ### Zusätzliche Konsistenzprüfungen der Offline-Warteschlange
 
 Die SecureStore-Schlüssel übernehmen die vollständige Anfragekennung unverändert (keine Normalisierung, die unterschiedliche Kennungen zusammenfallen lassen könnte). Vor einer wiederholten Einreihung prüft die App Benutzerkonto, Buchungstyp, Haushalt und den unveränderten Buchungsinhalt. Ein fremdes Konto darf eine vorhandene Anfragekennung nicht übernehmen. Beim Entfernen eines Eintrags wird der geschützte Inhalt nur dann gelöscht, wenn die Datenbankzeile tatsächlich zum angemeldeten Konto gehörte. Falls das Schreiben des SQLite-Verweises nach dem SecureStore-Schreiben fehlschlägt, wird der geschützte Inhalt vorsichtshalber nicht automatisch gelöscht. Für solche verwaisten Inhalte ist später eine sichere Bereinigungsroutine erforderlich.
+
+### Einheitlicher Übertragungsweg
+
+Auch die erste Übertragung einer neuen Online-Buchung läuft jetzt ausschließlich über die persistente Warteschlange und deren pro Konto serialisierten Synchronisierungsauftrag. Damit können ein automatischer Wiederholungsversuch beim App-Öffnen und das gleichzeitige Speichern nicht mehr unabhängig voneinander dieselbe Buchung per direktem POST absenden. Nach dem Versuch prüft die Oberfläche anhand der Anfragekennung, ob die Buchung noch vorgemerkt ist; eine fehlende Bestätigung wird nicht als erfolgreicher Upload angezeigt. Ein geräteübergreifender Abgleich und eine vollständige verschlüsselte lokale Finanzdatenbank fehlen weiterhin.
