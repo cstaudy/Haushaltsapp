@@ -27,7 +27,9 @@ const all=(sql,...params)=>db.prepare(sql).all(...params);
 const run=(sql,...params)=>db.prepare(sql).run(...params);
 const fail=(status,message)=>{const e=new Error(message);e.status=status;throw e};
 const requireString=(v,max=120)=>typeof v==='string'&&v.trim().length>0&&v.length<=max;
-const dateOk=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&!Number.isNaN(Date.parse(v+'T00:00:00Z'));
+const dateOk=v=>{if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;const d=new Date(v+'T00:00:00Z');return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===v};
+const amountOk=v=>Number.isSafeInteger(v)&&v!==0&&Math.abs(v)<=100000000000;
+const optionalText=(v,max)=>v===undefined||v===null||(typeof v==='string'&&v.length<=max);
 const limits=new Map();
 function throttle(key,max=20,windowMs=60000){const now=Date.now(),item=limits.get(key);if(!item||item.until<now){limits.set(key,{count:1,until:now+windowMs});return}if(++item.count>max)fail(429,'Zu viele Versuche. Bitte später erneut versuchen.')}
 function auth(req){const match=/^Bearer (\S+)$/.exec(req.headers.authorization||'');if(!match)fail(401,'Anmeldung erforderlich');const session=query('SELECT user_id FROM sessions WHERE token_hash=? AND expires_at>?',digest(match[1]),Date.now());if(!session)fail(401,'Sitzung ungültig oder abgelaufen');return session.user_id}
@@ -56,7 +58,7 @@ async function handler(req,res){try{
  }
  if(m==='GET'&&p==='/households')return send(res,200,all('SELECT h.id,h.name,m.role FROM households h JOIN members m ON m.household_id=h.id WHERE m.user_id=?',userId));
  let match=p.match(/^\/households\/([^/]+)\/invitations$/);
- if(m==='POST'&&match){const hid=match[1];admin(hid,userId);throttle('invite:'+userId,10,3600000);const method=b.method;if(!['email','code'].includes(method))fail(400,'method muss email oder code sein');const target=method==='email'?email(b.email):null;if(method==='email'&&!/^\S+@\S+\.\S+$/.test(target))fail(400,'Gültige E-Mail erforderlich');const t=token(),id=uid(),ttl=method==='email'?48*3600*1000:15*60*1000,expires=Date.now()+ttl;run('INSERT INTO invitations(id,household_id,invited_by,intended_email,token_hash,expires_at) VALUES(?,?,?,?,?,?)',id,hid,userId,target,digest(t),expires);return send(res,201,{id,expires_at:new Date(expires).toISOString(),development_token:t,notice:'Nur Entwicklungsmodus: Token nicht produktiv in API-Antworten ausgeben. E-Mail-Versand fehlt.'})}
+ if(m==='POST'&&match){const hid=match[1];admin(hid,userId);throttle('invite:'+userId,10,3600000);const method=b.method;if(!['email','code'].includes(method))fail(400,'method muss email oder code sein');const target=method==='email'?email(b.email):null;if(method==='email'&&(!/^\S+@\S+\.\S+$/.test(target)||target.length>254))fail(400,'Gültige E-Mail erforderlich');const t=token(),id=uid(),ttl=method==='email'?48*3600*1000:15*60*1000,expires=Date.now()+ttl;run('INSERT INTO invitations(id,household_id,invited_by,intended_email,token_hash,expires_at) VALUES(?,?,?,?,?,?)',id,hid,userId,target,digest(t),expires);return send(res,201,{id,expires_at:new Date(expires).toISOString(),development_token:t,notice:'Nur Entwicklungsmodus: Token nicht produktiv in API-Antworten ausgeben. E-Mail-Versand fehlt.'})}
  if(m==='POST'&&p==='/invitations/preview'){
   throttle('preview:'+ip,30,60000);if(typeof b.token!=='string')fail(400,'Token fehlt');const i=query('SELECT i.*,h.name FROM invitations i JOIN households h ON h.id=i.household_id WHERE i.token_hash=?',digest(b.token));if(!i||i.status!=='pending'||i.expires_at<=Date.now())fail(404,'Einladung nicht verfügbar');const u=query('SELECT email FROM users WHERE id=?',userId);if(i.intended_email&&i.intended_email!==u.email)fail(403,'Einladung ist für ein anderes Konto bestimmt');return send(res,200,{household_name:i.name,expires_at:new Date(i.expires_at).toISOString()});
  }
@@ -70,11 +72,11 @@ async function handler(req,res){try{
  match=p.match(/^\/households\/([^/]+)\/leave$/);
  if(m==='POST'&&match){const hid=match[1],role=membership(hid,userId).role;if(role==='owner')fail(409,'Eigentümer muss Haushalt erst übertragen oder auflösen');run('DELETE FROM members WHERE household_id=? AND user_id=?',hid,userId);return send(res,200,{left:true})}
  if(m==='POST'&&p==='/personal-entries'){
-  if(!Number.isSafeInteger(b.amount_cents)||!dateOk(b.booked_on))fail(400,'Betrag in Cent und Datum erforderlich');const id=uid();run('INSERT INTO personal_entries VALUES(?,?,?,?,?,?)',id,userId,b.amount_cents,b.booked_on,b.merchant||null,b.category||null);return send(res,201,{id})}
+  if(!amountOk(b.amount_cents)||!dateOk(b.booked_on)||!optionalText(b.merchant,120)||!optionalText(b.category,80))fail(400,'Ungültiger Betrag, Datum oder Text');const id=uid();run('INSERT INTO personal_entries VALUES(?,?,?,?,?,?)',id,userId,b.amount_cents,b.booked_on,b.merchant||null,b.category||null);return send(res,201,{id})}
  if(m==='GET'&&p==='/personal-entries')return send(res,200,all('SELECT id,amount_cents,booked_on,merchant,category FROM personal_entries WHERE owner_id=? ORDER BY booked_on DESC',userId));
  match=p.match(/^\/households\/([^/]+)\/entries$/);
  if(match){const hid=match[1];membership(hid,userId);
-  if(m==='POST'){if(!Number.isSafeInteger(b.amount_cents)||!dateOk(b.booked_on)||!['shared','private_shared_funds'].includes(b.visibility))fail(400,'Betrag, Datum und Sichtbarkeit erforderlich');const id=uid();run('INSERT INTO household_entries VALUES(?,?,?,?,?,?,?,?,?)',id,hid,userId,b.visibility,b.amount_cents,b.booked_on,b.merchant||null,b.category||null,b.notes||null);return send(res,201,{id})}
+  if(m==='POST'){if(!amountOk(b.amount_cents)||!dateOk(b.booked_on)||!['shared','private_shared_funds'].includes(b.visibility)||!optionalText(b.merchant,120)||!optionalText(b.category,80)||!optionalText(b.notes,1000))fail(400,'Ungültiger Betrag, Datum, Text oder Sichtbarkeit');const id=uid();run('INSERT INTO household_entries VALUES(?,?,?,?,?,?,?,?,?)',id,hid,userId,b.visibility,b.amount_cents,b.booked_on,b.merchant||null,b.category||null,b.notes||null);return send(res,201,{id})}
   if(m==='GET')return send(res,200,all('SELECT * FROM household_entries WHERE household_id=? ORDER BY booked_on DESC',hid).map(e=>entryDTO(e,userId)));
  }
  fail(404,'Endpunkt nicht gefunden');
