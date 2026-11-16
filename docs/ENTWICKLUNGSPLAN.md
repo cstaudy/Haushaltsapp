@@ -5,6 +5,9 @@
 ## Priorität P0 – Sicherheit und nachvollziehbare Tests
 
 - [x] Zwei-Personen-Pilot als Produktanforderung dokumentieren.
+- [x] Individuelle, geheime Einrichtungscodes für die zwei Testregistrierungen einführen (Backend und iPhone-Oberfläche; `2d27a9f`, `61974d4`).
+- [x] Fehlende und vertauschte Einrichtungscodes in Backend-Pilottests abweisen (`1d77632`).
+- [x] Pflicht-Vorgangsschlüssel in den Pilot-Buchungstests ergänzen (`a50e10b`).
 - [x] Entwicklungsbackend: Zwei-E-Mail-Allowlist für Registrierung, Anmeldung und authentifizierte Sitzungen implementieren.
 - [x] E-Mail-Einladungen auf die beiden Adressen beschränken und Haushaltsmitglieder auf zwei begrenzen.
 - [x] E-Mail-Allowlist-RegEx korrigieren und im Pilotmodus nur einen gemeinsamen Haushalt zulassen (`fa0441c`).
@@ -69,3 +72,11 @@
 Erledigt: Datenschutz-Negativtests für private Details bei gemeinsamen Geldern und für entzogene Mitgliedschaften ergänzt. Netzwerkstart verlangt explizite Reverse-Proxy-Bestätigung; echte HTTPS-Prüfung bleibt offen. Übergabe aktualisiert. **Testlauf weiterhin nicht bestätigt.**
 
 Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und fehlgeschlagene Prüfungen korrigieren. Danach Einladungstoken sicher zustellen, ohne sie in API-Antworten des öffentlich erreichbaren Piloten preiszugeben.
+
+## Letzter Entwicklungszyklus – Vorbereitung der Anmeldung (2026-11-16)
+
+**Erledigt:** Persönliche Einrichtungscodes im Backend und im mobilen Registrierungsdialog; Negativtests; erforderliche Idempotenzschlüssel in Pilot-Buchungstests korrigiert. Geschlossenen Registrierungsablauf dokumentiert.
+
+**Offen:** Verifizierte Testläufe, tatsächliche HTTPS-Bereitstellung, iOS-Build, TestFlight und Anmeldung auf zwei echten iPhones. Erst nach diesen Schritten dürfen beide Personen ihre Zugänge auf Geräten ausprobieren; bis dahin keine echten Finanzdaten.
+
+**Nächste Arbeitspakete in Reihenfolge:** 1. GitHub Actions prüfen und alle Fehler beheben; 2. sichere Einrichtung/Verteilung der beiden Registrierungscodes; 3. TLS-Hosting und geschlossene iOS-Verteilung; 4. Anmelde-/Privat-/Gemeinsam-Tests auf beiden iPhones; 5. Ergebnisse und offene Probleme in Übergabe und Plan nachtragen.
