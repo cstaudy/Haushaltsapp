@@ -55,7 +55,7 @@ Die Integrationstests prüfen insbesondere: fremde persönliche Buchungen sind n
 
 ### Änderungen bestehender Buchungen (Entwicklung)
 
-`PATCH /personal-entries/:id` erlaubt dem Eigentümer die Änderung einzelner Felder `amount_cents`, `booked_on`, `merchant` und `category`. `PATCH /households/:hid/entries/:id` erlaubt dem Autor oder einer berechtigten Haushaltsverwaltung die Änderung von `amount_cents`, `booked_on`, `visibility`, `merchant`, `category` und `notes`. Bei einer fremden Buchung mit `private_shared_funds` dürfen Administratoren ausschließlich Betrag und Datum ändern, nicht die vertraulichen Details oder die Sichtbarkeit. Betrag und Datum werden serverseitig geprüft. Diese Änderungen benötigen aktuell eine Verbindung; Offline-Änderungswarteschlange und Konfliktversionierung fehlen noch.
+`PATCH /personal-entries/:id` erlaubt dem Eigentümer die Änderung einzelner Felder `amount_cents`, `booked_on`, `merchant` und `category`. `PATCH /households/:hid/entries/:id` erlaubt dem Autor oder einer berechtigten Haushaltsverwaltung die Änderung von `amount_cents`, `booked_on`, `visibility`, `merchant`, `category` und `notes`. Bei einer fremden Buchung mit `private_shared_funds` dürfen Administratoren ausschließlich Betrag und Datum ändern, nicht die vertraulichen Details oder die Sichtbarkeit. Betrag und Datum werden serverseitig geprüft. Diese Änderungen benötigen aktuell eine Verbindung; eine Offline-Änderungswarteschlange fehlt. Für PATCH stehen `expected_version` und optional `request_id` zur Versions-/Wiederholungsprüfung bereit. Für wiederholsicheres Löschen gibt es `POST /personal-entries/:id/delete` und `POST /households/:hid/entries/:id/delete` mit `expected_version` und `request_id`. Die bisherigen einfachen DELETE-Endpunkte bestehen daneben weiterhin.
 
 ## Browser-PWA-Anbindung (vorbereitet, noch nicht freigegeben)
 
@@ -64,3 +64,7 @@ Für einen **einzelnen explizit erlaubten Browser-Ursprung** kann optional `PILO
 **Wichtig:** CORS ist **kein Authentifizierungs- oder Datenschutzmechanismus**. Skripte außerhalb eines Browsers können weiterhin direkte HTTP-Anfragen senden; die API muss jeden Zugriff authentifizieren und autorisieren. Ein erlaubter Ursprung allein rechtfertigt **keine** öffentliche Serverfreigabe. Für ein Netzwerk-Binding gelten weiterhin `PILOT_ALLOWED_EMAILS`, getrennte `PILOT_SETUP_CODES` und `PILOT_BEHIND_HTTPS_PROXY=1`; HTTPS-Proxy, Secrets, Backups und Sicherheitsabnahme sind zusätzlich erforderlich. **Keine echten Finanzdaten.**
 
 Der Test `backend/browser-origin.test.js` prüft zulässige und abgewiesene Browser-Ursprünge sowie Preflight-Anfragen; `npm test` führt ihn zusammen mit den bisherigen Tests aus. Ein erfolgreicher CI-Lauf muss gesondert bestätigt werden.
+
+## Testabdeckung und tatsächlicher Nachweis
+
+`npm test` enthält den geschlossenen Zwei-Konten-Pilottest mit fremden privaten Zugriffsversuchen, gemeinsamen Berechtigungen, Versionskonflikten, idempotenten Wiederholungen und Maskierung nach Änderungen. `node scripts/check-pwa.cjs` ist **vom Repository-Stammverzeichnis** auszuführen. GitHub Actions prüft beides unter Node 22; Änderungen an `scripts/check-pwa.cjs` lösen den Workflow ebenfalls aus. Die Existenz des Workflows ist kein Nachweis für einen grünen Lauf: CI-Status und echte Zwei-iPhone-Tests sind gesondert zu verifizieren. Nur erfundene Testdaten.
