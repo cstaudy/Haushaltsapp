@@ -252,3 +252,15 @@ Eine zuverlässige Haushalts-Finanzapp für den Projektinhaber und seine Freundi
 **Status:** Commits erstellt, keine bestätigten iPhone-/Browser- oder CI-Tests. Unterkategorien, Dublettenbereinigung, Unterscheidung von Einnahmen-/Ausgabenkategorien und getrennte Behandlung von Spartransfers sind offen. Sparen ist als Planungsbereich zu verstehen, nicht als automatische Ausgabe oder Zahlung. Keine Banktransfers.
 
 **Nächste Schritte:** Vorhandene Kategorienbestände verlustfrei harmonisieren, konkrete Unterkategorien bedarfsgerecht anbieten, Einnahmen getrennt kategorisieren, Benutzeroberfläche und Datenmigration testen. Produkt bleibt ausschließlich Haushaltsplanung für zwei Personen.
+
+## Aktualisierung 2026-11-16 – getrennte Einnahmenkategorien in der Browser-Vorschau
+
+**Commit:** `e83a187ddbc56b20a51a973552336d8f4eb119e7`.
+
+**Datei:** `docs/browser-test/index.html`.
+
+**Ergebnis:** Die Browser-Vorschau bietet für Einnahmen eine eigene Auswahl: Gehalt & Lohn, Pension & Rente, Familienleistungen, Staatliche Leistungen, Nebenverdienst, Rückerstattungen, Geschenke & Zuwendungen, Zinsen & Erträge. Ausgaben nutzen weiterhin die 16 Haushaltskategorien. Wechsel zwischen Einnahme/Ausgabe aktualisiert die Kategorienauswahl. Bei Speichern wird geprüft, dass die gewählte Kategorie zur Buchungsart passt. Hinweis: interne Verschiebungen sind keine neuen Einnahmen.
+
+**Grenzen:** Änderung betrifft **nur die Browser-Vorschau**, nicht das native SQLite-Datenmodell. Keine technische Erkennung von Doppelzählungen oder Überträgen; der Hinweis allein verhindert falsche Eingaben nicht. Bestehende Browserdaten werden nicht automatisch migriert. Die Demo ist nicht gehostet, nicht gekoppelt und nur für erfundene Werte gedacht.
+
+**Tests:** GitHub-Commit erstellt; keine bestätigten Browser-, iPhone- oder automatisierten Tests. Nächste Schritte: native Einnahmenkategorien und sichere Migration entwerfen, Demo im Browser testen, gemeinsame/private Buchungen mit zwei Testkonten autorisieren und prüfen.
