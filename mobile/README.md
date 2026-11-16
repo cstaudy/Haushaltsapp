@@ -175,3 +175,12 @@ Unter **Mehr → Dokumente & Kassenbons** können Kameraaufnahmen, Galerie-Bilde
 Das Formular **Neue Buchung** bietet für Ausgaben optional Kamera, Galerie oder PDF/Bilddatei. Beim Speichern wird die ausgewählte Datei zuerst in den lokalen App-Dokumentenordner kopiert; danach speichert `saveExpenseWithReceipt` in einer SQLite-Transaktion **genau eine Ausgabe, deren Kategoriezuordnung und einen verknüpften Beleg-Metadatensatz**. Bei einem Datenbankfehler wird die zuvor kopierte Datei bestmöglich wieder entfernt. Eine UI-Sperre reduziert das Risiko paralleler Doppelklicks. Ohne Beleg bleibt der bestehende Buchungsablauf unverändert. Einnahmen erhalten in diesem Schritt keine Kassenbons. Keine automatische Texterkennung oder Betragsübernahme; der Betrag wird manuell bestätigt.
 
 **Grenzen:** Die Dateioperation und SQLite-Transaktion können nicht vollständig gemeinsam atomar sein (z. B. App-Absturz dazwischen); verwaiste Dateien sind daher noch möglich. Die Sperre ist nur lokal in der laufenden UI, keine dauerhafte Idempotenz gegen Neustarts. Dateigröße und echter Inhalt werden noch nicht validiert; Backup und sensible Daten müssen vor produktiver Nutzung abgesichert werden. Noch **kein nativer Build und kein iPhone-Test**.
+
+## Größeres Stabilitätspaket: Belege, Datei-Sicherheit, Tests
+
+- Die Datenbankimporte für Sparziele, Sparhistorie und Belege wurden in `App.js` vervollständigt.
+- `receiptFiles.js` prüft zulässige MIME-Typen (PDF/JPG/PNG), maximal 15 MiB, lokale Dateinamen und erkennt nicht referenzierte Dateien ohne fremde Pfade zu berühren.
+- Beide Importpfade prüfen vor dem Kopieren die Dateigröße. Unter **Dokumente & Kassenbons** kann eine **manuelle**, bestätigungspflichtige Bereinigung nicht referenzierter Belegdateien für den aktuellen Haushalt gestartet werden.
+- `mobile/tests/receiptFiles.test.cjs` ergänzt Cent-Rechentests; GitHub Actions unter `.github/workflows/mobile-unit-tests.yml` führt die Node-Tests bei passenden Änderungen automatisch aus.
+
+**Verbleibende Einschränkungen:** MIME wird aus Picker-Metadaten abgeleitet und nicht anhand von Dateisignaturen verifiziert. Kein iPhone-/Expo-End-to-End-Test, keine umfassende Datenbank-Integrationstest-Suite, keine atomare Transaktion zwischen Dateisystem und SQLite, keine verschlüsselte Dokumentablage oder Backup-/Sync-Strategie. GitHub Actions wurde angelegt; der erfolgreiche Workflow-Lauf ist noch nicht bestätigt.
