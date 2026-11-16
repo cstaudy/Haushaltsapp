@@ -152,3 +152,15 @@ Eine zuverlässige Haushalts-Finanzapp für den Projektinhaber und seine Freundi
 **Prüfstatus:** Änderungen in GitHub committed; weder Expo-Go-Gerätetest noch CI-Erfolg nachgewiesen. Die Datenbankänderung ist noch auf einem echten iPhone zu verifizieren. Echte Bankdaten erst nach bestätigter Speicherung, Backup und Sicherheitsprüfung verwenden.
 
 **Nächster Schritt:** Darstellung des Banknamens in Kontenlisten und einfache Einrichtung prüfen, mobile Tests ausführen, dann Expo-Go-Test auf iPhone starten. Für Expo Go ist ein laufender Metro/Expo-Entwicklungsserver erforderlich (Windows oder Mac möglich); keine kostenpflichtige Apple-Developer-Mitgliedschaft nötig. Zwei-Geräte-Synchronisierung bleibt ohne erreichbaren Backend-Dienst offen.
+
+## Aktualisierung 2026-11-16 – Windows/Expo-Go-Einstieg
+
+**Commits:** `26e02b809add048d08d5ee66f4c2152c67d5c687`, `27a938a8c60de60acb7ba8b94628fdbbbcbce843`.
+
+**Dateien:** `mobile/App.js`, `docs/WINDOWS-IPHONE-START.md`.
+
+**Ergebnis:** Kontenübersicht zeigt nun gespeicherten Banknamen und kennzeichnet Kontostände als manuell erfasst. Windows-PowerShell-Anleitung für Node.js, ZIP-Download, `npm install`, `npx expo start --go`, QR-Code und lokalen iPhone-Test erstellt. Kein kostenpflichtiges Apple-Developer-Abo erforderlich.
+
+**Teststatus:** Commits erstellt; tatsächlicher Expo-Start und iPhone-Test noch nicht durchgeführt. Keine bestätigten CI-Ergebnisse. Benutzer hat Windows-PC. **Erste Tests nur mit fiktiven Beträgen**, keine echten Bankdaten vor Sicherheits- und Backup-Prüfung. Expo Go ersetzt keinen sicheren Backend-Dienst für gemeinsame Live-Daten.
+
+**Nächste Schritte:** Nutzer startet `docs/WINDOWS-IPHONE-START.md` auf Windows; Fehler-Screenshots aus Expo/PowerShell analysieren; SQLite-Migration und persistente Banknamen auf iPhone bestätigen; danach Sicherheits- und Synchronisationskonzept.
