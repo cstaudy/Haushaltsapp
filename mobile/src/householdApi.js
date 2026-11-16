@@ -29,7 +29,7 @@ export function createHouseholdApi(baseUrl, getSessionToken) {
     }
   }
   return {
-    register: (email, password) => request('POST', '/auth/register', { email, password }),
+    register: (email, password, setupCode) => request('POST', '/auth/register', { email, password, setup_code: setupCode }),
     login: (email, password) => request('POST', '/auth/login', { email, password }),
     logout: () => request('POST', '/auth/logout'),
     me: () => request('GET', '/me'),
