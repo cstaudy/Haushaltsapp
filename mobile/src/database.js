@@ -152,25 +152,35 @@ export async function voidBooking(householdId,entryId){
 }
 
 
+// Wiederholbare Buchungsvorgänge: der Schlüssel ist pro Haushalt und Vorgangsart eindeutig.
+async function ensureIdempotencyTable(){const db=await getDb();await db.execAsync("CREATE TABLE IF NOT EXISTS booking_operation_keys(household_id INTEGER NOT NULL,operation_type TEXT NOT NULL,operation_key TEXT NOT NULL,payload_signature TEXT NOT NULL,result_id INTEGER NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(household_id,operation_type,operation_key))");return db}
+function validOperationKey(key){return typeof key==='string'&&/^[a-zA-Z0-9_-]{12,100}$/.test(key)}
+function bookingSignature(values){return JSON.stringify(values)}
+async function existingOperation(tx,householdId,type,key,signature){const row=await tx.getFirstAsync('SELECT result_id,payload_signature FROM booking_operation_keys WHERE household_id=? AND operation_type=? AND operation_key=?',householdId,type,key);if(row&&row.payload_signature!==signature)throw Error('Vorgangsschlüssel wurde für andere Daten verwendet');return row?.result_id??null}
+async function recordOperation(tx,householdId,type,key,signature,resultId){await tx.runAsync('INSERT INTO booking_operation_keys(household_id,operation_type,operation_key,payload_signature,result_id) VALUES(?,?,?,?,?)',householdId,type,key,signature,resultId)}
 // Optionales Kontojournal. Alte Buchungen ohne Kontozuordnung bleiben unverändert.
-async function ensureAccountBookingTable(){const db=await ensureDocumentsTable();await db.execAsync("CREATE TABLE IF NOT EXISTS account_booking_links(entry_id INTEGER PRIMARY KEY,household_id INTEGER NOT NULL,account_id INTEGER NOT NULL,delta_cents INTEGER NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,voided_at TEXT)");return db}
-export async function saveAccountLinkedBooking({householdId,accountId,kind,amountCents,date,description,merchantId,categoryId,receipt=null}){
+async function ensureAccountBookingTable(){const db=await ensureDocumentsTable();await ensureIdempotencyTable();await db.execAsync("CREATE TABLE IF NOT EXISTS account_booking_links(entry_id INTEGER PRIMARY KEY,household_id INTEGER NOT NULL,account_id INTEGER NOT NULL,delta_cents INTEGER NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,voided_at TEXT)");return db}
+export async function saveAccountLinkedBooking({householdId,accountId,kind,amountCents,date,description,merchantId,categoryId,receipt=null,operationKey=null}){
+ if(operationKey!==null&&!validOperationKey(operationKey))throw Error('Ungültiger Vorgangsschlüssel');
  if(!['income','expense'].includes(kind)||!Number.isSafeInteger(amountCents)||amountCents<=0||!validReportDate(date))throw Error('Buchungsdaten ungültig');
  if(kind==='expense'&&!categoryId)throw Error('Bitte eine Kategorie wählen');
  if(receipt&&(!receipt.name?.trim()||!receipt.relativePath?.trim()||!['application/pdf','image/jpeg','image/png'].includes(receipt.mimeType)))throw Error('Beleg ungültig');
  const db=await ensureAccountBookingTable();let entryId;
- await db.withTransactionAsync(async()=>{
-  const account=await db.getFirstAsync('SELECT id,balance_cents FROM financial_accounts WHERE id=? AND household_id=?',accountId,householdId);
+ const signature=bookingSignature([accountId,kind,amountCents,date,description||'',merchantId||null,categoryId||null,receipt?.relativePath||null]);
+ await db.withExclusiveTransactionAsync(async(tx)=>{
+  if(operationKey){const existing=await existingOperation(tx,householdId,'account_booking',operationKey,signature);if(existing!==null){entryId=existing;return}}
+  const account=await tx.getFirstAsync('SELECT id,balance_cents FROM financial_accounts WHERE id=? AND household_id=?',accountId,householdId);
   if(!account)throw Error('Konto nicht gefunden');
   const delta=kind==='income'?amountCents:-amountCents;
   const next=checkedBalanceChange(account.balance_cents,amountCents,kind==='income'?'in':'out');
-  const entry=await db.runAsync("INSERT INTO entries(household_id,kind,merchant_id,amount_cents,booked_on,description) VALUES(?,?,?,?,?,?)",householdId,kind,kind==='expense'?(merchantId||null):null,amountCents,date,description||'');
+  const entry=await tx.runAsync("INSERT INTO entries(household_id,kind,merchant_id,amount_cents,booked_on,description) VALUES(?,?,?,?,?,?)",householdId,kind,kind==='expense'?(merchantId||null):null,amountCents,date,description||'');
   entryId=entry.lastInsertRowId;
-  if(kind==='expense')await db.runAsync('INSERT INTO allocations(entry_id,category_id,amount_cents) VALUES(?,?,?)',entryId,categoryId,amountCents);
-  if(receipt)await db.runAsync("INSERT INTO local_documents(household_id,name,mime_type,document_type,relative_path,created_on,entry_id) VALUES(?,?,?,?,?,date('now'),?)",householdId,receipt.name.trim(),receipt.mimeType,'receipt',receipt.relativePath,entryId);
-  await db.runAsync('INSERT INTO account_booking_links(entry_id,household_id,account_id,delta_cents) VALUES(?,?,?,?)',entryId,householdId,accountId,delta);
-  const update=await db.runAsync('UPDATE financial_accounts SET balance_cents=?,as_of=? WHERE id=? AND household_id=?',next,date,accountId,householdId);
+  if(kind==='expense')await tx.runAsync('INSERT INTO allocations(entry_id,category_id,amount_cents) VALUES(?,?,?)',entryId,categoryId,amountCents);
+  if(receipt)await tx.runAsync("INSERT INTO local_documents(household_id,name,mime_type,document_type,relative_path,created_on,entry_id) VALUES(?,?,?,?,?,date('now'),?)",householdId,receipt.name.trim(),receipt.mimeType,'receipt',receipt.relativePath,entryId);
+  await tx.runAsync('INSERT INTO account_booking_links(entry_id,household_id,account_id,delta_cents) VALUES(?,?,?,?)',entryId,householdId,accountId,delta);
+  const update=await tx.runAsync('UPDATE financial_accounts SET balance_cents=?,as_of=? WHERE id=? AND household_id=?',next,date,accountId,householdId);
   if(update.changes!==1)throw Error('Kontostand konnte nicht aktualisiert werden');
+  if(operationKey)await recordOperation(tx,householdId,'account_booking',operationKey,signature,entryId);
  });
  return entryId;
 }
@@ -195,19 +205,23 @@ export async function voidAccountLinkedBooking(householdId,entryId){
 
 // Kontoumbuchungen sind keine Einnahmen oder Konsumausgaben.
 async function ensureAccountTransferTable(){const db=await ensureAccountBookingTable();await db.execAsync("CREATE TABLE IF NOT EXISTS account_transfers(id INTEGER PRIMARY KEY,household_id INTEGER NOT NULL,from_account_id INTEGER NOT NULL,to_account_id INTEGER NOT NULL,amount_cents INTEGER NOT NULL,booked_on TEXT NOT NULL,note TEXT NOT NULL DEFAULT '',voided_at TEXT)");return db}
-export async function transferBetweenAccounts(householdId,fromId,toId,amountCents,bookedOn,note=''){
+export async function transferBetweenAccounts(householdId,fromId,toId,amountCents,bookedOn,note='',operationKey=null){
+ if(operationKey!==null&&!validOperationKey(operationKey))throw Error('Ungültiger Vorgangsschlüssel');
  if(!Number.isSafeInteger(amountCents)||amountCents<=0||fromId===toId||!validReportDate(bookedOn))throw Error('Ungültige Umbuchung');
  const db=await ensureAccountTransferTable();let transferId;
- await db.withTransactionAsync(async()=>{
-  const from=await db.getFirstAsync('SELECT balance_cents FROM financial_accounts WHERE household_id=? AND id=?',householdId,fromId);
-  const to=await db.getFirstAsync('SELECT balance_cents FROM financial_accounts WHERE household_id=? AND id=?',householdId,toId);
+ const signature=bookingSignature([fromId,toId,amountCents,bookedOn,String(note||'').slice(0,500)]);
+ await db.withExclusiveTransactionAsync(async(tx)=>{
+  if(operationKey){const existing=await existingOperation(tx,householdId,'transfer',operationKey,signature);if(existing!==null){transferId=existing;return}}
+  const from=await tx.getFirstAsync('SELECT balance_cents FROM financial_accounts WHERE household_id=? AND id=?',householdId,fromId);
+  const to=await tx.getFirstAsync('SELECT balance_cents FROM financial_accounts WHERE household_id=? AND id=?',householdId,toId);
   if(!from||!to)throw Error('Quell- oder Zielkonto nicht gefunden');
   const nextFrom=checkedBalanceChange(from.balance_cents,amountCents,'out');
   const nextTo=checkedBalanceChange(to.balance_cents,amountCents,'in');
-  await db.runAsync('UPDATE financial_accounts SET balance_cents=?,as_of=? WHERE id=? AND household_id=?',nextFrom,bookedOn,fromId,householdId);
-  await db.runAsync('UPDATE financial_accounts SET balance_cents=?,as_of=? WHERE id=? AND household_id=?',nextTo,bookedOn,toId,householdId);
-  const result=await db.runAsync('INSERT INTO account_transfers(household_id,from_account_id,to_account_id,amount_cents,booked_on,note) VALUES(?,?,?,?,?,?)',householdId,fromId,toId,amountCents,bookedOn,String(note||'').slice(0,500));
+  await tx.runAsync('UPDATE financial_accounts SET balance_cents=?,as_of=? WHERE id=? AND household_id=?',nextFrom,bookedOn,fromId,householdId);
+  await tx.runAsync('UPDATE financial_accounts SET balance_cents=?,as_of=? WHERE id=? AND household_id=?',nextTo,bookedOn,toId,householdId);
+  const result=await tx.runAsync('INSERT INTO account_transfers(household_id,from_account_id,to_account_id,amount_cents,booked_on,note) VALUES(?,?,?,?,?,?)',householdId,fromId,toId,amountCents,bookedOn,String(note||'').slice(0,500));
   transferId=result.lastInsertRowId;
+  if(operationKey)await recordOperation(tx,householdId,'transfer',operationKey,signature,transferId);
  });
  return transferId;
 }
