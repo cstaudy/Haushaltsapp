@@ -68,7 +68,7 @@ async function loadEntries(id){setEntries(await api.listHouseholdEntries(id))}
 async function selectHousehold(id){selectedRef.current=id;setSelected(id);setEntries([]);setMembers([]);await Promise.all([loadEntries(id),api.listMembers(id).then(setMembers)])}
 async function addEntry(){if(!selected)throw new Error('Bitte Haushalt auswählen');const normalized=entryAmount.trim().replace(',','.');if(!/^\d{1,9}(\.\d{1,2})?$/.test(normalized)||Number(normalized)<=0)throw new Error('Bitte gültigen positiven Betrag eingeben');if(!entryName.trim())throw new Error('Beschreibung fehlt');const cents=Math.round(Number(normalized)*100);const d=new Date();const date=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');const payload={amount_cents:cents,booked_on:date,visibility:entryPrivate?'private_shared_funds':'shared',merchant:entryName.trim(),category:entryCategory.trim()||null};const fingerprint=JSON.stringify([selected,payload]);if(householdPending.current?.fingerprint!==fingerprint)householdPending.current={fingerprint,key:Crypto.randomUUID()};const sent=await submitOrQueue('household',selected,{...payload,request_id:householdPending.current.key});householdPending.current=null;setEntryName('');setEntryAmount('');setEntryCategory('');if(sent)await loadEntries(selected)}
 function startEdit(kind,e){
- setEditing({kind,id:e.id,householdId:kind==='household'?selected:null,restricted:kind==='household'&&!('merchant' in e)});
+ setEditing({kind,id:e.id,version:e.version,householdId:kind==='household'?selected:null,restricted:kind==='household'&&!('merchant' in e)});
  setEditAmount((Math.abs(e.amount_cents)/100).toFixed(2).replace('.',','));
  setEditDate(e.booked_on);setEditMerchant(e.merchant||'');setEditCategory(e.category||'');
 }
@@ -79,10 +79,15 @@ async function saveEdit(){
  if(!/^\d{4}-\d{2}-\d{2}$/.test(editDate))throw new Error('Datum muss JJJJ-MM-TT sein');
  const old=(editing.kind==='personal'?personalEntries:entries).find(e=>e.id===editing.id);
  if(!old)throw new Error('Buchung nicht mehr vorhanden; bitte aktualisieren');
- const changes={amount_cents:Math.sign(old.amount_cents)*Math.round(Number(normalized)*100),booked_on:editDate};
+ const changes={amount_cents:Math.sign(old.amount_cents)*Math.round(Number(normalized)*100),booked_on:editDate,expected_version:editing.version};
  if(!editing.restricted){changes.merchant=editMerchant.trim();changes.category=editCategory.trim()||null;}
- if(editing.kind==='personal'){await api.updatePersonalEntry(editing.id,changes);setPersonalEntries(await api.listPersonalEntries());}
- else{await api.updateHouseholdEntry(editing.householdId,editing.id,changes);await loadEntries(editing.householdId);}
+ try{
+  if(editing.kind==='personal'){await api.updatePersonalEntry(editing.id,changes);setPersonalEntries(await api.listPersonalEntries());}
+  else{await api.updateHouseholdEntry(editing.householdId,editing.id,changes);await loadEntries(editing.householdId);}
+ }catch(error){
+  if(error.status===409)Alert.alert('Bearbeitungskonflikt','Die Buchung wurde auf einem anderen Gerät geändert. Deine Eingaben bleiben erhalten. Bitte abbrechen und die Buchung aktualisieren, bevor du sie erneut bearbeitest.');
+  throw error;
+ }
  setEditing(null);
 }
 const Button=({label,onPress})=><Pressable style={S.button} onPress={onPress}><Text style={S.buttonText}>{label}</Text></Pressable>;
