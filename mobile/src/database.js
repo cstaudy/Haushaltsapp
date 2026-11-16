@@ -191,3 +191,40 @@ export async function voidAccountLinkedBooking(householdId,entryId){
   if(a.changes!==1||l.changes!==1||e.changes!==1)throw Error('Stornierung unvollständig');
  });
 }
+
+
+// Kontoumbuchungen sind keine Einnahmen oder Konsumausgaben.
+async function ensureAccountTransferTable(){const db=await ensureAccountBookingTable();await db.execAsync("CREATE TABLE IF NOT EXISTS account_transfers(id INTEGER PRIMARY KEY,household_id INTEGER NOT NULL,from_account_id INTEGER NOT NULL,to_account_id INTEGER NOT NULL,amount_cents INTEGER NOT NULL,booked_on TEXT NOT NULL,note TEXT NOT NULL DEFAULT '',voided_at TEXT)");return db}
+export async function transferBetweenAccounts(householdId,fromId,toId,amountCents,bookedOn,note=''){
+ if(!Number.isSafeInteger(amountCents)||amountCents<=0||fromId===toId||!validReportDate(bookedOn))throw Error('Ungültige Umbuchung');
+ const db=await ensureAccountTransferTable();let transferId;
+ await db.withTransactionAsync(async()=>{
+  const from=await db.getFirstAsync('SELECT balance_cents FROM financial_accounts WHERE household_id=? AND id=?',householdId,fromId);
+  const to=await db.getFirstAsync('SELECT balance_cents FROM financial_accounts WHERE household_id=? AND id=?',householdId,toId);
+  if(!from||!to)throw Error('Quell- oder Zielkonto nicht gefunden');
+  const nextFrom=checkedBalanceChange(from.balance_cents,amountCents,'out');
+  const nextTo=checkedBalanceChange(to.balance_cents,amountCents,'in');
+  await db.runAsync('UPDATE financial_accounts SET balance_cents=?,as_of=? WHERE id=? AND household_id=?',nextFrom,bookedOn,fromId,householdId);
+  await db.runAsync('UPDATE financial_accounts SET balance_cents=?,as_of=? WHERE id=? AND household_id=?',nextTo,bookedOn,toId,householdId);
+  const result=await db.runAsync('INSERT INTO account_transfers(household_id,from_account_id,to_account_id,amount_cents,booked_on,note) VALUES(?,?,?,?,?,?)',householdId,fromId,toId,amountCents,bookedOn,String(note||'').slice(0,500));
+  transferId=result.lastInsertRowId;
+ });
+ return transferId;
+}
+export async function listAccountTransfers(householdId){const db=await ensureAccountTransferTable();return db.getAllAsync('SELECT t.*,f.name from_name,z.name to_name FROM account_transfers t JOIN financial_accounts f ON f.id=t.from_account_id JOIN financial_accounts z ON z.id=t.to_account_id WHERE t.household_id=? ORDER BY t.booked_on DESC,t.id DESC LIMIT 100',householdId)}
+export async function reverseAccountTransfer(householdId,transferId){
+ const db=await ensureAccountTransferTable();
+ await db.withTransactionAsync(async()=>{
+  const t=await db.getFirstAsync('SELECT * FROM account_transfers WHERE household_id=? AND id=? AND voided_at IS NULL',householdId,transferId);
+  if(!t)throw Error('Umbuchung nicht vorhanden oder bereits storniert');
+  const from=await db.getFirstAsync('SELECT balance_cents FROM financial_accounts WHERE household_id=? AND id=?',householdId,t.from_account_id);
+  const to=await db.getFirstAsync('SELECT balance_cents FROM financial_accounts WHERE household_id=? AND id=?',householdId,t.to_account_id);
+  if(!from||!to)throw Error('Konto nicht gefunden');
+  const nextFrom=checkedBalanceChange(from.balance_cents,t.amount_cents,'in');
+  const nextTo=checkedBalanceChange(to.balance_cents,t.amount_cents,'out');
+  await db.runAsync('UPDATE financial_accounts SET balance_cents=? WHERE household_id=? AND id=?',nextFrom,householdId,t.from_account_id);
+  await db.runAsync('UPDATE financial_accounts SET balance_cents=? WHERE household_id=? AND id=?',nextTo,householdId,t.to_account_id);
+  const r=await db.runAsync('UPDATE account_transfers SET voided_at=CURRENT_TIMESTAMP WHERE household_id=? AND id=? AND voided_at IS NULL',householdId,transferId);
+  if(r.changes!==1)throw Error('Stornierung fehlgeschlagen');
+ });
+}
