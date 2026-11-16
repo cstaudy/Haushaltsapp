@@ -354,3 +354,13 @@ Eine zuverlässige Haushalts-Finanzapp für den Projektinhaber und seine Freundi
 **Sicherheit:** Entwicklungsfunktion, keine Produktionsfreigabe. Keine echten Finanzdaten, keine öffentlich bereitgestellte API, kein gehosteter Installationslink. Token im Arbeitsspeicher ist keine vollständige XSS-Abwehr. Logout kann bei Netzwerkfehler serverseitig fehlschlagen; die lokale Sitzung wird trotzdem beendet. Bestehende PWA-Demo bleibt unsynchronisiert.
 
 **Nächste Schritte:** CI und Browser-Login gegen lokalen HTTPS-Testserver prüfen; Session-/Fehlerbehandlung härten; sichere Erstellung des Haushalts und Einladung im UI ergänzen; getrennte private/gemeinsame Buchungen serverseitig anbinden und auf zwei iPhones prüfen. Beide Dokumente bei jeder Änderung aktualisieren.
+
+## 2026-11-17 – Pilot-Haushalt erstellen und zweite Person einladen
+
+**Commits:** `c6c284e11edc121708f4c5c7dad8ee411c67e553` (`docs/browser-test/pilot-login.html`), `8461a93a16632dceeee14ad44f428a9f4a922808` (`scripts/check-pwa.cjs`).
+
+**Ergebnis:** Angemeldete Pilotperson kann in der getrennten Testoberfläche einen Haushalt erstellen und als Owner/Admin die freigegebene zweite Testidentität per E-Mail-Adresse einladen. Haushalt-Auswahl zeigt nur verwaltbare Haushalte; Einladung wird im bereits vorhandenen persönlichen Posteingang des zweiten Kontos angezeigt und kann angenommen werden. Der Server erzwingt weiterhin Pilotbegrenzung und Rechte. Keine E-Mail-Zustellung. Statische Prüfungen für die neuen UI-Verknüpfungen ergänzt.
+
+**Tests:** Prüfcode aktualisiert, aber **nicht ausgeführt**; keine bestätigten CI-Läufe, keine zwei iPhones und keine End-to-End-Verbindung. Browser-Oberfläche ist nicht produktionsreif.
+
+**Offen/Risiken:** Login benötigt separat konfiguriertes geschlossenes HTTPS-Backend; keine öffentliche Bereitstellung; lokale Demo-Buchungen bleiben vollständig unsynchronisiert. Keine echten Finanzdaten, kein Banking. Nächster Schritt: Tests verifizieren, sichere private/gemeinsame Buchungsansichten aus der API ergänzen und Privatsphäre auf zwei Testkonten prüfen.
