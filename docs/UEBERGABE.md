@@ -45,8 +45,8 @@ Eine zuverlässige Haushalts-Finanzapp für den Projektinhaber und seine Freundi
 
 ## Letzter dokumentierter Schritt (2026-11-16)
 
-**Dateien:** `backend/server.js`, `backend/pilot.test.js`, `backend/package.json`, `mobile/src/householdApi.js`, `docs/geschlossener-zwei-personen-test.md`.
+**Dateien:** `backend/server.js`, `backend/pilot.test.js`, `backend/package.json`, `mobile/src/householdApi.js`, `docs/geschlossener-zwei-personen-test.md`, `.github/workflows/backend-tests.yml`.
 
-**Ergebnis:** Zwei-Personen-Allowlist, Prüfung auch bestehender Sitzungen, Verbot von Code-Einladungen im Pilotmodus, Zwei-Mitglieder-Grenze, Startverweigerung bei Netzwerkbindung ohne Allowlist, optionaler HTTPS-Zwang im mobilen API-Client und Backend-Pilottests. **Tests und reale Bereitstellung noch nicht nachgewiesen.**
+**Ergebnis:** Bestehender GitHub-Actions-Backendworkflow um explizite Syntaxprüfung von `backend/pilot.test.js` ergänzt (Commit `7d8e29c761f67b3ea53edfc959dcc026cf17ce05`). Zwei-Personen-Allowlist, Prüfung auch bestehender Sitzungen, Verbot von Code-Einladungen im Pilotmodus, Zwei-Mitglieder-Grenze, Startverweigerung bei Netzwerkbindung ohne Allowlist, optionaler HTTPS-Zwang im mobilen API-Client und Backend-Pilottests. **Tests und reale Bereitstellung noch nicht nachgewiesen.**
 
-**Nächster Schritt:** Backend-Pilottests tatsächlich ausführen/verifizieren; insbesondere sicherstellen, dass der geschlossene Modus keine offenen Wege zur Erstellung weiterer Haushalte/Benutzer zulässt. Danach iPhone-tauglichen, TLS-geschützten Testbetrieb und die Trennung privat/gemeinsam Ende-zu-Ende prüfen.
+**Nächster Schritt:** Backend-Pilottests tatsächlich ausführen/verifizieren (bestehender Workflow `.github/workflows/backend-tests.yml` mit Push- und manuellem Auslöser); insbesondere sicherstellen, dass der geschlossene Modus keine offenen Wege zur Erstellung weiterer Haushalte/Benutzer zulässt. Danach iPhone-tauglichen, TLS-geschützten Testbetrieb und die Trennung privat/gemeinsam Ende-zu-Ende prüfen.
