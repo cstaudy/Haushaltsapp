@@ -40,6 +40,19 @@ test('closed pilot: only two approved identities can register, log in and join',
   assert.equal(partnerShared.data.some(entry=>entry.id===sharedWrite.data.id),true,'explicitly shared booking must be visible to partner');
   const members=await call('GET',`/households/${household}/members`,null,owner);
   assert.equal(members.status,200);assert.equal(members.data.length,2);
+  const discreet=await call('POST',`/households/${household}/entries`,{amount_cents:-775,booked_on:'2026-11-16',visibility:'private_shared_funds',merchant:'Vertraulicher Händler',category:'Privat',notes:'Vertrauliche Notiz'},owner);
+  assert.equal(discreet.status,201);
+  const partnerMasked=(await call('GET',`/households/${household}/entries`,null,partner)).data.find(entry=>entry.id===discreet.data.id);
+  const ownerFull=(await call('GET',`/households/${household}/entries`,null,owner)).data.find(entry=>entry.id===discreet.data.id);
+  assert.equal(partnerMasked.amount_cents,-775,'shared-funds amount is visible');
+  for(const key of ['merchant','category','notes','author_id','visibility'])assert.equal(Object.hasOwn(partnerMasked,key),false,'private metadata must be masked: '+key);
+  assert.equal(ownerFull.merchant,'Vertraulicher Händler');
+  const partnerId=(await call('GET','/me',null,partner)).data.id;
+  assert.equal((await call('DELETE',`/households/${household}/members/${partnerId}`,null,owner)).status,200);
+  assert.equal((await call('GET',`/households/${household}/entries`,null,partner)).status,403,'revoked member cannot read shared entries');
+  assert.equal((await call('POST',`/households/${household}/entries`,{amount_cents:-50,booked_on:'2026-11-16',visibility:'shared'},partner)).status,403,'revoked member cannot write shared entries');
+  assert.equal((await call('GET','/personal-entries',null,partner)).status,200,'revocation does not remove own private account');
+
   assert.equal((await call('GET','/me',null,'invalid')).status,401);
  }finally{await new Promise(resolve=>server.close(resolve))}
 });
