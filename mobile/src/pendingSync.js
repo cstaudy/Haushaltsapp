@@ -60,3 +60,19 @@ export async function syncPending(owner,api){
  activeSyncs.set(owner,task);
  try{return await task}finally{activeSyncs.delete(owner)}
 }
+
+export async function reconcilePending(owner,personalEntries,householdEntriesById){
+ // Only acknowledge server entries carrying the same request_id.
+ // Never infer a match from amount/date/merchant; those can legitimately repeat.
+ const queued=await listPending(owner);
+ let acknowledged=0;
+ for(const item of queued){
+  const serverEntries=item.kind==='personal'?personalEntries:householdEntriesById[item.household_id];
+  if(!Array.isArray(serverEntries))continue;
+  if(serverEntries.some(e=>e.request_id===item.id)){
+   await removePending(owner,item.id);
+   acknowledged++;
+  }
+ }
+ return acknowledged;
+}
