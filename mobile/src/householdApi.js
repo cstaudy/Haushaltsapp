@@ -42,5 +42,6 @@ export function createHouseholdApi(baseUrl, getSessionToken) {
     removeMember: (id, userId) => request('DELETE', `/households/${encodeURIComponent(id)}/members/${encodeURIComponent(userId)}`),
     listHouseholdEntries: (id) => request('GET', `/households/${encodeURIComponent(id)}/entries`),
     addHouseholdEntry: (id, entry) => request('POST', `/households/${encodeURIComponent(id)}/entries`, entry),
+    deleteHouseholdEntry: (id, entryId) => request('DELETE', `/households/${encodeURIComponent(id)}/entries/${encodeURIComponent(entryId)}`),
   };
 }
