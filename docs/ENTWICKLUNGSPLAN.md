@@ -159,3 +159,12 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [ ] Erst nach Sicherheits-, Backup- und Synchronisierungsprüfung echte Finanzdaten einsetzen.
 
 **Hinweis:** Die oben als offen markierten Punkte sind ausdrücklich noch nicht fertig. Ein Windows-PC steht für den ersten Expo-Go-Test zur Verfügung.
+
+## Fortschritt 2026-11-16 – klare Fixkosten-/Abo-Übersicht
+
+- [x] Abos der Kategorie `Abonnements` getrennt von anderen Fixkosten darstellen (`56debf6`).
+- [ ] Auf dem iPhone prüfen, ob die Fixkostenübersicht verständlich und gut bedienbar ist.
+- [ ] Abo-Funktionen um Laufzeit, Zahlungsintervall, nächsten Termin und Kündigungsfrist erweitern (nicht als fertig darstellen).
+- [ ] Kategorie-Zuordnung auch für Unterkategorien und individuell benannte Abo-Kategorien klären.
+- [ ] Privat/Gemeinsam-Kennzeichnung, Bearbeiten von Buchungen und sichere Synchronisierung weiterentwickeln.
+- [ ] Vor Nutzung echter Kontodaten Datensicherung, Zugriffsschutz und Migration testen.
