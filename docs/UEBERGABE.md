@@ -64,3 +64,17 @@ Eine zuverlässige Haushalts-Finanzapp für den Projektinhaber und seine Freundi
 **Offene Risiken:** Einladungs-Token erscheint im Entwicklungs-API-Response; Pilotserver ist noch nicht sicher bereitgestellt. Backend und umfangreiche lokale SQLite-Finanzfunktionen sind noch nicht vollständig vereinheitlicht. Bei vorhandenen Entwicklungsdaten kann der Pilotmodus wegen bereits vorhandener Haushalte neue Haushalte blockieren; vor Pilotstart eine saubere Testdatenbank verwenden und Daten nicht unbesehen löschen.
 
 **Unmittelbar nächster Schritt:** Backend-Workflow-Ergebnisse prüfen und Fehler beheben, insbesondere `backend/pilot.test.js` mit `PILOT_ALLOWED_EMAILS` und private/gemeinsame Sichtbarkeit. Danach sichere Einladung ohne Token im Response und geschützten iPhone-Testbetrieb vorbereiten.
+
+## Aktualisierung 2026-11-16 – vertrauliche Buchungen und Mitgliedschaftsentzug
+
+**Commits:** `254460a965a154436e6558996e8c9a195dffbf18`, `a9020547268bf36c69c331ee89d0c3db4092a2c7`, `33a0cea867e7056b4d076286a13cc1aa0c4d6380`.
+
+**Geänderte Dateien:** `backend/pilot.test.js`, `backend/server.js`, `docs/geschlossener-zwei-personen-test.md`.
+
+**Ergebnis:** API-Pilottests für `private_shared_funds`: Betrag bleibt im gemeinsamen Haushalt sichtbar, Händler, Kategorie, Notizen, Autor und Sichtbarkeitskennzeichnung werden für die andere Person nicht offengelegt. Nach Entfernung eines Mitglieds sollen Lese- und Schreibzugriffe auf den Haushalt mit HTTP 403 scheitern, während persönliche Daten weiter erreichbar sind. Serverstart auf einer nichtlokalen Adresse erfordert zusätzlich zu `PILOT_ALLOWED_EMAILS` die Bestätigung `PILOT_BEHIND_HTTPS_PROXY=1`.
+
+**Prüfstatus:** GitHub-Codeänderungen erfolgreich gespeichert. **Keine bestätigte erfolgreiche Ausführung** der neuen Tests, kein bereitgestellter TLS-Reverse-Proxy, keine echte iPhone-Abnahme. Die Proxy-Bestätigung überprüft TLS **nicht** automatisch.
+
+**Offene Risiken:** Entwicklungseinladungen geben Token weiterhin im API-Response zurück; bestehender Server ist nicht produktionsgehärtet. Testlauf, reale Verschlüsselung, Sitzungsentzug und Ende-zu-Ende-Synchronisation sind vor privatem Pilotbetrieb zu verifizieren.
+
+**Nächster Schritt:** Backend-Pilot- und Rechteprüfungen ausführen/verifizieren, Fehler beheben, Einladungstokens aus produktionsähnlichen Antworten entfernen und einen sicheren Einladungszustellungsweg definieren.
