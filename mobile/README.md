@@ -91,3 +91,7 @@ Die mobile Buchungsliste legt bestätigte Löschwünsche jetzt als `personal_del
 ## Navigation (aktueller Entwicklungsstand)
 
 Die native App hat jetzt eine feststehende untere Navigation mit fünf Bereichen: **Start**, **Konten**, **Analyse**, **Fixkosten**, **Mehr**. Unter **Mehr** liegen Buchungserfassung, Budgets, Ansichtseinstellungen und der gemeinsame Online-Haushalt. Unterseiten bieten einen Rückweg zu **Mehr**. Die Tab-Leiste besitzt Beschriftungen und Accessibility-Rollen. Der Inhaltsbereich scrollt unabhängig von der Navigation. Die Oberfläche ist noch nicht auf einem realen iPhone geprüft; insbesondere Bildschirmgrößen, VoiceOver und Tastaturverhalten sind im Gerätetest zu kontrollieren.
+
+## Einheitliches Layout der Hauptseiten
+
+Start, Konten, Analyse und Fixkosten verwenden jetzt eine gemeinsame visuelle Hierarchie: hervorgehobene Kennzahl, klar gegliederte Karten, lesbare Listen, Eingabebereich und verständliche Leerdaten-Hinweise. Die Analyse zeigt relative Kategorieanteile; Konten und Fixkosten kennzeichnen ihre Werte als manuell beziehungsweise geplant. Die fünfteilige untere Navigation bleibt auf diesen Seiten sichtbar. **Noch nicht auf einem echten iPhone verifiziert.**
