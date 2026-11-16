@@ -228,3 +228,19 @@ export async function reverseAccountTransfer(householdId,transferId){
   if(r.changes!==1)throw Error('Stornierung fehlgeschlagen');
  });
 }
+
+
+// Revisionsspur für manuelle Kontostandskorrekturen; ohne künstliche Einnahme/Ausgabe.
+async function ensureBalanceAdjustments(){const db=await ensureAccountTransferTable();await db.execAsync("CREATE TABLE IF NOT EXISTS account_balance_adjustments(id INTEGER PRIMARY KEY,household_id INTEGER NOT NULL,account_id INTEGER NOT NULL,old_balance_cents INTEGER NOT NULL,new_balance_cents INTEGER NOT NULL,changed_on TEXT NOT NULL,note TEXT NOT NULL DEFAULT '')");return db}
+export async function reconcileAccountBalance(householdId,accountId,newBalanceCents,changedOn,note=''){
+ if(!Number.isSafeInteger(newBalanceCents)||!validReportDate(changedOn))throw Error('Kontostand oder Datum ungültig');
+ const db=await ensureBalanceAdjustments();
+ await db.withTransactionAsync(async()=>{
+  const old=await db.getFirstAsync('SELECT balance_cents FROM financial_accounts WHERE household_id=? AND id=?',householdId,accountId);
+  if(!old)throw Error('Konto nicht gefunden');
+  if(old.balance_cents===newBalanceCents)throw Error('Kontostand ist bereits identisch');
+  await db.runAsync('INSERT INTO account_balance_adjustments(household_id,account_id,old_balance_cents,new_balance_cents,changed_on,note) VALUES(?,?,?,?,?,?)',householdId,accountId,old.balance_cents,newBalanceCents,changedOn,String(note||'').slice(0,500));
+  await db.runAsync('UPDATE financial_accounts SET balance_cents=?,as_of=? WHERE household_id=? AND id=?',newBalanceCents,changedOn,householdId,accountId);
+ });
+}
+export async function listBalanceAdjustments(householdId){const db=await ensureBalanceAdjustments();return db.getAllAsync('SELECT x.*,a.name account_name FROM account_balance_adjustments x JOIN financial_accounts a ON a.id=x.account_id WHERE x.household_id=? ORDER BY x.id DESC LIMIT 100',householdId)}
