@@ -360,3 +360,10 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [ ] Testlauf mit Node 22 tatsächlich ausführen, CI-Ausgabe prüfen und eventuelle Fehler beheben.
 - [ ] Zwei-Personen-Browser- und iPhone-End-to-End-Tests gegen geschlossenes HTTPS-Backend durchführen.
 - [ ] Sicherheits- und Backupprüfung vor Nutzung mit echten Daten abschließen.
+
+## 2026-11-17 – Datenschutz nach Änderungen
+
+- [x] Regressionstest für maskierte private Metadaten nach Änderung einer `private_shared_funds`-Buchung ergänzt (`050360c`).
+- [x] CI-Statusabfrage für `8af1da8` versucht; keine bestätigten Runs oder Statusmeldungen abrufbar.
+- [ ] Node-22-Testlauf und GitHub-Actions-Push-Workflow erfolgreich nachweisen; Fehler beheben.
+- [ ] Zwei-Personen-Tests im Browser und auf iPhones durchführen; HTTPS und Backup prüfen.
