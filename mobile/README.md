@@ -63,3 +63,7 @@ Jede Entwicklungs-API-Anfrage wird nach 15 Sekunden ohne Abschluss abgebrochen. 
 ### Abgleich bestätigter Buchungen
 
 Der Entwicklungsserver liefert bei privaten Buchungen die ursprüngliche `request_id` an den Eigentümer zurück. Bei Haushaltsbuchungen erhält nur der jeweilige Autor seine `request_id`; die stark eingeschränkte Ansicht einer privaten Ausgabe aus gemeinsamen Mitteln bleibt für andere Mitglieder unverändert (nur ID, Betrag, Datum). Bei einer manuellen oder automatischen Aktualisierung liest die App die Serverbuchungen aller zugänglichen Haushalte und entfernt lokale Warteschlangeneinträge ausschließlich dann, wenn eine Serverbuchung dieselbe `request_id` trägt. **Betrag und Datum werden nie als vermeintlich eindeutige Kennung benutzt.** Der Abgleich der separaten lokalen Buchungsdatenbank ist noch nicht umgesetzt. Tests sind ergänzt, aber nicht auf einem Gerät bestätigt.
+
+### Haushaltsbuchungen löschen (Serverstand)
+
+Die mobile Ansicht bietet jetzt das Löschen einer Server-Haushaltsbuchung mit Bestätigungsdialog an, wenn die Person selbst Autor ist oder im Haushalt die Rolle `owner` beziehungsweise `admin` hat. Nach bestätigter Löschung lädt die App die Haushaltsbuchungen erneut vom Server. Andere Geräte sehen den geänderten Bestand bei ihrer nächsten erfolgreichen Aktualisierung. Das ist **noch keine offlinefähige Lösch-Warteschlange** und keine Echtzeit-Push-Synchronisierung; Löschungen erfordern eine Verbindung. Bei privaten Ausgaben aus gemeinsamen Mitteln bleibt die eingeschränkte Detailansicht für andere Mitglieder erhalten.
