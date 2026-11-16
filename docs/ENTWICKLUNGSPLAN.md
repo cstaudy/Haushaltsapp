@@ -274,3 +274,14 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [ ] Datenimport mit Versionierung, Schema-Validierung und Datenschutzregeln entwickeln; aktuell bewusst nicht verfügbar.
 - [ ] Zwei echte Testidentitäten, HTTPS-Synchronisierung und getrennte private Bereiche sicher integrieren.
 - [ ] Kostenlose HTTPS-Demobereitstellung erst nach ausdrücklicher Freigabe und ohne Veröffentlichung des privaten Repositories.
+
+## 2026-11-17 – PWA-Reset und Zwei-Personen-API-Vertrag
+
+- [x] API-Vertrag für Pilot-Registrierung, Anmeldung, Einladungen und private/gemeinsame Buchungen dokumentiert (`ac5e7f7`).
+- [x] PWA-Start-/Sicherheitshinweise ergänzt (`d8e206b`).
+- [x] Lokalen Demo-Reset mit Bestätigung umgesetzt (`4aeca8b`).
+- [x] Statischen PWA-Check für Reset ergänzt (`cf09689`).
+- [ ] CI-Lauf prüfen; Funktion auf iPhone in Safari testen.
+- [ ] Sicheren Login in PWA implementieren und mit Backend-Integrationstests prüfen.
+- [ ] Zwei getrennte Testkonten und gemeinsamen Haushalt real synchronisieren.
+- [ ] HTTPS-Hosting, Backup, Datenschutz, Berechtigungsprüfungen und iPhone-Installation abnehmen.
