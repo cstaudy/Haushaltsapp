@@ -7,6 +7,8 @@
 - [x] Zwei-Personen-Pilot als Produktanforderung dokumentieren.
 - [x] Individuelle, geheime Einrichtungscodes für die zwei Testregistrierungen einführen (Backend und iPhone-Oberfläche; `2d27a9f`, `61974d4`).
 - [x] Fehlende und vertauschte Einrichtungscodes in Backend-Pilottests abweisen (`1d77632`).
+- [x] Isolierte Startkonfigurationstests für fehlende/identische Codes, fehlende Allowlist und fehlende Proxy-Bestätigung erstellen und in CI aufnehmen (`31e9023`, `a5d1e9e`, `be1c750`).
+- [x] Detaillierte Zwei-iPhone-Test- und Anmeldecheckliste bereitstellen (`docs/ERSTER-IPHONE-TEST.md`).
 - [x] Pflicht-Vorgangsschlüssel in den Pilot-Buchungstests ergänzen (`a50e10b`).
 - [x] Entwicklungsbackend: Zwei-E-Mail-Allowlist für Registrierung, Anmeldung und authentifizierte Sitzungen implementieren.
 - [x] E-Mail-Einladungen auf die beiden Adressen beschränken und Haushaltsmitglieder auf zwei begrenzen.
@@ -80,3 +82,11 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 **Offen:** Verifizierte Testläufe, tatsächliche HTTPS-Bereitstellung, iOS-Build, TestFlight und Anmeldung auf zwei echten iPhones. Erst nach diesen Schritten dürfen beide Personen ihre Zugänge auf Geräten ausprobieren; bis dahin keine echten Finanzdaten.
 
 **Nächste Arbeitspakete in Reihenfolge:** 1. GitHub Actions prüfen und alle Fehler beheben; 2. sichere Einrichtung/Verteilung der beiden Registrierungscodes; 3. TLS-Hosting und geschlossene iOS-Verteilung; 4. Anmelde-/Privat-/Gemeinsam-Tests auf beiden iPhones; 5. Ergebnisse und offene Probleme in Übergabe und Plan nachtragen.
+
+## Aktueller Test-Einstieg (2026-11-16)
+
+**Erstellt:** `docs/ERSTER-IPHONE-TEST.md` mit Stop-Kriterien, Registrierungsablauf, Trennung privat/gemeinsam, VKB-Test und Ergebnisprotokoll.
+
+**Noch nicht erledigt:** Nachweis grüner CI-Läufe, echter HTTPS-Server, sichere Einladung, installierbarer iOS-Build, Test auf zwei iPhones. Diese Schritte nicht als abgeschlossen markieren, bevor echte Ergebnisse vorliegen.
+
+**Nächste konkrete Aktion:** GitHub-Actions-Lauf `backend-tests.yml` nach den jüngsten Commits auswerten; bei Fehlern Tests oder Backend korrigieren. Anschließend `mobile-unit-tests.yml` prüfen und die sichere Pilot-Infrastruktur vorbereiten.
