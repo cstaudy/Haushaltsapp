@@ -102,6 +102,29 @@ test('closed pilot: only two approved identities can register, log in and join',
   assert.equal((await call('POST',`/households/${household}/entries/${sharedId}/delete`,{expected_version:2,request_id:'pilot-shared-delete-owner'},owner)).status,200);
   assert.equal((await call('POST',`/households/${household}/entries/${sharedId}/delete`,{expected_version:2,request_id:'pilot-shared-delete-owner'},owner)).status,200,'shared delete retry must be idempotent');
   assert.equal((await call('GET',`/households/${household}/entries`,null,partner)).data.some(e=>e.id===sharedId),false);
+
+  // Simulate a lost HTTP response: the client resends the same request ID.
+  const retryPayload={amount_cents:-3456,booked_on:'2026-11-16',merchant:'Netzwerk-Test',request_id:'pilot-lost-response-001'};
+  const firstAttempt=await call('POST','/personal-entries',retryPayload,partner);
+  assert.equal(firstAttempt.status,201);
+  const retryAttempt=await call('POST','/personal-entries',retryPayload,partner);
+  assert.equal(retryAttempt.status,200);
+  assert.equal(retryAttempt.data.id,firstAttempt.data.id,'retry after lost response must reuse original entry');
+  assert.equal((await call('GET','/personal-entries',null,partner)).data.filter(e=>e.id===firstAttempt.data.id).length,1,'lost response must not duplicate entry');
+  assert.equal((await call('POST','/personal-entries',{...retryPayload,amount_cents:-3457},partner)).status,409,'same key with changed payload must conflict');
+  const otherUserSameKey=await call('POST','/personal-entries',{...retryPayload,merchant:'Anderes Konto'},owner);
+  assert.equal(otherUserSameKey.status,201,'request keys are isolated by account');
+  assert.notEqual(otherUserSameKey.data.id,firstAttempt.data.id);
+  const retryEdit={expected_version:1,amount_cents:-3500,request_id:'pilot-lost-edit-001'};
+  assert.equal((await call('PATCH',`/personal-entries/${firstAttempt.data.id}`,retryEdit,partner)).status,200);
+  const retryEditAgain=await call('PATCH',`/personal-entries/${firstAttempt.data.id}`,retryEdit,partner);
+  assert.equal(retryEditAgain.status,200,'edit retry after lost response must be accepted');
+  assert.equal((await call('GET','/personal-entries',null,partner)).data.find(e=>e.id===firstAttempt.data.id).version,2,'edit retry must not increment version twice');
+  assert.equal((await call('PATCH',`/personal-entries/${firstAttempt.data.id}`,{...retryEdit,amount_cents:-3600},partner)).status,409,'changed edit payload must not reuse key');
+  const retryDelete={expected_version:2,request_id:'pilot-lost-delete-001'};
+  assert.equal((await call('POST',`/personal-entries/${firstAttempt.data.id}/delete`,retryDelete,partner)).status,200);
+  assert.equal((await call('POST',`/personal-entries/${firstAttempt.data.id}/delete`,retryDelete,partner)).status,200,'delete retry after lost response must be accepted');
+  assert.equal((await call('GET','/personal-entries',null,partner)).data.some(e=>e.id===firstAttempt.data.id),false);
   const partnerId=(await call('GET','/me',null,partner)).data.id;
   assert.equal((await call('DELETE',`/households/${household}/members/${partnerId}`,null,owner)).status,200);
   assert.equal((await call('GET',`/households/${household}/entries`,null,partner)).status,403,'revoked member cannot read shared entries');
