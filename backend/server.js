@@ -134,7 +134,29 @@ async function handler(req,res){try{
  }
  if(m==='GET'&&p==='/households')return send(res,200,all('SELECT h.id,h.name,m.role FROM households h JOIN members m ON m.household_id=h.id WHERE m.user_id=?',userId));
  let match=p.match(/^\/households\/([^/]+)\/invitations$/);
- if(m==='POST'&&match){const hid=match[1];admin(hid,userId);throttle('invite:'+userId,10,3600000);const method=b.method;if(!['email','code'].includes(method))fail(400,'method muss email oder code sein');const target=method==='email'?email(b.email):null;if(method==='email'&&(!/^\S+@\S+\.\S+$/.test(target)||target.length>254))fail(400,'Gültige E-Mail erforderlich');if(pilotEmails&&(method!=='email'||!pilotAllowed(target)))fail(403,'Nur persönliche Einladungen an die beiden Testkonten erlaubt');const t=token(),id=uid(),ttl=method==='email'?48*3600*1000:15*60*1000,expires=Date.now()+ttl;run('INSERT INTO invitations(id,household_id,invited_by,intended_email,token_hash,expires_at) VALUES(?,?,?,?,?,?)',id,hid,userId,target,digest(t),expires);return send(res,201,{id,expires_at:new Date(expires).toISOString(),development_token:t,notice:'Nur Entwicklungsmodus: Token nicht produktiv in API-Antworten ausgeben. E-Mail-Versand fehlt.'})}
+ if(m==='POST'&&match){const hid=match[1];admin(hid,userId);throttle('invite:'+userId,10,3600000);const method=b.method;if(!['email','code'].includes(method))fail(400,'method muss email oder code sein');const target=method==='email'?email(b.email):null;if(method==='email'&&(!/^\S+@\S+\.\S+$/.test(target)||target.length>254))fail(400,'Gültige E-Mail erforderlich');if(pilotEmails&&(method!=='email'||!pilotAllowed(target)))fail(403,'Nur persönliche Einladungen an die beiden Testkonten erlaubt');const t=token(),id=uid(),ttl=method==='email'?48*3600*1000:15*60*1000,expires=Date.now()+ttl;run('INSERT INTO invitations(id,household_id,invited_by,intended_email,token_hash,expires_at) VALUES(?,?,?,?,?,?)',id,hid,userId,target,digest(t),expires);return send(res,201,pilotEmails?{id,expires_at:new Date(expires).toISOString(),notice:'Einladung erscheint im angemeldeten Posteingang der eingeladenen Person.'}:{id,expires_at:new Date(expires).toISOString(),development_token:t,notice:'Nur Entwicklungsmodus: Token nicht produktiv in API-Antworten ausgeben. E-Mail-Versand fehlt.'})}
+ if(m==='GET'&&p==='/invitations/inbox'){
+  if(!pilotEmails)fail(404,'Nur im geschlossenen Pilot verfügbar');
+  const u=query('SELECT email FROM users WHERE id=?',userId);
+  return send(res,200,all("SELECT i.id,h.name household_name,i.expires_at FROM invitations i JOIN households h ON h.id=i.household_id WHERE i.intended_email=? AND i.status='pending' AND i.expires_at>? ORDER BY i.expires_at DESC",u.email,Date.now()));
+ }
+ if(m==='POST'&&p==='/invitations/accept-by-id'){
+  if(!pilotEmails)fail(404,'Nur im geschlossenen Pilot verfügbar');
+  throttle('accept:'+userId,20,60000);
+  if(typeof b.id!=='string')fail(400,'Einladung fehlt');
+  db.exec('BEGIN IMMEDIATE');
+  try{
+   const i=query('SELECT * FROM invitations WHERE id=?',b.id);
+   if(!i||i.status!=='pending'||i.expires_at<=Date.now())fail(410,'Einladung abgelaufen oder bereits verwendet');
+   const u=query('SELECT email FROM users WHERE id=?',userId);
+   if(i.intended_email!==u.email)fail(403,'Einladung ist für ein anderes Konto bestimmt');
+   if(query('SELECT COUNT(*) n FROM members WHERE household_id=?',i.household_id).n>=2)fail(403,'Testhaushalt ist auf zwei Mitglieder begrenzt');
+   if(query('SELECT 1 FROM members WHERE household_id=? AND user_id=?',i.household_id,userId))fail(409,'Bereits Mitglied');
+   run('INSERT INTO members VALUES(?,?,?)',i.household_id,userId,'member');
+   run("UPDATE invitations SET status='accepted',accepted_by=? WHERE id=?",userId,i.id);
+   db.exec('COMMIT');return send(res,200,{household_id:i.household_id,joined:true});
+  }catch(e){db.exec('ROLLBACK');throw e}
+ }
  if(m==='POST'&&p==='/invitations/preview'){
   throttle('preview:'+ip,30,60000);if(typeof b.token!=='string')fail(400,'Token fehlt');const i=query('SELECT i.*,h.name FROM invitations i JOIN households h ON h.id=i.household_id WHERE i.token_hash=?',digest(b.token));if(!i||i.status!=='pending'||i.expires_at<=Date.now())fail(404,'Einladung nicht verfügbar');const u=query('SELECT email FROM users WHERE id=?',userId);if(i.intended_email&&i.intended_email!==u.email)fail(403,'Einladung ist für ein anderes Konto bestimmt');return send(res,200,{household_name:i.name,expires_at:new Date(i.expires_at).toISOString()});
  }
