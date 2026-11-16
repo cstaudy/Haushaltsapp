@@ -21,11 +21,12 @@ async function request(path,options={}){
  if(!apiOrigin||!sessionToken)throw Error('Nicht angemeldet.');
  const response=await fetch(apiOrigin+path,{...options,headers:{'Authorization':'Bearer '+sessionToken,...(options.body?{'Content-Type':'application/json'}:{})},cache:'no-store'});
  let result;try{result=await response.json()}catch{throw Error('Ungültige Serverantwort')}
+ if(response.status===401){clearSession();throw Error('Sitzung abgelaufen oder ungültig. Bitte erneut anmelden.')}
  if(!response.ok)throw Error(result.error||'Serverfehler ('+response.status+')');
  return result;
 }
 function clearSession(){
- sessionToken=null;apiOrigin=null;currentUserId=null;pendingDelete=null;pendingEdit=null;$('who').textContent='';$('households').replaceChildren();$('inbox').replaceChildren();$('private-entries').replaceChildren();$('shared-entries').replaceChildren();$('entries-household').replaceChildren();$('session-section').hidden=true;$('login-section').hidden=false;$('login-form').elements.password.value='';
+ sessionToken=null;apiOrigin=null;currentUserId=null;pendingDelete=null;pendingEdit=null;pendingEntry=null;$('who').textContent='';$('households').replaceChildren();$('inbox').replaceChildren();$('private-entries').replaceChildren();$('shared-entries').replaceChildren();$('entries-household').replaceChildren();$('session-section').hidden=true;$('login-section').hidden=false;$('login-form').elements.password.value='';
 }
 let pendingEntry=null;
 function parseEuro(input){
@@ -200,5 +201,6 @@ $('invite-partner').addEventListener('submit',async event=>{
 $('entries-household').addEventListener('change',async event=>{try{await refreshEntries(event.target.value);status('Buchungen aktualisiert.')}catch(e){status(e.message,true)}});
 $('refresh').addEventListener('click',async()=>{try{await refresh();status('Aktualisiert.')}catch(e){status(e.message,true)}});
 $('logout').addEventListener('click',async()=>{try{await request('/auth/logout',{method:'POST'})}catch{status('Server-Abmeldung nicht bestätigt. Bitte Serververbindung prüfen.',true)}finally{clearSession()}});
-window.addEventListener('pagehide',()=>{sessionToken=null});
+window.addEventListener('pagehide',clearSession);
+window.addEventListener('pageshow',event=>{if(event.persisted){clearSession();status('Aus Sicherheitsgründen bitte erneut anmelden.')}});
 </script></body></html>
