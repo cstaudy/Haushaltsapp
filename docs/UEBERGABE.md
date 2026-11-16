@@ -318,3 +318,15 @@ Eine zuverlässige Haushalts-Finanzapp für den Projektinhaber und seine Freundi
 **Tests:** Neue Checks im Repository ergänzt, **nicht lokal ausgeführt und kein bestandener CI-Lauf verifiziert**. iPhone-Test und HTTPS-Hosting weiterhin offen.
 
 **Nächste Schritte:** CI prüfen; Export/Dateidownload in Safari auf iPhone verifizieren; strukturierten sicheren Import erst nach Schema-/Datenschutzprüfung implementieren; danach API-Vertrag und Zwei-Personen-Synchronisierung. Keine echten Finanzdaten und keine Bankanbindung.
+
+## 2026-11-17 – PWA-Demo-Reset und verbindlicher Zwei-Personen-API-Vertrag
+
+**Commits:** `ac5e7f714e0096a62342e29ccf5f049eb46f2322` (`docs/API-VERTRAG-V1.md`), `d8e206be7570880db79fc483657ef9406f9e9001` (`docs/browser-test/README.md`), `4aeca8bdd12487210a0b489bb9dc5c6b1df6103a` (`docs/browser-test/index.html`), `cf096895c518edc2e4adcf7e1820c35b6539435f` (`scripts/check-pwa.cjs`).
+
+**Ergebnis:** Geschlossenen Zwei-Personen-API-Vertrag dokumentiert (Login, Einladung, getrennte persönliche Buchungen, gemeinsame Buchungen, Idempotenz, Freigabekriterien). Eigenständige Anleitung für lokale PWA-Tests erstellt. Browser-Demo kann nach Bestätigung auf fiktive Standarddaten zurückgesetzt werden; statische Prüfung um Reset-Element und Logik erweitert.
+
+**Tests:** Statische Prüfung ergänzt, **kein erfolgreicher CI-Lauf bestätigt**, keine echte iPhone-Installation, keine Backend-End-to-End-Anbindung. Der Reset löscht nur lokale Demo-Einträge durch Überschreiben des bekannten LocalStorage-Schlüssels; keine sichere Datenvernichtung und keine Serverlöschung.
+
+**Sicherheitsgrenzen:** API-Vertrag ist Dokumentation, nicht implementierter PWA-Login. Keine echte Synchronisierung, keine realen Testkonten, kein HTTPS-Hosting, keine Produktionsfreigabe. Sondermodus `private_shared_funds` vor echtem Einsatz klären. Keine echten Finanzdaten.
+
+**Nächste Schritte:** CI prüfen, API-Vertrag mit Server-Tests abgleichen, sicheren PWA-Login ohne dauerhafte Tokenablage planen und implementieren, zwei echte Testkonten mit HTTPS-Backend koppeln und auf zwei iPhones testen. Nach jeder Änderung beide Dokumente aktualisieren.
