@@ -15,7 +15,7 @@ const moduleOptions=[['accounts','Konten','Kontostände und Sparguthaben',true],
 const periods=[['week','7 Tage'],['two_weeks','14 Tage'],['four_weeks','28 Tage'],['month','Monat'],['custom','Zeitraum']];
 function Chips({items,value,onChange}){return <View style={styles.row}>{items.map(([id,label])=><Pressable key={String(id)} onPress={()=>onChange(id)} style={[styles.chip,value===id&&styles.active]}><Text style={styles.chipText}>{label}</Text></Pressable>)}</View>}
 const mainTabs=[['overview','Start','⌂'],['accounts','Konten','▣'],['analysis','Analyse','▥'],['fixed','Fixkosten','▤'],['more','Mehr','☷']];
-const subPages=['entry','budgets','settings','shared','loans','setup','documents','categories','modules','jointplan','savings'];
+const subPages=['journal','entry','budgets','settings','shared','loans','setup','documents','categories','modules','jointplan','savings'];
 function Heading({children}){return <Text style={styles.heading}>{children}</Text>}
 export default function App(){
 const [ready,setReady]=useState(false),[households,setHouseholds]=useState([]),[household,setHousehold]=useState(null);
