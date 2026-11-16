@@ -157,3 +157,9 @@ Die lokale SQLite-Tabelle `savings_deposits` erhält bei Bedarf die neue optiona
 ## Startseite: Sparen & Rücklagen
 
 Die Startseite zeigt einen direkten Einstieg zu **Sparen & Rücklagen**, die Summe der dokumentierten Sparbeträge (Anfangsbestände plus spätere Einzahlungen), die **neuen Einzahlungen im aktuellen Kalendermonat** und bis zu drei Sparziele. Der Monatswert berücksichtigt nur Einzahlungen mit Buchungsdatum im aktuellen Monat und keine Anfangsbestände. Kontostände und Sparziele werden ausdrücklich **nicht zu einer Gesamtvermögenssumme addiert**, da ein Sparziel auch Geld auf einem bereits erfassten Bankkonto beschreiben kann. Die Sparübersicht ist unabhängig vom ausgewählten Ausgaben-Analysezeitraum. Noch nicht im nativen Build oder auf iPhones getestet.
+
+## Geld-Rechenregeln und Regressionstests
+
+`mobile/src/moneyRules.js` enthält eine reine Cent-Rechenfunktion für Ein- und Ausgänge, inklusive negativer Kontostände, Ganzzahlprüfung und Überlaufschutz. Sparüberträge nutzen diese Prüfung; ein Übertrag mit negativem resultierendem Quellkontostand wird weiterhin **bewusst abgelehnt**, nicht automatisch als Überziehung zugelassen. Bei der Rücknahme wird die sichere Addition vor der Kontogutschrift geprüft. Die SQLite-Transaktion hält Kontostand und Sparziel-Einzahlung bzw. Rücknahme zusammen.
+
+`mobile/tests/moneyRules.test.cjs` enthält Node-Basistests für Einzahlung auf ein überzogenes Konto, Ausgaben, Sparüberträge und ungültige Zahlen. Ausführen vom Repo-Stamm mit `node --test mobile/tests/moneyRules.test.cjs`. **Die Tests wurden beim GitHub-Commit nicht ausgeführt**; ebenso wenig wurden Expo-Build oder iPhone-Verhalten geprüft. Noch nicht gelöst: durchgehendes Buchungsjournal, Storno-Audit, Konten-Überziehungsregeln, Kontostand-Abgleich mit manuell erfassten Bankständen und vollständige Integration von Einnahmen/Ausgaben mit Konten.
