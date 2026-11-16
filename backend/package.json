@@ -4,7 +4,9 @@
   "private": true,
   "scripts": {
     "start": "node server.js",
-    "test": "node --test test.js pilot.test.js pilot-config.test.js"
+    "test": "node --test test.js pilot.test.js pilot-config.test.js browser-origin.test.js"
   },
-  "engines": { "node": ">=22" }
+  "engines": {
+    "node": ">=22"
+  }
 }
