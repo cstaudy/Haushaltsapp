@@ -26,6 +26,12 @@ const uid=()=>crypto.randomUUID();
 const token=()=>crypto.randomBytes(32).toString('base64url');
 const digest=s=>crypto.createHash('sha256').update(s).digest('hex');
 const email=s=>String(s||'').trim().toLowerCase();
+// Optional closed two-person pilot: set BOTH email addresses before starting the server.
+const pilotRaw=process.env.PILOT_ALLOWED_EMAILS;
+const pilotEmails=pilotRaw===undefined?null:pilotRaw.split(',').map(x=>x.trim().toLowerCase());
+if(pilotEmails&&(!pilotEmails.every(x=>/^\\S+@\\S+\\.\\S+$/.test(x))||pilotEmails.length!==2||new Set(pilotEmails).size!==2))throw Error('PILOT_ALLOWED_EMAILS requires exactly two distinct valid email addresses');
+const pilotAllowed=e=>!pilotEmails||pilotEmails.includes(e);
+
 const hashPassword=p=>{const salt=crypto.randomBytes(16);return `${salt.toString('hex')}:${crypto.scryptSync(p,salt,64).toString('hex')}`};
 const checkPassword=(p,h)=>{const [salt,hex]=h.split(':');const a=crypto.scryptSync(p,Buffer.from(salt,'hex'),64),b=Buffer.from(hex,'hex');return a.length===b.length&&crypto.timingSafeEqual(a,b)};
 const query=(sql,...params)=>db.prepare(sql).get(...params);
@@ -98,10 +104,10 @@ async function handler(req,res){try{
  const ip=req.socket.remoteAddress||'unknown';
  if(m==='POST'&&p==='/auth/register'){
   throttle('register:'+ip,8,60000);const e=email(b.email);if(!/^\S+@\S+\.\S+$/.test(e)||e.length>254||typeof b.password!=='string'||b.password.length<12||b.password.length>256)fail(400,'Gültige E-Mail und Passwort mit mindestens 12 Zeichen erforderlich');
-  if(query('SELECT id FROM users WHERE email=?',e))fail(409,'E-Mail bereits registriert');const id=uid();run('INSERT INTO users VALUES(?,?,?,?)',id,e,hashPassword(b.password),new Date().toISOString());return send(res,201,{id,email:e});
+  if(!pilotAllowed(e))fail(403,'Testzugang nicht freigegeben');if(query('SELECT id FROM users WHERE email=?',e))fail(409,'E-Mail bereits registriert');const id=uid();run('INSERT INTO users VALUES(?,?,?,?)',id,e,hashPassword(b.password),new Date().toISOString());return send(res,201,{id,email:e});
  }
  if(m==='POST'&&p==='/auth/login'){
-  throttle('login:'+ip,12,60000);const u=query('SELECT * FROM users WHERE email=?',email(b.email));if(!u||typeof b.password!=='string'||!checkPassword(b.password,u.password_hash))fail(401,'Ungültige Zugangsdaten');const t=token();run('INSERT INTO sessions VALUES(?,?,?)',digest(t),u.id,Date.now()+24*3600*1000);return send(res,200,{token:t,user:{id:u.id,email:u.email}});
+  throttle('login:'+ip,12,60000);if(!pilotAllowed(email(b.email)))fail(403,'Testzugang nicht freigegeben');const u=query('SELECT * FROM users WHERE email=?',email(b.email));if(!u||typeof b.password!=='string'||!checkPassword(b.password,u.password_hash))fail(401,'Ungültige Zugangsdaten');const t=token();run('INSERT INTO sessions VALUES(?,?,?)',digest(t),u.id,Date.now()+24*3600*1000);return send(res,200,{token:t,user:{id:u.id,email:u.email}});
  }
  const userId=auth(req);
  if(m==='POST'&&p==='/auth/logout'){const t=req.headers.authorization.slice(7);run('DELETE FROM sessions WHERE token_hash=?',digest(t));return send(res,200,{ok:true})}
@@ -111,12 +117,12 @@ async function handler(req,res){try{
  }
  if(m==='GET'&&p==='/households')return send(res,200,all('SELECT h.id,h.name,m.role FROM households h JOIN members m ON m.household_id=h.id WHERE m.user_id=?',userId));
  let match=p.match(/^\/households\/([^/]+)\/invitations$/);
- if(m==='POST'&&match){const hid=match[1];admin(hid,userId);throttle('invite:'+userId,10,3600000);const method=b.method;if(!['email','code'].includes(method))fail(400,'method muss email oder code sein');const target=method==='email'?email(b.email):null;if(method==='email'&&(!/^\S+@\S+\.\S+$/.test(target)||target.length>254))fail(400,'Gültige E-Mail erforderlich');const t=token(),id=uid(),ttl=method==='email'?48*3600*1000:15*60*1000,expires=Date.now()+ttl;run('INSERT INTO invitations(id,household_id,invited_by,intended_email,token_hash,expires_at) VALUES(?,?,?,?,?,?)',id,hid,userId,target,digest(t),expires);return send(res,201,{id,expires_at:new Date(expires).toISOString(),development_token:t,notice:'Nur Entwicklungsmodus: Token nicht produktiv in API-Antworten ausgeben. E-Mail-Versand fehlt.'})}
+ if(m==='POST'&&match){const hid=match[1];admin(hid,userId);throttle('invite:'+userId,10,3600000);const method=b.method;if(!['email','code'].includes(method))fail(400,'method muss email oder code sein');const target=method==='email'?email(b.email):null;if(method==='email'&&(!/^\S+@\S+\.\S+$/.test(target)||target.length>254))fail(400,'Gültige E-Mail erforderlich');if(pilotEmails&&(method!=='email'||!pilotAllowed(target)))fail(403,'Nur persönliche Einladungen an die beiden Testkonten erlaubt');const t=token(),id=uid(),ttl=method==='email'?48*3600*1000:15*60*1000,expires=Date.now()+ttl;run('INSERT INTO invitations(id,household_id,invited_by,intended_email,token_hash,expires_at) VALUES(?,?,?,?,?,?)',id,hid,userId,target,digest(t),expires);return send(res,201,{id,expires_at:new Date(expires).toISOString(),development_token:t,notice:'Nur Entwicklungsmodus: Token nicht produktiv in API-Antworten ausgeben. E-Mail-Versand fehlt.'})}
  if(m==='POST'&&p==='/invitations/preview'){
   throttle('preview:'+ip,30,60000);if(typeof b.token!=='string')fail(400,'Token fehlt');const i=query('SELECT i.*,h.name FROM invitations i JOIN households h ON h.id=i.household_id WHERE i.token_hash=?',digest(b.token));if(!i||i.status!=='pending'||i.expires_at<=Date.now())fail(404,'Einladung nicht verfügbar');const u=query('SELECT email FROM users WHERE id=?',userId);if(i.intended_email&&i.intended_email!==u.email)fail(403,'Einladung ist für ein anderes Konto bestimmt');return send(res,200,{household_name:i.name,expires_at:new Date(i.expires_at).toISOString()});
  }
  if(m==='POST'&&p==='/invitations/accept'){
-  throttle('accept:'+userId,20,60000);if(typeof b.token!=='string')fail(400,'Token fehlt');db.exec('BEGIN IMMEDIATE');try{const i=query('SELECT * FROM invitations WHERE token_hash=?',digest(b.token));if(!i||i.status!=='pending'||i.expires_at<=Date.now())fail(410,'Einladung abgelaufen oder bereits verwendet');const u=query('SELECT email FROM users WHERE id=?',userId);if(i.intended_email&&i.intended_email!==u.email)fail(403,'Einladung ist für ein anderes Konto bestimmt');if(query('SELECT 1 FROM members WHERE household_id=? AND user_id=?',i.household_id,userId))fail(409,'Bereits Mitglied');run('INSERT INTO members VALUES(?,?,?)',i.household_id,userId,'member');run("UPDATE invitations SET status='accepted',accepted_by=? WHERE id=?",userId,i.id);db.exec('COMMIT');return send(res,200,{household_id:i.household_id,joined:true})}catch(e){db.exec('ROLLBACK');throw e}
+  throttle('accept:'+userId,20,60000);if(typeof b.token!=='string')fail(400,'Token fehlt');db.exec('BEGIN IMMEDIATE');try{const i=query('SELECT * FROM invitations WHERE token_hash=?',digest(b.token));if(!i||i.status!=='pending'||i.expires_at<=Date.now())fail(410,'Einladung abgelaufen oder bereits verwendet');const u=query('SELECT email FROM users WHERE id=?',userId);if(i.intended_email&&i.intended_email!==u.email)fail(403,'Einladung ist für ein anderes Konto bestimmt');if(pilotEmails){if(!pilotAllowed(u.email))fail(403,'Testzugang nicht freigegeben');const count=query('SELECT COUNT(*) n FROM members WHERE household_id=?',i.household_id).n;if(count>=2)fail(403,'Testhaushalt ist auf zwei Mitglieder begrenzt')}if(query('SELECT 1 FROM members WHERE household_id=? AND user_id=?',i.household_id,userId))fail(409,'Bereits Mitglied');run('INSERT INTO members VALUES(?,?,?)',i.household_id,userId,'member');run("UPDATE invitations SET status='accepted',accepted_by=? WHERE id=?",userId,i.id);db.exec('COMMIT');return send(res,200,{household_id:i.household_id,joined:true})}catch(e){db.exec('ROLLBACK');throw e}
  }
  match=p.match(/^\/households\/([^/]+)\/invitations\/([^/]+)\/revoke$/);
  if(m==='POST'&&match){admin(match[1],userId);const r=run("UPDATE invitations SET status='revoked' WHERE id=? AND household_id=? AND status='pending'",match[2],match[1]);if(!r.changes)fail(404,'Offene Einladung nicht gefunden');return send(res,200,{revoked:true})}
