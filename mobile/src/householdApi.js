@@ -1,6 +1,10 @@
 // Entwicklungs-API-Client. Nicht mit echten Finanzdaten verwenden.
 // Base URL auf dem Smartphone: LAN-IP des Entwicklungsrechners, nicht localhost.
 export function createHouseholdApi(baseUrl, getSessionToken) {
+  // Closed iPhone pilot: require TLS outside explicitly local development.
+  if (process.env.EXPO_PUBLIC_REQUIRE_HTTPS === '1' && !/^https:\/\//i.test(baseUrl)) {
+    throw new Error('Geschützter Testbetrieb erfordert eine HTTPS-Serveradresse');
+  }
   async function request(method, endpoint, payload) {
     const token = await getSessionToken();
     const controller = new AbortController();
