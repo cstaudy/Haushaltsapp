@@ -480,3 +480,13 @@ Eine zuverlässige Haushalts-Finanzapp für den Projektinhaber und seine Freundi
 **Grenzen:** Keine öffentlich erreichbare HTTPS-Adresse, kein echtes iPhone-PWA-Hosting und keine Freigabe zur Veröffentlichung; privates Repository bleibt privat. Der Browser-Blick auf die Offline-Demo ist nicht mit Zwei-Konten-Synchronisierung gleichzusetzen. Tests und CI weiterhin nicht als erfolgreich nachgewiesen. Nur fiktive Daten.
 
 **Nächste Schritte:** Erfolgreiche Tests/CI nachweisen; für iPhone-Vorschau ausdrücklich klären, ob eine **separate, rein statische Demo** auf einem HTTPS-Host veröffentlicht werden darf. Keine private API oder reale Daten ohne Sicherheitsabnahme bereitstellen.
+
+## 2026-11-17 – Separates statisches Demo-Paket vorbereitet
+
+**Commits:** `b0ad1c7eb8555558eea3478cccf83b3387033a43` (`public-demo/index.html`), `4522a1955b9ce954eb31e02d6b4bc6729dfa057e` (`public-demo/service-worker.js`), `b9872928275969607810acc1ac9f02c2a5f8d88a` (`public-demo/manifest.webmanifest`), `c7ea0a1a7bc58e1eb9c5cec1d01475524d71ff35` (`public-demo/icon.svg`), `9318a92c9b8145bb7b26439bf358799cfd2d60a9` (`scripts/check-pwa.cjs`).
+
+**Ergebnis:** Separates Verzeichnis `public-demo/` mit bestehender Offline-Demo, eigenem PWA-Manifest, Icon und Service Worker angelegt. Verweis auf geschlossene `pilot-login.html` aus der öffentlichen Kopie entfernt; diese Datei wird nicht mitveröffentlicht. Statische Checks stellen u.a. sicher, dass der öffentliche HTML-/Worker-Satz keine Pilot-Login-Seite referenziert. Beide Personen sollen langfristig dieselbe Oberfläche verwenden; reale Datentrennung bleibt Backend-Aufgabe.
+
+**Hosting:** Render-Static-Site-Erstellung versucht, aber **nicht durchgeführt**: Render verlangt zuerst die ausdrückliche Bestätigung des Arbeitsbereichs. Einziger angezeigter Arbeitsbereich: `My Workspace` (`tea-da5cvhgu01pc73eqrbe0`). Kein öffentlicher HTTPS-Link vorhanden. Privates GitHub-Repository bleibt privat. Keine echte Synchronisierung, keine Bankverbindung, nur fiktive Daten.
+
+**Tests:** Statische Prüfungen ergänzt, nicht ausgeführt; keine bestätigten CI-/Gerätetests. **Nächste Schritte:** Nutzerbestätigung für Render-Arbeitsbereich einholen; anschließend Static Site aus privatem Repository mit Publish Path `public-demo` bereitstellen und echten HTTPS-Link verifizieren. Weiterhin keine echten Daten.
