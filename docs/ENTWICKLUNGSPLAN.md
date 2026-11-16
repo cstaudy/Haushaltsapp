@@ -285,3 +285,13 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [ ] Sicheren Login in PWA implementieren und mit Backend-Integrationstests prüfen.
 - [ ] Zwei getrennte Testkonten und gemeinsamen Haushalt real synchronisieren.
 - [ ] HTTPS-Hosting, Backup, Datenschutz, Berechtigungsprüfungen und iPhone-Installation abnehmen.
+
+## 2026-11-17 – Browser-Origin-Schutz und Testfälle
+
+- [x] Strikt konfigurierbare `PILOT_WEB_ORIGIN`-Freigabe für Browser-Anfragen implementiert (`4a1e33d`).
+- [x] CORS-/Preflight-Integrationstests ergänzt und in Backend-Testskript eingebunden (`c4c9c5d`, `0da7771`).
+- [x] Einrichtung und Sicherheitsgrenzen dokumentiert (`9ea333c`).
+- [ ] Tatsächlichen CI-Lauf prüfen und Fehler beheben.
+- [ ] PWA-Login und Session-Verwaltung implementieren, ohne Token dauerhaft in LocalStorage zu speichern.
+- [ ] Zwei Pilotkonten und gemeinsamen Haushalt sicher anbinden und Zugriffsrechte auf zwei iPhones testen.
+- [ ] HTTPS-Hosting, Backup/Restore und Sicherheitsfreigabe vor echten Daten umsetzen.
