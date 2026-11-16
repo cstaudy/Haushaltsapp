@@ -18,7 +18,7 @@ jobs:
         with:
           node-version: '22'
       - name: Syntax prüfen
-        run: node --check backend/server.js && node --check backend/test.js
+        run: node --check backend/server.js && node --check backend/test.js && node --check backend/pilot.test.js
       - name: Integrationstests mit temporärer SQLite-Datenbank
         working-directory: backend
         run: npm test
