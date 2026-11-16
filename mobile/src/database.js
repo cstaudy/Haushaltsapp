@@ -62,7 +62,7 @@ export async function deleteJointBudget(householdId,category){await getJointPlan
 
 
 // Sparziele: ausschließlich eingezahlte Beträge; keine Depotbewertung oder Konsumausgabe.
-async function ensureSavingsTables(){const db=await getDb();await db.execAsync("CREATE TABLE IF NOT EXISTS savings_goals(id INTEGER PRIMARY KEY,household_id INTEGER NOT NULL,name TEXT NOT NULL,target_cents INTEGER NOT NULL DEFAULT 0,opening_cents INTEGER NOT NULL DEFAULT 0,monthly_plan_cents INTEGER NOT NULL DEFAULT 0,created_on TEXT NOT NULL);CREATE TABLE IF NOT EXISTS savings_deposits(id INTEGER PRIMARY KEY,goal_id INTEGER NOT NULL,amount_cents INTEGER NOT NULL,booked_on TEXT NOT NULL,FOREIGN KEY(goal_id) REFERENCES savings_goals(id))");return db}
+async function ensureSavingsTables(){const db=await getDb();await db.execAsync("CREATE TABLE IF NOT EXISTS savings_goals(id INTEGER PRIMARY KEY,household_id INTEGER NOT NULL,name TEXT NOT NULL,target_cents INTEGER NOT NULL DEFAULT 0,opening_cents INTEGER NOT NULL DEFAULT 0,monthly_plan_cents INTEGER NOT NULL DEFAULT 0,created_on TEXT NOT NULL);CREATE TABLE IF NOT EXISTS savings_deposits(id INTEGER PRIMARY KEY,goal_id INTEGER NOT NULL,amount_cents INTEGER NOT NULL,booked_on TEXT NOT NULL,FOREIGN KEY(goal_id) REFERENCES savings_goals(id))");const cols=await db.getAllAsync("PRAGMA table_info(savings_deposits)");if(!cols.some(x=>x.name==='source_account_id'))await db.execAsync("ALTER TABLE savings_deposits ADD COLUMN source_account_id INTEGER");return db}
 export async function listSavingsGoals(householdId){const db=await ensureSavingsTables();return db.getAllAsync("SELECT g.*,COALESCE((SELECT SUM(d.amount_cents) FROM savings_deposits d WHERE d.goal_id=g.id),0) deposited_cents FROM savings_goals g WHERE g.household_id=? ORDER BY g.id DESC",householdId)}
 export async function createSavingsGoal(householdId,name,targetCents,openingCents,monthlyPlanCents){if(!name?.trim()||name.trim().length>100||![targetCents,openingCents,monthlyPlanCents].every(n=>Number.isSafeInteger(n)&&n>=0))throw Error('Sparziel prüfen');const db=await ensureSavingsTables();return db.runAsync("INSERT INTO savings_goals(household_id,name,target_cents,opening_cents,monthly_plan_cents,created_on) VALUES(?,?,?,?,?,date('now'))",householdId,name.trim(),targetCents,openingCents,monthlyPlanCents)}
 export async function addSavingsDeposit(householdId,goalId,amountCents,bookedOn){if(!Number.isSafeInteger(amountCents)||amountCents<=0||!validReportDate(bookedOn))throw Error('Einzahlung prüfen');const db=await ensureSavingsTables();const goal=await db.getFirstAsync('SELECT id FROM savings_goals WHERE id=? AND household_id=?',goalId,householdId);if(!goal)throw Error('Sparziel nicht gefunden');return db.runAsync('INSERT INTO savings_deposits(goal_id,amount_cents,booked_on) VALUES(?,?,?)',goalId,amountCents,bookedOn)}
@@ -81,6 +81,23 @@ export async function transferToSavingsGoal(householdId,accountId,goalId,amountC
   if(account.balance_cents<amountCents)throw Error('Der erfasste Kontostand reicht für diesen Übertrag nicht aus');
   const updated=await db.runAsync('UPDATE financial_accounts SET balance_cents=balance_cents-?,as_of=? WHERE id=? AND household_id=? AND balance_cents>=?',amountCents,bookedOn,accountId,householdId,amountCents);
   if(updated.changes!==1)throw Error('Kontostand konnte nicht aktualisiert werden');
-  await db.runAsync('INSERT INTO savings_deposits(goal_id,amount_cents,booked_on) VALUES(?,?,?)',goalId,amountCents,bookedOn);
+  await db.runAsync('INSERT INTO savings_deposits(goal_id,amount_cents,booked_on,source_account_id) VALUES(?,?,?,?)',goalId,amountCents,bookedOn,accountId);
+ });
+}
+
+
+// Nur vollständige Rücknahme; bei Kontoüberträgen wird der Betrag atomar zurückgebucht.
+export async function reverseSavingsDeposit(householdId,depositId){
+ const db=await ensureSavingsTables();
+ await db.withTransactionAsync(async()=>{
+  const d=await db.getFirstAsync('SELECT d.id,d.amount_cents,d.source_account_id FROM savings_deposits d JOIN savings_goals g ON g.id=d.goal_id WHERE d.id=? AND g.household_id=?',depositId,householdId);
+  if(!d)throw Error('Einzahlung nicht gefunden');
+  if(d.source_account_id!=null){
+   const account=await db.getFirstAsync('SELECT id FROM financial_accounts WHERE id=? AND household_id=?',d.source_account_id,householdId);
+   if(!account)throw Error('Quellkonto fehlt; Rücknahme nicht möglich');
+   await db.runAsync('UPDATE financial_accounts SET balance_cents=balance_cents+? WHERE id=? AND household_id=?',d.amount_cents,d.source_account_id,householdId);
+  }
+  const result=await db.runAsync('DELETE FROM savings_deposits WHERE id=?',depositId);
+  if(result.changes!==1)throw Error('Einzahlung konnte nicht zurückgenommen werden');
  });
 }
