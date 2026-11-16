@@ -118,3 +118,13 @@ Die Ausgleichsrechnung (z. B. 50/50) ist **optional** und darf nicht ungefragt e
 **Vertrauen und Kontrolle:** Beide können gemeinsame Buchungen nachvollziehen und, sofern aktiviert, gegenseitig prüfen bzw. Korrekturen anfordern. Vorläufige und bestätigte Beträge müssen klar unterscheidbar sein. Das Teilen einzelner persönlicher Daten ist optional und jederzeit mit verständlicher Sichtbarkeitsanzeige steuerbar. Beim Verlassen eines gemeinsamen Haushalts werden persönliche Daten nicht gelöscht; Zugriffsrechte auf gemeinsame Daten müssen explizit geregelt werden.
 
 **Status:** Produktziel, nicht als vollständig implementierte Synchronisierung oder Berechtigungslogik missverstehen. Der bestehende Online-Testbereich und die lokale Finanzzentrale sind noch nicht durchgängig verbunden.
+
+## Gemeinsamer Finanzrahmen mit freiwilligen Beiträgen und Bereichsbudgets
+
+- Jede Person führt ihr privates Haushaltsbuch unabhängig. Nach freiwilliger Kopplung entsteht ein gemeinsamer Finanzplan. **Keine automatische Offenlegung** von Einkommen, Kontoständen, Schulden oder Privatbuchungen.
+- Jede beteiligte Person kann einen **expliziten Monatsbeitrag** zum gemeinsamen Budget festlegen (z. B. A 1.200 €, B 1.000 €). Der Beitrag ist eine Planungszusage, **keine automatisch ausgeführte Überweisung**. Alternativ kann eine Person bestimmte Daten mit klarer Einwilligung zur Berechnung freigeben. Sichtbarkeit und Widerruf müssen verständlich sein.
+- Gemeinsam verfügbar = Summe der freigegebenen bzw. vereinbarten verfügbaren Beiträge, nicht die ungeprüfte Summe aller privaten Kontostände. Einmalige Einzahlungen, gemeinsame Rücklagen und bereits gebundene Beträge sind gesondert auszuweisen, um Doppelzählung zu verhindern.
+- Der Haushalt legt selbst **beliebige Budgetbereiche** an, beispielsweise Lebensmittel, Haustiere, Fahrzeuge, Wohnen, Freizeit und Sparziele. Budgets sind anpassbar, deaktivierbar und erweiterbar. Keine pauschale Kategorie „Sonstiges“.
+- Übersicht je Monat: gemeinsam verfügbar, geplant, tatsächlich ausgegeben (nach Kategorie und zahlender Person), vorgemerkt/unbestätigt, bereits gebunden, Restbudget und optional Ausgleich. Geplante und tatsächliche Ausgaben sind **unterschiedliche Kennzahlen**.
+- Eine Änderung an gemeinsamen Beiträgen oder Budgetregeln soll transparent und von den betroffenen Personen bestätigbar sein; persönliche Daten bleiben unabhängig davon privat.
+- **Implementierungsstatus:** Dieses gemeinsame Beitrags- und Budgetmodell ist als Ziel spezifiziert, noch nicht in der nativen App oder im Online-Backend vollständig umgesetzt.
