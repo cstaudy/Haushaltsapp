@@ -146,3 +146,10 @@ Die Ausgleichsrechnung (z. B. 50/50) ist **optional** und darf nicht ungefragt e
 - Fairness bei unterschiedlichen Einkommen: **50/50 darf nie als Pflicht oder moralischer Maßstab erscheinen**. Optional sind keine Aufteilung, frei vereinbarte Beträge, prozentuale Aufteilung oder eine bewusst gewählte einkommensproportionale Aufteilung, **ohne automatische Offenlegung privater Einkommen**. Kein automatischer Schuldsaldo und keine automatische Zahlungsaufforderung.
 - Sparhinweise sollen sachlich sein (z. B. „Lebensmittel 35 € weniger als in den vorherigen 14 Tagen“), nicht vorwurfsvoll oder personenbezogen.
 - **Status:** Diese Zeitraumanalyse und der gleich lange Vorperiodenvergleich sind als nächster Implementierungsschritt spezifiziert, nicht bereits in der Online-App vorhanden.
+
+## Freie Datumsbereiche und vollständige Kalendermonate
+
+- Neben „letzte 14 Tage“ und „letzte 28 Tage“ soll die persönliche und gemeinsame Ausgabenanalyse einen **frei wählbaren Zeitraum von/bis einschließlich beider Grenzen** anbieten. Beispiele: 01.10.–31.10., 01.11.–30.11. sowie beliebige über Monats- und Jahresgrenzen reichende Intervalle.
+- Komfortauswahl für **Kalendermonat und Jahr** mit korrekter letzter Tageszahl einschließlich Schaltjahr (November hat 30 Tage, Oktober 31). Keine ungültigen Datumsangaben und kein Enddatum vor Startdatum zulassen.
+- Auswertung für den gewählten Zeitraum: Gesamtausgaben, Kategorien/Bereiche, Einzelbuchungen, Anzahl, soweit zulässig zahlende Person, Plan/Ist und optional Vergleich mit passender Vorperiode. Persönliche und gemeinsam freigegebene Daten strikt getrennt behandeln.
+- **Status:** Als Produktanforderung dokumentiert; freie Zeitraumauswahl in der nativen Analyse noch nicht implementiert.
