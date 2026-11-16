@@ -115,3 +115,20 @@ export async function listLocalDocuments(householdId){const db=await ensureDocum
 export async function addLocalDocument(householdId,name,mimeType,documentType,relativePath,entryId=null){if(!name?.trim()||!relativePath?.trim()||!['application/pdf','image/jpeg','image/png'].includes(mimeType))throw Error('Dokument ungültig');const db=await ensureDocumentsTable();if(entryId!=null){const entry=await db.getFirstAsync('SELECT id FROM entries WHERE id=? AND household_id=?',entryId,householdId);if(!entry)throw Error('Buchung nicht gefunden')}return db.runAsync("INSERT INTO local_documents(household_id,name,mime_type,document_type,relative_path,created_on,entry_id) VALUES(?,?,?,?,?,date('now'),?)",householdId,name.trim(),mimeType,documentType,relativePath,entryId)}
 export async function deleteLocalDocument(householdId,id){const db=await ensureDocumentsTable();return db.runAsync('DELETE FROM local_documents WHERE household_id=? AND id=?',householdId,id)}
 export async function listReceiptExpenses(householdId){const db=await getDb();return db.getAllAsync("SELECT id,booked_on,amount_cents,description FROM entries WHERE household_id=? AND kind='expense' ORDER BY booked_on DESC,id DESC LIMIT 40",householdId)}
+
+
+// Eine Ausgabe und genau ein Beleg-Datensatz in derselben SQLite-Transaktion.
+export async function saveExpenseWithReceipt({householdId,merchantId,amountCents,date,description,allocations,receipt}){
+ if(!Number.isSafeInteger(amountCents)||amountCents<=0||!validReportDate(date))throw Error('Ausgabenbetrag oder Datum ungültig');
+ if(!allocations?.length||allocations.some(a=>!Number.isSafeInteger(a.amountCents)||a.amountCents<=0)||allocations.reduce((s,a)=>s+a.amountCents,0)!==amountCents)throw Error('Kategorien müssen dem Gesamtbetrag entsprechen');
+ if(!receipt?.name?.trim()||!receipt?.relativePath?.trim()||!['application/pdf','image/jpeg','image/png'].includes(receipt.mimeType))throw Error('Beleg ungültig');
+ const db=await ensureDocumentsTable();
+ let entryId;
+ await db.withTransactionAsync(async()=>{
+  const result=await db.runAsync("INSERT INTO entries(household_id,kind,merchant_id,amount_cents,booked_on,description) VALUES(?,'expense',?,?,?,?)",householdId,merchantId||null,amountCents,date,description||'');
+  entryId=result.lastInsertRowId;
+  for(const a of allocations)await db.runAsync('INSERT INTO allocations(entry_id,category_id,amount_cents) VALUES(?,?,?)',entryId,a.categoryId,a.amountCents);
+  await db.runAsync("INSERT INTO local_documents(household_id,name,mime_type,document_type,relative_path,created_on,entry_id) VALUES(?,?,?,?,?,date('now'),?)",householdId,receipt.name.trim(),receipt.mimeType,'receipt',receipt.relativePath,entryId);
+ });
+ return entryId;
+}
