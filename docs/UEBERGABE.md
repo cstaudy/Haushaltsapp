@@ -400,3 +400,13 @@ Eine zuverlässige Haushalts-Finanzapp für den Projektinhaber und seine Freundi
 **Risiken:** UI-Sichtbarkeit ist keine Berechtigungsgrenze; Backend-Rechte müssen geprüft werden. Netzwerkfehler können eine unklare Löschbestätigung hinterlassen. Keine Produktionsfreigabe, keine echte Zwei-iPhone-Synchronisierung, keine realen Finanzdaten.
 
 **Nächste Schritte:** CI prüfen, Tests für konkurrierendes Löschen/403/409 und Zwei-Personen-Rechte durchführen; Bearbeiten mit `expected_version` implementieren; Browser-Fehlerfälle und Session-Härtung abschließen, dann HTTPS-Pilot und zwei iPhones abnehmen. Beide Dokumente bei jeder Änderung fortschreiben.
+
+## 2026-11-17 – Bearbeiten eigener Pilotbuchungen mit Versionsprüfung
+
+**Commits:** `2e652aadba8e0e8a3401f13008a1ca5055053cf7` (`docs/browser-test/pilot-login.html`), `d4ef7873d42b050aa5315589448326a10926238c` (`scripts/check-pwa.cjs`).
+
+**Ergebnis:** In den servergestützten Listen lassen sich eigene private und eigene gemeinsame Buchungen per eingeblendetem Formular bearbeiten (Betrag, Datum, Bezeichnung, Kategorie). `PATCH /personal-entries/:id` bzw. `PATCH /households/:hid/entries/:id` mit `expected_version` und stabiler UUID-`request_id` für unveränderte Wiederholungsversuche. Nach bestätigter Änderung werden Listen aktualisiert. Sichtbarkeit kann in diesem Formular nicht geändert werden; fremde gemeinsame Buchungen haben keinen Bearbeiten-Knopf. Statische Prüfungen ergänzt.
+
+**Tests:** Checks ergänzt, aber **nicht ausgeführt**; CI-Status und reale Server-/iPhone-End-to-End-Tests weiterhin offen. Konfliktverhalten ist nur durch die vorhandene Backend-Logik vorgesehen, noch nicht geräteübergreifend nachgewiesen.
+
+**Grenzen:** Keine Produktionsfreigabe, kein öffentliches Hosting, keine echten Finanzdaten. Backend ist separat über HTTPS einzurichten. UI ist kein Ersatz für serverseitige Rechte. Bestehende Offline-Demo bleibt getrennt. Nächste Schritte: CI und Zwei-Konten-Tests mit Konflikten, Fehlerfällen und Session-Ablauf; Datenschutzprüfung und sichere Bereitstellung.
