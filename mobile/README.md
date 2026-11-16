@@ -55,3 +55,7 @@ Die SecureStore-Schlüssel übernehmen die vollständige Anfragekennung unverän
 ### Einheitlicher Übertragungsweg
 
 Auch die erste Übertragung einer neuen Online-Buchung läuft jetzt ausschließlich über die persistente Warteschlange und deren pro Konto serialisierten Synchronisierungsauftrag. Damit können ein automatischer Wiederholungsversuch beim App-Öffnen und das gleichzeitige Speichern nicht mehr unabhängig voneinander dieselbe Buchung per direktem POST absenden. Nach dem Versuch prüft die Oberfläche anhand der Anfragekennung, ob die Buchung noch vorgemerkt ist; eine fehlende Bestätigung wird nicht als erfolgreicher Upload angezeigt. Ein geräteübergreifender Abgleich und eine vollständige verschlüsselte lokale Finanzdatenbank fehlen weiterhin.
+
+### Netzwerk-Timeout und Anmeldung
+
+Jede Entwicklungs-API-Anfrage wird nach 15 Sekunden ohne Abschluss abgebrochen. Bei einer nicht bestätigten Buchungsübertragung bleibt die vorgemerkte Buchung samt eindeutiger Anfragekennung für einen späteren Versuch erhalten; ein Timeout ist **keine** Aussage darüber, ob der Server die Buchung bereits verarbeitet hat. Bei der Anmeldung werden Haushalte, persönliche Buchungen und die Warteschlange erst geladen, bevor die neue Sitzung in der Oberfläche aktiviert wird. Beim Abmelden werden die temporären Buchungskennungen im Formular zurückgesetzt. Die Änderung wurde noch nicht auf Geräten durchgetestet.
