@@ -168,3 +168,12 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [ ] Kategorie-Zuordnung auch für Unterkategorien und individuell benannte Abo-Kategorien klären.
 - [ ] Privat/Gemeinsam-Kennzeichnung, Bearbeiten von Buchungen und sichere Synchronisierung weiterentwickeln.
 - [ ] Vor Nutzung echter Kontodaten Datensicherung, Zugriffsschutz und Migration testen.
+
+## Fortschritt 2026-11-16 – Abos auf einen Blick
+
+- [x] Anzahl der Abos, monatliche Abo-Summe, getrennte Summe anderer Fixkosten und hilfreichen Leerzustand anzeigen (`a490d75`).
+- [ ] Summen und Darstellung auf iPhone überprüfen, insbesondere bei leeren und umfangreichen Listen.
+- [ ] Abos mit Unterkategorien, Zahlungsintervallen, Laufzeiten und Kündigungsfristen ausbauen.
+- [ ] Privatsphäre und gemeinsame Haushaltsbuchungen durchgehend eindeutig abbilden.
+- [ ] Bestehende Buchungen nachvollziehbar korrigierbar machen, ohne Buchungshistorie zu verlieren.
+- [ ] Erst nach geprüfter Sicherung und Sicherheit echte Bankdaten verwenden.
