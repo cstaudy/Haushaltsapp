@@ -212,3 +212,15 @@ Eine zuverlässige Haushalts-Finanzapp für den Projektinhaber und seine Freundi
 **Tests:** Änderungen committed, jedoch keine nachgewiesene Metro-/Expo-Ausführung, kein iPhone-Test und keine bestätigte CI. Das war eine gezielte Codekorrektur, keine vollständige JSX- oder Sicherheitstestfreigabe.
 
 **Nächste Schritte:** Windows-Expo-Go-Start nach `docs/WINDOWS-IPHONE-START.md` durchführen, Laufzeitfehler prüfen, vollständige Privat/Gemeinsam-Datenflüsse und Bearbeitung bestehender Buchungen umsetzen. Vor realen Bankdaten Backup und Datenschutz verifizieren.
+
+## Aktualisierung 2026-11-16 – mobile Browser-Vorschau (ohne Hosting)
+
+**Commits:** `54945414179e913557f10d66cd50fc5538318111`, `511d8b55c99e101a5cd63acbe057c81ecee3a425`.
+
+**Datei:** `docs/browser-test/index.html`.
+
+**Ergebnis:** Eigenständige mobilfreundliche HTML/JavaScript-Vorschau für Startseite, Konten (Bankname und manueller Stand), Einnahmen/Ausgaben, Fixkosten/Abos, konkrete Kategorien und Privat/Gemeinsam-Kennzeichnung. Beispieldaten, Bearbeiten/Anlegen, lokale Browser-Speicherung; keine echten Konten, keine Authentifizierung und keine Synchronisierung. Startseite ohne irreführenden Anlegen-Button.
+
+**Sicherheits-/Hostingstatus:** Repository ist **privat**. Es wurde **keine öffentliche Website und kein Hosting** eingerichtet. Daher existiert noch **kein verifizierter direkt öffnender iPhone-Link**. GitHub-Dateiansicht ist keine laufende Web-App. Veröffentlichung einer Vorschau erst nach ausdrücklicher Zustimmung; keine echten Finanzdaten in dieser Demo. Browser-Prototyp ist technisch getrennt von der Expo-App und nicht automatisch mit ihr synchronisiert.
+
+**Teststatus:** Dateien in GitHub committed, aber keine bestätigte Ausführung im Browser oder auf dem iPhone. Nächster Schritt: Nutzer entscheidet, ob ein öffentlich erreichbarer Link für eine **rein fiktive Demo** erlaubt ist oder eine private Bereitstellung bevorzugt wird. Danach Hosting einrichten und Link real prüfen.
