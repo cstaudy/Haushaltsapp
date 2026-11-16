@@ -258,3 +258,25 @@ export async function reconcileAccountBalance(householdId,accountId,newBalanceCe
  });
 }
 export async function listBalanceAdjustments(householdId){const db=await ensureBalanceAdjustments();return db.getAllAsync('SELECT x.*,a.name account_name FROM account_balance_adjustments x JOIN financial_accounts a ON a.id=x.account_id WHERE x.household_id=? ORDER BY x.id DESC LIMIT 100',householdId)}
+
+
+// Lokaler, vollständig getrennter Beispielhaushalt: kein Login, keine echten Bankdaten.
+export async function ensureDemoHousehold(){
+ const db=await getDb();let id;
+ await db.withExclusiveTransactionAsync(async tx=>{
+  const found=await tx.getFirstAsync("SELECT id FROM households WHERE name='Demo · Beispielhaushalt' ORDER BY id LIMIT 1");
+  if(found){id=found.id;return}
+  const h=await tx.runAsync("INSERT INTO households(name) VALUES('Demo · Beispielhaushalt')");id=h.lastInsertRowId;
+  await tx.runAsync('INSERT INTO financial_accounts(household_id,name,balance_cents,as_of) VALUES(?,?,?,?)',id,'Demo-Girokonto',185430,today());
+  await tx.runAsync('INSERT INTO financial_accounts(household_id,name,balance_cents,as_of) VALUES(?,?,?,?)',id,'Demo-Sparkonto',350000,today());
+  const categories=await tx.getAllAsync("SELECT id,name FROM categories WHERE name IN ('Lebensmittel','Wohnen','Mobilität')");const categoryId=Object.fromEntries(categories.map(x=>[x.name,x.id]));
+  for(const [label,amount,category] of [['Supermarkt',4850,'Lebensmittel'],['Miete',79000,'Wohnen'],['Öffis',3650,'Mobilität']]){
+   const e=await tx.runAsync("INSERT INTO entries(household_id,kind,amount_cents,booked_on,description) VALUES(?,'expense',?,?,?)",id,amount,today(),'Demo: '+label);
+   if(categoryId[category])await tx.runAsync('INSERT INTO allocations(entry_id,category_id,amount_cents) VALUES(?,?,?)',e.lastInsertRowId,categoryId[category],amount);
+  }
+  await tx.runAsync("INSERT INTO entries(household_id,kind,amount_cents,booked_on,description) VALUES(?,'income',?,?,?)",id,250000,today(),'Demo: Gehalt');
+  if(categoryId['Lebensmittel'])await tx.runAsync('INSERT INTO budgets(household_id,category_id,period,amount_cents) VALUES(?,?,?,?)',id,categoryId['Lebensmittel'],'month',30000);
+  await tx.runAsync('INSERT INTO recurring_costs(household_id,name,amount_cents,day_of_month,category_id) VALUES(?,?,?,?,?)',id,'Demo: Miete',79000,1,categoryId['Wohnen']||null);
+ });
+ return id;
+}
