@@ -117,3 +117,9 @@ Die Auswertung betrifft ausschließlich das **lokale persönliche Haushaltsbuch*
 Im **Mehr → Gemeinsamer Haushalt**-Testbereich gibt es jetzt zusätzlich eine Zeitraumsauswertung mit frei eingebbaren, validierten ISO-Daten (vorbelegt: **2026-11-01 bis 2026-11-30**, einschließlich). Sie summiert die **bereits vom Server geladenen** gemeinsamen Ausgaben und gruppiert sichtbare Kategorien. Für serverseitig redigierte private Buchungen wird nur ein neutraler Sammelposten „Private Ausgabe – Details geschützt“ angezeigt. Fehlende sichtbare Kategorien heißen „Noch nicht zugeordnet“.
 
 Die bestehende Gesamtausgabenübersicht nach erfassender Person bleibt davon getrennt und bezieht sich weiterhin auf **alle geladenen Daten**. Noch keine getrennte Zahlererfassung, keine Ausgleichsberechnung, keine serverseitige Zeitraumsuche und kein Vorperiodenvergleich. Offene Offline-Buchungen sind erst nach erfolgreicher Synchronisierung in der Auswertung enthalten. Nicht auf echten iPhones oder gegen den Entwicklungsserver getestet.
+
+## Vergleich mit der Vorperiode
+
+Die **persönliche Analyse** und die **gemeinsame Online-Testauswertung** zeigen beim frei gewählten Zeitraum zusätzlich die Ausgaben des unmittelbar vorherigen, **gleich langen** Zeitraums. Die Differenz wird als „mehr/weniger ausgegeben“ bezeichnet und nach sichtbaren Kategorien tabellarisch aufgeschlüsselt. Beispiel: 01.11.–30.11.2026 (30 Tage) wird mit 02.10.–31.10.2026 (30 Tage) verglichen. Dies ist **kein Vergleich zweier vollständiger Kalendermonate**; dafür ist später eine eigene Auswahl sinnvoll.
+
+Persönliche Zahlen stammen aus der lokalen SQLite-Datenbank; gemeinsame Zahlen aus bereits geladenen und synchronisierten Serverbuchungen. Keine automatische Übernahme privater Buchungen in den gemeinsamen Haushalt. Nicht auf einem iPhone oder in einer vollständigen Build-/Integrationstest-Pipeline geprüft.
