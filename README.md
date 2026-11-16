@@ -22,6 +22,8 @@ Die native App benötigt derzeit einen lokalen Expo-Entwicklungsserver. Ein daue
 
 ## Dokumentation
 
+**Bei jedem Entwicklungsschritt fortschreiben:** [Projektübergabe](docs/UEBERGABE.md) und [Entwicklungsplan](docs/ENTWICKLUNGSPLAN.md). Diese beiden Dateien ermöglichen den direkten Wiedereinstieg in einem neuen Chat.
+
 - [Finanzmodell und Architektur](docs/finanzmodell-und-produktarchitektur.md)
 - [Produktprinzipien und Qualitätskriterien](docs/produktprinzipien-und-qualitaetskriterien.md)
 - [Testfreigabe und Demo](docs/testfreigabe-und-demo.md)
