@@ -382,3 +382,10 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [x] Statische Prüfungen für diese Fälle ergänzt (`cef2723`).
 - [ ] Tatsächlichen Node-22-/GitHub-Actions-Testlauf erfolgreich nachweisen.
 - [ ] Zwei-Personen-Tests und HTTPS-/Backup-/iPhone-Abnahme durchführen; keine echten Finanzdaten bis dahin.
+
+## 2026-11-17 – Schreibbestätigung und Aktualisierungsfehler
+
+- [x] Erfolg von POST/PATCH/Lösch-POST unabhängig vom anschließenden Listen-Refresh behandeln (`1239cdd`).
+- [x] Statische Prüfungen für drei getrennte Erfolgs-/Refresh-Fehlermeldungen ergänzt (`ea43478`).
+- [ ] Fehlerfälle bei langsamer/unterbrochener Verbindung automatisiert und im Browser testen.
+- [ ] GitHub Actions/Node-22-Testlauf erfolgreich nachweisen und Zwei-Konten-HTTPS-Pilot prüfen.
