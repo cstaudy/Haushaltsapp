@@ -59,3 +59,7 @@ Auch die erste Übertragung einer neuen Online-Buchung läuft jetzt ausschließl
 ### Netzwerk-Timeout und Anmeldung
 
 Jede Entwicklungs-API-Anfrage wird nach 15 Sekunden ohne Abschluss abgebrochen. Bei einer nicht bestätigten Buchungsübertragung bleibt die vorgemerkte Buchung samt eindeutiger Anfragekennung für einen späteren Versuch erhalten; ein Timeout ist **keine** Aussage darüber, ob der Server die Buchung bereits verarbeitet hat. Bei der Anmeldung werden Haushalte, persönliche Buchungen und die Warteschlange erst geladen, bevor die neue Sitzung in der Oberfläche aktiviert wird. Beim Abmelden werden die temporären Buchungskennungen im Formular zurückgesetzt. Die Änderung wurde noch nicht auf Geräten durchgetestet.
+
+### Abgleich bestätigter Buchungen
+
+Der Entwicklungsserver liefert bei privaten Buchungen die ursprüngliche `request_id` an den Eigentümer zurück. Bei Haushaltsbuchungen erhält nur der jeweilige Autor seine `request_id`; die stark eingeschränkte Ansicht einer privaten Ausgabe aus gemeinsamen Mitteln bleibt für andere Mitglieder unverändert (nur ID, Betrag, Datum). Bei einer manuellen oder automatischen Aktualisierung liest die App die Serverbuchungen aller zugänglichen Haushalte und entfernt lokale Warteschlangeneinträge ausschließlich dann, wenn eine Serverbuchung dieselbe `request_id` trägt. **Betrag und Datum werden nie als vermeintlich eindeutige Kennung benutzt.** Der Abgleich der separaten lokalen Buchungsdatenbank ist noch nicht umgesetzt. Tests sind ergänzt, aber nicht auf einem Gerät bestätigt.
