@@ -41,6 +41,11 @@ test('SQLite: posting validation, rollback, journal void and account guard',asyn
  assert.equal((await adapter.getFirstAsync("SELECT COUNT(*) count FROM entries WHERE kind='income'")).count,1);
  await assert.rejects(db.saveExpense({householdId,amountCents:1000,date,allocations:[{categoryId,amountCents:900}]}));
  assert.equal((await adapter.getFirstAsync("SELECT COUNT(*) count FROM entries WHERE kind='expense'")).count,0);
+ sqlite.exec("CREATE TRIGGER reject_test_allocation BEFORE INSERT ON allocations WHEN NEW.amount_cents=777 BEGIN SELECT RAISE(ABORT, 'simulated allocation failure'); END");
+ const beforeFailedWrite=(await adapter.getFirstAsync('SELECT COUNT(*) count FROM entries')).count;
+ await assert.rejects(db.saveExpense({householdId,amountCents:777,date,allocations:[{categoryId,amountCents:777}]}),/simulated allocation failure/);
+ assert.equal((await adapter.getFirstAsync('SELECT COUNT(*) count FROM entries')).count,beforeFailedWrite,'failed allocation must roll back parent entry');
+ sqlite.exec('DROP TRIGGER reject_test_allocation');
  await db.saveExpense({householdId,amountCents:1000,date,allocations:[{categoryId,amountCents:1000}]});
  const expense=await adapter.getFirstAsync("SELECT id FROM entries WHERE kind='expense'");
  await db.voidBooking(householdId,expense.id);
