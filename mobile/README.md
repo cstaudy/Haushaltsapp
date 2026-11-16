@@ -129,3 +129,9 @@ Persönliche Zahlen stammen aus der lokalen SQLite-Datenbank; gemeinsame Zahlen 
 In **Analyse → Zeitraum** und in der gemeinsamen Online-Testauswertung kann zwischen „Gleich viele Tage“ und „Ganze Kalendermonate“ gewählt werden. Die Monatsoption ist nur für einen vollständigen einzelnen Kalendermonat verfügbar; der Vergleichsmonat ist dann der **vollständige vorherige Monat**. Beispiel: **01.11.–30.11.2026** gegenüber **01.10.–31.10.2026**. Bei unvollständigen Intervallen wird die Auswahl abgelehnt bzw. beim Anwenden auf „Gleich viele Tage“ zurückgesetzt. Summen und sichtbare Kategorien werden nebeneinander angezeigt. Bei ungleichen Monatslängen sind absolute Euro-Differenzen nur eingeschränkt vergleichbar.
 
 Die Umsetzung wurde in GitHub gespeichert, aber **nicht durch einen nativen Expo-Build, echte iPhone-Tests oder automatisierte Tests verifiziert**.
+
+## Erste Verbindung: persönliche Eingabe → gemeinsame Ausgabe
+
+Die lokale Buchungsmaske bietet bei Ausgaben nun **„Stattdessen als gemeinsame Ausgabe vorbereiten“**. Nach Prüfung eines positiven Betrags werden Betrag, Geschäft/Beschreibung und ausgewählte Kategorie **nur als Formularentwurf** an den bestehenden Online-Haushaltsbereich übergeben. Dort muss die Person selbst den gemeinsamen Haushalt auswählen und die Buchung ausdrücklich speichern; ein automatischer Upload findet nicht statt. Die lokale Buchung wird durch den Übergang **nicht** gespeichert und es wird **keine bestehende private Buchung freigegeben**. Online-Anmeldung und Berechtigungen gelten weiterhin.
+
+Dies ist eine erste Navigation/Entwurfsintegration, **noch keine gemeinsame Datenbank, keine vollständige Zwei-Wege-Synchronisation und keine Freigabe bestehender privater Einträge**. Die Implementierung wurde noch nicht in einem Expo-Build oder auf echten iPhones getestet.
