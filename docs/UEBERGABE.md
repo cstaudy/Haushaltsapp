@@ -330,3 +330,15 @@ Eine zuverlässige Haushalts-Finanzapp für den Projektinhaber und seine Freundi
 **Sicherheitsgrenzen:** API-Vertrag ist Dokumentation, nicht implementierter PWA-Login. Keine echte Synchronisierung, keine realen Testkonten, kein HTTPS-Hosting, keine Produktionsfreigabe. Sondermodus `private_shared_funds` vor echtem Einsatz klären. Keine echten Finanzdaten.
 
 **Nächste Schritte:** CI prüfen, API-Vertrag mit Server-Tests abgleichen, sicheren PWA-Login ohne dauerhafte Tokenablage planen und implementieren, zwei echte Testkonten mit HTTPS-Backend koppeln und auf zwei iPhones testen. Nach jeder Änderung beide Dokumente aktualisieren.
+
+## 2026-11-17 – Browser-Origin-Schutz für spätere PWA-Backend-Verbindung
+
+**Commits:** `4a1e33d9f3d48bc2662642847d0d98c40b161d07` (`backend/server.js`), `c4c9c5d595cdcec193e110cd5d6612f31c35dc77` (`backend/browser-origin.test.js`), `0da777109a9507e76d5ef73b41080c492213fe97` (`backend/package.json`), `9ea333cee23d991402b76f9f55b964f4e6772a03` (`backend/README.md`).
+
+**Ergebnis:** Optionale `PILOT_WEB_ORIGIN`-Konfiguration: exakter HTTPS-Origin, HTTP nur auf localhost/127.0.0.1. Anfragen mit nicht freigegebenem Origin werden abgewiesen; Preflight lässt nur definierte Methoden/Header zu. `Access-Control-Allow-Origin` wird nur für freigegebene Ursprünge gesetzt. Testfälle für erlaubte/unerlaubte Origins und Preflights ergänzt und in `npm test` aufgenommen. Backend-Dokumentation erweitert.
+
+**Tests:** Testcode erstellt, aber **nicht ausgeführt / kein bestandener CI-Lauf verifiziert**. Keine Browser-/iPhone-End-to-End-Verbindung getestet.
+
+**Risiken:** CORS ist kein Authentifizierungsersatz und kein Schutz gegen direkte HTTP-Clients. Backend bleibt Entwicklungsstand; nicht öffentlich deployen. PWA nutzt API noch nicht; zwei echte Konten/HTTPS-Sync/Backups fehlen. Nur fiktive Testdaten.
+
+**Nächste Schritte:** CI-Läufe verifizieren und etwaige Fehler korrigieren; Browser-API-Client mit sicheren Session-Regeln integrieren; Pilot-Login und Einladung auf zwei Geräten testen; Datenschutzmatrix prüfen; erst dann gehostete Demo freigeben. Bei jeder Codeänderung beide Übergabedateien fortschreiben.
