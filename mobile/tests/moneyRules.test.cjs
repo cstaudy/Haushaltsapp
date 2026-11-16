@@ -34,3 +34,14 @@ test('Kontobuchungen und Stornierungen stellen den exakten Centbetrag wieder her
   assert.equal(reversedBookingBalance(expected,amount,kind),balance);
  }
 });
+
+test('Umbuchung erhält die Summe beider Konten und ist umkehrbar',async()=>{
+ const {previewAccountTransfer}=await modulePromise;
+ for(const [from,to,amount] of [[10000,20000,3000],[-20000,5000,4000],[0,-9000,1000]]){
+  const next=previewAccountTransfer(from,to,amount);
+  assert.equal(next.from+next.to,from+to);
+  const undone=previewAccountTransfer(next.to,next.from,amount);
+  assert.equal(undone.from,to);
+  assert.equal(undone.to,from);
+ }
+});
