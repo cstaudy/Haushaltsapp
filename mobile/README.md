@@ -95,3 +95,7 @@ Die native App hat jetzt eine feststehende untere Navigation mit fünf Bereichen
 ## Einheitliches Layout der Hauptseiten
 
 Start, Konten, Analyse und Fixkosten verwenden jetzt eine gemeinsame visuelle Hierarchie: hervorgehobene Kennzahl, klar gegliederte Karten, lesbare Listen, Eingabebereich und verständliche Leerdaten-Hinweise. Die Analyse zeigt relative Kategorieanteile; Konten und Fixkosten kennzeichnen ihre Werte als manuell beziehungsweise geplant. Die fünfteilige untere Navigation bleibt auf diesen Seiten sichtbar. **Noch nicht auf einem echten iPhone verifiziert.**
+
+## Ersteinrichtung und Kredite
+
+Unter **Mehr → Einrichtung** führt ein dreistufiger Assistent zu **Konten**, **Krediten** und **Fixkosten**. Die Schritte sind überspringbar. Unter **Mehr → Kredite** lassen sich Name, Restschuld zum Erfassungsdatum, Monatsrate und Abbuchungstag lokal erfassen; die Startseite zeigt Restschuld und Monatsraten als getrennte Kennzahlen. Noch keine automatische Kredit-Tilgung, Zinsberechnung, Fälligkeitserkennung oder Verrechnung mit Fixkosten/Bankkonten. Nur Testdaten verwenden. Gerätetests stehen aus.
