@@ -44,3 +44,28 @@ test('Umbuchung erhält die Summe beider Konten und ist umkehrbar',async()=>{
   assert.equal(checkedBalanceChange(next.to,amount,'out'),to);
  }
 });
+
+
+test('Umbuchung erlaubt zwei einzeln gültige Salden auch bei großer Gesamtsumme',async()=>{
+ const {previewAccountTransfer}=await modulePromise;
+ const high=Number.MAX_SAFE_INTEGER-100;
+ assert.deepEqual(previewAccountTransfer(high,high,50),{from:high-50,to:high+50});
+});
+
+test('Umbuchung verwirft Überlauf auf jedem beteiligten Konto',async()=>{
+ const {previewAccountTransfer}=await modulePromise;
+ assert.throws(()=>previewAccountTransfer(100,Number.MAX_SAFE_INTEGER,1));
+ assert.throws(()=>previewAccountTransfer(-Number.MAX_SAFE_INTEGER,100,1));
+});
+
+test('Buchung und Storno sind für viele Beträge exakt umkehrbar',async()=>{
+ const {bookingBalanceAfter,reversedBookingBalance}=await modulePromise;
+ for(const balance of [-99999999,-1,0,1,99999999]){
+  for(const amount of [1,99,100,101,999999]){
+   for(const kind of ['income','expense']){
+    const changed=bookingBalanceAfter(balance,amount,kind);
+    assert.equal(reversedBookingBalance(changed,amount,kind),balance);
+   }
+  }
+ }
+});
