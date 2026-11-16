@@ -12,6 +12,11 @@ try{
  const c=(await call('POST','/auth/login',{email:'c@example.test',password:pw})).data.token;
  const hid=(await call('POST','/households',{name:'Unser Zuhause'},a)).data.id;
  assert.equal((await call('GET',`/households/${hid}/entries`,null,b)).status,403);
+ const secondInvite=(await call('POST',`/households/${hid}/invitations`,{method:'email',email:'b@example.test'},a)).data;
+ assert.equal((await call('POST','/invitations/accept',{token:secondInvite.development_token},b)).status,200);
+ assert.equal((await call('DELETE',`/households/${hid}/members/${(await call('GET','/me',null,b)).data.id}`,null,a)).status,200);
+ assert.equal((await call('GET',`/households/${hid}/entries`,null,b)).status,403);
+
  const inv=(await call('POST',`/households/${hid}/invitations`,{method:'email',email:'b@example.test'},a)).data;
  assert.equal((await call('POST','/invitations/preview',{token:inv.development_token},c)).status,403);
  assert.equal((await call('POST','/invitations/accept',{token:inv.development_token},c)).status,403);
@@ -42,6 +47,8 @@ try{
  assert.equal((await call('DELETE',`/households/${hid}/entries/${sharedEntry.id}`,null,b)).status,403);
  assert.equal((await call('DELETE',`/households/${hid}/entries/${sharedEntry.id}`,null,a)).status,200);
  assert.equal((await call('GET',`/households/${hid}/entries`,null,b)).data.length,1);
+ assert.equal((await call('DELETE',`/households/${hid}/members/${(await call('GET',`/me`,null,a)).data.id}`,null,a)).status,409);
+ assert.equal((await call('DELETE',`/households/${hid}/members/${(await call('GET',`/me`,null,b)).data.id}`,null,c)).status,403);
  assert.equal((await call('POST',`/households/${hid}/leave`,{},b)).status,200);
  assert.equal((await call('GET',`/households/${hid}/entries`,null,b)).status,403);
  const revoke=(await call('POST',`/households/${hid}/invitations`,{method:'code'},a)).data;
