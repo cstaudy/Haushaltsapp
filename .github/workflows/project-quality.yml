@@ -4,11 +4,13 @@ on:
     paths:
       - 'backend/**'
       - 'docs/browser-test/**'
+      - 'scripts/check-pwa.cjs'
       - '.github/workflows/project-quality.yml'
   pull_request:
     paths:
       - 'backend/**'
       - 'docs/browser-test/**'
+      - 'scripts/check-pwa.cjs'
       - '.github/workflows/project-quality.yml'
   workflow_dispatch:
 permissions:
