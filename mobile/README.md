@@ -99,3 +99,9 @@ Start, Konten, Analyse und Fixkosten verwenden jetzt eine gemeinsame visuelle Hi
 ## Ersteinrichtung und Kredite
 
 Unter **Mehr → Einrichtung** führt ein dreistufiger Assistent zu **Konten**, **Krediten** und **Fixkosten**. Die Schritte sind überspringbar. Unter **Mehr → Kredite** lassen sich Name, Restschuld zum Erfassungsdatum, Monatsrate und Abbuchungstag lokal erfassen; die Startseite zeigt Restschuld und Monatsraten als getrennte Kennzahlen. Noch keine automatische Kredit-Tilgung, Zinsberechnung, Fälligkeitserkennung oder Verrechnung mit Fixkosten/Bankkonten. Nur Testdaten verwenden. Gerätetests stehen aus.
+
+## Gemeinsame Finanzplanung – lokaler Prototyp
+
+Unter **Mehr → Gemeinsame Finanzplanung** können zwei geplante Monatsbeiträge und beliebig benannte gemeinsame Monatsbudgets auf dem aktuellen Gerät gespeichert, geändert und entfernt werden. Die Ansicht berechnet die Beitragssumme, geplante Budgets und den unverplanten Rest automatisch. Ein negativer Rest ist erlaubt und zeigt eine Überplanung an.
+
+**Wichtig:** Diese Planung ist noch **nicht** mit dem gemeinsamen Online-Haushalt verbunden. Der Beitrag der zweiten Person ist eine manuelle Planannahme und keine von ihr bestätigte Zusage. Die Beträge sind nicht automatisch von privaten Konten abgeleitet. Die Ansicht berechnet noch **keine tatsächlichen gemeinsamen Ausgaben**, keinen Ausgleich und keine gegenseitigen Freigaben. Nur Testdaten verwenden. Die neuen Änderungen sind noch nicht auf einem echten iPhone getestet.
