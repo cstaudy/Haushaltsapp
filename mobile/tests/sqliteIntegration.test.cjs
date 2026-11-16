@@ -48,8 +48,17 @@ test('SQLite: posting validation, rollback, journal void and account guard',asyn
  sqlite.exec('DROP TRIGGER reject_test_allocation');
  await db.saveExpense({householdId,amountCents:1000,date,allocations:[{categoryId,amountCents:1000}]});
  const expense=await adapter.getFirstAsync("SELECT id FROM entries WHERE kind='expense'");
+ await db.upsertBudget({householdId,categoryId,period:'month',amountCents:5000});
+ const reportBefore=await db.getPeriodReport(householdId,'month');
+ const budgetBefore=reportBefore.budgets.find(b=>b.category_name==='Lebensmittel')||reportBefore.budgets.find(b=>b.spent_cents===1000);
+ assert.ok(budgetBefore,'expected test budget');
+ assert.equal(budgetBefore.spent_cents,1000);
  await db.voidBooking(householdId,expense.id);
  assert.equal((await adapter.getFirstAsync('SELECT kind FROM entries WHERE id=?',expense.id)).kind,'void_expense');
+ const reportAfter=await db.getPeriodReport(householdId,'month');
+ const budgetAfter=reportAfter.budgets.find(b=>b.id===budgetBefore.id);
+ assert.equal(budgetAfter.spent_cents,0,'voided expenses must not consume budgets');
+
  await assert.rejects(db.voidBooking(householdId,expense.id));
  const account=await adapter.runAsync('INSERT INTO financial_accounts(household_id,name,balance_cents,as_of) VALUES(?,?,?,?)',householdId,'Testkonto',50000,date);
  const entryId=await db.saveAccountLinkedBooking({householdId,accountId:account.lastInsertRowId,kind:'expense',amountCents:2000,date,categoryId,operationKey:'sqlite_test_0001'});
