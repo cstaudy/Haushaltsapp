@@ -1,17 +1,36 @@
 # Haushaltsapp
 
-Private Entwicklung einer persönlichen und gemeinsamen Haushalts-Finanzapp für iPhone und Android.
+Private Entwicklung einer persönlichen und gemeinsamen Haushalts-Finanzapp für iPhone und Android. **Entwicklungsprototyp – nicht für echte Finanzdaten freigegeben.**
 
-## Ziel
-Einfache Erfassung nach **Geschäft → Hauptkategorie → Betrag**, Haushaltsübersicht, Budgets, Fixkosten, Sparziele und optional gemeinsamer Haushalt mit klarer Trennung privater und gemeinsamer Daten.
+## Produktidee
 
-## Entwicklungsstand
-**v0.4 – Entwicklerprototyp.** Die mobile App und das Testbackend wurden lokal entwickelt. Die vollständigen v0.4-Quelldateien sind noch nicht in dieses Repository übertragen; aktuell liegen Projektkonfiguration und Statusdokumentation vor. Siehe [Projektstatus](docs/STATUS.md).
+Klare Trennung von Kontoständen, tatsächlich gebuchten Geldbewegungen, Verpflichtungen und Planungen. Umbuchungen sind keine Ausgaben. Österreichische Banken lassen sich auch ohne automatische Bankanbindung manuell erfassen.
 
-## Struktur
-- `mobile/` – Expo-/React-Native-App (Konfiguration vorhanden)
-- `backend/` – Node.js-/SQLite-Backend (Konfiguration vorhanden)
-- `docs/` – Status und Entwicklungsplanung
+## Aktueller Stand
+
+- Expo-/React-Native-App unter [mobile/](mobile/) mit lokaler SQLite-Datenbank.
+- Einnahmen, Ausgaben, Kategorien, Budgets, Fixkosten, Sparziele und Buchungsjournal.
+- Kontogebundene Buchungen, Umbuchungen, Storno und protokollierte Kontostandskorrekturen.
+- Foto-/PDF-Belege an Buchungen; keine automatische Texterkennung.
+- Getrennter lokaler Beispielhaushalt über **Mehr → Demo-Haushalt öffnen**.
+- Vorgangsschlüssel für ausgewählte Buchungen und Umbuchungen; kein vollständiger Duplikatschutz für alle Wege.
+- Automatisierte Cent-Rechen-, Beleg- und Datenbank-Schutzprüfungen in [GitHub Actions](.github/workflows/mobile-unit-tests.yml).
+
+## Ausprobieren
+
+Die native App benötigt derzeit einen lokalen Expo-Entwicklungsserver. Ein dauerhaft öffentlich gehosteter Browser-Demolink und ein TestFlight-Build stehen noch nicht bereit. Siehe [Testanleitung](docs/testfreigabe-und-demo.md). Bitte nur erfundene Testdaten verwenden.
+
+## Dokumentation
+
+- [Finanzmodell und Architektur](docs/finanzmodell-und-produktarchitektur.md)
+- [Produktprinzipien und Qualitätskriterien](docs/produktprinzipien-und-qualitaetskriterien.md)
+- [Testfreigabe und Demo](docs/testfreigabe-und-demo.md)
+- [Mobile-App und Entwicklungsgrenzen](mobile/README.md)
+
+## Noch offen
+
+SQLite-Integrationstests, bestätigter iPhone-Build, geräteübergreifende Synchronisation, sichere Backups und Wiederherstellung, konsistente Mehrbenutzer-Berechtigungen und öffentlich erreichbare Browser-Demo. Vorhandene lokale und servergestützte Entwicklungsansätze bilden noch keine produktive Synchronisierung.
 
 ## Sicherheit
-Keine echten Bank- oder Finanzdaten für Tests verwenden. Das Backend ist noch nicht für den öffentlichen Betrieb abgesichert. Keine Passwörter, Tokens oder `.env`-Dateien committen.
+
+Keine echten Bank- oder Finanzdaten für Tests verwenden. Keine Passwörter, Tokens oder Umgebungsdateien mit Geheimnissen committen.
