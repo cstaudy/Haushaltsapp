@@ -108,8 +108,18 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [x] Authentifizierten Posteingang und kontogebundene Annahme mit Einmalnutzung implementieren (`2f420d2`).
 - [x] Integrationstests für unberechtigten Posteingang, falsches Konto und doppelte Annahme ergänzen (`08ca65e`).
 - [x] Mobile Einladungsliste mit direkter Annahme ergänzen (`c55b270`, `a9d48a6`).
-- [ ] Alte Entwicklungs-Code-Einladungsschaltflächen im geschlossenen Pilot ausblenden.
+- [x] Alte Entwicklungs-Code-Einladungsschaltflächen aus der mobilen Oberfläche entfernen und persönliches E-Mail-Einladen ergänzen (`c471528`).
 - [ ] Backend- und Mobile-Tests **tatsächlich erfolgreich** ausführen und protokollieren.
 - [ ] HTTPS-Testserver, installierbare iPhone-App und zwei echte Anmeldungstests fertigstellen.
 
 **Nächster Schritt:** Verifizierte Tests und Aufräumen der Pilot-Oberfläche; keine realen Finanzdaten bis zur sicheren Gerätefreigabe.
+
+## Entwicklungszyklus – vollständiger mobiler Einladungsweg (2026-11-16)
+
+- [x] Persönliche Einladung aus der iPhone-Oberfläche erstellen und Entwicklungscode-UI entfernen (`c471528`).
+- [x] Einladungs-Posteingang ohne Anmeldung und angenommene Einladung per Integrationstest prüfen (`8a59c07`).
+- [x] Zwei-Geräte-Bedienfolge in `docs/ERSTER-IPHONE-TEST.md` festhalten (`abad667`).
+- [ ] Tatsächlichen erfolgreichen Backend- und Mobile-CI-Lauf nachweisen.
+- [ ] HTTPS-Hosting und sicheren iOS-Test-Build einrichten und auf beiden iPhones anmelden.
+
+**Freigabestatus:** UI-Code fertiggestellt, aber weder erfolgreich ausgeführte Tests noch echter Gerätebetrieb bestätigt.
