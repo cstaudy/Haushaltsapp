@@ -265,3 +265,12 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [ ] Auf zwei echten iPhones installieren und Privatsphäre-/Funktionsmatrix abnehmen.
 - [ ] Später nativen iPhone-Build und App-Store-Prozess vorbereiten.
 - [x] Dokumentationsregel festgelegt: **jede Aktualisierung erhält Übergabe und Entwicklungsplan**.
+
+## Aktualisierung 2026-11-16 – lokale Demodaten sichern
+
+- [x] Expliziten JSON-Export für lokale PWA-Demodaten mit Warnung vor unverschlüsselter Datei ergänzt (`d05efaa`).
+- [x] PWA-Shell-Prüfungen um Exportfunktion und Datenschutzwarnung erweitert (`186c336`).
+- [ ] CI-Ergebnisse der neuen Tests prüfen und iPhone-Safari-Dateiexport manuell abnehmen.
+- [ ] Datenimport mit Versionierung, Schema-Validierung und Datenschutzregeln entwickeln; aktuell bewusst nicht verfügbar.
+- [ ] Zwei echte Testidentitäten, HTTPS-Synchronisierung und getrennte private Bereiche sicher integrieren.
+- [ ] Kostenlose HTTPS-Demobereitstellung erst nach ausdrücklicher Freigabe und ohne Veröffentlichung des privaten Repositories.
