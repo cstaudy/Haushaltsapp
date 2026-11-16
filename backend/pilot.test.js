@@ -68,6 +68,12 @@ test('closed pilot: only two approved identities can register, log in and join',
   assert.equal(partnerMasked.amount_cents,-775,'shared-funds amount is visible');
   for(const key of ['merchant','category','notes','author_id','visibility'])assert.equal(Object.hasOwn(partnerMasked,key),false,'private metadata must be masked: '+key);
   assert.equal(ownerFull.merchant,'Vertraulicher Händler');
+  const discreetEdited=await call('PATCH',`/households/${household}/entries/${discreet.data.id}`,{expected_version:1,amount_cents:-880,request_id:'pilot-masked-edit-001'},owner);
+  assert.equal(discreetEdited.status,200);
+  const maskedAfter=(await call('GET',`/households/${household}/entries`,null,partner)).data.find(e=>e.id===discreet.data.id);
+  assert.equal(maskedAfter.amount_cents,-880);
+  for(const key of ['merchant','category','notes','author_id','visibility','request_id'])assert.equal(Object.hasOwn(maskedAfter,key),false);
+
   // Two-person privacy and optimistic concurrency: no cross-account personal access.
   const ownerEntryId=privateWrite.data.id;
   const ownerBefore=(await call('GET','/personal-entries',null,owner)).data.find(e=>e.id===ownerEntryId);
