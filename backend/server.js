@@ -31,6 +31,17 @@ const pilotRaw=process.env.PILOT_ALLOWED_EMAILS;
 const pilotEmails=pilotRaw===undefined?null:pilotRaw.split(',').map(x=>x.trim().toLowerCase());
 if(pilotEmails&&(!pilotEmails.every(x=>/^\S+@\S+\.\S+$/.test(x))||pilotEmails.length!==2||new Set(pilotEmails).size!==2))throw Error('PILOT_ALLOWED_EMAILS requires exactly two distinct valid email addresses');
 const pilotAllowed=e=>!pilotEmails||pilotEmails.includes(e);
+// A known email address alone is not proof of ownership. Require distinct setup secrets.
+const pilotSetupRaw=process.env.PILOT_SETUP_CODES;
+const pilotSetupCodes=pilotSetupRaw===undefined?null:pilotSetupRaw.split(',');
+if(pilotEmails&&(!pilotSetupCodes||pilotSetupCodes.length!==2||pilotSetupCodes.some(x=>x.length<24)||new Set(pilotSetupCodes).size!==2))throw Error('PILOT_SETUP_CODES requires two different secrets of at least 24 characters');
+const validPilotSetup=(e,code)=>{
+ if(!pilotEmails)return true;
+ const i=pilotEmails.indexOf(e);
+ if(i<0||typeof code!=='string')return false;
+ const expected=Buffer.from(pilotSetupCodes[i]);const actual=Buffer.from(code);
+ return expected.length===actual.length&&crypto.timingSafeEqual(expected,actual);
+};
 // A reachable pilot server must never silently fall back to open registration.
 const bindHost=process.env.DEV_HOST||'127.0.0.1';
 const loopbackHosts=new Set(['127.0.0.1','localhost','::1']);
@@ -110,7 +121,7 @@ async function handler(req,res){try{
  const ip=req.socket.remoteAddress||'unknown';
  if(m==='POST'&&p==='/auth/register'){
   throttle('register:'+ip,8,60000);const e=email(b.email);if(!/^\S+@\S+\.\S+$/.test(e)||e.length>254||typeof b.password!=='string'||b.password.length<12||b.password.length>256)fail(400,'Gültige E-Mail und Passwort mit mindestens 12 Zeichen erforderlich');
-  if(!pilotAllowed(e))fail(403,'Testzugang nicht freigegeben');if(query('SELECT id FROM users WHERE email=?',e))fail(409,'E-Mail bereits registriert');const id=uid();run('INSERT INTO users VALUES(?,?,?,?)',id,e,hashPassword(b.password),new Date().toISOString());return send(res,201,{id,email:e});
+  if(!pilotAllowed(e)||!validPilotSetup(e,b.setup_code))fail(403,'Testzugang oder persönlicher Einrichtungscode ungültig');if(query('SELECT id FROM users WHERE email=?',e))fail(409,'E-Mail bereits registriert');const id=uid();run('INSERT INTO users VALUES(?,?,?,?)',id,e,hashPassword(b.password),new Date().toISOString());return send(res,201,{id,email:e});
  }
  if(m==='POST'&&p==='/auth/login'){
   throttle('login:'+ip,12,60000);if(!pilotAllowed(email(b.email)))fail(403,'Testzugang nicht freigegeben');const u=query('SELECT * FROM users WHERE email=?',email(b.email));if(!u||typeof b.password!=='string'||!checkPassword(b.password,u.password_hash))fail(401,'Ungültige Zugangsdaten');const t=token();run('INSERT INTO sessions VALUES(?,?,?)',digest(t),u.id,Date.now()+24*3600*1000);return send(res,200,{token:t,user:{id:u.id,email:u.email}});
