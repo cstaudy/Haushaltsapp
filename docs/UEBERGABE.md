@@ -470,3 +470,13 @@ Eine zuverlässige Haushalts-Finanzapp für den Projektinhaber und seine Freundi
 **Tests:** Testcode committed, **nicht ausgeführt**. Kein bestätigter GitHub-Actions-/Node-22-Lauf, keine echte Netzunterbrechung oder Zwei-iPhone-Abnahme. Die Simulation wiederholt Requests, nicht den tatsächlichen Transportabbruch.
 
 **Nächste Schritte:** Automatisierte Tests in Node 22 ausführen und CI nachweisen, dann Verbindungsabbrüche im Browser mit zwei Testkonten simulieren; HTTPS, Backup/Restore und Datenschutz vor echten Daten abnehmen.
+
+## 2026-11-17 – Browser-Vorschau für Nutzer vorbereitet
+
+**Commits:** `7610c34d056c11275c52a7e2e216859e8f25d903` (`docs/browser-test/README.md`); vorheriger Dokumentations-Commit `b0513ec8591deb2750c429a99e187d6337e99f2b` ohne Inhaltsänderung.
+
+**Ergebnis:** Verständliche Schritt-für-Schritt-Anleitung ergänzt, um die bestehende eigenständige Offline-Demo aus dem privaten GitHub-Repository als ZIP zu laden und `docs/browser-test/index.html` am Computer im Browser zu öffnen. Lokaler HTTP-Server als robustere Alternative erklärt; getrennte Pilot-Login-Seite und lokale Speicherung klargestellt.
+
+**Grenzen:** Keine öffentlich erreichbare HTTPS-Adresse, kein echtes iPhone-PWA-Hosting und keine Freigabe zur Veröffentlichung; privates Repository bleibt privat. Der Browser-Blick auf die Offline-Demo ist nicht mit Zwei-Konten-Synchronisierung gleichzusetzen. Tests und CI weiterhin nicht als erfolgreich nachgewiesen. Nur fiktive Daten.
+
+**Nächste Schritte:** Erfolgreiche Tests/CI nachweisen; für iPhone-Vorschau ausdrücklich klären, ob eine **separate, rein statische Demo** auf einem HTTPS-Host veröffentlicht werden darf. Keine private API oder reale Daten ohne Sicherheitsabnahme bereitstellen.
