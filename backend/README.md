@@ -34,8 +34,8 @@ Dann die LAN-IP des Rechners in `mobile/.env` als `EXPO_PUBLIC_API_URL=http://DE
 - `POST /invitations/preview`, `POST /invitations/accept`
 - `POST /households/:id/invitations/:id/revoke`
 - `GET /households/:id/members`, `POST /households/:id/leave`
-- `GET/POST /personal-entries`
-- `GET/POST /households/:id/entries`
+- `GET/POST /personal-entries`, `DELETE /personal-entries/:id` (nur Eigentümer)
+- `GET/POST /households/:id/entries`, `DELETE /households/:id/entries/:entryId` (Autor oder Haushaltsadministrator)
 
 Mit Ausnahme von Registrierung und Login benötigen Endpunkte `Authorization: Bearer <token>`.
 
@@ -44,3 +44,7 @@ Mit Ausnahme von Registrierung und Login benötigen Endpunkte `Authorization: Be
 ## Sicherheitsgrenzen
 
 Nur für Entwicklung mit Testdaten! Das Backend gibt Einladungscodes direkt an den Ersteller zurück, versendet keine E-Mails, hat keinen HTTPS-Terminator, keine Kontoverifikation, kein Backup-/Export-/Löschkonzept und keine vollständige Produktionshärtung. Niemals unverändert öffentlich bereitstellen.
+
+## Aktuelle Zugriffstests
+
+Die Integrationstests prüfen insbesondere: fremde persönliche Buchungen sind nicht lesbar oder löschbar; Nichtmitglieder dürfen keine Haushaltsbuchungen lesen oder löschen; Mitglieder sehen bei privaten Buchungen aus gemeinsamen Mitteln nur Betrag und Datum; normale Mitglieder dürfen fremde Haushaltsbuchungen nicht löschen. Die Tests werden über `npm test` ausgeführt.
