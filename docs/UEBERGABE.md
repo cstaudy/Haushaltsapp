@@ -78,3 +78,15 @@ Eine zuverlässige Haushalts-Finanzapp für den Projektinhaber und seine Freundi
 **Offene Risiken:** Entwicklungseinladungen geben Token weiterhin im API-Response zurück; bestehender Server ist nicht produktionsgehärtet. Testlauf, reale Verschlüsselung, Sitzungsentzug und Ende-zu-Ende-Synchronisation sind vor privatem Pilotbetrieb zu verifizieren.
 
 **Nächster Schritt:** Backend-Pilot- und Rechteprüfungen ausführen/verifizieren, Fehler beheben, Einladungstokens aus produktionsähnlichen Antworten entfernen und einen sicheren Einladungszustellungsweg definieren.
+
+## Aktualisierung 2026-11-16 – Vorbereitung der Registrierung auf zwei iPhones
+
+**Commits:** `2d27a9ff15859c46c83285c54cb9fa9831225ce1`, `0f5512bb71f242ce469b1b604ba8f2db138d84d2`, `61974d4a40bc270ba6c08811882479c3943d1799`, `1d776320c5505adf4c595391218d0aed0e62bc63`, `a50e10b47eb8ea2b35ac6654677b30be811aaf3e`, `40ee101e4e3cd68e1fc0bbb2af7e451bbe51ce8c`.
+
+**Geänderte Dateien:** `backend/server.js`, `backend/pilot.test.js`, `mobile/src/householdApi.js`, `mobile/src/SharedHouseholds.js`, `docs/geschlossener-zwei-personen-test.md`.
+
+**Ergebnis:** Geschlossene Registrierung erfordert nun zusätzlich zur Zwei-E-Mail-Allowlist zwei individuelle, mindestens 24 Zeichen lange `PILOT_SETUP_CODES`, positionsgleich zu den E-Mails; fehlende/ungültige Konfiguration verhindert Backend-Start. Der Registrierungsendpunkt prüft den passenden persönlichen Code mit `timingSafeEqual`; die mobile Registrierungsoberfläche besitzt ein verdecktes Eingabefeld. Negativtests für fehlende/vertauschte Codes ergänzt. Fehlende `request_id`-Werte in Pilot-Buchungstests korrigiert.
+
+**Prüfstatus:** Commits auf GitHub gespeichert. Kein bestätigter erfolgreicher Testlauf, kein gehosteter TLS-Server, kein iOS-TestFlight-Build. **Noch nicht für echte Anmeldung auf den iPhones freigegeben.**
+
+**Nächster Schritt:** GitHub Actions für `backend-tests.yml` und `mobile-unit-tests.yml` tatsächlich auswerten; gegebenenfalls Fehler beheben. Danach sichere HTTPS-Hosting-Konfiguration und Zwei-Personen-Registrierung Ende-zu-Ende testen. Nicht nach echten E-Mail-Adressen oder Geheimnissen im Chat fragen, solange kein sicherer Bereitstellungsweg vorhanden ist.
