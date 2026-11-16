@@ -1,0 +1,18 @@
+{
+  "name": "Haushaltsplaner – private Testversion",
+  "short_name": "Haushalt",
+  "description": "Private Haushaltsplanung, lokale Testversion ohne Bankzugang",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f7f8",
+  "theme_color": "#173f46",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
