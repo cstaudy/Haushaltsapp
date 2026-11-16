@@ -68,6 +68,34 @@ test('closed pilot: only two approved identities can register, log in and join',
   assert.equal(partnerMasked.amount_cents,-775,'shared-funds amount is visible');
   for(const key of ['merchant','category','notes','author_id','visibility'])assert.equal(Object.hasOwn(partnerMasked,key),false,'private metadata must be masked: '+key);
   assert.equal(ownerFull.merchant,'Vertraulicher Händler');
+  // Two-person privacy and optimistic concurrency: no cross-account personal access.
+  const ownerEntryId=privateWrite.data.id;
+  const ownerBefore=(await call('GET','/personal-entries',null,owner)).data.find(e=>e.id===ownerEntryId);
+  assert.equal(ownerBefore.version,1);
+  assert.equal((await call('PATCH',`/personal-entries/${ownerEntryId}`,{expected_version:1,amount_cents:-1300,request_id:'pilot-private-edit-001'},partner)).status,404,'partner cannot edit owner private entry');
+  const editPrivate=await call('PATCH',`/personal-entries/${ownerEntryId}`,{expected_version:1,amount_cents:-1300,request_id:'pilot-private-edit-001'},owner);
+  assert.equal(editPrivate.status,200);
+  assert.equal(editPrivate.data.version,2);
+  assert.equal((await call('PATCH',`/personal-entries/${ownerEntryId}`,{expected_version:1,amount_cents:-1400,request_id:'pilot-private-edit-002'},owner)).status,409,'stale personal edit must conflict');
+  assert.equal((await call('PATCH',`/personal-entries/${ownerEntryId}`,{expected_version:1,amount_cents:-1300,request_id:'pilot-private-edit-001'},owner)).status,200,'same edit retry must be idempotent');
+  assert.equal((await call('POST',`/personal-entries/${ownerEntryId}/delete`,{expected_version:2,request_id:'pilot-private-delete-001'},partner)).status,404,'partner cannot delete owner private entry');
+  const deletedPrivate=await call('POST',`/personal-entries/${ownerEntryId}/delete`,{expected_version:2,request_id:'pilot-private-delete-001'},owner);
+  assert.equal(deletedPrivate.status,200);
+  assert.equal((await call('POST',`/personal-entries/${ownerEntryId}/delete`,{expected_version:2,request_id:'pilot-private-delete-001'},owner)).status,200,'delete retry must be idempotent');
+  assert.equal((await call('GET','/personal-entries',null,owner)).data.some(e=>e.id===ownerEntryId),false);
+
+  const sharedId=sharedWrite.data.id;
+  assert.equal((await call('PATCH',`/households/${household}/entries/${sharedId}`,{expected_version:1,amount_cents:-2500,request_id:'pilot-shared-edit-by-partner'},partner)).status,403,'ordinary member cannot edit another author shared entry');
+  assert.equal((await call('POST',`/households/${household}/entries/${sharedId}/delete`,{expected_version:1,request_id:'pilot-shared-delete-by-partner'},partner)).status,403,'ordinary member cannot delete another author shared entry');
+  const updatedShared=await call('PATCH',`/households/${household}/entries/${sharedId}`,{expected_version:1,amount_cents:-2200,request_id:'pilot-shared-edit-owner'},owner);
+  assert.equal(updatedShared.status,200);
+  assert.equal(updatedShared.data.version,2);
+  assert.equal((await call('PATCH',`/households/${household}/entries/${sharedId}`,{expected_version:1,amount_cents:-2300,request_id:'pilot-shared-stale'},owner)).status,409,'stale shared edit must conflict');
+  assert.equal((await call('POST',`/households/${household}/entries/${sharedId}/delete`,{expected_version:1,request_id:'pilot-shared-stale-delete'},owner)).status,409,'stale shared deletion must conflict');
+  assert.equal((await call('GET',`/households/${household}/entries`,null,partner)).data.find(e=>e.id===sharedId).amount_cents,-2200);
+  assert.equal((await call('POST',`/households/${household}/entries/${sharedId}/delete`,{expected_version:2,request_id:'pilot-shared-delete-owner'},owner)).status,200);
+  assert.equal((await call('POST',`/households/${household}/entries/${sharedId}/delete`,{expected_version:2,request_id:'pilot-shared-delete-owner'},owner)).status,200,'shared delete retry must be idempotent');
+  assert.equal((await call('GET',`/households/${household}/entries`,null,partner)).data.some(e=>e.id===sharedId),false);
   const partnerId=(await call('GET','/me',null,partner)).data.id;
   assert.equal((await call('DELETE',`/households/${household}/members/${partnerId}`,null,owner)).status,200);
   assert.equal((await call('GET',`/households/${household}/entries`,null,partner)).status,403,'revoked member cannot read shared entries');
