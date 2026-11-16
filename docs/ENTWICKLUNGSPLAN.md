@@ -135,3 +135,14 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [ ] Für gemeinsame Live-Daten sichere Synchronisierung getrennt planen; ohne Server sind lokale iPhone-Daten nicht automatisch gemeinsam.
 
 **Wichtig:** Freie Bankbezeichnung ist keine automatische PSD2-Bankanbindung. Keine Zugangsdaten oder Screenshots mit IBAN/privaten Beträgen im Chat teilen.
+
+## Entwicklungszyklus – Windows und erster iPhone-Start (2026-11-16)
+
+- [x] Bankname in lokaler Kontenübersicht anzeigen und manuellen Stand kennzeichnen (`26e02b8`).
+- [x] Schritt-für-Schritt-Anleitung für Windows-PC und Expo Go erstellen (`27a938a`).
+- [ ] Node/Expo-Abhängigkeiten auf Windows tatsächlich installieren und Expo Go starten.
+- [ ] Erster iPhone-Screenshot und Prüfung, ob Konto samt Bankname nach Neustart erhalten bleibt.
+- [ ] Mobile Tests, Datensicherung und sichere Behandlung realer Finanzdaten bestätigen.
+- [ ] Getrennt: sichere Synchronisierung zwischen den iPhones planen und bereitstellen.
+
+**Abgrenzung:** Expo Go auf beiden iPhones ist noch keine synchronisierte Zwei-Personen-App. Echte Bankzugänge niemals in die App eingeben.
