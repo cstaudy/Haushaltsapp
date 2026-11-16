@@ -7,6 +7,8 @@
 - [x] Zwei-Personen-Pilot als Produktanforderung dokumentieren.
 - [x] Entwicklungsbackend: Zwei-E-Mail-Allowlist für Registrierung, Anmeldung und authentifizierte Sitzungen implementieren.
 - [x] E-Mail-Einladungen auf die beiden Adressen beschränken und Haushaltsmitglieder auf zwei begrenzen.
+- [x] E-Mail-Allowlist-RegEx korrigieren und im Pilotmodus nur einen gemeinsamen Haushalt zulassen (`fa0441c`).
+- [x] Backend-Pilottests um zweiten Haushalt sowie Trennung privater und ausdrücklich gemeinsamer Buchungen erweitern (`00e5472`, `906ffcb`).
 - [x] Bei Netzwerkbindung ohne Allowlist den Serverstart verweigern.
 - [x] Option für HTTPS-Pflicht im mobilen API-Client hinzufügen.
 - [x] Tests für Pilotregistrierung, Drittzugriff und Einladungen ergänzen.
@@ -51,3 +53,11 @@
 1. Tatsächlichen GitHub-Actions-Teststatus von `backend/pilot.test.js` (Workflow `.github/workflows/backend-tests.yml`) und den SQLite-Integrationstests ermitteln; bisher nicht bestätigt.
 2. Tests reparieren und Grenzfälle ergänzen, bevor der Pilotserver bereitgestellt wird.
 3. Übergabe und diesen Plan **im selben Entwicklungszyklus** aktualisieren, mit Commit-ID und offenen Risiken.
+
+## Letzter Entwicklungszyklus (2026-11-16)
+
+**Abschnitt A:** Allowlist-RegEx repariert und globalen Ein-Haushalt-Pilotmodus eingeführt.
+
+**Abschnitt B:** Tests für zweiten Haushalt, private Buchungsisolation und beidseitige Sichtbarkeit gemeinsamer Buchungen ergänzt.
+
+**Abschnitt C:** Übergabe und Plan aktualisiert. **Noch keine bestätigten grünen Tests.** Als Nächstes tatsächlichen CI-Lauf kontrollieren und Sicherheitsfehler vor dem iPhone-Test beheben.
