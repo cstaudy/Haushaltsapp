@@ -9,3 +9,7 @@ export function checkedBalanceChange(balanceCents,amountCents,direction){
 export function previewSavingsTransfer(balanceCents,amountCents){
  return checkedBalanceChange(balanceCents,amountCents,'out');
 }
+
+
+export function bookingBalanceAfter(balanceCents,amountCents,kind){if(kind!=='income'&&kind!=='expense')throw Error('Ungültige Buchungsart');return checkedBalanceChange(balanceCents,amountCents,kind==='income'?'in':'out')}
+export function reversedBookingBalance(balanceCents,amountCents,kind){if(kind!=='income'&&kind!=='expense')throw Error('Ungültige Buchungsart');return checkedBalanceChange(balanceCents,amountCents,kind==='income'?'out':'in')}
