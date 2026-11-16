@@ -352,3 +352,11 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [ ] CI-Ausführung, Browser-End-to-End-Tests und Zwei-Personen-Konflikttests tatsächlich durchführen.
 - [ ] Berechtigungen, Logout, Session-Ablauf und Netzwerkfehler absichern.
 - [ ] HTTPS-Pilot, Backup und iPhone-Installation vor echten Daten abnehmen.
+
+## 2026-11-17 – Datenschutz- und Konfliktregressionen
+
+- [x] Backend-Integrationstest um fremde private Bearbeitungs-/Löschversuche erweitert (`8af1da8`).
+- [x] Versionskonflikte und idempotente Wiederholungen für private und gemeinsame Buchungen im Test abgedeckt (`8af1da8`).
+- [ ] Testlauf mit Node 22 tatsächlich ausführen, CI-Ausgabe prüfen und eventuelle Fehler beheben.
+- [ ] Zwei-Personen-Browser- und iPhone-End-to-End-Tests gegen geschlossenes HTTPS-Backend durchführen.
+- [ ] Sicherheits- und Backupprüfung vor Nutzung mit echten Daten abschließen.
