@@ -343,3 +343,12 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [ ] Tatsächliche CI-Ausführung und End-to-End-Löschtests mit zwei Identitäten verifizieren.
 - [ ] Bearbeiten von Buchungen mit Versionskonflikt-Behandlung umsetzen.
 - [ ] HTTPS-Backend, sichere Sessions, Backup und Zwei-iPhone-Abnahme vor echten Daten abschließen.
+
+## 2026-11-17 – Versionsgeprüftes Bearbeiten
+
+- [x] Bearbeiten-Formulare für eigene private und eigene gemeinsame Testbuchungen implementiert (`2e652aa`).
+- [x] `PATCH` mit `expected_version` und UUID-`request_id` für Wiederholungsversuche integriert (`2e652aa`).
+- [x] Statische PWA-Prüfungen um Bearbeiten und Versionskontrolle erweitert (`d4ef787`).
+- [ ] CI-Ausführung, Browser-End-to-End-Tests und Zwei-Personen-Konflikttests tatsächlich durchführen.
+- [ ] Berechtigungen, Logout, Session-Ablauf und Netzwerkfehler absichern.
+- [ ] HTTPS-Pilot, Backup und iPhone-Installation vor echten Daten abnehmen.
