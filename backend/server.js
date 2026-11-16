@@ -43,6 +43,15 @@ const validPilotSetup=(e,code)=>{
  return expected.length===actual.length&&crypto.timingSafeEqual(expected,actual);
 };
 // A reachable pilot server must never silently fall back to open registration.
+// Explicit single-origin browser pilot access. This does not make the API production-ready.
+const pilotWebOrigin=process.env.PILOT_WEB_ORIGIN||null;
+if(pilotWebOrigin){
+ let parsed;
+ try{parsed=new URL(pilotWebOrigin)}catch{throw Error('PILOT_WEB_ORIGIN must be an absolute URL')}
+ const local=parsed.hostname==='localhost'||parsed.hostname==='127.0.0.1';
+ if(!['https:','http:'].includes(parsed.protocol)||(!local&&parsed.protocol!=='https:')||parsed.origin!==pilotWebOrigin||parsed.username||parsed.password||parsed.pathname!=='/'||parsed.search||parsed.hash)
+  throw Error('PILOT_WEB_ORIGIN must be an exact HTTPS origin (HTTP only for localhost)');
+}
 const bindHost=process.env.DEV_HOST||'127.0.0.1';
 const loopbackHosts=new Set(['127.0.0.1','localhost','::1']);
 if(!loopbackHosts.has(bindHost)&&!pilotEmails)throw Error('Refusing network exposure without PILOT_ALLOWED_EMAILS (exactly two addresses)');
@@ -112,9 +121,23 @@ function auth(req){const match=/^Bearer (\S+)$/.exec(req.headers.authorization||
 function membership(householdId,userId){const m=query('SELECT role FROM members WHERE household_id=? AND user_id=?',householdId,userId);if(!m)fail(403,'Kein Zugriff auf diesen Haushalt');return m}
 function admin(householdId,userId){const m=membership(householdId,userId);if(!['owner','admin'].includes(m.role))fail(403,'Administratorberechtigung erforderlich')}
 function entryDTO(e,userId){if(e.visibility==='private_shared_funds'&&e.author_id!==userId)return {id:e.id,amount_cents:e.amount_cents,booked_on:e.booked_on,version:e.version};return {id:e.id,amount_cents:e.amount_cents,booked_on:e.booked_on,version:e.version,merchant:e.merchant,category:e.category,notes:e.notes,visibility:e.visibility,author_id:e.author_id,...(e.author_id===userId&&e.request_id?{request_id:e.request_id}:{})}}
-function send(res,status,data){res.writeHead(status,{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'});res.end(JSON.stringify(data))}
+function send(res,status,data){res.writeHead(status,{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff',...(res.pilotCorsOrigin?{'access-control-allow-origin':res.pilotCorsOrigin,'vary':'Origin'}:{})});res.end(JSON.stringify(data))}
 function body(req){return new Promise((resolve,reject)=>{let s='';req.on('data',c=>{s+=c;if(s.length>20000){reject(Object.assign(new Error('Anfrage zu groß'),{status:413}));req.destroy()}});req.on('end',()=>{try{resolve(s?JSON.parse(s):{})}catch{reject(Object.assign(new Error('Ungültiges JSON'),{status:400}))}});req.on('error',reject)})}
 async function handler(req,res){try{
+ const requestOrigin=req.headers.origin;
+ if(requestOrigin){
+  if(!pilotWebOrigin||requestOrigin!==pilotWebOrigin)fail(403,'Browser-Ursprung nicht freigegeben');
+  res.pilotCorsOrigin=pilotWebOrigin;
+ }
+ if(req.method==='OPTIONS'){
+  if(!requestOrigin||req.headers['access-control-request-method']===undefined)fail(403,'Preflight nicht erlaubt');
+  const method=req.headers['access-control-request-method'];
+  if(!['GET','POST','PATCH','DELETE'].includes(method))fail(405,'Methode nicht erlaubt');
+  const requestedHeaders=String(req.headers['access-control-request-headers']||'').toLowerCase().split(',').map(x=>x.trim()).filter(Boolean);
+  if(requestedHeaders.some(h=>!['authorization','content-type'].includes(h)))fail(403,'Header nicht erlaubt');
+  res.writeHead(204,{'access-control-allow-origin':pilotWebOrigin,'access-control-allow-methods':'GET, POST, PATCH, DELETE','access-control-allow-headers':'Authorization, Content-Type','access-control-max-age':'600','vary':'Origin','cache-control':'no-store'});
+  return res.end();
+ }
  const url=new URL(req.url,'http://localhost');const p=url.pathname,m=req.method;
  if(m==='GET'&&p==='/health')return send(res,200,{ok:true,mode:'development'});
  const b=['POST','PATCH'].includes(m)?await body(req):{};
