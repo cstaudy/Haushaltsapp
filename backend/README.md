@@ -52,3 +52,7 @@ Die Integrationstests prüfen insbesondere: fremde persönliche Buchungen sind n
 ## Wiederholsichere Buchungen
 
 `POST /personal-entries` und `POST /households/:id/entries` akzeptieren optional `request_id` (16–100 Zeichen, Buchstaben, Ziffern, `_`, `-`). Der Client erzeugt pro Buchung eine zufällige UUID und verwendet bei Netzwerk-Wiederholungen dieselbe Kennung. Eine identische Wiederholung liefert HTTP 200 mit `{id,duplicate:true}`; die erste Speicherung HTTP 201 mit `{id}`. Wird derselbe Schlüssel für abweichende Daten oder einen anderen Bereich verwendet, antwortet der Server mit HTTP 409. Die Schlüssel sind pro Benutzer getrennt und werden in SQLite dauerhaft gespeichert. Die Schlüssel sind keine Berechtigungsnachweise; alle normalen Zugriffsprüfungen gelten weiterhin.
+
+### Änderungen bestehender Buchungen (Entwicklung)
+
+`PATCH /personal-entries/:id` erlaubt dem Eigentümer die Änderung einzelner Felder `amount_cents`, `booked_on`, `merchant` und `category`. `PATCH /households/:hid/entries/:id` erlaubt dem Autor oder einer berechtigten Haushaltsverwaltung die Änderung von `amount_cents`, `booked_on`, `visibility`, `merchant`, `category` und `notes`. Bei einer fremden Buchung mit `private_shared_funds` dürfen Administratoren ausschließlich Betrag und Datum ändern, nicht die vertraulichen Details oder die Sichtbarkeit. Betrag und Datum werden serverseitig geprüft. Diese Änderungen benötigen aktuell eine Verbindung; Offline-Änderungswarteschlange und Konfliktversionierung fehlen noch.
