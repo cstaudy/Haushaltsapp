@@ -376,3 +376,15 @@ Eine zuverlässige Haushalts-Finanzapp für den Projektinhaber und seine Freundi
 **Risiken:** Datenschutz hängt von Backend-Berechtigungsprüfungen ab, nicht von versteckten UI-Feldern. Pilotoberfläche erfordert separat eingerichtetes HTTPS-Backend; keine öffentliche Freigabe, kein Hosting und keine produktive Synchronisierung. Der Sondermodus `private_shared_funds` zeigt Betrag/Datum an andere Mitglieder und muss fachlich abgenommen werden. Nur fiktive Daten.
 
 **Nächste Schritte:** CI und Backend-Berechtigungstests verifizieren; UI mit zwei Testkonten prüfen; Schreibformular für persönliche/gemeinsame Buchungen mit expliziter Sichtbarkeit und stabilen Request-IDs ergänzen; Fehler-/Offlinefälle absichern; erst danach iPhone-Testfreigabe.
+
+## 2026-11-17 – Private und gemeinsame Pilotbuchungen erfassen
+
+**Commits:** `fcf20cbdb34268537952aeac2faf298ebad982cb` (`docs/browser-test/pilot-login.html`), `8d4780a1b71b199a183a888fcb6275133dd5caa2` (`scripts/check-pwa.cjs`).
+
+**Ergebnis:** Geschlossene Browser-Pilotseite bietet Formular für neue Testbuchungen: Privat als Voreinstellung (`POST /personal-entries`) oder ausdrücklich Gemeinsam (`POST /households/:id/entries`, `visibility: shared`). Betrag in Euro wird ganzzahlig in Cent umgerechnet, Datum geprüft, Textfelder begrenzt; Haushalt nur bei gemeinsamer Buchung nötig. Jede neue Schreibabsicht erhält eine UUID als `request_id`; bei unverändertem Formular und unklarer Netzwerkantwort bleibt derselbe Schlüssel für den Wiederholungsversuch erhalten. Nach bestätigter Speicherung werden die Leseansichten neu geladen. Statische PWA-Prüfungen ergänzt.
+
+**Tests:** Checks ergänzt, **nicht ausgeführt**, CI-Status unbekannt, kein Browser-/iPhone-End-to-End-Test und keine Sicherheitsfreigabe.
+
+**Grenzen:** Nur fiktive Testdaten. Backend muss separat sicher über HTTPS eingerichtet sein. Offline-Demo weiterhin nicht mit Backend verbunden. Es gibt noch keine produktive Synchronisierung, keinen öffentlichen Installationslink und keine echten Testkonten. Schreib- und Lese-Rechte müssen auf zwei Identitäten getestet werden. Der `private_shared_funds`-Modus ist im neuen Formular absichtlich nicht auswählbar.
+
+**Nächste Schritte:** CI und Backend-Berechtigungstests ausführen; Login/Einladung/Buchung auf zwei Geräten prüfen; sichere Fehlerbehandlung, Bearbeiten/Löschen und Konfliktfälle ergänzen; Backup und HTTPS-Pilotbereitstellung vorbereiten. Bei jeder Änderung beide Dokumente aktualisieren.
