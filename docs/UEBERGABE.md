@@ -128,3 +128,15 @@ Eine zuverlässige Haushalts-Finanzapp für den Projektinhaber und seine Freundi
 **Offene Risiken:** Der alte Entwicklungs-Code-Einladungsweg bleibt für lokale Nicht-Pilot-Umgebungen vorhanden. Die mobile Oberfläche zeigt auch noch Entwicklungs-Code-Bedienelemente, die im geschlossenen Pilot 403 liefern; diese vor TestFlight ausblenden. Authentifizierung/Session-Sicherheit und tatsächliche Synchronisierung auf Geräten müssen noch verifiziert werden.
 
 **Nächster Schritt:** CI-Teststatus real prüfen, mobile Einladungselemente für geschlossenen Pilot aufräumen, sichere HTTPS-Infrastruktur und TestFlight vorbereiten. Abnahme in `docs/ERSTER-IPHONE-TEST.md`.
+
+## Aktualisierung 2026-11-16 – mobile Einladung geschlossen
+
+**Commits:** `c471528890563a88bd8678232cebfec8c58b9f3b`, `8a59c0768869f823f8c96595cef507967e13bb0f`, `abad66774c2e197c3810c7687732f26704df545b`.
+
+**Geänderte Dateien:** `mobile/src/SharedHouseholds.js`, `backend/pilot.test.js`, `docs/ERSTER-IPHONE-TEST.md`.
+
+**Ergebnis:** Mobile Oberfläche bietet berechtigten Haushaltsmitgliedern jetzt **Persönlich einladen** per E-Mail an; eingeladenes Mitglied verwendet **Meine Einladungen laden** und **Einladung annehmen**. Veraltete mobile Entwicklungscode-Schaltflächen entfernt. Zusätzliche Integrationstests prüfen, dass Einladungs-Posteingang eine gültige Anmeldung voraussetzt und akzeptierte Einladungen verschwinden. Konkreter Ablauf in der Geräte-Abnahmeliste beschrieben.
+
+**Prüfstatus:** GitHub-Commits gespeichert. GitHub-Repository ist in der lokalen Ausführungsumgebung nicht über Netzwerk erreichbar; **kein erfolgreicher Node-Testlauf oder iPhone-Build bestätigt**. Weiterhin keine Testfreigabe für echte Finanzdaten.
+
+**Nächster Schritt:** GitHub-Actions-Ergebnisse verifizieren und Fehler beheben; sichere HTTPS-Bereitstellung mit Pilot-Secrets und geschlossene iOS-Verteilung vorbereiten; anschließend Zwei-iPhone-Abnahme nach Checkliste.
