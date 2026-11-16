@@ -200,3 +200,15 @@ Eine zuverlässige Haushalts-Finanzapp für den Projektinhaber und seine Freundi
 **Prüfstatus:** GitHub-Commit vorhanden; Expo-/iPhone-Test und CI nicht bestätigt. Kategorien-basierte Zuordnung bleibt auf exakten Kategorienamen `Abonnements` begrenzt. Noch keine echte Abo-Vertragsverwaltung und keine synchronisierten gemeinsamen iPhone-Daten.
 
 **Nächste Schritte:** Expo-Go-Test auf Windows durchführen; private/gemeinsame Ansichten und Bearbeitungsabläufe vereinheitlichen; Kategorienuntergruppen für Abos berücksichtigen; sichere Datensicherung vor realen Finanzdaten prüfen.
+
+## Aktualisierung 2026-11-16 – JSX-Reparatur und Privatsphäre-Hinweis
+
+**Commits:** `9ebe61fcf6e0a080b4c7ceab3222ef31dba81507`, `84f6a004e1cf4ee627c6044efc18489a72c3d319`.
+
+**Datei:** `mobile/App.js`.
+
+**Änderungen:** JSX-Syntaxfehler in der Abonnementliste korrigiert (vorher irrtümlich `map(...):null` statt gültigem `map(...)`). Das Buchungsjournal erklärt nun ausdrücklich, dass die angezeigten Buchungen nur lokal auf dem Gerät gespeichert sind und nicht automatisch mit der Partnerperson geteilt werden; gemeinsamer Haushalt ist ein separater Bereich.
+
+**Tests:** Änderungen committed, jedoch keine nachgewiesene Metro-/Expo-Ausführung, kein iPhone-Test und keine bestätigte CI. Das war eine gezielte Codekorrektur, keine vollständige JSX- oder Sicherheitstestfreigabe.
+
+**Nächste Schritte:** Windows-Expo-Go-Start nach `docs/WINDOWS-IPHONE-START.md` durchführen, Laufzeitfehler prüfen, vollständige Privat/Gemeinsam-Datenflüsse und Bearbeitung bestehender Buchungen umsetzen. Vor realen Bankdaten Backup und Datenschutz verifizieren.
