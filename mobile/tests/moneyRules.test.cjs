@@ -26,3 +26,11 @@ test('Sparübertrag vermindert Quellkonto genau einmal',async()=>{
  assert.equal(transfer(20000,5000),15000);
  assert.equal(transfer(-20000,5000),-25000);
 });
+
+test('Kontobuchungen und Stornierungen stellen den exakten Centbetrag wieder her',async()=>{
+ const {bookingBalanceAfter,reversedBookingBalance}=await modulePromise;
+ for(const [balance,amount,kind,expected] of [[50000,4000,'expense',46000],[-25000,10000,'income',-15000],[-15000,3000,'expense',-18000]]){
+  assert.equal(bookingBalanceAfter(balance,amount,kind),expected);
+  assert.equal(reversedBookingBalance(expected,amount,kind),balance);
+ }
+});
