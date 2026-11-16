@@ -123,3 +123,9 @@ Die bestehende Gesamtausgabenübersicht nach erfassender Person bleibt davon get
 Die **persönliche Analyse** und die **gemeinsame Online-Testauswertung** zeigen beim frei gewählten Zeitraum zusätzlich die Ausgaben des unmittelbar vorherigen, **gleich langen** Zeitraums. Die Differenz wird als „mehr/weniger ausgegeben“ bezeichnet und nach sichtbaren Kategorien tabellarisch aufgeschlüsselt. Beispiel: 01.11.–30.11.2026 (30 Tage) wird mit 02.10.–31.10.2026 (30 Tage) verglichen. Dies ist **kein Vergleich zweier vollständiger Kalendermonate**; dafür ist später eine eigene Auswahl sinnvoll.
 
 Persönliche Zahlen stammen aus der lokalen SQLite-Datenbank; gemeinsame Zahlen aus bereits geladenen und synchronisierten Serverbuchungen. Keine automatische Übernahme privater Buchungen in den gemeinsamen Haushalt. Nicht auf einem iPhone oder in einer vollständigen Build-/Integrationstest-Pipeline geprüft.
+
+## Vollständige Kalendermonate vergleichen
+
+In **Analyse → Zeitraum** und in der gemeinsamen Online-Testauswertung kann zwischen „Gleich viele Tage“ und „Ganze Kalendermonate“ gewählt werden. Die Monatsoption ist nur für einen vollständigen einzelnen Kalendermonat verfügbar; der Vergleichsmonat ist dann der **vollständige vorherige Monat**. Beispiel: **01.11.–30.11.2026** gegenüber **01.10.–31.10.2026**. Bei unvollständigen Intervallen wird die Auswahl abgelehnt bzw. beim Anwenden auf „Gleich viele Tage“ zurückgesetzt. Summen und sichtbare Kategorien werden nebeneinander angezeigt. Bei ungleichen Monatslängen sind absolute Euro-Differenzen nur eingeschränkt vergleichbar.
+
+Die Umsetzung wurde in GitHub gespeichert, aber **nicht durch einen nativen Expo-Build, echte iPhone-Tests oder automatisierte Tests verifiziert**.
