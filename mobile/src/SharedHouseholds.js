@@ -3,7 +3,7 @@ import * as SecureStore from 'expo-secure-store';
 import * as Crypto from 'expo-crypto';
 import {View,Text,TextInput,Pressable,Alert,StyleSheet,AppState} from 'react-native';
 import {createHouseholdApi} from './householdApi';
-import {enqueuePending,listPending,removePending,syncPending} from './pendingSync';
+import {enqueuePending,listPending,removePending,syncPending,reconcilePending} from './pendingSync';
 const BASE_URL=process.env.EXPO_PUBLIC_API_URL||'http://127.0.0.1:8787';
 const SESSION_KEY='haushaltsapp_dev_session_v1';
 const S=StyleSheet.create({input:{borderWidth:1,borderColor:'#ddd',borderRadius:10,padding:12,marginVertical:5},button:{backgroundColor:'#176b51',padding:13,borderRadius:10,marginVertical:6},buttonText:{color:'#fff',fontWeight:'700',textAlign:'center'},card:{padding:13,backgroundColor:'#f4f6f5',borderRadius:10,marginVertical:6},note:{color:'#667',fontSize:13,lineHeight:19},title:{fontSize:18,fontWeight:'700',marginTop:12}});
@@ -14,7 +14,16 @@ const api=useMemo(()=>createHouseholdApi(BASE_URL,async()=>token),[token]);
 useEffect(()=>{let mounted=true;(async()=>{try{const saved=await SecureStore.getItemAsync(SESSION_KEY);if(!saved)return;const restoredApi=createHouseholdApi(BASE_URL,async()=>saved);const identity=await restoredApi.me();const [list,privateEntries]=await Promise.all([restoredApi.listHouseholds(),restoredApi.listPersonalEntries()]);if(mounted){setToken(saved);setUserId(identity.id);const pending=await listPending(identity.id);setPendingItems(pending);setPendingCount(pending.length);setHouseholds(list);setPersonalEntries(privateEntries)}}catch(e){if(e?.status===401)await SecureStore.deleteItemAsync(SESSION_KEY).catch(()=>{});if(mounted&&e?.message&&e.status!==401)Alert.alert('Sitzung nicht wiederhergestellt','Bitte Verbindung prüfen oder erneut anmelden.')}finally{if(mounted)setRestoring(false)}})();return()=>{mounted=false}},[]);
 async function perform(action){try{await action()}catch(e){Alert.alert('Verbindung oder Eingabe',e.message)}}
 async function refreshPending(id=userId){if(!id)return;const items=await listPending(id);setPendingItems(items);setPendingCount(items.length)}
-async function reload(){setHouseholds(await api.listHouseholds());setPersonalEntries(await api.listPersonalEntries());await refreshPending()}
+async function reload(){
+ const [householdList,privateList]=await Promise.all([api.listHouseholds(),api.listPersonalEntries()]);
+ const byHousehold={};
+ // Only reconcile household entries after a successful, authorized server read.
+ for(const h of householdList)byHousehold[h.id]=await api.listHouseholdEntries(h.id);
+ if(userId)await reconcilePending(userId,privateList,byHousehold);
+ setHouseholds(householdList);setPersonalEntries(privateList);
+ if(selectedRef.current&&byHousehold[selectedRef.current])setEntries(byHousehold[selectedRef.current]);
+ await refreshPending();
+}
 async function synchronize(silent=false){
  if(!userId||syncLock.current)return;
  syncLock.current=true;setSyncBusy(true);
