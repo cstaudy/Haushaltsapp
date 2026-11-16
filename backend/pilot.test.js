@@ -6,6 +6,7 @@ const os=require('node:os');
 const path=require('node:path');
 process.env.DB_PATH=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'haushalt-pilot-')),'pilot.sqlite');
 process.env.PILOT_ALLOWED_EMAILS='owner@example.test,partner@example.test';
+process.env.PILOT_SETUP_CODES='owner-secret-12345678901234567890,partner-secret-12345678901234567890';
 const {server}=require('./server');
 test('closed pilot: only two approved identities can register, log in and join',async()=>{
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
@@ -13,7 +14,9 @@ test('closed pilot: only two approved identities can register, log in and join',
  async function call(method,url,data,token){const response=await fetch(base+url,{method,headers:{'content-type':'application/json',...(token?{authorization:'Bearer '+token}:{})},body:data?JSON.stringify(data):undefined});return {status:response.status,data:await response.json()}}
  try{
   const password='example-secure-password-123';
-  for(const email of ['owner@example.test','partner@example.test'])assert.equal((await call('POST','/auth/register',{email,password})).status,201);
+  assert.equal((await call('POST','/auth/register',{email:'owner@example.test',password})).status,403,'known email alone must not register');
+  assert.equal((await call('POST','/auth/register',{email:'owner@example.test',password,setup_code:'partner-secret-12345678901234567890'})).status,403,'other tester setup code must not work');
+  for(const [email,setup_code] of [['owner@example.test','owner-secret-12345678901234567890'],['partner@example.test','partner-secret-12345678901234567890']])assert.equal((await call('POST','/auth/register',{email,password,setup_code})).status,201);
   assert.equal((await call('POST','/auth/register',{email:'stranger@example.test',password})).status,403);
   assert.equal((await call('POST','/auth/login',{email:'stranger@example.test',password})).status,403);
   const owner=(await call('POST','/auth/login',{email:'owner@example.test',password})).data.token;
