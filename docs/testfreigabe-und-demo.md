@@ -1,6 +1,6 @@
 # Funktionsprüfung und lokaler iPhone-Demotest
 
-Stand: 16. November 2026. Dies ist eine **Codeprüfung**, keine bestätigte iPhone- oder End-to-End-Abnahme.
+Stand: 16. November 2026. Dies ist eine **Codeprüfung** mit ergänzten automatisierten SQLite-Integrationstests (Node 22, In-Memory-Testdatenbank), aber **noch ohne bestätigten erfolgreichen CI-Lauf, iPhone-Test oder End-to-End-Abnahme**.
 
 ## So kann die App ausprobiert werden
 1. Auf dem Entwicklungsrechner das Repository `cstaudy/Haushaltsapp` klonen und Node.js installieren.
@@ -44,9 +44,15 @@ Stand: 16. November 2026. Dies ist eine **Codeprüfung**, keine bestätigte iPho
 
 ## Vor echtem Testbetrieb
 1. Expo-/React-Native-Build und alle JS-Imports/JSX kompilieren; CI-Status prüfen.
-2. SQLite-Integrationstests mit Wiederholung, Transaktionsabbruch, Storno und Migration auf vorhandenen Daten.
+2. Die neu ergänzten SQLite-Integrationstests in GitHub Actions erfolgreich ausführen und Fehler beheben; zusätzlich Migration auf vorhandenen Daten, konkurrierende Schreibvorgänge und reale Expo-SQLite-Laufzeit prüfen.
 3. Belegbuchungen und nicht kontogebundene Buchungen ebenfalls idempotent machen.
 4. Neustart-sichere ausstehende Vorgänge und sichere Backups.
 5. Echte TestFlight-Verteilung und Testfeedback auf zwei iPhones.
 
 **Freigabeentscheidung: nur lokaler Prototyp mit erfundenen Daten; noch keine produktive Finanz-App.**
+
+## Neue automatisierte Datenbankprüfungen
+
+Die Datei `mobile/tests/sqliteIntegration.test.cjs` lädt die Datenbanklogik in eine isolierte Node-22-SQLite-Datenbank. Sie testet Betrags-/Datumsvalidierung, erfolgreiche Buchungen, fehlgeschlagene Kategoriezuordnung mit Rollback, allgemeines und kontogebundenes Storno, wiederholte Vorgangsschlüssel, geänderte Nutzdaten und fehlgeschlagene Umbuchungen mit Rücknahme beider Kontostände.
+
+**Wichtig:** Die Tests wurden als Code hinzugefügt, ihr erfolgreicher Lauf ist noch nicht bestätigt. Die Testumgebung simuliert die Expo-SQLite-Schnittstelle mit Node-SQLite; sie ersetzt keine Prüfung auf einem echten iPhone. Ein Rollback unter konkurrierenden realen App-Aktionen und Migrationen aus älteren Datenbankversionen bleiben offen.
