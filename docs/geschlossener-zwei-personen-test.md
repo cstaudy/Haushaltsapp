@@ -37,3 +37,15 @@ Status: **verbindliche Produktanforderung, noch nicht technisch freigegeben**.
 ## Aktueller Stand
 
 Die bestehende Expo-/SQLite-App ist derzeit primär ein lokaler Prototyp. Zwei sichere Benutzerkonten, serverseitige Zugriffskontrolle und ein privater TestFlight-Build sind **noch nicht umgesetzt und nicht geprüft**. Die obigen Anforderungen dürfen nicht als vorhandene Sicherheitsfunktionen interpretiert werden.
+
+## Verbindlicher Ablauf für zwei iPhones
+
+Beide Testpersonen verwenden ein iPhone. TestFlight mit zwei individuell eingeladenen Apple-IDs ist die bevorzugte spätere Verteilung; ohne bestätigte Apple-Developer-/TestFlight-Einrichtung keine Behauptung eines verfügbaren Builds.
+
+1. **Getrennt testen:** Beide registrieren sich mit ihren individuell freigegebenen Testidentitäten, erstellen je einen privaten Testbereich und buchen unabhängig mit erfundenen Daten. Die private Buchungsliste darf nicht beim anderen Konto erscheinen.
+2. **Banken ohne Pflichtanbindung:** Ein Konto bei der österreichischen VKB / Volkskreditbank muss sich als manuelles Konto mit frei wählbarem Namen und Anfangssaldo erfassen lassen, selbst wenn keine Bank-API oder Bankliste verfügbar ist. Keine automatische VKB-Synchronisation versprechen.
+3. **Gemeinsam verbinden:** Erst nach expliziter Einladung wird ein gemeinsamer Haushalt angelegt oder geteilt. Persönliche Daten dürfen dabei nicht stillschweigend übernommen werden.
+4. **Auf beiden iPhones abgleichen:** Gemeinsame Buchungen, Umbuchungen, Stornos und Budgets auf Gerät A und B überprüfen, inklusive Synchronisation, Konflikten und Offline-Verhalten.
+5. **Dritten Zugang ausschließen:** Nicht freigegebene Registrierung, Anmeldung, bestehende Sitzung und Haushaltszugriff verweigern.
+
+**Noch offen:** Die aktuelle mobile App speichert primär lokal in SQLite; ein auf beiden iPhones nutzbarer gemeinsamer Datenbestand und die dazugehörige abgesicherte Anmeldung sind noch zu integrieren. Die Backend-Allowlist wird nur aktiv, wenn `PILOT_ALLOWED_EMAILS` mit genau zwei unterschiedlichen Adressen gesetzt ist. Ohne diese Einstellung bleibt die Entwicklungsregistrierung offen und ist **nicht** für einen öffentlich erreichbaren Testserver geeignet.
