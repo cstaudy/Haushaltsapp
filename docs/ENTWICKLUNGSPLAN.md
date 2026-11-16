@@ -325,3 +325,12 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [ ] CI tatsächlich prüfen und Datenschutz-End-to-End-Test mit zwei Konten durchführen.
 - [ ] Sichere Buchungserfassung mit expliziter Freigabe, serverseitiger Validierung und Idempotenz ergänzen.
 - [ ] HTTPS-Pilotserver, Backup und zwei iPhones vor Nutzung mit realen Daten abnehmen.
+
+## 2026-11-17 – Private/gemeinsame Testbuchungen schreiben
+
+- [x] Testbuchungsformular mit expliziter Sichtbarkeit und privater Voreinstellung ergänzt (`fcf20cb`).
+- [x] Cent-Konvertierung, Datumsprüfung und Request-ID zur Wiederholungsabsicherung ergänzt (`fcf20cb`).
+- [x] Statische PWA-Prüfungen für Sichtbarkeit und Idempotenz ergänzt (`8d4780a`).
+- [ ] Tatsächlichen CI-Lauf, Browser-Integration und Rechte auf zwei Konten prüfen.
+- [ ] Sichere Bearbeiten-/Löschen-Abläufe mit Versionskonflikten entwickeln.
+- [ ] HTTPS-Backend, Backup/Restore und Datenschutz auf zwei iPhones abnehmen; bis dahin nur erfundene Daten.
