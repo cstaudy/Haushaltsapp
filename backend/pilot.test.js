@@ -26,6 +26,7 @@ test('closed pilot: only two approved identities can register, log in and join',
   assert.equal((await call('POST','/households',{name:'Fremder Haushalt'},partner)).status,409);
   assert.equal((await call('POST',`/households/${household}/invitations`,{method:'code'},owner)).status,403);
   assert.equal((await call('POST',`/households/${household}/invitations`,{method:'email',email:'stranger@example.test'},owner)).status,403);
+  assert.equal((await call('GET','/invitations/inbox',null,'invalid')).status,401,'inbox requires authentication');
   const invitation=(await call('POST',`/households/${household}/invitations`,{method:'email',email:'partner@example.test'},owner));
   assert.equal(invitation.status,201);
   assert.equal(Object.hasOwn(invitation.data,'development_token'),false,'pilot invitation must never expose a bearer token');
@@ -37,6 +38,7 @@ test('closed pilot: only two approved identities can register, log in and join',
   assert.equal((await call('POST','/invitations/accept-by-id',{id:invitation.data.id},owner)).status,403,'wrong account must not accept invitation');
   assert.equal((await call('POST','/invitations/accept-by-id',{id:invitation.data.id},partner)).status,200);
   assert.equal((await call('POST','/invitations/accept-by-id',{id:invitation.data.id},partner)).status,410,'invitation is single use');
+  assert.equal((await call('GET','/invitations/inbox',null,partner)).data.some(item=>item.id===invitation.data.id),false,'accepted invitation disappears from inbox');
   const privateWrite=await call('POST','/personal-entries',{amount_cents:-1250,booked_on:'2026-11-16',merchant:'Nur privat',request_id:'pilot-private-001'},owner);
   assert.equal(privateWrite.status,201);
   const duplicatePrivate=await call('POST','/personal-entries',{amount_cents:-1250,booked_on:'2026-11-16',merchant:'Nur privat',request_id:'pilot-private-001'},owner);
