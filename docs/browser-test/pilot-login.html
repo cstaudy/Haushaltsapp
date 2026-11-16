@@ -7,7 +7,7 @@
 <section class="card" id="session-section" hidden><div class="row"><strong id="who"></strong><button class="secondary" id="logout" type="button">Abmelden</button></div><h2>Meine Haushalte</h2><div id="households"></div><details><summary>Testhaushalt erstellen</summary><form id="create-household"><label>Haushaltsname<input name="name" maxlength="100" required placeholder="Unser Testhaushalt"></label><button type="submit">Haushalt erstellen</button></form><p class="muted">Im geschlossenen Pilot ist nur ein gemeinsamer Haushalt erlaubt.</p></details><details><summary>Partnerin oder Partner einladen</summary><form id="invite-partner"><label>Haushalt<select id="invite-household" name="household" required></select></label><label>E-Mail des freigegebenen zweiten Testkontos<input type="email" name="email" required maxlength="254"></label><button type="submit">Einladung senden</button></form><p class="muted">Nur Haushaltsverwaltung kann einladen. Keine E-Mail wird versendet; die Einladung erscheint im Posteingang des zweiten Testkontos.</p></details><details class="card"><summary><strong>Neue Testbuchung erfassen</strong></summary><p class="warning">Nur erfundene Beträge verwenden. „Privat“ ist die sichere Voreinstellung. „Gemeinsam“ wird für alle Mitglieder des gewählten Testhaushalts sichtbar.</p><form id="new-entry"><label>Sichtbarkeit<select name="scope" id="entry-scope"><option value="private">Privat – nur für mich</option><option value="shared">Gemeinsam – alle Haushaltsmitglieder</option></select></label><label id="entry-household-label" hidden>Gemeinsamer Testhaushalt<select name="household" id="entry-household"></select></label><label>Datum<input type="date" name="booked_on" required></label><label>Betrag in Euro (Ausgaben negativ, Einnahmen positiv)<input name="amount" type="text" inputmode="decimal" placeholder="-25,50" required maxlength="18"></label><label>Bezeichnung<input name="merchant" maxlength="120" placeholder="z. B. Test-Einkauf"></label><label>Kategorie<input name="category" maxlength="80" placeholder="z. B. Lebensmittel"></label><button type="submit">Testbuchung speichern</button></form><p class="muted">Die Buchung wird an den Entwicklungsserver gesendet. Bei unklarer Netzwerkantwort nicht erneut mit veränderten Daten senden.</p></details><h2>Meine privaten Buchungen</h2><p class="muted">Nur für dieses Testkonto sichtbar. Keine Daten aus der lokalen Demo.</p><div id="private-entries"></div><h2>Gemeinsame Buchungen</h2><label>Testhaushalt<select id="entries-household"></select></label><p class="muted">Gemeinsame Buchungen werden nur für Mitglieder angezeigt. Bei „private_shared_funds“ sind fremde Details absichtlich verborgen; sichtbar bleiben Betrag und Datum.</p><div id="shared-entries"></div><h2>Einladungen</h2><div id="inbox"></div><button class="secondary" id="refresh" type="button">Aktualisieren</button><p class="muted">Hier werden ausschließlich Haushalte und Einladungen aus dem geschlossenen Testbackend angezeigt. Buchungen aus der lokalen Demo werden nicht übertragen.</p></section>
 <p class="status" id="status" role="status" aria-live="polite"></p></main><script>
 'use strict';
-let apiOrigin=null,sessionToken=null;
+let apiOrigin=null,sessionToken=null,currentUserId=null,pendingDelete=null;
 const $=id=>document.getElementById(id);
 const status=(message,error=false)=>{$('status').textContent=message;$('status').className='status'+(error?' error':'')};
 function allowedApi(input){
@@ -25,7 +25,7 @@ async function request(path,options={}){
  return result;
 }
 function clearSession(){
- sessionToken=null;apiOrigin=null;$('who').textContent='';$('households').replaceChildren();$('inbox').replaceChildren();$('private-entries').replaceChildren();$('shared-entries').replaceChildren();$('entries-household').replaceChildren();$('session-section').hidden=true;$('login-section').hidden=false;$('login-form').elements.password.value='';
+ sessionToken=null;apiOrigin=null;currentUserId=null;pendingDelete=null;$('who').textContent='';$('households').replaceChildren();$('inbox').replaceChildren();$('private-entries').replaceChildren();$('shared-entries').replaceChildren();$('entries-household').replaceChildren();$('session-section').hidden=true;$('login-section').hidden=false;$('login-form').elements.password.value='';
 }
 let pendingEntry=null;
 function parseEuro(input){
@@ -51,6 +51,22 @@ function renderEntries(target,items,shared){
   const booked=/^\d{4}-\d{2}-\d{2}$/.test(item.booked_on||'')?item.booked_on:'Unbekanntes Datum';
   const hasPrivateDetails=shared&&!Object.prototype.hasOwnProperty.call(item,'merchant');
   li.textContent=booked+' · '+amount+' · '+(hasPrivateDetails?'Private Details verborgen':(item.merchant||item.category||'Ohne Bezeichnung'));
+  const editable=Number.isSafeInteger(item.version)&&typeof item.id==='string'&&(!shared||item.author_id===currentUserId);
+  if(editable){
+   const button=document.createElement('button');button.type='button';button.className='secondary';button.textContent='Löschen';
+   button.addEventListener('click',async()=>{
+    if(!confirm('Diese '+(shared?'gemeinsame':'private')+' Testbuchung dauerhaft vom Server löschen?'))return;
+    button.disabled=true;
+    const path=shared?'/households/'+encodeURIComponent($('entries-household').value)+'/entries/'+encodeURIComponent(item.id)+'/delete':'/personal-entries/'+encodeURIComponent(item.id)+'/delete';
+    const fingerprint=JSON.stringify([path,item.version]);
+    if(!pendingDelete||pendingDelete.fingerprint!==fingerprint)pendingDelete={fingerprint,request_id:crypto.randomUUID()};
+    try{
+     await request(path,{method:'POST',body:JSON.stringify({expected_version:item.version,request_id:pendingDelete.request_id})});
+     pendingDelete=null;await refreshEntries($('entries-household').value);status('Testbuchung gelöscht.');
+    }catch(e){status('Löschen nicht bestätigt: '+e.message+' Bei Versionskonflikt bitte aktualisieren.',true);button.disabled=false}
+   });
+   li.append(document.createTextNode(' '),button);
+  }
   list.append(li);
  }
  target.append(list);
@@ -102,7 +118,7 @@ $('login-form').addEventListener('submit',async event=>{
   const response=await fetch(origin+'/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:String(form.get('email')).trim(),password:String(form.get('password'))}),cache:'no-store'});
   const result=await response.json();
   if(!response.ok||typeof result.token!=='string'||!result.user?.email)throw Error(result.error||'Anmeldung fehlgeschlagen');
-  apiOrigin=origin;sessionToken=result.token;$('who').textContent=result.user.email;
+  apiOrigin=origin;sessionToken=result.token;currentUserId=result.user.id;$('who').textContent=result.user.email;
   $('login-section').hidden=true;$('session-section').hidden=false;$('login-form').elements.password.value='';
   status('Angemeldet – Sitzung nur im Arbeitsspeicher.');
   try{await refresh()}catch(e){status('Angemeldet, aber Haushalte konnten nicht geladen werden: '+e.message,true)}
