@@ -420,3 +420,13 @@ Eine zuverlässige Haushalts-Finanzapp für den Projektinhaber und seine Freundi
 **Tests:** **Nur Testcode geschrieben und committed, nicht ausgeführt.** Keine behaupteten grünen Tests, kein CI-Nachweis und keine Geräteprüfung. Bestehender Workflow sollte `backend/pilot.test.js` über `npm test` ausführen; Push-Workflow-Status konnte hier nicht verifiziert werden.
 
 **Nächste Schritte:** Node-22-Testlauf und CI-Ergebnisse prüfen, Fehler beheben, anschließend echte Browser- und Zwei-iPhone-Tests gegen geschlossenes HTTPS-Backend durchführen. Bis zur Sicherheitsabnahme nur fiktive Daten, keine produktive Nutzung. Beide Dokumente weiter aktuell halten.
+
+## 2026-11-17 – Maskierung nach Buchungsänderungen und CI-Statusprüfung
+
+**Commit:** `050360cc068180c0437d4da13cecde47f7c1279a` (`backend/pilot.test.js`).
+
+**Ergebnis:** Geschlossenen Zwei-Konten-Integrationstest erweitert: Der Eigentümer ändert den Betrag einer `private_shared_funds`-Buchung; anschließend muss das zweite Mitglied den neuen Betrag sehen, aber weiterhin keine privaten Felder (`merchant`, `category`, `notes`, `author_id`, `visibility`, `request_id`). Ergänzt die bereits vorhandenen Datenschutz- und Konflikttests.
+
+**CI-Abfrage:** Für den vorherigen Testcommit `8af1da8ea4ebc623aa41baf5ef4b897b7c4d2fb3` lieferte die GitHub-Abfrage **keine Statusmeldungen und keine Workflow-Runs**. Die verfügbare Workflow-Abfrage erfasst nur PR-bezogene Läufe; das ist **kein Nachweis**, dass nie ein Push-Workflow lief. Erfolgreicher CI-Lauf weiterhin **nicht bestätigt**. Testcode in diesem Schritt nicht lokal ausgeführt.
+
+**Nächste Schritte:** GitHub-Actions-Push-Lauf und Node-22-Tests tatsächlich ausführen/verifizieren; bei Fehlschlägen reparieren. Danach Zwei-Konten-Browser-Tests und HTTPS-/Backup-/iPhone-Abnahme. Bis dahin nur fiktive Daten und keine produktive Freigabe.
