@@ -38,12 +38,14 @@ export function createHouseholdApi(baseUrl, getSessionToken) {
     listPersonalEntries: () => request('GET', '/personal-entries'),
     addPersonalEntry: (entry) => request('POST', '/personal-entries', entry),
     updatePersonalEntry: (id, changes) => request('PATCH', `/personal-entries/${encodeURIComponent(id)}`, changes),
+    queueDeletePersonalEntry: (id, payload) => request('POST', `/personal-entries/${encodeURIComponent(id)}/delete`, payload),
     deletePersonalEntry: (id) => request('DELETE', `/personal-entries/${encodeURIComponent(id)}`),
     listMembers: (id) => request('GET', `/households/${encodeURIComponent(id)}/members`),
     removeMember: (id, userId) => request('DELETE', `/households/${encodeURIComponent(id)}/members/${encodeURIComponent(userId)}`),
     listHouseholdEntries: (id) => request('GET', `/households/${encodeURIComponent(id)}/entries`),
     addHouseholdEntry: (id, entry) => request('POST', `/households/${encodeURIComponent(id)}/entries`, entry),
     updateHouseholdEntry: (id, entryId, changes) => request('PATCH', `/households/${encodeURIComponent(id)}/entries/${encodeURIComponent(entryId)}`, changes),
+    queueDeleteHouseholdEntry: (id, entryId, payload) => request('POST', `/households/${encodeURIComponent(id)}/entries/${encodeURIComponent(entryId)}/delete`, payload),
     deleteHouseholdEntry: (id, entryId) => request('DELETE', `/households/${encodeURIComponent(id)}/entries/${encodeURIComponent(entryId)}`),
   };
 }
