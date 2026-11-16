@@ -7,7 +7,7 @@
 <section class="card" id="session-section" hidden><div class="row"><strong id="who"></strong><button class="secondary" id="logout" type="button">Abmelden</button></div><h2>Meine Haushalte</h2><div id="households"></div><details><summary>Testhaushalt erstellen</summary><form id="create-household"><label>Haushaltsname<input name="name" maxlength="100" required placeholder="Unser Testhaushalt"></label><button type="submit">Haushalt erstellen</button></form><p class="muted">Im geschlossenen Pilot ist nur ein gemeinsamer Haushalt erlaubt.</p></details><details><summary>Partnerin oder Partner einladen</summary><form id="invite-partner"><label>Haushalt<select id="invite-household" name="household" required></select></label><label>E-Mail des freigegebenen zweiten Testkontos<input type="email" name="email" required maxlength="254"></label><button type="submit">Einladung senden</button></form><p class="muted">Nur Haushaltsverwaltung kann einladen. Keine E-Mail wird versendet; die Einladung erscheint im Posteingang des zweiten Testkontos.</p></details><details class="card"><summary><strong>Neue Testbuchung erfassen</strong></summary><p class="warning">Nur erfundene Beträge verwenden. „Privat“ ist die sichere Voreinstellung. „Gemeinsam“ wird für alle Mitglieder des gewählten Testhaushalts sichtbar.</p><form id="new-entry"><label>Sichtbarkeit<select name="scope" id="entry-scope"><option value="private">Privat – nur für mich</option><option value="shared">Gemeinsam – alle Haushaltsmitglieder</option></select></label><label id="entry-household-label" hidden>Gemeinsamer Testhaushalt<select name="household" id="entry-household"></select></label><label>Datum<input type="date" name="booked_on" required></label><label>Betrag in Euro (Ausgaben negativ, Einnahmen positiv)<input name="amount" type="text" inputmode="decimal" placeholder="-25,50" required maxlength="18"></label><label>Bezeichnung<input name="merchant" maxlength="120" placeholder="z. B. Test-Einkauf"></label><label>Kategorie<input name="category" maxlength="80" placeholder="z. B. Lebensmittel"></label><button type="submit">Testbuchung speichern</button></form><p class="muted">Die Buchung wird an den Entwicklungsserver gesendet. Bei unklarer Netzwerkantwort nicht erneut mit veränderten Daten senden.</p></details><h2>Meine privaten Buchungen</h2><p class="muted">Nur für dieses Testkonto sichtbar. Keine Daten aus der lokalen Demo.</p><div id="private-entries"></div><h2>Gemeinsame Buchungen</h2><label>Testhaushalt<select id="entries-household"></select></label><p class="muted">Gemeinsame Buchungen werden nur für Mitglieder angezeigt. Bei „private_shared_funds“ sind fremde Details absichtlich verborgen; sichtbar bleiben Betrag und Datum.</p><div id="shared-entries"></div><h2>Einladungen</h2><div id="inbox"></div><button class="secondary" id="refresh" type="button">Aktualisieren</button><p class="muted">Hier werden ausschließlich Haushalte und Einladungen aus dem geschlossenen Testbackend angezeigt. Buchungen aus der lokalen Demo werden nicht übertragen.</p></section>
 <p class="status" id="status" role="status" aria-live="polite"></p></main><script>
 'use strict';
-let apiOrigin=null,sessionToken=null,currentUserId=null,pendingDelete=null;
+let apiOrigin=null,sessionToken=null,currentUserId=null,pendingDelete=null,pendingEdit=null;
 const $=id=>document.getElementById(id);
 const status=(message,error=false)=>{$('status').textContent=message;$('status').className='status'+(error?' error':'')};
 function allowedApi(input){
@@ -25,7 +25,7 @@ async function request(path,options={}){
  return result;
 }
 function clearSession(){
- sessionToken=null;apiOrigin=null;currentUserId=null;pendingDelete=null;$('who').textContent='';$('households').replaceChildren();$('inbox').replaceChildren();$('private-entries').replaceChildren();$('shared-entries').replaceChildren();$('entries-household').replaceChildren();$('session-section').hidden=true;$('login-section').hidden=false;$('login-form').elements.password.value='';
+ sessionToken=null;apiOrigin=null;currentUserId=null;pendingDelete=null;pendingEdit=null;$('who').textContent='';$('households').replaceChildren();$('inbox').replaceChildren();$('private-entries').replaceChildren();$('shared-entries').replaceChildren();$('entries-household').replaceChildren();$('session-section').hidden=true;$('login-section').hidden=false;$('login-form').elements.password.value='';
 }
 let pendingEntry=null;
 function parseEuro(input){
@@ -53,6 +53,41 @@ function renderEntries(target,items,shared){
   li.textContent=booked+' · '+amount+' · '+(hasPrivateDetails?'Private Details verborgen':(item.merchant||item.category||'Ohne Bezeichnung'));
   const editable=Number.isSafeInteger(item.version)&&typeof item.id==='string'&&(!shared||item.author_id===currentUserId);
   if(editable){
+   const edit=document.createElement('button');edit.type='button';edit.className='secondary';edit.textContent='Bearbeiten';
+   edit.addEventListener('click',()=>{
+    if(li.querySelector('form'))return;
+    const form=document.createElement('form');
+    const field=(label,value,max)=>{
+     const wrap=document.createElement('label');wrap.textContent=label;
+     const input=document.createElement('input');input.value=value||'';input.required=label==='Betrag in Euro'||label==='Datum';
+     if(max)input.maxLength=max;
+     wrap.append(input);form.append(wrap);return input;
+    };
+    const euros=(item.amount_cents/100).toFixed(2).replace('.',',');
+    const amountInput=field('Betrag in Euro',euros,18);
+    const dateInput=field('Datum',item.booked_on,10);dateInput.type='date';
+    const merchantInput=field('Bezeichnung',item.merchant,120);
+    const categoryInput=field('Kategorie',item.category,80);
+    const save=document.createElement('button');save.type='submit';save.textContent='Änderungen speichern';
+    const cancel=document.createElement('button');cancel.type='button';cancel.className='secondary';cancel.textContent='Abbrechen';
+    cancel.addEventListener('click',()=>form.remove());
+    form.append(save,cancel);li.append(form);
+    form.addEventListener('input',()=>{pendingEdit=null});
+    form.addEventListener('submit',async event=>{
+     event.preventDefault();save.disabled=true;
+     try{
+      const amount_cents=parseEuro(amountInput.value),booked_on=dateInput.value;
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(booked_on)||new Date(booked_on+'T00:00:00Z').toISOString().slice(0,10)!==booked_on)throw Error('Ungültiges Datum.');
+      const path=shared?'/households/'+encodeURIComponent($('entries-household').value)+'/entries/'+encodeURIComponent(item.id):'/personal-entries/'+encodeURIComponent(item.id);
+      const payload={expected_version:item.version,amount_cents,booked_on,merchant:merchantInput.value.trim()||null,category:categoryInput.value.trim()||null};
+      const fingerprint=JSON.stringify([path,payload]);
+      if(!pendingEdit||pendingEdit.fingerprint!==fingerprint)pendingEdit={fingerprint,request_id:crypto.randomUUID()};
+      await request(path,{method:'PATCH',body:JSON.stringify({...payload,request_id:pendingEdit.request_id})});
+      pendingEdit=null;await refreshEntries($('entries-household').value);status('Testbuchung geändert.');
+     }catch(e){status('Änderung nicht bestätigt: '+e.message+' Bei Konflikten bitte aktualisieren.',true);save.disabled=false}
+    });
+   });
+   li.append(document.createTextNode(' '),edit);
    const button=document.createElement('button');button.type='button';button.className='secondary';button.textContent='Löschen';
    button.addEventListener('click',async()=>{
     if(!confirm('Diese '+(shared?'gemeinsame':'private')+' Testbuchung dauerhaft vom Server löschen?'))return;
