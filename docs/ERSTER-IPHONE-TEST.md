@@ -56,3 +56,19 @@
 | Mitgliedschaftsentzug | offen | offen | |
 
 **Nach dem Test:** Fehler ohne persönliche Daten dokumentieren, `docs/UEBERGABE.md` und `docs/ENTWICKLUNGSPLAN.md` aktualisieren und erst danach weitere Funktionen freigeben.
+
+## 5. Reproduzierbarer technischer Testlauf vor Gerätefreigabe
+
+**GitHub Actions:** Im Repository auf **Actions → Backend-Tests → letzten Lauf** gehen. Die Workflowdatei ist `.github/workflows/backend-tests.yml` und enthält Syntaxprüfung und `npm test`. Der mobile Testlauf liegt unter **Actions → mobile-unit-tests**. Beide müssen erfolgreich sein; die URL des jeweiligen Laufs und das Datum im Testprotokoll festhalten. GitHub Actions lässt sich auch über **Run workflow** manuell starten, sofern GitHub diese Option anbietet.
+
+**Lokaler Node-Test (falls eine vertrauenswürdige Entwicklungsumgebung vorhanden ist):**
+
+```sh
+node --version   # Node 22 oder neuer
+cd backend
+npm test
+```
+
+Der Test verwendet temporäre SQLite-Datenbanken. Erwartet werden **null fehlgeschlagene Tests**. Insbesondere `pilot.test.js` (Anmeldung, Rechte, Datenschutz, doppelte Anfragen) und `pilot-config.test.js` (Startverweigerung bei fehlender Konfiguration) müssen erfolgreich sein. Ein fehlgeschlagener Test ist eine **Freigabesperre**, keine Warnung.
+
+**Aktueller Nachweisstatus:** Die Testfälle wurden ins Repository committed, ein tatsächlich erfolgreicher Lauf ist noch nicht dokumentiert. Keine grünen Ergebnisse behaupten, solange sie nicht anhand des Workflows oder eines echten Node-Testprotokolls überprüft wurden.
