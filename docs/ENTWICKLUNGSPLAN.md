@@ -374,3 +374,11 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [x] Backend-README an tatsächlich vorhandene Versions-/Löschendpunkte angepasst (`f544325`).
 - [ ] Erfolgreichen GitHub-Actions-Lauf für Backend und PWA nachweisen; mögliche Fehler beheben.
 - [ ] Zwei-Konten-End-to-End-Tests, HTTPS-Proxy, Backup/Restore und iPhone-Abnahme durchführen.
+
+## 2026-11-17 – Sitzungsablauf und Browser-Navigation
+
+- [x] HTTP-401-Behandlung mit lokaler Sitzungsbereinigung ergänzt (`9558309`).
+- [x] Flüchtige Sitzung und vorgemerkte Schreibaktionen bei `pagehide` und bfcache-Wiederherstellung bereinigt (`9558309`).
+- [x] Statische Prüfungen für diese Fälle ergänzt (`cef2723`).
+- [ ] Tatsächlichen Node-22-/GitHub-Actions-Testlauf erfolgreich nachweisen.
+- [ ] Zwei-Personen-Tests und HTTPS-/Backup-/iPhone-Abnahme durchführen; keine echten Finanzdaten bis dahin.
