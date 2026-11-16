@@ -37,11 +37,13 @@ export function createHouseholdApi(baseUrl, getSessionToken) {
     acceptInvite: (token) => request('POST', '/invitations/accept', { token }),
     listPersonalEntries: () => request('GET', '/personal-entries'),
     addPersonalEntry: (entry) => request('POST', '/personal-entries', entry),
+    updatePersonalEntry: (id, changes) => request('PATCH', `/personal-entries/${encodeURIComponent(id)}`, changes),
     deletePersonalEntry: (id) => request('DELETE', `/personal-entries/${encodeURIComponent(id)}`),
     listMembers: (id) => request('GET', `/households/${encodeURIComponent(id)}/members`),
     removeMember: (id, userId) => request('DELETE', `/households/${encodeURIComponent(id)}/members/${encodeURIComponent(userId)}`),
     listHouseholdEntries: (id) => request('GET', `/households/${encodeURIComponent(id)}/entries`),
     addHouseholdEntry: (id, entry) => request('POST', `/households/${encodeURIComponent(id)}/entries`, entry),
+    updateHouseholdEntry: (id, entryId, changes) => request('PATCH', `/households/${encodeURIComponent(id)}/entries/${encodeURIComponent(entryId)}`, changes),
     deleteHouseholdEntry: (id, entryId) => request('DELETE', `/households/${encodeURIComponent(id)}/entries/${encodeURIComponent(entryId)}`),
   };
 }
