@@ -135,3 +135,9 @@ Die Umsetzung wurde in GitHub gespeichert, aber **nicht durch einen nativen Expo
 Die lokale Buchungsmaske bietet bei Ausgaben nun **„Stattdessen als gemeinsame Ausgabe vorbereiten“**. Nach Prüfung eines positiven Betrags werden Betrag, Geschäft/Beschreibung und ausgewählte Kategorie **nur als Formularentwurf** an den bestehenden Online-Haushaltsbereich übergeben. Dort muss die Person selbst den gemeinsamen Haushalt auswählen und die Buchung ausdrücklich speichern; ein automatischer Upload findet nicht statt. Die lokale Buchung wird durch den Übergang **nicht** gespeichert und es wird **keine bestehende private Buchung freigegeben**. Online-Anmeldung und Berechtigungen gelten weiterhin.
 
 Dies ist eine erste Navigation/Entwurfsintegration, **noch keine gemeinsame Datenbank, keine vollständige Zwei-Wege-Synchronisation und keine Freigabe bestehender privater Einträge**. Die Implementierung wurde noch nicht in einem Expo-Build oder auf echten iPhones getestet.
+
+## Sparen & Rücklagen – lokaler erster Baustein
+
+Unter **Mehr → Sparen & Rücklagen** lassen sich lokale private Sparziele mit Name, optionalem Zielbetrag, Anfangsbetrag und geplantem Monatsbetrag anlegen. Tatsächlich eingezahlte Beträge werden mit Datum separat erfasst und zum Anfangsbetrag addiert. Die Summe ist **eingezahltes Kapital**, keine Markt- oder Depotbewertung. Die Datensätze werden in den lokalen SQLite-Tabellen `savings_goals` und `savings_deposits` geführt, je lokalem Haushalt isoliert.
+
+**Grenzen:** Keine Bearbeitung/Löschung von Zielen oder Einzahlungen, keine Kontenverknüpfung, keine automatische monatliche Buchung, keine geteilten Sparziele oder Zwei-iPhone-Synchronisierung. Sparbeiträge werden nicht in den Konsumausgaben erfasst und verändern nicht automatisch die Kontostände. Der Bereich wurde **nicht auf einem echten iPhone oder in einem Expo-Build getestet**.
