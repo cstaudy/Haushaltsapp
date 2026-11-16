@@ -1,0 +1,19 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const source=fs.readFileSync(path.join(__dirname,'../src/database.js'),'utf8');
+function body(name){const start=source.indexOf('export async function '+name+'(');assert.notEqual(start,-1,'Missing '+name);const end=source.indexOf('\n}\n',start);assert.notEqual(end,-1,'Missing function end '+name);return source.slice(start,end+3)}
+test('ordinary journal void refuses account-linked bookings',()=>{
+ const fn=body('voidBooking');
+ assert.match(fn,/SELECT entry_id FROM account_booking_links/);
+ assert.match(fn,/if\(linked\)throw Error/);
+ assert.match(fn,/withExclusiveTransactionAsync/);
+});
+test('all balance-changing reversals and corrections are serialized',()=>{
+ for(const name of ['voidAccountLinkedBooking','reverseAccountTransfer','reconcileAccountBalance']){
+  const fn=body(name);
+  assert.match(fn,/withExclusiveTransactionAsync\(async tx=>/);
+  assert.doesNotMatch(fn,/await db\.(?:getFirstAsync|runAsync)\(/);
+ }
+});
