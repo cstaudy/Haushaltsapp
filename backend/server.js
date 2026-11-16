@@ -31,6 +31,11 @@ const pilotRaw=process.env.PILOT_ALLOWED_EMAILS;
 const pilotEmails=pilotRaw===undefined?null:pilotRaw.split(',').map(x=>x.trim().toLowerCase());
 if(pilotEmails&&(!pilotEmails.every(x=>/^\\S+@\\S+\\.\\S+$/.test(x))||pilotEmails.length!==2||new Set(pilotEmails).size!==2))throw Error('PILOT_ALLOWED_EMAILS requires exactly two distinct valid email addresses');
 const pilotAllowed=e=>!pilotEmails||pilotEmails.includes(e);
+// A reachable pilot server must never silently fall back to open registration.
+const bindHost=process.env.DEV_HOST||'127.0.0.1';
+const loopbackHosts=new Set(['127.0.0.1','localhost','::1']);
+if(!loopbackHosts.has(bindHost)&&!pilotEmails)throw Error('Refusing network exposure without PILOT_ALLOWED_EMAILS (exactly two addresses)');
+
 
 const hashPassword=p=>{const salt=crypto.randomBytes(16);return `${salt.toString('hex')}:${crypto.scryptSync(p,salt,64).toString('hex')}`};
 const checkPassword=(p,h)=>{const [salt,hex]=h.split(':');const a=crypto.scryptSync(p,Buffer.from(salt,'hex'),64),b=Buffer.from(hex,'hex');return a.length===b.length&&crypto.timingSafeEqual(a,b)};
@@ -230,5 +235,5 @@ async function handler(req,res){try{
  fail(404,'Endpunkt nicht gefunden');
  }catch(e){send(res,e.status||500,{error:e.status?e.message:'Interner Serverfehler'})}}
 const server=http.createServer(handler);
-if(require.main===module)server.listen(PORT,process.env.DEV_HOST||'127.0.0.1',()=>console.log(`Development API: http://127.0.0.1:${PORT}`));
+if(require.main===module)server.listen(PORT,bindHost,()=>console.log(`Development API: http://127.0.0.1:${PORT}`));
 module.exports={server,db};
