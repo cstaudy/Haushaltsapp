@@ -1,0 +1,35 @@
+name: Project quality checks
+on:
+  push:
+    paths:
+      - 'backend/**'
+      - 'docs/browser-test/**'
+      - '.github/workflows/project-quality.yml'
+  pull_request:
+    paths:
+      - 'backend/**'
+      - 'docs/browser-test/**'
+      - '.github/workflows/project-quality.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Backend integration tests
+        working-directory: backend
+        run: npm test
+  pwa:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate PWA shell
+        run: node scripts/check-pwa.cjs
