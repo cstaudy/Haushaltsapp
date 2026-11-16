@@ -1,0 +1,52 @@
+# Entwicklungsplan – geschlossener iPhone-Pilot
+
+**Aktualisiert:** 2026-11-16. Dieser Plan ist gemeinsam mit [UEBERGABE.md](UEBERGABE.md) **nach jeder technischen Änderung** fortzuschreiben.
+
+## Priorität P0 – Sicherheit und nachvollziehbare Tests
+
+- [x] Zwei-Personen-Pilot als Produktanforderung dokumentieren.
+- [x] Entwicklungsbackend: Zwei-E-Mail-Allowlist für Registrierung, Anmeldung und authentifizierte Sitzungen implementieren.
+- [x] E-Mail-Einladungen auf die beiden Adressen beschränken und Haushaltsmitglieder auf zwei begrenzen.
+- [x] Bei Netzwerkbindung ohne Allowlist den Serverstart verweigern.
+- [x] Option für HTTPS-Pflicht im mobilen API-Client hinzufügen.
+- [x] Tests für Pilotregistrierung, Drittzugriff und Einladungen ergänzen.
+- [ ] **Unmittelbar:** Backend-Tests (`cd backend && npm test`) und mobile Tests (`node --test mobile/tests/*.test.cjs`) erfolgreich ausführen bzw. CI-Ergebnis verifizieren; auftretende Fehler beheben.
+- [ ] Pilotmodus gegen unerlaubte zusätzliche Haushalte, Rechteausweitung, fremde Sitzungen und Widerruf testen.
+- [ ] Einladungstokens nicht mehr in API-Antworten offenlegen; sicheres persönliches Einladungsverfahren und Token-Widerruf prüfen.
+- [ ] TLS-gesichertes Hosting, Geheimnisverwaltung, Backups, Protokollierung ohne sensible Daten und Freigabeprüfung einrichten.
+
+## Priorität P1 – Zwei getrennte private iPhone-Zugänge
+
+- [ ] Auf jedem iPhone separate Anmeldung und dauerhafte sichere Sitzungsverwaltung Ende-zu-Ende prüfen.
+- [ ] Private Buchungen und private Konten pro Nutzer sauber isolieren; keine versehentliche Freigabe über gemeinsame Ansichten.
+- [ ] Manuelle Anlage jedes Bankkontos ermöglichen und mit **VKB / Volkskreditbank Österreich** als Testfall prüfen (ohne Bank-API).
+- [ ] Doppelspeicherung, Storno, Offline-Warteschlange, Wiederholung und Konflikte auf beiden Geräten testen.
+- [ ] Verständliche Fehleranzeigen und robuste Wiederherstellung nach Verbindungsabbruch.
+
+## Priorität P2 – Bewusst gemeinsam nutzen
+
+- [ ] Einladung von Person A an Person B, Annahme und Mitgliedschaft auf beiden iPhones prüfen.
+- [ ] Private Daten bleiben privat; nur explizit gemeinsame Buchungen werden synchronisiert.
+- [ ] Zwei Geräte: Aktualisierung, Konflikte, Rollen, Widerruf und Synchronisierung in realen Tests kontrollieren.
+- [ ] Unterschiede zwischen lokalem SQLite-Modell und Backend-Modell beseitigen oder transparent abgrenzen.
+
+## Priorität P3 – Geschlossene Verteilung
+
+- [ ] Apple-Developer-/Signierungsvoraussetzungen klären, ohne Apple-Zugangsdaten im Repository zu speichern.
+- [ ] Installierbaren iOS-Testbuild erstellen und verifizieren.
+- [ ] TestFlight-Verteilung nur an die beiden vorgesehenen Tester einrichten.
+- [ ] Checkliste mit beiden iPhones durchlaufen; Freigabe nur für erfundene Testdaten.
+
+## Qualitätsregeln
+
+- Geldbeträge als sichere Integer-Centwerte; Buchungen müssen atomar und wiederholbar sein.
+- Keine automatische Bankverbindung behaupten, solange keine verifizierte Integration existiert.
+- Sicherheitsregeln **serverseitig** prüfen, nicht nur in der Benutzeroberfläche.
+- Kein öffentlicher Demo-Link, keine echten Bankdaten und keine Produktivfreigabe ohne Sicherheits- und Gerätetests.
+- Ein Punkt gilt erst als **getestet**, wenn ein konkreter erfolgreicher Lauf oder eine dokumentierte manuelle Prüfung vorliegt.
+
+## Nächster geplanter Arbeitsschritt
+
+1. Tatsächlichen Teststatus von `backend/pilot.test.js` und den SQLite-Integrationstests ermitteln.
+2. Tests reparieren und Grenzfälle ergänzen, bevor der Pilotserver bereitgestellt wird.
+3. Übergabe und diesen Plan **im selben Entwicklungszyklus** aktualisieren, mit Commit-ID und offenen Risiken.
