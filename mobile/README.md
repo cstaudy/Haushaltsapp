@@ -33,3 +33,7 @@ Im Bereich „Gemeinsamer Haushalt (Test)“ werden neue private und gemeinsame 
 ### Automatische Wiederaufnahme
 
 Beim erfolgreichen Anmelden sowie beim Wechsel der App in den Vordergrund versucht die Entwicklungs-App vorgemerkte Buchungen automatisch erneut zu übertragen. Ein gleichzeitiger manueller und automatischer Durchlauf wird verhindert. Offene Buchungen sind sichtbar und können nach ausdrücklicher Bestätigung lokal verworfen werden. **Achtung:** Verwerfen löscht keine eventuell schon bestätigte Serverbuchung. Es gibt keine Hintergrund-Synchronisierung bei geschlossener App, keine garantierte Netzwerkerkennung und keine Verschlüsselung der Warteschlange. Bei HTTP-Fehlern (z. B. abgelaufener Sitzung oder fehlender Haushaltsberechtigung) bleiben die Einträge zur Klärung erhalten.
+
+### Synchronisierungsfehler (aktueller Stand)
+
+Die Warteschlange stoppt beim ersten Fehler, damit spätere Buchungen nicht ungeordnet übersprungen werden. Die Oberfläche zeigt den Grund (abgelaufene Anmeldung 401, fehlende Haushaltsberechtigung 403, Konflikt 409 oder Netzwerkproblem) und behält alle unbestätigten Buchungen. HTTP-Fehler beim erstmaligen Speichern löschen den Entwurf nicht mehr. **Die Warteschlange ist weiterhin unverschlüsselt**; eine sichere Verschlüsselung ist noch nicht umgesetzt und darf nicht durch die verschlüsselte Sitzungstoken-Speicherung verwechselt werden. Bitte keine echten Finanzdaten verwenden.
