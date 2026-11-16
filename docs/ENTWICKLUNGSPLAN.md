@@ -101,3 +101,15 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [ ] Installierbaren iPhone-Build für exakt zwei Tester erstellen und anhand der Abnahmeliste testen.
 
 **Blocker:** Kein bestätigter erfolgreicher Testlauf; keine gesicherte und erreichbare Testumgebung. Deshalb noch keine echte iPhone-Anmeldung.
+
+## Entwicklungszyklus – Einladungen ohne Entwicklungs-Token (2026-11-16)
+
+- [x] Im Pilotmodus keine Einladungs-Bearer-Token in der API-Antwort zurückgeben (`2f420d2`).
+- [x] Authentifizierten Posteingang und kontogebundene Annahme mit Einmalnutzung implementieren (`2f420d2`).
+- [x] Integrationstests für unberechtigten Posteingang, falsches Konto und doppelte Annahme ergänzen (`08ca65e`).
+- [x] Mobile Einladungsliste mit direkter Annahme ergänzen (`c55b270`, `a9d48a6`).
+- [ ] Alte Entwicklungs-Code-Einladungsschaltflächen im geschlossenen Pilot ausblenden.
+- [ ] Backend- und Mobile-Tests **tatsächlich erfolgreich** ausführen und protokollieren.
+- [ ] HTTPS-Testserver, installierbare iPhone-App und zwei echte Anmeldungstests fertigstellen.
+
+**Nächster Schritt:** Verifizierte Tests und Aufräumen der Pilot-Oberfläche; keine realen Finanzdaten bis zur sicheren Gerätefreigabe.
