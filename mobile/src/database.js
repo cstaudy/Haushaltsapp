@@ -101,3 +101,5 @@ export async function reverseSavingsDeposit(householdId,depositId){
   if(result.changes!==1)throw Error('Einzahlung konnte nicht zurückgenommen werden');
  });
 }
+
+export async function listAllSavingsDeposits(householdId){const db=await ensureSavingsTables();return db.getAllAsync("SELECT d.*,g.name goal_name,a.name source_name FROM savings_deposits d JOIN savings_goals g ON g.id=d.goal_id LEFT JOIN financial_accounts a ON a.id=d.source_account_id WHERE g.household_id=? ORDER BY d.booked_on DESC,d.id DESC",householdId)}
