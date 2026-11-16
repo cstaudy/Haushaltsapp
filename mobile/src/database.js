@@ -137,7 +137,7 @@ export async function saveExpenseWithReceipt({householdId,merchantId,amountCents
 // Buchungsjournal: Stornierte Buchungen bleiben nachvollziehbar, zählen aber nicht in Berichten.
 export async function listBookingJournal(householdId,limit=100){
  if(!Number.isInteger(limit)||limit<1||limit>500)throw Error('Ungültige Anzahl');
- const db=await getDb();
+ const db=await ensureDocumentsTable();
  return db.getAllAsync("SELECT e.id,e.kind,e.amount_cents,e.booked_on,e.description,m.name merchant_name,COALESCE((SELECT GROUP_CONCAT(c.name, ', ') FROM allocations a JOIN categories c ON c.id=a.category_id WHERE a.entry_id=e.id),'') category_names,(SELECT COUNT(*) FROM local_documents d WHERE d.entry_id=e.id AND d.household_id=e.household_id) receipt_count FROM entries e LEFT JOIN merchants m ON m.id=e.merchant_id WHERE e.household_id=? ORDER BY e.booked_on DESC,e.id DESC LIMIT ?",householdId,limit);
 }
 export async function voidBooking(householdId,entryId){
