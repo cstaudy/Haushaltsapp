@@ -5,14 +5,20 @@ on:
     paths: ['backend/**', '.github/workflows/backend-tests.yml']
   pull_request:
     paths: ['backend/**', '.github/workflows/backend-tests.yml']
+  workflow_dispatch:
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Run integration tests
+      - name: Syntax prüfen
+        run: node --check backend/server.js && node --check backend/test.js
+      - name: Integrationstests mit temporärer SQLite-Datenbank
         working-directory: backend
         run: npm test
