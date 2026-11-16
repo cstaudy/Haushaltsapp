@@ -213,3 +213,12 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [ ] Nützliche Unterkategorien nur bei Bedarf anzeigen (z. B. Wohnen: Miete, Strom; Abonnements: Streaming, Software).
 - [ ] Einnahmenarten getrennt von Ausgabenkategorien modellieren; Rücklagen als Planung statt automatisch als Ausgabe behandeln.
 - [ ] Kategorien, Abos und Privatsphäre auf echten iPhones mit Testdaten überprüfen.
+
+## Fortschritt 2026-11-16 – Einnahmenarten trennen
+
+- [x] Acht konkrete Einnahmenkategorien in der Browser-Vorschau bereitstellen (`e83a187`).
+- [x] Kategorien beim Wechsel Einnahme/Ausgabe anpassen und beim Speichern auf die Buchungsart prüfen.
+- [ ] Native Expo-App um eigene Einnahmenkategorien mit verlustfreier SQLite-Migration ergänzen.
+- [ ] Überträge zwischen privaten und gemeinsamen Planungsbereichen separat erfassen, ohne Einnahmen doppelt zu zählen.
+- [ ] Browser-Vorschau auf Mobilgeräten testen; kein Hosting ohne vorherige Freigabe.
+- [ ] Zwei-Personen-Zugriffsregeln und Synchronisierung für ausdrücklich gemeinsame Einnahmen und Ausgaben testen.
