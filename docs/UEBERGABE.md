@@ -388,3 +388,15 @@ Eine zuverlässige Haushalts-Finanzapp für den Projektinhaber und seine Freundi
 **Grenzen:** Nur fiktive Testdaten. Backend muss separat sicher über HTTPS eingerichtet sein. Offline-Demo weiterhin nicht mit Backend verbunden. Es gibt noch keine produktive Synchronisierung, keinen öffentlichen Installationslink und keine echten Testkonten. Schreib- und Lese-Rechte müssen auf zwei Identitäten getestet werden. Der `private_shared_funds`-Modus ist im neuen Formular absichtlich nicht auswählbar.
 
 **Nächste Schritte:** CI und Backend-Berechtigungstests ausführen; Login/Einladung/Buchung auf zwei Geräten prüfen; sichere Fehlerbehandlung, Bearbeiten/Löschen und Konfliktfälle ergänzen; Backup und HTTPS-Pilotbereitstellung vorbereiten. Bei jeder Änderung beide Dokumente aktualisieren.
+
+## 2026-11-17 – Versionsgeprüftes Löschen eigener Pilotbuchungen
+
+**Commits:** `561581e53cf5f41eab6e2c751315179588e70157` (`docs/browser-test/pilot-login.html`), `77adef1ca75e83b46a0ab8bcfeb5dee4ec771064` (`scripts/check-pwa.cjs`).
+
+**Ergebnis:** In den getrennten servergestützten Buchungslisten erscheint für eigene Einträge ein Löschen-Knopf mit Bestätigungsdialog. Persönliche Einträge verwenden `POST /personal-entries/:id/delete`; gemeinsame selbst erstellte Einträge `POST /households/:hid/entries/:id/delete`. Beide übertragen `expected_version` und eine UUID-`request_id`, um konkurrierende Änderungen und Wiederholungen zu behandeln. Fremde gemeinsame Einträge erhalten im Browser keine Löschschaltfläche; der Server bleibt für Rechte verantwortlich. Statische Prüfungen ergänzt.
+
+**Tests:** Statische Checks ergänzt, **nicht ausgeführt**; CI-Lauf und reale Server-/iPhone-End-to-End-Tests weiterhin nicht bestätigt. Kein Nachweis einer erfolgreichen Löschung in einer laufenden Instanz.
+
+**Risiken:** UI-Sichtbarkeit ist keine Berechtigungsgrenze; Backend-Rechte müssen geprüft werden. Netzwerkfehler können eine unklare Löschbestätigung hinterlassen. Keine Produktionsfreigabe, keine echte Zwei-iPhone-Synchronisierung, keine realen Finanzdaten.
+
+**Nächste Schritte:** CI prüfen, Tests für konkurrierendes Löschen/403/409 und Zwei-Personen-Rechte durchführen; Bearbeiten mit `expected_version` implementieren; Browser-Fehlerfälle und Session-Härtung abschließen, dann HTTPS-Pilot und zwei iPhones abnehmen. Beide Dokumente bei jeder Änderung fortschreiben.
