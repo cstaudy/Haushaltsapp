@@ -252,3 +252,16 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [ ] Zwei getrennte Konten und einen geteilten Haushalt mit authentifiziertem Backend integrieren; private Daten strikt abgrenzen.
 - [ ] HTTPS, sichere Secrets, Berechtigungstests, Backups und Datenschutzprüfung vor echten Haushaltsdaten abschließen.
 - [ ] Keine Bankanbindung, Überweisungen oder Zahlungsinitiation.
+
+## Aktualisierung 2026-11-16 – verbindlicher Fertigstellungsprozess
+
+- [x] Zentrales Architektur-, Sicherheits- und Abnahmedokument `docs/PROJEKT-FERTIGSTELLUNG.md` erstellt (`0583d17`).
+- [x] Automatischen CI-Workflow für Backend-Integrationstests und PWA-Shell-Checks eingerichtet (`66491ff`, `860a67d`).
+- [ ] Tatsächlichen CI-Lauf prüfen, eventuelle Fehler korrigieren.
+- [ ] API-Verträge und Datenmodell zwischen PWA, Expo und Backend vereinheitlichen.
+- [ ] Sichere Zwei-Konten-Anmeldung und gemeinsame Haushaltssynchronisierung in PWA integrieren.
+- [ ] Berechtigungen, Backup/Export, Konfliktregeln und Offline-Verhalten testen.
+- [ ] Separates HTTPS-Hosting nur nach Freigabe einrichten; privates GitHub-Repository privat lassen.
+- [ ] Auf zwei echten iPhones installieren und Privatsphäre-/Funktionsmatrix abnehmen.
+- [ ] Später nativen iPhone-Build und App-Store-Prozess vorbereiten.
+- [x] Dokumentationsregel festgelegt: **jede Aktualisierung erhält Übergabe und Entwicklungsplan**.
