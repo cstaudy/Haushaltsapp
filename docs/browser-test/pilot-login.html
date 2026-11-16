@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#173f46"><title>Haushaltsplaner – geschlossener Pilotzugang</title>
+<style>
+:root{font-family:system-ui,-apple-system,sans-serif;color:#19343b;background:#f5f7f8}*{box-sizing:border-box}body{margin:0}.wrap{max-width:540px;margin:0 auto;padding:24px 16px 60px}h1{font-size:26px}.card{background:white;border:1px solid #dce7e8;border-radius:18px;padding:20px;margin:16px 0}label{display:grid;gap:6px;font-weight:650;font-size:14px;margin:14px 0}input{width:100%;font:inherit;padding:12px;border:1px solid #9db4b8;border-radius:10px}button{font:inherit;border:0;border-radius:10px;background:#16695f;color:white;padding:12px 16px;font-weight:650;cursor:pointer}button.secondary{background:#e6f0ef;color:#204a49}button:disabled{opacity:.55}.muted{color:#576d73;font-size:14px;line-height:1.5}.warning{background:#fff1d5;padding:14px;border-radius:12px}.status{min-height:24px}.error{color:#a12c2c}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}li{margin:9px 0}a{color:#14665e}
+</style></head><body><main class="wrap"><p><a href="./index.html">← Zur lokalen Demo</a></p><h1>Geschlossener Testzugang</h1><p class="warning"><strong>Entwicklungsfunktion – noch keine freigegebene Online-App.</strong> Nur erfundene Testdaten. Ein sicher konfigurierter HTTPS-Backendserver und zwei freigegebene Testkonten sind erforderlich. Dieser Zugang synchronisiert die lokale Browser-Demo nicht.</p>
+<section class="card" id="login-section"><h2>Anmelden</h2><form id="login-form"><label>HTTPS-Adresse des Testservers<input name="api" id="api" type="url" placeholder="https://api.beispiel.test" required autocomplete="off"></label><label>E-Mail<input name="email" type="email" autocomplete="username" required maxlength="254"></label><label>Passwort<input name="password" type="password" autocomplete="current-password" required minlength="12"></label><button id="login-button" type="submit">Anmelden</button></form><p class="muted">Der Server muss zuvor vom Projektbetreiber sicher eingerichtet worden sein. Das Passwort und der Sitzungstoken werden nicht dauerhaft im Browser gespeichert. Nach einem Neuladen ist eine erneute Anmeldung nötig.</p></section>
+<section class="card" id="session-section" hidden><div class="row"><strong id="who"></strong><button class="secondary" id="logout" type="button">Abmelden</button></div><h2>Meine Haushalte</h2><div id="households"></div><h2>Einladungen</h2><div id="inbox"></div><button class="secondary" id="refresh" type="button">Aktualisieren</button><p class="muted">Hier werden ausschließlich Haushalte und Einladungen aus dem geschlossenen Testbackend angezeigt. Buchungen aus der lokalen Demo werden nicht übertragen.</p></section>
+<p class="status" id="status" role="status" aria-live="polite"></p></main><script>
+'use strict';
+let apiOrigin=null,sessionToken=null;
+const $=id=>document.getElementById(id);
+const status=(message,error=false)=>{$('status').textContent=message;$('status').className='status'+(error?' error':'')};
+function allowedApi(input){
+ const url=new URL(input);
+ if(url.username||url.password||url.search||url.hash||url.pathname!=='/'||url.origin!==input.replace(/\/$/,''))throw Error('Nur die genaue Serveradresse ohne Pfad oder Parameter eingeben.');
+ const local=['localhost','127.0.0.1'].includes(url.hostname);
+ if(url.protocol!=='https:'&&!(local&&url.protocol==='http:'))throw Error('Der Server muss HTTPS verwenden (außer lokal auf diesem Gerät).');
+ return url.origin;
+}
+async function request(path,options={}){
+ if(!apiOrigin||!sessionToken)throw Error('Nicht angemeldet.');
+ const response=await fetch(apiOrigin+path,{...options,headers:{'Authorization':'Bearer '+sessionToken,...(options.body?{'Content-Type':'application/json'}:{})},cache:'no-store'});
+ let result;try{result=await response.json()}catch{throw Error('Ungültige Serverantwort')}
+ if(!response.ok)throw Error(result.error||'Serverfehler ('+response.status+')');
+ return result;
+}
+function clearSession(){
+ sessionToken=null;apiOrigin=null;$('who').textContent='';$('households').replaceChildren();$('inbox').replaceChildren();$('session-section').hidden=true;$('login-section').hidden=false;$('login-form').elements.password.value='';
+}
+function showItems(target,items,description){
+ target.replaceChildren();
+ if(!Array.isArray(items)||items.length===0){const p=document.createElement('p');p.className='muted';p.textContent='Keine '+description+' vorhanden.';target.append(p);return}
+ const list=document.createElement('ul');
+ for(const item of items){
+  const li=document.createElement('li');li.textContent=item.name||item.household_name||'Einladung';
+  if(item.role)li.append(document.createTextNode(' · '+item.role));
+  if(description==='Einladungen'){
+   const btn=document.createElement('button');btn.type='button';btn.className='secondary';btn.textContent='Einladung annehmen';
+   btn.addEventListener('click',async()=>{if(!confirm('Einladung in diesen gemeinsamen Testhaushalt annehmen?'))return;btn.disabled=true;try{await request('/invitations/accept-by-id',{method:'POST',body:JSON.stringify({id:item.id})});status('Einladung angenommen.');await refresh()}catch(e){status(e.message,true)}finally{btn.disabled=false}});
+   li.append(document.createTextNode(' '),btn);
+  }
+  list.append(li);
+ }
+ target.append(list);
+}
+async function refresh(){
+ const [households,inbox]=await Promise.all([request('/households'),request('/invitations/inbox')]);
+ showItems($('households'),households,'Haushalte');
+ showItems($('inbox'),inbox,'Einladungen');
+}
+$('login-form').addEventListener('submit',async event=>{
+ event.preventDefault();const button=$('login-button');button.disabled=true;status('Anmeldung wird geprüft …');
+ try{
+  const form=new FormData(event.currentTarget);
+  const origin=allowedApi(String(form.get('api')).trim());
+  const response=await fetch(origin+'/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:String(form.get('email')).trim(),password:String(form.get('password'))}),cache:'no-store'});
+  const result=await response.json();
+  if(!response.ok||typeof result.token!=='string'||!result.user?.email)throw Error(result.error||'Anmeldung fehlgeschlagen');
+  apiOrigin=origin;sessionToken=result.token;$('who').textContent=result.user.email;
+  $('login-section').hidden=true;$('session-section').hidden=false;$('login-form').elements.password.value='';
+  status('Angemeldet – Sitzung nur im Arbeitsspeicher.');
+  try{await refresh()}catch(e){status('Angemeldet, aber Haushalte konnten nicht geladen werden: '+e.message,true)}
+ }catch(e){status(e.message||'Verbindung fehlgeschlagen',true)}
+ finally{button.disabled=false}
+});
+$('refresh').addEventListener('click',async()=>{try{await refresh();status('Aktualisiert.')}catch(e){status(e.message,true)}});
+$('logout').addEventListener('click',async()=>{try{await request('/auth/logout',{method:'POST'})}catch{status('Server-Abmeldung nicht bestätigt. Bitte Serververbindung prüfen.',true)}finally{clearSession()}});
+window.addEventListener('pagehide',()=>{sessionToken=null});
+</script></body></html>
