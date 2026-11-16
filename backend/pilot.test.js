@@ -19,6 +19,8 @@ test('closed pilot: only two approved identities can register, log in and join',
   const owner=(await call('POST','/auth/login',{email:'owner@example.test',password})).data.token;
   const partner=(await call('POST','/auth/login',{email:'partner@example.test',password})).data.token;
   const household=(await call('POST','/households',{name:'Privater Test'},owner)).data.id;
+  assert.equal((await call('POST','/households',{name:'Zweiter Haushalt'},owner)).status,409);
+  assert.equal((await call('POST','/households',{name:'Fremder Haushalt'},partner)).status,409);
   assert.equal((await call('POST',`/households/${household}/invitations`,{method:'code'},owner)).status,403);
   assert.equal((await call('POST',`/households/${household}/invitations`,{method:'email',email:'stranger@example.test'},owner)).status,403);
   const invitation=(await call('POST',`/households/${household}/invitations`,{method:'email',email:'partner@example.test'},owner));
