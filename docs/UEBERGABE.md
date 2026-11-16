@@ -50,3 +50,17 @@ Eine zuverlässige Haushalts-Finanzapp für den Projektinhaber und seine Freundi
 **Ergebnis:** Bestehender GitHub-Actions-Backendworkflow um explizite Syntaxprüfung von `backend/pilot.test.js` ergänzt (Commit `7d8e29c761f67b3ea53edfc959dcc026cf17ce05`). Zwei-Personen-Allowlist, Prüfung auch bestehender Sitzungen, Verbot von Code-Einladungen im Pilotmodus, Zwei-Mitglieder-Grenze, Startverweigerung bei Netzwerkbindung ohne Allowlist, optionaler HTTPS-Zwang im mobilen API-Client und Backend-Pilottests. **Tests und reale Bereitstellung noch nicht nachgewiesen.**
 
 **Nächster Schritt:** Backend-Pilottests tatsächlich ausführen/verifizieren (bestehender Workflow `.github/workflows/backend-tests.yml` mit Push- und manuellem Auslöser); insbesondere sicherstellen, dass der geschlossene Modus keine offenen Wege zur Erstellung weiterer Haushalte/Benutzer zulässt. Danach iPhone-tauglichen, TLS-geschützten Testbetrieb und die Trennung privat/gemeinsam Ende-zu-Ende prüfen.
+
+## Aktualisierung 2026-11-16 – Pilotzugänge, ein Haushalt, Datenschutztests
+
+**Commits:** `fa0441c54ae503f1e1132aa2e540ba1bd85875f0`, `00e547244dff00f6f5a27339ca75c6eba8ee92e0`, `906ffcb7565442bd3435f35868939c9092a4570d`.
+
+**Geänderte Dateien:** `backend/server.js`, `backend/pilot.test.js`.
+
+**Ergebnis:** Fehlerhafte Escape-Sequenzen in der E-Mail-RegEx für `PILOT_ALLOWED_EMAILS` korrigiert (die vorherige RegEx hätte gültige Adressen nicht akzeptiert). Im Pilotmodus darf es nur **einen gemeinsamen Haushalt** geben; Prüfung erfolgt in der bestehenden `BEGIN IMMEDIATE`-Transaktion. Neue Tests prüfen, dass beide Nutzer keinen zweiten Haushalt erstellen, private Buchungen nur dem Autor erscheinen und ausdrücklich gemeinsame Buchungen beiden Mitgliedern angezeigt werden.
+
+**Prüfstatus:** Code auf GitHub gespeichert; kein nachgewiesener erfolgreicher GitHub-Actions- oder lokaler Node-Testlauf. TestFlight, echte iPhones, TLS und produktive Freigabe stehen aus.
+
+**Offene Risiken:** Einladungs-Token erscheint im Entwicklungs-API-Response; Pilotserver ist noch nicht sicher bereitgestellt. Backend und umfangreiche lokale SQLite-Finanzfunktionen sind noch nicht vollständig vereinheitlicht. Bei vorhandenen Entwicklungsdaten kann der Pilotmodus wegen bereits vorhandener Haushalte neue Haushalte blockieren; vor Pilotstart eine saubere Testdatenbank verwenden und Daten nicht unbesehen löschen.
+
+**Unmittelbar nächster Schritt:** Backend-Workflow-Ergebnisse prüfen und Fehler beheben, insbesondere `backend/pilot.test.js` mit `PILOT_ALLOWED_EMAILS` und private/gemeinsame Sichtbarkeit. Danach sichere Einladung ohne Token im Response und geschützten iPhone-Testbetrieb vorbereiten.
