@@ -90,3 +90,14 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 **Noch nicht erledigt:** Nachweis grüner CI-Läufe, echter HTTPS-Server, sichere Einladung, installierbarer iOS-Build, Test auf zwei iPhones. Diese Schritte nicht als abgeschlossen markieren, bevor echte Ergebnisse vorliegen.
 
 **Nächste konkrete Aktion:** GitHub-Actions-Lauf `backend-tests.yml` nach den jüngsten Commits auswerten; bei Fehlern Tests oder Backend korrigieren. Anschließend `mobile-unit-tests.yml` prüfen und die sichere Pilot-Infrastruktur vorbereiten.
+
+## Entwicklungszyklus – Wiederholte Anfragen und Testnachweis (2026-11-16)
+
+- [x] Private und gemeinsame Buchungen auf Idempotenz bei wiederholtem Senden prüfen (Integrationstests; `0819c5a`).
+- [x] Abweichende Daten bei wiederverwendetem Vorgangsschlüssel im Test mit HTTP 409 absichern (`0819c5a`).
+- [x] Reproduzierbare Schritte für Backend-CI und Node-22-Testlauf in `docs/ERSTER-IPHONE-TEST.md` dokumentieren (`f0656b2`).
+- [ ] Tatsächlichen erfolgreichen Backend- und Mobile-CI-Lauf mit konkretem Nachweis bestätigen.
+- [ ] HTTPS-Testserver und sichere Einladung ohne Entwicklungs-Token-Exposition bereitstellen.
+- [ ] Installierbaren iPhone-Build für exakt zwei Tester erstellen und anhand der Abnahmeliste testen.
+
+**Blocker:** Kein bestätigter erfolgreicher Testlauf; keine gesicherte und erreichbare Testumgebung. Deshalb noch keine echte iPhone-Anmeldung.
