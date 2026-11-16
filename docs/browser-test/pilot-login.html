@@ -84,7 +84,7 @@ function renderEntries(target,items,shared){
       const fingerprint=JSON.stringify([path,payload]);
       if(!pendingEdit||pendingEdit.fingerprint!==fingerprint)pendingEdit={fingerprint,request_id:crypto.randomUUID()};
       await request(path,{method:'PATCH',body:JSON.stringify({...payload,request_id:pendingEdit.request_id})});
-      pendingEdit=null;await refreshEntries($('entries-household').value);status('Testbuchung geändert.');
+      pendingEdit=null;form.remove();try{await refreshEntries($('entries-household').value);status('Testbuchung geändert.')}catch(e){status('Testbuchung geändert, aber Liste nicht aktualisiert: '+e.message,true)}
      }catch(e){status('Änderung nicht bestätigt: '+e.message+' Bei Konflikten bitte aktualisieren.',true);save.disabled=false}
     });
    });
@@ -98,7 +98,7 @@ function renderEntries(target,items,shared){
     if(!pendingDelete||pendingDelete.fingerprint!==fingerprint)pendingDelete={fingerprint,request_id:crypto.randomUUID()};
     try{
      await request(path,{method:'POST',body:JSON.stringify({expected_version:item.version,request_id:pendingDelete.request_id})});
-     pendingDelete=null;await refreshEntries($('entries-household').value);status('Testbuchung gelöscht.');
+     pendingDelete=null;button.disabled=true;try{await refreshEntries($('entries-household').value);status('Testbuchung gelöscht.')}catch(e){status('Testbuchung gelöscht, aber Liste nicht aktualisiert: '+e.message,true)}
     }catch(e){status('Löschen nicht bestätigt: '+e.message+' Bei Versionskonflikt bitte aktualisieren.',true);button.disabled=false}
    });
    li.append(document.createTextNode(' '),button);
@@ -180,7 +180,7 @@ $('new-entry').addEventListener('submit',async event=>{
   if(!pendingEntry||pendingEntry.fingerprint!==fingerprint)pendingEntry={fingerprint,request_id:crypto.randomUUID()};
   await request(path,{method:'POST',body:JSON.stringify({...payload,request_id:pendingEntry.request_id})});
   pendingEntry=null;form.reset();updateScope();form.elements.booked_on.value=new Date().toISOString().slice(0,10);
-  await refresh();status('Testbuchung gespeichert.');
+  try{await refresh();status('Testbuchung gespeichert.')}catch(e){status('Testbuchung gespeichert, aber Liste nicht aktualisiert: '+e.message,true)}
  }catch(e){status('Buchung nicht bestätigt: '+e.message+' Bei Netzwerkproblemen mit unveränderten Daten erneut versuchen.',true)}
  finally{button.disabled=false}
 });
