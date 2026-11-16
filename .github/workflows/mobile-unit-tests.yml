@@ -3,6 +3,8 @@ on:
   push:
     paths:
       - 'mobile/src/moneyRules.js'
+      - 'mobile/src/database.js'
+      - 'mobile/App.js'
       - 'mobile/src/receiptFiles.js'
       - 'mobile/tests/**'
       - '.github/workflows/mobile-unit-tests.yml'
