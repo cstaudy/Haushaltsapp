@@ -17,3 +17,19 @@ test('all balance-changing reversals and corrections are serialized',()=>{
   assert.doesNotMatch(fn,/await db\.(?:getFirstAsync|runAsync)\(/);
  }
 });
+
+test('standalone postings validate positive integer cents and calendar dates',()=>{
+ for(const name of ['saveIncome','saveExpense','saveExpenseWithReceipt']){
+  const fn=body(name);
+  assert.match(fn,/Number\.isSafeInteger\(amountCents\)/);
+  assert.match(fn,/amountCents<=0/);
+  assert.match(fn,/validReportDate\(date\)/);
+ }
+});
+test('expense and receipt postings use exclusive transactions',()=>{
+ for(const name of ['saveExpense','saveExpenseWithReceipt']){
+  const fn=body(name);
+  assert.match(fn,/withExclusiveTransactionAsync\(async tx=>/);
+  assert.doesNotMatch(fn,/await db\.runAsync\(/);
+ }
+});
