@@ -111,3 +111,9 @@ Unter **Mehr → Gemeinsame Finanzplanung** können zwei geplante Monatsbeiträg
 Unter **Analyse → Zeitraum** sind zunächst **2026-11-01 bis 2026-11-30** vorbelegt. Nach **Zeitraum auswerten** berechnet die lokale SQLite-Auswertung Einnahmen, Gesamtausgaben, Kategorien und Geschäfte für diesen Zeitraum. Start- und Enddatum sind **einschließlich**; intern wird der Folgetag des Enddatums als exklusive SQL-Grenze verwendet. Ungültige Daten und umgekehrte Intervalle werden abgewiesen. Andere Zeiträume lassen sich im Format JJJJ-MM-TT eingeben; die bisherigen Schnellfilter bleiben erhalten.
 
 Die Auswertung betrifft ausschließlich das **lokale persönliche Haushaltsbuch**, nicht die Online-Buchungen des verbundenen Haushalts. Es werden keine Beispielbuchungen automatisch angelegt. Noch nicht auf einem echten iPhone oder in einer vollständigen Expo-Build-Pipeline geprüft.
+
+## Gemeinsame Online-Ausgaben nach Zeitraum und Kategorie
+
+Im **Mehr → Gemeinsamer Haushalt**-Testbereich gibt es jetzt zusätzlich eine Zeitraumsauswertung mit frei eingebbaren, validierten ISO-Daten (vorbelegt: **2026-11-01 bis 2026-11-30**, einschließlich). Sie summiert die **bereits vom Server geladenen** gemeinsamen Ausgaben und gruppiert sichtbare Kategorien. Für serverseitig redigierte private Buchungen wird nur ein neutraler Sammelposten „Private Ausgabe – Details geschützt“ angezeigt. Fehlende sichtbare Kategorien heißen „Noch nicht zugeordnet“.
+
+Die bestehende Gesamtausgabenübersicht nach erfassender Person bleibt davon getrennt und bezieht sich weiterhin auf **alle geladenen Daten**. Noch keine getrennte Zahlererfassung, keine Ausgleichsberechnung, keine serverseitige Zeitraumsuche und kein Vorperiodenvergleich. Offene Offline-Buchungen sind erst nach erfolgreicher Synchronisierung in der Auswertung enthalten. Nicht auf echten iPhones oder gegen den Entwicklungsserver getestet.
