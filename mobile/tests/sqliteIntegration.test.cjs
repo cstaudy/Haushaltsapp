@@ -61,6 +61,8 @@ test('SQLite: posting validation, rollback, journal void and account guard',asyn
 
  await assert.rejects(db.voidBooking(householdId,expense.id));
  const account=await adapter.runAsync('INSERT INTO financial_accounts(household_id,name,balance_cents,as_of) VALUES(?,?,?,?)',householdId,'Testkonto',50000,date);
+ await assert.rejects(db.saveAccountLinkedBooking({householdId,accountId:String(account.lastInsertRowId),kind:'expense',amountCents:2000,date,categoryId}));
+ await assert.rejects(db.saveAccountLinkedBooking({householdId,accountId:account.lastInsertRowId,kind:'expense',amountCents:2000,date,categoryId:'1'}));
  const entryId=await db.saveAccountLinkedBooking({householdId,accountId:account.lastInsertRowId,kind:'expense',amountCents:2000,date,categoryId,operationKey:'sqlite_test_0001'});
  assert.equal((await adapter.getFirstAsync('SELECT balance_cents FROM financial_accounts WHERE id=?',account.lastInsertRowId)).balance_cents,48000);
  await assert.rejects(db.voidBooking(householdId,entryId),/Kontogebundene Buchung/);
@@ -78,6 +80,8 @@ test('SQLite: posting validation, rollback, journal void and account guard',asyn
  assert.equal((await adapter.getFirstAsync('SELECT balance_cents FROM financial_accounts WHERE id=?',account.lastInsertRowId)).balance_cents,50000,'failed transfer must restore source');
  assert.equal((await adapter.getFirstAsync('SELECT balance_cents FROM financial_accounts WHERE id=?',transferAccount.lastInsertRowId)).balance_cents,10000,'failed transfer must restore destination');
  sqlite.exec('DROP TRIGGER reject_test_transfer');
+ await assert.rejects(db.transferBetweenAccounts(householdId,String(account.lastInsertRowId),account.lastInsertRowId,100,date));
+ await assert.rejects(db.transferBetweenAccounts(householdId,account.lastInsertRowId,String(account.lastInsertRowId),100,date));
  const transferId=await db.transferBetweenAccounts(householdId,account.lastInsertRowId,transferAccount.lastInsertRowId,3000,date,'Test','sqlite_transfer_01');
  const repeated=await db.transferBetweenAccounts(householdId,account.lastInsertRowId,transferAccount.lastInsertRowId,3000,date,'Test','sqlite_transfer_01');
  assert.equal(repeated,transferId);
