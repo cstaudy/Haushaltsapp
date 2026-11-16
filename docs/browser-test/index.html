@@ -6,7 +6,7 @@
 <script>
 'use strict';
 const KEY='haushaltsapp-browser-preview-v1';
-const defaults=()=>({accounts:[{id:1,bank:'VKB (Beispiel)',name:'Girokonto',balance:125000}],entries:[{id:2,label:'Lebensmittel',amount:4200,category:'Lebensmittel',scope:'private',type:'expense'}],fixed:[{id:3,label:'Streaming-Beispiel',amount:1299,category:'Abonnements',scope:'private'},{id:4,label:'Miete-Beispiel',amount:70000,category:'Wohnen',scope:'shared'}],categories:['Lebensmittel','Drogerie & Pflege','Haushalt','Wohnen','Mobilität','Freizeit','Gesundheit','Tierhaltung','Versicherungen','Abonnements','Kommunikation & Internet','Kreditkosten']});
+const defaults=()=>({accounts:[{id:1,bank:'VKB (Beispiel)',name:'Girokonto',balance:125000}],entries:[{id:2,label:'Lebensmittel',amount:4200,category:'Lebensmittel',scope:'private',type:'expense'}],fixed:[{id:3,label:'Streaming-Beispiel',amount:1299,category:'Abonnements',scope:'private'},{id:4,label:'Miete-Beispiel',amount:70000,category:'Wohnen',scope:'shared'}],categories:['Wohnen','Lebensmittel','Haushalt & Drogerie','Mobilität','Gesundheit','Versicherungen','Kommunikation & Internet','Abonnements','Freizeit','Kleidung','Familie & Kinder','Haustiere','Kredite & Raten','Sparen & Rücklagen','Bildung & Beruf','Geschenke & Spenden']});
 let data;try{data=JSON.parse(localStorage.getItem(KEY))||defaults();if(!Array.isArray(data.accounts)||!Array.isArray(data.entries)||!Array.isArray(data.fixed)||!Array.isArray(data.categories))data=defaults()}catch{data=defaults()}
 let tab='home',editing=null;
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
