@@ -13,3 +13,11 @@ export function previewSavingsTransfer(balanceCents,amountCents){
 
 export function bookingBalanceAfter(balanceCents,amountCents,kind){if(kind!=='income'&&kind!=='expense')throw Error('Ungültige Buchungsart');return checkedBalanceChange(balanceCents,amountCents,kind==='income'?'in':'out')}
 export function reversedBookingBalance(balanceCents,amountCents,kind){if(kind!=='income'&&kind!=='expense')throw Error('Ungültige Buchungsart');return checkedBalanceChange(balanceCents,amountCents,kind==='income'?'out':'in')}
+
+
+export function previewAccountTransfer(fromCents,toCents,amountCents){
+ const from=checkedBalanceChange(fromCents,amountCents,'out');
+ const to=checkedBalanceChange(toCents,amountCents,'in');
+ if(!Number.isSafeInteger(from+to))throw Error('Kontosumme außerhalb des gültigen Bereichs');
+ return {from,to};
+}
