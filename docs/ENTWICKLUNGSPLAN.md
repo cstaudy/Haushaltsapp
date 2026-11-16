@@ -9,7 +9,9 @@
 - [x] E-Mail-Einladungen auf die beiden Adressen beschränken und Haushaltsmitglieder auf zwei begrenzen.
 - [x] E-Mail-Allowlist-RegEx korrigieren und im Pilotmodus nur einen gemeinsamen Haushalt zulassen (`fa0441c`).
 - [x] Backend-Pilottests um zweiten Haushalt sowie Trennung privater und ausdrücklich gemeinsamer Buchungen erweitern (`00e5472`, `906ffcb`).
+- [x] Tests für vertrauliche gemeinsame Ausgaben (Details maskieren) und sofortigen Entzug der Haushaltsrechte ergänzen (`254460a`).
 - [x] Bei Netzwerkbindung ohne Allowlist den Serverstart verweigern.
+- [x] Bei nichtlokalem Serverstart zusätzlich ausdrückliche HTTPS-Reverse-Proxy-Bestätigung verlangen; **kein TLS-Nachweis** (`a902054`).
 - [x] Option für HTTPS-Pflicht im mobilen API-Client hinzufügen.
 - [x] Tests für Pilotregistrierung, Drittzugriff und Einladungen ergänzen.
 - [x] Vorhandenen Backend-GitHub-Actions-Workflow um ausdrückliche Syntaxprüfung des Pilot-Sicherheitstests erweitern (`7d8e29c`).
@@ -61,3 +63,9 @@
 **Abschnitt B:** Tests für zweiten Haushalt, private Buchungsisolation und beidseitige Sichtbarkeit gemeinsamer Buchungen ergänzt.
 
 **Abschnitt C:** Übergabe und Plan aktualisiert. **Noch keine bestätigten grünen Tests.** Als Nächstes tatsächlichen CI-Lauf kontrollieren und Sicherheitsfehler vor dem iPhone-Test beheben.
+
+## Letzter Entwicklungszyklus – weiterer Sicherheitsabschnitt (2026-11-16)
+
+Erledigt: Datenschutz-Negativtests für private Details bei gemeinsamen Geldern und für entzogene Mitgliedschaften ergänzt. Netzwerkstart verlangt explizite Reverse-Proxy-Bestätigung; echte HTTPS-Prüfung bleibt offen. Übergabe aktualisiert. **Testlauf weiterhin nicht bestätigt.**
+
+Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und fehlgeschlagene Prüfungen korrigieren. Danach Einladungstoken sicher zustellen, ohne sie in API-Antworten des öffentlich erreichbaren Piloten preiszugeben.
