@@ -107,3 +107,11 @@ export async function reverseSavingsDeposit(householdId,depositId){
 }
 
 export async function listAllSavingsDeposits(householdId){const db=await ensureSavingsTables();return db.getAllAsync("SELECT d.*,g.name goal_name,a.name source_name FROM savings_deposits d JOIN savings_goals g ON g.id=d.goal_id LEFT JOIN financial_accounts a ON a.id=d.source_account_id WHERE g.household_id=? ORDER BY d.booked_on DESC,d.id DESC",householdId)}
+
+
+// Dokument-Metadaten; Dateiinhalte werden im privaten App-Dateiverzeichnis gespeichert.
+async function ensureDocumentsTable(){const db=await getDb();await db.execAsync("CREATE TABLE IF NOT EXISTS local_documents(id INTEGER PRIMARY KEY,household_id INTEGER NOT NULL,name TEXT NOT NULL,mime_type TEXT NOT NULL,document_type TEXT NOT NULL,relative_path TEXT NOT NULL,created_on TEXT NOT NULL,entry_id INTEGER)");return db}
+export async function listLocalDocuments(householdId){const db=await ensureDocumentsTable();return db.getAllAsync('SELECT * FROM local_documents WHERE household_id=? ORDER BY id DESC',householdId)}
+export async function addLocalDocument(householdId,name,mimeType,documentType,relativePath,entryId=null){if(!name?.trim()||!relativePath?.trim()||!['application/pdf','image/jpeg','image/png'].includes(mimeType))throw Error('Dokument ungültig');const db=await ensureDocumentsTable();if(entryId!=null){const entry=await db.getFirstAsync('SELECT id FROM entries WHERE id=? AND household_id=?',entryId,householdId);if(!entry)throw Error('Buchung nicht gefunden')}return db.runAsync("INSERT INTO local_documents(household_id,name,mime_type,document_type,relative_path,created_on,entry_id) VALUES(?,?,?,?,?,date('now'),?)",householdId,name.trim(),mimeType,documentType,relativePath,entryId)}
+export async function deleteLocalDocument(householdId,id){const db=await ensureDocumentsTable();return db.runAsync('DELETE FROM local_documents WHERE household_id=? AND id=?',householdId,id)}
+export async function listReceiptExpenses(householdId){const db=await getDb();return db.getAllAsync("SELECT id,booked_on,amount_cents,description FROM entries WHERE household_id=? AND kind='expense' ORDER BY booked_on DESC,id DESC LIMIT 40",householdId)}
