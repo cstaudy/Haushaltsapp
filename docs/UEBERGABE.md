@@ -308,3 +308,13 @@ Eine zuverlässige Haushalts-Finanzapp für den Projektinhaber und seine Freundi
 **Tests:** Workflow wurde hinzugefügt, aber **kein erfolgreicher CI-Lauf bestätigt**; keine iPhone-Installation und keine End-to-End-Tests durchgeführt.
 
 **Risiken/offen:** PWA noch ohne gehosteten HTTPS-Link und Zwei-Personen-Synchronisierung; Backend nicht produktionssicher; keine realen Testkonten; keine öffentliche Freigabe. Nächster Schritt: CI-Ergebnis kontrollieren und Fehler beheben, danach API-Vertrag und sichere PWA-Authentifizierung entwickeln. Nur fiktive Daten.
+
+## Aktualisierung 2026-11-16 – PWA-Demo-Datenexport
+
+**Commits:** `d05efaa70bd4ee7586457b2008d89a09815fbe0c` (`docs/browser-test/index.html`), `186c336208585c88bd5bb42c660990b2d29bc0ea` (`scripts/check-pwa.cjs`).
+
+**Ergebnis:** In der lokalen PWA-Demo gibt es nun einen explizit bestätigten Export als JSON-Datei (`haushaltsapp-demo-backup`, Version 1, Zeitstempel, lokale Demodaten). Hinweis: unverschlüsselte Datei, nur fiktive Werte; keine automatische Synchronisierung, kein Import und keine Produktions-Backupgarantie. Statische PWA-Checks um Export-Marker und Warnhinweis erweitert.
+
+**Tests:** Neue Checks im Repository ergänzt, **nicht lokal ausgeführt und kein bestandener CI-Lauf verifiziert**. iPhone-Test und HTTPS-Hosting weiterhin offen.
+
+**Nächste Schritte:** CI prüfen; Export/Dateidownload in Safari auf iPhone verifizieren; strukturierten sicheren Import erst nach Schema-/Datenschutzprüfung implementieren; danach API-Vertrag und Zwei-Personen-Synchronisierung. Keine echten Finanzdaten und keine Bankanbindung.
