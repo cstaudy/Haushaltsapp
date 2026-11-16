@@ -295,3 +295,15 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [ ] PWA-Login und Session-Verwaltung implementieren, ohne Token dauerhaft in LocalStorage zu speichern.
 - [ ] Zwei Pilotkonten und gemeinsamen Haushalt sicher anbinden und Zugriffsrechte auf zwei iPhones testen.
 - [ ] HTTPS-Hosting, Backup/Restore und Sicherheitsfreigabe vor echten Daten umsetzen.
+
+## 2026-11-17 – Browser-Pilotlogin und gezielter Offline-Cache
+
+- [x] Getrennte Pilot-Anmeldeseite für HTTPS-Backend mit Haushaltsliste, Einladungsposteingang, Annahme und Logout angelegt (`409e28f`).
+- [x] Pilotseite von der lokalen Demo aus verlinkt (`a8784cd`).
+- [x] Statische Prüfungen für Login-Endpunkte und Token nur im Arbeitsspeicher ergänzt (`c0721da`).
+- [x] Service Worker auf explizite statische Dateien eingeschränkt (`67371a9`).
+- [ ] CI- und Browser-End-to-End-Tests ausführen und Ergebnisse prüfen.
+- [ ] Pilot-Login und Einladungen an sicherem HTTPS-Backend mit zwei Konten real testen.
+- [ ] Sichere Session-Erneuerung, Netzwerkfehler und Logout-Widerruf prüfen.
+- [ ] Gemeinsame Buchungen und getrennte private Buchungen über API integrieren.
+- [ ] Zwei iPhones und PWA-Hosting nur mit fiktiven Testdaten abnehmen.
