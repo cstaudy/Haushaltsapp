@@ -430,3 +430,13 @@ Eine zuverlässige Haushalts-Finanzapp für den Projektinhaber und seine Freundi
 **CI-Abfrage:** Für den vorherigen Testcommit `8af1da8ea4ebc623aa41baf5ef4b897b7c4d2fb3` lieferte die GitHub-Abfrage **keine Statusmeldungen und keine Workflow-Runs**. Die verfügbare Workflow-Abfrage erfasst nur PR-bezogene Läufe; das ist **kein Nachweis**, dass nie ein Push-Workflow lief. Erfolgreicher CI-Lauf weiterhin **nicht bestätigt**. Testcode in diesem Schritt nicht lokal ausgeführt.
 
 **Nächste Schritte:** GitHub-Actions-Push-Lauf und Node-22-Tests tatsächlich ausführen/verifizieren; bei Fehlschlägen reparieren. Danach Zwei-Konten-Browser-Tests und HTTPS-/Backup-/iPhone-Abnahme. Bis dahin nur fiktive Daten und keine produktive Freigabe.
+
+## 2026-11-17 – CI-Auslöser repariert, Testdokumentation korrigiert
+
+**Commits:** `73241ec55ac09ae33df0eed04c3e349781b46832` (`.github/workflows/project-quality.yml`), `f544325e9d06d01bd043bd2f09f48cfeab97c350` (`backend/README.md`).
+
+**Ergebnis:** GitHub Actions reagiert bei Push und Pull Request jetzt auch auf Änderungen an `scripts/check-pwa.cjs`; zuvor fehlte dieser Pfad in beiden Filtern. Backend-README erklärt jetzt die vorhandene optimistische Versionskontrolle und idempotente Löschendpunkte korrekt und nennt Testkommandos.
+
+**Ausführungsstand:** Lokale Umgebung verfügt zwar über Node 22, aber nicht über eine zugängliche vollständige Kopie des privaten GitHub-Repositories; Netzwerkzugriff auf GitHub aus der Laufzeitumgebung schlug fehl. Daher **keine lokalen Backend- oder PWA-Tests ausgeführt**. GitHub-Abfrage des vorherigen Commits ergab keine bestätigten Workflow-Runs; ein grüner CI-Lauf ist nicht belegt. Auch dieser Commit ist kein Testnachweis.
+
+**Nächste Schritte:** In GitHub Actions den Push-Lauf für den Workflow `Project quality checks` kontrollieren, bei Fehlern Logs prüfen und beheben. Dann Browser-Zwei-Konten-Tests, HTTPS-/Backup-/iPhone-Abnahme. Keine echten Finanzdaten bis zur Abnahme.
