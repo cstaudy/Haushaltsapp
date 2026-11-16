@@ -186,3 +186,10 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [ ] Datenschutzgrenzen und Authentifizierung für gemeinsame Synchronisierung durch Tests belegen.
 - [ ] Bearbeitung und Korrektur vorhandener Buchungen mit sauberer Historie entwickeln.
 - [ ] Abos, Fixkosten und Kategorien weiter verständlich und individuell ausbauen.
+
+## Browser-Test ohne Expo (2026-11-16)
+
+- [x] Eigenständige responsive Vorschau unter `docs/browser-test/index.html` mit Demo-Werten und Bearbeiten-Funktionen erstellen (`5494541`, `511d8b5`).
+- [ ] Bereitstellung klären: privates GitHub-Repository nicht ohne Erlaubnis öffentlich machen. Nur Demo ohne echte Finanzdaten veröffentlichen, wenn Nutzer zustimmt.
+- [ ] Tatsächliche Browser- und iPhone-Funktionstests durchführen, Fehler beheben und erst dann einen funktionierenden Link nennen.
+- [ ] Vorschau nicht mit produktiver iPhone-App verwechseln; lokale Speicherung, Datenschutz und private/gemeinsame Synchronisierung separat fertigstellen.
