@@ -342,3 +342,15 @@ Eine zuverlässige Haushalts-Finanzapp für den Projektinhaber und seine Freundi
 **Risiken:** CORS ist kein Authentifizierungsersatz und kein Schutz gegen direkte HTTP-Clients. Backend bleibt Entwicklungsstand; nicht öffentlich deployen. PWA nutzt API noch nicht; zwei echte Konten/HTTPS-Sync/Backups fehlen. Nur fiktive Testdaten.
 
 **Nächste Schritte:** CI-Läufe verifizieren und etwaige Fehler korrigieren; Browser-API-Client mit sicheren Session-Regeln integrieren; Pilot-Login und Einladung auf zwei Geräten testen; Datenschutzmatrix prüfen; erst dann gehostete Demo freigeben. Bei jeder Codeänderung beide Übergabedateien fortschreiben.
+
+## 2026-11-17 – Geschlossene PWA-Pilotanmeldung als getrennte Oberfläche
+
+**Commits:** `409e28faaddfde60f440d5477515fa0e2c2f946a` (`docs/browser-test/pilot-login.html`), `a8784cde8bd27eb44188a61e122c2f2982194c6e` (`docs/browser-test/index.html`), `c0721da03d12e0784a01b7e7b273542f57b08896` (`scripts/check-pwa.cjs`), `67371a910962c58acc6eca644e29393dca84c0d4` (`docs/browser-test/service-worker.js`).
+
+**Ergebnis:** Separate Browser-Pilotseite mit E-Mail/Passwort-Anmeldung an explizit eingetragener HTTPS-API, Haushaltsliste, persönlichem Einladungsposteingang, Einladungsannahme und Logout. Token nur im Arbeitsspeicher; nach Neuladen erneute Anmeldung. Kein automatischer Upload lokaler Demo-Daten. Link von der bestehenden Demo. Service Worker v2 cached nur explizite statische Shell-Dateien einschließlich Pilotseite und nicht beliebige API-Routen. PWA-Shell-Test um Pilot-UI und Token-Nichtpersistenz erweitert.
+
+**Tests:** Statische Checks ergänzt, **nicht ausgeführt**; kein CI-Erfolg verifiziert, keine Browser-/iPhone-/Backend-End-to-End-Prüfung. Login ist nur mit separat eingerichteter geschlossener Pilot-API nutzbar.
+
+**Sicherheit:** Entwicklungsfunktion, keine Produktionsfreigabe. Keine echten Finanzdaten, keine öffentlich bereitgestellte API, kein gehosteter Installationslink. Token im Arbeitsspeicher ist keine vollständige XSS-Abwehr. Logout kann bei Netzwerkfehler serverseitig fehlschlagen; die lokale Sitzung wird trotzdem beendet. Bestehende PWA-Demo bleibt unsynchronisiert.
+
+**Nächste Schritte:** CI und Browser-Login gegen lokalen HTTPS-Testserver prüfen; Session-/Fehlerbehandlung härten; sichere Erstellung des Haushalts und Einladung im UI ergänzen; getrennte private/gemeinsame Buchungen serverseitig anbinden und auf zwei iPhones prüfen. Beide Dokumente bei jeder Änderung aktualisieren.
