@@ -56,3 +56,9 @@ Beide Testpersonen verwenden ein iPhone. TestFlight mit zwei individuell eingela
 - Backend: `DEV_HOST=0.0.0.0` (oder eine andere Nicht-Loopback-Adresse) startet nur, wenn die Zwei-Personen-Allowlist korrekt konfiguriert ist. Standardmäßig bindet das Entwicklungsbackend ausschließlich an `127.0.0.1`.
 - Mobile: `EXPO_PUBLIC_REQUIRE_HTTPS=1` verhindert den Start des API-Clients mit einer unverschlüsselten HTTP-Adresse. `EXPO_PUBLIC_API_URL` muss dann eine echte `https://`-Adresse sein. **Dies prüft nur das URL-Schema, nicht Zertifikatsqualität oder Serverhärtung.**
 - HTTPS-Terminierung, sichere Bereitstellung, Apple-TestFlight-Einladungen und ein realer Test auf beiden iPhones stehen noch aus. Ein ungeschützter LAN-Server ist nicht als privater Pilot freigegeben.
+
+## Zusätzliche Start-Schutzschicht (2026-11-16)
+
+Bei einer Backend-Bindung außerhalb der Loopback-Adresse sind nun **beide** Umgebungsvariablen erforderlich: `PILOT_ALLOWED_EMAILS` mit genau zwei gültigen unterschiedlichen Adressen und `PILOT_BEHIND_HTTPS_PROXY=1`. Letztere ist nur eine ausdrückliche Betreiberbestätigung und **kein technischer Beweis für TLS**. Ohne tatsächlich korrekt eingerichteten HTTPS-Reverse-Proxy und Sicherheitsprüfung darf der Dienst nicht erreichbar gemacht werden. Auf `127.0.0.1` bleibt lokale Entwicklung ohne diese Variablen möglich.
+
+Die Backend-Pilottests prüfen außerdem die Ausblendung vertraulicher Händler-/Notizdaten bei gemeinsam finanzierten privaten Buchungen sowie die unmittelbare Sperre gemeinsamer Lese- und Schreibzugriffe nach Entfernung eines Haushaltsmitglieds. Diese Tests wurden ergänzt, aber noch nicht durch einen nachgewiesenen erfolgreichen Testlauf bestätigt.
