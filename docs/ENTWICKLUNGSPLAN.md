@@ -396,3 +396,10 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [x] Tests für Payload-Konflikt bei gleichem Schlüssel, getrennte Schlüsselbereiche pro Konto, einmalige Versionssteigerung bei wiederholtem PATCH und wiederholtes Löschen ergänzt.
 - [ ] Testlauf unter Node 22 und CI-Auswertung tatsächlich nachweisen.
 - [ ] Browser- und Zwei-Geräte-Netzwerkfehlertests mit fiktiven Daten durchführen.
+
+## 2026-11-17 – Browser-Vorschau
+
+- [x] Anleitung zum sofortigen lokalen Browser-Anschauen der bestehenden Demo ergänzt (`7610c34`).
+- [ ] Node-22-/PWA-Tests und CI-Lauf tatsächlich erfolgreich nachweisen.
+- [ ] Nach ausdrücklicher Freigabe separate statische HTTPS-Demo für iPhone-Browser/Zum-Home-Bildschirm vorbereiten; Repository privat lassen.
+- [ ] Zwei-Konten-Synchronisierung erst nach Backend-Sicherheits-, Backup- und Gerätetests anbieten.
