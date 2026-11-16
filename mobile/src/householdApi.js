@@ -16,6 +16,7 @@ export function createHouseholdApi(baseUrl, getSessionToken) {
     register: (email, password) => request('POST', '/auth/register', { email, password }),
     login: (email, password) => request('POST', '/auth/login', { email, password }),
     logout: () => request('POST', '/auth/logout'),
+    me: () => request('GET', '/me'),
     createHousehold: (name) => request('POST', '/households', { name }),
     listHouseholds: () => request('GET', '/households'),
     inviteByEmail: (id, email) => request('POST', `/households/${encodeURIComponent(id)}/invitations`, { method: 'email', email }),
