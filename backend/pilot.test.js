@@ -26,6 +26,18 @@ test('closed pilot: only two approved identities can register, log in and join',
   const invitation=(await call('POST',`/households/${household}/invitations`,{method:'email',email:'partner@example.test'},owner));
   assert.equal(invitation.status,201);
   assert.equal((await call('POST','/invitations/accept',{token:invitation.data.development_token},partner)).status,200);
+  const privateWrite=await call('POST','/personal-entries',{amount_cents:-1250,booked_on:'2026-11-16',merchant:'Nur privat'},owner);
+  assert.equal(privateWrite.status,201);
+  const ownerPrivate=await call('GET','/personal-entries',null,owner);
+  const partnerPrivate=await call('GET','/personal-entries',null,partner);
+  assert.equal(ownerPrivate.status,200);assert.equal(partnerPrivate.status,200);
+  assert.equal(ownerPrivate.data.some(entry=>entry.id===privateWrite.data.id),true);
+  assert.equal(partnerPrivate.data.some(entry=>entry.id===privateWrite.data.id),false,'private booking must never leak to partner');
+  const sharedWrite=await call('POST',`/households/${household}/entries`,{amount_cents:-2000,booked_on:'2026-11-16',visibility:'shared',merchant:'Gemeinsam'},owner);
+  assert.equal(sharedWrite.status,201);
+  const partnerShared=await call('GET',`/households/${household}/entries`,null,partner);
+  assert.equal(partnerShared.status,200);
+  assert.equal(partnerShared.data.some(entry=>entry.id===sharedWrite.data.id),true,'explicitly shared booking must be visible to partner');
   const members=await call('GET',`/households/${household}/members`,null,owner);
   assert.equal(members.status,200);assert.equal(members.data.length,2);
   assert.equal((await call('GET','/me',null,'invalid')).status,401);
