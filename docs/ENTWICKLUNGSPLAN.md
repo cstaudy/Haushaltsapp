@@ -177,3 +177,12 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [ ] Privatsphäre und gemeinsame Haushaltsbuchungen durchgehend eindeutig abbilden.
 - [ ] Bestehende Buchungen nachvollziehbar korrigierbar machen, ohne Buchungshistorie zu verlieren.
 - [ ] Erst nach geprüfter Sicherung und Sicherheit echte Bankdaten verwenden.
+
+## Fortschritt 2026-11-16 – Startfähigkeit und klare Datenbereiche
+
+- [x] JSX-Fehler in der Abo-Liste reparieren (`9ebe61f`).
+- [x] Lokales Buchungsjournal ausdrücklich als nicht automatisch geteilt kennzeichnen (`84f6a00`).
+- [ ] App auf Windows tatsächlich über Expo starten und iPhone-Oberfläche prüfen.
+- [ ] Datenschutzgrenzen und Authentifizierung für gemeinsame Synchronisierung durch Tests belegen.
+- [ ] Bearbeitung und Korrektur vorhandener Buchungen mit sauberer Historie entwickeln.
+- [ ] Abos, Fixkosten und Kategorien weiter verständlich und individuell ausbauen.
