@@ -46,8 +46,8 @@ export async function syncPending(owner,api){
    try{
     if(item.kind==='personal')await api.addPersonalEntry(item.payload);
     else if(item.kind==='household')await api.addHouseholdEntry(item.household_id,item.payload);
-    else if(item.kind==='personal_update')await api.updatePersonalEntry(item.payload.entry_id,item.payload.changes);
-    else if(item.kind==='household_update')await api.updateHouseholdEntry(item.household_id,item.payload.entry_id,item.payload.changes);
+    else if(item.kind==='personal_update')await api.updatePersonalEntry(item.payload.entry_id,{...item.payload.changes,request_id:item.id});
+    else if(item.kind==='household_update')await api.updateHouseholdEntry(item.household_id,item.payload.entry_id,{...item.payload.changes,request_id:item.id});
     else throw new Error('Unbekannter Warteschlangentyp');
    }catch(error){
     return {sent,remaining:pending.length-sent,error:{
