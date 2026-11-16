@@ -1,0 +1,65 @@
+// SQLite integration tests against the real database module using Node 22's built-in SQLite.
+// No Expo runtime or external packages are required.
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const {DatabaseSync}=require('node:sqlite');
+
+const money=fs.readFileSync(path.join(__dirname,'../src/moneyRules.js'),'utf8');
+const moneyUrl='data:text/javascript;base64,'+Buffer.from(money).toString('base64');
+let databaseSource=fs.readFileSync(path.join(__dirname,'../src/database.js'),'utf8');
+const fakeSQLite={openDatabaseAsync:async()=>adapter};
+const adapter={
+ execAsync:async sql=>sqlite.exec(sql),
+ runAsync:async(sql,...params)=>{const r=sqlite.prepare(sql).run(...params);return {changes:Number(r.changes),lastInsertRowId:Number(r.lastInsertRowid)}},
+ getFirstAsync:async(sql,...params)=>sqlite.prepare(sql).get(...params)||null,
+ getAllAsync:async(sql,...params)=>sqlite.prepare(sql).all(...params),
+ withExclusiveTransactionAsync:async callback=>{sqlite.exec('BEGIN IMMEDIATE');try{const result=await callback(adapter);sqlite.exec('COMMIT');return result}catch(e){sqlite.exec('ROLLBACK');throw e}},
+ withTransactionAsync:async callback=>{sqlite.exec('BEGIN');try{const result=await callback();sqlite.exec('COMMIT');return result}catch(e){sqlite.exec('ROLLBACK');throw e}}
+};
+const sqlite=new DatabaseSync(':memory:');
+databaseSource=databaseSource.replace("import {checkedBalanceChange} from './moneyRules';",'import {checkedBalanceChange} from '+JSON.stringify(moneyUrl)+';');
+databaseSource=databaseSource.replace("import * as SQLite from 'expo-sqlite';",'const SQLite=globalThis.__testSQLite;');
+assert.ok(databaseSource.includes('globalThis.__testSQLite'),'Expo SQLite import replacement failed');
+globalThis.__testSQLite=fakeSQLite;
+const modulePromise=import('data:text/javascript;base64,'+Buffer.from(databaseSource).toString('base64'));
+
+// Keep one test to avoid races on the shared in-memory database.
+test('SQLite: posting validation, rollback, journal void and account guard',async()=>{
+ const db=await modulePromise;
+ await db.initDatabase();
+ const householdId=(await adapter.getFirstAsync('SELECT id FROM households LIMIT 1')).id;
+ const categoryId=(await adapter.getFirstAsync('SELECT id FROM categories LIMIT 1')).id;
+ const date='2026-11-16';
+ for(const bad of [0,-1,1.5,Number.MAX_SAFE_INTEGER+1]){
+  await assert.rejects(db.saveIncome({householdId,amountCents:bad,date}));
+  await assert.rejects(db.saveExpense({householdId,amountCents:bad,date,allocations:[{categoryId,amountCents:bad}]}));
+ }
+ await assert.rejects(db.saveIncome({householdId,amountCents:100,date:'2026-02-30'}));
+ await db.saveIncome({householdId,amountCents:12000,date,description:'Testlohn'});
+ assert.equal((await adapter.getFirstAsync("SELECT COUNT(*) count FROM entries WHERE kind='income'")).count,1);
+ await assert.rejects(db.saveExpense({householdId,amountCents:1000,date,allocations:[{categoryId,amountCents:900}]}));
+ assert.equal((await adapter.getFirstAsync("SELECT COUNT(*) count FROM entries WHERE kind='expense'")).count,0);
+ await db.saveExpense({householdId,amountCents:1000,date,allocations:[{categoryId,amountCents:1000}]});
+ const expense=await adapter.getFirstAsync("SELECT id FROM entries WHERE kind='expense'");
+ await db.voidBooking(householdId,expense.id);
+ assert.equal((await adapter.getFirstAsync('SELECT kind FROM entries WHERE id=?',expense.id)).kind,'void_expense');
+ await assert.rejects(db.voidBooking(householdId,expense.id));
+ const account=await adapter.runAsync('INSERT INTO financial_accounts(household_id,name,balance_cents,as_of) VALUES(?,?,?,?)',householdId,'Testkonto',50000,date);
+ const entryId=await db.saveAccountLinkedBooking({householdId,accountId:account.lastInsertRowId,kind:'expense',amountCents:2000,date,categoryId,operationKey:'sqlite_test_0001'});
+ assert.equal((await adapter.getFirstAsync('SELECT balance_cents FROM financial_accounts WHERE id=?',account.lastInsertRowId)).balance_cents,48000);
+ await assert.rejects(db.voidBooking(householdId,entryId),/Kontogebundene Buchung/);
+ assert.equal((await adapter.getFirstAsync('SELECT kind FROM entries WHERE id=?',entryId)).kind,'expense');
+ await db.voidAccountLinkedBooking(householdId,entryId);
+ assert.equal((await adapter.getFirstAsync('SELECT balance_cents FROM financial_accounts WHERE id=?',account.lastInsertRowId)).balance_cents,50000);
+ await assert.rejects(db.voidAccountLinkedBooking(householdId,entryId));
+ const transferAccount=await adapter.runAsync('INSERT INTO financial_accounts(household_id,name,balance_cents,as_of) VALUES(?,?,?,?)',householdId,'Zielkonto',10000,date);
+ const transferId=await db.transferBetweenAccounts(householdId,account.lastInsertRowId,transferAccount.lastInsertRowId,3000,date,'Test','sqlite_transfer_01');
+ const repeated=await db.transferBetweenAccounts(householdId,account.lastInsertRowId,transferAccount.lastInsertRowId,3000,date,'Test','sqlite_transfer_01');
+ assert.equal(repeated,transferId);
+ assert.equal((await adapter.getFirstAsync('SELECT balance_cents FROM financial_accounts WHERE id=?',account.lastInsertRowId)).balance_cents,47000);
+ await db.reverseAccountTransfer(householdId,transferId);
+ assert.equal((await adapter.getFirstAsync('SELECT balance_cents FROM financial_accounts WHERE id=?',account.lastInsertRowId)).balance_cents,50000);
+ await assert.rejects(db.reverseAccountTransfer(householdId,transferId));
+});
