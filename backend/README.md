@@ -48,3 +48,7 @@ Nur für Entwicklung mit Testdaten! Das Backend gibt Einladungscodes direkt an d
 ## Aktuelle Zugriffstests
 
 Die Integrationstests prüfen insbesondere: fremde persönliche Buchungen sind nicht lesbar oder löschbar; Nichtmitglieder dürfen keine Haushaltsbuchungen lesen oder löschen; Mitglieder sehen bei privaten Buchungen aus gemeinsamen Mitteln nur Betrag und Datum; normale Mitglieder dürfen fremde Haushaltsbuchungen nicht löschen. Die Tests werden über `npm test` ausgeführt.
+
+## Wiederholsichere Buchungen
+
+`POST /personal-entries` und `POST /households/:id/entries` akzeptieren optional `request_id` (16–100 Zeichen, Buchstaben, Ziffern, `_`, `-`). Der Client erzeugt pro Buchung eine zufällige UUID und verwendet bei Netzwerk-Wiederholungen dieselbe Kennung. Eine identische Wiederholung liefert HTTP 200 mit `{id,duplicate:true}`; die erste Speicherung HTTP 201 mit `{id}`. Wird derselbe Schlüssel für abweichende Daten oder einen anderen Bereich verwendet, antwortet der Server mit HTTP 409. Die Schlüssel sind pro Benutzer getrennt und werden in SQLite dauerhaft gespeichert. Die Schlüssel sind keine Berechtigungsnachweise; alle normalen Zugriffsprüfungen gelten weiterhin.
