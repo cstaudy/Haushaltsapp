@@ -4,7 +4,7 @@
 :root{font-family:system-ui,-apple-system,sans-serif;color:#19343b;background:#f5f7f8}*{box-sizing:border-box}body{margin:0}.wrap{max-width:540px;margin:0 auto;padding:24px 16px 60px}h1{font-size:26px}.card{background:white;border:1px solid #dce7e8;border-radius:18px;padding:20px;margin:16px 0}label{display:grid;gap:6px;font-weight:650;font-size:14px;margin:14px 0}input,select{width:100%;font:inherit;padding:12px;border:1px solid #9db4b8;border-radius:10px}button{font:inherit;border:0;border-radius:10px;background:#16695f;color:white;padding:12px 16px;font-weight:650;cursor:pointer}button.secondary{background:#e6f0ef;color:#204a49}button:disabled{opacity:.55}.muted{color:#576d73;font-size:14px;line-height:1.5}.warning{background:#fff1d5;padding:14px;border-radius:12px}.status{min-height:24px}.error{color:#a12c2c}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}li{margin:9px 0}a{color:#14665e}
 </style></head><body><main class="wrap"><p><a href="./index.html">← Zur lokalen Demo</a></p><h1>Geschlossener Testzugang</h1><p class="warning"><strong>Entwicklungsfunktion – noch keine freigegebene Online-App.</strong> Nur erfundene Testdaten. Ein sicher konfigurierter HTTPS-Backendserver und zwei freigegebene Testkonten sind erforderlich. Dieser Zugang synchronisiert die lokale Browser-Demo nicht.</p>
 <section class="card" id="login-section"><h2>Anmelden</h2><form id="login-form"><label>HTTPS-Adresse des Testservers<input name="api" id="api" type="url" placeholder="https://api.beispiel.test" required autocomplete="off"></label><label>E-Mail<input name="email" type="email" autocomplete="username" required maxlength="254"></label><label>Passwort<input name="password" type="password" autocomplete="current-password" required minlength="12"></label><button id="login-button" type="submit">Anmelden</button></form><p class="muted">Der Server muss zuvor vom Projektbetreiber sicher eingerichtet worden sein. Das Passwort und der Sitzungstoken werden nicht dauerhaft im Browser gespeichert. Nach einem Neuladen ist eine erneute Anmeldung nötig.</p></section>
-<section class="card" id="session-section" hidden><div class="row"><strong id="who"></strong><button class="secondary" id="logout" type="button">Abmelden</button></div><h2>Meine Haushalte</h2><div id="households"></div><details><summary>Testhaushalt erstellen</summary><form id="create-household"><label>Haushaltsname<input name="name" maxlength="100" required placeholder="Unser Testhaushalt"></label><button type="submit">Haushalt erstellen</button></form><p class="muted">Im geschlossenen Pilot ist nur ein gemeinsamer Haushalt erlaubt.</p></details><details><summary>Partnerin oder Partner einladen</summary><form id="invite-partner"><label>Haushalt<select id="invite-household" name="household" required></select></label><label>E-Mail des freigegebenen zweiten Testkontos<input type="email" name="email" required maxlength="254"></label><button type="submit">Einladung senden</button></form><p class="muted">Nur Haushaltsverwaltung kann einladen. Keine E-Mail wird versendet; die Einladung erscheint im Posteingang des zweiten Testkontos.</p></details><h2>Meine privaten Buchungen</h2><p class="muted">Nur für dieses Testkonto sichtbar. Keine Daten aus der lokalen Demo.</p><div id="private-entries"></div><h2>Gemeinsame Buchungen</h2><label>Testhaushalt<select id="entries-household"></select></label><p class="muted">Gemeinsame Buchungen werden nur für Mitglieder angezeigt. Bei „private_shared_funds“ sind fremde Details absichtlich verborgen; sichtbar bleiben Betrag und Datum.</p><div id="shared-entries"></div><h2>Einladungen</h2><div id="inbox"></div><button class="secondary" id="refresh" type="button">Aktualisieren</button><p class="muted">Hier werden ausschließlich Haushalte und Einladungen aus dem geschlossenen Testbackend angezeigt. Buchungen aus der lokalen Demo werden nicht übertragen.</p></section>
+<section class="card" id="session-section" hidden><div class="row"><strong id="who"></strong><button class="secondary" id="logout" type="button">Abmelden</button></div><h2>Meine Haushalte</h2><div id="households"></div><details><summary>Testhaushalt erstellen</summary><form id="create-household"><label>Haushaltsname<input name="name" maxlength="100" required placeholder="Unser Testhaushalt"></label><button type="submit">Haushalt erstellen</button></form><p class="muted">Im geschlossenen Pilot ist nur ein gemeinsamer Haushalt erlaubt.</p></details><details><summary>Partnerin oder Partner einladen</summary><form id="invite-partner"><label>Haushalt<select id="invite-household" name="household" required></select></label><label>E-Mail des freigegebenen zweiten Testkontos<input type="email" name="email" required maxlength="254"></label><button type="submit">Einladung senden</button></form><p class="muted">Nur Haushaltsverwaltung kann einladen. Keine E-Mail wird versendet; die Einladung erscheint im Posteingang des zweiten Testkontos.</p></details><details class="card"><summary><strong>Neue Testbuchung erfassen</strong></summary><p class="warning">Nur erfundene Beträge verwenden. „Privat“ ist die sichere Voreinstellung. „Gemeinsam“ wird für alle Mitglieder des gewählten Testhaushalts sichtbar.</p><form id="new-entry"><label>Sichtbarkeit<select name="scope" id="entry-scope"><option value="private">Privat – nur für mich</option><option value="shared">Gemeinsam – alle Haushaltsmitglieder</option></select></label><label id="entry-household-label" hidden>Gemeinsamer Testhaushalt<select name="household" id="entry-household"></select></label><label>Datum<input type="date" name="booked_on" required></label><label>Betrag in Euro (Ausgaben negativ, Einnahmen positiv)<input name="amount" type="text" inputmode="decimal" placeholder="-25,50" required maxlength="18"></label><label>Bezeichnung<input name="merchant" maxlength="120" placeholder="z. B. Test-Einkauf"></label><label>Kategorie<input name="category" maxlength="80" placeholder="z. B. Lebensmittel"></label><button type="submit">Testbuchung speichern</button></form><p class="muted">Die Buchung wird an den Entwicklungsserver gesendet. Bei unklarer Netzwerkantwort nicht erneut mit veränderten Daten senden.</p></details><h2>Meine privaten Buchungen</h2><p class="muted">Nur für dieses Testkonto sichtbar. Keine Daten aus der lokalen Demo.</p><div id="private-entries"></div><h2>Gemeinsame Buchungen</h2><label>Testhaushalt<select id="entries-household"></select></label><p class="muted">Gemeinsame Buchungen werden nur für Mitglieder angezeigt. Bei „private_shared_funds“ sind fremde Details absichtlich verborgen; sichtbar bleiben Betrag und Datum.</p><div id="shared-entries"></div><h2>Einladungen</h2><div id="inbox"></div><button class="secondary" id="refresh" type="button">Aktualisieren</button><p class="muted">Hier werden ausschließlich Haushalte und Einladungen aus dem geschlossenen Testbackend angezeigt. Buchungen aus der lokalen Demo werden nicht übertragen.</p></section>
 <p class="status" id="status" role="status" aria-live="polite"></p></main><script>
 'use strict';
 let apiOrigin=null,sessionToken=null;
@@ -26,6 +26,20 @@ async function request(path,options={}){
 }
 function clearSession(){
  sessionToken=null;apiOrigin=null;$('who').textContent='';$('households').replaceChildren();$('inbox').replaceChildren();$('private-entries').replaceChildren();$('shared-entries').replaceChildren();$('entries-household').replaceChildren();$('session-section').hidden=true;$('login-section').hidden=false;$('login-form').elements.password.value='';
+}
+let pendingEntry=null;
+function parseEuro(input){
+ const value=String(input).trim();
+ if(!/^-?(?:0|[1-9]\d{0,8})(?:[,.]\d{1,2})?$/.test(value))throw Error('Betrag als Euro mit höchstens zwei Nachkommastellen eingeben.');
+ const negative=value.startsWith('-'),parts=value.replace('-','').replace(',','.').split('.');
+ const cents=Number(parts[0])*100+Number((parts[1]||'').padEnd(2,'0'));
+ if(!Number.isSafeInteger(cents)||cents===0||cents>100000000000)throw Error('Ungültiger Betrag.');
+ return negative?-cents:cents;
+}
+function updateScope(){
+ const shared=$('entry-scope').value==='shared';
+ $('entry-household-label').hidden=!shared;
+ $('entry-household').required=shared;
 }
 function renderEntries(target,items,shared){
  target.replaceChildren();
@@ -73,6 +87,10 @@ async function refresh(){
  const entryChooser=$('entries-household'),previous=entryChooser.value;entryChooser.replaceChildren();
  for(const h of households){const opt=document.createElement('option');opt.value=h.id;opt.textContent=h.name;entryChooser.append(opt)}
  if(households.some(h=>h.id===previous))entryChooser.value=previous;
+ const writeChooser=$('entry-household'),selected=writeChooser.value;writeChooser.replaceChildren();
+ for(const h of households){const opt=document.createElement('option');opt.value=h.id;opt.textContent=h.name;writeChooser.append(opt)}
+ if(households.some(h=>h.id===selected))writeChooser.value=selected;
+ updateScope();
  await refreshEntries(entryChooser.value);
  showItems($('inbox'),inbox,'Einladungen');
 }
@@ -89,6 +107,29 @@ $('login-form').addEventListener('submit',async event=>{
   status('Angemeldet – Sitzung nur im Arbeitsspeicher.');
   try{await refresh()}catch(e){status('Angemeldet, aber Haushalte konnten nicht geladen werden: '+e.message,true)}
  }catch(e){status(e.message||'Verbindung fehlgeschlagen',true)}
+ finally{button.disabled=false}
+});
+$('entry-scope').addEventListener('change',updateScope);
+$('new-entry').elements.booked_on.value=new Date().toISOString().slice(0,10);
+$('new-entry').addEventListener('input',()=>{pendingEntry=null});
+$('new-entry').addEventListener('change',()=>{pendingEntry=null});
+$('new-entry').addEventListener('submit',async event=>{
+ event.preventDefault();const form=event.currentTarget,button=form.querySelector('button');button.disabled=true;
+ try{
+  const fields=new FormData(form),scope=String(fields.get('scope')),household=String(fields.get('household')||'');
+  const booked_on=String(fields.get('booked_on')),amount_cents=parseEuro(fields.get('amount'));
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(booked_on)||new Date(booked_on+'T00:00:00Z').toISOString().slice(0,10)!==booked_on)throw Error('Ungültiges Datum.');
+  if(scope!=='private'&&scope!=='shared')throw Error('Ungültige Sichtbarkeit.');
+  if(scope==='shared'&&!household)throw Error('Bitte einen gemeinsamen Haushalt auswählen.');
+  const payload={amount_cents,booked_on,merchant:String(fields.get('merchant')||'').trim()||null,category:String(fields.get('category')||'').trim()||null};
+  const path=scope==='private'?'/personal-entries':'/households/'+encodeURIComponent(household)+'/entries';
+  if(scope==='shared')payload.visibility='shared';
+  const fingerprint=JSON.stringify([path,payload]);
+  if(!pendingEntry||pendingEntry.fingerprint!==fingerprint)pendingEntry={fingerprint,request_id:crypto.randomUUID()};
+  await request(path,{method:'POST',body:JSON.stringify({...payload,request_id:pendingEntry.request_id})});
+  pendingEntry=null;form.reset();updateScope();form.elements.booked_on.value=new Date().toISOString().slice(0,10);
+  await refresh();status('Testbuchung gespeichert.');
+ }catch(e){status('Buchung nicht bestätigt: '+e.message+' Bei Netzwerkproblemen mit unveränderten Daten erneut versuchen.',true)}
  finally{button.disabled=false}
 });
 $('create-household').addEventListener('submit',async event=>{
