@@ -41,6 +41,7 @@ try{
  assert.equal((await call('POST',`/personal-entries/${first.data.id}/delete`,{...delPersonal,expected_version:1},a)).status,409);
  assert.equal((await call('POST',`/personal-entries/${first.data.id}/delete`,delPersonal,a)).status,200);
  assert.equal((await call('POST',`/personal-entries/${first.data.id}/delete`,delPersonal,a)).data.duplicate,true);
+ assert.equal((await call('GET','/personal-entries',null,a)).data.some(x=>x.id===first.data.id),false);
  assert.equal((await call('POST',`/personal-entries/${first.data.id}/delete`,{...delPersonal,expected_version:3},a)).status,409);
 
 
@@ -77,6 +78,7 @@ try{
  assert.equal((await call('POST',`/households/${hid}/entries/${sharedFirst.data.id}/delete`,delHousehold,b)).status,403);
  assert.equal((await call('POST',`/households/${hid}/entries/${sharedFirst.data.id}/delete`,delHousehold,a)).status,200);
  assert.equal((await call('POST',`/households/${hid}/entries/${sharedFirst.data.id}/delete`,delHousehold,a)).data.duplicate,true);
+ assert.equal((await call('GET',`/households/${hid}/entries`,null,a)).data.some(x=>x.id===sharedFirst.data.id),false);
 
  const entries=(await call('GET',`/households/${hid}/entries`,null,b)).data;
  assert.equal(entries.length,2);const privateEntry=entries.find(x=>x.amount_cents===6840);
