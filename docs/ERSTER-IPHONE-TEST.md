@@ -11,7 +11,7 @@
 - [ ] `EXPO_PUBLIC_API_URL` verweist auf die erreichbare **HTTPS**-Adresse; `EXPO_PUBLIC_REQUIRE_HTTPS=1` für den geschlossenen Test setzen.
 - [ ] Ein installierbarer iPhone-Build ist erstellt, nur an die zwei vorgesehenen Tester verteilt und auf beiden Geräten geöffnet worden.
 - [ ] Datenbank ist eine **neue, leere Testdatenbank** ohne frühere unsichere Registrierungen; sichere Datensicherung/Wiederherstellung vorsehen.
-- [ ] Entwicklungseinladungen und deren Token-Rückgabe wurden auf einen für den Pilotbetrieb sicheren Prozess umgestellt.
+- [x] Im geschlossenen Pilot gibt die Einladungs-API keinen geheimen Token mehr zurück; die eingeladene Person erhält eine kontogebundene Einladung im eigenen Posteingang (Code implementiert; Testlauf offen).
 
 **Stop:** Solange ein Punkt oben offen ist, keine echte Anmeldung über einen öffentlich erreichbaren Testserver durchführen. Ein lokaler Node-Integrationstest ist kein iPhone-Test.
 
@@ -27,7 +27,7 @@
 ## 2. Bewusst gemeinsamer Haushalt
 
 1. A legt **einen** gemeinsamen Haushalt an.
-2. A lädt **nur** B persönlich ein. B nimmt die Einladung nach eigener Anmeldung an. Einladungsweg und Berechtigung prüfen.
+2. A lädt **nur** B über ihre freigegebene E-Mail-Adresse ein. B öffnet nach eigener Anmeldung **Meine Einladungen laden** und nimmt die Einladung im eigenen Konto an. A darf die Einladung nicht im eigenen Posteingang sehen; ein fremdes Konto darf sie nicht annehmen.
 3. A legt eine ausdrücklich gemeinsame Testausgabe von 20,00 € an. Sie muss auf **beiden** Geräten erscheinen.
 4. A legt eine Ausgabe aus gemeinsamen Mitteln mit **privaten Details** an. B darf nur die erlaubten Finanzdaten, nicht Händler/Kategorie/Notizen sehen.
 5. App auf beiden Geräten neu starten und Anzeige/Sync erneut prüfen.
