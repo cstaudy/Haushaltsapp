@@ -150,3 +150,44 @@ export async function voidBooking(householdId,entryId){
   if(result.changes!==1)throw Error('Stornierung konnte nicht abgeschlossen werden');
  });
 }
+
+
+// Optionales Kontojournal. Alte Buchungen ohne Kontozuordnung bleiben unverändert.
+async function ensureAccountBookingTable(){const db=await ensureDocumentsTable();await db.execAsync("CREATE TABLE IF NOT EXISTS account_booking_links(entry_id INTEGER PRIMARY KEY,household_id INTEGER NOT NULL,account_id INTEGER NOT NULL,delta_cents INTEGER NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,voided_at TEXT)");return db}
+export async function saveAccountLinkedBooking({householdId,accountId,kind,amountCents,date,description,merchantId,categoryId,receipt=null}){
+ if(!['income','expense'].includes(kind)||!Number.isSafeInteger(amountCents)||amountCents<=0||!validReportDate(date))throw Error('Buchungsdaten ungültig');
+ if(kind==='expense'&&!categoryId)throw Error('Bitte eine Kategorie wählen');
+ if(receipt&&(!receipt.name?.trim()||!receipt.relativePath?.trim()||!['application/pdf','image/jpeg','image/png'].includes(receipt.mimeType)))throw Error('Beleg ungültig');
+ const db=await ensureAccountBookingTable();let entryId;
+ await db.withTransactionAsync(async()=>{
+  const account=await db.getFirstAsync('SELECT id,balance_cents FROM financial_accounts WHERE id=? AND household_id=?',accountId,householdId);
+  if(!account)throw Error('Konto nicht gefunden');
+  const delta=kind==='income'?amountCents:-amountCents;
+  const next=checkedBalanceChange(account.balance_cents,amountCents,kind==='income'?'in':'out');
+  const entry=await db.runAsync("INSERT INTO entries(household_id,kind,merchant_id,amount_cents,booked_on,description) VALUES(?,?,?,?,?,?)",householdId,kind,kind==='expense'?(merchantId||null):null,amountCents,date,description||'');
+  entryId=entry.lastInsertRowId;
+  if(kind==='expense')await db.runAsync('INSERT INTO allocations(entry_id,category_id,amount_cents) VALUES(?,?,?)',entryId,categoryId,amountCents);
+  if(receipt)await db.runAsync("INSERT INTO local_documents(household_id,name,mime_type,document_type,relative_path,created_on,entry_id) VALUES(?,?,?,?,?,date('now'),?)",householdId,receipt.name.trim(),receipt.mimeType,'receipt',receipt.relativePath,entryId);
+  await db.runAsync('INSERT INTO account_booking_links(entry_id,household_id,account_id,delta_cents) VALUES(?,?,?,?)',entryId,householdId,accountId,delta);
+  const update=await db.runAsync('UPDATE financial_accounts SET balance_cents=?,as_of=? WHERE id=? AND household_id=?',next,date,accountId,householdId);
+  if(update.changes!==1)throw Error('Kontostand konnte nicht aktualisiert werden');
+ });
+ return entryId;
+}
+export async function listAccountBookingLinks(householdId){const db=await ensureAccountBookingTable();return db.getAllAsync('SELECT l.*,a.name account_name FROM account_booking_links l LEFT JOIN financial_accounts a ON a.id=l.account_id WHERE l.household_id=?',householdId)}
+export async function voidAccountLinkedBooking(householdId,entryId){
+ const db=await ensureAccountBookingTable();
+ await db.withTransactionAsync(async()=>{
+  const entry=await db.getFirstAsync('SELECT id,kind FROM entries WHERE id=? AND household_id=?',entryId,householdId);
+  if(!entry||!['income','expense'].includes(entry.kind))throw Error('Buchung bereits storniert oder nicht vorhanden');
+  const link=await db.getFirstAsync('SELECT * FROM account_booking_links WHERE entry_id=? AND household_id=? AND voided_at IS NULL',entryId,householdId);
+  if(!link)throw Error('Keine aktive Kontobuchung gefunden');
+  const account=await db.getFirstAsync('SELECT balance_cents FROM financial_accounts WHERE id=? AND household_id=?',link.account_id,householdId);
+  if(!account)throw Error('Konto nicht gefunden');
+  const next=checkedBalanceChange(account.balance_cents,Math.abs(link.delta_cents),link.delta_cents>0?'out':'in');
+  const a=await db.runAsync('UPDATE financial_accounts SET balance_cents=? WHERE id=? AND household_id=?',next,link.account_id,householdId);
+  const l=await db.runAsync('UPDATE account_booking_links SET voided_at=CURRENT_TIMESTAMP WHERE entry_id=? AND voided_at IS NULL',entryId);
+  const e=await db.runAsync('UPDATE entries SET kind=? WHERE id=? AND household_id=? AND kind=?','void_'+entry.kind,entryId,householdId,entry.kind);
+  if(a.changes!==1||l.changes!==1||e.changes!==1)throw Error('Stornierung unvollständig');
+ });
+}
