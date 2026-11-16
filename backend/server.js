@@ -14,6 +14,7 @@ CREATE TABLE IF NOT EXISTS members(household_id TEXT NOT NULL REFERENCES househo
 CREATE TABLE IF NOT EXISTS invitations(id TEXT PRIMARY KEY,household_id TEXT NOT NULL REFERENCES households(id),invited_by TEXT NOT NULL REFERENCES users(id),intended_email TEXT,token_hash TEXT UNIQUE NOT NULL,expires_at INTEGER NOT NULL,status TEXT NOT NULL DEFAULT 'pending',accepted_by TEXT);
 CREATE TABLE IF NOT EXISTS personal_entries(id TEXT PRIMARY KEY,owner_id TEXT NOT NULL REFERENCES users(id),amount_cents INTEGER NOT NULL,booked_on TEXT NOT NULL,merchant TEXT,category TEXT);
 CREATE TABLE IF NOT EXISTS household_entries(id TEXT PRIMARY KEY,household_id TEXT NOT NULL REFERENCES households(id),author_id TEXT NOT NULL REFERENCES users(id),visibility TEXT NOT NULL CHECK(visibility IN ('shared','private_shared_funds')),amount_cents INTEGER NOT NULL,booked_on TEXT NOT NULL,merchant TEXT,category TEXT,notes TEXT);
+CREATE TABLE IF NOT EXISTS request_dedup(user_id TEXT NOT NULL,request_key TEXT NOT NULL,payload_hash TEXT NOT NULL,entry_id TEXT NOT NULL,PRIMARY KEY(user_id,request_key));
 CREATE INDEX IF NOT EXISTS idx_entries_household ON household_entries(household_id);
 CREATE INDEX IF NOT EXISTS idx_invites_token ON invitations(token_hash);`);
 const uid=()=>crypto.randomUUID();
@@ -29,6 +30,19 @@ const fail=(status,message)=>{const e=new Error(message);e.status=status;throw e
 const requireString=(v,max=120)=>typeof v==='string'&&v.trim().length>0&&v.length<=max;
 const dateOk=v=>{if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;const d=new Date(v+'T00:00:00Z');return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===v};
 const amountOk=v=>Number.isSafeInteger(v)&&v!==0&&Math.abs(v)<=100000000000;
+const requestKeyOk=v=>v===undefined||(typeof v==='string'&&/^[A-Za-z0-9_-]{16,100}$/.test(v));
+function createOnce(userId,key,scope,payload,insert){
+ if(!key)return insert();
+ const hash=digest(JSON.stringify([scope,payload]));
+ db.exec('BEGIN IMMEDIATE');
+ try{
+  const old=query('SELECT payload_hash,entry_id FROM request_dedup WHERE user_id=? AND request_key=?',userId,key);
+  if(old){if(old.payload_hash!==hash)fail(409,'Anfrageschlüssel bereits für andere Daten verwendet');db.exec('COMMIT');return {id:old.entry_id,duplicate:true}}
+  const result=insert();
+  run('INSERT INTO request_dedup VALUES(?,?,?,?)',userId,key,hash,result.id);
+  db.exec('COMMIT');return result;
+ }catch(e){db.exec('ROLLBACK');throw e}
+}
 const optionalText=(v,max)=>v===undefined||v===null||(typeof v==='string'&&v.length<=max);
 const limits=new Map();
 function throttle(key,max=20,windowMs=60000){const now=Date.now(),item=limits.get(key);if(!item||item.until<now){limits.set(key,{count:1,until:now+windowMs});return}if(++item.count>max)fail(429,'Zu viele Versuche. Bitte später erneut versuchen.')}
@@ -82,7 +96,7 @@ async function handler(req,res){try{
  match=p.match(/^\/households\/([^/]+)\/leave$/);
  if(m==='POST'&&match){const hid=match[1],role=membership(hid,userId).role;if(role==='owner')fail(409,'Eigentümer muss Haushalt erst übertragen oder auflösen');run('DELETE FROM members WHERE household_id=? AND user_id=?',hid,userId);return send(res,200,{left:true})}
  if(m==='POST'&&p==='/personal-entries'){
-  if(!amountOk(b.amount_cents)||!dateOk(b.booked_on)||!optionalText(b.merchant,120)||!optionalText(b.category,80))fail(400,'Ungültiger Betrag, Datum oder Text');const id=uid();run('INSERT INTO personal_entries VALUES(?,?,?,?,?,?)',id,userId,b.amount_cents,b.booked_on,b.merchant||null,b.category||null);return send(res,201,{id})}
+  if(!amountOk(b.amount_cents)||!dateOk(b.booked_on)||!optionalText(b.merchant,120)||!optionalText(b.category,80)||!requestKeyOk(b.request_id))fail(400,'Ungültiger Betrag, Datum, Text oder Anfrageschlüssel');const payload=[b.amount_cents,b.booked_on,b.merchant||null,b.category||null];const result=createOnce(userId,b.request_id,'personal',payload,()=>{const id=uid();run('INSERT INTO personal_entries VALUES(?,?,?,?,?,?)',id,userId,...payload);return {id}});return send(res,result.duplicate?200:201,result)}
  if(m==='GET'&&p==='/personal-entries')return send(res,200,all('SELECT id,amount_cents,booked_on,merchant,category FROM personal_entries WHERE owner_id=? ORDER BY booked_on DESC',userId));
  match=p.match(/^\/personal-entries\/([^/]+)$/);
  if(m==='DELETE'&&match){const result=run('DELETE FROM personal_entries WHERE id=? AND owner_id=?',match[1],userId);if(!result.changes)fail(404,'Buchung nicht gefunden');return send(res,200,{deleted:true})}
@@ -91,7 +105,7 @@ async function handler(req,res){try{
 
  match=p.match(/^\/households\/([^/]+)\/entries$/);
  if(match){const hid=match[1];membership(hid,userId);
-  if(m==='POST'){if(!amountOk(b.amount_cents)||!dateOk(b.booked_on)||!['shared','private_shared_funds'].includes(b.visibility)||!optionalText(b.merchant,120)||!optionalText(b.category,80)||!optionalText(b.notes,1000))fail(400,'Ungültiger Betrag, Datum, Text oder Sichtbarkeit');const id=uid();run('INSERT INTO household_entries VALUES(?,?,?,?,?,?,?,?,?)',id,hid,userId,b.visibility,b.amount_cents,b.booked_on,b.merchant||null,b.category||null,b.notes||null);return send(res,201,{id})}
+  if(m==='POST'){if(!amountOk(b.amount_cents)||!dateOk(b.booked_on)||!['shared','private_shared_funds'].includes(b.visibility)||!optionalText(b.merchant,120)||!optionalText(b.category,80)||!optionalText(b.notes,1000)||!requestKeyOk(b.request_id))fail(400,'Ungültiger Betrag, Datum, Text, Sichtbarkeit oder Anfrageschlüssel');const payload=[b.visibility,b.amount_cents,b.booked_on,b.merchant||null,b.category||null,b.notes||null];const result=createOnce(userId,b.request_id,'household:'+hid,payload,()=>{const id=uid();run('INSERT INTO household_entries VALUES(?,?,?,?,?,?,?,?,?)',id,hid,userId,...payload);return {id}});return send(res,result.duplicate?200:201,result)}
   if(m==='GET')return send(res,200,all('SELECT * FROM household_entries WHERE household_id=? ORDER BY booked_on DESC',hid).map(e=>entryDTO(e,userId)));
  }
  fail(404,'Endpunkt nicht gefunden');
