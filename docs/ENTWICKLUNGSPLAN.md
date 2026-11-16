@@ -123,3 +123,15 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [ ] HTTPS-Hosting und sicheren iOS-Test-Build einrichten und auf beiden iPhones anmelden.
 
 **Freigabestatus:** UI-Code fertiggestellt, aber weder erfolgreich ausgeführte Tests noch echter Gerätebetrieb bestätigt.
+
+## Entwicklungszyklus – iPhone zuerst, Banken frei eingeben (2026-11-16)
+
+- [x] Bankname je lokalem Konto optional speichern, bestehende SQLite-Datenbank migrieren (`97403c3`).
+- [x] Freies Bankfeld in Kontoanlage und -bearbeitung einbauen (`76d9ba5`).
+- [ ] Bankname in allen relevanten Kontenübersichten sichtbar machen und Bedienbarkeit prüfen.
+- [ ] Mobile Tests und Datenbankmigration erfolgreich ausführen; Ergebnisse dokumentieren.
+- [ ] Expo-Go-Test auf iPhone über gestarteten Entwicklungsserver vorbereiten und durchführen.
+- [ ] Vor realen Finanzdaten Speicherung, Backup und Schutz privater Daten auf dem Gerät prüfen.
+- [ ] Für gemeinsame Live-Daten sichere Synchronisierung getrennt planen; ohne Server sind lokale iPhone-Daten nicht automatisch gemeinsam.
+
+**Wichtig:** Freie Bankbezeichnung ist keine automatische PSD2-Bankanbindung. Keine Zugangsdaten oder Screenshots mit IBAN/privaten Beträgen im Chat teilen.
