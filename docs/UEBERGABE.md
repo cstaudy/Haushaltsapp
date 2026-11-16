@@ -450,3 +450,13 @@ Eine zuverlässige Haushalts-Finanzapp für den Projektinhaber und seine Freundi
 **Teststatus:** Nur Quellcode und statische Assertions ergänzt; **nicht lokal ausgeführt**. GitHub-Statusabfrage für `73241ec55ac09ae33df0eed04c3e349781b46832` ergab keine Statusmeldungen, daher weiterhin kein bestätigter grüner CI-Lauf. Kein Browser-/Zwei-iPhone-End-to-End-Nachweis.
 
 **Offen:** Backend bleibt Entwicklungsstand ohne öffentliche Freigabe. Nur fiktive Daten. Nächste Schritte: tatsächliche CI-Läufe/Node-22-Tests nachweisen, Fehler beheben, Zwei-Konten-Browserfälle und HTTPS-/Backup-/iPhone-Abnahme durchführen.
+
+## 2026-11-17 – Bestätigte Schreibvorgänge von Listenfehlern trennen
+
+**Commits:** `1239cdd493e5c3fce276f780d75ce30ccfd74bc9` (`docs/browser-test/pilot-login.html`), `ea43478eca006d48dd7502d5dc835059b2dafad6` (`scripts/check-pwa.cjs`).
+
+**Ergebnis:** Nach erfolgreichem POST/PATCH/Lösch-POST wird ein Fehler beim nachgelagerten Neuladen der Listen separat gemeldet („gespeichert/geändert/gelöscht, aber Liste nicht aktualisiert“). Eine bestätigte Serveraktion wird damit nicht mehr irreführend als unbestätigte Schreibaktion dargestellt. Bei Bearbeitung wird das Formular nach bestätigtem PATCH geschlossen; nach bestätigtem Löschen bleibt der Löschknopf bei fehlgeschlagenem Refresh deaktiviert. Statische Assertions für die drei Meldungen ergänzt.
+
+**Tests:** Änderungen committed, **nicht lokal ausgeführt**. Kein bestätigter grüner CI-Lauf oder Zwei-Geräte-End-to-End-Test. Netzwerkfehler vor Empfang einer Serverbestätigung bleiben naturgemäß ungewiss; die UUID-Wiederholungslogik dient diesem Fall.
+
+**Nächste Schritte:** CI-/Node-22-Tests tatsächlich ausführen, Browser-Fehlerfälle gezielt simulieren, zwei getrennte Konten und HTTPS-Backend abnehmen. Bis dahin nur fiktive Daten.
