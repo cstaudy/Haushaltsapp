@@ -18,6 +18,5 @@ export function reversedBookingBalance(balanceCents,amountCents,kind){if(kind!==
 export function previewAccountTransfer(fromCents,toCents,amountCents){
  const from=checkedBalanceChange(fromCents,amountCents,'out');
  const to=checkedBalanceChange(toCents,amountCents,'in');
- if(!Number.isSafeInteger(from+to))throw Error('Kontosumme außerhalb des gültigen Bereichs');
  return {from,to};
 }
