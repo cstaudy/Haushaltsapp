@@ -1,7 +1,22 @@
-// Development-only durable outbox. SQLite is not encrypted: never use real financial data.
+// Development-only outbox. New payloads use OS-protected SecureStore; legacy plaintext rows are migrated on read.
+// This does not encrypt the app's other SQLite databases or the backend.
 import * as SQLite from 'expo-sqlite';
+import * as SecureStore from 'expo-secure-store';
 let connection;
 const activeSyncs=new Map();
+const secretKey=id=>'pending_'+id.replace(/-/g,'_');
+async function readPayload(row){
+ const key=secretKey(row.id);
+ let secret=await SecureStore.getItemAsync(key);
+ if(!secret&&row.payload){
+  // Upgrade legacy development entries: secure write first, then erase plaintext.
+  await SecureStore.setItemAsync(key,row.payload);
+  await (await db()).runAsync("UPDATE pending SET payload='' WHERE id=? AND owner=? AND payload<>''",row.id,row.owner);
+  secret=row.payload;
+ }
+ if(!secret)throw new Error('Geschützte Buchung nicht lesbar; Warteschlange nicht verändert');
+ return JSON.parse(secret);
+}
 async function db(){
  if(!connection){connection=SQLite.openDatabaseAsync('haushaltsapp_pending_dev.db').then(async d=>{
   await d.execAsync('CREATE TABLE IF NOT EXISTS pending(id TEXT PRIMARY KEY, owner TEXT NOT NULL, kind TEXT NOT NULL, household_id TEXT, payload TEXT NOT NULL, created_at TEXT NOT NULL)');
@@ -11,10 +26,17 @@ async function db(){
 }
 export async function enqueuePending(owner,kind,householdId,payload){
  const d=await db();
- await d.runAsync('INSERT OR IGNORE INTO pending(id,owner,kind,household_id,payload,created_at) VALUES(?,?,?,?,?,?)',payload.request_id,owner,kind,householdId||null,JSON.stringify(payload),new Date().toISOString());
+ if(!/^[A-Za-z0-9_-]{16,100}$/.test(payload.request_id||''))throw new Error('Ungültige Buchungskennung');
+ const existing=await d.getFirstAsync('SELECT id FROM pending WHERE id=?',payload.request_id);
+ if(existing)return;
+ const key=secretKey(payload.request_id);
+ await SecureStore.setItemAsync(key,JSON.stringify(payload));
+ try{
+  await d.runAsync("INSERT INTO pending(id,owner,kind,household_id,payload,created_at) VALUES(?,?,?,?,?,?)",payload.request_id,owner,kind,householdId||null,'',new Date().toISOString());
+ }catch(e){await SecureStore.deleteItemAsync(key).catch(()=>{});throw e}
 }
-export async function listPending(owner){const d=await db();const rows=await d.getAllAsync('SELECT * FROM pending WHERE owner=? ORDER BY created_at,id',owner);return rows.map(r=>({...r,payload:JSON.parse(r.payload)}))}
-export async function removePending(owner,id){const d=await db();await d.runAsync('DELETE FROM pending WHERE owner=? AND id=?',owner,id)}
+export async function listPending(owner){const d=await db();const rows=await d.getAllAsync('SELECT * FROM pending WHERE owner=? ORDER BY created_at,id',owner);return Promise.all(rows.map(async r=>({...r,payload:await readPayload(r)})))}
+export async function removePending(owner,id){const d=await db();await d.runAsync('DELETE FROM pending WHERE owner=? AND id=?',owner,id);await SecureStore.deleteItemAsync(secretKey(id))}
 export async function syncPending(owner,api){
  // Share an in-flight promise for the same account to avoid concurrent replay.
  if(activeSyncs.has(owner))return activeSyncs.get(owner);
