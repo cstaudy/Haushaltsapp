@@ -67,3 +67,7 @@ Der Entwicklungsserver liefert bei privaten Buchungen die ursprüngliche `reques
 ### Haushaltsbuchungen löschen (Serverstand)
 
 Die mobile Ansicht bietet jetzt das Löschen einer Server-Haushaltsbuchung mit Bestätigungsdialog an, wenn die Person selbst Autor ist oder im Haushalt die Rolle `owner` beziehungsweise `admin` hat. Nach bestätigter Löschung lädt die App die Haushaltsbuchungen erneut vom Server. Andere Geräte sehen den geänderten Bestand bei ihrer nächsten erfolgreichen Aktualisierung. Das ist **noch keine offlinefähige Lösch-Warteschlange** und keine Echtzeit-Push-Synchronisierung; Löschungen erfordern eine Verbindung. Bei privaten Ausgaben aus gemeinsamen Mitteln bleibt die eingeschränkte Detailansicht für andere Mitglieder erhalten.
+
+### Buchungen in der mobilen Ansicht bearbeiten
+
+In der Online-Buchungsliste steht nun für private Buchungen und berechtigte Haushaltsbuchungen eine Schaltfläche **Bearbeiten** bereit. Ein Formular erlaubt die Korrektur von Betrag, Datum, Geschäft/Beschreibung und Kategorie; das Vorzeichen einer Einnahme beziehungsweise Ausgabe bleibt erhalten. Bei einer fremden privaten Haushaltsbuchung können berechtigte Administratoren nur Betrag und Datum ändern. Der Server prüft die Werte und Zugriffsrechte erneut. Nach erfolgreichem Speichern wird die entsprechende Liste frisch geladen. Das Bearbeiten ist noch **online-only**, ohne Konflikterkennung bei gleichzeitigem Bearbeiten auf zwei Geräten; echte Gerätetests fehlen.
