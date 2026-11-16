@@ -46,6 +46,8 @@ export async function syncPending(owner,api){
    try{
     if(item.kind==='personal')await api.addPersonalEntry(item.payload);
     else if(item.kind==='household')await api.addHouseholdEntry(item.household_id,item.payload);
+    else if(item.kind==='personal_update')await api.updatePersonalEntry(item.payload.entry_id,item.payload.changes);
+    else if(item.kind==='household_update')await api.updateHouseholdEntry(item.household_id,item.payload.entry_id,item.payload.changes);
     else throw new Error('Unbekannter Warteschlangentyp');
    }catch(error){
     return {sent,remaining:pending.length-sent,error:{
@@ -67,6 +69,7 @@ export async function reconcilePending(owner,personalEntries,householdEntriesByI
  const queued=await listPending(owner);
  let acknowledged=0;
  for(const item of queued){
+  if(!['personal','household'].includes(item.kind))continue; // PATCH acknowledgements cannot be inferred from creation IDs.
   const serverEntries=item.kind==='personal'?personalEntries:householdEntriesById[item.household_id];
   if(!Array.isArray(serverEntries))continue;
   if(serverEntries.some(e=>e.request_id===item.id)){
