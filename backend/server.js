@@ -60,6 +60,27 @@ function updateOnce(userId,key,scope,payload,apply){
   db.exec('COMMIT');return result;
  }catch(e){db.exec('ROLLBACK');throw e}
 }
+function deleteOnce(userId,key,scope,expectedVersion,check,remove){
+ if(!requestKeyOk(key)||!versionOk(expectedVersion))fail(400,'Anfrageschlüssel und Buchungsversion erforderlich');
+ const hash=digest(JSON.stringify([scope,expectedVersion]));
+ db.exec('BEGIN IMMEDIATE');
+ try{
+  const previous=key&&query('SELECT payload_hash,entry_id FROM request_dedup WHERE user_id=? AND request_key=?',userId,key);
+  if(previous){
+   if(previous.payload_hash!==hash)fail(409,'Anfrageschlüssel bereits für andere Daten verwendet');
+   check(true);
+   db.exec('COMMIT');
+   return {id:previous.entry_id,deleted:true,duplicate:true};
+  }
+  check(false);
+  const result=remove();
+  if(!result.changes)fail(409,'Buchung wurde zwischenzeitlich geändert. Bitte aktualisieren.');
+  const id=scope.split(':').at(-1);
+  if(key)run('INSERT INTO request_dedup VALUES(?,?,?,?)',userId,key,hash,id);
+  db.exec('COMMIT');
+  return {id,deleted:true};
+ }catch(e){db.exec('ROLLBACK');throw e}
+}
 const versionOk=v=>Number.isSafeInteger(v)&&v>=1;
 const optionalText=(v,max)=>v===undefined||v===null||(typeof v==='string'&&v.length<=max);
 const limits=new Map();
@@ -136,6 +157,14 @@ async function handler(req,res){try{
   });
   return send(res,200,result);
  }
+ match=p.match(/^\/personal-entries\/([^/]+)\/delete$/);
+ if(m==='POST'&&match){
+  const id=match[1];
+  const result=deleteOnce(userId,b.request_id,'personal_delete:'+id,b.expected_version,
+   replay=>{if(!replay&&!query('SELECT 1 FROM personal_entries WHERE id=? AND owner_id=?',id,userId))fail(404,'Buchung nicht gefunden')},
+   ()=>run('DELETE FROM personal_entries WHERE id=? AND owner_id=? AND version=?',id,userId,b.expected_version));
+  return send(res,200,result);
+ }
  match=p.match(/^\/personal-entries\/([^/]+)$/);
  if(m==='DELETE'&&match){const result=run('DELETE FROM personal_entries WHERE id=? AND owner_id=?',match[1],userId);if(!result.changes)fail(404,'Buchung nicht gefunden');return send(res,200,{deleted:true})}
  match=p.match(/^\/households\/([^/]+)\/entries\/([^/]+)$/);
@@ -169,6 +198,19 @@ async function handler(req,res){try{
   if(!updated.changes)fail(409,'Buchung wurde zwischenzeitlich geändert. Bitte aktualisieren.');
   return {id,updated:true,version:b.expected_version+1};
   });
+  return send(res,200,result);
+ }
+ match=p.match(/^\/households\/([^/]+)\/entries\/([^/]+)\/delete$/);
+ if(m==='POST'&&match){
+  const hid=match[1],id=match[2];
+  const result=deleteOnce(userId,b.request_id,'household_delete:'+hid+':'+id,b.expected_version,
+   replay=>{
+    const role=membership(hid,userId).role;
+    const entry=query('SELECT author_id FROM household_entries WHERE household_id=? AND id=?',hid,id);
+    if(!entry){if(!replay)fail(404,'Buchung nicht gefunden');return}
+    if(entry.author_id!==userId&&!['owner','admin'].includes(role))fail(403,'Keine Berechtigung zum Löschen');
+   },
+   ()=>run('DELETE FROM household_entries WHERE household_id=? AND id=? AND version=?',hid,id,b.expected_version));
   return send(res,200,result);
  }
  match=p.match(/^\/households\/([^/]+)\/entries\/([^/]+)$/);
