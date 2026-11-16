@@ -238,3 +238,17 @@ Eine zuverlässige Haushalts-Finanzapp für den Projektinhaber und seine Freundi
 **Status/Tests:** GitHub-Commits erstellt. Keine Browser- oder iPhone-Laufzeittests bestätigt. Browser-Vorschau ist noch nicht gehostet, Repository privat. Gemeinsame Synchronisierung nicht live; nicht behaupten, dass zwei iPhones schon gekoppelt sind. Keine echten Finanzdaten verwenden.
 
 **Nächste Schritte:** sichere zwei-Personen-Einladung und Berechtigungen für gemeinsame Einnahmen/Ausgaben in Testumgebung implementieren und testen; Browser-Demo nur nach geklärter Hosting-/Privatsphäre-Freigabe bereitstellen; anschließend iPhone-UX mit Testdaten prüfen. Vorherige Implementierungen dürfen keine Überweisungsfunktion suggerieren.
+
+## Aktualisierung 2026-11-16 – sinnvolle Standardkategorien
+
+**Commits:** `b5704f013d3fc6cd00a22df69d41bb852c0348d4`, `ccb53d4d47fbd7ecf9648b4b0f14af9d4f15e167`.
+
+**Dateien:** `mobile/src/database.js`, `docs/browser-test/index.html`.
+
+**Neue Standardkategorien für Neuinstallationen:** Wohnen, Lebensmittel, Haushalt & Drogerie, Mobilität, Gesundheit, Versicherungen, Kommunikation & Internet, Abonnements, Freizeit, Kleidung, Familie & Kinder, Haustiere, Kredite & Raten, Sparen & Rücklagen, Bildung & Beruf, Geschenke & Spenden. Keine pauschale Kategorie `Sonstiges`; `Tabak & Zigaretten` nicht mehr als Standard.
+
+**Datenbestand schützen:** Die native App legt neue Standardkategorien nur mit `INSERT OR IGNORE` an; ältere, bereits vorhandene Kategorien und ihre Buchungen bleiben unverändert. Bei bestehenden Installationen können deshalb alte und neue Kategorien nebeneinander erscheinen. Die Browser-Vorschau nutzt die neuen Standards nur bei frischem lokalen Browser-Datenstand; bestehende localStorage-Daten werden nicht überschrieben. Kategorien bleiben individuell umbenennbar/ergänzbar.
+
+**Status:** Commits erstellt, keine bestätigten iPhone-/Browser- oder CI-Tests. Unterkategorien, Dublettenbereinigung, Unterscheidung von Einnahmen-/Ausgabenkategorien und getrennte Behandlung von Spartransfers sind offen. Sparen ist als Planungsbereich zu verstehen, nicht als automatische Ausgabe oder Zahlung. Keine Banktransfers.
+
+**Nächste Schritte:** Vorhandene Kategorienbestände verlustfrei harmonisieren, konkrete Unterkategorien bedarfsgerecht anbieten, Einnahmen getrennt kategorisieren, Benutzeroberfläche und Datenmigration testen. Produkt bleibt ausschließlich Haushaltsplanung für zwei Personen.
