@@ -69,6 +69,16 @@ async function handler(req,res){try{
  if(m==='POST'&&match){admin(match[1],userId);const r=run("UPDATE invitations SET status='revoked' WHERE id=? AND household_id=? AND status='pending'",match[2],match[1]);if(!r.changes)fail(404,'Offene Einladung nicht gefunden');return send(res,200,{revoked:true})}
  match=p.match(/^\/households\/([^/]+)\/members$/);
  if(m==='GET'&&match){membership(match[1],userId);return send(res,200,all('SELECT u.id,u.email,m.role FROM members m JOIN users u ON u.id=m.user_id WHERE m.household_id=?',match[1]))}
+ match=p.match(/^\/households\/([^/]+)\/members\/([^/]+)$/);
+ if(m==='DELETE'&&match){
+  const hid=match[1],target=match[2];admin(hid,userId);
+  const member=query('SELECT role FROM members WHERE household_id=? AND user_id=?',hid,target);
+  if(!member)fail(404,'Mitglied nicht gefunden');
+  if(member.role==='owner')fail(409,'Eigentümer kann nicht entfernt werden');
+  if(member.role==='admin'&&membership(hid,userId).role!=='owner')fail(403,'Nur Eigentümer dürfen Administratoren entfernen');
+  run('DELETE FROM members WHERE household_id=? AND user_id=?',hid,target);
+  return send(res,200,{removed:true});
+ }
  match=p.match(/^\/households\/([^/]+)\/leave$/);
  if(m==='POST'&&match){const hid=match[1],role=membership(hid,userId).role;if(role==='owner')fail(409,'Eigentümer muss Haushalt erst übertragen oder auflösen');run('DELETE FROM members WHERE household_id=? AND user_id=?',hid,userId);return send(res,200,{left:true})}
  if(m==='POST'&&p==='/personal-entries'){
