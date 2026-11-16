@@ -3,14 +3,26 @@
 export function createHouseholdApi(baseUrl, getSessionToken) {
   async function request(method, endpoint, payload) {
     const token = await getSessionToken();
-    const response = await fetch(`${baseUrl}${endpoint}`, {
-      method,
-      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-      ...(payload === undefined ? {} : { body: JSON.stringify(payload) }),
-    });
-    const data = await response.json();
-    if (!response.ok) { const error = new Error(data.error || `HTTP ${response.status}`); error.status = response.status; throw error; }
-    return data;
+    const controller = new AbortController();
+    // Timeouts make stalled uploads retryable via the durable request_id.
+    const timeout = setTimeout(() => controller.abort(), 15000);
+    let response;
+    try {
+      response = await fetch(`${baseUrl}${endpoint}`, {
+        method,
+        headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+        ...(payload === undefined ? {} : { body: JSON.stringify(payload) }),
+        signal: controller.signal,
+      });
+      const data = await response.json();
+      if (!response.ok) { const error = new Error(data.error || `HTTP ${response.status}`); error.status = response.status; throw error; }
+      return data;
+    } catch (error) {
+      if (error.name === 'AbortError') throw new Error('Zeitüberschreitung: Verbindung prüfen und erneut synchronisieren');
+      throw error;
+    } finally {
+      clearTimeout(timeout);
+    }
   }
   return {
     register: (email, password) => request('POST', '/auth/register', { email, password }),
