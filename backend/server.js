@@ -17,6 +17,11 @@ CREATE TABLE IF NOT EXISTS household_entries(id TEXT PRIMARY KEY,household_id TE
 CREATE TABLE IF NOT EXISTS request_dedup(user_id TEXT NOT NULL,request_key TEXT NOT NULL,payload_hash TEXT NOT NULL,entry_id TEXT NOT NULL,PRIMARY KEY(user_id,request_key));
 CREATE INDEX IF NOT EXISTS idx_entries_household ON household_entries(household_id);
 CREATE INDEX IF NOT EXISTS idx_invites_token ON invitations(token_hash);`);
+// Migrate existing development databases without dropping entries.
+for(const table of ['personal_entries','household_entries']){
+ if(!db.prepare(`PRAGMA table_info(${table})`).all().some(column=>column.name==='version'))
+  db.exec(`ALTER TABLE ${table} ADD COLUMN version INTEGER NOT NULL DEFAULT 1`);
+}
 const uid=()=>crypto.randomUUID();
 const token=()=>crypto.randomBytes(32).toString('base64url');
 const digest=s=>crypto.createHash('sha256').update(s).digest('hex');
@@ -43,13 +48,14 @@ function createOnce(userId,key,scope,payload,insert){
   db.exec('COMMIT');return result;
  }catch(e){db.exec('ROLLBACK');throw e}
 }
+const versionOk=v=>Number.isSafeInteger(v)&&v>=1;
 const optionalText=(v,max)=>v===undefined||v===null||(typeof v==='string'&&v.length<=max);
 const limits=new Map();
 function throttle(key,max=20,windowMs=60000){const now=Date.now(),item=limits.get(key);if(!item||item.until<now){limits.set(key,{count:1,until:now+windowMs});return}if(++item.count>max)fail(429,'Zu viele Versuche. Bitte später erneut versuchen.')}
 function auth(req){const match=/^Bearer (\S+)$/.exec(req.headers.authorization||'');if(!match)fail(401,'Anmeldung erforderlich');const session=query('SELECT user_id FROM sessions WHERE token_hash=? AND expires_at>?',digest(match[1]),Date.now());if(!session)fail(401,'Sitzung ungültig oder abgelaufen');return session.user_id}
 function membership(householdId,userId){const m=query('SELECT role FROM members WHERE household_id=? AND user_id=?',householdId,userId);if(!m)fail(403,'Kein Zugriff auf diesen Haushalt');return m}
 function admin(householdId,userId){const m=membership(householdId,userId);if(!['owner','admin'].includes(m.role))fail(403,'Administratorberechtigung erforderlich')}
-function entryDTO(e,userId){if(e.visibility==='private_shared_funds'&&e.author_id!==userId)return {id:e.id,amount_cents:e.amount_cents,booked_on:e.booked_on};return {id:e.id,amount_cents:e.amount_cents,booked_on:e.booked_on,merchant:e.merchant,category:e.category,notes:e.notes,visibility:e.visibility,author_id:e.author_id,...(e.author_id===userId&&e.request_id?{request_id:e.request_id}:{})}}
+function entryDTO(e,userId){if(e.visibility==='private_shared_funds'&&e.author_id!==userId)return {id:e.id,amount_cents:e.amount_cents,booked_on:e.booked_on,version:e.version};return {id:e.id,amount_cents:e.amount_cents,booked_on:e.booked_on,version:e.version,merchant:e.merchant,category:e.category,notes:e.notes,visibility:e.visibility,author_id:e.author_id,...(e.author_id===userId&&e.request_id?{request_id:e.request_id}:{})}}
 function send(res,status,data){res.writeHead(status,{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'});res.end(JSON.stringify(data))}
 function body(req){return new Promise((resolve,reject)=>{let s='';req.on('data',c=>{s+=c;if(s.length>20000){reject(Object.assign(new Error('Anfrage zu groß'),{status:413}));req.destroy()}});req.on('end',()=>{try{resolve(s?JSON.parse(s):{})}catch{reject(Object.assign(new Error('Ungültiges JSON'),{status:400}))}});req.on('error',reject)})}
 async function handler(req,res){try{
@@ -97,18 +103,20 @@ async function handler(req,res){try{
  if(m==='POST'&&match){const hid=match[1],role=membership(hid,userId).role;if(role==='owner')fail(409,'Eigentümer muss Haushalt erst übertragen oder auflösen');run('DELETE FROM members WHERE household_id=? AND user_id=?',hid,userId);return send(res,200,{left:true})}
  if(m==='POST'&&p==='/personal-entries'){
   if(!amountOk(b.amount_cents)||!dateOk(b.booked_on)||!optionalText(b.merchant,120)||!optionalText(b.category,80)||!requestKeyOk(b.request_id))fail(400,'Ungültiger Betrag, Datum, Text oder Anfrageschlüssel');const payload=[b.amount_cents,b.booked_on,b.merchant||null,b.category||null];const result=createOnce(userId,b.request_id,'personal',payload,()=>{const id=uid();run('INSERT INTO personal_entries VALUES(?,?,?,?,?,?)',id,userId,...payload);return {id}});return send(res,result.duplicate?200:201,result)}
- if(m==='GET'&&p==='/personal-entries')return send(res,200,all('SELECT e.id,e.amount_cents,e.booked_on,e.merchant,e.category,d.request_key request_id FROM personal_entries e LEFT JOIN request_dedup d ON d.entry_id=e.id AND d.user_id=e.owner_id WHERE e.owner_id=? ORDER BY e.booked_on DESC',userId));
+ if(m==='GET'&&p==='/personal-entries')return send(res,200,all('SELECT e.id,e.amount_cents,e.booked_on,e.version,e.merchant,e.category,d.request_key request_id FROM personal_entries e LEFT JOIN request_dedup d ON d.entry_id=e.id AND d.user_id=e.owner_id WHERE e.owner_id=? ORDER BY e.booked_on DESC',userId));
  match=p.match(/^\\/personal-entries\\/([^/]+)$/);
  if(m==='PATCH'&&match){
   const current=query('SELECT * FROM personal_entries WHERE id=? AND owner_id=?',match[1],userId);
   if(!current)fail(404,'Buchung nicht gefunden');
+  if(!versionOk(b.expected_version))fail(400,'Buchungsversion erforderlich');
   const amount=b.amount_cents===undefined?current.amount_cents:b.amount_cents;
   const booked=b.booked_on===undefined?current.booked_on:b.booked_on;
   const merchant=b.merchant===undefined?current.merchant:b.merchant;
   const category=b.category===undefined?current.category:b.category;
   if(!amountOk(amount)||!dateOk(booked)||!optionalText(merchant,120)||!optionalText(category,80))fail(400,'Ungültige Buchungsdaten');
-  run('UPDATE personal_entries SET amount_cents=?,booked_on=?,merchant=?,category=? WHERE id=? AND owner_id=?',amount,booked,merchant,category,match[1],userId);
-  return send(res,200,{id:match[1],updated:true});
+  const updated=run('UPDATE personal_entries SET amount_cents=?,booked_on=?,merchant=?,category=?,version=version+1 WHERE id=? AND owner_id=? AND version=?',amount,booked,merchant,category,match[1],userId,b.expected_version);
+  if(!updated.changes)fail(409,'Buchung wurde zwischenzeitlich geändert. Bitte aktualisieren.');
+  return send(res,200,{id:match[1],updated:true,version:b.expected_version+1});
  }
  match=p.match(/^\/personal-entries\/([^/]+)$/);
  if(m==='DELETE'&&match){const result=run('DELETE FROM personal_entries WHERE id=? AND owner_id=?',match[1],userId);if(!result.changes)fail(404,'Buchung nicht gefunden');return send(res,200,{deleted:true})}
@@ -117,11 +125,12 @@ async function handler(req,res){try{
   const hid=match[1],id=match[2];const role=membership(hid,userId).role;
   const current=query('SELECT * FROM household_entries WHERE household_id=? AND id=?',hid,id);
   if(!current)fail(404,'Buchung nicht gefunden');
+  if(!versionOk(b.expected_version))fail(400,'Buchungsversion erforderlich');
   if(current.author_id!==userId&&!['owner','admin'].includes(role))fail(403,'Keine Berechtigung zum Bearbeiten');
   // Administrators may correct the shared amount/date, but cannot read or alter
   // another author's private purchase details or visibility.
   if(current.visibility==='private_shared_funds'&&current.author_id!==userId){
-   if(Object.keys(b).some(k=>!['amount_cents','booked_on'].includes(k)))fail(403,'Private Details dürfen nicht bearbeitet werden');
+   if(Object.keys(b).some(k=>!['amount_cents','booked_on','expected_version'].includes(k)))fail(403,'Private Details dürfen nicht bearbeitet werden');
   }
   const amount=b.amount_cents===undefined?current.amount_cents:b.amount_cents;
   const booked=b.booked_on===undefined?current.booked_on:b.booked_on;
@@ -130,8 +139,9 @@ async function handler(req,res){try{
   const category=b.category===undefined?current.category:b.category;
   const notes=b.notes===undefined?current.notes:b.notes;
   if(!amountOk(amount)||!dateOk(booked)||!['shared','private_shared_funds'].includes(visibility)||!optionalText(merchant,120)||!optionalText(category,80)||!optionalText(notes,1000))fail(400,'Ungültige Buchungsdaten');
-  run('UPDATE household_entries SET amount_cents=?,booked_on=?,visibility=?,merchant=?,category=?,notes=? WHERE id=? AND household_id=?',amount,booked,visibility,merchant,category,notes,id,hid);
-  return send(res,200,{id,updated:true});
+  const updated=run('UPDATE household_entries SET amount_cents=?,booked_on=?,visibility=?,merchant=?,category=?,notes=?,version=version+1 WHERE id=? AND household_id=? AND version=?',amount,booked,visibility,merchant,category,notes,id,hid,b.expected_version);
+  if(!updated.changes)fail(409,'Buchung wurde zwischenzeitlich geändert. Bitte aktualisieren.');
+  return send(res,200,{id,updated:true,version:b.expected_version+1});
  }
  match=p.match(/^\/households\/([^/]+)\/entries\/([^/]+)$/);
  if(m==='DELETE'&&match){const hid=match[1],id=match[2];const role=membership(hid,userId).role;const e=query('SELECT author_id FROM household_entries WHERE household_id=? AND id=?',hid,id);if(!e)fail(404,'Buchung nicht gefunden');if(e.author_id!==userId&&!['owner','admin'].includes(role))fail(403,'Keine Berechtigung zum Löschen');run('DELETE FROM household_entries WHERE household_id=? AND id=?',hid,id);return send(res,200,{deleted:true})}
