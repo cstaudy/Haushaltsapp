@@ -31,7 +31,7 @@ test('SQLite: posting validation, rollback, journal void and account guard',asyn
  await db.initDatabase();
  const householdId=(await adapter.getFirstAsync('SELECT id FROM households LIMIT 1')).id;
  const categoryId=(await adapter.getFirstAsync('SELECT id FROM categories LIMIT 1')).id;
- const date='2026-11-16';
+ const date=new Date().toISOString().slice(0,10);
  for(const bad of [0,-1,1.5,Number.MAX_SAFE_INTEGER+1]){
   await assert.rejects(db.saveIncome({householdId,amountCents:bad,date}));
   await assert.rejects(db.saveExpense({householdId,amountCents:bad,date,allocations:[{categoryId,amountCents:bad}]}));
