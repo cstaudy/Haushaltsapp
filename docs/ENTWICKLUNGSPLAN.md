@@ -334,3 +334,12 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [ ] Tatsächlichen CI-Lauf, Browser-Integration und Rechte auf zwei Konten prüfen.
 - [ ] Sichere Bearbeiten-/Löschen-Abläufe mit Versionskonflikten entwickeln.
 - [ ] HTTPS-Backend, Backup/Restore und Datenschutz auf zwei iPhones abnehmen; bis dahin nur erfundene Daten.
+
+## 2026-11-17 – Versionsgeprüftes Löschen
+
+- [x] Löschfunktion für eigene private und eigene gemeinsame Testbuchungen mit Bestätigung ergänzt (`561581e`).
+- [x] `expected_version` und stabile `request_id` für Löschversuche integriert (`561581e`).
+- [x] Statische Prüfungen für Berechtigungsanzeige und Löschanfragen ergänzt (`77adef1`).
+- [ ] Tatsächliche CI-Ausführung und End-to-End-Löschtests mit zwei Identitäten verifizieren.
+- [ ] Bearbeiten von Buchungen mit Versionskonflikt-Behandlung umsetzen.
+- [ ] HTTPS-Backend, sichere Sessions, Backup und Zwei-iPhone-Abnahme vor echten Daten abschließen.
