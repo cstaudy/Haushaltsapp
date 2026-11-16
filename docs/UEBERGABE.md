@@ -140,3 +140,15 @@ Eine zuverlässige Haushalts-Finanzapp für den Projektinhaber und seine Freundi
 **Prüfstatus:** GitHub-Commits gespeichert. GitHub-Repository ist in der lokalen Ausführungsumgebung nicht über Netzwerk erreichbar; **kein erfolgreicher Node-Testlauf oder iPhone-Build bestätigt**. Weiterhin keine Testfreigabe für echte Finanzdaten.
 
 **Nächster Schritt:** GitHub-Actions-Ergebnisse verifizieren und Fehler beheben; sichere HTTPS-Bereitstellung mit Pilot-Secrets und geschlossene iOS-Verteilung vorbereiten; anschließend Zwei-iPhone-Abnahme nach Checkliste.
+
+## Aktualisierung 2026-11-16 – lokale Banknamen für iPhone-Test
+
+**Commits:** `97403c3a771b8cf96d429d66599ddfd4bf8bcc01`, `76d9ba5d88a358b1a2fbd371775a59e0a69498f9`.
+
+**Dateien:** `mobile/src/database.js`, `mobile/App.js`.
+
+**Ergebnis:** Finanzkonten erhalten optionales `bank_name`-Feld mit additiver SQLite-Migration. Bankname (z. B. VKB) kann beim Anlegen und Bearbeiten eingegeben und gespeichert werden. Bestehende Konten erhalten einen leeren Banknamen. Keine Bank-API und keine Onlinebanking-Anmeldedaten.
+
+**Prüfstatus:** Änderungen in GitHub committed; weder Expo-Go-Gerätetest noch CI-Erfolg nachgewiesen. Die Datenbankänderung ist noch auf einem echten iPhone zu verifizieren. Echte Bankdaten erst nach bestätigter Speicherung, Backup und Sicherheitsprüfung verwenden.
+
+**Nächster Schritt:** Darstellung des Banknamens in Kontenlisten und einfache Einrichtung prüfen, mobile Tests ausführen, dann Expo-Go-Test auf iPhone starten. Für Expo Go ist ein laufender Metro/Expo-Entwicklungsserver erforderlich (Windows oder Mac möglich); keine kostenpflichtige Apple-Developer-Mitgliedschaft nötig. Zwei-Geräte-Synchronisierung bleibt ohne erreichbaren Backend-Dienst offen.
