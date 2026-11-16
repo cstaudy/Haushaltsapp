@@ -119,6 +119,7 @@ async function handler(req,res){try{
  match=p.match(/^\/personal-entries\/([^/]+)$/);
  if(m==='PATCH'&&match){
   if(!requestKeyOk(b.request_id))fail(400,'Ungültiger Anfrageschlüssel');
+  if(!query('SELECT 1 FROM personal_entries WHERE id=? AND owner_id=?',match[1],userId))fail(404,'Buchung nicht gefunden');
   const payload=[b.expected_version,b.amount_cents,b.booked_on,b.merchant,b.category];
   const result=updateOnce(userId,b.request_id,'personal_update:'+match[1],payload,()=>{
   const current=query('SELECT * FROM personal_entries WHERE id=? AND owner_id=?',match[1],userId);
@@ -141,6 +142,11 @@ async function handler(req,res){try{
  if(m==='PATCH'&&match){
   if(!requestKeyOk(b.request_id))fail(400,'Ungültiger Anfrageschlüssel');
   const hid=match[1],id=match[2];
+  const permission=membership(hid,userId).role;
+  const existingEntry=query('SELECT author_id,visibility FROM household_entries WHERE household_id=? AND id=?',hid,id);
+  if(!existingEntry)fail(404,'Buchung nicht gefunden');
+  if(existingEntry.author_id!==userId&&!['owner','admin'].includes(permission))fail(403,'Keine Berechtigung zum Bearbeiten');
+  if(existingEntry.visibility==='private_shared_funds'&&existingEntry.author_id!==userId&&Object.keys(b).some(k=>!['amount_cents','booked_on','expected_version','request_id'].includes(k)))fail(403,'Private Details dürfen nicht bearbeitet werden');
   const payload=[b.expected_version,b.amount_cents,b.booked_on,b.visibility,b.merchant,b.category,b.notes];
   const result=updateOnce(userId,b.request_id,'household_update:'+hid+':'+id,payload,()=>{const role=membership(hid,userId).role;
   const current=query('SELECT * FROM household_entries WHERE household_id=? AND id=?',hid,id);
