@@ -648,3 +648,7 @@ Der CI-Lauf für `e9d568e` ist fehlgeschlagen: Der neue PWA-Test erwartete einen
 ## 2026-11-17 – Belegbild unabhängig vom Text entfernen
 
 **Commits:** `f61a4d2d8428d5f6a892ca33cf77287d7938fb01`, `4509bb48a0b2ca0eab5339af08973ca22290dddb`. Die lokale Belegbild-Vorschau besitzt in beiden Renderpfaden die Schaltfläche „Bildvorschau entfernen“. Der Klick invalidiert eine noch laufende OCR-Anfrage, entfernt die Bildvorschau und widerruft die temporäre Objekt-URL, ohne `scanText` oder den vorhandenen Prüfvorschlag zu löschen. Statische PWA-Assertions prüfen die beiden Buttons und den Abbruchpfad. Es wird kein Belegbild auf einen Server hochgeladen. Funktion noch nicht auf realem iPhone oder Android getestet; ausschließlich fiktive Belege.
+
+## 2026-11-17 – Bildformat-Fehler auch nach Neuzeichnen sichtbar
+
+**Commits:** `2b93eb16ea56a3f99b02da3a465d1e29e6499344`, `37a9fffd25af4044aa71be2359570add0aa95801`. Der Zustand `scanPreviewError` hält fest, wenn der Browser die lokale Belegbild-Vorschau nicht decodieren kann. Auch nach einem erneuten `render()` bleibt der verständliche JPEG/PNG- bzw. Texteingabe-Hinweis sichtbar. Der neu gerenderte Bildknoten erhält einen Fehler-Listener. Bei neuer Datei, Bildentfernung oder geschlossenem Dialog wird der Zustand zurückgesetzt. Statische Regressionstests ergänzt. Keine echte iPhone-/Android-Prüfung, keine neue OCR-Unterstützung; nur fiktive Belege.
