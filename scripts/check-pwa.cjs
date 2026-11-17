@@ -92,6 +92,13 @@ assert.doesNotMatch(publicHtml,/data-tab="accounts"|data-tab="fixed"|data-tab="c
 assert.match(publicHtml,/id="scan-file"/);
 assert.match(publicHtml,/const accountMovement=id=>/);
 assert.match(publicHtml,/const exactEntryDuplicate=/);
+assert.match(publicHtml,/const clearReceiptMatches=entryId=>/);
+assert.match(publicHtml,/data-action="delete-item"/);
+assert.match(publicHtml,/if\(act==='delete-item'\)/);
+assert.match(publicHtml,/x.fixedId=null/);
+assert.match(publicHtml,/x.accountId=null/);
+assert.match(publicHtml,/clearReceiptMatches\(id\)/);
+
 assert.match(publicHtml,/const fixedChoices=selected=>/);
 assert.match(publicHtml,/const fixedActual=\(fixedId,month\)=>/);
 assert.match(publicHtml,/name="fixedId"/);
