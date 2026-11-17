@@ -57,7 +57,7 @@ Datum: _offen_ · Tester: _offen_ · Gerät/OS: _offen_ · Browser/Version: _off
 | Prüfpunkt | iPhone Safari | iPhone PWA | Android Chrome | Android PWA |
 | --- | --- | --- | --- | --- |
 | OCR-Selbsttest: TESTMARKT / Datum / 24,90 | nicht unterstützt – TextDetector fehlt (Fallback noch zu prüfen) | offen | offen | offen |
-| JPEG/PNG-Vorschau aus echten fiktiven Testbildern | offen | offen | offen | offen |
+| JPEG/PNG-Vorschau aus echten fiktiven Testbildern | bestanden: bereitgestelltes PNG sichtbar; manuelle Eingabe funktioniert | offen | offen | offen |
 | OCR-Ergebnis in Belegerfassung gegen Bild prüfen | offen | offen | offen | offen |
 | HEIC/HEIF: Vorschau oder verständlicher Fallback | offen | offen | offen | offen |
 | Dateifehler und Abbruch/Wechsel | offen | offen | offen | offen |
@@ -67,3 +67,7 @@ Datum: _offen_ · Tester: _offen_ · Gerät/OS: _offen_ · Browser/Version: _off
 ### Echtes Testergebnis: iPhone Safari – 2026-11-17
 
 Vom Testenden zurückgemeldet: **„iPhone Safari OCR-Test: Nicht unterstützt – TextDetector fehlt.“** Die synthetische OCR-Diagnose konnte mangels Browser-API nicht ausgeführt werden. **Status: nicht unterstützt; manueller Fallback in der Belegerfassung noch nicht auf diesem Gerät bestätigt.** iPhone-Modell, iOS-Version und Safari-Version noch unbekannt. Keine Aussage über JPEG-/HEIC-Bildanzeige, Kamera, iPhone-PWA oder Android möglich. Kein OCR-Erfolg behauptet. Nächster Schritt: fiktives JPEG/HEIC in Safari auswählen, Bildvorschau und manuelle Eingabe testen; danach plattformübergreifende lokale OCR evaluieren.
+
+### Echtes Testergebnis: iPhone Safari – Bildvorschau und manuelle Eingabe (2026-11-17)
+
+Rückmeldung: **„iPhone Safari Bildtest: Bild sichtbar, manuelle Eingabe funktioniert.“** Testbild: eigens generierter fiktiver TESTMARKT-Beleg (PNG; Gesamt 5,77 EUR; Datum 12.11.2026). **Bestanden:** Anzeige dieses PNG-Belegbilds und manuelle Eingabe in der Belegerfassung auf dem getesteten iPhone in Safari. **Nicht getestet:** JPEG, HEIC/HEIF, Kamera, PWA, Android, korrekte automatische Extraktion oder Speicherung des Belegs. Das zuvor dokumentierte OCR-Ergebnis bleibt **nicht unterstützt (`TextDetector` fehlt)**. iPhone-Modell und OS-/Safari-Version sind nicht bekannt.
