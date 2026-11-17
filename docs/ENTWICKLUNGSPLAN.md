@@ -677,3 +677,10 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [x] Nicht darstellbare Belegfotos auch nach Neuzeichnen des Prüf-Formulars als Fehler kennzeichnen (`2b93eb1`).
 - [x] Fehlerstatus beim Dateiwechsel zurücksetzen und statisch prüfen (`37a9fff`).
 - [ ] Auf realen iPhones und Android-Geräten mit unterstützten/nicht unterstützten Formaten prüfen.
+
+## 2026-11-17 – Bildfehler barriereärmer behandeln
+
+- [x] Inline-Bildfehlerbehandlung entfernen und JavaScript-Listener vereinheitlichen (`44b3aa5`).
+- [x] Bildformatwarnung in beiden Vorschaupfaden als Statusmeldung kennzeichnen (`44b3aa5`).
+- [x] Statische Tests für diese Regeln ergänzen (`2e8c071`).
+- [ ] Statusmeldungen mit VoiceOver auf iPhone und TalkBack auf Android prüfen.
