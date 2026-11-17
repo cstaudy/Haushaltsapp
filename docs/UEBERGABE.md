@@ -576,3 +576,7 @@ Der CI-Lauf für `e9d568e` ist fehlgeschlagen: Der neue PWA-Test erwartete einen
 ## 2026-11-17 – Fiktiven Beispielbeleg direkt in der Demo testen
 
 **Commits:** `77d2a905371b08c5fa7419fc5929f24aade9d8f1`, `b3ad74f96490280131e6263c38fcca6c240e2320`. Die öffentliche Demo bietet in der Belegerfassung „Mit Beispielbeleg testen“. Ein fest eingebauter erfundener Kassenbon (Beispielmarkt, 12.11.2026, Brot 2,90, Milch 3,50, Gesamt 6,40 EUR, Kartenzahlung 6,40) wird durch den vorhandenen lokalen Parser ausgewertet und im bearbeitbaren Prüf-Formular angezeigt. Der Beispieltext ist ausdrücklich als fiktiv gekennzeichnet; Speichern bleibt eine bewusste Nutzeraktion. Kein Foto/PDF wird dabei gelesen oder hochgeladen. Der Test ist eine UI-/Parser-Probe und ersetzt weder OCR noch iPhone-Gerätetests. PWA-Assertions ergänzt.
+
+## 2026-11-17 – Tausenderbeträge und Datumszeilen im Belegparser
+
+**Commits:** `7b61686d0ac5447cdb3ee4e2f54d33aa2f0f0fd1`, `3106a36879aede4efa15c6db5bcb62548142c016`. Der Parser in der öffentlichen Demo erkennt nun auch Gruppierungen wie `1.234,56 EUR` und `1 234,56 EUR` und ignoriert alleinstehende Datumszeilen im Format `DD.MM.YYYY` bei der Betragssuche. Drei weitere fiktive Verhaltenstests ergänzt. Das ist eine Verbesserung der Auswertung vorhandener Texte, keine neue Foto-/PDF-OCR. Automatische CI-Prüfung und iPhone-Gerätetest gesondert prüfen; nur fiktive Daten verwenden.
