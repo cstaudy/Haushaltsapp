@@ -600,3 +600,7 @@ Der CI-Lauf für `e9d568e` ist fehlgeschlagen: Der neue PWA-Test erwartete einen
 ## 2026-11-17 – Rechnungsbeträge erkennen
 
 **Commits:** `f6a004f2cdbc7667e34407903251e3c619b22bdf`, `badfc3909a31760c86fcc0137332d4d62db2a51e`. Die lokale Textauswertung erkennt zusätzlich die Summenbezeichnungen `Rechnungsbetrag`, `Fälliger Betrag` und `Zu bezahlen`, auch wenn der Betrag in der folgenden Zeile steht. Drei fiktive Regressionstests prüfen Rechnungsbetrag vs. Netto/MwSt, mehrzeilige Rechnungsbeträge mit Tausendergruppierung und `Zu bezahlen`. Bestehende manuelle Prüfung und explizite Speicherbestätigung bleiben unverändert. Keine Foto-/PDF-OCR hinzugefügt; nur fiktive Daten und kein echter iPhone-Test.
+
+## 2026-11-17 – Mehrdeutige Summenzeilen warnen
+
+**Commits:** `f09390abb52fe653d1b60c85ba5593c036a147f1`, `37719f7826d238aa86decfcd8466f0d124ff68f9`. Enthält dieselbe Belegzeile wie der gewählte Gesamtbetrag noch einen anderen Geldbetrag, markiert der Parser den Vorschlag nun als unsicher (`uncertain=true`). Der bestehende Warnhinweis fordert dann zum Vergleich mit dem Originalbeleg auf; eine identische Betragswiederholung allein erzeugt keine zusätzliche Warnung. Zwei fiktive Verhaltenstests ergänzen dies. Weiterhin keine automatische Speicherung, keine neue OCR und kein echter iPhone-Test; ausschließlich fiktive Belege verwenden.
