@@ -684,3 +684,10 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [x] Bildformatwarnung in beiden Vorschaupfaden als Statusmeldung kennzeichnen (`44b3aa5`).
 - [x] Statische Tests für diese Regeln ergänzen (`2e8c071`).
 - [ ] Statusmeldungen mit VoiceOver auf iPhone und TalkBack auf Android prüfen.
+
+## 2026-11-17 – Unterstützte Bildformate explizit begrenzen
+
+- [x] Rasterbild-MIME-Typen auf JPEG, PNG, WebP, HEIC/HEIF, GIF und BMP begrenzen; SVG ablehnen (`420ad74`).
+- [x] Statische Prüfungen für Allowlist und SVG-Ablehnung ergänzen (`aa50b3b`).
+- [ ] Bilddatei-Inhalt bei Bedarf zusätzlich unabhängig von MIME und Endung validieren.
+- [ ] HEIC/HEIF-Decodierung auf echten iPhones und Android-Geräten prüfen.
