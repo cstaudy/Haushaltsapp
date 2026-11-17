@@ -93,6 +93,12 @@ assert.match(publicHtml,/id="scan-file"/);
 assert.match(publicHtml,/const accountMovement=id=>/);
 assert.match(publicHtml,/const projectedBalance=account=>account\.balance\+accountMovement\(account\.id\)/);
 assert.match(publicHtml,/Von welchem Konto abziehen/);
+assert.match(publicHtml,/source:'receipt'/);
+assert.match(publicHtml,/🧾 Beleg erfasst/);
+assert.match(publicHtml,/const possibleAccountDuplicate=Boolean\(accountId&&date/);
+assert.match(publicHtml,/String\(x.accountId\)===accountId/);
+assert.match(publicHtml,/if\(!duplicate&&possibleAccountDuplicate&&!confirm/);
+
 assert.match(publicHtml,/accountChoices\(''\)/);
 assert.match(publicHtml,/accountId:Number\(accountId\)/);
 assert.match(publicHtml,/Kontostand berücksichtigen/);
