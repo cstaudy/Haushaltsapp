@@ -601,3 +601,10 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [x] Drei fiktive Tests für überlange Zahlen, Kennungen und Betragsgrenze ergänzen (`d3a8eaf`).
 - [ ] Weitere OCR-typische Zahlenfehler und mehrdeutige Beträge prüfen.
 - [ ] Lokale Foto-/PDF-OCR auf iPhone entwickeln und am Gerät testen.
+
+## 2026-11-17 – Verständliche Unsicherheitsgründe
+
+- [x] Unsicherheit im Belegparser mit konkretem Grund erklären (`7e20e3e`).
+- [x] Grund im Prüf-Formular sicher ausgeben und in bestehenden fiktiven Tests prüfen (`11f69df`).
+- [ ] Darstellung und Verständlichkeit auf einem echten iPhone prüfen.
+- [ ] Verlässliche lokale OCR für Fotos und PDFs entwickeln und am Gerät testen.
