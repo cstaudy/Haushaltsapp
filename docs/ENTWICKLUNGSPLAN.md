@@ -533,3 +533,11 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [x] Statische PWA-Prüfungen auf die neue Eingabestruktur umstellen (`b861319`).
 - [ ] CI des aktuellen Standes bestätigen und Kamera-Abbruch/PDF-Auswahl auf echtem iPhone prüfen.
 - [ ] Datenschutzgerechte, zuverlässige OCR für iPhone-Fotos und PDFs implementieren.
+
+## 2026-11-17 – Sichere Demo ohne eigene Belege
+
+- [x] „Mit Beispielbeleg testen“ in der Belegerfassung ergänzen (`77d2a90`).
+- [x] Vorhandene Parser- und Prüf-Formularlogik mit fest eingebauten fiktiven Daten nutzbar machen.
+- [x] Statische Prüfung des Test-Einstiegs ergänzen (`b3ad74f`).
+- [ ] Beispielablauf auf einem echten iPhone prüfen.
+- [ ] Foto-/PDF-OCR unabhängig von browserabhängigem TextDetector entwickeln.
