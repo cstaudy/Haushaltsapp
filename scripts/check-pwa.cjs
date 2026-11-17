@@ -93,7 +93,9 @@ assert.match(publicHtml,/id="scan-file"/);
 assert.match(publicHtml,/const accountMovement=id=>/);
 assert.match(publicHtml,/const projectedBalance=account=>account\.balance\+accountMovement\(account\.id\)/);
 assert.match(publicHtml,/Von welchem Konto abziehen/);
-assert.match(publicHtml,/data-tab="reconcile"/);
+assert.doesNotMatch(publicHtml,/data-tab="reconcile"/);
+assert.match(publicHtml,/data-action=\\"open-reconcile\\"/);
+assert.match(publicHtml,/data-action=\\"back-finances\\"/);
 assert.match(publicHtml,/if\(tab!=='reconcile'\)html\+=/);
 
 assert.match(publicHtml,/const demoBankTransactions=/);
