@@ -652,3 +652,7 @@ Der CI-Lauf für `e9d568e` ist fehlgeschlagen: Der neue PWA-Test erwartete einen
 ## 2026-11-17 – Bildformat-Fehler auch nach Neuzeichnen sichtbar
 
 **Commits:** `2b93eb16ea56a3f99b02da3a465d1e29e6499344`, `37a9fffd25af4044aa71be2359570add0aa95801`. Der Zustand `scanPreviewError` hält fest, wenn der Browser die lokale Belegbild-Vorschau nicht decodieren kann. Auch nach einem erneuten `render()` bleibt der verständliche JPEG/PNG- bzw. Texteingabe-Hinweis sichtbar. Der neu gerenderte Bildknoten erhält einen Fehler-Listener. Bei neuer Datei, Bildentfernung oder geschlossenem Dialog wird der Zustand zurückgesetzt. Statische Regressionstests ergänzt. Keine echte iPhone-/Android-Prüfung, keine neue OCR-Unterstützung; nur fiktive Belege.
+
+## 2026-11-17 – Zugängliche Bildfehler und einheitliche Eventbehandlung
+
+**Commits:** `44b3aa54821e3780de65ce34edd841b5b6b9a1cc`, `2e8c0717096bba563de0904329401e5fff8e50c3`. Der gerenderte Belegbild-Knoten verwendet statt eines Inline-`onerror` einen JavaScript-Eventlistener. Fehler setzen den alternativen Bildtext, den persistenten Bildformatfehlerzustand und den lesbaren JPEG/PNG-Fallback-Hinweis. In beiden Vorschaupfaden ist die Hinweiszeile als `role="status"` ausgezeichnet. Statische CI-Assertions schützen die Umsetzung. Eine echte Screenreader- und Smartphone-Prüfung steht aus; keine neue OCR-Engine, nur fiktive Belege.
