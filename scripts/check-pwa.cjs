@@ -113,6 +113,8 @@ assert.match(publicHtml,/release=\(\)=>source\.close\?\.\(\)/);
 assert.match(publicHtml,/URL\.createObjectURL\(file\)/);
 assert.match(publicHtml,/URL\.revokeObjectURL\(url\)/);
 assert.match(publicHtml,/const clearScanPreview=\(\)=>\{/);
+assert.match(publicHtml,/getElementById\('scan-image-preview'\)\?\.remove\(\)/);
+assert.match(publicHtml,/preview\.id='scan-image-preview'/);
 assert.match(publicHtml,/if\(!scanOpen\)clearScanPreview\(\)/);
 assert.match(publicHtml,/scanPreviewUrl=URL\.createObjectURL\(file\)/);
 assert.match(publicHtml,/clearScanPreview\(\);const fileName=/);
