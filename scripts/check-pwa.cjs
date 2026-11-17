@@ -128,7 +128,7 @@ assert.match(publicHtml,/if\(tab!=='reconcile'\)html\+=/);
 assert.match(publicHtml,/const demoBankTransactions=/);
 assert.match(publicHtml,/const compactEntry=x=>/);
 assert.match(publicHtml,/Ausgaben nach Kategorien/);
-assert.match(publicHtml,/const categoryTotals=data.categories.map/);
+assert.match(publicHtml,/categoryTotals=data.categories.map/);
 assert.match(publicHtml,/if\(act==='go-finances'\)/);
 
 assert.match(publicHtml,/const reconciliationCandidates=bank=>/);
