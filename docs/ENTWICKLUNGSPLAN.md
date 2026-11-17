@@ -624,3 +624,10 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [x] Erneute Auswahl derselben Datei ermöglichen und statisch prüfen (`7c03e04`).
 - [ ] Dateiimport auf realem iPhone (Safari/PWA) und Android (Chrome/PWA) mit JPEG, PNG, HEIC und PDF testen.
 - [ ] Bildformat-Decodierung und lokale OCR unabhängig vom Browser prüfen; Dateiendung allein garantiert keine Lesbarkeit.
+
+## 2026-11-17 – Plattformneutralere Bild-Decodierung
+
+- [x] Bei fehlendem `createImageBitmap` auf `Image` und lokale Objekt-URL zurückfallen (`c64190a`).
+- [x] Temporäre Objekt-URL und Bildressourcen freigeben, veraltete Erkennung verwerfen; statische Prüfungen ergänzen (`67e1c2f`).
+- [ ] Browserübergreifende lokale OCR ohne `TextDetector` implementieren.
+- [ ] Auf echten iPhone- und Android-Geräten testen, inklusive HEIC, JPEG und PDF.
