@@ -640,3 +640,7 @@ Der CI-Lauf für `e9d568e` ist fehlgeschlagen: Der neue PWA-Test erwartete einen
 ## 2026-11-17 – Keine veralteten Belegbild-Vorschauen
 
 **Commits:** `85c693114111bf0170fcf4bdf937e7bcada31382`, `fbab13cd714720e7a44babdbb286a32891403f81`. Beim Wechsel der Belegdatei wird der bisherige Vorschau-DOM-Knoten (`scan-image-preview`) entfernt und die zugehörige lokale Objekt-URL widerrufen. Die neu angelegte Vorschau erhält dieselbe eindeutige ID; auch nach Wechsel auf PDF, ungültige oder zu große Datei bleibt kein altes Bild sichtbar. Statische Regressionstests ergänzen diese Invariante. Keine echte Geräteprüfung, keine OCR-Verbesserung, nur fiktive Daten.
+
+## 2026-11-17 – Kameraabbruch und nicht darstellbare Bilder
+
+**Commits:** `8e5b7b1712224bbf8b19a788be5db1f6a08236a7`, `28ecb23ec785e86a833afc9ebea4e7f4c07b73b0`. Beim Abbrechen des Datei-/Kamera-Dialogs ohne gewählte Datei wird die laufende OCR-Anfragenummer nicht mehr erhöht und der bisherige Belegvorschlag bzw. die Bildvorschau bleibt erhalten. Ein Bildladefehler in der lokalen Vorschau zeigt jetzt einen lesbaren Hinweis auf ein nicht unterstütztes Bildformat sowie JPEG/PNG oder manuelle Eingabe als Alternativen. Die Fehlermeldung berücksichtigt inzwischen ungültig gewordene Erkennungsanfragen. Statische Regressionstests ergänzt. Keine echte Geräteprüfung und keine plattformübergreifende OCR-Engine.
