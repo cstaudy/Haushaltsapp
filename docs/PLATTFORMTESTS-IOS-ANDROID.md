@@ -75,3 +75,7 @@ Rückmeldung: **„iPhone Safari Bildtest: Bild sichtbar, manuelle Eingabe funkt
 ### Echtes Testergebnis: iPhone – Foto eines Stuhls in der Vorschau (2026-11-17)
 
 Vom Testenden wurde ein Screenshot der laufenden Haushaltsapp mit sichtbar geladenem Stuhlfoto und Schaltfläche „Bildvorschau entfernen“ bereitgestellt. **Bestätigt:** Ein ausgewähltes Foto wird in der mobilen Bildvorschau dargestellt. **Nicht bestätigt:** Ursprünglicher Datei-MIME-Typ bzw. HEIC/HEIF-Decodierung, OCR, Kameraaufnahmeweg, Bildinhalt-Signatur, iPhone-Safari-gegen-PWA-Modus und Android. Der Screenshot zeigt ein Browser-Interface, aber die genaue Umgebung/Version ist nicht verifiziert. Diesen Test **nicht** als HEIC bestanden markieren. Weitere Prüfung: Foto-Dateityp auf dem iPhone feststellen oder getrennten HEIC-Test mit nachweisbarem Format durchführen.
+
+### Präzisierung zum iPhone-Fototest (2026-11-17)
+
+Der Testende erläutert: Das Stuhlfoto wurde **zuerst mit der iPhone-Kamera aufgenommen** und **danach über Medien/Galerie in der Haushaltsapp ausgewählt**. Bestätigter Pfad: vorhandenes Kamerafoto aus der Galerie importieren und als Vorschau anzeigen. **Nicht** getestet: der app-interne Knopf „Kamera öffnen“ mit direkter Aufnahme. Originalformat HEIC/HEIF weiterhin unbekannt, da die Galerie-/Browserauswahl umwandeln kann. Keine OCR-Prüfung anhand dieses textfreien Stuhlfotos.
