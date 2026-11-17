@@ -580,3 +580,7 @@ Der CI-Lauf für `e9d568e` ist fehlgeschlagen: Der neue PWA-Test erwartete einen
 ## 2026-11-17 – Tausenderbeträge und Datumszeilen im Belegparser
 
 **Commits:** `7b61686d0ac5447cdb3ee4e2f54d33aa2f0f0fd1`, `3106a36879aede4efa15c6db5bcb62548142c016`. Der Parser in der öffentlichen Demo erkennt nun auch Gruppierungen wie `1.234,56 EUR` und `1 234,56 EUR` und ignoriert alleinstehende Datumszeilen im Format `DD.MM.YYYY` bei der Betragssuche. Drei weitere fiktive Verhaltenstests ergänzt. Das ist eine Verbesserung der Auswertung vorhandener Texte, keine neue Foto-/PDF-OCR. Automatische CI-Prüfung und iPhone-Gerätetest gesondert prüfen; nur fiktive Daten verwenden.
+
+## 2026-11-17 – Zweizeilige Summen auf Belegen
+
+**Commits:** `3e296d5cde2e36e31805086e717abe51d10157b0`, `f4bd9238dd9f58b9e137765e3403e17c55681eaf`. Die Textauswertung der öffentlichen Demo berücksichtigt jetzt eine alleinstehende Summenüberschrift (`Gesamt:`, `Summe`, `Zu zahlen` usw.) unmittelbar vor der Betragszeile. Analog werden alleinstehende negative Überschriften (`MwSt:`, `Gegeben:`, `Kartenzahlung` usw.) beim Ranking abgewertet. Drei fiktive Regressionstests ergänzen das Verhalten. Es handelt sich weiterhin um heuristische Textauswertung, nicht um neue Foto-/PDF-OCR; iPhone-Gerätetests ausstehend. Keine echten Finanzdaten in die öffentliche Demo eingeben.
