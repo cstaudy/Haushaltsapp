@@ -80,7 +80,10 @@ assert.doesNotMatch(publicHtml,/data-tab="accounts"|data-tab="fixed"|data-tab="c
 assert.match(publicHtml,/id="scan-file"/);
 assert.match(publicHtml,/accept="image\/\*,application\/pdf"/);
 assert.match(publicHtml,/extractReceipt/);
-assert.match(publicHtml,/accept-scan/);
+assert.match(publicHtml,/id="scan-review"/);
+assert.match(publicHtml,/Geprüfte Buchung speichern/);
+assert.match(publicHtml,/name="date" type="date"/);
+assert.match(publicHtml,/if\(e\.target\.id==='scan-review'\)/);
 assert.match(publicHtml,/id="capture-mode"/);
 assert.match(publicHtml,/value="manual"/);
 assert.match(publicHtml,/value="assisted"/);
