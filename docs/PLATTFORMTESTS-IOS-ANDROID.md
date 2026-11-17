@@ -91,3 +91,7 @@ Screenshot des Testenden zeigt den fiktiven TESTMARKT-Beleg und **automatisch ei
 ### Echtes Testergebnis: iPhone Safari – OCR bis zur erfassten Buchung (2026-11-17)
 
 Screenshot des Testenden zeigt in **Finanzen** einen Eintrag **„Testmarkt“**, Kategorie **„Lebensmittel“**, Sichtbarkeit **„Nur für mich“**, Betrag **„−€ 5,77“**. In Verbindung mit dem vorherigen Screenshot (Tesseract.js OCR erkennt auf fiktivem Beleg „Gesamt 5,77€“ und „Datum: 12.11.2026“) ist die **End-to-End-Strecke Bild → OCR-Text → Belegauswertung → angezeigte Buchung** für diesen einzelnen Testbeleg auf dem getesteten iPhone Safari bestätigt. Nicht aus dem Screenshot ersichtlich: Buchungsdatum, vollständige Felder vor Bestätigung, Korrektheit bei anderen Belegen, dauerhafte Speicherung nach Neustart oder Offline-Funktion. Es handelt sich um fiktive Vorschau-Daten, keine echte Bankbuchung.
+
+### Echtes Testergebnis: iPhone Safari – Buchungsdatum bestätigt (2026-11-17)
+
+Der Testende hat die zuvor per Tesseract.js aus dem fiktiven TESTMARKT-Beleg erzeugte Buchung über **„Bearbeiten“** geöffnet und bestätigt, dass dort das Datum **12.11.2026** steht. Damit sind bei diesem einen End-to-End-Test **Geschäft Testmarkt, Gesamtbetrag 5,77 EUR, Kategorie Lebensmittel, Sichtbarkeit Nur für mich und Datum 12.11.2026** in der erfassten Buchung bestätigt. Die OCR hatte weiterhin einen erkennbaren Einzelpositionsfehler („Milch 11 129“); das Ergebnis beweist keine allgemeine OCR-Zuverlässigkeit. Weitere Geräte, Belege, Persistenz, Offline-Betrieb und Datenschutz-Netzwerkprüfung bleiben offen.
