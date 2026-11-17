@@ -503,3 +503,10 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [x] Gesamtbetrag, Steuer/Rückgeld, gültiges und ungültiges Datum, Schaltjahr, leere/ungeeignete Belege sowie private Voreinstellung prüfen.
 - [ ] CI-Ergebnis bestätigen und weitere realistische fiktive Kassenbon-Layouts testen.
 - [ ] Foto-/PDF-OCR auf iPhone und vollständigen Belegworkflow am Gerät testen.
+
+## 2026-11-17 – Unsicherheit sichtbar machen
+
+- [x] Bei fehlender eindeutiger Summenzeile oder konkurrierenden Summen Warnung im Prüf-Formular anzeigen (`3c0781e`).
+- [x] Drei zusätzliche Verhaltenstests für unsichere und eindeutige Beträge ergänzen (`a20d8b6`).
+- [ ] Warnlogik anhand weiterer fiktiver Belegformate prüfen und Fehlalarme minimieren.
+- [ ] Zuverlässige OCR für iPhone-Fotos und PDF-Dokumente entwickeln; derzeit nur heuristische Textauswertung.
