@@ -791,3 +791,11 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [ ] Auf iPhone prüfen: Startstand 100,00 €, Testbeleg 5,77 € einem Konto zuordnen, erwarteter berechneter Stand 94,23 €; bearbeiten und erneut prüfen.
 - [ ] Status geplant/vorgemerkt/gebucht und Abgleich mit späteren echten Bankumsätzen entwickeln, um doppelte Belastungen zu verhindern.
 - [ ] Mehrere Konten, Kontoentfernung, Offline- und Android-Verhalten testen.
+
+## 2026-11-17 – Automatische Kategorievorschläge für OCR-Belege
+
+- [x] Schlüsselwörter für Haustiere, Lebensmittel, Gesundheit, Mobilität, Drogerie, Wohnen und Kleidung auswerten (`875e860`).
+- [x] Unklare/mehrdeutige Zuordnungen mit Begründung anzeigen und Kategorie änderbar lassen (`875e860`).
+- [x] Fiktive Verhaltensprüfungen ergänzen; Tierarztpraxis gegen allgemeine Arztpraxis abgrenzen (`fceb448`, `8ebc1b6`, `800aad4`).
+- [ ] Auf iPhone Safari Tierarztpraxis-Beleg und SPAR-Beleg testen: vorgeschlagene Kategorie, Datum, Betrag, Konto und Ausgabenübersicht.
+- [ ] Kategorisierung bei fehlerhafter OCR, Mischbelegen und individuellen Kategorien weiter verbessern.
