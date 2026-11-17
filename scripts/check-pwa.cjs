@@ -130,6 +130,10 @@ assert.match(publicHtml,/if\(!scanOpen\|\|scanPreviewError\)return;scanPreviewEr
 assert.match(publicHtml,/Bitte ein JPEG- oder PNG-Bild wählen/);
 assert.match(publicHtml,/if\(!scanOpen\)clearScanPreview\(\)/);
 assert.match(publicHtml,/scanPreviewUrl=URL\.createObjectURL\(file\)/);
+assert.match(publicHtml,/const supportedImageTypes=\['image\/jpeg','image\/png','image\/webp','image\/heic','image\/heif','image\/gif','image\/bmp'\]/);
+assert.match(publicHtml,/supportedImageTypes\.includes\(file\.type\.toLowerCase\(\)\)/);
+assert.match(publicHtml,/SVG-Dateien sind nicht erlaubt/);
+assert.ok(!publicHtml.includes("file.type.startsWith('image/')"),'Do not accept arbitrary image MIME types');
 assert.match(publicHtml,/clearScanPreview\(\);const fileName=/);
 assert.match(publicHtml,/Lokale Bildvorschau/);
 assert.match(publicHtml,/Ausgewähltes Belegfoto zur manuellen Prüfung/);
