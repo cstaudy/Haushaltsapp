@@ -632,3 +632,7 @@ Der CI-Lauf für `e9d568e` ist fehlgeschlagen: Der neue PWA-Test erwartete einen
 ## 2026-11-17 – Plattformübergreifende Abnahmematrix
 
 **Commits:** `8ca726e811678eebbc315a6a4d7657c9638ec83d`, `e021ac15635e1f3e2e6879264a49ae2e966df503`. Neue Datei [`docs/PLATTFORMTESTS-IOS-ANDROID.md`](PLATTFORMTESTS-IOS-ANDROID.md) mit 16 konkreten Testfällen in vier Umgebungen (iPhone Safari/PWA und Android Chrome/PWA), nachvollziehbaren Testschritten und Dokumentationsfeldern. Alle Gerätetests stehen explizit auf **offen**. Der PWA-CI-Check stellt die Anwesenheit der Matrix und zentraler Begriffe sicher, simuliert aber keine mobilen Geräte. Weiterhin nur fiktive Daten und keine Freigabe für reale Finanzdaten.
+
+## 2026-11-17 – Lokale Belegbild-Vorschau als OCR-Fallback
+
+**Commits:** `df46c5d2a953c162349b339bfefebdc136b7cad1`, `824db6e4e0b6b01dfe4622893e01ff6dde8b5281`. Ein ausgewähltes Bild bis 12 MB wird zusätzlich zur optionalen `TextDetector`-Erkennung als lokale Bildvorschau im Belegdialog angezeigt. Nutzer können den Betrag bei fehlender OCR direkt vom Foto ablesen und manuell eingeben. Temporäre Objekt-URLs werden bei Dateiaustausch und Schließen/Navigieren aus dem Dialog freigegeben; eine neue Render-Ausgabe während offener Erfassung behält die Vorschau. Statische CI-Checks ergänzen Ressourcenbereinigung und Vorschautexte. Dies garantiert keine HEIC-Decodierung auf jedem Gerät; echte iPhone-/Android-Tests offen. PDF bleibt manuell, kein Upload, nur fiktive Belege.
