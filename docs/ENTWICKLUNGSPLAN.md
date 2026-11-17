@@ -608,3 +608,12 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [x] Grund im Prüf-Formular sicher ausgeben und in bestehenden fiktiven Tests prüfen (`11f69df`).
 - [ ] Darstellung und Verständlichkeit auf einem echten iPhone prüfen.
 - [ ] Verlässliche lokale OCR für Fotos und PDFs entwickeln und am Gerät testen.
+
+## Verbindlich: iPhone und Android gleichwertig unterstützen (2026-11-17)
+
+- [x] Plattformneutraler Ansatz: gemeinsame Web-/PWA-Codebasis; kein exklusives iPhone- oder Android-Feature als Voraussetzung.
+- [ ] Funktionsmatrix iOS Safari/PWA und Android Chrome/PWA für Navigation, Eingaben, Kamera, Dateiimport, Belegprüfung, PDF, Offline, Speicher und Berechtigungen pflegen.
+- [ ] Kamera und lokale OCR mit tragfähigem Fallback für beide Plattformen implementieren; `TextDetector` ist optional, nicht Voraussetzung.
+- [ ] Mit realen Geräten auf beiden Systemen testen, inklusive Fehlerfällen, Datenschutz und Barrierefreiheit; CI ersetzt dies nicht.
+- [ ] Erst nach gleichwertigen Tests und Sicherheitsprüfung für reale Finanzdaten freigeben.
+- [x] Warnungsgründe für reine Einzelpreise präzisiert (`87c97a7`).
