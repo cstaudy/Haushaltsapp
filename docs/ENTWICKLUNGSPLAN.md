@@ -738,3 +738,9 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [x] Stuhlfoto wird laut Screenshot in der Belegbild-Vorschau angezeigt (`3b4211a`).
 - [ ] Tatsächliches HEIC-/HEIF-Originalformat separat nachweisen und prüfen.
 - [ ] Browserübergreifende lokale OCR weiterentwickeln.
+
+## 2026-11-17 – iPhone-Aufnahmepfad präzisiert
+
+- [x] Aufnahme mit iPhone-Kamera und anschließender Galerieimport mit Bildvorschau bestätigt (`8fa30f2`).
+- [ ] „Kamera öffnen“ direkt aus der App testen.
+- [ ] HEIC/HEIF-Originalformat getrennt nachweisen.
