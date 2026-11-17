@@ -821,3 +821,9 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [ ] Bank-Ist-Stand und Prognose getrennt anzeigen; Bestandsdatenmigration/Startsaldo abstimmen.
 - [ ] Sichere Belegablage mit Aufbewahrungs- und Löschkonzept entwerfen.
 - [ ] Erst danach regulierte Bankanbindung und Anbieter-/Datenschutzprüfung durchführen.
+
+## 2026-11-17 – Produktentscheidung: lesende Bankübersicht und dauerhafte Belegablage
+
+Vom Nutzer bestätigt: Die Haushaltsapp soll **keine Zahlungen, Überweisungen oder Daueraufträge ausführen**, sondern Kontobewegungen ausschließlich **lesend** importieren und für die Haushaltsplanung filtern, kategorisieren und auswerten. Belegfotos sollen **dauerhaft** bei der jeweiligen Buchung abrufbar sein; Nutzer möchte eine übersichtliche Startseite mit Kontostand, prognostiziertem verfügbarem Betrag, Ausgaben/Budgets, letzten Buchungen und Belegkennzeichnung. Das sind Produktanforderungen, keine bereits implementierten Funktionen.
+
+**Umsetzung in Etappen:** (1) lokale datenschutzfreundliche Belegablage mit Foto, Metadaten, Größenbegrenzung, Export/Löschung und Zuordnung zur einmaligen Buchung; Browser-Speichergrenzen und iPhone-PWA prüfen. (2) Haushaltsübersicht mit Kontostand vs. Prognose, kategorisierten Ausgaben und Belegliste. (3) importierte Banktransaktionen zunächst mit fiktiven Daten/Dateiimport testen: Konto, stabile Transaktions-ID, Betrag, Währung, Buchungsdatum, Händler, Status. (4) Dublettenabgleich von Beleg und Bankumsatz, getrennte Darstellung von internen Umbuchungen, Bargeld und Erstattungen; unklare Zuordnungen bestätigen lassen. (5) erst nach Sicherheits-/Datenschutzprüfung eine echte **read-only** Bankanbindung über geeigneten regulierten Anbieter evaluieren, mit expliziter Zustimmung und Widerrufsmöglichkeit. Keine Zugangsdaten selbst sammeln oder speichern.
