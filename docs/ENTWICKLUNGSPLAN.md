@@ -699,3 +699,9 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [x] Statische Regressionstests für die Signaturprüfung ergänzen (`9dc8eb5`).
 - [ ] Bildsignaturen und HEIC/HEIF-Marken mit echten Beispieldateien und Geräten verifizieren.
 - [ ] Vollständige Bildvalidierung und plattformübergreifende OCR weiterentwickeln.
+
+## 2026-11-17 – Ausführbare Tests für Dateiheader
+
+- [x] 13 synthetische Positiv-/Negativfälle direkt gegen die Bildsignaturfunktion ausführen (`c1adbb6`).
+- [ ] Mit echten (fiktiven) Bilddateien, besonders HEIC/HEIF, ergänzen.
+- [ ] Dateiauswahl, Vorschau und OCR auf echten iPhone- und Android-Geräten prüfen.
