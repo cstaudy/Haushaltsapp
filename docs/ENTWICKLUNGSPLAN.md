@@ -445,3 +445,11 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [ ] Robuste OCR für iPhone-Safari und PDFs mit überprüftem Datenschutzkonzept implementieren; aktuell kein verlässliches automatisches Auslesen dieser Dateien.
 - [ ] Doppelte Buchungen verhindern, Vorschläge anhand echter (nur mit Freigabe verwendeter) Testbelege validieren, Kamera- und Dateiauswahl auf iPhone testen.
 - [ ] Synchronisierte Zwei-Personen-App weiterhin getrennt und sicher entwickeln; öffentliche Demo nur mit fiktiven Daten verwenden.
+
+## 2026-11-17 – Selbstbestimmte Bedienung als Leitlinie
+
+- [x] Freiwillige Modi Manuell, Unterstützt (Standard), Automatisch vorbereiten in der öffentlichen Demo auswählbar; jederzeit änderbar (`7fa4c7b`).
+- [x] Warnung vor möglicherweise doppelt erfassten Belegen mit gleichem Namen, Betrag und Typ; Übernahme weiterhin explizit.
+- [ ] Vollautomatische Belegerkennung auf iPhone/PDF datenschutzgerecht entwickeln; Moduswahl ist derzeit keine vollautomatische Verarbeitung.
+- [ ] Verlässliche Dublettenprüfung mit Datum, Händler und Belegidentität statt nur Namen/Betrag; Fehlalarme testen.
+- [ ] Freiwilligkeit, Bearbeitbarkeit, private Sichtbarkeit, keine Druckmechaniken und keine automatische Datenweitergabe als verbindliche Produktkriterien prüfen.
