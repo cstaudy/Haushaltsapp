@@ -684,3 +684,7 @@ Der Testende meldet für `public-demo/ocr-test.html`: **„Nicht unterstützt �
 ## 2026-11-17 – Reales iPhone-Safari-Ergebnis: PNG-Vorschau und manuelle Eingabe
 
 Der Testende bestätigt mit dem künstlich erzeugten TESTMARKT-PNG-Beleg (5,77 EUR, 12.11.2026): **„Bild sichtbar, manuelle Eingabe funktioniert.“** In der Plattformmatrix protokolliert (`f3486a3a4a515ad512b83c359df1992ce02c15da`). Das bestätigt nur den konkreten PNG-Anzeige- und manuellen Eingabepfad in Safari auf dem getesteten iPhone. `TextDetector` ist dort weiterhin nicht verfügbar; keine automatische OCR bestätigt. JPEG, HEIC/HEIF, PWA und Android noch offen.
+
+## 2026-11-17 – Foto-Vorschau auf iPhone anhand Screenshot bestätigt
+
+Screenshot des Testenden zeigt ein Stuhlfoto sichtbar in der Belegbild-Vorschau sowie „Bildvorschau entfernen“. Als **erfolgreiche Bildanzeige** protokolliert (`3b4211aab4c13a8a413c639c8b4b510837c18589`). Originalformat (HEIC/JPEG), exakter Browser-/PWA-Modus und OCR sind daraus nicht abzuleiten. Der HEIC-Test bleibt offen. Keine echte Texterkennung bestätigt.
