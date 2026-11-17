@@ -564,3 +564,7 @@ Der CI-Lauf für `e9d568e` ist fehlgeschlagen: Der neue PWA-Test erwartete einen
 ## 2026-11-17 – Asynchrone Belegerkennung und Datum absichern
 
 **Commits:** `d59ece309e6d64eab716da66e83c7cb4522407fc`, `67ad00a1b33e42f1b7768e6d312c6b88ca7a49ad`. Die öffentliche Demo verwendet eine fortlaufende Anfragekennung, um veraltete `TextDetector`-Ergebnisse nach Schließen, neuem Beleg oder manueller Extraktion zu ignorieren. Das ImageBitmap wird auch bei Erkennungsfehlern geschlossen. Nach Neurendern bleibt die OCR-Statusmeldung erhalten. Beim Speichern einer Belegbuchung wird ein optionales Datum kalendarisch geprüft; neue Tests decken Schaltjahre und unmögliche Daten ab. Die Browser- und Gerätefunktion muss noch praktisch getestet werden; weiterhin keine vollständige iPhone-/PDF-OCR und nur fiktive Daten.
+
+## 2026-11-17 – Belegdateiwechsel und Größenlimits absichern
+
+**Commits:** `a0edf7fb56914354300954b1c20432c1e44ed700`, `3bd4845726dcd53f44cb5d92f335e8adfa57c34f`. Beim Auswählen einer neuen Datei verwirft die öffentliche Demo den noch nicht gespeicherten vorherigen Belegentwurf und entfernt das alte Prüf-Formular. Leere Dateien und Dateien über 12 MiB werden vor dem Erkennungsversuch mit einer verständlichen Meldung abgewiesen. OCR-Rückgaben mit fehlendem `rawValue` werden toleriert. Die Oberfläche weist auf das Verwerfen des Entwurfs und die Größenbegrenzung hin. PWA-Assertions ergänzt. Keine neue PDF-/iPhone-OCR; Browser-/Gerätetests bleiben offen. Nur fiktive Daten.
