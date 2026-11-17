@@ -420,3 +420,10 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [ ] Backend-/PWA-Tests unter Node 22 nachweislich ausführen und Zwei-Konten-Sicherheit abnehmen.
 
 - [x] Render-Deploy `dep-dbtpi9gn74is73efuedg` meldet `live` (2026-11-17T00:01:11Z); iPhone-Browserprüfung bleibt offen.
+
+## 2026-11-17 – Browser-Demo wieder bedienbar machen
+
+- [x] Syntaxfehler in öffentlicher und lokaler Demo korrigiert (`e765350`, `00a13ca`); Render meldete Fix-Deployment `live`.
+- [x] Syntaxprüfung aller Inline-Skripte und Service Worker zu PWA-Check hinzugefügt (`62be6df`).
+- [ ] Syntaxcheck tatsächlich unter Node 22 ausführen und CI-Ergebnis nachweisen.
+- [ ] Nutzerseitige iPhone-Bedienung aller Tabs und Eingabeformulare bestätigen.
