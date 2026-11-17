@@ -418,3 +418,5 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [ ] Deploy `dep-dbtpi9gn74is73efuedg` als `live` bestätigen und HTTPS-Demo im Browser verifizieren (zuletzt `build_in_progress`).
 - [ ] iPhone-Safari/Home-Screen-PWA prüfen; Screenshots und Feedback aufnehmen.
 - [ ] Backend-/PWA-Tests unter Node 22 nachweislich ausführen und Zwei-Konten-Sicherheit abnehmen.
+
+- [x] Render-Deploy `dep-dbtpi9gn74is73efuedg` meldet `live` (2026-11-17T00:01:11Z); iPhone-Browserprüfung bleibt offen.
