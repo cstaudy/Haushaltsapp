@@ -628,3 +628,7 @@ Der CI-Lauf für `e9d568e` ist fehlgeschlagen: Der neue PWA-Test erwartete einen
 ## 2026-11-17 – OCR-Fähigkeit im Browser transparent anzeigen
 
 **Commits:** `9d1e1f0bda3f5b8a6fe887b6f8c2c3c0c0ccf11d`, `0c59896bf5812879481c1828973a17c4d26f392d`. Im Belegdialog zeigt ein `role=status`-Hinweis abhängig von der tatsächlichen `TextDetector`-Verfügbarkeit an, ob die experimentelle lokale Foto-Texterkennung angeboten wird. Ohne API verweist die Vorschau auf manuelle Texteingabe oder fiktiven Beispielbeleg; PDF-Text wird ausdrücklich als nicht automatisch erkannt gekennzeichnet. Keine plattformabhängige Erfolgsgarantie und keine neue OCR-Engine. Statische PWA-Prüfungen ergänzt. Kein Upload; nur fiktive Belege. Geräteprüfungen auf iOS/Android offen.
+
+## 2026-11-17 – Plattformübergreifende Abnahmematrix
+
+**Commits:** `8ca726e811678eebbc315a6a4d7657c9638ec83d`, `e021ac15635e1f3e2e6879264a49ae2e966df503`. Neue Datei [`docs/PLATTFORMTESTS-IOS-ANDROID.md`](PLATTFORMTESTS-IOS-ANDROID.md) mit 16 konkreten Testfällen in vier Umgebungen (iPhone Safari/PWA und Android Chrome/PWA), nachvollziehbaren Testschritten und Dokumentationsfeldern. Alle Gerätetests stehen explizit auf **offen**. Der PWA-CI-Check stellt die Anwesenheit der Matrix und zentraler Begriffe sicher, simuliert aber keine mobilen Geräte. Weiterhin nur fiktive Daten und keine Freigabe für reale Finanzdaten.
