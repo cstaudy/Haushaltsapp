@@ -608,3 +608,7 @@ Der CI-Lauf für `e9d568e` ist fehlgeschlagen: Der neue PWA-Test erwartete einen
 ## 2026-11-17 – Abgeschnittene Zahlen nicht als Geldbeträge übernehmen
 
 **Commits:** `a5c1f29d29d582a377d867d4c0ecaa0e8e64675d`, `d3a8eaf4063923efaad07a2da850ce744b252ef6`. Die Belegtext-Auswertung verwirft einen gefundenen Geldbetrags-Teilstring, wenn unmittelbar davor oder danach eine weitere Ziffer, ein Punkt oder Komma steht. Damit werden aus zu langen ungruppierten Zahlen oder Belegnummern keine verkürzten vermeintlichen Geldbeträge. Drei fiktive Regressionstests prüfen ungruppierte siebenstellige Beträge, lange Belegnummern und einen zu großen gruppierten Betrag. Die Demo bleibt auf Beträge unter 1 Mio. Euro begrenzt. Keine neue OCR, kein echter iPhone-Test, keine realen Finanzdaten.
+
+## 2026-11-17 – Konkrete Begründung bei unsicheren Belegbeträgen
+
+**Commits:** `7e20e3ec0bfb28202cbd419116c890d5c29627fd`, `11f69dfe42b2df188bc7d72853ce39ec3582d5c4`. Der lokale Belegparser liefert neben `uncertain` nun `uncertaintyReason`: mehrere verschiedene Summen, verschiedene Beträge auf derselben Zeile oder keine eindeutig bezeichnete Gesamtsumme. Die bestehende Warnung im editierbaren Prüf-Formular zeigt diesen Grund HTML-escaped an und fordert weiterhin zum Vergleich mit dem Originalbeleg auf. Die bestehenden 27 fiktiven Verhaltenstests prüfen jetzt auch die Anwesenheit und ausgewählte Inhalte dieser Gründe. Keine automatische Buchung, keine Foto-/PDF-OCR und kein echter iPhone-Test.
