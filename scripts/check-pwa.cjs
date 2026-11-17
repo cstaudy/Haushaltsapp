@@ -158,7 +158,7 @@ const cases=[
   {name:'date inside line is not price',input:'Markt\nDatum 12.11.2026',amount:null},
   {name:'date and total on same line',input:'Markt\nDatum 12.11.2026 Gesamt 7,80',amount:780,date:'2026-11-12',uncertain:false},
   {name:'date and item price on same line',input:'Markt\n12.11.2026 Brot 2,40',amount:240,uncertain:true},
-  {name:'two totals on same line are ambiguous',input:'Markt\nGesamt 19,90 Rabattierter Gesamtpreis 17,90',amount:1990,uncertain:true},
+  {name:'two totals on same line are ambiguous',input:'Markt\nGesamt 19,90 Rabattierter Gesamtpreis 17,90',amount:1990,uncertain:true,reason:'einer Zeile'},
   {name:'same total repeated on line is unambiguous',input:'Markt\nGesamt 19,90 EUR / 19,90 EUR',amount:1990,uncertain:false},
   {name:'seven-digit ungrouped amount not truncated',input:'Markt\nGesamt 1234567,89',amount:null},
   {name:'long identifier not interpreted as total',input:'Markt\nGesamt Belegnummer 123456789,00',amount:null},
@@ -169,8 +169,8 @@ const cases=[
   {name:'total on next line',input:'Markt\nGesamt:\n24,90 EUR\nKartenzahlung\n24,90',amount:2490,uncertain:false},
   {name:'tax on next line is excluded',input:'Markt\nMwSt:\n3,00\nGesamt:\n18,00',amount:1800,uncertain:false},
   {name:'negative multiline only',input:'Markt\nMwSt:\n3,00\nGegeben:\n20,00',amount:null},
-  {name:'ambiguous totals flagged',input:'Markt\nGesamt 12,00\nGesamt 15,00',amount:1500,uncertain:true},
-  {name:'only prices flagged',input:'Markt\nBrot 2,50\nMilch 3,20',amount:320,uncertain:true},
+  {name:'ambiguous totals flagged',input:'Markt\nGesamt 12,00\nGesamt 15,00',amount:1500,uncertain:true,reason:'Summen'},
+  {name:'only prices flagged',input:'Markt\nBrot 2,50\nMilch 3,20',amount:320,uncertain:true,reason:'Keine eindeutig'},
   {name:'clear total not flagged',input:'Markt\nBrot 2,50\nGesamt 2,50',amount:250,uncertain:false}
 ];
 for(const test of cases){
@@ -178,6 +178,7 @@ for(const test of cases){
   assert.equal(result?.amount??null,test.amount,test.name);
   if(test.date!==undefined)assert.equal(result?.date,test.date,test.name+' date');
   if(result)assert.equal(result.scope,'private',test.name+' privacy');
-  if(test.uncertain!==undefined)assert.equal(result?.uncertain,test.uncertain,test.name+' uncertainty');
+  if(test.uncertain!==undefined){assert.equal(result?.uncertain,test.uncertain,test.name+' uncertainty');assert.equal(Boolean(result?.uncertaintyReason),test.uncertain,test.name+' reason presence');}
+  if(test.reason)assert.match(result.uncertaintyReason,new RegExp(test.reason),test.name+' reason');
 }
 console.log('PWA shell checks passed (not a device or security test).');
