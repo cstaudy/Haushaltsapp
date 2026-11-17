@@ -808,3 +808,16 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [ ] Optional Originalbeleg lokal datenschutzkonform speichern/verknüpfen; derzeit nur Buchungsdaten und Herkunft, nicht das Foto.
 - [ ] Bankabgleich mit eindeutiger Transaktions-ID, Status und Zuordnung entwickeln, statt nur heuristische Warnungen.
 - [ ] iPhone-Test: Konto mit 1.200 EUR Startstand, fiktiven 86,40-EUR-Beleg zuordnen, Ergebnis 1.113,60 EUR und Belegmarkierung prüfen.
+
+## 2026-11-17 – Zielarchitektur: Beleg, Ausgabe und Bankumsatz ohne Doppelabzug
+
+**Fachliche Entscheidung (Planung, noch nicht implementiert):** Belegfoto/OCR ist ein Nachweis und eine Quelle für einen Buchungsvorschlag, **kein eigenständiger zweiter Kontoumsatz**. Ausgaben erhalten stabile IDs, Betrag in Cent, Währung, Händler, Belegdatum, Kategorie, Konto-ID, Quelle, Prüfstatus und optional einen lokalen Beleg-Anhang. Bankumsätze erhalten separate IDs und providerseitige eindeutige Transaktionskennungen, Buchungs-/Wertstellungsdatum, Betrag, Währung, Konto-ID und Importzeitpunkt. Ein Zuordnungsdatensatz verknüpft einen Bankumsatz mit einer bestehenden Ausgabe, statt eine zweite Ausgabe zu erzeugen.
+
+**Kontostände:** Den von der Bank gemeldeten Ist-Stand getrennt vom prognostizierten verfügbaren Stand darstellen. Der Prognosewert berücksichtigt nur noch nicht im Bank-Ist-Stand enthaltene vorgemerkte Ausgaben; ein bereits verbuchter Bankumsatz darf nicht nochmals abgezogen werden. Statusübergänge: Beleg geprüft/vorgemerkt → möglicher Banktreffer → vom Nutzer bestätigt/abgeglichen; unklare Fälle manuell klären. Bankseitige Transaktions-ID plus Konto zur idempotenten Importsicherung; Betrag, Datumsspanne, Händler und Referenz nur als Matching-Indizien. Teilzahlungen, Erstattungen, Bargeld, Kreditkarten und zeitversetzte Abbuchungen gesondert behandeln. Beim ersten Bankimport eine klare Saldo-Baseline definieren, um historische Ausgaben nicht erneut zu verrechnen.
+
+**Belegablage:** Datenschutzfreundliche lokale Speicherung optional mit Vorschau und Löschfunktion evaluieren; bei mehreren Geräten später verschlüsselte Synchronisierung mit expliziter Zustimmung. OCR-Text und Metadaten getrennt vom Originalbild verwalten. Aktuell speichert die Demo das Foto **nicht dauerhaft** und besitzt **keine Bankanbindung**.
+
+- [ ] Datenmodell und Statusübergänge mit Tests für Doppelimport, gleiche Beträge, Erstattung, Teilzahlung und fehlende Zuordnung implementieren.
+- [ ] Bank-Ist-Stand und Prognose getrennt anzeigen; Bestandsdatenmigration/Startsaldo abstimmen.
+- [ ] Sichere Belegablage mit Aufbewahrungs- und Löschkonzept entwerfen.
+- [ ] Erst danach regulierte Bankanbindung und Anbieter-/Datenschutzprüfung durchführen.
