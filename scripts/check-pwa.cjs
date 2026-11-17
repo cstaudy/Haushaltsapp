@@ -2,6 +2,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
 const root = path.resolve(__dirname, '..', 'docs/browser-test');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const html = read('index.html');
@@ -76,4 +77,10 @@ assert.doesNotMatch(publicHtml,/pilot-login\.html|\/auth\/login|Bearer /);
 assert.doesNotMatch(publicWorker,/pilot-login\.html/);
 assert.match(publicWorker,/public-demo-v1/);
 for(const file of ['index.html','manifest.webmanifest','icon.svg','service-worker.js'])assert.ok(fs.existsSync(path.join(publicDemoRoot,file)));
+for (const [name,source] of [['offline demo',html],['public demo',publicHtml],['pilot login',pilotLogin]]) {
+  const scripts=[...source.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/g)];
+  assert.ok(scripts.length>0,name+' must contain inline scripts');
+  for (const [,code] of scripts) new vm.Script(code,{filename:name+'.js'});
+}
+for (const [name,source] of [['offline worker',sw],['public worker',publicWorker]])new vm.Script(source,{filename:name+'.js'});
 console.log('PWA shell checks passed (not a device or security test).');
