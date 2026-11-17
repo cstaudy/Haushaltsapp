@@ -549,3 +549,11 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [x] Drei Verhaltenstests für beide Betragsformate und Datumszeile ergänzen (`3106a36`).
 - [ ] Weitere internationale Schreibweisen und OCR-Fehlerbilder mit fiktiven Belegen testen.
 - [ ] Zuverlässige lokale OCR für iPhone-Fotos und PDFs entwickeln und am Gerät prüfen.
+
+## 2026-11-17 – Zweizeilige Belegbeträge
+
+- [x] Summenüberschriften unmittelbar vor einer Betragszeile berücksichtigen (`3e296d5`).
+- [x] Zweizeilige Steuer-/Bargeld-/Zahlungsangaben von Gesamtbeträgen abgrenzen.
+- [x] Drei fiktive Verhaltenstests ergänzen (`f4bd923`).
+- [ ] OCR-bedingte Zeilenumbrüche mit weiteren synthetischen Belegen prüfen.
+- [ ] Foto-/PDF-OCR für iPhone lokal und datenschutzgerecht entwickeln und am Gerät testen.
