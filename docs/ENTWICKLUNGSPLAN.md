@@ -565,3 +565,11 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [x] Fehlendes `createImageBitmap` abfangen und Test-Assertions ergänzen (`5782690`).
 - [ ] Kamera-/Navigationswechsel und Abbruch auf einem echten iPhone testen.
 - [ ] Verlässliche lokale Foto-/PDF-OCR entwickeln und Datenschutz-/Offlineverhalten prüfen.
+
+## 2026-11-17 – Belegvorschlag an Quelltext binden
+
+- [x] Bei Änderungen am Belegtext den bisherigen Buchungsvorschlag verwerfen (`3e00052`).
+- [x] Laufende asynchrone Erkennung bei Textänderungen ungültig machen und erneute Auswertung verlangen.
+- [x] PWA-Assertions für den Ablauf ergänzen (`f46d756`).
+- [ ] Browser- und iPhone-Test für Textänderung während laufender Erkennung.
+- [ ] Zuverlässige lokale Foto-/PDF-OCR entwickeln und am Gerät prüfen.
