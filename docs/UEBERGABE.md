@@ -644,3 +644,7 @@ Der CI-Lauf für `e9d568e` ist fehlgeschlagen: Der neue PWA-Test erwartete einen
 ## 2026-11-17 – Kameraabbruch und nicht darstellbare Bilder
 
 **Commits:** `8e5b7b1712224bbf8b19a788be5db1f6a08236a7`, `28ecb23ec785e86a833afc9ebea4e7f4c07b73b0`. Beim Abbrechen des Datei-/Kamera-Dialogs ohne gewählte Datei wird die laufende OCR-Anfragenummer nicht mehr erhöht und der bisherige Belegvorschlag bzw. die Bildvorschau bleibt erhalten. Ein Bildladefehler in der lokalen Vorschau zeigt jetzt einen lesbaren Hinweis auf ein nicht unterstütztes Bildformat sowie JPEG/PNG oder manuelle Eingabe als Alternativen. Die Fehlermeldung berücksichtigt inzwischen ungültig gewordene Erkennungsanfragen. Statische Regressionstests ergänzt. Keine echte Geräteprüfung und keine plattformübergreifende OCR-Engine.
+
+## 2026-11-17 – Belegbild unabhängig vom Text entfernen
+
+**Commits:** `f61a4d2d8428d5f6a892ca33cf77287d7938fb01`, `4509bb48a0b2ca0eab5339af08973ca22290dddb`. Die lokale Belegbild-Vorschau besitzt in beiden Renderpfaden die Schaltfläche „Bildvorschau entfernen“. Der Klick invalidiert eine noch laufende OCR-Anfrage, entfernt die Bildvorschau und widerruft die temporäre Objekt-URL, ohne `scanText` oder den vorhandenen Prüfvorschlag zu löschen. Statische PWA-Assertions prüfen die beiden Buttons und den Abbruchpfad. Es wird kein Belegbild auf einen Server hochgeladen. Funktion noch nicht auf realem iPhone oder Android getestet; ausschließlich fiktive Belege.
