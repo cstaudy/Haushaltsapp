@@ -498,3 +498,5 @@ Eine zuverlässige Haushalts-Finanzapp für den Projektinhaber und seine Freundi
 **Ehrlicher Deploy-Status:** Zum Zeitpunkt der letzten Abfrage `build_in_progress`, **noch kein bestätigter Live-/Browserabruf**. Es werden nur statische Demo-Dateien mit erfundenen Daten veröffentlicht, keine Pilot-Login-Seite, kein Backend, keine echten Konten. GitHub-Repo bleibt privat.
 
 **Nächste Schritte:** Deploy bis `live` prüfen, HTTPS-Seite tatsächlich öffnen, iPhone-Safari und PWA-Installation testen; Fehler beheben. CI-/Backend-Tests bleiben gesondert unbestätigt. Keine echten Finanzdaten oder Bankverbindungen.
+
+**Deploy-Nachprüfung:** Render meldete für `dep-dbtpi9gn74is73efuedg` anschließend `live` (Fertigstellung 2026-11-17T00:01:11Z). Ein separater Safari-/iPhone-Abruf ist noch nicht erfolgt.
