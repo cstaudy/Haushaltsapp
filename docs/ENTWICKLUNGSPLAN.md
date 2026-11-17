@@ -631,3 +631,10 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [x] Temporäre Objekt-URL und Bildressourcen freigeben, veraltete Erkennung verwerfen; statische Prüfungen ergänzen (`67e1c2f`).
 - [ ] Browserübergreifende lokale OCR ohne `TextDetector` implementieren.
 - [ ] Auf echten iPhone- und Android-Geräten testen, inklusive HEIC, JPEG und PDF.
+
+## 2026-11-17 – OCR-Verfügbarkeit ehrlich anzeigen
+
+- [x] Im Belegdialog lokale `TextDetector`-Verfügbarkeit zur Laufzeit anzeigen (`9d1e1f0`).
+- [x] Ohne OCR auf Texteingabe/Beispielbeleg verweisen und PDF-Grenzen erklären (`0c59896`).
+- [ ] Eine gemeinsame lokale OCR-Engine für iOS Safari und Android Chrome bereitstellen.
+- [ ] Fähigkeitsanzeige und Erkennungsablauf auf beiden realen Plattformen testen.
