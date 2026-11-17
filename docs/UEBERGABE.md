@@ -548,3 +548,7 @@ Der CI-Lauf für `e9d568e` ist fehlgeschlagen: Der neue PWA-Test erwartete einen
 ## 2026-11-17 – Belegerfassung nur auf Wunsch anzeigen
 
 **Commits:** `d70920af7ec9ad2c600044b485c261badde20e77`, `e5a303b10f923c133719c3b4d9bec2768810fbb0`. Das Belegformular ist in der öffentlichen Demo standardmäßig verborgen. Es wird nur durch „Beleg erfassen“ auf Start/Finanzen geöffnet und kann mit „Schließen“ verlassen werden. Bei Wechsel zu anderer Navigation bzw. manueller Bearbeitung wird das Formular ausgeblendet; ungespeicherter Belegtext wird beim expliziten Schließen verworfen. Statische PWA-Prüfungen für Öffnen/Schließen ergänzt. Vorheriger CI-Lauf `44062988375` war erfolgreich. Aktuelle CI und iPhone-Gerätetest noch prüfen; keine verlässliche Safari-/PDF-OCR und weiterhin nur fiktive Daten.
+
+## 2026-11-17 – Belegbetrag plausibler priorisieren
+
+**Commits:** `051ab7f87249f7eca19da5a748e1d555c3fb55ca`, `1a70e15054fb3240b36fdb4575d4886b5ec9352b`. Der lokale heuristische Parser der öffentlichen Demo priorisiert Zeilen mit „Gesamt“, „Endsumme“, „Total“, „Zu zahlen“, „Zahlbetrag“ und „Endbetrag“ gegenüber reinen Betragszeilen; Steuer-, Netto-, Rabatt-, Rückgeld- und Zahlungszeilen erhalten eine negative Gewichtung. Die Erkennung bleibt heuristisch, nicht OCR, und kann bei ungewöhnlichen Belegen falsche Beträge liefern. Der Nutzer muss den Vorschlag vor dem Speichern prüfen. PWA-Statischprüfung erweitert. Vorheriger CI-Lauf `44063117046` war erfolgreich; neuer CI-Lauf muss noch bestätigt werden. Keine echten Finanzdaten und kein iPhone-Gerätetest.
