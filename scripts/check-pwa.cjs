@@ -119,6 +119,11 @@ assert.equal((publicHtml.match(/data-action="remove-scan-image"/g)||[]).length,2
 assert.match(publicHtml,/if\(act==='remove-scan-image'\)\{scanRequest\+\+;clearScanPreview\(\)/);
 assert.match(publicHtml,/Bereits eingegebener Belegtext bleibt erhalten/);
 assert.match(publicHtml,/Dieses Bildformat kann hier nicht angezeigt werden/);
+assert.match(publicHtml,/scanPreviewUrl='',scanPreviewError=false/);
+assert.match(publicHtml,/scanPreviewError=false;if\(scanPreviewUrl\)/);
+assert.match(publicHtml,/scanPreviewError\?'Dieses Bildformat kann hier nicht angezeigt werden/);
+assert.match(publicHtml,/const image=document\.querySelector\('#scan-image-preview img'\)/);
+assert.match(publicHtml,/if\(!scanOpen\|\|scanPreviewError\)return;scanPreviewError=true/);
 assert.match(publicHtml,/Bitte ein JPEG- oder PNG-Bild wählen/);
 assert.match(publicHtml,/if\(!scanOpen\)clearScanPreview\(\)/);
 assert.match(publicHtml,/scanPreviewUrl=URL\.createObjectURL\(file\)/);
