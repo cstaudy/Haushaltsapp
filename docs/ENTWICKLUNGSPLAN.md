@@ -799,3 +799,12 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [x] Fiktive Verhaltensprüfungen ergänzen; Tierarztpraxis gegen allgemeine Arztpraxis abgrenzen (`fceb448`, `8ebc1b6`, `800aad4`).
 - [ ] Auf iPhone Safari Tierarztpraxis-Beleg und SPAR-Beleg testen: vorgeschlagene Kategorie, Datum, Betrag, Konto und Ausgabenübersicht.
 - [ ] Kategorisierung bei fehlerhafter OCR, Mischbelegen und individuellen Kategorien weiter verbessern.
+
+## 2026-11-17 – Belegkennzeichnung und Schutz vor Doppelabzug
+
+- [x] Nach OCR bestätigte Buchungen als Belegbuchung kennzeichnen und in Finanzen sichtbar machen (`c8df878`).
+- [x] Bei gleichem Konto, Tag und Betrag vor möglichem Duplikat warnen (`c8df878`).
+- [x] PWA-Prüfungen zur Belegherkunft und Dublettenwarnung ergänzen (`9fbd86f`).
+- [ ] Optional Originalbeleg lokal datenschutzkonform speichern/verknüpfen; derzeit nur Buchungsdaten und Herkunft, nicht das Foto.
+- [ ] Bankabgleich mit eindeutiger Transaktions-ID, Status und Zuordnung entwickeln, statt nur heuristische Warnungen.
+- [ ] iPhone-Test: Konto mit 1.200 EUR Startstand, fiktiven 86,40-EUR-Beleg zuordnen, Ergebnis 1.113,60 EUR und Belegmarkierung prüfen.
