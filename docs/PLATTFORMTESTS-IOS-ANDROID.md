@@ -56,10 +56,14 @@ Datum: _offen_ · Tester: _offen_ · Gerät/OS: _offen_ · Browser/Version: _off
 
 | Prüfpunkt | iPhone Safari | iPhone PWA | Android Chrome | Android PWA |
 | --- | --- | --- | --- | --- |
-| OCR-Selbsttest: TESTMARKT / Datum / 24,90 | offen | offen | offen | offen |
+| OCR-Selbsttest: TESTMARKT / Datum / 24,90 | nicht unterstützt – TextDetector fehlt (Fallback noch zu prüfen) | offen | offen | offen |
 | JPEG/PNG-Vorschau aus echten fiktiven Testbildern | offen | offen | offen | offen |
 | OCR-Ergebnis in Belegerfassung gegen Bild prüfen | offen | offen | offen | offen |
 | HEIC/HEIF: Vorschau oder verständlicher Fallback | offen | offen | offen | offen |
 | Dateifehler und Abbruch/Wechsel | offen | offen | offen | offen |
 
 **Ergebnisprotokoll pro Lauf:** Datum/Uhrzeit, Gerät, OS-Version, Browser-Version, Browser oder PWA, Prüfpunkt, Ergebnis (`bestanden`, `fehlgeschlagen`, `nicht unterstützt – Fallback geprüft`, `nicht getestet`), erkannter Text ohne persönliche Daten, erwartetes Ergebnis, tatsächliches Ergebnis, reproduzierbare Schritte. Erst nach echten Läufen „offen“ ändern. Der synthetische OCR-Test ersetzt keine vollständigen Foto-/Kamera-/Bilddecoder-Tests.
+
+### Echtes Testergebnis: iPhone Safari – 2026-11-17
+
+Vom Testenden zurückgemeldet: **„iPhone Safari OCR-Test: Nicht unterstützt – TextDetector fehlt.“** Die synthetische OCR-Diagnose konnte mangels Browser-API nicht ausgeführt werden. **Status: nicht unterstützt; manueller Fallback in der Belegerfassung noch nicht auf diesem Gerät bestätigt.** iPhone-Modell, iOS-Version und Safari-Version noch unbekannt. Keine Aussage über JPEG-/HEIC-Bildanzeige, Kamera, iPhone-PWA oder Android möglich. Kein OCR-Erfolg behauptet. Nächster Schritt: fiktives JPEG/HEIC in Safari auswählen, Bildvorschau und manuelle Eingabe testen; danach plattformübergreifende lokale OCR evaluieren.
