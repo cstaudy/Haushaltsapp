@@ -490,3 +490,11 @@ Eine zuverlässige Haushalts-Finanzapp für den Projektinhaber und seine Freundi
 **Hosting:** Render-Static-Site-Erstellung versucht, aber **nicht durchgeführt**: Render verlangt zuerst die ausdrückliche Bestätigung des Arbeitsbereichs. Einziger angezeigter Arbeitsbereich: `My Workspace` (`tea-da5cvhgu01pc73eqrbe0`). Kein öffentlicher HTTPS-Link vorhanden. Privates GitHub-Repository bleibt privat. Keine echte Synchronisierung, keine Bankverbindung, nur fiktive Daten.
 
 **Tests:** Statische Prüfungen ergänzt, nicht ausgeführt; keine bestätigten CI-/Gerätetests. **Nächste Schritte:** Nutzerbestätigung für Render-Arbeitsbereich einholen; anschließend Static Site aus privatem Repository mit Publish Path `public-demo` bereitstellen und echten HTTPS-Link verifizieren. Weiterhin keine echten Daten.
+
+## 2026-11-17 – Öffentliche Demo auf Render angelegt
+
+**Nutzerfreigabe:** Arbeitsbereich `My Workspace` ausdrücklich bestätigt. **Render-Static-Site** `haushaltsplaner-vorschau` im Arbeitsbereich `tea-da5cvhgu01pc73eqrbe0` erstellt, Service `srv-dbtpi98n74is73efudl0`, Deploy `dep-dbtpi9gn74is73efuedg`. URL: https://haushaltsplaner-vorschau.onrender.com ; Dashboard: https://dashboard.render.com/static/srv-dbtpi98n74is73efudl0 . Quelle: privates GitHub-Repo `cstaudy/Haushaltsapp`, Branch `main`, Publish Path ausschließlich `public-demo`, automatisches Deployment bei Commit aktiviert.
+
+**Ehrlicher Deploy-Status:** Zum Zeitpunkt der letzten Abfrage `build_in_progress`, **noch kein bestätigter Live-/Browserabruf**. Es werden nur statische Demo-Dateien mit erfundenen Daten veröffentlicht, keine Pilot-Login-Seite, kein Backend, keine echten Konten. GitHub-Repo bleibt privat.
+
+**Nächste Schritte:** Deploy bis `live` prüfen, HTTPS-Seite tatsächlich öffnen, iPhone-Safari und PWA-Installation testen; Fehler beheben. CI-/Backend-Tests bleiben gesondert unbestätigt. Keine echten Finanzdaten oder Bankverbindungen.
