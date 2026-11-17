@@ -751,3 +751,12 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [ ] Abbruch der Kameraaufnahme prüfen.
 - [ ] HEIC/HEIF-Dateityp und automatische lokale OCR separat testen.
 - [ ] iPhone-PWA und Android weiter prüfen.
+
+## 2026-11-17 – Tesseract.js als Safari-OCR-Experiment
+
+- [x] Opt-in-Schaltfläche für lokale OCR nach gültiger Bildauswahl (`4b81444`, `d34e0cb`).
+- [x] Deutsches Tesseract.js-Modell mit Lade-/Fortschrittsanzeige und Übernahme in bestehende Belegprüfung angebunden (`4b81444`).
+- [x] Regressionstests ergänzt und veraltete Assertion korrigiert (`5147000`, `783feee`).
+- [ ] Auf echtem iPhone in Safari mit fiktivem PNG-Beleg testen: Laden, OCR-Werte, Geschwindigkeit, Fehler und Fallback.
+- [ ] Tesseract-Artefakte für Offlinebetrieb und Datenschutz möglichst selbst hosten statt CDN; Versionen fixieren und Sicherheitsprüfung.
+- [ ] Danach iPhone-PWA und Android separat prüfen.
