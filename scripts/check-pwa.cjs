@@ -86,6 +86,9 @@ assert.match(publicHtml,/input\.setAttribute\('capture','environment'\)/);
 assert.match(publicHtml,/scanDraft=extractReceipt\(scanText\)/);
 assert.match(publicHtml,/accept="image\/\*,application\/pdf"/);
 assert.match(publicHtml,/extractReceipt/);
+assert.match(publicHtml,/request!==scanRequest\|\|!scanOpen/);
+assert.match(publicHtml,/bitmap\.close\?\.\(\)/);
+assert.match(publicHtml,/validCalendarDate\(date\)/);
 assert.match(publicHtml,/kartenzahlung\|barzahlung/);
 assert.match(publicHtml,/score:\(total\?10:0\)-\(negative\?15:0\)/);
 assert.match(publicHtml,/id="scan-review"/);
@@ -117,6 +120,12 @@ assert.ok(parserStart>0&&parserEnd>parserStart&&moneyStart>0,'Receipt parser sou
 const parserContext=vm.createContext({data:{categories:['Lebensmittel','Mobilität','Gesundheit']},Date});
 vm.runInContext(publicHtml.slice(moneyStart,moneyEnd)+'\n'+publicHtml.slice(parserStart,parserEnd)+'\nthis.testReceipt=extractReceipt;',parserContext);
 const receipt=parserContext.testReceipt;
+const dateStart=publicHtml.indexOf('const validCalendarDate=date=>');
+const dateEnd=publicHtml.indexOf('\n',dateStart);
+assert.ok(dateStart>0&&dateEnd>dateStart);
+vm.runInContext(publicHtml.slice(dateStart,dateEnd)+'\nthis.testCalendarDate=validCalendarDate;',parserContext);
+for(const [value,expected] of [['2024-02-29',true],['2026-02-29',false],['2026-04-31',false],['2026-11-17',true],['2026-13-01',false]])assert.equal(parserContext.testCalendarDate(value),expected,value);
+
 const cases=[
   {name:'total before card payment',input:'BILLA\n12.11.2026\nNetto 20,75\nMwSt 4,15\nGesamt 24,90\nKartenzahlung 24,90',amount:2490,date:'2026-11-12'},
   {name:'sum beats cash tendered',input:'SPAR\nEndsumme 9,80\nGegeben 20,00\nRückgeld 10,20',amount:980},
