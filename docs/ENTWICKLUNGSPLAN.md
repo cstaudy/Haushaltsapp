@@ -645,3 +645,10 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [x] Existenz und Kernthemen der Matrix in der PWA-CI absichern (`e021ac1`).
 - [ ] Testmatrix auf realen iPhone- und Android-Geräten ausfüllen und Abweichungen beheben.
 - [ ] Browserübergreifende lokale OCR ohne `TextDetector` implementieren und testen.
+
+## 2026-11-17 – Belegbild ohne OCR nutzbar
+
+- [x] Lokale Bildvorschau für ausgewählte Belegfotos als manuelle Alternative bei fehlender OCR (`df46c5d`).
+- [x] Temporäre Bild-URLs beim Wechseln/Schließen freigeben und Regressionstests ergänzen (`824db6e`).
+- [ ] Bildvorschau auf realen iPhones und Android-Geräten testen, einschließlich HEIC/HEIF und großer Bilder.
+- [ ] Plattformübergreifende OCR-Engine unabhängig von `TextDetector` integrieren.
