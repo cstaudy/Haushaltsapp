@@ -688,3 +688,7 @@ Der Testende bestätigt mit dem künstlich erzeugten TESTMARKT-PNG-Beleg (5,77 E
 ## 2026-11-17 – Foto-Vorschau auf iPhone anhand Screenshot bestätigt
 
 Screenshot des Testenden zeigt ein Stuhlfoto sichtbar in der Belegbild-Vorschau sowie „Bildvorschau entfernen“. Als **erfolgreiche Bildanzeige** protokolliert (`3b4211aab4c13a8a413c639c8b4b510837c18589`). Originalformat (HEIC/JPEG), exakter Browser-/PWA-Modus und OCR sind daraus nicht abzuleiten. Der HEIC-Test bleibt offen. Keine echte Texterkennung bestätigt.
+
+## 2026-11-17 – iPhone-Fotoimport: Aufnahme und Galerie getrennt
+
+Der Testende hat das Stuhlfoto mit der iPhone-Kamera aufgenommen und anschließend über Medien/Galerie in der App ausgewählt. Damit ist der **Galerieimport eines zuvor aufgenommenen Fotos** bestätigt, nicht die app-interne Kamera-Schaltfläche. Die Testmatrix wurde entsprechend präzisiert (`8fa30f2533ebc6f05116ba5521b864149f312bba`). HEIC-Originalformat und OCR bleiben offen.
