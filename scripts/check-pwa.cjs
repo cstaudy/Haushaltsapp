@@ -143,6 +143,9 @@ const cases=[
   {name:'leap day recognized',input:'Markt\n29.02.2024\nTotal 6,20',amount:620,date:'2024-02-29'},
   {name:'negative-only lines ignored',input:'NETTO 15,00\nMWST 3,00',amount:null},
   {name:'no monetary value',input:'Ein Beleg ohne Beträge',amount:null},
+  {name:'grouped euro thousands',input:'Beispielmarkt\nGesamt 1.234,56 EUR',amount:123456,uncertain:false},
+  {name:'grouped space thousands',input:'Beispielmarkt\nGesamt 1 234,56 EUR',amount:123456,uncertain:false},
+  {name:'date must not be an amount',input:'Markt\n12.11.2026',amount:null},
   {name:'ambiguous totals flagged',input:'Markt\nGesamt 12,00\nGesamt 15,00',amount:1500,uncertain:true},
   {name:'only prices flagged',input:'Markt\nBrot 2,50\nMilch 3,20',amount:320,uncertain:true},
   {name:'clear total not flagged',input:'Markt\nBrot 2,50\nGesamt 2,50',amount:250,uncertain:false}
