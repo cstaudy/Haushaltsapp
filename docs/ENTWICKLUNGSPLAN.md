@@ -658,3 +658,10 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [x] Alte Belegbild-Vorschau beim erneuten Import oder Wechsel auf PDF/ungültige Datei entfernen (`85c6931`).
 - [x] DOM-Bereinigung und eindeutige Vorschau-ID statisch prüfen (`fbab13c`).
 - [ ] Mehrfachen Dateiwechsel und Kameraabbruch auf iPhone und Android testen.
+
+## 2026-11-17 – Mobile Kamera- und Dateiauswahl
+
+- [x] Abbruch der Dateiauswahl ohne Verlust des vorhandenen Belegs behandeln (`8e5b7b1`).
+- [x] Nicht darstellbare Bilder verständlich erklären und JPEG/PNG als Alternative nennen (`8e5b7b1`).
+- [x] Statische Regressionstests für Abbruch und Bildfehler ergänzen (`28ecb23`).
+- [ ] Kameraabbruch und nicht unterstützte Bildformate auf echten iPhones und Android-Geräten prüfen.
