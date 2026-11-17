@@ -624,3 +624,7 @@ Der CI-Lauf für `e9d568e` ist fehlgeschlagen: Der neue PWA-Test erwartete einen
 ## 2026-11-17 – Bild-Decodierung ohne createImageBitmap
 
 **Commits:** `c64190a1fd2cf330c89f753f2a77c9f1cb092c02`, `67e1c2fad2ef85052bbeec7c1e5b12b78e8c14fa`. Bei vorhandener nativer `TextDetector`-API, aber fehlendem `createImageBitmap`, wird das Bild alternativ lokal per `Image` und temporärer `URL.createObjectURL` geladen. Die Objekt-URL wird nach dem Laden oder Fehler per `finally` widerrufen; ImageBitmap wird bei Verwendung geschlossen. Laufende Erkennung wird nach dem Laden und nach `detect` gegen die Anfragenummer und den offenen Dialog geprüft. Statische PWA-Assertions prüfen beide Wege und Aufräumlogik. **Kein vollständiges OCR auf iOS:** fehlt `TextDetector`, bleibt die manuelle Texteingabe. Kein Bild-Upload; ausschließlich fiktive Belege. Reale iOS-/Android-Gerätetests stehen aus.
+
+## 2026-11-17 – OCR-Fähigkeit im Browser transparent anzeigen
+
+**Commits:** `9d1e1f0bda3f5b8a6fe887b6f8c2c3c0c0ccf11d`, `0c59896bf5812879481c1828973a17c4d26f392d`. Im Belegdialog zeigt ein `role=status`-Hinweis abhängig von der tatsächlichen `TextDetector`-Verfügbarkeit an, ob die experimentelle lokale Foto-Texterkennung angeboten wird. Ohne API verweist die Vorschau auf manuelle Texteingabe oder fiktiven Beispielbeleg; PDF-Text wird ausdrücklich als nicht automatisch erkannt gekennzeichnet. Keine plattformabhängige Erfolgsgarantie und keine neue OCR-Engine. Statische PWA-Prüfungen ergänzt. Kein Upload; nur fiktive Belege. Geräteprüfungen auf iOS/Android offen.
