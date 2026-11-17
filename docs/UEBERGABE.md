@@ -604,3 +604,7 @@ Der CI-Lauf für `e9d568e` ist fehlgeschlagen: Der neue PWA-Test erwartete einen
 ## 2026-11-17 – Mehrdeutige Summenzeilen warnen
 
 **Commits:** `f09390abb52fe653d1b60c85ba5593c036a147f1`, `37719f7826d238aa86decfcd8466f0d124ff68f9`. Enthält dieselbe Belegzeile wie der gewählte Gesamtbetrag noch einen anderen Geldbetrag, markiert der Parser den Vorschlag nun als unsicher (`uncertain=true`). Der bestehende Warnhinweis fordert dann zum Vergleich mit dem Originalbeleg auf; eine identische Betragswiederholung allein erzeugt keine zusätzliche Warnung. Zwei fiktive Verhaltenstests ergänzen dies. Weiterhin keine automatische Speicherung, keine neue OCR und kein echter iPhone-Test; ausschließlich fiktive Belege verwenden.
+
+## 2026-11-17 – Abgeschnittene Zahlen nicht als Geldbeträge übernehmen
+
+**Commits:** `a5c1f29d29d582a377d867d4c0ecaa0e8e64675d`, `d3a8eaf4063923efaad07a2da850ce744b252ef6`. Die Belegtext-Auswertung verwirft einen gefundenen Geldbetrags-Teilstring, wenn unmittelbar davor oder danach eine weitere Ziffer, ein Punkt oder Komma steht. Damit werden aus zu langen ungruppierten Zahlen oder Belegnummern keine verkürzten vermeintlichen Geldbeträge. Drei fiktive Regressionstests prüfen ungruppierte siebenstellige Beträge, lange Belegnummern und einen zu großen gruppierten Betrag. Die Demo bleibt auf Beträge unter 1 Mio. Euro begrenzt. Keine neue OCR, kein echter iPhone-Test, keine realen Finanzdaten.
