@@ -436,3 +436,12 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [x] **Erfolgreiche GitHub Actions belegt:** Runs [43985322364](https://github.com/cstaudy/Haushaltsapp/actions/runs/43985322364) und [43985335177](https://github.com/cstaudy/Haushaltsapp/actions/runs/43985335177) beide `success` (Backend und statische PWA-Checks).
 - [ ] Interaktive Browser-/iPhone-Safari-Abnahme der Demo (Navigation, Einträge, Bearbeitung, Reset, Export, Cache-Update) durchführen; CI-Syntaxprüfung allein ist kein End-to-End-Test.
 - [ ] Backend-Pilot mit zwei streng getrennten Identitäten über geprüftes HTTPS, Berechtigungen, Synchronisierung und Backup/Restore abnehmen; keine echten Finanzdaten vor Freigabe.
+
+## 2026-11-17 – Bedienung vereinfachen und Dokumenterfassung vorbereiten
+
+- [x] Öffentliche Demo: untere Navigation auf Start, Finanzen und Mehr reduzieren; Konten, Fixkosten, Kategorien als Unterbereiche erhalten (`dc60e3c`).
+- [x] Schnellaktionen für neue Buchung und Belegerfassung, Bild-/PDF-Auswahl, Textimport, Vorschlag und manuell bestätigte Buchung ergänzen.
+- [x] Lokale TextDetector-Erkennung bei Browser-Unterstützung nutzen, ohne Bilder hochzuladen.
+- [ ] Robuste OCR für iPhone-Safari und PDFs mit überprüftem Datenschutzkonzept implementieren; aktuell kein verlässliches automatisches Auslesen dieser Dateien.
+- [ ] Doppelte Buchungen verhindern, Vorschläge anhand echter (nur mit Freigabe verwendeter) Testbelege validieren, Kamera- und Dateiauswahl auf iPhone testen.
+- [ ] Synchronisierte Zwei-Personen-App weiterhin getrennt und sicher entwickeln; öffentliche Demo nur mit fiktiven Daten verwenden.
