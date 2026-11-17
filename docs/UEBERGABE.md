@@ -596,3 +596,7 @@ Der CI-Lauf für `e9d568e` ist fehlgeschlagen: Der neue PWA-Test erwartete einen
 ## 2026-11-17 – Datumsangaben innerhalb von Belegzeilen
 
 **Commits:** `5d85c42c78ca1dd8eafd540e13d237b3c833cdb7`, `153096f60b6b98c64b6347a6f85241b81d66065f`. Der Parser blendet Datumsangaben `DD.MM.YYYY`, `DD/MM/YYYY` oder `DD-MM-YYYY` innerhalb einer Zeile vor der Betragssuche aus, sodass `Datum 12.11.2026` nicht fälschlich einen Geldbetrag erzeugt und `Datum 12.11.2026 Gesamt 7,80` weiterhin 7,80 erkennt. Drei zusätzliche fiktive Regressionstests prüfen beide Fälle und einen Einzelpreis neben dem Datum. Das verbessert nur die lokale Textauswertung, nicht Foto-/PDF-OCR; iPhone-Gerätetest offen. Nur fiktive Daten.
+
+## 2026-11-17 – Rechnungsbeträge erkennen
+
+**Commits:** `f6a004f2cdbc7667e34407903251e3c619b22bdf`, `badfc3909a31760c86fcc0137332d4d62db2a51e`. Die lokale Textauswertung erkennt zusätzlich die Summenbezeichnungen `Rechnungsbetrag`, `Fälliger Betrag` und `Zu bezahlen`, auch wenn der Betrag in der folgenden Zeile steht. Drei fiktive Regressionstests prüfen Rechnungsbetrag vs. Netto/MwSt, mehrzeilige Rechnungsbeträge mit Tausendergruppierung und `Zu bezahlen`. Bestehende manuelle Prüfung und explizite Speicherbestätigung bleiben unverändert. Keine Foto-/PDF-OCR hinzugefügt; nur fiktive Daten und kein echter iPhone-Test.
