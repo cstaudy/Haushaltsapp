@@ -638,3 +638,10 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [x] Ohne OCR auf Texteingabe/Beispielbeleg verweisen und PDF-Grenzen erklären (`0c59896`).
 - [ ] Eine gemeinsame lokale OCR-Engine für iOS Safari und Android Chrome bereitstellen.
 - [ ] Fähigkeitsanzeige und Erkennungsablauf auf beiden realen Plattformen testen.
+
+## 2026-11-17 – iOS-/Android-Abnahme verbindlich prüfbar
+
+- [x] [Testmatrix für iPhone Safari/PWA und Android Chrome/PWA](PLATTFORMTESTS-IOS-ANDROID.md) mit Testschritten und offenen Ergebnissen erstellen (`8ca726e`).
+- [x] Existenz und Kernthemen der Matrix in der PWA-CI absichern (`e021ac1`).
+- [ ] Testmatrix auf realen iPhone- und Android-Geräten ausfüllen und Abweichungen beheben.
+- [ ] Browserübergreifende lokale OCR ohne `TextDetector` implementieren und testen.
