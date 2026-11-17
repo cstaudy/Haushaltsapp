@@ -104,7 +104,7 @@ assert.match(publicHtml,/Fixkostenpläne zählen hier nicht als Zahlung/);
 
 assert.match(publicHtml,/source:'receipt',\.\.\.\(fixedId\?/);
 assert.match(publicHtml,/Fixkostenpläne können nur Ausgaben zugeordnet werden/);
-assert.match(publicHtml,/now.getMonth\(\)\+1/);
+assert.match(publicHtml,/d.getMonth\(\)\+1/);
 
 assert.match(publicHtml,/fixedId:fd.get\('fixedId'\)/);
 
