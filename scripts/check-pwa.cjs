@@ -108,4 +108,28 @@ for (const [name,source] of [['offline demo',html],['public demo',publicHtml],['
   for (const [,code] of scripts) new vm.Script(code,{filename:name+'.js'});
 }
 for (const [name,source] of [['offline worker',sw],['public worker',publicWorker]])new vm.Script(source,{filename:name+'.js'});
+// Behavioral regression tests: execute the real public-demo parser with fictional receipts.
+const parserStart=publicHtml.indexOf('const extractReceipt=text=>');
+const parserEnd=publicHtml.indexOf("\ndocument.addEventListener('click'",parserStart);
+const moneyStart=publicHtml.indexOf('const parseMoney=v=>');
+const moneyEnd=publicHtml.indexOf('\n',moneyStart);
+assert.ok(parserStart>0&&parserEnd>parserStart&&moneyStart>0,'Receipt parser source found');
+const parserContext=vm.createContext({data:{categories:['Lebensmittel','Mobilität','Gesundheit']},Date});
+vm.runInContext(publicHtml.slice(moneyStart,moneyEnd)+'\n'+publicHtml.slice(parserStart,parserEnd)+'\nthis.testReceipt=extractReceipt;',parserContext);
+const receipt=parserContext.testReceipt;
+const cases=[
+  {name:'total before card payment',input:'BILLA\n12.11.2026\nNetto 20,75\nMwSt 4,15\nGesamt 24,90\nKartenzahlung 24,90',amount:2490,date:'2026-11-12'},
+  {name:'sum beats cash tendered',input:'SPAR\nEndsumme 9,80\nGegeben 20,00\nRückgeld 10,20',amount:980},
+  {name:'tax line is not total',input:'APOTHEKE\nMwSt 3,00\nZu zahlen 18,00',amount:1800},
+  {name:'invalid calendar date ignored',input:'Markt\n31.02.2026\nGesamt 8,40',amount:840,date:''},
+  {name:'leap day recognized',input:'Markt\n29.02.2024\nTotal 6,20',amount:620,date:'2024-02-29'},
+  {name:'negative-only lines ignored',input:'NETTO 15,00\nMWST 3,00',amount:null},
+  {name:'no monetary value',input:'Ein Beleg ohne Beträge',amount:null}
+];
+for(const test of cases){
+  const result=receipt(test.input);
+  assert.equal(result?.amount??null,test.amount,test.name);
+  if(test.date!==undefined)assert.equal(result?.date,test.date,test.name+' date');
+  if(result)assert.equal(result.scope,'private',test.name+' privacy');
+}
 console.log('PWA shell checks passed (not a device or security test).');
