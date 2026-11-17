@@ -692,3 +692,7 @@ Screenshot des Testenden zeigt ein Stuhlfoto sichtbar in der Belegbild-Vorschau 
 ## 2026-11-17 – iPhone-Fotoimport: Aufnahme und Galerie getrennt
 
 Der Testende hat das Stuhlfoto mit der iPhone-Kamera aufgenommen und anschließend über Medien/Galerie in der App ausgewählt. Damit ist der **Galerieimport eines zuvor aufgenommenen Fotos** bestätigt, nicht die app-interne Kamera-Schaltfläche. Die Testmatrix wurde entsprechend präzisiert (`8fa30f2533ebc6f05116ba5521b864149f312bba`). HEIC-Originalformat und OCR bleiben offen.
+
+## 2026-11-17 – iPhone: Direkte Kameraaufnahme und Vorschau bestätigt
+
+Der Testende hat über die Kamera-Funktion der App direkt ein Foto aufgenommen; Screenshot zeigt das neue Bild in der lokalen Vorschau. Damit ist neben PNG-Import und Galerieimport auch der **direkte Kamera-Aufnahmeweg mit Bestätigung** auf dem getesteten iPhone erfolgreich. Dokumentiert in der Plattformmatrix (`351c71e4b03a56f17684be128a325cfada281408`). Kameraabbruch, tatsächliches HEIC/HEIF-Format, PWA, Android und automatische OCR sind weiterhin offen. `TextDetector` fehlt auf dem getesteten iPhone in Safari.
