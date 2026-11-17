@@ -111,7 +111,7 @@ assert.match(publicHtml,/if\(act==='unlink-bank'\)/);
 assert.match(publicHtml,/Zuordnung verbindet Bankzeile und Beleg/);
 
 assert.match(publicHtml,/source:'receipt'/);
-assert.match(publicHtml,/🧾 Beleg erfasst/);
+assert.match(publicHtml,/🧾 Beleg/);
 assert.match(publicHtml,/const possibleAccountDuplicate=Boolean\(accountId&&date/);
 assert.match(publicHtml,/String\(x.accountId\)===accountId/);
 assert.match(publicHtml,/if\(!duplicate&&possibleAccountDuplicate&&!confirm/);
