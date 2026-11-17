@@ -668,3 +668,7 @@ Der CI-Lauf für `e9d568e` ist fehlgeschlagen: Der neue PWA-Test erwartete einen
 ## 2026-11-17 – Verhaltenstests für Bildsignaturen
 
 **Commit:** `c1adbb6be8f95c82dc996a5d5d4ce584bd5d9d29`. `scripts/check-pwa.cjs` extrahiert die echte asynchrone Funktion `receiptImageSignature` aus `public-demo/index.html` und führt sie im Node-VM-Kontext mit synthetischen Bytefolgen aus. 13 Fälle: JPEG, PNG, WebP, GIF87a, GIF89a, BMP, HEIC, HEIX, MIF1, SVG, Text, leer, abgeschnittene PNG-Signatur. Erwartete Formate und Ablehnungen werden tatsächlich verglichen. Test läuft asynchron mit Fehlercode bei Fehlschlag. Synthetische Signaturen prüfen weder vollständige Bilddateien noch reale iOS-/Android-Decoder oder Dateiauswahl. Nur fiktive Testdaten.
+
+## 2026-11-17 – MIME-Typ gegen Bildsignatur abgleichen
+
+**Commits:** `b00e88328a0796d4016bdc466f6214b65d561251`, `f73ce92bb68f5be65792623a1d3ede48a0246cb5`. Nach der asynchronen Signaturprüfung wird ein vorhandener Bild-MIME-Typ mit dem tatsächlich erkannten Format verglichen. JPEG, PNG, WebP, GIF und BMP müssen übereinstimmen; HEIC/HEIF werden als gemeinsame `heif`-Familie behandelt. Bei Widerspruch erscheint ein klarer Hinweis, und es wird keine Bild-URL erstellt oder OCR gestartet. Bei leerem MIME-Typ bleibt der bisherige Dateiendungs-Fallback mit Signaturprüfung aktiv. Statische Regressionstests ergänzt. Dies ist keine vollständige Inhaltsprüfung, und echte iPhone-/Android-Tests stehen aus.
