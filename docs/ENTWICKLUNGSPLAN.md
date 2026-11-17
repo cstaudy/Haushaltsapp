@@ -744,3 +744,10 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [x] Aufnahme mit iPhone-Kamera und anschließender Galerieimport mit Bildvorschau bestätigt (`8fa30f2`).
 - [ ] „Kamera öffnen“ direkt aus der App testen.
 - [ ] HEIC/HEIF-Originalformat getrennt nachweisen.
+
+## 2026-11-17 – Direkte Kamera auf iPhone erfolgreich getestet
+
+- [x] „Kamera öffnen“, direktes Foto aufnehmen und Bildvorschau anzeigen auf iPhone Safari bestätigt (`351c71e`).
+- [ ] Abbruch der Kameraaufnahme prüfen.
+- [ ] HEIC/HEIF-Dateityp und automatische lokale OCR separat testen.
+- [ ] iPhone-PWA und Android weiter prüfen.
