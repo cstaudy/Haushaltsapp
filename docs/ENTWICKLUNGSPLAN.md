@@ -510,3 +510,11 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [x] Drei zusätzliche Verhaltenstests für unsichere und eindeutige Beträge ergänzen (`a20d8b6`).
 - [ ] Warnlogik anhand weiterer fiktiver Belegformate prüfen und Fehlalarme minimieren.
 - [ ] Zuverlässige OCR für iPhone-Fotos und PDF-Dokumente entwickeln; derzeit nur heuristische Textauswertung.
+
+## 2026-11-17 – Stabilität beim Belegimport
+
+- [x] Veraltete asynchrone TextDetector-Ergebnisse bei Schließen/neuer Erkennung verwerfen (`d59ece3`).
+- [x] Bitmap-Ressourcen sicher schließen und Status nach Render erhalten.
+- [x] Belegdatum vor Speicherung auf echte Kalendertage prüfen; statische und Datums-Regressionstests (`67ad00a`).
+- [ ] Echte iPhone-Tests für Kamera, Wechsel zwischen Belegen und Abbruch.
+- [ ] Lokale iPhone-/PDF-OCR implementieren und gesondert auf Datenschutz und Offlineverhalten prüfen.
