@@ -78,7 +78,7 @@ assert.doesNotMatch(publicWorker,/pilot-login\.html/);
 assert.match(publicWorker,/public-demo-v1/);
 for(const file of ['index.html','manifest.webmanifest','icon.svg','service-worker.js'])assert.ok(fs.existsSync(path.join(publicDemoRoot,file)));
 for (const [name,source] of [['offline demo',html],['public demo',publicHtml],['pilot login',pilotLogin]]) {
-  const scripts=[...source.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/g)];
+  const scripts=[...source.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)];
   assert.ok(scripts.length>0,name+' must contain inline scripts');
   for (const [,code] of scripts) new vm.Script(code,{filename:name+'.js'});
 }
