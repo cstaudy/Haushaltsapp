@@ -584,3 +584,7 @@ Der CI-Lauf für `e9d568e` ist fehlgeschlagen: Der neue PWA-Test erwartete einen
 ## 2026-11-17 – Zweizeilige Summen auf Belegen
 
 **Commits:** `3e296d5cde2e36e31805086e717abe51d10157b0`, `f4bd9238dd9f58b9e137765e3403e17c55681eaf`. Die Textauswertung der öffentlichen Demo berücksichtigt jetzt eine alleinstehende Summenüberschrift (`Gesamt:`, `Summe`, `Zu zahlen` usw.) unmittelbar vor der Betragszeile. Analog werden alleinstehende negative Überschriften (`MwSt:`, `Gegeben:`, `Kartenzahlung` usw.) beim Ranking abgewertet. Drei fiktive Regressionstests ergänzen das Verhalten. Es handelt sich weiterhin um heuristische Textauswertung, nicht um neue Foto-/PDF-OCR; iPhone-Gerätetests ausstehend. Keine echten Finanzdaten in die öffentliche Demo eingeben.
+
+## 2026-11-17 – OCR-Ergebnisse bei Navigation zuverlässig verwerfen
+
+**Commits:** `c0695ce70d200f9f1eb4a7b421cab0fdab907832`, `57826904e829d09d22a9fa920427e26296f251b1`. Der öffentliche Belegimport erhöht seine Anfragekennung jetzt auch beim Wechsel von Haupttabs, Unterbereichen, Einstellungen sowie beim Wechsel in die manuelle Buchung/Bearbeitung. Nach asynchronem `createImageBitmap` wird die Anfrage erneut geprüft, bevor `TextDetector.detect` beginnt; veraltete Bitmaps werden geschlossen. Fehlt `createImageBitmap`, erscheint wie bei fehlendem `TextDetector` der Hinweis auf die manuelle Texteingabe. Statische Tests für die Abbruchpunkte ergänzt. Der vorherige CI-Lauf `7fe984c` für zweizeilige Summen war erfolgreich. Noch keine echte iPhone-/PDF-OCR oder Gerätetests; nur fiktive Daten.
