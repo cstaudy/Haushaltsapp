@@ -719,3 +719,10 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [x] Schritt-für-Schritt-Protokoll und Ergebnistabelle für vier iOS-/Android-Umgebungen erstellen (`b72724d`).
 - [ ] Tatsächliche OCR-/Bildtests auf iPhone Safari, iPhone PWA, Android Chrome und Android PWA durchführen und Ergebnisse eintragen.
 - [ ] Fehlende Browser-OCR durch eine plattformübergreifende lokale Lösung ersetzen oder einen gleichwertigen Fallback nachweisen.
+
+## 2026-11-17 – iPhone-Safari-OCR-Befund
+
+- [x] Echtes Testergebnis dokumentiert: `TextDetector` auf dem getesteten iPhone in Safari nicht verfügbar (`327c1d3`).
+- [ ] Bildvorschau und manuellen Fallback mit fiktivem Foto auf demselben iPhone prüfen.
+- [ ] Alternative lokale OCR-Engine für Safari und Android auswählen und auf Geräten testen.
+- [ ] iPhone-PWA und Android getrennt prüfen; keine Gleichsetzung mit Safari-Test.
