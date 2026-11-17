@@ -453,3 +453,10 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [ ] Vollautomatische Belegerkennung auf iPhone/PDF datenschutzgerecht entwickeln; Moduswahl ist derzeit keine vollautomatische Verarbeitung.
 - [ ] Verlässliche Dublettenprüfung mit Datum, Händler und Belegidentität statt nur Namen/Betrag; Fehlalarme testen.
 - [ ] Freiwilligkeit, Bearbeitbarkeit, private Sichtbarkeit, keine Druckmechaniken und keine automatische Datenweitergabe als verbindliche Produktkriterien prüfen.
+
+## 2026-11-17 – Belegvorschläge bearbeitbar machen
+
+- [x] Vorschläge vor dem Speichern für Beschreibung, Betrag, Datum, Kategorie und private/gemeinsame Kennzeichnung bearbeiten (`e62e7b5`).
+- [x] Einfache Datumsableitung aus Belegtext und Datum als weiteres Merkmal bei Dublettenwarnung.
+- [ ] Datumserkennung robust validieren (unmögliche Kalendertage, verschiedene Formate); OCR und PDF-Import iPhone-tauglich machen.
+- [ ] Echte iPhone-Interaktion und Bestätigungsschritte testen; bis dahin nur fiktive Daten.
