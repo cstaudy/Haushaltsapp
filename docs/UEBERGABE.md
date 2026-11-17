@@ -588,3 +588,7 @@ Der CI-Lauf für `e9d568e` ist fehlgeschlagen: Der neue PWA-Test erwartete einen
 ## 2026-11-17 – OCR-Ergebnisse bei Navigation zuverlässig verwerfen
 
 **Commits:** `c0695ce70d200f9f1eb4a7b421cab0fdab907832`, `57826904e829d09d22a9fa920427e26296f251b1`. Der öffentliche Belegimport erhöht seine Anfragekennung jetzt auch beim Wechsel von Haupttabs, Unterbereichen, Einstellungen sowie beim Wechsel in die manuelle Buchung/Bearbeitung. Nach asynchronem `createImageBitmap` wird die Anfrage erneut geprüft, bevor `TextDetector.detect` beginnt; veraltete Bitmaps werden geschlossen. Fehlt `createImageBitmap`, erscheint wie bei fehlendem `TextDetector` der Hinweis auf die manuelle Texteingabe. Statische Tests für die Abbruchpunkte ergänzt. Der vorherige CI-Lauf `7fe984c` für zweizeilige Summen war erfolgreich. Noch keine echte iPhone-/PDF-OCR oder Gerätetests; nur fiktive Daten.
+
+## 2026-11-17 – Belegvorschlag nach Textänderung verwerfen
+
+**Commits:** `3e00052b88a5fc8d3125ca5845a81bbaff4b0b2d`, `f46d75655861492c3543c6ef6100f5d7bad55115`. Bei einer Eingabeänderung im Belegtextfeld (`scan-text`) wird die laufende Erkennungsanfrage ungültig, der lokale Text aktualisiert und ein bisheriger, noch nicht gespeicherter Buchungsvorschlag samt Prüf-Formular entfernt. Eine Statusmeldung fordert zum erneuten Erkennen auf. Damit kann ein veralteter Vorschlag nach Änderung des Quelltexts nicht unbemerkt gespeichert werden. Statische PWA-Assertions ergänzt. Kein Upload und keine neue OCR-Funktion; nur fiktive Daten. Echte Browser-/iPhone-Tests offen.
