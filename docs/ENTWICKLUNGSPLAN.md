@@ -726,3 +726,9 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [ ] Bildvorschau und manuellen Fallback mit fiktivem Foto auf demselben iPhone prüfen.
 - [ ] Alternative lokale OCR-Engine für Safari und Android auswählen und auf Geräten testen.
 - [ ] iPhone-PWA und Android getrennt prüfen; keine Gleichsetzung mit Safari-Test.
+
+## 2026-11-17 – iPhone Safari: PNG-Fallback praktisch bestätigt
+
+- [x] Reales iPhone-Safari-Ergebnis: fiktives PNG-Belegbild sichtbar, manuelle Texteingabe funktioniert (`f3486a3`).
+- [ ] OCR ohne `TextDetector` lokal auf Safari ermöglichen und verifizieren.
+- [ ] JPEG, HEIC/HEIF, iPhone-PWA und Android separat prüfen.
