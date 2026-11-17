@@ -544,3 +544,7 @@ Die CI-Läufe `44061150116` und `44061177351` waren fehlgeschlagen (PWA-Job; Bac
 ## 2026-11-17 – Kamera-Button sichtbar und Dateiauswahl zurückgesetzt
 
 Der CI-Lauf für `e9d568e` ist fehlgeschlagen: Der neue PWA-Test erwartete einen Kamera-Button, der im gerenderten `scanPanel` noch fehlte. Die Kamera-Aktion selbst war vorhanden. Mit `9b321a1` wurde der Button in die Belegerfassung aufgenommen. Mit `6bcc669` wird nach der Kamera-Dateiauswahl das `capture`-Attribut entfernt und die normale Datei-Auswahl (`image/*,application/pdf`) wiederhergestellt. Die nächste CI-Prüfung muss abgewartet werden. Keine echte plattformübergreifende OCR und kein iPhone-Gerätetest; weiterhin ausschließlich fiktive Daten.
+
+## 2026-11-17 – Belegerfassung nur auf Wunsch anzeigen
+
+**Commits:** `d70920af7ec9ad2c600044b485c261badde20e77`, `e5a303b10f923c133719c3b4d9bec2768810fbb0`. Das Belegformular ist in der öffentlichen Demo standardmäßig verborgen. Es wird nur durch „Beleg erfassen“ auf Start/Finanzen geöffnet und kann mit „Schließen“ verlassen werden. Bei Wechsel zu anderer Navigation bzw. manueller Bearbeitung wird das Formular ausgeblendet; ungespeicherter Belegtext wird beim expliziten Schließen verworfen. Statische PWA-Prüfungen für Öffnen/Schließen ergänzt. Vorheriger CI-Lauf `44062988375` war erfolgreich. Aktuelle CI und iPhone-Gerätetest noch prüfen; keine verlässliche Safari-/PDF-OCR und weiterhin nur fiktive Daten.
