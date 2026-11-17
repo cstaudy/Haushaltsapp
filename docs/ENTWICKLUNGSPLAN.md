@@ -580,3 +580,10 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [x] Drei fiktive Tests für Datum ohne Betrag, Datum plus Summe und Datum plus Einzelpreis (`153096f`).
 - [ ] Weitere Belegformate und OCR-Zeilenfehler anhand fiktiver Daten prüfen.
 - [ ] Lokale iPhone-Foto- und PDF-OCR entwickeln und am Gerät testen.
+
+## 2026-11-17 – Rechnungsbezeichnungen
+
+- [x] `Rechnungsbetrag`, `Fälliger Betrag` und `Zu bezahlen` bei der Summensuche berücksichtigen (`f6a004f`).
+- [x] Drei fiktive Regressionstests für Rechnungsformate ergänzen (`badfc39`).
+- [ ] Weitere Rechnungslayouts und OCR-Fehlerbilder mit fiktiven Testdaten prüfen.
+- [ ] Lokale Foto-/PDF-OCR und iPhone-Gerätetests realisieren.
