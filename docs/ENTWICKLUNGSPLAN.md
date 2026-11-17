@@ -518,3 +518,11 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [x] Belegdatum vor Speicherung auf echte Kalendertage prüfen; statische und Datums-Regressionstests (`67ad00a`).
 - [ ] Echte iPhone-Tests für Kamera, Wechsel zwischen Belegen und Abbruch.
 - [ ] Lokale iPhone-/PDF-OCR implementieren und gesondert auf Datenschutz und Offlineverhalten prüfen.
+
+## 2026-11-17 – Dateiwechsel bei Belegen absichern
+
+- [x] Alten ungespeicherten Belegvorschlag bei neuer Dateiauswahl entfernen (`a0edf7f`).
+- [x] Leere Dateien und Dateien über 12 MiB vor Erkennung abweisen und verständlich erklären.
+- [x] Statische Prüfungen für Zurücksetzen und Größenlimit ergänzen (`3bd4845`).
+- [ ] Bei echten iPhone-Gerätetests Dateiwechsel, große Fotos und Abbruch prüfen.
+- [ ] Zuverlässige lokale Foto-/PDF-OCR implementieren; TextDetector bleibt nur ein optionaler Browserpfad.
