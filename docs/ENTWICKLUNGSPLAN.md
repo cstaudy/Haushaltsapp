@@ -842,3 +842,7 @@ Als künftigen eigenen Bereich **„Abgleich“** planen: Bankumsätze und fotog
 - [ ] Händler-/Verwendungszweckvergleich, Mehrfachtreffer, Zahlungsart und Statusmodell ergänzen.
 - [ ] Dauerhafte lokale Belegfoto-Ablage entwickeln; derzeit werden Fotos nicht archiviert.
 - [ ] Später echte Banktransaktionen nur lesend importieren und saldotechnisch korrekt abgleichen.
+
+## 2026-11-17 – Navigation nach iPhone-Feedback vereinfachen
+
+Nutzerfeedback: Zu viele einzelne Bereiche und zu viele Karten im Abgleich; Oberfläche soll sauberer und ruhiger werden. Erster Umsetzungsschritt (`d4a6dde`): vierten Navigations-Tab „Abgleich“ entfernen, wieder drei Hauptbereiche **Start / Finanzen / Mehr**. Die fiktive Abgleichansicht wird vorläufig aus **Finanzen → Prüfen** geöffnet, mit Rückweg; bestehende Zuordnungsfunktion bleibt erhalten. Dies ist ein Zwischenschritt, noch keine vollständig integrierte einheitliche Buchungsliste. Nächster UX-Schritt: Bank, Beleg und Ausgabe in einer Buchungszeile zusammenführen, nur ungeklärte Fälle als kompakte Prüfliste; keine dauerhaft sichtbaren drei separaten Karten pro Bankbewegung. iPhone-Test noch offen.
