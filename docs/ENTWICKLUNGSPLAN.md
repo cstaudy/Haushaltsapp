@@ -587,3 +587,10 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [x] Drei fiktive Regressionstests für Rechnungsformate ergänzen (`badfc39`).
 - [ ] Weitere Rechnungslayouts und OCR-Fehlerbilder mit fiktiven Testdaten prüfen.
 - [ ] Lokale Foto-/PDF-OCR und iPhone-Gerätetests realisieren.
+
+## 2026-11-17 – Mehrdeutige Summenzeilen
+
+- [x] Abweichende Beträge auf derselben Summenzeile als Unsicherheit markieren (`f09390a`).
+- [x] Zwei fiktive Regressionstests für konkurrierende und identische Beträge (`37719f7`).
+- [ ] Warnhinweis und Korrekturablauf auf einem echten iPhone prüfen.
+- [ ] Lokale Foto-/PDF-OCR realisieren und am Gerät testen.
