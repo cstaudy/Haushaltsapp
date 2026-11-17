@@ -500,3 +500,11 @@ Eine zuverlässige Haushalts-Finanzapp für den Projektinhaber und seine Freundi
 **Nächste Schritte:** Deploy bis `live` prüfen, HTTPS-Seite tatsächlich öffnen, iPhone-Safari und PWA-Installation testen; Fehler beheben. CI-/Backend-Tests bleiben gesondert unbestätigt. Keine echten Finanzdaten oder Bankverbindungen.
 
 **Deploy-Nachprüfung:** Render meldete für `dep-dbtpi9gn74is73efuedg` anschließend `live` (Fertigstellung 2026-11-17T00:01:11Z). Ein separater Safari-/iPhone-Abruf ist noch nicht erfolgt.
+
+## 2026-11-17 – Kritischen Browser-Demo-Syntaxfehler behoben
+
+**Problem aus Nutzerfeedback:** Übersicht sichtbar, Navigation und Aktionen nicht nutzbar. **Ursache:** Ungültiges JavaScript im `entries`-Renderzweig: `</p>'<p` unterbrach die Skriptausführung schon beim Parsen. **Fix-Commits:** `e7653502bd4d4e0e5013c7e5e49c903e68b63092` (`public-demo/index.html`), `00a13cac407446a79b5da211ee1e252b23a6f9cf` (`docs/browser-test/index.html`). Frühere Zwischencommits `7bc9b6e7122cf32a35d0f89296cfa1f862a7c119`, `a53323e31de5a213004b8d152f659c8e09c94158` beheben diesen Fehler **noch nicht**. **Prävention:** `62be6df23c3d6523588e275f2eab00ff381590e8` ergänzt in `scripts/check-pwa.cjs` `vm.Script`-Syntaxprüfung für Inline-Skripte der öffentlichen Demo, lokalen Demo und Pilot-Seite sowie beide Service Worker.
+
+**Deploy:** Render `dep-dbtpjgbj4o7c73fe1k6g` (Commit `00a13cac`) meldete `live`. Nachfolgendes automatisches Deployment `dep-dbtpjjuppd8s73d8hp50` für die neuen Tests war bei letzter Abfrage `build_in_progress`. URL: https://haushaltsplaner-vorschau.onrender.com . Kein realer Safari-Interaktionstest und noch kein bestätigter Node-Testlauf. Nutzer soll erneut öffnen und Navigation prüfen.
+
+**Nächste Schritte:** PWA-Test unter Node 22 erfolgreich nachweisen, tatsächliche Bedienung auf iPhone verifizieren und weitere UI-Probleme anhand von Screenshots beheben. Nur fiktive Daten.
