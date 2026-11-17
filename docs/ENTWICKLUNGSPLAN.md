@@ -482,3 +482,10 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [x] Kamera-spezifische Dateiauswahl nach Auswahl zurücksetzen (`6bcc669`).
 - [ ] CI für aktuellen Stand bestätigen und Kamera/Datei-Auswahl auf echtem iPhone testen.
 - [ ] Zuverlässige lokale OCR für Safari und PDF-Erkennung unabhängig von TextDetector umsetzen.
+
+## 2026-11-17 – Weniger UI-Druck bei Belegerfassung
+
+- [x] Belegformular auf Start und Finanzen standardmäßig verbergen; nur auf bewusste Aktion öffnen (`d70920a`).
+- [x] Formular explizit schließen können; PWA-Assertions ergänzt (`e5a303b`).
+- [ ] Auf echtem iPhone prüfen, ob die Erfassung ohne Verwirrung auffindbar und schließbar ist.
+- [ ] Zuverlässige iPhone-/PDF-OCR statt nur browserabhängigem TextDetector entwickeln.
