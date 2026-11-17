@@ -680,3 +680,7 @@ Der CI-Lauf für `e9d568e` ist fehlgeschlagen: Der neue PWA-Test erwartete einen
 ## 2026-11-17 – Erster realer iPhone-Safari-OCR-Test
 
 Der Testende meldet für `public-demo/ocr-test.html`: **„Nicht unterstützt – TextDetector fehlt.“** In `docs/PLATTFORMTESTS-IOS-ANDROID.md` protokolliert (`327c1d34209ae4cd819bca7d90fb30ce5197b576`). Damit ist die bisherige experimentelle Browser-OCR auf dem getesteten iPhone/Safari nicht verfügbar. Manueller Fallback und Bildanzeige sind noch nicht praktisch verifiziert. iPhone-Modell, iOS-/Safari-Version fehlen. Kein Beleg für iPhone-PWA oder Android. Eine browserübergreifende, möglichst lokale OCR-Engine ist erforderlich, bevor automatische Texterkennung auf iOS freigegeben werden kann.
+
+## 2026-11-17 – Reales iPhone-Safari-Ergebnis: PNG-Vorschau und manuelle Eingabe
+
+Der Testende bestätigt mit dem künstlich erzeugten TESTMARKT-PNG-Beleg (5,77 EUR, 12.11.2026): **„Bild sichtbar, manuelle Eingabe funktioniert.“** In der Plattformmatrix protokolliert (`f3486a3a4a515ad512b83c359df1992ce02c15da`). Das bestätigt nur den konkreten PNG-Anzeige- und manuellen Eingabepfad in Safari auf dem getesteten iPhone. `TextDetector` ist dort weiterhin nicht verfügbar; keine automatische OCR bestätigt. JPEG, HEIC/HEIF, PWA und Android noch offen.
