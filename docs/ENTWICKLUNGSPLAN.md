@@ -489,3 +489,10 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [x] Formular explizit schließen können; PWA-Assertions ergänzt (`e5a303b`).
 - [ ] Auf echtem iPhone prüfen, ob die Erfassung ohne Verwirrung auffindbar und schließbar ist.
 - [ ] Zuverlässige iPhone-/PDF-OCR statt nur browserabhängigem TextDetector entwickeln.
+
+## 2026-11-17 – Bessere Betragserkennung
+
+- [x] Gesamtbeträge im lokalen Belegtext höher priorisieren als Steuer-, Rückgeld- und Zahlungszeilen (`051ab7f`).
+- [x] Statische Assertions für die Priorisierung ergänzen (`1a70e15`).
+- [ ] Parser mit vielfältigen fiktiven Belegen als echte Verhaltenstests abdecken, insbesondere Mehrfachbeträge und fehlende Summen.
+- [ ] OCR für Fotos und PDFs auf iPhone zuverlässig und datenschutzgerecht implementieren.
