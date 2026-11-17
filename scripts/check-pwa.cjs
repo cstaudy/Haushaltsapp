@@ -4,6 +4,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const root = path.resolve(__dirname, '..', 'docs/browser-test');
+const platformPlan=fs.readFileSync(path.resolve(__dirname,'..','docs','PLATTFORMTESTS-IOS-ANDROID.md'),'utf8');
+for(const term of ['iPhone Safari','iPhone PWA','Android Chrome','Android PWA','TextDetector','HEIC','PDF','Offline'])assert.ok(platformPlan.includes(term),'Platform test matrix missing: '+term);
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const html = read('index.html');
 const manifest = JSON.parse(read('manifest.webmanifest'));
