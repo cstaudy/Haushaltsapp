@@ -96,6 +96,10 @@ assert.match(publicHtml,/const fixedChoices=selected=>/);
 assert.match(publicHtml,/const fixedActual=\(fixedId,month\)=>/);
 assert.match(publicHtml,/name="fixedId"/);
 assert.match(publicHtml,/Fixkosten · Plan und Ist/);
+assert.match(publicHtml,/source:'receipt',\.\.\.\(fixedId\?/);
+assert.match(publicHtml,/Fixkostenpläne können nur Ausgaben zugeordnet werden/);
+assert.match(publicHtml,/now.getMonth\(\)\+1/);
+
 assert.match(publicHtml,/fixedId:fd.get\('fixedId'\)/);
 
 assert.match(publicHtml,/name=\"date\"/);
