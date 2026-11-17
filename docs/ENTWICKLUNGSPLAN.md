@@ -410,3 +410,11 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [x] Geschlossene Pilot-Anmeldeseite aus öffentlicher Demo entfernt; statische Isolationsprüfungen ergänzt (`9318a92`).
 - [ ] Render-Arbeitsbereich vom Nutzer bestätigen lassen; erst dann statische HTTPS-Demo veröffentlichen und URL prüfen.
 - [ ] CI-/Browser-/iPhone-Tests nachweisen; ausschließlich fiktive Daten, keine Bank-API.
+
+## 2026-11-17 – Render-Demo veröffentlicht (Deployment läuft)
+
+- [x] Nutzerfreigabe für Render `My Workspace` erhalten.
+- [x] Statische Site `haushaltsplaner-vorschau` angelegt, Publish Path `public-demo`, URL https://haushaltsplaner-vorschau.onrender.com .
+- [ ] Deploy `dep-dbtpi9gn74is73efuedg` als `live` bestätigen und HTTPS-Demo im Browser verifizieren (zuletzt `build_in_progress`).
+- [ ] iPhone-Safari/Home-Screen-PWA prüfen; Screenshots und Feedback aufnehmen.
+- [ ] Backend-/PWA-Tests unter Node 22 nachweislich ausführen und Zwei-Konten-Sicherheit abnehmen.
