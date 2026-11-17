@@ -594,3 +594,10 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [x] Zwei fiktive Regressionstests für konkurrierende und identische Beträge (`37719f7`).
 - [ ] Warnhinweis und Korrekturablauf auf einem echten iPhone prüfen.
 - [ ] Lokale Foto-/PDF-OCR realisieren und am Gerät testen.
+
+## 2026-11-17 – Numerische Teiltreffer vermeiden
+
+- [x] Betragstreffer innerhalb längerer Zahlentokens verwerfen (`a5c1f29`).
+- [x] Drei fiktive Tests für überlange Zahlen, Kennungen und Betragsgrenze ergänzen (`d3a8eaf`).
+- [ ] Weitere OCR-typische Zahlenfehler und mehrdeutige Beträge prüfen.
+- [ ] Lokale Foto-/PDF-OCR auf iPhone entwickeln und am Gerät testen.
