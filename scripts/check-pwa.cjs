@@ -71,6 +71,16 @@ assert.match(icon, /<svg\s/);
 const publicDemoRoot=path.resolve(__dirname, '..', 'public-demo');
 const publicRead=file=>fs.readFileSync(path.join(publicDemoRoot,file),'utf8');
 const publicHtml=publicRead('index.html');
+const ocrTestHtml=publicRead('ocr-test.html');
+assert.match(ocrTestHtml,/id="receipt"/);
+assert.match(ocrTestHtml,/new TextDetector\(\)\.detect\(bitmap\)/);
+assert.match(ocrTestHtml,/typeof TextDetector==='undefined'/);
+assert.match(ocrTestHtml,/checks\.every\(Boolean\)/);
+assert.match(ocrTestHtml,/TESTMARKT/);
+assert.match(ocrTestHtml,/12\.11\.2026/);
+assert.match(ocrTestHtml,/24,90/);
+for(const [,code] of ocrTestHtml.matchAll(/<script>([\s\S]*?)<\/script>/g))new vm.Script(code,{filename:'ocr-test.html'});
+
 const publicWorker=publicRead('service-worker.js');
 const publicManifest=JSON.parse(publicRead('manifest.webmanifest'));
 assert.equal(publicManifest.display,'standalone');
