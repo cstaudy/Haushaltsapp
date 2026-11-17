@@ -181,7 +181,7 @@ assert.match(publicHtml,/value="automatic"/);
 assert.match(publicHtml,/Mögliche doppelte Buchung/);
 assert.match(publicHtml,/typeof TextDetector==='undefined'/);
 assert.ok(publicHtml.includes('id="scan-capability" role="status"'));
-assert.match(publicHtml,/Automatische Foto-Texterkennung ist in diesem Browser nicht verfügbar/);
+assert.match(publicHtml,/Die bisherige Browser-Texterkennung fehlt/);
 assert.match(publicHtml,/experimentelle lokale Foto-Texterkennung/);
 assert.match(publicHtml,/PDF-Text wird derzeit nicht automatisch erkannt/);
 assert.doesNotMatch(publicHtml,/pilot-login\.html|\/auth\/login|Bearer /);
