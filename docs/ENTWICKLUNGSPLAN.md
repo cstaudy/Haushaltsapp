@@ -775,3 +775,9 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [ ] Gespeichertes Buchungsdatum und Persistenz nach Neustart prüfen.
 - [ ] OCR-Qualität mit weiteren fiktiven Belegen und Fehlerfällen evaluieren.
 - [ ] Android, iPhone-PWA, Offline-/CDN-Verhalten und Datenschutz-Netzwerkprüfung nachholen.
+
+## 2026-11-17 – Datum aus Testbeleg korrekt übernommen
+
+- [x] Nach OCR erzeugten Testmarkt-Eintrag in iPhone Safari bearbeitet: Datum **12.11.2026** vom Testenden bestätigt (`4f5a47f`).
+- [ ] Unterschiedliche fiktive Belege und schwierige Fotos auf Erkennungsfehler prüfen.
+- [ ] iPhone-PWA, Android, Offline-/Datenschutz- und Persistenztests fortsetzen.
