@@ -705,3 +705,9 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [x] 13 synthetische Positiv-/Negativfälle direkt gegen die Bildsignaturfunktion ausführen (`c1adbb6`).
 - [ ] Mit echten (fiktiven) Bilddateien, besonders HEIC/HEIF, ergänzen.
 - [ ] Dateiauswahl, Vorschau und OCR auf echten iPhone- und Android-Geräten prüfen.
+
+## 2026-11-17 – Bild-MIME und Dateisignatur konsistent halten
+
+- [x] Abweichende Bild-MIME-Typen vor Vorschau und OCR ablehnen (`b00e883`).
+- [x] HEIC/HEIF als gemeinsame Formatfamilie behandeln und statisch absichern (`f73ce92`).
+- [ ] Abweichende MIME-Angaben und tatsächliche HEIC/HEIF-Dateien auf Geräten prüfen.
