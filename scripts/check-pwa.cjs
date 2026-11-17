@@ -158,6 +158,8 @@ const cases=[
   {name:'date inside line is not price',input:'Markt\nDatum 12.11.2026',amount:null},
   {name:'date and total on same line',input:'Markt\nDatum 12.11.2026 Gesamt 7,80',amount:780,date:'2026-11-12',uncertain:false},
   {name:'date and item price on same line',input:'Markt\n12.11.2026 Brot 2,40',amount:240,uncertain:true},
+  {name:'two totals on same line are ambiguous',input:'Markt\nGesamt 19,90 Rabattierter Gesamtpreis 17,90',amount:1990,uncertain:true},
+  {name:'same total repeated on line is unambiguous',input:'Markt\nGesamt 19,90 EUR / 19,90 EUR',amount:1990,uncertain:false},
   {name:'invoice total',input:'Musterrechnung\nNetto 90,00\nMwSt 18,00\nRechnungsbetrag 108,00 EUR',amount:10800,uncertain:false},
   {name:'invoice total on next line',input:'Musterrechnung\nFälliger Betrag:\n1.234,56 EUR\nMwSt 205,76',amount:123456,uncertain:false},
   {name:'payment due wording',input:'Musterrechnung\nZu bezahlen 24,80 EUR\nNetto 20,67',amount:2480,uncertain:false},
