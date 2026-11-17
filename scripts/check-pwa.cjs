@@ -90,6 +90,15 @@ assert.match(publicHtml,/data-tab="entries"[^>]*>⇄<br>Finanzen/);
 assert.match(publicHtml,/data-tab="more"[^>]*>☷<br>Mehr/);
 assert.doesNotMatch(publicHtml,/data-tab="accounts"|data-tab="fixed"|data-tab="categories"/);
 assert.match(publicHtml,/id="scan-file"/);
+assert.match(publicHtml,/data-action="ocr-tesseract"/);
+assert.match(publicHtml,/tesseract\.js@5\.1\.1\/dist\/tesseract\.min\.js/);
+assert.match(publicHtml,/createWorker\('deu',1/);
+assert.match(publicHtml,/worker\.recognize\(file\)/);
+assert.match(publicHtml,/worker\.terminate\(\)/);
+assert.match(publicHtml,/ocrButton\.disabled=false/);
+assert.match(publicHtml,/scanSelectedFile=null/);
+assert.match(publicHtml,/request!==scanRequest\|\|!scanOpen/);
+
 assert.match(publicHtml,/data-action="camera"/);
 assert.match(publicHtml,/data-action="sample-receipt"/);
 assert.match(publicHtml,/Fiktiver Beispielbeleg geladen/);
