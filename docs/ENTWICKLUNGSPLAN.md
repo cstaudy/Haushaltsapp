@@ -652,3 +652,9 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [x] Temporäre Bild-URLs beim Wechseln/Schließen freigeben und Regressionstests ergänzen (`824db6e`).
 - [ ] Bildvorschau auf realen iPhones und Android-Geräten testen, einschließlich HEIC/HEIF und großer Bilder.
 - [ ] Plattformübergreifende OCR-Engine unabhängig von `TextDetector` integrieren.
+
+## 2026-11-17 – Bildvorschau beim Dateiwechsel bereinigen
+
+- [x] Alte Belegbild-Vorschau beim erneuten Import oder Wechsel auf PDF/ungültige Datei entfernen (`85c6931`).
+- [x] DOM-Bereinigung und eindeutige Vorschau-ID statisch prüfen (`fbab13c`).
+- [ ] Mehrfachen Dateiwechsel und Kameraabbruch auf iPhone und Android testen.
