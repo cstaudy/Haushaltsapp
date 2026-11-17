@@ -496,3 +496,10 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [x] Statische Assertions für die Priorisierung ergänzen (`1a70e15`).
 - [ ] Parser mit vielfältigen fiktiven Belegen als echte Verhaltenstests abdecken, insbesondere Mehrfachbeträge und fehlende Summen.
 - [ ] OCR für Fotos und PDFs auf iPhone zuverlässig und datenschutzgerecht implementieren.
+
+## 2026-11-17 – Verhaltenstests für Belegparser
+
+- [x] Sieben fiktive Belegfälle gegen die echte Parser-Funktion aus der öffentlichen Demo testen (`1c28ffe`).
+- [x] Gesamtbetrag, Steuer/Rückgeld, gültiges und ungültiges Datum, Schaltjahr, leere/ungeeignete Belege sowie private Voreinstellung prüfen.
+- [ ] CI-Ergebnis bestätigen und weitere realistische fiktive Kassenbon-Layouts testen.
+- [ ] Foto-/PDF-OCR auf iPhone und vollständigen Belegworkflow am Gerät testen.
