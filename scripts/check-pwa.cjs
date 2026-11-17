@@ -90,6 +90,14 @@ assert.match(publicHtml,/data-tab="entries"[^>]*>⇄<br>Finanzen/);
 assert.match(publicHtml,/data-tab="more"[^>]*>☷<br>Mehr/);
 assert.doesNotMatch(publicHtml,/data-tab="accounts"|data-tab="fixed"|data-tab="categories"/);
 assert.match(publicHtml,/id="scan-file"/);
+assert.match(publicHtml,/const accountMovement=id=>/);
+assert.match(publicHtml,/const projectedBalance=account=>account\.balance\+accountMovement\(account\.id\)/);
+assert.match(publicHtml,/Von welchem Konto abziehen/);
+assert.match(publicHtml,/accountChoices\(''\)/);
+assert.match(publicHtml,/accountId:Number\(accountId\)/);
+assert.match(publicHtml,/Kontostand berücksichtigen/);
+assert.match(publicHtml,/ohne Kontozuordnung/);
+
 assert.match(publicHtml,/data-action="ocr-tesseract"/);
 assert.match(publicHtml,/tesseract\.js@5\.1\.1\/dist\/tesseract\.min\.js/);
 assert.match(publicHtml,/createWorker\('deu',1/);
