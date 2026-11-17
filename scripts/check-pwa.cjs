@@ -146,6 +146,9 @@ const cases=[
   {name:'grouped euro thousands',input:'Beispielmarkt\nGesamt 1.234,56 EUR',amount:123456,uncertain:false},
   {name:'grouped space thousands',input:'Beispielmarkt\nGesamt 1 234,56 EUR',amount:123456,uncertain:false},
   {name:'date must not be an amount',input:'Markt\n12.11.2026',amount:null},
+  {name:'total on next line',input:'Markt\nGesamt:\n24,90 EUR\nKartenzahlung\n24,90',amount:2490,uncertain:false},
+  {name:'tax on next line is excluded',input:'Markt\nMwSt:\n3,00\nGesamt:\n18,00',amount:1800,uncertain:false},
+  {name:'negative multiline only',input:'Markt\nMwSt:\n3,00\nGegeben:\n20,00',amount:null},
   {name:'ambiguous totals flagged',input:'Markt\nGesamt 12,00\nGesamt 15,00',amount:1500,uncertain:true},
   {name:'only prices flagged',input:'Markt\nBrot 2,50\nMilch 3,20',amount:320,uncertain:true},
   {name:'clear total not flagged',input:'Markt\nBrot 2,50\nGesamt 2,50',amount:250,uncertain:false}
