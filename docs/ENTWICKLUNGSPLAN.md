@@ -467,3 +467,11 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [x] Belegdatum gegen echte Kalendertage prüfen und ungültige Datumsangaben ohne Ausnahme ignorieren (`1833996`, `5f0ef36`).
 - [ ] Aktuelle CI-Läufe prüfen und Browser-/iPhone-Test der bearbeitbaren Belegvorschläge durchführen.
 - [ ] PDF- und Kamera-OCR verlässlich und datenschutzkonform integrieren; aktuell Browser-abhängig oder manuelle Texteinfügung.
+
+## 2026-11-17 – Kamera-Zugang verbessern
+
+- [x] Separate Kamera-Aktion in öffentlicher Demo mit `capture=environment`, Dateiimport weiterhin verfügbar (`b2fa80e`).
+- [x] Bei vorhandener Browser-TextDetector-API Vorschlag nach Bilderkennung direkt vorbereiten; keine automatische Speicherung.
+- [x] Statische PWA-Assertions für Kamera-Aktion und OCR-Vorschlag ergänzt (`e9d568e`).
+- [ ] Kamera und Dateiauswahl auf iPhone Safari wirklich testen; Browser-Unterstützung von TextDetector ist begrenzt.
+- [ ] Plattformübergreifende lokale OCR bzw. datenschutzgeprüfte Alternative für Bilder und PDFs entwickeln.
