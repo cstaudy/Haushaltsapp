@@ -91,6 +91,10 @@ assert.match(publicHtml,/data-tab="more"[^>]*>☷<br>Mehr/);
 assert.doesNotMatch(publicHtml,/data-tab="accounts"|data-tab="fixed"|data-tab="categories"/);
 assert.match(publicHtml,/id="scan-file"/);
 assert.match(publicHtml,/const accountMovement=id=>/);
+assert.match(publicHtml,/const exactEntryDuplicate=/);
+assert.match(publicHtml,/name=\"date\"/);
+assert.match(publicHtml,/exactEntryDuplicate\(item,id\|\|null\)/);
+
 assert.match(publicHtml,/const projectedBalance=account=>account\.balance\+accountMovement\(account\.id\)/);
 assert.match(publicHtml,/Von welchem Konto abziehen/);
 assert.doesNotMatch(publicHtml,/data-tab="reconcile"/);
