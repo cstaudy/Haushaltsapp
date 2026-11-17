@@ -671,3 +671,9 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [x] Bildvorschau ohne Verlust des eingegebenen Belegtexts entfernen (`f61a4d2`).
 - [x] Ausstehende OCR beim Entfernen ungültig machen und statische Prüfungen ergänzen (`4509bb4`).
 - [ ] Bildentfernung während laufender Erkennung auf echten iOS- und Android-Geräten testen.
+
+## 2026-11-17 – Bildformatfehler über UI-Updates hinweg anzeigen
+
+- [x] Nicht darstellbare Belegfotos auch nach Neuzeichnen des Prüf-Formulars als Fehler kennzeichnen (`2b93eb1`).
+- [x] Fehlerstatus beim Dateiwechsel zurücksetzen und statisch prüfen (`37a9fff`).
+- [ ] Auf realen iPhones und Android-Geräten mit unterstützten/nicht unterstützten Formaten prüfen.
