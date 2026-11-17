@@ -573,3 +573,10 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [x] PWA-Assertions für den Ablauf ergänzen (`f46d756`).
 - [ ] Browser- und iPhone-Test für Textänderung während laufender Erkennung.
 - [ ] Zuverlässige lokale Foto-/PDF-OCR entwickeln und am Gerät prüfen.
+
+## 2026-11-17 – Datumsangaben im Belegtext
+
+- [x] Datumsangaben auch innerhalb einer Zeile vor der Geldbetragsuche maskieren (`5d85c42`).
+- [x] Drei fiktive Tests für Datum ohne Betrag, Datum plus Summe und Datum plus Einzelpreis (`153096f`).
+- [ ] Weitere Belegformate und OCR-Zeilenfehler anhand fiktiver Daten prüfen.
+- [ ] Lokale iPhone-Foto- und PDF-OCR entwickeln und am Gerät testen.
