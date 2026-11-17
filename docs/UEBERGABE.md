@@ -636,3 +636,7 @@ Der CI-Lauf für `e9d568e` ist fehlgeschlagen: Der neue PWA-Test erwartete einen
 ## 2026-11-17 – Lokale Belegbild-Vorschau als OCR-Fallback
 
 **Commits:** `df46c5d2a953c162349b339bfefebdc136b7cad1`, `824db6e4e0b6b01dfe4622893e01ff6dde8b5281`. Ein ausgewähltes Bild bis 12 MB wird zusätzlich zur optionalen `TextDetector`-Erkennung als lokale Bildvorschau im Belegdialog angezeigt. Nutzer können den Betrag bei fehlender OCR direkt vom Foto ablesen und manuell eingeben. Temporäre Objekt-URLs werden bei Dateiaustausch und Schließen/Navigieren aus dem Dialog freigegeben; eine neue Render-Ausgabe während offener Erfassung behält die Vorschau. Statische CI-Checks ergänzen Ressourcenbereinigung und Vorschautexte. Dies garantiert keine HEIC-Decodierung auf jedem Gerät; echte iPhone-/Android-Tests offen. PDF bleibt manuell, kein Upload, nur fiktive Belege.
+
+## 2026-11-17 – Keine veralteten Belegbild-Vorschauen
+
+**Commits:** `85c693114111bf0170fcf4bdf937e7bcada31382`, `fbab13cd714720e7a44babdbb286a32891403f81`. Beim Wechsel der Belegdatei wird der bisherige Vorschau-DOM-Knoten (`scan-image-preview`) entfernt und die zugehörige lokale Objekt-URL widerrufen. Die neu angelegte Vorschau erhält dieselbe eindeutige ID; auch nach Wechsel auf PDF, ungültige oder zu große Datei bleibt kein altes Bild sichtbar. Statische Regressionstests ergänzen diese Invariante. Keine echte Geräteprüfung, keine OCR-Verbesserung, nur fiktive Daten.
