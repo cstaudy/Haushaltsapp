@@ -711,3 +711,11 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [x] Abweichende Bild-MIME-Typen vor Vorschau und OCR ablehnen (`b00e883`).
 - [x] HEIC/HEIF als gemeinsame Formatfamilie behandeln und statisch absichern (`f73ce92`).
 - [ ] Abweichende MIME-Angaben und tatsächliche HEIC/HEIF-Dateien auf Geräten prüfen.
+
+## 2026-11-17 – OCR-/Bildtests gestartet: Infrastruktur und Protokoll
+
+- [x] Browserseitige OCR-Diagnose mit fiktivem Canvas-Testbeleg und überprüfbaren Soll-Werten bereitstellen (`ca22c2f`).
+- [x] CI-Syntax-/Strukturprüfung für die Diagnose ergänzen (`e9651ea`).
+- [x] Schritt-für-Schritt-Protokoll und Ergebnistabelle für vier iOS-/Android-Umgebungen erstellen (`b72724d`).
+- [ ] Tatsächliche OCR-/Bildtests auf iPhone Safari, iPhone PWA, Android Chrome und Android PWA durchführen und Ergebnisse eintragen.
+- [ ] Fehlende Browser-OCR durch eine plattformübergreifende lokale Lösung ersetzen oder einen gleichwertigen Fallback nachweisen.
