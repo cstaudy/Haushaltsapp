@@ -557,3 +557,11 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [x] Drei fiktive Verhaltenstests ergänzen (`f4bd923`).
 - [ ] OCR-bedingte Zeilenumbrüche mit weiteren synthetischen Belegen prüfen.
 - [ ] Foto-/PDF-OCR für iPhone lokal und datenschutzgerecht entwickeln und am Gerät testen.
+
+## 2026-11-17 – OCR-Abbruch bei Navigation
+
+- [x] Laufende Erkennung bei Tab-, Bereichs- und Wechsel zur manuellen Bearbeitung ungültig machen (`c0695ce`).
+- [x] Nach dem Laden eines Bitmaps vor dem eigentlichen Erkennen nochmals auf veraltete Anfragen prüfen.
+- [x] Fehlendes `createImageBitmap` abfangen und Test-Assertions ergänzen (`5782690`).
+- [ ] Kamera-/Navigationswechsel und Abbruch auf einem echten iPhone testen.
+- [ ] Verlässliche lokale Foto-/PDF-OCR entwickeln und Datenschutz-/Offlineverhalten prüfen.
