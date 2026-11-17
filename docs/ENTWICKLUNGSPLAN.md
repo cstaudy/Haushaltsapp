@@ -732,3 +732,9 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [x] Reales iPhone-Safari-Ergebnis: fiktives PNG-Belegbild sichtbar, manuelle Texteingabe funktioniert (`f3486a3`).
 - [ ] OCR ohne `TextDetector` lokal auf Safari ermöglichen und verifizieren.
 - [ ] JPEG, HEIC/HEIF, iPhone-PWA und Android separat prüfen.
+
+## 2026-11-17 – Weitere iPhone-Bildanzeige bestätigt
+
+- [x] Stuhlfoto wird laut Screenshot in der Belegbild-Vorschau angezeigt (`3b4211a`).
+- [ ] Tatsächliches HEIC-/HEIF-Originalformat separat nachweisen und prüfen.
+- [ ] Browserübergreifende lokale OCR weiterentwickeln.
