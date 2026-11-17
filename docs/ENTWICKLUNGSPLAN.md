@@ -760,3 +760,11 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [ ] Auf echtem iPhone in Safari mit fiktivem PNG-Beleg testen: Laden, OCR-Werte, Geschwindigkeit, Fehler und Fallback.
 - [ ] Tesseract-Artefakte für Offlinebetrieb und Datenschutz möglichst selbst hosten statt CDN; Versionen fixieren und Sicherheitsprüfung.
 - [ ] Danach iPhone-PWA und Android separat prüfen.
+
+## 2026-11-17 – Tesseract.js auf iPhone: erste echte OCR bestätigt
+
+- [x] Fiktiven Kassenbon in iPhone Safari mit Tesseract.js OCR lesen: Text erscheint automatisch (`353cc6d`).
+- [x] Gesamt 5,77 € und Datum 12.11.2026 im sichtbaren OCR-Text erkannt.
+- [ ] OCR-Fehler in Einzelpositionen beheben und Erkennungsqualität mit weiteren Testbelegen prüfen.
+- [ ] Korrekte Extraktion des Buchungsvorschlags und Bestätigung auf iPhone verifizieren.
+- [ ] iPhone-PWA, Android, Offline-Verhalten und tatsächliche Netzwerkanfragen separat testen.
