@@ -43,3 +43,23 @@ Eine Funktion gilt erst als plattformübergreifend geprüft, wenn alle zugehöri
 ## Nachweis pro Testlauf
 
 Datum: _offen_ · Tester: _offen_ · Gerät/OS: _offen_ · Browser/Version: _offen_ · App-Modus: _offen_ · Ergebnisse: _offen_ · offene Fehler: _offen_.
+
+## OCR- und Bilderkennung: erster praktischer Testdurchlauf (2026-11-17)
+
+**Noch kein Smartphone-Ergebnis erfasst.** Den Test auf allen vier Zielumgebungen durchführen: iPhone Safari, iPhone als installierte PWA, Android Chrome, Android als installierte PWA.
+
+1. **OCR-Selbsttest:** `https://haushaltsplaner-vorschau.onrender.com/ocr-test.html` öffnen. Den sichtbaren fiktiven Beleg prüfen und „Texterkennung testen“ antippen. Erwartete OCR-Wörter: `TESTMARKT`, `12.11.2026`, `24,90`. „Nicht unterstützt“ ist **kein bestandener OCR-Test**, aber ein erwartbarer Browser-Fallback. Ausgabe und Browser-/OS-Version notieren.
+2. **Bilderkennung in der App:** `https://haushaltsplaner-vorschau.onrender.com/` öffnen, „Beleg erfassen“ wählen. Ein eigens erstelltes **fiktives** JPEG- und PNG-Belegbild auswählen; prüfen, ob Bildvorschau, Betrag und Datum erkennbar sind und die manuelle Eingabe funktioniert. Falls `TextDetector` vorhanden ist, erkannte Felder gegen das Bild prüfen; nie ungeprüft speichern.
+3. **Kamera und Formate:** Kameraaufnahme mit einem fiktiven Testbeleg probieren. HEIC/HEIF separat prüfen: entweder sichtbare Vorschau oder klarer Fallback-Hinweis. PDF darf keine automatische OCR vortäuschen.
+4. **Fehlerfälle:** Textdatei mit Endung `.jpg`, SVG, leere Datei und Datei über 12 MB müssen abgewiesen werden. Bei zwei unmittelbar nacheinander ausgewählten Bildern darf ein altes OCR-Ergebnis den neuen Beleg nicht überschreiben.
+5. **Datenschutz:** Nur fiktive Belege verwenden. Kein Upload; im Browser-Netzwerkprotokoll bei Bedarf prüfen, dass Belegbilder nicht übertragen werden. Das lokale OCR-Testbild ist synthetisch und bleibt im Browser.
+
+| Prüfpunkt | iPhone Safari | iPhone PWA | Android Chrome | Android PWA |
+| --- | --- | --- | --- | --- |
+| OCR-Selbsttest: TESTMARKT / Datum / 24,90 | offen | offen | offen | offen |
+| JPEG/PNG-Vorschau aus echten fiktiven Testbildern | offen | offen | offen | offen |
+| OCR-Ergebnis in Belegerfassung gegen Bild prüfen | offen | offen | offen | offen |
+| HEIC/HEIF: Vorschau oder verständlicher Fallback | offen | offen | offen | offen |
+| Dateifehler und Abbruch/Wechsel | offen | offen | offen | offen |
+
+**Ergebnisprotokoll pro Lauf:** Datum/Uhrzeit, Gerät, OS-Version, Browser-Version, Browser oder PWA, Prüfpunkt, Ergebnis (`bestanden`, `fehlgeschlagen`, `nicht unterstützt – Fallback geprüft`, `nicht getestet`), erkannter Text ohne persönliche Daten, erwartetes Ergebnis, tatsächliches Ergebnis, reproduzierbare Schritte. Erst nach echten Läufen „offen“ ändern. Der synthetische OCR-Test ersetzt keine vollständigen Foto-/Kamera-/Bilddecoder-Tests.
