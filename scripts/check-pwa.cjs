@@ -218,14 +218,14 @@ vm.runInContext(publicHtml.slice(dateStart,dateEnd)+'\nthis.testCalendarDate=val
 for(const [value,expected] of [['2024-02-29',true],['2026-02-29',false],['2026-04-31',false],['2026-11-17',true],['2026-13-01',false]])assert.equal(parserContext.testCalendarDate(value),expected,value);
 
 const categoryCases=[
- ['Tierarztpraxis Fellfreund\\nRechnungsbetrag 86,40','Haustiere',false],
- ['Veterinär Klinik\\nGesamt 52,10','Haustiere',false],
- ['Fressnapf Tierbedarf\\nGesamt 18,20','Haustiere',false],
- ['SPAR Lebensmittel\\nGesamt 5,77','Lebensmittel',false],
- ['BILLA\\nGesamt 14,99','Lebensmittel',false],
- ['Apotheke am Markt\\nGesamt 8,90','Gesundheit',false],
- ['Tierarztpraxis und SPAR\\nGesamt 11,00','Lebensmittel',true],
- ['Unbekanntes Geschäft\\nGesamt 3,20','Lebensmittel',true]
+ ['Tierarztpraxis Fellfreund\nRechnungsbetrag 86,40','Haustiere',false],
+ ['Veterinär Klinik\nGesamt 52,10','Haustiere',false],
+ ['Fressnapf Tierbedarf\nGesamt 18,20','Haustiere',false],
+ ['SPAR Lebensmittel\nGesamt 5,77','Lebensmittel',false],
+ ['BILLA\nGesamt 14,99','Lebensmittel',false],
+ ['Apotheke am Markt\nGesamt 8,90','Gesundheit',false],
+ ['Tierarztpraxis und SPAR\nGesamt 11,00','Lebensmittel',true],
+ ['Unbekanntes Geschäft\nGesamt 3,20','Lebensmittel',true]
 ];
 for(const [input,category,uncertain] of categoryCases){const result=receipt(input);assert.equal(result?.category,category,input+' category');assert.equal(result?.categoryUncertain,uncertain,input+' category uncertainty');assert.ok(result?.categoryReason,input+' category explanation')}
 const cases=[
