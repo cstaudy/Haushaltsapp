@@ -664,3 +664,7 @@ Der CI-Lauf für `e9d568e` ist fehlgeschlagen: Der neue PWA-Test erwartete einen
 ## 2026-11-17 – Lokale Bildsignaturprüfung vor Vorschau/OCR
 
 **Commits:** `30692480997a83afd29382c1b0eea7b8cd1dbf96`, `9dc8eb5c96181d0b71440de246921d9ac480e5d5`. Neue Funktion `receiptImageSignature(file)` liest die ersten 32 Bytes mit `file.slice(...).arrayBuffer()` und erkennt typische JPEG-, PNG-, WebP-, GIF-, BMP- und HEIF/HEIC-Signaturen. Dateien ohne erkennbare Signatur werden vor Erzeugung einer Objekt-URL und vor OCR abgewiesen; nach der asynchronen Prüfung wird die aktuelle Anfrage nochmals kontrolliert, um veraltete Ergebnisse zu vermeiden. Statische CI-Prüfungen ergänzt. Signaturprüfung ist nur eine Plausibilitätsprüfung, keine vollständige Bildvalidierung; HEIF-Marken nicht vollständig und Decoder-Unterstützung bleibt geräteabhängig. PDF bleibt manuell. Nur fiktive Belege; Gerätetests offen.
+
+## 2026-11-17 – Verhaltenstests für Bildsignaturen
+
+**Commit:** `c1adbb6be8f95c82dc996a5d5d4ce584bd5d9d29`. `scripts/check-pwa.cjs` extrahiert die echte asynchrone Funktion `receiptImageSignature` aus `public-demo/index.html` und führt sie im Node-VM-Kontext mit synthetischen Bytefolgen aus. 13 Fälle: JPEG, PNG, WebP, GIF87a, GIF89a, BMP, HEIC, HEIX, MIF1, SVG, Text, leer, abgeschnittene PNG-Signatur. Erwartete Formate und Ablehnungen werden tatsächlich verglichen. Test läuft asynchron mit Fehlercode bei Fehlschlag. Synthetische Signaturen prüfen weder vollständige Bilddateien noch reale iOS-/Android-Decoder oder Dateiauswahl. Nur fiktive Testdaten.
