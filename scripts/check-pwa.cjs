@@ -86,6 +86,8 @@ assert.match(publicHtml,/input\.setAttribute\('capture','environment'\)/);
 assert.match(publicHtml,/scanDraft=extractReceipt\(scanText\)/);
 assert.match(publicHtml,/accept="image\/\*,application\/pdf"/);
 assert.match(publicHtml,/extractReceipt/);
+assert.match(publicHtml,/kartenzahlung\|barzahlung/);
+assert.match(publicHtml,/score:\(total\?10:0\)-\(negative\?15:0\)/);
 assert.match(publicHtml,/id="scan-review"/);
 assert.match(publicHtml,/Geprüfte Buchung speichern/);
 assert.match(publicHtml,/name="date" type="date"/);
