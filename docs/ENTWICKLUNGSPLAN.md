@@ -768,3 +768,10 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [ ] OCR-Fehler in Einzelpositionen beheben und Erkennungsqualität mit weiteren Testbelegen prüfen.
 - [ ] Korrekte Extraktion des Buchungsvorschlags und Bestätigung auf iPhone verifizieren.
 - [ ] iPhone-PWA, Android, Offline-Verhalten und tatsächliche Netzwerkanfragen separat testen.
+
+## 2026-11-17 – Erster iPhone-End-to-End-OCR-Test erfolgreich
+
+- [x] Fiktiven Beleg via Tesseract.js in Safari erkennen und als `Testmarkt` / `−5,77 €` / `Lebensmittel` / `Nur für mich` in Finanzen anzeigen (`ad5ad9f`).
+- [ ] Gespeichertes Buchungsdatum und Persistenz nach Neustart prüfen.
+- [ ] OCR-Qualität mit weiteren fiktiven Belegen und Fehlerfällen evaluieren.
+- [ ] Android, iPhone-PWA, Offline-/CDN-Verhalten und Datenschutz-Netzwerkprüfung nachholen.
