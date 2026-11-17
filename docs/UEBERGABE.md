@@ -18,7 +18,7 @@ Eine zuverlässige Haushalts-Finanzapp für den Projektinhaber und seine Freundi
 
 ## Nicht nachgewiesen / nicht fertig
 
-- **Kein bestätigter erfolgreicher kompletter CI-Lauf** für die zuletzt ergänzten Tests; Testfehler möglich.
+- **CI bestätigt (2026-11-17):** GitHub Actions „Project quality checks“ mit Backend-Integrationstests und statischen PWA-Prüfungen erfolgreich (Runs 43985322364, 43985335177). Keine E2E-/iPhone-Abnahme.
 - Kein geprüfter, gehärteter und TLS-gesicherter Pilotserver; keine Bereitstellung mit den echten beiden erlaubten Adressen.
 - Kein nachgewiesener TestFlight-Build oder Test auf zwei echten iPhones.
 - Keine vollständig integrierte Synchronisierung aller Funktionen der lokalen Finanz-App mit dem Backend.
@@ -508,3 +508,15 @@ Eine zuverlässige Haushalts-Finanzapp für den Projektinhaber und seine Freundi
 **Deploy:** Render `dep-dbtpjgbj4o7c73fe1k6g` (Commit `00a13cac`) meldete `live`. Nachfolgendes automatisches Deployment `dep-dbtpjjuppd8s73d8hp50` für die neuen Tests war bei letzter Abfrage `build_in_progress`. URL: https://haushaltsplaner-vorschau.onrender.com . Kein realer Safari-Interaktionstest und noch kein bestätigter Node-Testlauf. Nutzer soll erneut öffnen und Navigation prüfen.
 
 **Nächste Schritte:** PWA-Test unter Node 22 erfolgreich nachweisen, tatsächliche Bedienung auf iPhone verifizieren und weitere UI-Probleme anhand von Screenshots beheben. Nur fiktive Daten.
+
+## 2026-11-17 – Fehlerhafte PWA-Syntaxprüfung repariert und CI erfolgreich nachgewiesen
+
+**Geänderte Dateien:** `scripts/check-pwa.cjs`, `.github/workflows/project-quality.yml`, `README.md`, `docs/UEBERGABE.md`, `docs/ENTWICKLUNGSPLAN.md`.
+
+**Commits:** `795a21afbf5d3cd7979719537d6d76ff24bfa29c` (Inline-Script-RegEx repariert), `454e9201f83c1ac5e72140978aa8887db49750df` (Workflow-Pfade um `public-demo/**` ergänzt), `24ac3ba9a0e805c403ac6b9a7999059125ce3837` (README auf öffentliche, ausschließlich lokale Demo korrigiert).
+
+**Ergebnis:** Die am 17.11. neu eingeführte Inline-Script-Syntaxprüfung hatte durch doppelte Backslashes in ihrem eigenen regulären Ausdruck einen JavaScript-Syntaxfehler. Ein Node-22-Reproduktionstest zeigte `SyntaxError: Invalid regular expression flags`. Die Prüfung extrahiert jetzt Inline-Skripte korrekt und kompiliert sie mit `vm.Script`. Änderungen an `public-demo/**` lösen jetzt auch den Workflow „Project quality checks“ aus. Die README unterscheidet die auf Render veröffentlichte statische Offline-Demo ausdrücklich von der nicht fertiggestellten synchronisierten Pilot-App.
+
+**Tatsächliche CI-Nachweise:** Vor Fix scheiterte [Run 43984474433](https://github.com/cstaudy/Haushaltsapp/actions/runs/43984474433) im PWA-Job, während der Backend-Job erfolgreich war. Die neuen Runs [43985322364](https://github.com/cstaudy/Haushaltsapp/actions/runs/43985322364) (Fix) und [43985335177](https://github.com/cstaudy/Haushaltsapp/actions/runs/43985335177) (Pfaderweiterung) sind jeweils mit **conclusion: success** abgeschlossen; damit sind Backend-Integrationstests und statische PWA-Prüfung für diese Commits erfolgreich. Das ist **keine** Browser-Interaktionsprüfung, kein iPhone-Test und keine Sicherheitsfreigabe.
+
+**Offene Risiken und nächster Schritt:** Öffentliche Demo auf Safari/iPhone tatsächlich bedienen (Tabs, Buchungsformular, Reset und Export), insbesondere Service-Worker-Aktualisierungen prüfen. Zwei private Pilotkonten, sichere HTTPS-Backend-Bereitstellung, gemeinsame Synchronisierung, Backup/Restore und echte iPhone-Abnahme bleiben offen. Weiterhin ausschließlich erfundene Testdaten verwenden.
