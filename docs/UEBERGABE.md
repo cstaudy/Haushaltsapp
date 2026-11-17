@@ -592,3 +592,7 @@ Der CI-Lauf für `e9d568e` ist fehlgeschlagen: Der neue PWA-Test erwartete einen
 ## 2026-11-17 – Belegvorschlag nach Textänderung verwerfen
 
 **Commits:** `3e00052b88a5fc8d3125ca5845a81bbaff4b0b2d`, `f46d75655861492c3543c6ef6100f5d7bad55115`. Bei einer Eingabeänderung im Belegtextfeld (`scan-text`) wird die laufende Erkennungsanfrage ungültig, der lokale Text aktualisiert und ein bisheriger, noch nicht gespeicherter Buchungsvorschlag samt Prüf-Formular entfernt. Eine Statusmeldung fordert zum erneuten Erkennen auf. Damit kann ein veralteter Vorschlag nach Änderung des Quelltexts nicht unbemerkt gespeichert werden. Statische PWA-Assertions ergänzt. Kein Upload und keine neue OCR-Funktion; nur fiktive Daten. Echte Browser-/iPhone-Tests offen.
+
+## 2026-11-17 – Datumsangaben innerhalb von Belegzeilen
+
+**Commits:** `5d85c42c78ca1dd8eafd540e13d237b3c833cdb7`, `153096f60b6b98c64b6347a6f85241b81d66065f`. Der Parser blendet Datumsangaben `DD.MM.YYYY`, `DD/MM/YYYY` oder `DD-MM-YYYY` innerhalb einer Zeile vor der Betragssuche aus, sodass `Datum 12.11.2026` nicht fälschlich einen Geldbetrag erzeugt und `Datum 12.11.2026 Gesamt 7,80` weiterhin 7,80 erkennt. Drei zusätzliche fiktive Regressionstests prüfen beide Fälle und einen Einzelpreis neben dem Datum. Das verbessert nur die lokale Textauswertung, nicht Foto-/PDF-OCR; iPhone-Gerätetest offen. Nur fiktive Daten.
