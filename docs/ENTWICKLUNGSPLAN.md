@@ -617,3 +617,10 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [ ] Mit realen Geräten auf beiden Systemen testen, inklusive Fehlerfällen, Datenschutz und Barrierefreiheit; CI ersetzt dies nicht.
 - [ ] Erst nach gleichwertigen Tests und Sicherheitsprüfung für reale Finanzdaten freigeben.
 - [x] Warnungsgründe für reine Einzelpreise präzisiert (`87c97a7`).
+
+## 2026-11-17 – iOS/Android-Dateiimport
+
+- [x] Leeren MIME-Typ mobiler Dateiauswahl mit Endungs-Fallback behandeln (`3b2d7f2`).
+- [x] Erneute Auswahl derselben Datei ermöglichen und statisch prüfen (`7c03e04`).
+- [ ] Dateiimport auf realem iPhone (Safari/PWA) und Android (Chrome/PWA) mit JPEG, PNG, HEIC und PDF testen.
+- [ ] Bildformat-Decodierung und lokale OCR unabhängig vom Browser prüfen; Dateiendung allein garantiert keine Lesbarkeit.
