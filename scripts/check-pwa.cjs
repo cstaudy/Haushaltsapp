@@ -92,6 +92,12 @@ assert.doesNotMatch(publicHtml,/data-tab="accounts"|data-tab="fixed"|data-tab="c
 assert.match(publicHtml,/id="scan-file"/);
 assert.match(publicHtml,/const accountMovement=id=>/);
 assert.match(publicHtml,/const exactEntryDuplicate=/);
+assert.match(publicHtml,/const fixedChoices=selected=>/);
+assert.match(publicHtml,/const fixedActual=\(fixedId,month\)=>/);
+assert.match(publicHtml,/name="fixedId"/);
+assert.match(publicHtml,/Fixkosten · Plan und Ist/);
+assert.match(publicHtml,/fixedId:fd.get\('fixedId'\)/);
+
 assert.match(publicHtml,/name=\"date\"/);
 assert.match(publicHtml,/exactEntryDuplicate\(item,id\|\|null\)/);
 
