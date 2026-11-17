@@ -781,3 +781,13 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [x] Nach OCR erzeugten Testmarkt-Eintrag in iPhone Safari bearbeitet: Datum **12.11.2026** vom Testenden bestätigt (`4f5a47f`).
 - [ ] Unterschiedliche fiktive Belege und schwierige Fotos auf Erkennungsfehler prüfen.
 - [ ] iPhone-PWA, Android, Offline-/Datenschutz- und Persistenztests fortsetzen.
+
+## 2026-11-17 – Ein Beleg, eine Buchung, ein berechneter Kontostand
+
+- [x] Konto beim Bestätigen eines OCR-Belegs optional auswählen (`fb69c3a`).
+- [x] Startstand getrennt von berechneten Kontobewegungen anzeigen; nur zugeordnete Ausgaben/Einnahmen verrechnen (`fb69c3a`).
+- [x] Datum und Kontozuordnung in Finanzübersicht anzeigen (`8c2a6e6`).
+- [x] Statische PWA-Prüfungen ergänzen (`dd92b23`).
+- [ ] Auf iPhone prüfen: Startstand 100,00 €, Testbeleg 5,77 € einem Konto zuordnen, erwarteter berechneter Stand 94,23 €; bearbeiten und erneut prüfen.
+- [ ] Status geplant/vorgemerkt/gebucht und Abgleich mit späteren echten Bankumsätzen entwickeln, um doppelte Belastungen zu verhindern.
+- [ ] Mehrere Konten, Kontoentfernung, Offline- und Android-Verhalten testen.
