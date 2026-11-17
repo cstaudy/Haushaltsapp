@@ -660,3 +660,7 @@ Der CI-Lauf für `e9d568e` ist fehlgeschlagen: Der neue PWA-Test erwartete einen
 ## 2026-11-17 – Eingrenzung erlaubter Bilddateitypen
 
 **Commits:** `420ad7403ac42e7a9966c853bb5ee1d25b589c63`, `aa50b3b44ad4d28ccb3fe301fbc596c8f56b801e`. Die Belegauswahl akzeptiert nicht mehr pauschal `image/*` als MIME-Typ, sondern explizit JPEG, PNG, WebP, HEIC, HEIF, GIF und BMP; bei leerem MIME-Typ gilt weiterhin die bekannte Dateiendungs-Fallbackliste. SVG wird abgelehnt und der Nutzer erhält eine konkrete Fehlermeldung. Statische PWA-Prüfungen sichern die MIME-Allowlist und SVG-Ablehnung. MIME-Angaben können falsch sein; dies ist keine vollständige Inhaltsvalidierung. Bild-Decodierung und OCR auf echten Geräten bleiben ungetestet, nur fiktive Belege.
+
+## 2026-11-17 – Lokale Bildsignaturprüfung vor Vorschau/OCR
+
+**Commits:** `30692480997a83afd29382c1b0eea7b8cd1dbf96`, `9dc8eb5c96181d0b71440de246921d9ac480e5d5`. Neue Funktion `receiptImageSignature(file)` liest die ersten 32 Bytes mit `file.slice(...).arrayBuffer()` und erkennt typische JPEG-, PNG-, WebP-, GIF-, BMP- und HEIF/HEIC-Signaturen. Dateien ohne erkennbare Signatur werden vor Erzeugung einer Objekt-URL und vor OCR abgewiesen; nach der asynchronen Prüfung wird die aktuelle Anfrage nochmals kontrolliert, um veraltete Ergebnisse zu vermeiden. Statische CI-Prüfungen ergänzt. Signaturprüfung ist nur eine Plausibilitätsprüfung, keine vollständige Bildvalidierung; HEIF-Marken nicht vollständig und Decoder-Unterstützung bleibt geräteabhängig. PDF bleibt manuell. Nur fiktive Belege; Gerätetests offen.
