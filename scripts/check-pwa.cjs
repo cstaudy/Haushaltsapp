@@ -203,12 +203,12 @@ for (const [name,source] of [['offline demo',html],['public demo',publicHtml],['
 }
 for (const [name,source] of [['offline worker',sw],['public worker',publicWorker]])new vm.Script(source,{filename:name+'.js'});
 // Behavioral regression tests: execute the real public-demo parser with fictional receipts.
-const parserStart=publicHtml.indexOf('const extractReceipt=text=>');
+const parserStart=publicHtml.indexOf('const suggestReceiptCategory=text=>');
 const parserEnd=publicHtml.indexOf("\ndocument.addEventListener('click'",parserStart);
 const moneyStart=publicHtml.indexOf('const parseMoney=v=>');
 const moneyEnd=publicHtml.indexOf('\n',moneyStart);
 assert.ok(parserStart>0&&parserEnd>parserStart&&moneyStart>0,'Receipt parser source found');
-const parserContext=vm.createContext({data:{categories:['Lebensmittel','Mobilität','Gesundheit']},Date});
+const parserContext=vm.createContext({data:{categories:['Lebensmittel','Mobilität','Gesundheit','Haustiere','Haushalt & Drogerie','Wohnen','Kleidung']},Date});
 vm.runInContext(publicHtml.slice(moneyStart,moneyEnd)+'\n'+publicHtml.slice(parserStart,parserEnd)+'\nthis.testReceipt=extractReceipt;',parserContext);
 const receipt=parserContext.testReceipt;
 const dateStart=publicHtml.indexOf('const validCalendarDate=date=>');
@@ -217,6 +217,17 @@ assert.ok(dateStart>0&&dateEnd>dateStart);
 vm.runInContext(publicHtml.slice(dateStart,dateEnd)+'\nthis.testCalendarDate=validCalendarDate;',parserContext);
 for(const [value,expected] of [['2024-02-29',true],['2026-02-29',false],['2026-04-31',false],['2026-11-17',true],['2026-13-01',false]])assert.equal(parserContext.testCalendarDate(value),expected,value);
 
+const categoryCases=[
+ ['Tierarztpraxis Fellfreund\\nRechnungsbetrag 86,40','Haustiere',false],
+ ['Veterinär Klinik\\nGesamt 52,10','Haustiere',false],
+ ['Fressnapf Tierbedarf\\nGesamt 18,20','Haustiere',false],
+ ['SPAR Lebensmittel\\nGesamt 5,77','Lebensmittel',false],
+ ['BILLA\\nGesamt 14,99','Lebensmittel',false],
+ ['Apotheke am Markt\\nGesamt 8,90','Gesundheit',false],
+ ['Tierarztpraxis und SPAR\\nGesamt 11,00','Lebensmittel',true],
+ ['Unbekanntes Geschäft\\nGesamt 3,20','Lebensmittel',true]
+];
+for(const [input,category,uncertain] of categoryCases){const result=receipt(input);assert.equal(result?.category,category,input+' category');assert.equal(result?.categoryUncertain,uncertain,input+' category uncertainty');assert.ok(result?.categoryReason,input+' category explanation')}
 const cases=[
   {name:'total before card payment',input:'BILLA\n12.11.2026\nNetto 20,75\nMwSt 4,15\nGesamt 24,90\nKartenzahlung 24,90',amount:2490,date:'2026-11-12'},
   {name:'sum beats cash tendered',input:'SPAR\nEndsumme 9,80\nGegeben 20,00\nRückgeld 10,20',amount:980},
