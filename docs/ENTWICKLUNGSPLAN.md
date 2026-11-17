@@ -831,3 +831,14 @@ Vom Nutzer bestätigt: Die Haushaltsapp soll **keine Zahlungen, Überweisungen o
 ## 2026-11-17 – Nutzerwunsch: visuelle Bank-Beleg-Abgleichansicht
 
 Als künftigen eigenen Bereich **„Abgleich“** planen: Bankumsätze und fotografierte Belege in zwei gegenübergestellten Bereichen anzeigen (Desktop/Tablet nebeneinander, iPhone übereinander). Offene, vorgeschlagene und abgeglichene Zuordnungen klar unterscheiden. Kandidaten anhand von Konto, Betrag, Händler/Verwendungszweck und toleranter Datumsdifferenz anbieten; Nutzer kann Zuordnung bestätigen, ablehnen oder rückgängig machen. Nach Bestätigung **ein wirtschaftlicher Vorgang** mit verknüpftem Beleg und Banktransaktion, kein zweiter Saldoabzug. Unsichere oder mehrdeutige Treffer nicht automatisch zusammenführen. Belegfoto optional öffnen, Bank- und Belegdatum separat anzeigen. **Noch nicht implementiert; keine Bankanbindung vorhanden.** Erst mit fiktiven Testdaten und iPhone-Layout testen.
+
+## 2026-11-17 – Erster interaktiver Abgleich-Prototyp
+
+- [x] Neuen Bereich „Abgleich“ mit drei fiktiven Bankbewegungen einbauen (`93a641d`).
+- [x] OCR-Belege anhand von Betrag, Konto und Datum (maximal sieben Tage) als Kandidaten anzeigen (`93a641d`).
+- [x] Explizites Verknüpfen und Lösen mit lokaler Speicherung, ohne erneuten Saldoabzug (`93a641d`).
+- [x] Statische PWA-Prüfungen ergänzen (`5711e7e`).
+- [ ] iPhone-Test: fiktiven Tierarztbeleg 86,40 EUR mit Datum 12.11.2026 erfassen und mit fiktivem Bankumsatz 13.11.2026 verknüpfen; Zuordnung wieder lösen.
+- [ ] Händler-/Verwendungszweckvergleich, Mehrfachtreffer, Zahlungsart und Statusmodell ergänzen.
+- [ ] Dauerhafte lokale Belegfoto-Ablage entwickeln; derzeit werden Fotos nicht archiviert.
+- [ ] Später echte Banktransaktionen nur lesend importieren und saldotechnisch korrekt abgleichen.
