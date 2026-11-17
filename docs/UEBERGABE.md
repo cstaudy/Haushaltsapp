@@ -672,3 +672,7 @@ Der CI-Lauf für `e9d568e` ist fehlgeschlagen: Der neue PWA-Test erwartete einen
 ## 2026-11-17 – MIME-Typ gegen Bildsignatur abgleichen
 
 **Commits:** `b00e88328a0796d4016bdc466f6214b65d561251`, `f73ce92bb68f5be65792623a1d3ede48a0246cb5`. Nach der asynchronen Signaturprüfung wird ein vorhandener Bild-MIME-Typ mit dem tatsächlich erkannten Format verglichen. JPEG, PNG, WebP, GIF und BMP müssen übereinstimmen; HEIC/HEIF werden als gemeinsame `heif`-Familie behandelt. Bei Widerspruch erscheint ein klarer Hinweis, und es wird keine Bild-URL erstellt oder OCR gestartet. Bei leerem MIME-Typ bleibt der bisherige Dateiendungs-Fallback mit Signaturprüfung aktiv. Statische Regressionstests ergänzt. Dies ist keine vollständige Inhaltsprüfung, und echte iPhone-/Android-Tests stehen aus.
+
+## 2026-11-17 – Praktische OCR- und Bilderkennungstests vorbereitet
+
+**Commits:** `ca22c2f5baf9f299404bf2c2234c5cb6daed7a9b`, `e9651eac7b8362e9f34dffc8c01d1d5491dc82f7`, `b72724dc8b570907b97f8633606b4017b95b9bfd`. Unter `public-demo/ocr-test.html` liegt ein browserseitiger Selbsttest mit einem per Canvas gezeichneten, fiktiven Beleg. Er prüft `TextDetector` gegen TESTMARKT, 12.11.2026 und 24,90 und unterscheidet Erfolg, Fehlversuch und fehlende API. CI prüft Vorhandensein und JavaScript-Syntax der Testseite, aber keine echte OCR. Die Plattformtestmatrix enthält konkrete Schritte für iPhone Safari/PWA und Android Chrome/PWA inklusive JPEG/PNG, HEIC/HEIF, Kamera, Dateiablehnung, Race Conditions und Datenschutz. Alle realen Geräteergebnisse sind weiterhin offen.
