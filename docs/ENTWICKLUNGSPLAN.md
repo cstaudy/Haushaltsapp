@@ -427,3 +427,12 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [x] Syntaxprüfung aller Inline-Skripte und Service Worker zu PWA-Check hinzugefügt (`62be6df`).
 - [ ] Syntaxcheck tatsächlich unter Node 22 ausführen und CI-Ergebnis nachweisen.
 - [ ] Nutzerseitige iPhone-Bedienung aller Tabs und Eingabeformulare bestätigen.
+
+## 2026-11-17 – CI für öffentliche Browser-Demo wieder grün
+
+- [x] Ungültigen Inline-Script-RegEx in `scripts/check-pwa.cjs` korrigiert (`795a21a`); Node-22-Syntaxfehler der Prüfung behoben.
+- [x] `public-demo/**` als Push-/PR-Pfad für `Project quality checks` ergänzt (`454e920`).
+- [x] README an tatsächlichen Render-Status angepasst: statische lokale Beispieldemo online, keine gemeinsame Synchronisierung (`24ac3ba`).
+- [x] **Erfolgreiche GitHub Actions belegt:** Runs [43985322364](https://github.com/cstaudy/Haushaltsapp/actions/runs/43985322364) und [43985335177](https://github.com/cstaudy/Haushaltsapp/actions/runs/43985335177) beide `success` (Backend und statische PWA-Checks).
+- [ ] Interaktive Browser-/iPhone-Safari-Abnahme der Demo (Navigation, Einträge, Bearbeitung, Reset, Export, Cache-Update) durchführen; CI-Syntaxprüfung allein ist kein End-to-End-Test.
+- [ ] Backend-Pilot mit zwei streng getrennten Identitäten über geprüftes HTTPS, Berechtigungen, Synchronisierung und Backup/Restore abnehmen; keine echten Finanzdaten vor Freigabe.
