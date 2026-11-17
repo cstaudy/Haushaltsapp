@@ -123,7 +123,7 @@ assert.match(publicHtml,/if\(!duplicate&&possibleAccountDuplicate&&!confirm/);
 assert.match(publicHtml,/accountChoices\(''\)/);
 assert.match(publicHtml,/accountId:Number\(accountId\)/);
 assert.match(publicHtml,/Kontostand berücksichtigen/);
-assert.match(publicHtml,/ohne Kontozuordnung/);
+assert.match(publicHtml,/Konto unbekannt/);
 
 assert.match(publicHtml,/data-action="ocr-tesseract"/);
 assert.match(publicHtml,/tesseract\.js@5\.1\.1\/dist\/tesseract\.min\.js/);
