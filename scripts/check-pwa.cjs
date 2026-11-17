@@ -124,12 +124,16 @@ const cases=[
   {name:'invalid calendar date ignored',input:'Markt\n31.02.2026\nGesamt 8,40',amount:840,date:''},
   {name:'leap day recognized',input:'Markt\n29.02.2024\nTotal 6,20',amount:620,date:'2024-02-29'},
   {name:'negative-only lines ignored',input:'NETTO 15,00\nMWST 3,00',amount:null},
-  {name:'no monetary value',input:'Ein Beleg ohne Beträge',amount:null}
+  {name:'no monetary value',input:'Ein Beleg ohne Beträge',amount:null},
+  {name:'ambiguous totals flagged',input:'Markt\nGesamt 12,00\nGesamt 15,00',amount:1500,uncertain:true},
+  {name:'only prices flagged',input:'Markt\nBrot 2,50\nMilch 3,20',amount:320,uncertain:true},
+  {name:'clear total not flagged',input:'Markt\nBrot 2,50\nGesamt 2,50',amount:250,uncertain:false}
 ];
 for(const test of cases){
   const result=receipt(test.input);
   assert.equal(result?.amount??null,test.amount,test.name);
   if(test.date!==undefined)assert.equal(result?.date,test.date,test.name+' date');
   if(result)assert.equal(result.scope,'private',test.name+' privacy');
+  if(test.uncertain!==undefined)assert.equal(result?.uncertain,test.uncertain,test.name+' uncertainty');
 }
 console.log('PWA shell checks passed (not a device or security test).');
