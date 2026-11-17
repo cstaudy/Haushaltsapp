@@ -224,4 +224,32 @@ for(const test of cases){
   if(test.uncertain!==undefined){assert.equal(result?.uncertain,test.uncertain,test.name+' uncertainty');assert.equal(Boolean(result?.uncertaintyReason),test.uncertain,test.name+' reason presence');}
   if(test.reason)assert.match(result.uncertaintyReason,new RegExp(test.reason),test.name+' reason');
 }
-console.log('PWA shell checks passed (not a device or security test).');
+// Verhaltensprüfungen mit fiktiven Bytefolgen, keine Geräte- oder Decoder-Tests.
+const signatureStart=publicHtml.indexOf('async function receiptImageSignature(file)');
+const signatureEnd=publicHtml.indexOf("let tab='home'",signatureStart);
+assert.ok(signatureStart>=0&&signatureEnd>signatureStart,'Image signature function found');
+const signatureContext=vm.createContext({Uint8Array});
+vm.runInContext(publicHtml.slice(signatureStart,signatureEnd)+';this.checkSignature=receiptImageSignature;',signatureContext);
+const signatureCases=[
+ ['jpeg',[0xff,0xd8,0xff,0x00],'jpeg'],
+ ['png',[0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a],'png'],
+ ['webp',Array.from(Buffer.from('RIFF0000WEBP')),'webp'],
+ ['gif87',Array.from(Buffer.from('GIF87a')),'gif'],
+ ['gif89',Array.from(Buffer.from('GIF89a')),'gif'],
+ ['bmp',Array.from(Buffer.from('BM')),'bmp'],
+ ['heic',Array.from(Buffer.from('0000ftypheic')),'heif'],
+ ['heix',Array.from(Buffer.from('0000ftypheix')),'heif'],
+ ['mif1',Array.from(Buffer.from('0000ftypmif1')),'heif'],
+ ['svg',Array.from(Buffer.from('<svg xmlns=')),null],
+ ['renamed text',Array.from(Buffer.from('Hello, I am not a JPEG')),null],
+ ['empty',[],null],
+ ['truncated png',[0x89,0x50,0x4e],null]
+];
+async function testImageSignatures(){
+ for(const [name,bytes,expected] of signatureCases){
+  const file={slice:()=>({arrayBuffer:async()=>Uint8Array.from(bytes).buffer})};
+  assert.equal(await signatureContext.checkSignature(file),expected,'Image signature: '+name);
+ }
+}
+testImageSignatures().then(()=>console.log('PWA shell and image signature checks passed (not a device or security test).')).catch(error=>{console.error(error);process.exitCode=1});
+
