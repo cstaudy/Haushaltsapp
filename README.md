@@ -22,7 +22,7 @@ Klare Trennung von Kontoständen, tatsächlich gebuchten Geldbewegungen, Verpfli
 
 ## Ausprobieren
 
-Die [Browser-Vorschau](docs/browser-test/index.html) ist als HTML-Datei im privaten Repository vorhanden, aber noch nicht gehostet und nicht geräteübergreifend gekoppelt. Die native App benötigt derzeit einen lokalen Expo-Entwicklungsserver. Ein dauerhaft öffentlich gehosteter Browser-Demolink und ein TestFlight-Build stehen noch nicht bereit. Siehe [Testanleitung](docs/testfreigabe-und-demo.md). Bitte nur erfundene Testdaten verwenden.
+Die **öffentliche, rein statische Beispiel-Demo** ist unter [haushaltsplaner-vorschau.onrender.com](https://haushaltsplaner-vorschau.onrender.com) bereitgestellt (Quellcode: [public-demo/](public-demo/)). Sie speichert nur lokale Demodaten im jeweiligen Browser; **kein Login, keine Synchronisierung, keine echten Konten**. Die Bedienung auf echten iPhones ist noch nicht abgenommen. Eine getrennte [lokale Browser-Vorschau](docs/browser-test/index.html) liegt weiterhin im privaten Repository. Die native App benötigt derzeit einen lokalen Expo-Entwicklungsserver; ein TestFlight-Build steht noch nicht bereit. Siehe [Testanleitung](docs/testfreigabe-und-demo.md). Bitte nur erfundene Testdaten verwenden.
 
 ## Dokumentation
 
@@ -35,7 +35,7 @@ Die [Browser-Vorschau](docs/browser-test/index.html) ist als HTML-Datei im priva
 
 ## Noch offen
 
-SQLite-Integrationstests, bestätigter iPhone-Build, geräteübergreifende Synchronisation, sichere Backups und Wiederherstellung, konsistente Mehrbenutzer-Berechtigungen und öffentlich erreichbare Browser-Demo. Vorhandene lokale und servergestützte Entwicklungsansätze bilden noch keine produktive Synchronisierung.
+SQLite-Integrationstests, bestätigter iPhone-Build, geräteübergreifende Synchronisation, sichere Backups und Wiederherstellung, konsistente Mehrbenutzer-Berechtigungen und geräteübergreifend gekoppelte Pilot-App. Die öffentliche statische Demo ersetzt keine Synchronisierung. Vorhandene lokale und servergestützte Entwicklungsansätze bilden noch keine produktive Synchronisierung.
 
 ## Sicherheit
 
