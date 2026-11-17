@@ -139,7 +139,7 @@ assert.match(publicHtml,/if\(act==='remove-scan-image'\)\{scanRequest\+\+;clearS
 assert.match(publicHtml,/Bereits eingegebener Belegtext bleibt erhalten/);
 assert.match(publicHtml,/Dieses Bildformat kann hier nicht angezeigt werden/);
 assert.match(publicHtml,/scanPreviewUrl='',scanPreviewError=false/);
-assert.match(publicHtml,/scanPreviewError=false;if\(scanPreviewUrl\)/);
+assert.match(publicHtml,/scanPreviewError=false;scanSelectedFile=null;if\(scanPreviewUrl\)/);
 assert.match(publicHtml,/scanPreviewError\?'Dieses Bildformat kann hier nicht angezeigt werden/);
 assert.match(publicHtml,/const image=document\.querySelector\('#scan-image-preview img'\)/);
 assert.ok(!publicHtml.includes('onerror="this.alt='),'No inline image error handler');
