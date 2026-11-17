@@ -706,3 +706,7 @@ Der Testende hat über die Kamera-Funktion der App direkt ein Foto aufgenommen; 
 ## 2026-11-17 – Erste reale Tesseract.js-Texterkennung auf iPhone erfolgreich
 
 Screenshot des Testenden zeigt, dass die neue opt-in Tesseract.js-OCR auf dem getesteten iPhone in Safari Text des fiktiven Belegs in das Eingabefeld geschrieben hat. Sichtbar: `Gesamt 5,77€`, `Datum: 12.11.2026`, `Äpfel 1 kg 2,49€`; OCR-Fehler bei Milch (`Milch 11 129` statt `Milch 1 l 1,29 €`). Als realer Teil-Erfolg in der Plattformmatrix protokolliert (`353cc6dca83296487437ed44d1f44fcc02c591b6`). **Nicht bestätigt:** Korrekte Betragsübernahme in Buchungsvorschlag, weitere Geräte, Offline-Betrieb oder Datenverkehr. Der frühere `TextDetector`-Test bleibt negativ, da es sich um eine andere OCR-Engine handelt.
+
+## 2026-11-17 – iPhone OCR bis Buchung: ein fiktiver Beleg erfolgreich
+
+Neuer Screenshot des Testenden zeigt in der Finanzen-Liste eine Buchung `Testmarkt`, `−€ 5,77`, `Lebensmittel`, `Nur für mich`. Zusammen mit dem vorherigen Tesseract-OCR-Screenshot ist die Kette **Belegbild → OCR-Text → Auswertung → erfasster Eintrag** für den fiktiven Testbeleg auf iPhone Safari bestätigt. Dokumentiert in der Plattformmatrix (`ad5ad9f72a6fbcf3552b59dc21fac8c9bf1fb315`). Das Buchungsdatum ist nicht sichtbar; Einzelpositionsfehler und Tests mit weiteren Belegen, PWA/Android, Offlinebetrieb und Datenverkehr bleiben offen. Keine echte Banktransaktion.
