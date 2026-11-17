@@ -691,3 +691,11 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [x] Statische Prüfungen für Allowlist und SVG-Ablehnung ergänzen (`aa50b3b`).
 - [ ] Bilddatei-Inhalt bei Bedarf zusätzlich unabhängig von MIME und Endung validieren.
 - [ ] HEIC/HEIF-Decodierung auf echten iPhones und Android-Geräten prüfen.
+
+## 2026-11-17 – Dateiinhalte statt nur Endungen prüfen
+
+- [x] Unterstützte Bildsignaturen lokal vor Vorschau und OCR prüfen (`3069248`).
+- [x] Asynchrone Dateiprüfung gegen überholte Anfragen absichern (`3069248`).
+- [x] Statische Regressionstests für die Signaturprüfung ergänzen (`9dc8eb5`).
+- [ ] Bildsignaturen und HEIC/HEIF-Marken mit echten Beispieldateien und Geräten verifizieren.
+- [ ] Vollständige Bildvalidierung und plattformübergreifende OCR weiterentwickeln.
