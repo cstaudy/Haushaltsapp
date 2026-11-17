@@ -79,6 +79,8 @@ assert.match(publicHtml,/data-tab="more"[^>]*>☷<br>Mehr/);
 assert.doesNotMatch(publicHtml,/data-tab="accounts"|data-tab="fixed"|data-tab="categories"/);
 assert.match(publicHtml,/id="scan-file"/);
 assert.match(publicHtml,/data-action="camera"/);
+assert.match(publicHtml,/data-action="sample-receipt"/);
+assert.match(publicHtml,/Fiktiver Beispielbeleg geladen/);
 assert.match(publicHtml,/data-action="close-scan"/);
 assert.match(publicHtml,/scanOpen=false/);
 assert.match(publicHtml,/scanOpen=true/);
