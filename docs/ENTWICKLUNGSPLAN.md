@@ -475,3 +475,10 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [x] Statische PWA-Assertions für Kamera-Aktion und OCR-Vorschlag ergänzt (`e9d568e`).
 - [ ] Kamera und Dateiauswahl auf iPhone Safari wirklich testen; Browser-Unterstützung von TextDetector ist begrenzt.
 - [ ] Plattformübergreifende lokale OCR bzw. datenschutzgeprüfte Alternative für Bilder und PDFs entwickeln.
+
+## 2026-11-17 – Kamera-UI reparieren
+
+- [x] Fehlenden Kamera-Button im Belegpanel nach fehlgeschlagenem PWA-Test ergänzen (`9b321a1`).
+- [x] Kamera-spezifische Dateiauswahl nach Auswahl zurücksetzen (`6bcc669`).
+- [ ] CI für aktuellen Stand bestätigen und Kamera/Datei-Auswahl auf echtem iPhone testen.
+- [ ] Zuverlässige lokale OCR für Safari und PDF-Erkennung unabhängig von TextDetector umsetzen.
