@@ -665,3 +665,9 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [x] Nicht darstellbare Bilder verständlich erklären und JPEG/PNG als Alternative nennen (`8e5b7b1`).
 - [x] Statische Regressionstests für Abbruch und Bildfehler ergänzen (`28ecb23`).
 - [ ] Kameraabbruch und nicht unterstützte Bildformate auf echten iPhones und Android-Geräten prüfen.
+
+## 2026-11-17 – Belegbild getrennt vom Text entfernen
+
+- [x] Bildvorschau ohne Verlust des eingegebenen Belegtexts entfernen (`f61a4d2`).
+- [x] Ausstehende OCR beim Entfernen ungültig machen und statische Prüfungen ergänzen (`4509bb4`).
+- [ ] Bildentfernung während laufender Erkennung auf echten iOS- und Android-Geräten testen.
