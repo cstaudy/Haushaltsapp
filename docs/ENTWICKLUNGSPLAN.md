@@ -526,3 +526,10 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [x] Statische Prüfungen für Zurücksetzen und Größenlimit ergänzen (`3bd4845`).
 - [ ] Bei echten iPhone-Gerätetests Dateiwechsel, große Fotos und Abbruch prüfen.
 - [ ] Zuverlässige lokale Foto-/PDF-OCR implementieren; TextDetector bleibt nur ein optionaler Browserpfad.
+
+## 2026-11-17 – Kamera und PDF-Auswahl getrennt
+
+- [x] Eigene Kamera-Dateieingabe ergänzen, regulären Bild-/PDF-Dateidialog unverändert lassen (`370c441`).
+- [x] Statische PWA-Prüfungen auf die neue Eingabestruktur umstellen (`b861319`).
+- [ ] CI des aktuellen Standes bestätigen und Kamera-Abbruch/PDF-Auswahl auf echtem iPhone prüfen.
+- [ ] Datenschutzgerechte, zuverlässige OCR für iPhone-Fotos und PDFs implementieren.
