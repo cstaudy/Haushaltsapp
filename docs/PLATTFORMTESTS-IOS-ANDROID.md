@@ -13,7 +13,7 @@ Eine Funktion gilt erst als plattformübergreifend geprüft, wenn alle zugehöri
 | Fiktive Buchung bearbeiten, speichern und löschen | offen | offen | offen | offen |
 | Private/gemeinsame Kennzeichnung nur als lokale Demo erkennbar | offen | offen | offen | offen |
 | Datei JPEG/PNG aus Galerie auswählen | offen | offen | offen | offen |
-| Kamera öffnen, Aufnahme bestätigen oder abbrechen | offen | offen | offen | offen |
+| Kamera öffnen, Aufnahme bestätigen oder abbrechen | Aufnahme bestätigt, Vorschau sichtbar; Abbruch offen | offen | offen | offen |
 | HEIC/HEIF: tatsächliche Decodierung bzw. klarer Fehlerhinweis | offen | offen | offen | offen |
 | PDF wählen: manuelle Texteingabe statt erfundener OCR | offen | offen | offen | offen |
 | Gleiche Datei erneut auswählen | offen | offen | offen | offen |
@@ -79,3 +79,7 @@ Vom Testenden wurde ein Screenshot der laufenden Haushaltsapp mit sichtbar gelad
 ### Präzisierung zum iPhone-Fototest (2026-11-17)
 
 Der Testende erläutert: Das Stuhlfoto wurde **zuerst mit der iPhone-Kamera aufgenommen** und **danach über Medien/Galerie in der Haushaltsapp ausgewählt**. Bestätigter Pfad: vorhandenes Kamerafoto aus der Galerie importieren und als Vorschau anzeigen. **Nicht** getestet: der app-interne Knopf „Kamera öffnen“ mit direkter Aufnahme. Originalformat HEIC/HEIF weiterhin unbekannt, da die Galerie-/Browserauswahl umwandeln kann. Keine OCR-Prüfung anhand dieses textfreien Stuhlfotos.
+
+### Echtes Testergebnis: iPhone Safari – direkte Kameraaufnahme (2026-11-17)
+
+Der Testende bestätigt ausdrücklich, das neue Foto **direkt über die Kamera aus der App** aufgenommen und anschließend unmittelbar in der Vorschau angezeigt zu haben. Ein bereitgestellter Screenshot zeigt die Bildvorschau des neu aufgenommenen Fotos und „Bildvorschau entfernen“. **Bestanden:** App-interner Kamera-Aufruf mit bestätigter Aufnahme und sichtbarer Bildvorschau auf dem getesteten iPhone. **Noch offen:** Kameraabbruch, HEIC/HEIF-Originaldateityp, automatische OCR, iPhone-PWA und Android. Das Motiv enthält keinen Testbelegtext; daher keine Aussage zur OCR-Qualität.
