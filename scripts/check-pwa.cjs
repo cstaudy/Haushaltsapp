@@ -93,6 +93,14 @@ assert.match(publicHtml,/id="scan-file"/);
 assert.match(publicHtml,/const accountMovement=id=>/);
 assert.match(publicHtml,/const projectedBalance=account=>account\.balance\+accountMovement\(account\.id\)/);
 assert.match(publicHtml,/Von welchem Konto abziehen/);
+assert.match(publicHtml,/data-tab="reconcile"/);
+assert.match(publicHtml,/const demoBankTransactions=/);
+assert.match(publicHtml,/const reconciliationCandidates=bank=>/);
+assert.match(publicHtml,/const reconciliationView=\(\)=>/);
+assert.match(publicHtml,/if\(act==='link-bank'\)/);
+assert.match(publicHtml,/if\(act==='unlink-bank'\)/);
+assert.match(publicHtml,/Zuordnung verbindet Bankzeile und Beleg/);
+
 assert.match(publicHtml,/source:'receipt'/);
 assert.match(publicHtml,/🧾 Beleg erfasst/);
 assert.match(publicHtml,/const possibleAccountDuplicate=Boolean\(accountId&&date/);
