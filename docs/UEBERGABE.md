@@ -532,3 +532,7 @@ Eine zuverlässige Haushalts-Finanzapp für den Projektinhaber und seine Freundi
 ## 2026-11-17 – Belegvorschläge vor Übernahme editierbar
 
 **Commit:** `e62e7b582b845cd6830c9ca3f350a5d43dfd704e`. In der öffentlichen Offline-Demo wird nach Texterkennung nun ein bearbeitbares Prüf-Formular statt eines sofortigen Übernahme-Buttons angezeigt. Händler/Beschreibung, Betrag, Datum, Kategorie und Sichtbarkeit können vor Speicherung angepasst werden; der Datumsvorschlag wird heuristisch aus DD.MM.YYYY/DD-MM-YYYY/DD/MM/YYYY gelesen. Dublettenwarnung berücksichtigt bei vorhandenem Datum zusätzlich das Datum. Weiterhin keine verlässliche iPhone-/PDF-OCR, kein automatisches Verbuchen, keine echte Synchronisierung. Nur fiktive Testdaten. Statische Tests ergänzt; echte Browser- und iPhone-Prüfung ausstehend.
+
+## 2026-11-17 – PWA-Testregression und Datumskontrolle
+
+Die CI-Läufe `44061150116` und `44061177351` waren fehlgeschlagen (PWA-Job; Backend erfolgreich). Der PWA-Check enthielt noch die alte Dublettenwarnung als Text-Assertion, obwohl die Meldung im bearbeitbaren Belegformular umbenannt worden war. Die Assertion wurde in Commit `ffcbbb4` aktualisiert. Außerdem wurde die Datumsheuristik in der öffentlichen Demo verbessert (`1833996`, `5f0ef36`): Nur tatsächlich gültige Kalendertage werden übernommen; ungültige Datumsangaben führen nicht mehr zum Abbruch der Erkennung. Die jüngsten CI-Läufe müssen noch überprüft werden. Browser- und iPhone-End-to-End-Tests stehen aus; nur fiktive Daten.
