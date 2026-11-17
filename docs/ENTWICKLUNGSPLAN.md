@@ -460,3 +460,10 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [x] Einfache Datumsableitung aus Belegtext und Datum als weiteres Merkmal bei Dublettenwarnung.
 - [ ] Datumserkennung robust validieren (unmögliche Kalendertage, verschiedene Formate); OCR und PDF-Import iPhone-tauglich machen.
 - [ ] Echte iPhone-Interaktion und Bestätigungsschritte testen; bis dahin nur fiktive Daten.
+
+## 2026-11-17 – Stabilisierung Belegimport
+
+- [x] Veraltete PWA-Assertion für Dublettenhinweis korrigiert (`ffcbbb4`); vorherige PWA-CI-Läufe fehlgeschlagen.
+- [x] Belegdatum gegen echte Kalendertage prüfen und ungültige Datumsangaben ohne Ausnahme ignorieren (`1833996`, `5f0ef36`).
+- [ ] Aktuelle CI-Läufe prüfen und Browser-/iPhone-Test der bearbeitbaren Belegvorschläge durchführen.
+- [ ] PDF- und Kamera-OCR verlässlich und datenschutzkonform integrieren; aktuell Browser-abhängig oder manuelle Texteinfügung.
