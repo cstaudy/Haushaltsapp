@@ -88,7 +88,7 @@ assert.match(publicHtml,/id="capture-mode"/);
 assert.match(publicHtml,/value="manual"/);
 assert.match(publicHtml,/value="assisted"/);
 assert.match(publicHtml,/value="automatic"/);
-assert.match(publicHtml,/Eine Buchung mit gleicher Bezeichnung/);
+assert.match(publicHtml,/Mögliche doppelte Buchung/);
 assert.match(publicHtml,/typeof TextDetector==='undefined'/);
 assert.doesNotMatch(publicHtml,/pilot-login\.html|\/auth\/login|Bearer /);
 assert.doesNotMatch(publicWorker,/pilot-login\.html/);
