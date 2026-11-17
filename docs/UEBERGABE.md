@@ -552,3 +552,7 @@ Der CI-Lauf für `e9d568e` ist fehlgeschlagen: Der neue PWA-Test erwartete einen
 ## 2026-11-17 – Belegbetrag plausibler priorisieren
 
 **Commits:** `051ab7f87249f7eca19da5a748e1d555c3fb55ca`, `1a70e15054fb3240b36fdb4575d4886b5ec9352b`. Der lokale heuristische Parser der öffentlichen Demo priorisiert Zeilen mit „Gesamt“, „Endsumme“, „Total“, „Zu zahlen“, „Zahlbetrag“ und „Endbetrag“ gegenüber reinen Betragszeilen; Steuer-, Netto-, Rabatt-, Rückgeld- und Zahlungszeilen erhalten eine negative Gewichtung. Die Erkennung bleibt heuristisch, nicht OCR, und kann bei ungewöhnlichen Belegen falsche Beträge liefern. Der Nutzer muss den Vorschlag vor dem Speichern prüfen. PWA-Statischprüfung erweitert. Vorheriger CI-Lauf `44063117046` war erfolgreich; neuer CI-Lauf muss noch bestätigt werden. Keine echten Finanzdaten und kein iPhone-Gerätetest.
+
+## 2026-11-17 – Verhaltenstests für echte Belegparser-Logik
+
+**Commit:** `1c28ffed650678a867d62e4e96a3a3fc5d31da20`. `scripts/check-pwa.cjs` führt nun die tatsächlich in `public-demo/index.html` definierte Belegparser-Funktion in einer isolierten Node-VM mit ausschließlich erfundenen Textbelegen aus. Sieben Fälle prüfen Gesamtbetrag vor Kartenzahlung, Endsumme vor Rückgeld, Steuerzeilen, ungültige Kalenderdaten, Schaltjahr, nur negative Betragszeilen, fehlende Beträge sowie die private Voreinstellung. Diese Tests betreffen die Textextraktion aus bereits vorliegendem Text, nicht Foto-/PDF-OCR, Browserintegration, Sicherheit oder iPhone-Gerätetests. CI-Lauf für den Commit bei Erstellung noch nicht abgeschlossen.
