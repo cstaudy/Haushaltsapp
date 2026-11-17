@@ -710,3 +710,7 @@ Screenshot des Testenden zeigt, dass die neue opt-in Tesseract.js-OCR auf dem ge
 ## 2026-11-17 – iPhone OCR bis Buchung: ein fiktiver Beleg erfolgreich
 
 Neuer Screenshot des Testenden zeigt in der Finanzen-Liste eine Buchung `Testmarkt`, `−€ 5,77`, `Lebensmittel`, `Nur für mich`. Zusammen mit dem vorherigen Tesseract-OCR-Screenshot ist die Kette **Belegbild → OCR-Text → Auswertung → erfasster Eintrag** für den fiktiven Testbeleg auf iPhone Safari bestätigt. Dokumentiert in der Plattformmatrix (`ad5ad9f72a6fbcf3552b59dc21fac8c9bf1fb315`). Das Buchungsdatum ist nicht sichtbar; Einzelpositionsfehler und Tests mit weiteren Belegen, PWA/Android, Offlinebetrieb und Datenverkehr bleiben offen. Keine echte Banktransaktion.
+
+## 2026-11-17 – Buchungsdatum nach iPhone-OCR bestätigt
+
+Der Testende hat den aus dem fiktiven TESTMARKT-Beleg entstandenen Eintrag unter „Bearbeiten“ geprüft und bestätigt: **Datum 12.11.2026**. Damit sind für diesen einen Safari-End-to-End-Test Geschäft, Gesamtbetrag 5,77 EUR, Datum, Kategorie und Zuordnung nach der OCR-Auswertung bestätigt. Testmatrix aktualisiert (`4f5a47f613fd4e31b7a3ff4f00623fabc450be61`). OCR-Einzelpositionsfehler, weitere Belege, PWA/Android, Persistenz und Offline-/Datenschutzprüfung bleiben offen.
