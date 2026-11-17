@@ -541,3 +541,11 @@ Nächste Priorität: Erfolgreiche Backend- und mobile Testläufe nachweisen und 
 - [x] Statische Prüfung des Test-Einstiegs ergänzen (`b3ad74f`).
 - [ ] Beispielablauf auf einem echten iPhone prüfen.
 - [ ] Foto-/PDF-OCR unabhängig von browserabhängigem TextDetector entwickeln.
+
+## 2026-11-17 – Geldbeträge in Belegtexten
+
+- [x] Beträge mit Punkt-/Leerzeichen-Tausendergruppierung erkennen (`7b61686`).
+- [x] Alleinstehende Datumszeilen aus Betragserkennung ausschließen.
+- [x] Drei Verhaltenstests für beide Betragsformate und Datumszeile ergänzen (`3106a36`).
+- [ ] Weitere internationale Schreibweisen und OCR-Fehlerbilder mit fiktiven Belegen testen.
+- [ ] Zuverlässige lokale OCR für iPhone-Fotos und PDFs entwickeln und am Gerät prüfen.
