@@ -272,7 +272,7 @@
     let current = review.start;
     while (current <= review.end) {
       const categories = new Map();
-      let fixedCandidates = 0, unassigned = 0, transferSuspects = 0, excluded = 0;
+      let fixedCandidates = 0, unassigned = 0, unassignedCount = 0, transferSuspects = 0, excluded = 0;
       for (const item of review.items.filter(x => x.date.slice(0,7) === current && x.type === 'expense')) {
         if (!['Neu','Planvorschlag','Transferverdacht'].includes(item.status)) { excluded += item.amount; continue; }
         if (item.status === 'Transferverdacht') { transferSuspects += item.amount; continue; }
@@ -282,10 +282,10 @@
         const chosen = Object.hasOwn(overrides,item.number) ? overrides[item.number] : undefined;
         const category = chosen !== undefined ? ((data.categories || []).includes(chosen) ? chosen : null) : suggestExpenseCategory(item.label,data.categories || []);
         if (category) categories.set(category,(categories.get(category)||0)+item.amount);
-        else unassigned += item.amount;
+        else { unassigned += item.amount; unassignedCount++; }
       }
       result.push({month:current,categories:Object.fromEntries(categories),fixedCandidates,
-        unassigned,transferSuspects,excluded,provisional:true});
+        unassigned,unassignedCount,transferSuspects,excluded,provisional:true});
       const [year,month] = current.split('-').map(Number);
       current = String(year+(month===12?1:0))+'-'+String(month===12?1:month+1).padStart(2,'0');
     }
@@ -297,7 +297,8 @@
     const incomplete=coverage.some(x=>x.empty || !x.ready);
     const incompleteMonths=coverage.filter(x=>x.empty || !x.ready).map(x=>x.month);
     const unassignedTotal=categoryMonths.reduce((sum,m)=>sum+(m.unassigned || 0),0);
-    const unassignedMonths=categoryMonths.filter(m=>m.unassigned>0).map(m=>({month:m.month,amount:m.unassigned}));
+    const unassignedMonths=categoryMonths.filter(m=>m.unassignedCount>0 || m.unassigned>0)
+      .map(m=>({month:m.month,amount:m.unassigned,count:m.unassignedCount || 0}));
     const fixedCandidateTotal=categoryMonths.reduce((sum,m)=>sum+(m.fixedCandidates || 0),0);
     const names=[...new Set(categoryMonths.flatMap(x=>Object.keys(x.categories)))].sort((a,b)=>a.localeCompare(b,'de'));
     return {months,incomplete,incompleteMonths,unassignedTotal,unassignedMonths,fixedCandidateTotal,rows:names.map(category=>{
@@ -626,7 +627,8 @@
             (unallocated.undated?' Zusätzlich '+unallocated.undated+' unklare CSV-Zeile(n) ohne gültiges Datum, die nicht sicher einem Monat zugeordnet werden können.':'')
             :' Auch ohne offene Prüfposten ist die Vollständigkeit der Bankdatei nicht garantiert.')+
           (trends.unassignedTotal?' Nicht zugeordnet: '+(trends.unassignedTotal/100).toLocaleString('de-AT',{style:'currency',currency:'EUR'})+
-            ' ('+trends.unassignedMonths.map(m=>esc(m.month)+': '+(m.amount/100).toLocaleString('de-AT',{style:'currency',currency:'EUR'})).join(' · ')+
+            ' ('+trends.unassignedMonths.map(m=>esc(m.month)+': '+(m.amount/100).toLocaleString('de-AT',{style:'currency',currency:'EUR'})+
+              (m.count?' / '+m.count+' Zeile(n)':'')).join(' · ')+
             ') – Kategorien-Durchschnitte decken nicht alle variablen Ausgaben ab.':'')+
           (trends.fixedCandidateTotal?' Mögliche Fixkosten separat: '+(trends.fixedCandidateTotal/100).toLocaleString('de-AT',{style:'currency',currency:'EUR'})+'.':'')+'</p>' +
           trends.rows.map(row=>'<div class="transaction-line"><div><strong>'+esc(row.category)+'</strong><div class="muted">'+
