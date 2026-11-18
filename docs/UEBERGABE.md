@@ -867,3 +867,6 @@ In der lokalen CSV-Vorschau werden variable Ausgaben je Bankmonat mit konservati
 
 ### 2026-11-18 – Einzelne CSV-Ausgaben manuell kategorisieren
 Die schreibgeschützte CSV-Vorschau bietet pro geeigneter Ausgabe ein Auswahlfeld für bestehende Haushaltskategorien oder „Nicht zugeordnet“. Eine Korrektur überschreibt nur den lokalen Vorschlagswert im Arbeitsspeicher; die vorläufige Monatsauswertung wird neu berechnet. Fixkosten-Kandidaten, Transferverdacht und blockierte Zeilen sind von dieser manuellen Kategorienzuordnung ausgeschlossen. Beim Laden einer anderen CSV, Ändern von Zuordnungs-/Zeitraum-Einstellungen oder Verwerfen der Vorschau werden alle Korrekturen gelöscht. Keine Buchung und kein Speichern der CSV-Inhalte.
+
+### 2026-11-18 – Unregelmäßige wiederkehrende CSV-Ausgaben
+Zusätzlich zu strengen Dreimonats-Fixkostenkandidaten zeigt die lokale CSV-Vorschau gesonderte Prüfhinweise für dieselbe Beschreibung in mindestens zwei unterschiedlichen Monaten, jeweils nur eine Zahlung pro Monat und ähnlichen Buchungstag (maximal vier Tage Abstand). Abweichende Beträge oder nur zwei Monate begründen ausdrücklich keine Fixkostenanlage. Verdächtige Transfers, gesperrte und unklare Buchungen werden dafür nicht berücksichtigt. Nur Anzeige, keine automatische Übernahme; zusätzliche Tests prüfen diese Trennung.
