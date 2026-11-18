@@ -813,3 +813,6 @@ Die Startseite erhält ein Monatsfeld (`home-month`). Es verwendet dieselbe vali
 
 ### 2026-11-18 – Fixkostenstatus direkt auf der Startseite
 Dashboard listet pro Fixkostenposition geplanten Betrag, ausdrücklich zugeordnete Zahlungen im gewählten Monat und verbleibenden offenen Betrag. Summen basieren auf `fixedActual` und `monthSummary`; nicht zugeordnete Ausgaben werden nicht automatisch als bezahlt interpretiert. Ein Direktlink führt in `Mehr → Abos & Fixkosten`. Keine neuen Datenfelder oder Buchungsänderungen.
+
+### 2026-11-18 – Wiederkehrende Abbuchungen als Fixkostenhinweise
+`detectRecurringExpenses` untersucht ausschließlich lokal geprüfte CSV-Zeilen. Monatliche Kandidaten erfordern mindestens drei unterschiedliche Monate, gleiche normalisierte Beschreibung, gleichen Cent-Betrag, höchstens vier Kalendertage Streuung und genau einen passenden Umsatz je Monat. Ungültige, vor dem Startsaldo liegende, außerhalb des Zeitraums liegende und doppelte Zeilen werden ausgeschlossen. Die CSV-Vorschau zeigt die Hinweise mit Datum und Betrag; `createPerformed:false`, keine automatische Fixkostenanlage, keine Persistenz. Künftige Erweiterungen: Händler-Alias, variable Beträge, Monatsende/Feiertagsverschiebungen, Nutzerbestätigung und eindeutige Transaktions-IDs.
