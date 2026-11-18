@@ -10,3 +10,11 @@ test('Unbekannte Spalten und mehr als drei Dateien ablehnen',()=>{assert.equal(p
 test('Kontozuordnung bleibt in Vorschau und beeinflusst Dublettenprüfung',()=>{const one=f('eins.csv','Datum;Text;Betrag\n01.11.2026;Test;-1,00'),two=f('zwei.csv','Datum;Text;Betrag\n01.11.2026;Test;-1,00');one.accountId='privat-1';two.accountId='privat-2';const r=preview.summarize([one,two]);assert.equal(r.months[0].count,2);assert.equal(r.issues.length,0);assert.deepEqual(r.files.map(x=>x.accountId),['privat-1','privat-2']);});
 
 test('Eine kaputte Datei blockiert nicht die zwei lesbaren Dateien',()=>{const r=preview.summarize([f('gut.csv','Datum;Text;Betrag\n01.11.2026;Lohn;500,00'),f('kaputt.csv','x;y\n1;2'),f('gut2.csv','Datum;Text;Betrag\n02.10.2026;Brot;-2,00')]);assert.deepEqual(r.months.map(x=>x.month),['2026-10','2026-11']);assert.equal(r.rejected.length,1);assert.equal(r.rejected[0].name,'kaputt.csv');});
+
+test('Datenqualität zeigt unlesbare Dateien und Prüfhinweise ohne Vollständigkeitsbehauptung',()=>{
+ const result=preview.summarize([f('gut.csv','Datum;Text;Betrag\n01.11.2026;Lohn;100,00'),f('falsch.csv','x;y\n1;2')]);
+ const q=preview.qualitySummary(result,3,1);
+ assert.equal(q.accepted,1);assert.equal(q.unreadable,2);assert.equal(q.noKnownIssues,false);assert.match(q.status,/Unvollständige Vorschau/);
+ const clean=preview.qualitySummary(preview.summarize([f('gut.csv','Datum;Text;Betrag\n01.11.2026;Lohn;100,00')]),1);
+ assert.equal(clean.noKnownIssues,true);assert.match(clean.status,/Dateivollständigkeit nicht bestätigt/);
+});
