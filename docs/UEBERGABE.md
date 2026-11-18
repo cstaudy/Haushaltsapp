@@ -858,3 +858,6 @@ Unter Mehr → Kategorien ist vor der kombinierten Monatsübernahme ein Zeitraum
 
 ### 2026-11-18 – Planung für bis zu sechs Folgemonate
 Die kombinierte Monatsübernahme bietet nun 1, 3 oder 6 Folgemonate. Die Vorschau und die Speicherung behandeln jeden Zielmonat unabhängig und lassen bestehende Einnahmen- und Kategorienplanwerte (einschließlich 0 €) unberührt. Zusätzliche Berechnungstests prüfen den Jahreswechsel, die sechs Zielmonate und die unveränderte Behandlung vorhandener Werte. Keine automatischen Buchungen.
+
+### 2026-11-18 – Vorläufige CSV-Auswertung je Bankmonat
+Die lokale, schreibgeschützte CSV-Vorschau zeigt für die drei Monate des ausgewählten Fensters getrennt Einnahmen, Ausgaben, Saldo sowie berücksichtigte/ausgeschlossene Zeilen. Nur als `Neu`, `Planvorschlag` oder `Transferverdacht` klassifizierte Zeilen gehen in diese vorläufigen Summen ein. Duplikate, unklare und außerhalb des Fensters liegende Zeilen werden nicht gezählt; Transferverdacht muss vor einer verbindlichen Haushaltsauswertung geklärt werden. Kein Schreibimport, keine automatischen Fixkosten.
