@@ -5,12 +5,33 @@ const validMonth=s=>/^\d{4}-(0[1-9]|1[0-2])$/.test(s);
 const validDate=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&!Number.isNaN(Date.parse(s+'T12:00:00Z'));
 const daysBetween=(a,b)=>Math.round((Date.parse(a+'T12:00:00Z')-Date.parse(b+'T12:00:00Z'))/86400000);
 const shiftMonth=(month,delta)=>{const [y,m]=month.split('-').map(Number),n=y*12+m-1+delta;return Math.floor(n/12)+'-'+String(n%12+1).padStart(2,'0');};
+function assignmentIssues(plans,entries,manual={}){
+ const issues=[];
+ for(const [entryId,assignment] of Object.entries(manual||{})){
+  const plan=plans.find(x=>String(x.id)===String(assignment?.fixedId));
+  const entry=entries.find(x=>String(x.id)===entryId);
+  let reason='';
+  if(!plan)reason='contract-missing';
+  else if(!entry)reason='entry-missing';
+  else if(entry.type!=='expense'||String(entry.fixedId||'')!==String(plan.id))reason='link-changed';
+  else if(!validMonth(assignment.month)||!validDate(entry.date))reason='date-invalid';
+  else {
+   const expected=schedule.expectedInMonth(history.effectivePlan(plan,assignment.month),assignment.month);
+   if(!expected.known||!expected.date||!expected.amountCents)reason='due-changed';
+   else if(!Number.isSafeInteger(entry.amount)||entry.amount!==expected.amountCents)reason='amount-changed';
+   else if(entry.date.slice(0,7)===assignment.month||Math.abs(daysBetween(entry.date,expected.date))>7)reason='date-changed';
+  }
+  if(reason)issues.push({entryId,fixedId:assignment?.fixedId,month:assignment?.month,reason});
+ }
+ return issues;
+}
 function timeline(plan,entries,throughMonth,count=6,manual={}){
  if(!validMonth(throughMonth)||!Number.isInteger(count)||count<1||count>24||!Array.isArray(entries))throw Error('Ungültiger Zeitraum');
  const months=Array.from({length:count},(_,i)=>shiftMonth(throughMonth,-i));
  const linked=entries.filter(e=>e&&e.type==='expense'&&String(e.fixedId||'')===String(plan.id)&&validDate(e.date)&&Number.isSafeInteger(e.amount)&&e.amount>=0);
  const used=new Set();
- const manualAssignments=manual&&typeof manual==='object'?manual:{};
+ const invalid=new Set(assignmentIssues([plan],entries,manual).map(x=>x.entryId));
+ const manualAssignments=Object.fromEntries(Object.entries(manual||{}).filter(([id,a])=>String(a?.fixedId)!==String(plan.id)||!invalid.has(id)));
  const records=months.map(month=>{const expected=schedule.expectedInMonth(history.effectivePlan(plan,month),month);return {month,expected,assigned:[]};});
  // Manuell bestätigte Zuordnung ist vorrangig und nur für bestehende, passende Buchungen gültig.
  for(const record of records){
@@ -46,5 +67,5 @@ function candidates(plan,entries,month,manual={}){
  if(!expected.known||!expected.date||!expected.amountCents)return [];
  return entries.filter(e=>e&&e.id!=null&&e.type==='expense'&&String(e.fixedId||'')===String(plan.id)&&validDate(e.date)&&e.date.slice(0,7)!==month&&Number.isSafeInteger(e.amount)&&e.amount===expected.amountCents&&Math.abs(daysBetween(e.date,expected.date))<=7&&(!manual[String(e.id)]||manual[String(e.id)].month===month)).map(e=>({id:e.id,date:e.date,amount:e.amount,label:e.label}));
 }
-return {summary,timeline,candidates};
+return {summary,timeline,candidates,assignmentIssues};
 });
