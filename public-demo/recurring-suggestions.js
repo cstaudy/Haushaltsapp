@@ -1,7 +1,7 @@
 /* Lokale, schreibgeschützte Fixkostenvorschläge aus bereits geprüften Buchungen. */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.RecurringSuggestions=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){
 'use strict';
-function validDate(value){if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))return null;const d=new Date(value+'T12:00:00Z');return Number.isNaN(d.getTime())||d.toISOString().slice(0,10)!==value?null:d;}
+function validDate(value){if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))return null;const d=new Date(value+'T12:00:00Z');return Number.isNaN(d.getTime())||d.toISOString().slice(0,10)!==value?null:value;}
 function normalize(value){return String(value||'').normalize('NFKC').toLocaleLowerCase('de').replace(/\b(?:rechnung|beleg|referenz|ref|nr|nummer)\s*[:#-]?\s*[a-z0-9-]+\b/gi,' ').replace(/\b\d{4,}\b/g,' ').replace(/[^\p{L}\p{N}]+/gu,' ').trim().replace(/\s+/g,' ');}
 function month(date){return date.slice(0,7);}
 function detect(rows){
