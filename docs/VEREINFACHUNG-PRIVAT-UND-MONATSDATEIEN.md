@@ -358,3 +358,9 @@
 - Zwei weitere veraltete Assertions in `scripts/check-pwa.cjs` korrigiert (aktuelle Fixkostenüberschrift und Service-Worker-Cache v9). Alle direkten `assert.match/doesNotMatch`-Muster für die Browser-/PWA-Dateien wurden danach erfolgreich gegen den aktuellen Inhalt abgeglichen.
 - Der Workflow schreibt nun Backend-Testergebnisse nach `backend-test.log` und PWA-Shell-/Testausgaben nach `pwa-shell.log` beziehungsweise `pwa-test.log`. Die Dateien werden mit `actions/upload-artifact@v4` auch bei Fehlschlägen als **backend-test-diagnostics** und **pwa-test-diagnostics** hochgeladen. `pipefail` bewahrt den eigentlichen Test-Exitcode.
 - Diagnoseartefakte enthalten Testausgaben und sollten nicht mit echten Geheimnissen oder produktiven Finanzdaten befüllt werden. Die Backend-Ursache ist weiterhin unbekannt; noch kein vollständig erfolgreicher CI-Lauf bestätigt.
+
+## Korrektur: fehlender Startmonat bei nichtmonatlichen Verträgen (2026-11-18)
+- Bei vierteljährlichen und jährlichen Fixkostenplänen ohne `startMonth` ist der Fälligkeitszyklus nicht bestimmbar. `FixedSchedule.nextDue` liefert dafür jetzt `null`, `expectedInMonth` meldet `known:false` statt für jeden ausgewählten Monat eine Abbuchung anzunehmen.
+- Die monatliche Rücklage wird weiterhin aus dem Zahlungsrhythmus berechnet. Monatliche Verträge mit `dueDay` bleiben ohne `startMonth` prognostizierbar.
+- Regressionstest und gezielte Laufzeitprüfung für monatlich/vierteljährlich/jährlich ergänzt; vollständige CI-Bestätigung weiterhin offen.
+- Workflow `44355425281` meldete Backend und PWA als fehlgeschlagen; obwohl Diagnoseartefakte konfiguriert wurden, waren für diesen Lauf keine Artefakte abrufbar. Die tatsächliche Job-Ursache ist damit weiterhin nicht belegt.
