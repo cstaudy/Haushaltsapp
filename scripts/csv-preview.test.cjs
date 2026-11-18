@@ -38,6 +38,27 @@ test('parse euro cents without floating point rounding or ambiguous amounts', ()
   assert.deepEqual(csv.monthRange('2026-01'), ['2025-11', '2026-01']);
 });
 
+test('currency tokens and grouping are only accepted in unambiguous positions', () => {
+  assert.equal(csv.parseAmount('€ -1.234,56'), -123456);
+  assert.equal(csv.parseAmount('-€1.234,56'), -123456);
+  assert.equal(csv.parseAmount('1 234,56 EUR'), 123456);
+  assert.equal(csv.parseAmount('1\u202f234,56'), 123456);
+  for (const value of ['12EUR34','1 € 2,50','-1EUR0,00','1 2,50',
+    '1\t2,50','EUR 12 EUR','1 23,45','EUR12,34EUR','1,2 €']) {
+    assert.equal(csv.parseAmount(value), null, value);
+  }
+});
+
+test('ambiguous currency text is blocked before it can enter the import plan', () => {
+  const table = csv.parseCsv('Datum;Text;Betrag\n17.11.2026;Test;12EUR34', ';');
+  const data = {accounts:[{id:1}],entries:[]};
+  const config = {accountId:1,month:'2026-11',mode:'amount',mapping:{date:0,label:1,amount:2}};
+  const result = csv.reviewRows(table, data, config);
+  assert.equal(result.items[0].status, 'Unklar');
+  assert.equal(result.items[0].type, '');
+  assert.equal(csv.buildImportPlan(table,data,config).candidates.length,0);
+});
+
 const fixture = {
   accounts: [{id:1,name:'Giro'}, {id:2,name:'Sparen'}],
   entries: [{id:10,accountId:1,type:'expense',date:'2026-11-12',amount:3250,label:'SPAR Markt'}],
