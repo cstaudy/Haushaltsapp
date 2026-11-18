@@ -364,3 +364,8 @@
 - Die monatliche Rücklage wird weiterhin aus dem Zahlungsrhythmus berechnet. Monatliche Verträge mit `dueDay` bleiben ohne `startMonth` prognostizierbar.
 - Regressionstest und gezielte Laufzeitprüfung für monatlich/vierteljährlich/jährlich ergänzt; vollständige CI-Bestätigung weiterhin offen.
 - Workflow `44355425281` meldete Backend und PWA als fehlgeschlagen; obwohl Diagnoseartefakte konfiguriert wurden, waren für diesen Lauf keine Artefakte abrufbar. Die tatsächliche Job-Ursache ist damit weiterhin nicht belegt.
+
+## Vertragsabgleich: strenge Datumsprüfung und beschädigte Zuordnungen (2026-11-18)
+- `ContractPayments.validDate` akzeptiert nur echte ISO-Kalendertage; beispielsweise werden `2026-02-30` und `2026-04-31` nicht mehr als gültige Buchungstage verarbeitet. Gültige Schalttage bleiben erlaubt.
+- `assignmentIssues` toleriert nun fehlende beziehungsweise beschädigte manuelle Zuordnungsobjekte und meldet sie als ungültig, statt beim Zugriff auf den Monat abzustürzen.
+- Regressionstests ergänzt und gezielte Laufzeitprüfungen durchgeführt. Der CI-Lauf `44355882401` meldete weiterhin Backend- und PWA-Fehler; keine Diagnoseartefakte abrufbar. Vollständiger Testlauf weiterhin unbestätigt.
