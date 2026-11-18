@@ -34,7 +34,13 @@ function groupStatements(files){
     const entry=months.get(c.month);
     if(c.date<entry.from)entry.from=c.date;
     if(c.date>entry.to)entry.to=c.date;
-    if(c.amount>=0)entry.incomeCents+=c.amount;else entry.expenseCents-=c.amount;
+    const field=c.amount>=0?'incomeCents':'expenseCents';
+    const increment=Math.abs(c.amount);
+    if(!Number.isSafeInteger(increment)||!Number.isSafeInteger(entry[field]+increment)){
+      issues.push({file:c.file,row:c.row,reason:'Monatssumme würde sicheren Zahlenbereich überschreiten – nicht gezählt'});
+      return;
+    }
+    entry[field]+=increment;
     entry.count++;
   });
   return {months:Array.from(months.values()).sort((a,b)=>a.month.localeCompare(b.month)),issues,readOnly:true};
