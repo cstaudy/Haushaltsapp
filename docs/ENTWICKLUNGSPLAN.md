@@ -954,3 +954,20 @@ Noch nicht implementiert: CSV-Import, Personen-/Transfermodell, wiederkehrende E
 ## 2026-11-18 – Interne Umbuchungen (erste Umsetzung)
 
 Commit `178e200`: In der Kontenverwaltung können manuelle interne Umbuchungen mit zwei verschiedenen vorhandenen Konten, Betrag, Datum und optionaler Notiz erfasst und wieder gelöscht werden. Die Transferdatensätze liegen separat in `data.transfers`; `accountMovement` berücksichtigt sie mit negativem Betrag am Quellkonto und positivem Betrag am Zielkonto. Monats-Einnahmen und -Ausgaben werden weiterhin nur aus tatsächlichen `data.entries` berechnet; Transfers verändern daher keine Haushaltssummen. Ein Konto mit bestehenden Transfers kann nicht gelöscht werden. Die bestehende Backup-Prüfung validiert die Transferstruktur, ältere Backups ohne Transfers bleiben zulässig. Statische Prüfungen in `scripts/check-pwa.cjs` (`7f09528`). **Offen:** Transfers bearbeiten, echte CSV-Importvorschau, Stichtagslogik für historische Kontostände, dynamische und iPhone-Safari-Tests. Keine echte Überweisung.
+
+## 2026-11-18 – CSV-Umsätze: lokale, nicht buchende Prüfansicht
+
+**Erledigt auf Branch `feature/csv-local-preview-2026-11-18`:**
+- Unter **Mehr → Konten** neue CSV-Vorschau als reine clientseitige Dateiverarbeitung (`public-demo/csv-preview.js`) ergänzt; eine CSV-Datei wird weder hochgeladen noch gespeichert und verändert keine Haushaltsdaten.
+- Maximal 1 MB, 3000 Datenzeilen, 40 Spalten und 500 Zeichen je Feld; parserseitige Ablehnung kaputter Quoting-Strukturen, lokale Beträge in ganzzahligen Cents und gültige Kalendertage.
+- Freie Auswahl von Semikolon, Komma oder Tabulator und ausdrückliche Spaltenzuordnung für Buchungsdatum, Verwendungszweck, signierten Betrag oder getrennte Soll-/Haben-Spalten. Kein automatisches Erraten bankabhängiger CSV-Header.
+- Auswahl eines bestehenden Haushaltskontos und eines Endmonats mit angezeigtem Drei-Monats-Fenster; getrennte Kennzeichnung `Neu`, `Duplikatverdacht`, `Transferverdacht`, `Planvorschlag`, `Unklar` und `Außerhalb Zeitraum`. Keine automatische Entscheidung bei Unsicherheit.
+- Unit-Testdatei `scripts/csv-preview.test.cjs` und CI-Aufruf in `.github/workflows/project-quality.yml` ergänzt; Syntaxcheck für neues Browser-Skript. **CI-/Geräteergebnis bis zur tatsächlichen Prüfung offen.**
+- `public-demo/service-worker.js` lädt das neue Skript offline mit neuem Cache-Namen.
+
+**Nicht erledigt / als Nächstes:**
+1. Erfolgreichen CI-Status des PR nachweisen und manuelle Safari-/Android-Tests mit ausgedachten CSV-Dateien durchführen; Fehlerszenarien (Kodierung, Dezimalzeichen, Zeilenumbrüche, leere Daten) abdecken.
+2. Stichtagsmodell für Konto-Anfangssaldo, Kontoauszug-Zeiträume und schreibgeschützte Importmetadaten festlegen. Keine historischen Bankumsätze unkontrolliert auf den aktuellen Kontostand aufaddieren.
+3. Eindeutige, persistente Import-IDs und Quellfingerprints, Duplikatabgleich über wiederholte Importe, explizite Vorschau-Freigabe und sichere Undo-/Backup-Logik vor **jedem** echten CSV-Import entwickeln.
+4. Buchungen aus Kontoauszügen niemals als zusätzliche Einnahmen/Ausgaben zählen, wenn sie bereits als Beleg- oder manuelle Buchung vorhanden sind; interne Transfers nie als Haushaltsaufwand.
+5. Nur fiktive Daten in der Demo; echte Kontodaten, Bank-Login und Online-Bankanbindung bleiben ausgeschlossen.
