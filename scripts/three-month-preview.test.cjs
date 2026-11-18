@@ -152,3 +152,18 @@ test('Tabulatoren und reguläre Zeilenenden bleiben als CSV erlaubt',()=>{
  assert.equal(result.rejected.length,0);
  assert.equal(result.months[0].expenseCents,500);
 });
+
+test('Komplett unlesbare CSV nennt Zeile und Anzahl ohne Finanzdaten zu wiederholen',()=>{
+ const result=preview.summarize([f('fehler.csv','Datum;Text;Betrag\n31.02.2026;Privater Verwendungszweck;10,00\n30.02.2026;Noch privat;-20,00')]);
+ assert.equal(result.files.length,0);
+ assert.equal(result.rejected.length,1);
+ assert.match(result.rejected[0].reason,/2 fehlerhafte Zeilen/);
+ assert.match(result.rejected[0].reason,/Zeile 2/);
+ assert.doesNotMatch(result.rejected[0].reason,/Privater Verwendungszweck|Noch privat/);
+});
+test('Einzelne unlesbare CSV-Zeile blockiert gültige Buchungen nicht',()=>{
+ const result=preview.summarize([f('teilweise.csv','Datum;Text;Betrag\n31.02.2026;Privat;10,00\n01.11.2026;Markt;-5,00')]);
+ assert.equal(result.rejected.length,0);
+ assert.equal(result.months[0].expenseCents,500);
+ assert.equal(result.issues.length,1);
+});
