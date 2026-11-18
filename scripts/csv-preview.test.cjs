@@ -155,3 +155,17 @@ test('audit summary exposes no bank statement descriptions or raw CSV contents',
   assert.deepEqual(summary.period, ['2026-09','2026-11']);
   assert.equal(summary.counts.Neu, 1);
 });
+
+
+test('exported audit JSON is parseable, deterministic and contains no raw statement data', () => {
+  const secret = 'PERSOENLICHER KONTOAUSZUG';
+  const table = csv.parseCsv('Datum;Text;Betrag\n18.11.2026;' + secret + ';-45,00', ';');
+  const before = JSON.stringify(fixture);
+  const output = csv.exportAuditJson(table, fixture, config);
+  assert.deepEqual(JSON.parse(output), csv.buildAuditSummary(table, fixture, config));
+  assert.equal(output, csv.exportAuditJson(table, fixture, config));
+  assert.equal(output.includes(secret), false);
+  assert.equal(output.includes('4500'), false);
+  assert.equal(output.includes('"accountId"'), false);
+  assert.equal(JSON.stringify(fixture), before);
+});
