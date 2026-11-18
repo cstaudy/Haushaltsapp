@@ -49,3 +49,8 @@
 - Eine unlesbare CSV-Datei verhindert nicht mehr die Auswertung der anderen gültigen Dateien; jede abgewiesene Datei erhält einen eigenen Grund.
 - Prüfhinweise enthalten Dateinamen und soweit vorhanden Zeilenangaben. Die Oberfläche begrenzt die angezeigten Einzelhinweise auf 15, zeigt aber die Gesamtzahl.
 - Keine Änderungen an bestehenden Konten/Buchungen, kein Upload an einen Server, keine PDF-Auswertung. Die Vorschau bleibt ausdrücklich ungeprüft und für fiktive Testdaten.
+
+## Schritt 6: Offline-Funktion der Monatsvorschau
+- Der Service Worker speichert nun auch `statement-periods.js` und `three-month-preview.js` als Teil der installierbaren Demo. Der Cache wurde versioniert, sodass bestehende Installationen die neuen Module erhalten können.
+- Ein neuer automatisierter Test prüft, dass alle benötigten Importskripte sowohl im HTML eingebunden als auch im Offline-Cache aufgeführt sind.
+- **Keine PDF-Inhaltsanalyse implementiert**. Ein PDF-Parser darf nicht durch eine unsichere Dateiendungs-/Textsuche ersetzt werden. Bis eine lokale PDF-Engine geprüft und eingebunden ist, bleibt PDF nur als nicht auswertbares Dateiformat erkennbar.
