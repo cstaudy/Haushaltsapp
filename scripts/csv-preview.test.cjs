@@ -271,3 +271,11 @@ test('stale file read failures cannot replace a newer preview error or state', (
   assert.match(source, /catch \(err\) \{\s*if \(requestEpoch !== selectionEpoch\) return;\s*state\.error = err\.message;/);
   assert.match(source, /catch \(err\) \{\s*if \(requestEpoch !== selectionEpoch\) return;\s*state\.error = err\.message; state\.table = null/);
 });
+
+
+test('direct journal comparison rejects duplicate records consistently with JSON preview', () => {
+  const table = csv.parseCsv('Datum;Text;Betrag\n17.11.2026;Buchladen;-10,00', ';');
+  const plan = csv.buildImportPlan(table, fixture, config);
+  const record = {fingerprint:plan.candidates[0].fingerprint};
+  assert.throws(() => csv.reviewAgainstJournal(plan, [record, record]), /Doppelter Journaleintrag/);
+});
