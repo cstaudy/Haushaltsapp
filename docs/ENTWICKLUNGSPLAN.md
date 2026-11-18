@@ -1050,3 +1050,8 @@ Wenn PDF.js eine ausgewählte PDF nicht auslesen konnte, wurden diese Dateien bi
 ## 2026-11-19 – Verständliche Vorschau auf dem iPhone
 
 Hinweistext für gemischte CSV/PDF-Vorschau korrigiert: Es wird nicht mehr behauptet, dass ausgeblendete CSV-Einzelsummen unten sichtbar seien. Stattdessen erklärt die Oberfläche eindeutig, dass CSV- und PDF-Zwischensummen nicht zur gemeinsamen Monatsübersicht addiert werden dürfen. Statischen Regressionstest ergänzt. Noch nicht lokal oder durch CI ausgeführt; Live-App unverändert.
+
+
+## 2026-11-19 – Verständliche iPhone-Belegaufnahme
+
+Belegaufnahme unterscheidet jetzt sichtbar zwischen neuem Kamerafoto und vorhandenen Bildern aus Mediathek/Dateien. Hinweis erklärt lokale Verarbeitung, notwendige Betragsprüfung und manuelle Eingabe ohne Texterkennung. Statischer Regressionstest ergänzt. GitHub Actions weiterhin vor Testausführung blockiert; keine Veröffentlichung.

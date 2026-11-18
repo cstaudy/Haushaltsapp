@@ -76,3 +76,11 @@ test('Mixed import does not claim hidden CSV standalone totals are shown',()=>{
  assert.doesNotMatch(html,/CSV-Einzelsummen unten/);
  assert.match(html,/CSV- und PDF-Zwischensummen dürfen nicht zur gemeinsamen Monatsübersicht addiert werden/);
 });
+
+test('Receipt capture offers understandable iPhone camera and manual fallback',()=>{
+ const html=fs.readFileSync(path.join(root,'public-demo/index.html'),'utf8');
+ assert.match(html,/Foto aus Mediathek oder Dateien auswählen/);
+ assert.match(html,/Beleg mit iPhone-Kamera fotografieren/);
+ assert.match(html,/ohne verfügbare Texterkennung den Betrag manuell eingeben/);
+ assert.match(html,/id="scan-camera"[^>]*capture="environment"/);
+});
