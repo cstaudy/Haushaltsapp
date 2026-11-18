@@ -13,7 +13,11 @@ function parseExtractedText(text,accountId){
   const line=lines[i].trim();if(!line)continue;
   // Nur explizite, tabellarische Textzeilen im Format Datum | Text | Betrag.
   // Freie Fließtexte werden bewusst nicht in Finanzbuchungen umgedeutet.
-  const match=/^(\d{2}[.\/-]\d{2}[.\/-]\d{4}|\d{4}-\d{2}-\d{2})\s*\|\s*([^|]{1,200})\s*\|\s*([^|]{1,60})$/.exec(line);
+  // Kopierte Tabellen können entweder senkrechte Striche oder TABs als Spaltentrenner enthalten.
+  // Mischformen werden abgelehnt, damit Beträge nicht aus falschen Spalten stammen.
+  const pipe=/^(\d{2}[.\/-]\d{2}[.\/-]\d{4}|\d{4}-\d{2}-\d{2})\s*\|\s*([^|\t]{1,200})\s*\|\s*([^|\t]{1,60})$/.exec(line);
+  const tab=/^(\d{2}[.\/-]\d{2}[.\/-]\d{4}|\d{4}-\d{2}-\d{2})[ \t]*\t[ \t]*([^|\t]{1,200})[ \t]*\t[ \t]*([^|\t]{1,60})$/.exec(line);
+  const match=pipe||tab;
   if(!match){issues.push({line:i+1,reason:'Zeile nicht eindeutig als Buchung lesbar'});continue;}
   const date=csv.parseDate(match[1]),description=match[2].trim(),amountCents=csv.parseAmount(match[3]);
   if(!date||!description||amountCents===null){issues.push({line:i+1,reason:'Datum, Beschreibung oder Betrag ungültig'});continue;}
