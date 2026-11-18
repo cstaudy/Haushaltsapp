@@ -124,3 +124,18 @@ test('opening balance cutoff flags transactions on or before the selected date',
   assert.equal(JSON.stringify(fixture), before);
   assert.throws(() => csv.reviewRows(table, fixture, {...config, openingDate:'2026-02-31'}), /Stichtag/);
 });
+
+
+test('read-only import plan includes only new rows and stable candidate fingerprints', () => {
+  const table = csv.parseCsv('Datum;Text;Betrag\n12.11.2026;SPAR Markt;-32,50\n16.11.2026;Buchladen;-10,00\n16.11.2026;Buchladen;-10,00\n15.11.2026;Gehalt;200,00', ';');
+  const before = JSON.stringify(fixture);
+  const plan = csv.buildImportPlan(table, fixture, {...config,openingDate:'2026-11-15'});
+  assert.equal(plan.writable, false);
+  assert.equal(plan.total, 4);
+  assert.deepEqual(plan.candidates.map(x => x.number), [2]);
+  assert.deepEqual(plan.blocked.map(x => x.status), ['Vor Startsaldo','Duplikatverdacht','Vor Startsaldo']);
+  assert.equal(plan.candidates[0].amount, 1000);
+  assert.equal(plan.candidates[0].type, 'expense');
+  assert.equal(plan.candidates[0].fingerprint, csv.buildImportPlan(table, fixture, {...config,openingDate:'2026-11-15'}).candidates[0].fingerprint);
+  assert.equal(JSON.stringify(fixture), before);
+});
