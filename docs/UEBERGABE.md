@@ -921,3 +921,6 @@ Die CSV-Qualitätsanzeige unterscheidet nun korrekt: Unklare Zeilen mit gültige
 
 ### 2026-11-18 – Offene CSV-Prüfposten je Bankmonat aufgeschlüsselt
 Die Monatsdatenqualität zeigt bei offenen Prüfposten neben der Gesamtzahl nun gesondert Duplikatverdacht, unklare Zeilen und Umbuchungsverdacht sowie gegebenenfalls sonstige Ausschlüsse. Diese Beträge bleiben wie zuvor aus der vorläufigen Haushaltsauswertung ausgeschlossen. Regressionstests prüfen die Aufschlüsselung und den weiterhin konservativen Qualitätsstatus. Keine automatische Buchung.
+
+### 2026-11-18 – Nicht zugeordnete Ausgaben je Bankmonat anzeigen
+Im Dreimonats-Kategorienvergleich werden nicht zugeordnete variable Ausgaben nun sowohl insgesamt als auch für jeden betroffenen Bankmonat ausgewiesen. So wird sichtbar, welche Monate für eine aussagekräftige Kategorienplanung noch manuell bearbeitet werden sollten. Tests prüfen die Monatsaufteilung. Die Zuordnung bleibt flüchtig und die Vorschau rein lokal.
