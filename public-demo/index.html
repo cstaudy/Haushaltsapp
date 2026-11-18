@@ -276,6 +276,7 @@ document.addEventListener('change',async e=>{
     const observed=prepared.flatMap(f=>ThreeMonthPreview.parseFile(f).rows.map(row=>({...row,accountId:selectedAccount})));
     // Vertragsabgleich nur mit bereits bestätigten, diesem Konto zugeordneten Plänen.
     // Aus CSV-Zeilen werden weder Buchungen noch Kontostandsänderungen erzeugt.
+    let reconciliationPanel=null;
     const months=[...new Set(observed.map(row=>row.date.slice(0,7)))].sort();
     const matched=months.flatMap(month=>StatementReconciliation.reconcile(data.fixed,observed,selectedAccount,month).results.map(item=>({...item,month})));
     if(matched.length){
@@ -288,7 +289,7 @@ document.addEventListener('change',async e=>{
       line.textContent=item.month+' · '+item.label+' · '+status+(item.expectedCents===null?'':' · erwartet '+eur(item.expectedCents))+(item.observedCents===null?'':' · gefunden '+eur(item.observedCents));
       panel.appendChild(line);
      }
-     output.appendChild(panel);
+     reconciliationPanel=panel;
     }
     const recurring=RecurringSuggestions.detect(observed);
     recurringReview=recurring.suggestions.map(item=>({...item,accountId:selectedAccount}));
@@ -308,6 +309,7 @@ document.addEventListener('change',async e=>{
     });
     output.appendChild(panel);
    }
+   if(typeof reconciliationPanel!=='undefined'&&reconciliationPanel)output.appendChild(reconciliationPanel);
    result.files.forEach(f=>messages.push(f.name+': '+f.rows+' lesbare Buchungszeilen'));
    result.rejected.forEach(f=>messages.push(f.name+': nicht ausgewertet – '+f.reason));
    if(result.issues.length){messages.push(result.issues.length+' Prüfhinweise:');result.issues.slice(0,15).forEach(x=>messages.push('Datei '+x.file+(Number.isInteger(x.row)?', Zeile '+(x.row+2):'')+': '+x.reason));if(result.issues.length>15)messages.push('Weitere '+(result.issues.length-15)+' Hinweise nicht angezeigt.');}
