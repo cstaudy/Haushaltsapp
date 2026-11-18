@@ -27,3 +27,11 @@ test('PDF-Textvorschau ist sowohl beim leeren Start als auch mit Demodaten sicht
  assert.equal(matches.length,2);
  assert.match(html,/PDF-Dateien werden noch nicht automatisch ausgelesen/);
 });
+
+test('Datenqualität zeigt gezählte und ausgeschlossene Buchungen statt undefiniertem Feld',()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const html=fs.readFileSync(path.join(__dirname,'../public-demo/index.html'),'utf8');
+ assert.doesNotMatch(html,/quality\.accepted/);
+ assert.match(html,/quality\.counted\+' gezählte Buchungen/);
+ assert.match(html,/quality\.excluded\+' ausgeschlossene Buchungen/);
+});
