@@ -256,6 +256,15 @@
     }
     return result;
   }
+  function consecutiveMonths(months) {
+    const sorted = [...months].sort();
+    for (let i=1;i<sorted.length;i++) {
+      const [year,month]=sorted[i-1].split('-').map(Number);
+      const next=String(year+(month===12?1:0))+'-'+String(month===12?1:month+1).padStart(2,'0');
+      if (sorted[i]!==next) return false;
+    }
+    return true;
+  }
   // Nur Hinweise auf mögliche monatliche Fixkosten, niemals automatische Anlage.
   // Mindestens drei unterschiedliche Monate, gleicher Betrag und ähnlicher Buchungstag.
   function detectRecurringExpenses(table, data, config) {
@@ -277,7 +286,7 @@
         if (!months.has(month)) months.set(month, []);
         months.get(month).push(item);
       }
-      if (months.size < 3 || [...months.values()].some(rows => rows.length !== 1)) continue;
+      if (months.size !== 3 || !consecutiveMonths([...months.keys()]) || [...months.values()].some(rows => rows.length !== 1)) continue;
       const dates = [...months.values()].map(rows => rows[0].date).sort();
       const days = dates.map(date => Number(date.slice(8)));
       if (Math.max(...days) - Math.min(...days) > 4) continue;
@@ -309,7 +318,7 @@
         if (!byMonth.has(month)) byMonth.set(month,[]);
         byMonth.get(month).push(item);
       }
-      if (byMonth.size < 2 || [...byMonth.values()].some(rows=>rows.length!==1)) continue;
+      if (byMonth.size < 2 || !consecutiveMonths([...byMonth.keys()]) || [...byMonth.values()].some(rows=>rows.length!==1)) continue;
       const ordered = [...byMonth.values()].map(rows=>rows[0]).sort((a,b)=>a.date.localeCompare(b.date));
       const days = ordered.map(x=>Number(x.date.slice(8)));
       if (Math.max(...days)-Math.min(...days)>4) continue;
