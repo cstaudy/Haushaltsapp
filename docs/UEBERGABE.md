@@ -840,3 +840,6 @@ Unter Mehr → Fixkosten werden ab dem ausgewählten Monat sechs Monatszeilen mi
 
 ### 2026-11-18 – Kategorienbudgets bewusst in den Folgemonat kopieren
 Unter Mehr → Kategorien kann die Nutzerin/der Nutzer per Schaltfläche und zusätzlicher Bestätigung alle positiven Budgets des ausgewählten Monats einmalig in den nächsten Kalendermonat übernehmen. Nur Kategorien ohne vorhandenen Budgetwert im Zielmonat werden ergänzt; vorhandene Zielwerte werden niemals überschrieben. Nach dem Kopieren öffnet die Ansicht den Zielmonat. Es gibt keine automatische Fortschreibung und keine Änderung von Buchungen, Fixkosten oder Kontoständen. Die PWA-Shell-Prüfung kontrolliert die Schaltfläche und den Nicht-Überschreiben-Schutz.
+
+### 2026-11-18 – Einnahmenplan bewusst in den Folgemonat kopieren
+Unter Finanzen → Monatsplan kann ein positiver geplanter Einnahmenbetrag nach ausdrücklicher Bestätigung einmalig in den nächsten Kalendermonat kopiert werden. Ein bereits vorhandener Zielmonatswert wird niemals überschrieben (auch 0 zählt als vorhandene Planung). Die Ansicht springt danach zum Zielmonat. Keine automatische Fortschreibung, keine Einnahmenbuchung und keine Veränderung des Kontostands. PWA-Regressionsprüfungen decken Schaltfläche und Nicht-Überschreiben-Schutz ab.
