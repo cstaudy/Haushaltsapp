@@ -120,7 +120,8 @@ assert.match(publicHtml,/const dataUrlAsBlob=url=>/);
 assert.match(publicHtml,/version:3,exportedAt:/);
 assert.match(publicHtml,/photos.push\(\{entryId:entry.id,image:/);
 assert.match(publicHtml,/payload.version===3/);
-assert.match(publicHtml,/for\(const p of photos\)await receiptImage\(p.id,'put',p.blob\)/);
+assert.match(publicHtml,/priorPhotos\.push\(\{id:p.id,blob:old\}\)/);
+assert.match(publicHtml,/priorPhotos\.reverse\(\)/);
 
 assert.match(publicHtml,/protectedIds=new Set/);
 assert.match(publicHtml,/orphaned=keys.filter/);
