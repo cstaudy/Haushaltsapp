@@ -97,3 +97,20 @@ test('preview rejects missing account, missing columns and invalid selection', (
   assert.throws(() => csv.reviewRows(table, fixture, {...config,mapping:{...mapping,date:-1}}), /Spalten/);
   assert.throws(() => csv.reviewRows(table, fixture, {...config,month:'2026-13'}), /Monat/);
 });
+
+
+test('explicit legacy CSV decoding preserves German umlauts and rejects invalid UTF-8', () => {
+  const bytes = Uint8Array.from([68,97,116,117,109,59,84,101,120,116,10,49,59,77,252,108,108,101,114]);
+  assert.throws(() => csv.decodeCsv(bytes, 'utf-8'), /Kodierung/);
+  assert.equal(csv.decodeCsv(bytes, 'windows-1252'), 'Datum;Text\n1;Müller');
+  assert.equal(csv.decodeCsv(bytes, 'iso-8859-1'), 'Datum;Text\n1;Müller');
+  assert.throws(() => csv.decodeCsv(bytes, 'utf-16'), /unterstützte/);
+  assert.throws(() => csv.decodeCsv(new Uint8Array(), 'utf-8'), /leer/);
+});
+
+test('repeated CSV rows are flagged even when no existing entry matches', () => {
+  const table = csv.parseCsv('Datum;Text;Betrag\n17.11.2026;Buchladen;-10,00\n17.11.2026;BUCHLADEN;-10,00\n17.11.2026;Buchladen;-11,00', ';');
+  const result = csv.reviewRows(table, fixture, config);
+  assert.deepEqual(result.items.map(x => x.status), ['Neu','Duplikatverdacht','Neu']);
+  assert.match(result.items[1].reason, /mehrfach in dieser CSV/);
+});
