@@ -873,3 +873,6 @@ Zusätzlich zu strengen Dreimonats-Fixkostenkandidaten zeigt die lokale CSV-Vors
 
 ### 2026-11-18 – Monatsabstände bei CSV-Wiederholungen
 Wiederkehrende CSV-Ausgaben werden nur bei lückenlos aufeinanderfolgenden Kalendermonaten als monatliches Muster berücksichtigt. Die strenge Fixkosten-Vorschau verlangt genau drei unterschiedliche, aufeinanderfolgende Monate; schwächere Prüfhinweise benötigen mindestens zwei aufeinanderfolgende Monate. Dadurch erzeugen z. B. Zahlungen im September und November ohne Oktober keine monatlichen Muster. Regressionstests decken die Lücke und den gültigen Dreimonatsfall ab.
+
+### 2026-11-18 – Wochenendverschobene Monatsbuchungen
+Die CSV-Mustererkennung toleriert einen Unterschied von höchstens einem Buchungstag oder eine explizit plausibilisierte Verschiebung eines nominellen Samstag-/Sonntag-Termins auf den folgenden Montag (innerhalb desselben Monats). Größere unbegründete Tagessprünge gelten nicht mehr als monatlicher Fixkostenkandidat. Feiertagsverschiebungen werden nicht automatisch angenommen. Zusätzliche Tests prüfen einen Samstag-Montag-Fall und einen unbegründeten Datumssprung. Alle Ergebnisse bleiben Vorschläge ohne automatischen Buchungsimport.
