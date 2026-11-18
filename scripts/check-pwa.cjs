@@ -332,6 +332,19 @@ const irregularHints=csvHelper.detectIrregularRecurringExpenses(irregularTable,c
 assert.equal(irregularHints.length,2,'Variable amounts and two-month patterns are review hints');
 assert.ok(irregularHints.every(x=>x.createPerformed===false && x.status==='Manuell prüfen'));
 assert.equal(csvHelper.detectRecurringExpenses(irregularTable,categoryFixture,irregularConfig).length,0);
+
+const skippedMonthTable={headers:['Datum','Text','Betrag'],rows:[
+ ['05.09.2026','Abo Lücke','-10,00'],
+ ['05.11.2026','Abo Lücke','-10,00'],
+ ['08.09.2026','Miete Lücke','-800,00'],
+ ['08.10.2026','Miete Lücke','-800,00'],
+ ['08.11.2026','Miete Lücke','-800,00']
+]};
+assert.equal(csvHelper.detectIrregularRecurringExpenses(skippedMonthTable,categoryFixture,irregularConfig).length,0,
+  'Missing October must not create a monthly irregular hint');
+assert.equal(csvHelper.detectRecurringExpenses(skippedMonthTable,categoryFixture,irregularConfig).length,1,
+  'Three consecutive months remain a strict recurring candidate');
+
 const categoryCleared=csvHelper.summarizeExpenseCategories(categoryTable,categoryFixture,categoryConfig,{1:''});
 assert.equal(categoryCleared.find(x=>x.month==='2026-11').unassigned,3500);
 
