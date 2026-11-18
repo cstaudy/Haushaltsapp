@@ -203,3 +203,22 @@
 - Vertragskosten sind flexibel aufteilbar (50/50, 100/0 oder individuelle Prozente). Bei Preisänderungen werden freigegebene Anteile neu berechnet, ohne die zugrunde liegenden privaten Vertragsdaten zu kopieren. Wer Vertragspartner ist, wer tatsächlich zahlt und wer wirtschaftlich trägt, sind getrennte Angaben.
 - Größere Änderungen der Kostenaufteilung sollen eine ausdrückliche Zustimmung beider Beteiligten verlangen. Preisänderungen bei unveränderter Aufteilung dürfen die Planung aktualisieren, aber reale Abbuchungen müssen unabhängig von Zustimmung korrekt erfasst werden.
 - **Noch nicht umgesetzt:** sichere Identitäten, echte gegenseitige Berechtigungen, Trennungs-Workflow, Abschluss-/Historienrechte, geräteübergreifende Synchronisierung. Der bestehende `household-sharing.js`-Baustein ist nur eine schreibgeschützte lokale Projektion.
+
+## Verbindliche Produktentscheidung: Kategorien, Budgets und Sparziele (2026-11-18)
+- Jeder private Bereich besitzt eigenständige **Fixkosten, variable Ausgaben, Budgets und Sparziele**. Gemeinsame Inhalte werden einzeln und ausdrücklich freigegeben; eine Partnerschaft ersetzt keine privaten Einstellungen.
+- Eine Haushaltsverbindung ermöglicht gemeinsam gestaltete Kategorien, Budgets, Sparziele und Vertragskosten. Aufteilungen: 50/50, 100/0 oder individuelle Anteile; Vertragsinhaber, tatsächlicher Zahler und wirtschaftliche Kostenanteile bleiben getrennte Merkmale.
+- **Vorgeschlagene Startkategorien** (kein Pflichtkatalog):
+  - Wohnen: Miete, Kreditrate, Strom, Heizung, Wasser, Nebenkosten
+  - Kommunikation: Internet, Mobilfunk, Streaming, Abonnements
+  - Lebensmittel & Alltag: Lebensmittel, Drogerie, Haushaltsbedarf, Haustiere
+  - Mobilität: Auto, Tanken/Laden, ÖPNV, Reparaturen
+  - Gesundheit: Medikamente, Arztkosten, Versicherungen
+  - Familie: Kinder, Betreuung, Schule, Anschaffungen
+  - Freizeit: Restaurants, Ausflüge, Hobbys, Urlaub
+  - Finanzen: Versicherungen, Kredite, Gebühren, Rücklagen
+  - Sparziele: Notgroschen, Urlaub, Möbel, Auto, Eigenheim
+  - Sonstiges: benutzerdefinierte Kategorien
+- Kategorien müssen später **anlegbar, umbenennbar, ausblendbar und individuell zuordenbar** sein. Keine automatische Freigabe privater Kategorien oder Buchungen.
+- **Budget** bedeutet geplante Ausgabenobergrenze pro Zeitraum (z. B. Lebensmittel 500 €/Monat). **Sparziel** bedeutet Zielbetrag und Fortschritt (z. B. Urlaub 2.000 €). Fixkosten sind wiederkehrende Verpflichtungen; variable Ausgaben sind tatsächliche Buchungen. Diese Größen nicht als identische Geldbewegungen mehrfach summieren.
+- Bei Trennung bleiben alle privaten Kategorien, Budgets und Sparziele erhalten. Gemeinsame Ziele werden nachvollziehbar abgeschlossen oder nach ausdrücklicher Vereinbarung neu zugeordnet; keine automatische Eigentumsübertragung oder Löschung.
+- Die Kategorien sind zunächst **fachlich spezifiziert**, noch nicht als fertige Mehrbenutzer-Kategorienverwaltung implementiert.
