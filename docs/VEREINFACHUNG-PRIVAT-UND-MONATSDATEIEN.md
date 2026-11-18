@@ -167,3 +167,8 @@
 ## Schritt 31: PDF-Textfehler mit Zeilenangabe erklären
 - Wenn manuell kopierter PDF-Text keine einzige eindeutig lesbare Buchung enthält, zeigt die Vorschau die Zahl der Prüfhinweise und – soweit vorhanden – die erste betroffene Zeile mit einer allgemeinen Fehlerbeschreibung.
 - Vertrauliche Buchungstexte werden nicht in die Ablehnungsmeldung kopiert. Es handelt sich weiterhin ausschließlich um die lokale Prüfung manuell kopierten Textes, nicht um PDF-Dateiextraktion.
+
+## Schritt 32: Fremdwährungen auch im manuell kopierten PDF-Text abweisen
+- Überschriften wie `Betrag (USD)`, `Umsatz (CHF)` oder `Amount (GBP)` führen in der manuellen PDF-Textprüfung zur Ablehnung, damit Beträge nicht stillschweigend als Euro summiert werden.
+- Euro-Überschriften `(EUR)` und `(€)` bleiben unterstützt. Ein automatischer PDF-Dateiimport oder eine Währungsumrechnung ist weiterhin nicht vorhanden.
+- CI-Hinweis: Mehrere GitHub-Actions-Läufe zeigen seit Schritt 30 sowohl für Backend als auch PWA `failure`, aber keine abrufbaren Jobschritte; eine technische Ursache ist damit noch nicht bestätigt.
