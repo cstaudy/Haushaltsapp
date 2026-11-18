@@ -314,9 +314,8 @@
     const review = reviewRows(table, data, config);
     const groups = new Map();
     for (const item of review.items) {
-      if (item.type !== 'expense' || !item.date || !item.label || !item.amount ||
-          item.status === 'Unklar' || item.status === 'Vor Startsaldo' ||
-          item.status === 'Außerhalb Zeitraum' || item.status === 'Duplikatverdacht') continue;
+      if (item.type !== 'expense' || !['Neu','Planvorschlag'].includes(item.status) ||
+          !item.date || !item.label || !item.amount) continue;
       const key = JSON.stringify([String(config.accountId), normalize(item.label), item.amount]);
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key).push(item);
