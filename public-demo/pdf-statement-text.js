@@ -1,0 +1,25 @@
+/* PDF-Textadapter: verarbeitet ausschließlich bereits lokal extrahierten Klartext.
+ * Keine PDF-Binäranalyse, kein OCR, keine Netzwerkverbindung, keine Speicherung.
+ */
+(function(root,factory){const api=factory(typeof module==='object'&&module.exports?require('./csv-preview.js'):root.HaushaltsCsvImport);if(typeof module==='object'&&module.exports)module.exports=api;else root.PdfStatementText=api;})(typeof globalThis!=='undefined'?globalThis:this,function(csv){
+'use strict';
+const MAX_TEXT=300000,MAX_LINES=3000;
+function parseExtractedText(text,accountId){
+ if(typeof text!=='string'||!text.trim()||text.length>MAX_TEXT)throw Error('PDF-Text leer oder zu groß');
+ const lines=text.replace(/\r\n?/g,'\n').split('\n');
+ if(lines.length>MAX_LINES)throw Error('PDF-Text enthält zu viele Zeilen');
+ const rows=[],issues=[];
+ for(let i=0;i<lines.length;i++){
+  const line=lines[i].trim();if(!line)continue;
+  // Nur explizite, tabellarische Textzeilen im Format Datum | Text | Betrag.
+  // Freie Fließtexte werden bewusst nicht in Finanzbuchungen umgedeutet.
+  const match=/^(\d{2}[.\/-]\d{2}[.\/-]\d{4}|\d{4}-\d{2}-\d{2})\s*\|\s*([^|]{1,200})\s*\|\s*([^|]{1,60})$/.exec(line);
+  if(!match){issues.push({line:i+1,reason:'Zeile nicht eindeutig als Buchung lesbar'});continue;}
+  const date=csv.parseDate(match[1]),description=match[2].trim(),amountCents=csv.parseAmount(match[3]);
+  if(!date||!description||amountCents===null){issues.push({line:i+1,reason:'Datum, Beschreibung oder Betrag ungültig'});continue;}
+  rows.push({date,description,amountCents});
+ }
+ return {type:'pdf',accountId:String(accountId||''),rows,issues,readOnly:true,requiresVerifiedExtraction:true};
+}
+return {parseExtractedText};
+});
