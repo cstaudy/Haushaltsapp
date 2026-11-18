@@ -12,6 +12,7 @@
     journalText: '', journalResult: null
   };
 
+  let selectionEpoch = 0;
   function localMonth() {
     const d = new Date();
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
@@ -380,6 +381,7 @@
     root.document.addEventListener('change', async e => {
       const el = e.target;
       if (el.id === 'csv-preview-journal-file') {
+        const requestEpoch = ++selectionEpoch;
         const file = el.files && el.files[0]; el.value = '';
         state.error = ''; state.journalResult = null; state.journalText = '';
         if (!file) return;
@@ -390,6 +392,7 @@
         }
         try {
           const text = await file.text();
+          if (requestEpoch !== selectionEpoch) return;
           const plan = buildImportPlan(state.table, state.data, state);
           const result = previewJournalRestore(text, plan);
           state.journalText = text; state.journalResult = result;
@@ -397,6 +400,7 @@
         refresh(); return;
       }
       if (el.id === 'csv-preview-file') {
+        const requestEpoch = ++selectionEpoch;
         const file = el.files && el.files[0]; el.value = '';
         if (!file) return;
         state.error = ''; state.table = null; state.raw = ''; state.bytes = null;
@@ -406,6 +410,7 @@
         }
         try {
           const bytes = new Uint8Array(await file.arrayBuffer());
+          if (requestEpoch !== selectionEpoch) return;
           const contents = decodeCsv(bytes, state.encoding);
           state.bytes = bytes; state.raw = contents;
           state.table = parseCsv(contents, state.delimiter);
@@ -436,6 +441,7 @@
       else if (el.id === 'csv-preview-mode') state.mode = el.value;
       else if (el.dataset.csvMap) state.mapping[el.dataset.csvMap] = Number(el.value);
       else return;
+      ++selectionEpoch;
       state.journalResult = null;
       if (state.journalText && state.table) {
         try { state.journalResult = previewJournalRestore(state.journalText, buildImportPlan(state.table, state.data, state)); }
@@ -460,6 +466,7 @@
         return;
       }
       if (e.target.id !== 'csv-preview-clear') return;
+      ++selectionEpoch;
       state.raw = ''; state.bytes = null; state.table = null; state.error = '';
       state.journalText = ''; state.journalResult = null;
       state.mapping = {date:-1,label:-1,amount:-1,debit:-1,credit:-1};
