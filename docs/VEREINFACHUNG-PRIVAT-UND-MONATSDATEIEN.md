@@ -333,3 +333,9 @@
 - Eine Zurückstellung wird lokal als `data.deferredContractReviews[contractId+'|'+month]=status` gespeichert und kann über **Wieder aktivieren** aufgehoben werden. Sie verändert weder Buchungen noch Verträge noch den Soll-Ist-Abgleich.
 - Die Zurückstellung ist an den konkreten Prüfstatus gebunden: Nach einer Statusänderung wird der neue Hinweis nicht automatisch als zurückgestellt markiert. Die Liste bleibt auch ohne Filter verfügbar.
 - Statischer Oberflächentest ergänzt und Inline-JavaScript-Syntax geprüft. Vollständige CI-/Browsertests sind noch nicht bestätigt.
+
+## Implementierungsschritt: veraltete Vertragszuordnungen prüfen (2026-11-18)
+- `ContractPayments.assignmentIssues` erkennt gespeicherte manuelle Monatszuordnungen, deren Vertrag oder Buchung nicht mehr vorhanden ist, deren `fixedId`-Verknüpfung nicht mehr passt oder deren Betrag, Datum beziehungsweise Fälligkeit nicht mehr mit der ursprünglichen Monatszuordnung vereinbar ist.
+- Ungültige Zuordnungen werden beim Soll-Ist-Abgleich **nicht als manuell bestätigt** berücksichtigt. Die Fixkostenübersicht zeigt sie gesondert mit Begründung; über **Alte Zuordnung entfernen** kann nur die Zuordnungsentscheidung gelöscht werden, nicht die Buchung.
+- Laufzeit-Smoketests für gültige, gelöschte und geänderte Buchungen sowie JavaScript-Syntaxprüfung erfolgreich; Regressionstests ergänzt. Vollständiger CI-/Browsertest nicht bestätigt.
+- Die Erkennung läuft bei Darstellung der Fixkostenübersicht, nicht als Hintergrundbenachrichtigung. Keine automatische Reparatur und kein revisionssicheres Audit-Protokoll.
