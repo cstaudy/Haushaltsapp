@@ -13,7 +13,9 @@ function parseExtractedText(text,accountId){
   const line=lines[i].trim();if(!line)continue;
   // Nur eine eindeutig erkennbare Spaltenüberschrift überspringen.
   // Andere Freitexte (auch Kontostände) bleiben sichtbare Prüfhinweise.
-  const header=line.split(/\s*\|\s*|\t/).map(x=>x.trim().toLocaleLowerCase('de'));
+  const headerParts=(!line.includes('\t')&&line.split('|').length===3)?line.split('|'):
+   (!line.includes('|')&&line.split('\t').length===3)?line.split('\t'):[];
+  const header=headerParts.map(x=>x.trim().toLocaleLowerCase('de'));
   if(header.length===3&&['datum','buchungsdatum','buchungstag'].includes(header[0])&&
      ['buchungstext','beschreibung','text','verwendungszweck'].includes(header[1])&&
      ['betrag','betrag (eur)','betrag (€)'].includes(header[2]))continue;
