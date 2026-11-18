@@ -47,6 +47,20 @@ function parseFile(file){
  });
  return {type:'csv',accountId:String(file.accountId||''),rows,issues,name:file.name};
 }
+function summarizeExtracted(files,extractor){
+ if(!Array.isArray(files)||files.length<1||files.length>3)throw Error('Bitte ein bis drei Dateien auswählen');
+ if(typeof extractor!=='function')throw Error('Lokale PDF-Textextraktion fehlt');
+ const parsed=[],rejected=[];
+ files.forEach(f=>{try{
+  if(f&&f.type==='pdf'){
+   if(typeof f.extractedText!=='string')throw Error('PDF-Text wurde noch nicht lokal extrahiert');
+   const result=extractor(f.extractedText,f.accountId);
+   parsed.push({...result,name:String(f.name||'PDF').slice(0,100)});
+  }else parsed.push(parseFile(f));
+ }catch(err){rejected.push({name:String(f&&f.name||'Datei').slice(0,100),reason:String(err&&err.message||'Fehler')});}});
+ const grouped=parsed.length?periods.groupStatements(parsed):{months:[],issues:[]};
+ return {months:grouped.months,issues:[...parsed.flatMap(f=>(f.issues||[]).map(x=>({file:f.name,reason:typeof x==='string'?x:x.reason,line:x.line}))),...grouped.issues.map(x=>({...x,file:parsed[x.file]?.name||x.file}))],files:parsed.map(f=>({name:f.name,rows:f.rows.length,type:f.type})),rejected,readOnly:true};
+}
 function summarize(files){
  if(!Array.isArray(files)||files.length<1||files.length>3)throw Error('Bitte ein bis drei Dateien auswählen');
  const parsed=[],rejected=[];
@@ -54,5 +68,5 @@ function summarize(files){
  const grouped=parsed.length?periods.groupStatements(parsed):{months:[],issues:[]};
  return {months:grouped.months,issues:[...parsed.flatMap(f=>f.issues.map(reason=>({file:f.name,reason}))),...grouped.issues.map(issue=>({...issue,file:parsed[issue.file]?.name||issue.file}))],files:parsed.map(f=>({name:f.name,rows:f.rows.length,accountId:f.accountId})),rejected,readOnly:true};
 }
-return {chooseMapping,parseFile,summarize};
+return {chooseMapping,parseFile,summarize,summarizeExtracted};
 });
