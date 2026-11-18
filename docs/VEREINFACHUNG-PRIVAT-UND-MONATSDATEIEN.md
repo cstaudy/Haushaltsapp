@@ -64,3 +64,8 @@
 - Die Browser-Startansicht zeigt die Anzahl erkannter Buchungszeilen, konkrete Prüfhinweise und nicht auswertbare Dateien zusätzlich zu den Monatskarten.
 - Eine konfliktfreie Vorschau ist **kein Nachweis**, dass die Kontoauszüge vollständig sind. Der Hinweis „Dateivollständigkeit nicht bestätigt“ bleibt deshalb sichtbar.
 - Weiterhin keine PDF-Binärtext-Extraktion, keine automatische Buchung und keine Änderung vorhandener Daten.
+
+## Schritt 9: Dateityp und fehlende Buchungen absichern
+- Eine `.csv`-Dateiendung allein genügt nicht: Dateien mit PDF-Signatur oder NUL-Bytes werden vom CSV-Parser abgewiesen.
+- CSV-Dateien ohne eine einzige eindeutig lesbare Buchung gelten als nicht auswertbar und dürfen keine scheinbar gültige Null-Monatsauswertung erzeugen.
+- Die tatsächliche PDF-Extraktion aus PDF-Binärdaten ist weiterhin offen; das Erkennen einer PDF-Signatur ersetzt keinen Parser.
