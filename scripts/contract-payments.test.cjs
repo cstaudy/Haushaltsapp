@@ -105,3 +105,15 @@ test('Veraltete Monatsentscheidung blockiert neue gültige Kandidaten nicht',()=
  const valid={'101':{fixedId:7,month:'2026-11'}};
  assert.deepEqual(candidates(p,[e],'2026-10',valid),[]);
 });
+
+test('Manuell verschobene Zahlung erscheint nicht doppelt in Einzelmonatsübersicht',()=>{
+ const p={...plan,dueDay:30};
+ const e={...entry('2026-12-02',4999),id:101};
+ const manual={'101':{fixedId:7,month:'2026-11'}};
+ assert.equal(summary(p,[e],'2026-11',manual).status,'matched');
+ const december=summary(p,[e],'2026-12',manual);
+ assert.equal(december.paidCents,0);
+ assert.equal(december.linkedCount,0);
+ assert.equal(december.status,'unconfirmed');
+ assert.equal(timeline(p,[e],'2026-12',2,manual).reduce((sum,x)=>sum+x.paidCents,0),4999);
+});
