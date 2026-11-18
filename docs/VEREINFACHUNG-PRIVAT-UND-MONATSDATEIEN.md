@@ -139,3 +139,7 @@
 ## Schritt 24: Weitere klare Textspalten in PDF-Kopien
 - In manuell kopierten PDF-Tabellen werden jetzt auch `Buchung`, `Empfänger`/`Empfaenger` und `Begünstigter`/`Beguenstigter` als eindeutig bezeichnete Beschreibungsspalten akzeptiert.
 - Eine Überschrift `Kontostand` wird weiterhin nicht als Buchungstext erkannt. Die Anpassung betrifft nur Kopfzeilen und ist kein PDF-Dateiimport.
+
+## Schritt 25: Währungszusatz in CSV-Umsatzspalten
+- Die CSV-Monatsvorschau erkennt nun `Umsatz (EUR)` und `Umsatz (€)` zusätzlich zu `Umsatz` als Betragsüberschrift. Die Zuordnung bleibt auf das Buchungsdatum begrenzt.
+- Wenn zugleich `Betrag` und `Umsatz (EUR)` vorkommen, wird die Datei als mehrdeutig abgelehnt, statt eine Spalte stillschweigend auszuwählen.
