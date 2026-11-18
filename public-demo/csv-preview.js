@@ -1,0 +1,241 @@
+(function (root) {
+  'use strict';
+  // Reiner CSV-Vorschauhelfer: kein Netzwerk, kein Speichern und keine automatische Buchung.
+  const MAX_BYTES = 1024 * 1024;
+  const MAX_ROWS = 3001;
+  const MAX_COLUMNS = 40;
+  const MAX_FIELD = 500;
+  const state = {
+    raw: '', table: null, error: '', delimiter: ';', mode: 'amount',
+    mapping: {date: -1, label: -1, amount: -1, debit: -1, credit: -1},
+    accountId: '', month: localMonth(), data: null
+  };
+
+  function localMonth() {
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+  }
+  function monthRange(endMonth) {
+    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(endMonth)) throw Error('Ungültiger Monat');
+    const year = Number(endMonth.slice(0, 4)), month = Number(endMonth.slice(5));
+    const start = new Date(Date.UTC(year, month - 3, 1));
+    return [start.toISOString().slice(0, 7), endMonth];
+  }
+  function validDate(date) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
+    const d = new Date(date + 'T12:00:00Z');
+    return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === date;
+  }
+  function parseDate(raw) {
+    const s = String(raw == null ? '' : raw).trim();
+    const iso = /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : null;
+    const match = /^(\d{2})[.\/-](\d{2})[.\/-](\d{4})$/.exec(s);
+    const value = iso || (match ? match[3] + '-' + match[2] + '-' + match[1] : '');
+    return validDate(value) ? value : null;
+  }
+  function parseAmount(raw) {
+    let s = String(raw == null ? '' : raw).trim().replace(/\s*(?:€|EUR)\s*/gi, '').replace(/\s/g, '');
+    const sign = s[0] === '-' ? -1 : 1;
+    if (s[0] === '-' || s[0] === '+') s = s.slice(1);
+    if (/^\d{1,3}(?:\.\d{3})+,\d{2}$/.test(s)) s = s.replace(/\./g, '').replace(',', '.');
+    else if (/^\d{1,3}(?:,\d{3})+\.\d{2}$/.test(s)) s = s.replace(/,/g, '');
+    else if (/^\d+(?:[,.]\d{2})?$/.test(s)) s = s.replace(',', '.');
+    else return null;
+    const parts = s.split('.');
+    const cents = Number(parts[0]) * 100 + Number(parts[1] || '00');
+    return Number.isSafeInteger(cents) && cents <= 100000000000 ? sign * cents : null;
+  }
+  function parseCsv(text, delimiter) {
+    if (![';', ',', '\t'].includes(delimiter)) throw Error('Unbekanntes Trennzeichen');
+    if (typeof text !== 'string' || !text.length || text.length > MAX_BYTES) throw Error('CSV ist leer oder zu groß (maximal 1 MB)');
+    if (text.includes('\0')) throw Error('CSV enthält ungültige Nullbytes');
+    text = text.replace(/^\uFEFF/, '');
+    const rows = []; let row = [], field = '', quoted = false, closed = false;
+    const pushField = () => {
+      if (field.length > MAX_FIELD) throw Error('CSV-Feld überschreitet 500 Zeichen');
+      row.push(field); field = ''; closed = false;
+      if (row.length > MAX_COLUMNS) throw Error('Zu viele Spalten (maximal 40)');
+    };
+    const pushRow = () => {
+      pushField();
+      if (row.some(v => v.trim() !== '')) rows.push(row);
+      if (rows.length > MAX_ROWS) throw Error('Zu viele Datensätze (maximal 3000)');
+      row = [];
+    };
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (quoted) {
+        if (c === '"') {
+          if (text[i + 1] === '"') { field += '"'; i++; }
+          else { quoted = false; closed = true; }
+        } else field += c;
+      } else if (c === '"') {
+        if (field || closed) throw Error('Ungültige Anführungszeichen in CSV');
+        quoted = true;
+      } else if (c === delimiter) pushField();
+      else if (c === '\r' || c === '\n') {
+        if (c === '\r' && text[i + 1] === '\n') i++;
+        pushRow();
+      } else if (closed && !/\s/.test(c)) throw Error('Zeichen nach geschlossenem CSV-Feld');
+      else if (!closed) field += c;
+      if (field.length > MAX_FIELD) throw Error('CSV-Feld überschreitet 500 Zeichen');
+    }
+    if (quoted) throw Error('Nicht geschlossenes CSV-Textfeld');
+    if (field || row.length || closed) pushRow();
+    if (rows.length < 2 || rows[0].length < 2) throw Error('CSV benötigt Spaltenüberschriften und mindestens eine Datenzeile');
+    const headers = rows.shift().map(v => v.trim());
+    return {headers, rows};
+  }
+  function normalize(value) {
+    return String(value || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase('de-AT');
+  }
+  function reviewRows(table, data, config) {
+    const {mapping, mode, accountId, month} = config;
+    const account = (data.accounts || []).find(a => String(a.id) === String(accountId));
+    if (!account) throw Error('Bitte ein vorhandenes Konto auswählen');
+    if (!['amount', 'split'].includes(mode)) throw Error('Ungültiges Betragsformat');
+    const keys = mode === 'amount' ? ['date', 'label', 'amount'] : ['date', 'label', 'debit', 'credit'];
+    const indices = keys.map(k => Number(mapping[k]));
+    if (indices.some(x => !Number.isInteger(x) || x < 0 || x >= table.headers.length) || new Set(indices).size !== indices.length) {
+      throw Error('Bitte die benötigten CSV-Spalten eindeutig zuordnen');
+    }
+    const [start, end] = monthRange(month);
+    const items = table.rows.map((row, index) => {
+      let item = {number: index + 1, date: '', label: '', amount: 0, type: '', status: 'Unklar', reason: ''};
+      if (row.length !== table.headers.length) {
+        item.reason = 'Abweichende Spaltenanzahl'; return item;
+      }
+      const date = parseDate(row[mapping.date]);
+      const label = String(row[mapping.label] || '').trim();
+      let signed;
+      if (mode === 'amount') signed = parseAmount(row[mapping.amount]);
+      else {
+        const debitText = String(row[mapping.debit] || '').trim();
+        const creditText = String(row[mapping.credit] || '').trim();
+        const debit = debitText ? parseAmount(debitText) : null;
+        const credit = creditText ? parseAmount(creditText) : null;
+        signed = debitText && !creditText && debit > 0 ? -debit :
+          creditText && !debitText && credit > 0 ? credit : null;
+      }
+      item = {...item, date: date || '', label: label.slice(0, 120),
+        amount: signed == null ? 0 : Math.abs(signed),
+        type: signed < 0 ? 'expense' : 'income'};
+      if (!date || !label || label.length > 160 || signed === null || signed === 0) {
+        item.reason = 'Datum, Betrag oder Beschreibung ungültig'; return item;
+      }
+      if (date.slice(0, 7) < start || date.slice(0, 7) > end) {
+        item.status = 'Außerhalb Zeitraum'; item.reason = 'Nicht im gewählten Dreimonatsfenster'; return item;
+      }
+      const related = (data.entries || []).filter(e =>
+        String(e.accountId) === String(account.id) && e.date === date &&
+        e.type === item.type && e.amount === item.amount);
+      if (related.some(e => normalize(e.label) === normalize(label))) {
+        item.status = 'Duplikatverdacht'; item.reason = 'Gleicher Kontoeintrag bereits vorhanden';
+      } else if (related.length) {
+        item.reason = 'Betrag und Datum stimmen mit bestehender Buchung überein';
+      } else if ((data.transfers || []).some(t => t.date === date && t.amount === item.amount &&
+        (item.type === 'expense' ? String(t.fromId) === String(account.id) : String(t.toId) === String(account.id))) ||
+        (data.entries || []).some(e => String(e.accountId || '') !== String(account.id) &&
+          e.accountId != null && e.date === date && e.amount === item.amount && e.type !== item.type)) {
+        item.status = 'Transferverdacht'; item.reason = 'Möglicher interner Kontenübertrag';
+      } else if (item.type === 'expense' && (data.fixed || []).some(f =>
+        normalize(f.label).length >= 4 && normalize(label).includes(normalize(f.label)))) {
+        item.status = 'Planvorschlag'; item.reason = 'Mögliche Fixkostenzuordnung, bitte prüfen';
+      } else {
+        item.status = 'Neu'; item.reason = 'Noch keine übereinstimmende Buchung gefunden';
+      }
+      return item;
+    });
+    const counts = {};
+    for (const item of items) counts[item.status] = (counts[item.status] || 0) + 1;
+    return {items, counts, start, end};
+  }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function selector(key, title) {
+    const opts = '<option value="-1">Spalte auswählen</option>' +
+      state.table.headers.map((h, i) => '<option value="' + i + '"' + (state.mapping[key] === i ? ' selected' : '') + '>' + esc(h || 'Ohne Überschrift') + ' (Spalte ' + (i + 1) + ')</option>').join('');
+    return '<label>' + title + '<select data-csv-map="' + key + '">' + opts + '</select></label>';
+  }
+  function renderCard() {
+    let html = '<section id="csv-preview-root" class="card"><h3>CSV-Kontoauszug lokal prüfen</h3>' +
+      '<p class="muted">Nur Vorschau mit erfundenen Testdaten. Keine Bankverbindung, keine Überweisung, kein Upload und keine automatische Buchung. Ein Kontoauszug wird nicht gespeichert. Maximal 1 MB / 3000 Zeilen.</p>' +
+      '<label>CSV-Datei auswählen<input id="csv-preview-file" type="file" accept=".csv,text/csv,text/plain"></label>' +
+      '<label>Trennzeichen<select id="csv-preview-delimiter">' +
+      [[';', 'Semikolon (;)'], [',', 'Komma (,)'], ['\t', 'Tabulator']].map(p => '<option value="' + esc(p[0]) + '"' + (state.delimiter === p[0] ? ' selected' : '') + '>' + p[1] + '</option>').join('') +
+      '</select></label>' +
+      '<label>Endmonat des Dreimonatszeitraums<input id="csv-preview-month" type="month" value="' + esc(state.month) + '"></label>';
+    if (state.table) {
+      html += '<p class="muted">' + state.table.rows.length + ' CSV-Zeilen eingelesen (nur im Arbeitsspeicher). Spalten bitte ausdrücklich zuordnen.</p>' +
+        '<label>Haushaltskonto<select id="csv-preview-account"><option value="">Konto wählen</option>' +
+        (state.data.accounts || []).map(a => '<option value="' + esc(a.id) + '"' + (String(state.accountId) === String(a.id) ? ' selected' : '') + '>' + esc(a.name) + ' (' + esc(a.owner || 'Gemeinsam') + ')</option>').join('') +
+        '</select></label>' +
+        '<label>Betragsformat<select id="csv-preview-mode"><option value="amount"' + (state.mode === 'amount' ? ' selected' : '') + '>Eine Betragsspalte (+ Einnahme / − Ausgabe)</option><option value="split"' + (state.mode === 'split' ? ' selected' : '') + '>Getrennte Soll-/Haben-Spalten</option></select></label>' +
+        selector('date', 'Buchungsdatum') + selector('label', 'Verwendungszweck / Beschreibung') +
+        (state.mode === 'amount' ? selector('amount', 'Betrag (+/−)') : selector('debit', 'Soll (Ausgaben)') + selector('credit', 'Haben (Einnahmen)'));
+      try {
+        const result = reviewRows(state.table, state.data, state);
+        html += '<p class="muted">Zeitraum ' + esc(result.start) + ' bis ' + esc(result.end) + ' · ' +
+          Object.entries(result.counts).map(([k, v]) => esc(k) + ': ' + v).join(' · ') +
+          '</p><p class="muted">Die ersten 30 Zeilen der Vorschau, auch fehlerhafte. „Neu“ ist kein Freigabevermerk.</p>' +
+          result.items.slice(0, 30).map(x => '<div class="transaction-line"><div><strong>' + esc(x.status) + '</strong> · ' +
+            esc(x.date || 'Datum ungültig') + ' · ' + esc(x.label || 'Ohne Beschreibung') +
+            '<div class="muted">' + esc(x.reason) + '</div></div><strong>' +
+            (x.type === 'expense' ? '−' : x.type === 'income' ? '+' : '') +
+            (x.amount / 100).toLocaleString('de-AT', {style:'currency', currency:'EUR'}) + '</strong></div>').join('');
+      } catch (e) {
+        html += '<p class="muted" role="status">' + esc(e.message) + '</p>';
+      }
+      html += '<button type="button" class="btn secondary small" id="csv-preview-clear">CSV-Vorschau verwerfen</button>';
+    }
+    if (state.error) html += '<p role="alert">' + esc(state.error) + '</p>';
+    return html + '<p class="muted">Diese Funktion analysiert nur lokale CSV-Dateien. Es gibt bewusst keinen Übernehmen-Knopf; ungeprüfte und historische Umsätze verändern keine Kontostände.</p></section>';
+  }
+  function refresh() {
+    const slot = root && root.document.getElementById('csv-preview-root');
+    if (slot) slot.outerHTML = renderCard();
+  }
+  const api = {parseCsv, parseAmount, parseDate, monthRange, reviewRows,
+    view(data) { state.data = data; return renderCard(); }};
+  if (root && root.document) {
+    root.document.addEventListener('change', async e => {
+      const el = e.target;
+      if (el.id === 'csv-preview-file') {
+        const file = el.files && el.files[0]; el.value = '';
+        if (!file) return;
+        state.error = ''; state.table = null; state.raw = '';
+        if (file.size <= 0 || file.size > MAX_BYTES || !/\.(csv|txt)$/i.test(file.name)) {
+          state.error = 'Nur CSV-/Textdateien bis 1 MB wählen.'; refresh(); return;
+        }
+        try {
+          const contents = await file.text();
+          state.raw = contents;
+          state.table = parseCsv(contents, state.delimiter);
+          state.mapping = {date:-1,label:-1,amount:-1,debit:-1,credit:-1};
+        } catch (err) { state.error = err.message; state.table = null; state.raw = ''; }
+        refresh();
+        return;
+      }
+      if (el.id === 'csv-preview-delimiter') {
+        state.delimiter = el.value; state.error = '';
+        if (state.raw) {
+          try { state.table = parseCsv(state.raw, state.delimiter); }
+          catch (err) { state.table = null; state.error = err.message; }
+          state.mapping = {date:-1,label:-1,amount:-1,debit:-1,credit:-1};
+        }
+      } else if (el.id === 'csv-preview-month') state.month = el.value;
+      else if (el.id === 'csv-preview-account') state.accountId = el.value;
+      else if (el.id === 'csv-preview-mode') state.mode = el.value;
+      else if (el.dataset.csvMap) state.mapping[el.dataset.csvMap] = Number(el.value);
+      else return;
+      refresh();
+    });
+    root.document.addEventListener('click', e => {
+      if (e.target.id !== 'csv-preview-clear') return;
+      state.raw = ''; state.table = null; state.error = '';
+      state.mapping = {date:-1,label:-1,amount:-1,debit:-1,credit:-1};
+      refresh();
+    });
+  }
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  if (root) root.HaushaltsCsvImport = api;
+})(typeof window !== 'undefined' ? window : null);
