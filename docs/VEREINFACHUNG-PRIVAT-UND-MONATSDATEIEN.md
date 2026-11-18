@@ -74,3 +74,8 @@
 - Die Datenqualitätsanzeige trennt jetzt gelesene CSV-Buchungszeilen von tatsächlich in die Monatsauswertung aufgenommenen Buchungen und ausgeschlossenen mehrdeutigen Dubletten.
 - Eine ältere, noch laufende Dateiauswahl darf nach einer neueren Auswahl oder nach dem Wechsel der Ansicht keine Ergebnisse mehr in die Oberfläche schreiben.
 - Die Zahlen sind weiterhin keine bestätigte Vollständigkeits- oder Saldenprüfung; PDF-Binärextraktion bleibt ausstehend.
+
+## Schritt 11: Bank-CSV-Spalten und lesbare Prüfhinweise
+- Die CSV-Vorschau erkennt zusätzlich `Buchungstag`, `Buchung` und weitere eindeutige Varianten. Für die Monatszuordnung bleibt das **Buchungsdatum** entscheidend; `Valutadatum` allein wird bewusst nicht als Buchungsdatum angenommen.
+- Einzelne Prüfhinweise behalten in der Startansicht ihre Zeilenumbrüche und sind als Status für Hilfstechnologien gekennzeichnet.
+- Keine Übernahme in echte Konten; keine PDF-Binäranalyse und keine Änderungen an vorhandenen Daten.
