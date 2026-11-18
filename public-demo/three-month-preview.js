@@ -2,16 +2,23 @@
 (function(root,factory){const api=factory(typeof module==='object'&&module.exports?require('./csv-preview.js'):root.HaushaltsCsvImport,typeof module==='object'&&module.exports?require('./statement-periods.js'):root.StatementPeriods);if(typeof module==='object'&&module.exports)module.exports=api;else root.ThreeMonthPreview=api;})(typeof globalThis!=='undefined'?globalThis:this,function(csv,periods){
 'use strict';
 const MAX_BYTES=1024*1024;
-function headerIndex(headers,terms){return headers.findIndex(h=>terms.some(t=>t.test(String(h).trim().toLowerCase().replace(/[ä]/g,'ae').replace(/[ü]/g,'ue'))));}
+function matchingHeaders(headers,terms){
+ return headers.map((h,i)=>terms.some(t=>t.test(String(h).trim().toLowerCase().replace(/ä/g,'ae').replace(/ü/g,'ue').replace(/ö/g,'oe')))?i:-1).filter(i=>i>=0);
+}
 function chooseMapping(headers){
- const date=headerIndex(headers,[/^buchungsdatum$/,/^buchungstag$/,/^datum$/,/^date$/,/^booking[ ._-]?date$/]);
- const label=headerIndex(headers,[/^verwendungszweck$/,/^buchungstext$/,/^buchung(?:sart|sdetails)?$/,/^beschreibung$/,/^text$/,/^description$/,/^empfaenger/,/^beguenstigter/,/^merchant$/]);
- const amount=headerIndex(headers,[/^betrag(?:\s*\(.*\))?$/,/^amount$/,/^umsatz$/]);
- const debit=headerIndex(headers,[/^soll(?:betrag)?$/,/^debit$/,/^belastung$/]);
- const credit=headerIndex(headers,[/^haben(?:betrag)?$/,/^credit$/,/^gutschrift$/]);
- const mode=amount>=0?'amount':debit>=0&&credit>=0?'split':null;
- const indices=mode==='amount'?[date,label,amount]:[date,label,debit,credit];
- return mode&&indices.every(x=>x>=0)&&new Set(indices).size===indices.length?{date,label,amount,debit,credit,mode}:null;
+ const date=matchingHeaders(headers,[/^buchungsdatum$/,/^buchungstag$/,/^datum$/,/^date$/,/^booking[ ._-]?date$/]);
+ const label=matchingHeaders(headers,[/^verwendungszweck$/,/^buchungstext$/,/^buchung(?:sart|sdetails)?$/,/^beschreibung$/,/^text$/,/^description$/,/^empfaenger/,/^beguenstigter/,/^merchant$/]);
+ const amount=matchingHeaders(headers,[/^betrag(?:\\s*\\(.*\\))?$/,/^amount$/,/^umsatz$/]);
+ const debit=matchingHeaders(headers,[/^soll(?:betrag)?$/,/^debit$/,/^belastung$/]);
+ const credit=matchingHeaders(headers,[/^haben(?:betrag)?$/,/^credit$/,/^gutschrift$/]);
+ // Mehrere mögliche Datums-, Text- oder Betragsspalten dürfen nicht stillschweigend
+ // per erster Fundstelle entschieden werden. Vorher manuell klären.
+ if(date.length!==1||label.length!==1)return null;
+ const mode=amount.length===1&&debit.length===0&&credit.length===0?'amount':
+  amount.length===0&&debit.length===1&&credit.length===1?'split':null;
+ if(!mode)return null;
+ const indices=mode==='amount'?[date[0],label[0],amount[0]]:[date[0],label[0],debit[0],credit[0]];
+ return new Set(indices).size===indices.length?{date:date[0],label:label[0],amount:amount[0]??-1,debit:debit[0]??-1,credit:credit[0]??-1,mode}:null;
 }
 function decode(bytes){
  for(const encoding of ['utf-8','windows-1252']){
