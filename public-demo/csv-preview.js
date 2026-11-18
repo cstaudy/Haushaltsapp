@@ -172,6 +172,27 @@
     for (const item of items) counts[item.status] = (counts[item.status] || 0) + 1;
     return {items, counts, start, end};
   }
+  // Deterministischer, schreibgeschützter Importplan. Nur eindeutig neue Umsätze
+  // sind Kandidaten; kein Persistieren, keine Saldenänderung, keine Freigabe.
+  function buildImportPlan(table, data, config) {
+    const review = reviewRows(table, data, config);
+    const accountId = String(config.accountId);
+    const candidates = [];
+    const blocked = [];
+    for (const item of review.items) {
+      if (item.status !== 'Neu') {
+        blocked.push({number: item.number, status: item.status, reason: item.reason});
+        continue;
+      }
+      // Fingerprint dient der Vorprüfung, NICHT als Bank-Transaktions-ID:
+      // Zwei echte gleichartige Umsätze können identische Felder haben.
+      const fingerprint = JSON.stringify([accountId, item.date, item.type, item.amount, normalize(item.label)]);
+      candidates.push({number: item.number, accountId, date: item.date,
+        label: item.label, type: item.type, amount: item.amount, fingerprint});
+    }
+    return {candidates, blocked, total: review.items.length, counts: review.counts,
+      writable: false, warning: 'Nur Vorschlag. Keine eindeutige Bank-Transaktions-ID und kein sicherer Schreibimport.'};
+  }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
   function selector(key, title) {
     const opts = '<option value="-1">Spalte auswählen</option>' +
@@ -200,9 +221,11 @@
         (state.mode === 'amount' ? selector('amount', 'Betrag (+/−)') : selector('debit', 'Soll (Ausgaben)') + selector('credit', 'Haben (Einnahmen)'));
       try {
         const result = reviewRows(state.table, state.data, state);
+        const plan = buildImportPlan(state.table, state.data, state);
         html += '<p class="muted">Zeitraum ' + esc(result.start) + ' bis ' + esc(result.end) + ' · ' +
           Object.entries(result.counts).map(([k, v]) => esc(k) + ': ' + v).join(' · ') +
-          '</p><p class="muted">Die ersten 30 Zeilen der Vorschau, auch fehlerhafte. „Neu“ ist kein Freigabevermerk.</p>' +
+          '</p><p class="muted">Importplan (nur Vorschlag): ' + plan.candidates.length + ' mögliche neue Umsätze; ' + plan.blocked.length + ' gesperrt / manuell zu prüfen. Kein Schreibimport möglich.</p>' +
+          '<p class="muted">Die ersten 30 Zeilen der Vorschau, auch fehlerhafte. „Neu“ ist kein Freigabevermerk.</p>' +
           result.items.slice(0, 30).map(x => '<div class="transaction-line"><div><strong>' + esc(x.status) + '</strong> · ' +
             esc(x.date || 'Datum ungültig') + ' · ' + esc(x.label || 'Ohne Beschreibung') +
             '<div class="muted">' + esc(x.reason) + '</div></div><strong>' +
@@ -220,7 +243,7 @@
     const slot = root && root.document.getElementById('csv-preview-root');
     if (slot) slot.outerHTML = renderCard();
   }
-  const api = {parseCsv, decodeCsv, parseAmount, parseDate, monthRange, reviewRows,
+  const api = {parseCsv, decodeCsv, parseAmount, parseDate, monthRange, reviewRows, buildImportPlan,
     view(data) { state.data = data; return renderCard(); }};
   if (root && root.document) {
     root.document.addEventListener('change', async e => {
