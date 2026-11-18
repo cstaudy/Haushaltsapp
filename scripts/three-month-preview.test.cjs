@@ -18,3 +18,14 @@ test('Datenqualität zeigt unlesbare Dateien und Prüfhinweise ohne Vollständig
  const clean=preview.qualitySummary(preview.summarize([f('gut.csv','Datum;Text;Betrag\n01.11.2026;Lohn;100,00')]),1);
  assert.equal(clean.noKnownIssues,true);assert.match(clean.status,/Dateivollständigkeit nicht bestätigt/);
 });
+
+test('PDF mit CSV-Endung wird nicht als Kontoauszug geparst',()=>{
+ const r=preview.summarize([{name:'auszug.csv',bytes:new TextEncoder().encode('%PDF-1.7\nDatum;Text;Betrag\n01.11.2026;Fake;100,00')}]);
+ assert.equal(r.files.length,0);assert.equal(r.rejected.length,1);assert.match(r.rejected[0].reason,/PDF-Inhalt/);
+});
+test('Binärdaten und CSV ohne gültige Buchung werden abgewiesen',()=>{
+ const binary=preview.summarize([{name:'daten.csv',bytes:Uint8Array.from([68,97,116,117,109,0,49])}]);
+ assert.equal(binary.rejected.length,1);assert.match(binary.rejected[0].reason,/Binärdatei/);
+ const empty=preview.summarize([f('leer.csv','Datum;Text;Betrag\n31.02.2026;Falsch;3,00')]);
+ assert.equal(empty.files.length,0);assert.match(empty.rejected[0].reason,/Keine eindeutig/);
+});
