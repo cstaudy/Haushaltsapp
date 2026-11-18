@@ -210,3 +210,11 @@ test('descriptions longer than stored identity are blocked instead of silently t
   assert.equal(plan.candidates.length, 0);
   assert.equal(plan.blocked.length, 2);
 });
+
+
+test('invalid CSV rows keep their error status even when their visible fields match', () => {
+  const table = csv.parseCsv('Datum;Text;Betrag\n31.02.2026;Gleich;-10,00\n31.02.2026;Gleich;-10,00\n17.11.2026;Normal;-10,00', ';');
+  const review = csv.reviewRows(table, fixture, config);
+  assert.deepEqual(review.items.map(x=>x.status), ['Unklar','Unklar','Neu']);
+  assert.equal(csv.buildImportPlan(table, fixture, config).candidates.length, 1);
+});
