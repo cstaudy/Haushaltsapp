@@ -175,7 +175,7 @@ test('Vertragsdetails enthalten den sechs- oder zwölfmonatigen Soll-Ist-Verlauf
  const sw=fs.readFileSync(path.join(root,'service-worker.js'),'utf8');
  assert.match(html,/src="\.\/contract-payments\.js"/);
  assert.match(sw,/contract-payments\.js/);
- assert.match(html,/ContractPayments\.timeline\(x,data\.entries,month,contractHistoryMonths\)/);
+ assert.match(html,/ContractPayments\.timeline\(x,data\.entries,month,contractHistoryMonths,data\.contractPaymentAssignments\|\|\{\}\)/);
  assert.match(html,/id="contract-history-months"/);
  assert.match(html,/Ungeklärt“ bedeutet nicht, dass eine Zahlung ausgeblieben ist/);
 });
