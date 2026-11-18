@@ -783,3 +783,6 @@ Beschreibungen mit mehr als 120 Zeichen werden jetzt als `Unklar` blockiert. Zuv
 
 ### 2026-11-18 – Fehlerstatus bei ungültigen CSV-Zeilen bewahren
 CI zeigte, dass die nachgelagerte Duplikaterkennung zwei überlange Beschreibungen wegen der gekürzten Anzeige als `Duplikatverdacht` umklassifizierte. Der Abgleich überspringt nun `Unklar`-Zeilen, sodass Validierungsfehler sichtbar bleiben und solche Zeilen niemals Kandidaten werden. Zusätzlicher Regressionstest für doppelte ungültige Datumszeilen.
+
+### 2026-11-18 – Prüfprotokoll nur bei gültiger CSV-Zuordnung
+Der JSON-Downloadknopf bleibt bei fehlender/ungültiger Konto- oder Spaltenzuordnung deaktiviert. Zusätzlich validiert der Klick-Handler mit `canExportAudit` nochmals den vollständigen Prüfplan, bevor ein Browser-Download erzeugt wird. Regressionstests für fehlende Datei, unbekanntes Konto und unvollständige Spaltenzuordnung ergänzt. Keine Buchung und kein Upload.
