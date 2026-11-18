@@ -260,6 +260,18 @@
     }
     return result;
   }
+  // Prüft die vollständige Aufteilung ohne Transfer- oder Sperrposten.
+  function reconcileExpenseMonths(monthly,categoryMonths) {
+    return monthly.map(month=>{
+      const detail=categoryMonths.find(x=>x.month===month.month);
+      if (!detail) return {month:month.month,matched:false,difference:month.expenses};
+      const variable=Object.values(detail.categories).reduce((sum,amount)=>sum+amount,0);
+      const allocated=variable+detail.unassigned+detail.fixedCandidates;
+      return {month:month.month,variable,unassigned:detail.unassigned,
+        fixedCandidates:detail.fixedCandidates,expenses:month.expenses,
+        difference:month.expenses-allocated,matched:month.expenses===allocated};
+    });
+  }
   function consecutiveMonths(months) {
     const sorted = [...months].sort();
     for (let i=1;i<sorted.length;i++) {
@@ -536,6 +548,13 @@
           categoryMonths.map(m => '<div class="card"><h4>'+esc(m.month)+'</h4>'+
             Object.entries(m.categories).map(([category,amount])=>'<div class="transaction-line"><span>'+esc(category)+' (Vorschlag)</span><strong>'+(amount/100).toLocaleString('de-AT',{style:'currency',currency:'EUR'})+'</strong></div>').join('')+
             [['Nicht zugeordnet',m.unassigned],['Mögliche Fixkosten',m.fixedCandidates],['Mögliche Umbuchungen',m.transferSuspects],['Ausgeschlossene Ausgaben',m.excluded]].map(([label,amount])=>'<div class="transaction-line"><span>'+esc(label)+'</span><strong>'+(amount/100).toLocaleString('de-AT',{style:'currency',currency:'EUR'})+'</strong></div>').join('')+'</div>').join('');
+        const reconciliation = reconcileExpenseMonths(monthly,categoryMonths);
+        html += '<h4>Abgleich · Haushaltsausgaben je Monat</h4>' +
+          '<p class="muted">Kategorieausgaben + nicht zugeordnet + mögliche Fixkosten müssen exakt den vorläufigen Haushaltsausgaben entsprechen. Mögliche Umbuchungen und ausgeschlossene Zeilen zählen nicht mit.</p>' +
+          reconciliation.map(m=>'<div class="transaction-line"><span>'+esc(m.month)+' · '+
+            (m.matched?'Aufteilung vollständig':'Abweichung prüfen')+'</span><strong>'+
+            (m.difference/100).toLocaleString('de-AT',{style:'currency',currency:'EUR'})+
+            ' Differenz</strong></div>').join('');
         html += '<h4>Einzelne Ausgaben zuordnen · nur diese Vorschau</h4><p class="muted">Zuordnungen werden nicht gespeichert und beim Wechsel der CSV-Datei oder CSV-Einstellungen verworfen. Fixkosten-Kandidaten, Umbuchungen und gesperrte Zeilen sind hier nicht zuordenbar.</p>' +
           result.items.filter(item => item.type === 'expense' && ['Neu','Planvorschlag'].includes(item.status) &&
             !recurring.some(candidate => candidate.dates.includes(item.date) && candidate.amount === item.amount &&
@@ -586,7 +605,7 @@
     const slot = root && root.document.getElementById('csv-preview-root');
     if (slot) slot.outerHTML = renderCard();
   }
-  const api = {parseCsv, decodeCsv, parseAmount, parseDate, monthRange, reviewRows, summarizeMonths, suggestExpenseCategory, summarizeExpenseCategories, isLikelyVariableMerchant, detectRecurringExpenses, detectIrregularRecurringExpenses, buildImportPlan, reviewAgainstJournal, buildAuditSummary, validateJournal, previewJournalRestore, canExportAudit, exportAuditJson,
+  const api = {parseCsv, decodeCsv, parseAmount, parseDate, monthRange, reviewRows, summarizeMonths, suggestExpenseCategory, summarizeExpenseCategories, reconcileExpenseMonths, isLikelyVariableMerchant, detectRecurringExpenses, detectIrregularRecurringExpenses, buildImportPlan, reviewAgainstJournal, buildAuditSummary, validateJournal, previewJournalRestore, canExportAudit, exportAuditJson,
     view(data, onConfirmFixed) { state.data = data; state.onConfirmFixed = typeof onConfirmFixed === 'function' ? onConfirmFixed : null; return renderCard(); }};
   if (root && root.document) {
     root.document.addEventListener('change', async e => {
