@@ -10,3 +10,12 @@ test('Offline-Demo enthält alle lokal benötigten Importskripte im Service-Work
   assert.ok(fs.existsSync(path.join(root,name)),name+' fehlt auf der Festplatte');
  }
 });
+
+test('Manuell kopierter PDF-Text ist als Offline-Modul eingebunden',()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const html=fs.readFileSync(path.join(__dirname,'../public-demo/index.html'),'utf8');
+ const sw=fs.readFileSync(path.join(__dirname,'../public-demo/service-worker.js'),'utf8');
+ assert.match(html,/src="\.\/pdf-statement-text\.js"/);
+ assert.match(html,/id="starter-pdf-check"/);
+ assert.match(sw,/pdf-statement-text\.js/);
+});
