@@ -299,3 +299,10 @@
 - Die Detailkarte zeigt die dokumentierten Preisstufen und bis zu 30 tatsächlich vorhandene, über `fixedId` zugeordnete Ausgabenbuchungen (neueste zuerst). Es werden keine zusätzlichen Zahlungen erzeugt.
 - Von der Detailkarte aus kann die bestehende Bearbeitungsmaske geöffnet werden; die Karte lässt sich wieder schließen. Regressionstest der Browseroberfläche ergänzt; Inline-JavaScript-Syntax geprüft.
 - Noch offen: eigene navigierbare Vertragsroute, echte private Benutzerrechte, Änderungs-Audit und eine vollständige Ende-zu-Ende-Prüfung im Browser.
+
+## Implementierungsschritt: Vertragshistorie mit monatlichem Soll-Ist-Abgleich (2026-11-18)
+- Die Vertragsdetailkarte zeigt wahlweise **6 oder 12 Monate** rückwärts ab dem ausgewählten Monat. Pro Monat werden Soll-Abbuchung gemäß Rhythmus und gültiger Preisstufe, Summe bereits zugeordneter tatsächlicher Ausgaben und ein Prüfstatus angezeigt.
+- `public-demo/contract-payments.js` unterscheidet `matched`, `amount-differs`, `unconfirmed`, `unknown-date`, `no-payment-due` und `unexpected-payment`. Ohne zugeordnete Buchung heißt der Status bewusst **ungeklärt**, nicht unbezahlt.
+- Es werden ausschließlich bestehende Ausgaben mit passender `fixedId` berücksichtigt. Die Auswertung ist schreibgeschützt und verändert weder Verträge noch Kontostände. Der Offline-Cache und die CI-Testkonfiguration wurden ergänzt.
+- Tests decken bestätigte Zahlungen, abweichende Beträge, fehlende Zuordnungen, Jahresrhythmen, Preisstufen und den Monatswechsel ab. JavaScript-Syntax geprüft; ein erfolgreicher vollständiger CI- oder Browsertest ist noch nicht bestätigt.
+- **Offen:** separate Behandlung von Zahlungen, die wegen Bankarbeitstagen in einen anderen Kalendermonat fallen; dauerhafte Import-Zuordnung; echte private Mehrbenutzerrechte.
