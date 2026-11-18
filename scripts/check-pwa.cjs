@@ -94,6 +94,11 @@ assert.match(publicHtml,/const accountMovement=id=>/);
 assert.match(publicHtml,/const exactEntryDuplicate=/);
 assert.match(publicHtml,/const clearReceiptMatches=entryId=>/);
 assert.match(publicHtml,/id="import-demo"/);
+assert.match(publicHtml,/id="restore-previous"/);
+assert.match(publicHtml,/const PREVIOUS_KEY=KEY\+'-previous'/);
+assert.match(publicHtml,/localStorage.setItem\(PREVIOUS_KEY,previous\)/);
+assert.match(publicHtml,/validBackupData\(old\)/);
+
 assert.match(publicHtml,/const validBackupData=d=>/);
 assert.match(publicHtml,/payload.format!=='haushaltsapp-demo-backup'/);
 assert.match(publicHtml,/payload.version!==1/);
