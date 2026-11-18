@@ -120,3 +120,21 @@ test('Mehrere mögliche CSV-Beschreibungsspalten erfordern manuelle Klärung',()
  assert.equal(result.files.length,0);
  assert.equal(result.rejected.length,1);
 });
+
+test('CSV-Trennzeichen bleiben bei typischen Formaten korrekt',()=>{
+ const samples=[
+  ['semicolon.csv','Datum;Text;Betrag\n01.11.2026;Markt;-12,50'],
+  ['comma.csv','Date,Description,Amount\n2026-11-01,Market,-12.50'],
+  ['tab.csv','Datum\tText\tBetrag\n01.11.2026\tMarkt\t-12,50']
+ ];
+ for(const [name,content] of samples){
+  const result=preview.summarize([f(name,content)]);
+  assert.equal(result.rejected.length,0,name);
+  assert.equal(result.months[0].expenseCents,1250,name);
+ }
+});
+test('CSV-Vorschau enthält Schutz gegen mehrdeutige Trennzeichen',()=>{
+ const source=require('node:fs').readFileSync(require('node:path').join(__dirname,'../public-demo/three-month-preview.js'),'utf8');
+ assert.match(source,/matches\.length>1/);
+ assert.match(source,/CSV-Trennzeichen mehrdeutig/);
+});
