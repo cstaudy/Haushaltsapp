@@ -302,6 +302,7 @@ assert.match(csvPreviewSource,/function summarizeMonths\(/);
 assert.match(csvPreviewSource,/function assessMonthlyCoverage\(/);
 assert.match(csvPreviewSource,/function assessUnallocatedCsvRows\(/);
 assert.match(csvPreviewSource,/CSV-Zeilen außerhalb der Monatszuordnung/);
+assert.match(csvPreviewSource,/Gründe unklarer Zeilen/);
 assert.match(csvPreviewSource,/Datenqualität · je Bankmonat/);
 assert.match(csvPreviewSource,/transferIncome,transferExpenses/);
 assert.match(csvPreviewSource,/Umbuchungen offen/);
@@ -417,12 +418,20 @@ const orphanRows=csvHelper.assessUnallocatedCsvRows({items:[
  {status:'Unklar',date:''},{status:'Außerhalb Zeitraum',date:'2026-01-01'},
  {status:'Vor Startsaldo',date:'2026-09-01'},{status:'Neu',date:'2026-11-01'}
 ]});
-assert.deepEqual(orphanRows,{unclarified:1,undated:1,datedUnclear:0,outside:1,beforeOpening:1,hasUnclarified:true});
+assert.deepEqual(orphanRows,{unclarified:1,undated:1,datedUnclear:0,reasonCounts:[{reason:'Grund nicht angegeben',count:1}],outside:1,beforeOpening:1,hasUnclarified:true});
 const datedOrphanRows=csvHelper.assessUnallocatedCsvRows({items:[
  {status:'Unklar',date:'2026-11-12'},{status:'Unklar',date:''}
 ]});
 assert.equal(datedOrphanRows.undated,1);
 assert.equal(datedOrphanRows.datedUnclear,1);
+const groupedOrphans=csvHelper.assessUnallocatedCsvRows({items:[
+ {status:'Unklar',date:'',reason:'Ungültiges Datum'},
+ {status:'Unklar',date:'',reason:'Ungültiges Datum'},
+ {status:'Unklar',date:'2026-11-02',reason:'Ungültiger Betrag'}
+]});
+assert.deepEqual(groupedOrphans.reasonCounts,[
+ {reason:'Ungültiges Datum',count:2},{reason:'Ungültiger Betrag',count:1}
+]);
 assert.equal(csvHelper.assessUnallocatedCsvRows({items:[]}).hasUnclarified,false);
 const coverage=csvHelper.assessMonthlyCoverage([
  {month:'2026-09',reviewed:0,transferCount:0,excluded:0},
