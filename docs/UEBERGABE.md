@@ -765,3 +765,6 @@ Die Vorschau kann jetzt UTF-8, Windows-1252 und ISO-8859-1 ausdrücklich dekodie
 
 ### 2026-11-18 – Datenschutzfreundliches CSV-Prüfprotokoll
 `buildAuditSummary` liefert nur Schema-Version, Prüfmodus, Zeitraum, optionalen Startsaldo-Stichtag, Statuszählungen und ausdrückliche `writePerformed: false`/`importAuthorized: false`-Flags. Es enthält keine CSV-Zeilen, Beschreibungen, Beträge oder Kontodaten. Die Oberfläche zeigt die summarischen Werte; ein Regressionstest stellt sicher, dass ein privater Verwendungszweck nicht im Protokoll auftaucht. Weiterhin keine Persistenz und keine Buchungsfreigabe.
+
+### 2026-11-18 – Lokaler Download des Prüfprotokolls
+Die CSV-Vorschau bietet jetzt einen ausdrücklich ausgelösten JSON-Download des datensparsamen Prüfprotokolls (`csv-pruefprotokoll.json`). Die Datei enthält nur Zählwerte, Zeitraum, Modus und No-Write-Flags, keine CSV-Rohzeilen, Beschreibungen, Kontonummern oder Einzelbeträge. Der Download erfolgt lokal per Browser-Blob ohne Upload oder Buchung. Regressionstest auf deterministischen, gültigen JSON-Export und fehlende vertrauliche Felder ergänzt.
