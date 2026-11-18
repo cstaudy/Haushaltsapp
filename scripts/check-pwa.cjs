@@ -121,7 +121,7 @@ assert.match(publicHtml,/Konto anlegen<\/button><\/section>'\+savingsGoalsPanel\
 assert.match(publicHtml,/dashboard-month-picker/);
 assert.match(publicHtml,/@media\(max-width:390px\)\{\.dashboard-columns\{grid-template-columns:minmax\(0,1fr\)\}/);
 assert.match(publicHtml,/@media\(max-width:340px\)\{\.dashboard-top\{grid-template-columns:minmax\(0,1fr\)\}/);
-assert.match(publicWorker,/haushaltsplaner-public-demo-v10/);
+assert.match(publicWorker,/const CACHE = 'haushaltsplaner-public-demo-v11'/);
 assert.match(publicHtml,/const householdIncomePreview=month=>/);
 assert.match(publicHtml,/Einnahmen nach Kontoinhaber/);
 assert.match(publicHtml,/Nicht zugeordnet/);
@@ -322,7 +322,7 @@ assert.match(publicHtml,/Dieser Browser bietet TextDetector/);
 assert.match(publicHtml,/PDF-Text wird derzeit nicht automatisch erkannt/);
 assert.doesNotMatch(publicHtml,/pilot-login\.html|\/auth\/login|Bearer /);
 assert.doesNotMatch(publicWorker,/pilot-login\.html/);
-assert.match(publicWorker,/public-demo-v9/);
+assert.match(publicWorker,/key.startsWith\('haushaltsplaner-public-demo-'\)/);
 assert.match(publicHtml,/src="\.\/csv-preview\.js"/);
 assert.match(publicHtml,/HaushaltsCsvImport\.view\(data\s*,\s*candidate\s*=>/);
 const csvPreviewSource=publicRead('csv-preview.js');
