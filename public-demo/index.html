@@ -192,7 +192,35 @@ document.addEventListener('click',e=>{
  }catch(err){output.textContent='PDF-Textprüfung: '+String(err.message||'nicht lesbar');}
  finally{input.value='';} // Kopierten Finanztext nach jeder Prüfung aus dem Eingabefeld entfernen.
 });
+// Explizite Prüfung: ohne Zustimmung wird kein Fixkostenplan gespeichert.
+document.addEventListener('click',e=>{
+ const button=e.target?.closest?.('[data-recurring-action]');if(!button)return;
+ const index=Number(button.dataset.recurringIndex),item=recurringReview[index];if(!item)return;
+ const output=document.getElementById('starter-statement-result');
+ if(!output||!output.contains(button))return;
+ const selected=document.getElementById('starter-account')?.value;
+ if(selected!==item.accountId||!data.accounts.some(a=>String(a.id)===selected)){alert('Konto hat sich geändert. Bitte CSV erneut prüfen.');return;}
+ if(button.dataset.recurringAction==='reject'){
+  recurringReview.splice(index,1);button.closest('.transaction-line')?.remove();return;
+ }
+ const label=prompt('Bezeichnung des privaten Fixkostenplans:',item.description);if(label===null)return;
+ if(!label.trim()||label.length>100){alert('Bitte eine Bezeichnung mit höchstens 100 Zeichen eingeben.');return;}
+ const raw=prompt('Monatlicher Betrag in EUR (Buchungen werden NICHT übernommen):',(item.lastAmountCents/100).toFixed(2).replace('.',','));if(raw===null)return;
+ const amount=parseEuro(raw);if(!Number.isSafeInteger(amount)||amount<=0){alert('Ungültiger Monatsbetrag.');return;}
+ const category=prompt('Fixkosten-Kategorie: Wohnen, Abonnements oder Versicherungen?','Abonnements');if(category===null)return;
+ if(!['Wohnen','Abonnements','Versicherungen'].includes(category)){alert('Bitte eine der drei vorgeschlagenen Kategorien wählen.');return;}
+ if(data.fixed.some(f=>String(f.label||'').trim().toLocaleLowerCase('de')===label.trim().toLocaleLowerCase('de')&&Number(f.amount)===amount)){
+  alert('Ein gleichnamiger Fixkostenplan mit diesem Betrag existiert bereits.');return;
+ }
+ if(!confirm('Privaten Fixkostenplan „'+label.trim()+'“ für '+eur(amount)+' monatlich anlegen? Keine Buchungen importieren, keine gemeinsame Freigabe.'))return;
+ const plan={id:Date.now()+Math.floor(Math.random()*1000),label:label.trim(),amount,category,scope:'private',sourceAccountId:selected};
+ data.fixed.push(plan);
+ if(!save()){data.fixed.pop();return;}
+ recurringReview.splice(index,1);button.closest('.transaction-line')?.remove();
+ alert('Privater Fixkostenplan gespeichert. Keine Kontoabbuchung übernommen.');
+});
 // Lokale Vorschau: CSV wird geprüft und gruppiert; PDF benötigt später einen Extraktor.
+let recurringReview=[];
 let starterPreviewRequest=0;
 document.addEventListener('change',async e=>{
  if(e.target?.id!=='starter-statements')return;
@@ -228,13 +256,27 @@ document.addEventListener('change',async e=>{
    const qualityElement=output.querySelector('#starter-quality');if(qualityElement)qualityElement.textContent=quality.status+' · '+quality.counted+' gezählte Buchungen · '+quality.excluded+' ausgeschlossene Buchungen · '+quality.flagged+' Prüfhinweise · '+quality.unreadable+' nicht auswertbare Dateien.';
    // Nur bei vollständig lesbarer, konfliktfreier CSV-Vorschau Hinweise ableiten.
    // Keine Verträge oder Fixkosten werden hier gespeichert.
+   recurringReview=[];
    if(selectedAccount&&result.rejected.length===0&&result.issues.length===0&&typeof RecurringSuggestions!=='undefined'){
     const observed=prepared.flatMap(f=>ThreeMonthPreview.parseFile(f).rows.map(row=>({...row,accountId:selectedAccount})));
     const recurring=RecurringSuggestions.detect(observed);
+    recurringReview=recurring.suggestions.map(item=>({...item,accountId:selectedAccount}));
     messages.push('Mögliche regelmäßige Abbuchungen (nur Hinweise, keine Fixkostenübernahme): '+recurring.suggestions.length+'.');
     recurring.suggestions.slice(0,12).forEach(item=>messages.push('Zur Prüfung: '+item.description+' · zuletzt '+eur(item.lastAmountCents)+' · '+item.observedMonths.length+' Monate · '+(item.likelyMonthly?'ähnlicher Abbuchungstermin':'wechselnde Abbuchungstage')+' · keine automatische Bestätigung.'));
     if(recurring.issues.length)messages.push(recurring.issues.length+' weitere unklare Abbuchungsgruppen; nicht vorgeschlagen.');
    }else messages.push('Fixkostenvorschläge nur bei eindeutig lesbaren, konfliktfreien CSV-Dateien und ausgewähltem Privatkonto.');
+   if(recurringReview.length){
+    const panel=document.createElement('section');panel.className='card';
+    const heading=document.createElement('h3');heading.textContent='Wiederkehrende Abbuchungen prüfen';panel.appendChild(heading);
+    const note=document.createElement('p');note.className='muted';note.textContent='Nur Vorschläge. Eine Übernahme erstellt einen privaten Fixkostenplan, keine Buchung und keine Haushaltsfreigabe.';panel.appendChild(note);
+    recurringReview.forEach((item,index)=>{
+     const line=document.createElement('div');line.className='transaction-line';
+     const info=document.createElement('span');info.textContent=item.description+' · '+eur(item.lastAmountCents)+' · '+item.observedMonths.length+' Monate';line.appendChild(info);
+     const accept=document.createElement('button');accept.type='button';accept.className='btn secondary small';accept.textContent='Prüfen';accept.dataset.recurringAction='review';accept.dataset.recurringIndex=String(index);line.appendChild(accept);
+     const reject=document.createElement('button');reject.type='button';reject.className='btn secondary small';reject.textContent='Ablehnen';reject.dataset.recurringAction='reject';reject.dataset.recurringIndex=String(index);line.appendChild(reject);panel.appendChild(line);
+    });
+    output.appendChild(panel);
+   }
    result.files.forEach(f=>messages.push(f.name+': '+f.rows+' lesbare Buchungszeilen'));
    result.rejected.forEach(f=>messages.push(f.name+': nicht ausgewertet – '+f.reason));
    if(result.issues.length){messages.push(result.issues.length+' Prüfhinweise:');result.issues.slice(0,15).forEach(x=>messages.push('Datei '+x.file+(Number.isInteger(x.row)?', Zeile '+(x.row+2):'')+': '+x.reason));if(result.issues.length>15)messages.push('Weitere '+(result.issues.length-15)+' Hinweise nicht angezeigt.');}
