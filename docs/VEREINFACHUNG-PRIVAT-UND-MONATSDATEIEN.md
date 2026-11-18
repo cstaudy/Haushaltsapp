@@ -155,3 +155,7 @@
 ## Schritt 28: Mehrdeutige CSV-Trennzeichen nicht erraten
 - Die Vorschau prüft Semikolon, Komma und Tabulator. Falls mehrere Varianten eine gültige Spaltenzuordnung ergeben, wird die Datei zur manuellen Prüfung zurückgewiesen, statt die Variante mit den meisten Spalten zu wählen.
 - Eindeutige Standarddateien mit allen drei Trennzeichen bleiben unterstützt. Die Vorschau speichert weiterhin keine Buchungen.
+
+## Schritt 29: Unsichtbare Steuerzeichen in CSV-Dateien
+- CSV-Kontoauszüge mit nicht erlaubten Steuerzeichen (beispielsweise ESC, DEL oder SOH) werden vor der Spaltenauswertung abgelehnt. Diese Zeichen könnten Buchungstexte verfälschen.
+- Reguläre Zeilenenden (LF/CRLF) und Tabulatoren als Trennzeichen bleiben zulässig. Dateien werden weiterhin nur lokal und schreibgeschützt als Vorschau ausgewertet.
