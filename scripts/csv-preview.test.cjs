@@ -187,3 +187,14 @@ test('cross-file journal matching blocks known candidates without changing any d
   assert.throws(() => csv.reviewAgainstJournal(plan, [{fingerprint:123}]), /Journaleintrag/);
   assert.throws(() => csv.reviewAgainstJournal({...plan,writable:true}, []), /schreibgeschützter Importplan/);
 });
+
+
+test('journal reconciliation rejects malformed and repeated candidate keys', () => {
+  const table = csv.parseCsv('Datum;Text;Betrag\n17.11.2026;Buchladen;-10,00', ';');
+  const plan = csv.buildImportPlan(table, fixture, config);
+  const duplicate = {...plan, candidates:[plan.candidates[0], {...plan.candidates[0], number:2}]};
+  const result = csv.reviewAgainstJournal(duplicate, []);
+  assert.equal(result.candidates.length, 0);
+  assert.deepEqual(result.blocked.map(x=>x.status), ['Duplikatverdacht','Duplikatverdacht']);
+  assert.throws(() => csv.reviewAgainstJournal({...plan,candidates:[{fingerprint:null}]}, []), /Importkandidat/);
+});
