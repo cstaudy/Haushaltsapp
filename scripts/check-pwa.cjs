@@ -302,6 +302,8 @@ assert.match(csvPreviewSource,/function summarizeMonths\(/);
 assert.match(csvPreviewSource,/transferIncome,transferExpenses/);
 assert.match(csvPreviewSource,/Umbuchungen offen/);
 assert.match(csvPreviewSource,/function summarizeExpenseCategories\(/);
+assert.match(csvPreviewSource,/function reconcileExpenseMonths\(/);
+assert.match(csvPreviewSource,/Abgleich · Haushaltsausgaben je Monat/);
 assert.match(csvPreviewSource,/function detectIrregularRecurringExpenses\(/);
 assert.match(csvPreviewSource,/function isLikelyVariableMerchant\(/);
 assert.match(csvPreviewSource,/Unregelmäßige Wiederholungen · nur Prüfhinweise/);
@@ -389,6 +391,15 @@ assert.equal(csvHelper.detectIrregularRecurringExpenses(groceryRepeat,categoryFi
   'Repeated supermarket shopping must not be labeled a recurring-payment hint');
 assert.equal(csvHelper.summarizeExpenseCategories(groceryRepeat,categoryFixture,irregularConfig)
  .find(x=>x.month==='2026-11').categories.Lebensmittel,3000);
+const reconcileMonthly=csvHelper.summarizeMonths(categoryTable,categoryFixture,categoryConfig);
+const reconcileCategories=csvHelper.summarizeExpenseCategories(categoryTable,categoryFixture,categoryConfig,{1:'Haustiere'});
+const reconciliation=csvHelper.reconcileExpenseMonths(reconcileMonthly,reconcileCategories);
+assert.ok(reconciliation.every(x=>x.matched && x.difference===0));
+assert.equal(reconciliation.find(x=>x.month==='2026-11').expenses,3500);
+const inconsistent=csvHelper.reconcileExpenseMonths([{month:'2026-11',expenses:3500}],
+ [{month:'2026-11',categories:{Haustiere:2000},unassigned:0,fixedCandidates:0}]);
+assert.equal(inconsistent[0].matched,false);
+assert.equal(inconsistent[0].difference,1500);
 const categoryCleared=csvHelper.summarizeExpenseCategories(categoryTable,categoryFixture,categoryConfig,{1:''});
 assert.equal(categoryCleared.find(x=>x.month==='2026-11').unassigned,3500);
 
