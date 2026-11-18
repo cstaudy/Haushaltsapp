@@ -279,3 +279,15 @@ test('direct journal comparison rejects duplicate records consistently with JSON
   const record = {fingerprint:plan.candidates[0].fingerprint};
   assert.throws(() => csv.reviewAgainstJournal(plan, [record, record]), /Doppelter Journaleintrag/);
 });
+
+
+test('invalid overlong label cannot falsely mark a valid 120-character label as duplicate', () => {
+  const prefix = 'B'.repeat(120);
+  const table = csv.parseCsv('Datum;Text;Betrag\n17.11.2026;' + prefix + 'X;-10,00\n17.11.2026;' + prefix + ';-10,00', ';');
+  const review = csv.reviewRows(table, fixture, config);
+  assert.deepEqual(review.items.map(x => x.status), ['Unklar','Neu']);
+  const plan = csv.buildImportPlan(table, fixture, config);
+  assert.equal(plan.candidates.length, 1);
+  assert.equal(plan.candidates[0].label, prefix);
+  assert.equal(plan.blocked[0].status, 'Unklar');
+});
