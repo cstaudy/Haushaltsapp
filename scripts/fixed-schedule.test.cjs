@@ -36,3 +36,13 @@ test('Vierteljährliche Abbuchung nur in den passenden Monaten',()=>{
  assert.equal(expectedInMonth(plan,'2026-12').amountCents,0);
  assert.deepEqual(expectedInMonth(plan,'2027-02'),{amountCents:9000,date:'2027-02-28',known:true});
 });
+
+test('Ohne Startmonat sind Quartals- und Jahresfälligkeiten unbekannt',()=>{
+ for(const paymentFrequency of ['quarterly','yearly']){
+  const plan={amount:12000,paymentFrequency,dueDay:15};
+  assert.equal(nextDue(plan,'2026-11'),null);
+  assert.deepEqual(expectedInMonth(plan,'2026-11'),{amountCents:0,date:null,known:false});
+  assert.equal(monthlyShare(plan.amount,paymentFrequency),paymentFrequency==='yearly'?1000:4000);
+ }
+ assert.deepEqual(expectedInMonth({amount:4900,paymentFrequency:'monthly',dueDay:15},'2026-11'),{amountCents:4900,date:'2026-11-15',known:true});
+});
