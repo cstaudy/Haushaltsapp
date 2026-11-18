@@ -139,3 +139,19 @@ test('read-only import plan includes only new rows and stable candidate fingerpr
   assert.equal(plan.candidates[0].fingerprint, csv.buildImportPlan(table, fixture, {...config,openingDate:'2026-11-15'}).candidates[0].fingerprint);
   assert.equal(JSON.stringify(fixture), before);
 });
+
+
+test('audit summary exposes no bank statement descriptions or raw CSV contents', () => {
+  const secret = 'PRIVATER VERWENDUNGSZWECK 123';
+  const table = csv.parseCsv('Datum;Text;Betrag\n17.11.2026;' + secret + ';-12,00', ';');
+  const summary = csv.buildAuditSummary(table, fixture, config);
+  assert.equal(summary.schema, 'haushaltsapp.csv-audit.v1');
+  assert.equal(summary.rows, 1);
+  assert.equal(summary.candidateCount, 1);
+  assert.equal(summary.blockedCount, 0);
+  assert.equal(summary.writePerformed, false);
+  assert.equal(summary.importAuthorized, false);
+  assert.equal(JSON.stringify(summary).includes(secret), false);
+  assert.deepEqual(summary.period, ['2026-09','2026-11']);
+  assert.equal(summary.counts.Neu, 1);
+});
