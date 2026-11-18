@@ -291,3 +291,19 @@ test('invalid overlong label cannot falsely mark a valid 120-character label as 
   assert.equal(plan.candidates[0].label, prefix);
   assert.equal(plan.blocked[0].status, 'Unklar');
 });
+
+
+test('recurring fixed-cost hints tolerate four-day monthly shifts but never create entries', () => {
+  const rows = 'Datum;Text;Betrag\n02.09.2026;Klimaticket Muster;-99,00\n04.10.2026;Klimaticket Muster;-99,00\n01.11.2026;Klimaticket Muster;-99,00';
+  const table = csv.parseCsv(rows, ';');
+  const before = JSON.stringify(fixture);
+  const hints = csv.detectRecurringExpenses(table, fixture, config);
+  assert.equal(hints.length, 1);
+  assert.equal(hints[0].frequency, 'monthly');
+  assert.equal(hints[0].amount, 9900);
+  assert.equal(hints[0].createPerformed, false);
+  assert.deepEqual(hints[0].months, ['2026-09','2026-10','2026-11']);
+  assert.equal(JSON.stringify(fixture), before);
+  assert.equal(csv.detectRecurringExpenses(csv.parseCsv('Datum;Text;Betrag\n02.09.2026;Ticket;-99,00\n09.10.2026;Ticket;-99,00\n01.11.2026;Ticket;-99,00',';'), fixture, config).length, 0);
+  assert.equal(csv.detectRecurringExpenses(csv.parseCsv('Datum;Text;Betrag\n02.09.2026;Ticket;-99,00\n04.10.2026;Ticket;-99,00',';'), fixture, config).length, 0);
+});
