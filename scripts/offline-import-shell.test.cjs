@@ -43,3 +43,10 @@ test('Manueller PDF-Text kann in beiden Startansichten vollständig gelöscht we
  assert.match(html,/\+\+starterPreviewRequest;/);
  assert.match(html,/Manuell kopierter Text und Vorschau gelöscht/);
 });
+
+test('Manuell kopierter PDF-Text wird auch bei Parserfehlern nach Prüfung geleert',()=>{
+ const html=fs.readFileSync(path.join(__dirname,'../public-demo/index.html'),'utf8');
+ assert.match(html,/finally\{input\.value='';\}/);
+ assert.match(html,/Weitere '\+\(result\.issues\.length-15\)\+' Prüfhinweise nicht angezeigt/);
+ assert.match(html,/Number\.isInteger\(i\.line\)/);
+});
