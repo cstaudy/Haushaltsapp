@@ -208,7 +208,7 @@ document.addEventListener('click',e=>{
  const raw=prompt('Monatlicher Betrag in EUR (Buchungen werden NICHT übernommen):',(item.lastAmountCents/100).toFixed(2).replace('.',','));if(raw===null)return;
  const amount=HaushaltsCsvImport.parseAmount(raw);if(!Number.isSafeInteger(amount)||amount<=0){alert('Ungültiger Monatsbetrag.');return;}
  const category=prompt('Fixkosten-Kategorie: Wohnen, Abonnements oder Versicherungen?','Abonnements');if(category===null)return;
- if(!['Wohnen','Abonnements','Versicherungen'].includes(category)){alert('Bitte eine der drei vorgeschlagenen Kategorien wählen.');return;}
+ if(!['Wohnen','Abonnements','Versicherungen'].includes(category)||!data.categories.includes(category)){alert('Bitte eine vorhandene Fixkosten-Kategorie wählen.');return;}
  if(data.fixed.some(f=>String(f.label||'').trim().toLocaleLowerCase('de')===label.trim().toLocaleLowerCase('de')&&Number(f.amount)===amount)){
   alert('Ein gleichnamiger Fixkostenplan mit diesem Betrag existiert bereits.');return;
  }
@@ -225,6 +225,7 @@ let starterPreviewRequest=0;
 document.addEventListener('change',async e=>{
  if(e.target?.id!=='starter-statements')return;
  const request=++starterPreviewRequest;
+ recurringReview=[];
  const output=document.getElementById('starter-statement-result');if(!output)return;
  const files=Array.from(e.target.files||[]);e.target.value='';
  if(!files.length){output.textContent='Noch keine Dateien ausgewählt.';return;}
