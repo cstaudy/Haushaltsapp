@@ -104,3 +104,8 @@
 - Der experimentelle Bereich zum manuellen Prüfen bereits kopierter PDF-Textzeilen ist jetzt sowohl beim leeren Start als auch bei vorhandenen Demodaten zugänglich.
 - Ein UI-Strukturtest verhindert, dass die Funktion künftig nur in einem der beiden Startzustände erscheint.
 - Der Bereich bleibt schreibgeschützt und ist **kein automatischer PDF-Import**. Das Auslesen von PDF-Dateien, OCR, sichere Benutzerkonten und die Nutzung echter Finanzdaten sind weiterhin nicht freigegeben.
+
+## Schritt 17: Manuelle PDF-Textvorschau leeren
+- In beiden Startzuständen gibt es jetzt die Aktion „Eingabe und Vorschau löschen“. Sie leert das Textfeld und entfernt die aktuell angezeigte Monatsvorschau aus der Seite.
+- Noch laufende asynchrone CSV-Vorschauläufe werden bei der Löschaktion durch den Anfragezähler ungültig gemacht.
+- Das ist keine sichere Datenlöschung aus Gerätespeicher, Browserhistorie oder Zwischenablage. Es werden keine neuen Finanzdaten persistiert; weiterhin nur fiktive Testdaten verwenden.
