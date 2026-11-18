@@ -182,8 +182,8 @@ document.addEventListener('click',e=>{
  try{
   const result=ThreeMonthPreview.summarizeExtracted([{type:'pdf',name:'Manuell kopierter PDF-Text',extractedText:input.value,accountId:document.getElementById('starter-account')?.value||''}],PdfStatementText.parseExtractedText);
   const quality=ThreeMonthPreview.qualitySummary(result,1);
-  const lines=[quality.status+' · '+quality.counted+' gezählte Buchungen · '+quality.excluded+' ausgeschlossene Buchungen · '+quality.flagged+' Prüfhinweise'];
-  result.months.forEach(m=>lines.push(m.month+' · '+m.count+' Buchungen · Einnahmen '+eur(m.incomeCents)+' · Ausgaben '+eur(m.expenseCents)));
+  const lines=[quality.status+' · '+quality.counted+' gezählte Buchungen · '+quality.excluded+' ausgeschlossene Buchungen · '+quality.flagged+' Prüfhinweise · '+quality.unreadable+' nicht auswertbare Texte'];
+  result.months.forEach(m=>lines.push(m.month+' · '+m.from+' bis '+m.to+' · '+m.count+' Buchungen · Einnahmen '+eur(m.incomeCents)+' · Ausgaben '+eur(m.expenseCents)));
   result.rejected.forEach(f=>lines.push(f.name+': '+f.reason));
   result.issues.slice(0,15).forEach(i=>lines.push('Prüfhinweis'+(Number.isInteger(i.line)?' in Zeile '+i.line:'')+': '+i.reason));
   if(result.issues.length>15)lines.push('Weitere '+(result.issues.length-15)+' Prüfhinweise nicht angezeigt.');
