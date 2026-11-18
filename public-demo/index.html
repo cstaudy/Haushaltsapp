@@ -203,19 +203,20 @@ document.addEventListener('change',async e=>{
  if(files.length>3){output.textContent='Bitte höchstens drei Monatsdateien auswählen.';return;}
  const selectedAccount=document.getElementById('starter-account')?.value||'';
  const prepared=[],messages=[];
+ const clearPrepared=()=>prepared.forEach(item=>item.bytes.fill(0));
  for(const file of files){
   const name=String(file.name||'Datei').slice(0,100);
   if(!file.size||file.size>1024*1024){messages.push(name+': leer oder größer als 1 MB');continue;}
   try{
    const bytes=new Uint8Array(await file.arrayBuffer());
-   if(request!==starterPreviewRequest||!output.isConnected)return;
+   if(request!==starterPreviewRequest||!output.isConnected){clearPrepared();return;}
    const pdf=bytes.length>=5&&bytes[0]===37&&bytes[1]===80&&bytes[2]===68&&bytes[3]===70&&bytes[4]===45;
    if(pdf){messages.push(name+': PDF erkannt; Texterkennung ist noch nicht verfügbar.');continue;}
    if(!/\.csv$/i.test(file.name)){messages.push(name+': unbekanntes Dateiformat');continue;}
    prepared.push({name,bytes,accountId:selectedAccount});
   }catch{messages.push(name+': konnte nicht gelesen werden');}
  }
- if(request!==starterPreviewRequest||!output.isConnected)return;
+ if(request!==starterPreviewRequest||!output.isConnected){clearPrepared();return;}
  if(prepared.length){
   try{
    const result=ThreeMonthPreview.summarize(prepared);
@@ -229,6 +230,7 @@ document.addEventListener('change',async e=>{
    result.rejected.forEach(f=>messages.push(f.name+': nicht ausgewertet – '+f.reason));
    if(result.issues.length){messages.push(result.issues.length+' Prüfhinweise:');result.issues.slice(0,15).forEach(x=>messages.push('Datei '+x.file+(Number.isInteger(x.row)?', Zeile '+(x.row+2):'')+': '+x.reason));if(result.issues.length>15)messages.push('Weitere '+(result.issues.length-15)+' Hinweise nicht angezeigt.');}
   }catch(err){messages.push('CSV-Prüfung: '+String(err.message||'Datei nicht lesbar'));}
+  finally{clearPrepared();} // Rohbytes nach der schreibgeschützten Auswertung überschreiben.
  }
  const notes=output.querySelector('#starter-file-notes');if(notes)notes.textContent=messages.join('\n');else{output.textContent=messages.join('\n');output.style.whiteSpace='pre-wrap';}
 });
