@@ -89,7 +89,11 @@ function summarizeExtracted(files,extractor){
   if(f&&f.type==='pdf'){
    if(typeof f.extractedText!=='string')throw Error('PDF-Text wurde noch nicht lokal extrahiert');
    const result=extractor(f.extractedText,f.accountId);
-   if(!result||!Array.isArray(result.rows)||!result.rows.length)throw Error('Keine eindeutig lesbaren Buchungen im PDF-Text');
+   if(!result||!Array.isArray(result.rows)||!result.rows.length){
+    const issue=Array.isArray(result?.issues)?result.issues[0]:null;
+    const count=Array.isArray(result?.issues)?result.issues.length:0;
+    throw Error('Keine eindeutig lesbaren Buchungen im PDF-Text'+(count?' ('+count+' Prüfhinweise; '+(Number.isInteger(issue?.line)?'Zeile '+issue.line+': ':'')+String(issue?.reason||'nicht eindeutig lesbar')+')':''));
+   }
    if(result.type!=='pdf'||result.readOnly!==true||result.requiresVerifiedExtraction!==true)throw Error('PDF-Textadapter nicht vertrauenswürdig');
    parsed.push({...result,name:String(f.name||'PDF').slice(0,100)});
   }else parsed.push(parseFile(f));
