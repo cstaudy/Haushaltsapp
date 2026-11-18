@@ -876,3 +876,6 @@ Wiederkehrende CSV-Ausgaben werden nur bei lückenlos aufeinanderfolgenden Kalen
 
 ### 2026-11-18 – Wochenendverschobene Monatsbuchungen
 Die CSV-Mustererkennung toleriert einen Unterschied von höchstens einem Buchungstag oder eine explizit plausibilisierte Verschiebung eines nominellen Samstag-/Sonntag-Termins auf den folgenden Montag (innerhalb desselben Monats). Größere unbegründete Tagessprünge gelten nicht mehr als monatlicher Fixkostenkandidat. Feiertagsverschiebungen werden nicht automatisch angenommen. Zusätzliche Tests prüfen einen Samstag-Montag-Fall und einen unbegründeten Datumssprung. Alle Ergebnisse bleiben Vorschläge ohne automatischen Buchungsimport.
+
+### 2026-11-18 – Variable Händler nicht als Fixkosten vorschlagen
+Die schreibgeschützte CSV-Wiederholungserkennung ignoriert bei Fixkosten- und unregelmäßigen Wiederholungshinweisen typische variable Einkaufsstellen (u. a. Supermärkte, Drogerien, Tankstellen, Tierbedarf), selbst wenn drei Zahlungen denselben Betrag und ähnliche Buchungstage haben. Die Zahlungen bleiben in der normalen Monats- und Kategorienauswertung. Die Händlerliste ist eine konservative Heuristik und kein Nachweis; es wird nichts automatisch gebucht. Tests prüfen, dass wiederholte Supermarktausgaben als Lebensmittel sichtbar bleiben.
