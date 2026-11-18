@@ -313,3 +313,10 @@
 - Bei mehreren passenden Kandidaten lautet der Status **mehrdeutig**; es erfolgt keine automatische Zuordnung. Bei Betragsabweichungen wird nicht über die Monatsgrenze hinweg zugeordnet.
 - **Keine Feiertags- oder Bankarbeitstagsberechnung:** Die Datumsnähe ist lediglich ein vorsichtiger Hinweis, kein Nachweis des Zahlungsgrundes. Keine Buchung, kein Vertrag und kein Kontostand wird verändert.
 - Regressionstests für eindeutige, mehrdeutige und abweichende Monatswechsel ergänzt; vollständige CI-/Browsertests bleiben gesondert zu prüfen.
+
+## Implementierungsschritt: Mehrdeutige Zahlungen manuell klären (2026-11-18)
+- Bei `ambiguous` im monatlichen Vertrags-Soll-Ist-Abgleich zeigt die Vertragsdetailkarte bereits vorhandene, diesem Vertrag explizit zugeordnete Buchungen als Auswahl an. Voraussetzungen: Betrag exakt gleich, Buchung im Nachbarmonat, höchstens 7 Tage Abstand zum Fälligkeitstermin.
+- Die bestätigte Entscheidung wird lokal als `data.contractPaymentAssignments[entryId]={fixedId,month}` gespeichert. Sie ist im Soll-Ist-Verlauf als **Manuell bestätigt** sichtbar und kann wieder aufgehoben werden. Bankbuchung, Datum, Kontostand und Vertrag bleiben unverändert.
+- Der Abgleich prüft weiterhin die bestehende `fixedId`-Verknüpfung; fremde Buchungen können nicht als Kandidaten gewählt werden. Manuelle Entscheidungen haben bei der Zuordnung Vorrang, und eine Buchung wird in der betrachteten Historie höchstens einmal gezählt.
+- Tests für zwei gleich hohe Monatswechselbuchungen, eindeutige Zuordnung und fremde Kandidaten ergänzt; gezielter Laufzeit-Smoketest und JavaScript-Syntaxprüfung erfolgreich. Vollständige CI-/Browserprüfungen stehen aus.
+- **Offen:** echte Mehrbenutzer-Zugriffskontrolle, Revisionsprotokoll, dauerhaftes UI zur Prüfung veralteter Zuordnungen nach Buchungsänderungen.
