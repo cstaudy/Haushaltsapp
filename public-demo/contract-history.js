@@ -15,7 +15,8 @@ function addAmountChange(plan,fromMonth,newAmount){
  const first=history.filter(x=>validMonth(x.fromMonth)).sort((a,b)=>a.fromMonth.localeCompare(b.fromMonth))[0];
  if(first&&fromMonth<first.fromMonth)throw Error('Änderung vor dem ersten dokumentierten Monat nicht erlaubt');
  const original=Number.isSafeInteger(plan.baseAmount)&&plan.baseAmount>0?plan.baseAmount:plan.amount;
- return {...plan,baseAmount:original,amountHistory:[...history,{fromMonth,amount:newAmount}].sort((a,b)=>a.fromMonth.localeCompare(b.fromMonth)),amount:newAmount};
+ const changes=[...history,{fromMonth,amount:newAmount}].sort((a,b)=>a.fromMonth.localeCompare(b.fromMonth));
+ return {...plan,baseAmount:original,amountHistory:changes,amount:changes[changes.length-1].amount};
 }
 function effectivePlan(plan,month){return {...plan,amount:amountAt(plan,month)};}
 return {validMonth,amountAt,addAmountChange,effectivePlan};
