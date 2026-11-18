@@ -123,7 +123,7 @@ assert.match(publicHtml,/validBackupData\(old\)/);
 
 assert.match(publicHtml,/const validBackupData=d=>/);
 assert.match(publicHtml,/payload.format!=='haushaltsapp-demo-backup'/);
-assert.match(publicHtml,/payload.version!==1/);
+assert.match(publicHtml,/!\[1,2\]\.includes\(payload.version\)/);
 assert.match(publicHtml,/localStorage.setItem\(KEY,JSON.stringify\(restored\)\)/);
 
 assert.match(publicHtml,/data-action="delete-item"/);
