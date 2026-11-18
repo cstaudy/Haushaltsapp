@@ -855,3 +855,6 @@ Die kombinierte Monatsübernahme nutzt nun statt `window.confirm` eine Vorschauk
 
 ### 2026-11-18 – Monatsübernahme für 1 oder 3 Folgemonate
 Unter Mehr → Kategorien ist vor der kombinierten Monatsübernahme ein Zeitraum von einem oder drei Folgemonaten wählbar. Die Vorschau trennt für **jeden** Zielmonat übernommene und erhaltene Werte. Alle Zielmonate beziehen sich unabhängig auf den ausgewählten Ausgangsmonat; bereits bestehende Zielmonatswerte werden nicht überschrieben. Erst die Bestätigung speichert die fehlenden positiven Einnahmen-/Kategorienplanwerte gesammelt. Nach dem Speichern wird der letzte Zielmonat geöffnet. Kein automatischer Dauerauftrag und keine Buchungen.
+
+### 2026-11-18 – Planung für bis zu sechs Folgemonate
+Die kombinierte Monatsübernahme bietet nun 1, 3 oder 6 Folgemonate. Die Vorschau und die Speicherung behandeln jeden Zielmonat unabhängig und lassen bestehende Einnahmen- und Kategorienplanwerte (einschließlich 0 €) unberührt. Zusätzliche Berechnungstests prüfen den Jahreswechsel, die sechs Zielmonate und die unveränderte Behandlung vorhandener Werte. Keine automatischen Buchungen.
