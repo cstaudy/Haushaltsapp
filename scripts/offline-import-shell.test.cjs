@@ -79,7 +79,7 @@ test('Fixkostenvorschläge bleiben lokal, offline und ohne automatische Übernah
  assert.match(html,/RecurringSuggestions\.detect\(observed\)/);
  assert.match(html,/keine automatische Bestätigung/);
  assert.match(sw,/recurring-suggestions\.js/);
- assert.match(sw,/haushaltsplaner-public-demo-v8/);
+ assert.match(sw,/haushaltsplaner-public-demo-v9/);
 });
 
 test('Wiederkehrende Abbuchungen können nur nach ausdrücklicher privater Freigabe gespeichert werden',()=>{
@@ -90,7 +90,7 @@ test('Wiederkehrende Abbuchungen können nur nach ausdrücklicher privater Freig
  assert.match(html,/scope:'private',sourceAccountId:selected/);
  assert.match(html,/data\.fixed\.push\(plan\)/);
  assert.match(html,/if\(!save\(\)\)\{data\.fixed\.pop\(\);return;\}/);
- assert.match(html,/recurringReview=\[\];\s*const output=document\.getElementById\('starter-statement-result'\)/);
+ assert.match(html,/recurringReview=\[\];\s*reconciliationReview=\[\];\s*const output=document\.getElementById\('starter-statement-result'\)/);
 });
 
 test('Fixkostenprüfmaske zeigt Termin, Monatsrhythmus und bleibt privat',()=>{
@@ -113,7 +113,7 @@ test('Vertragsrhythmus und Fälligkeit sind in Bearbeitung und Offline-Cache ein
  assert.match(html,/name="paymentFrequency"/);
  assert.match(html,/name="dueDay"/);
  assert.match(html,/FixedSchedule\.nextDue\(x,month\)/);
- assert.match(html,/fixedMonthlyAmount\(x\)/);
+ assert.match(html,/fixedMonthlyAmount\(x,month\)/);
 });
 
 test('Fixkostenansicht trennt Rücklage, erwartete Abbuchung und Ist',()=>{
@@ -121,7 +121,7 @@ test('Fixkostenansicht trennt Rücklage, erwartete Abbuchung und Ist',()=>{
  assert.match(html,/Monatlicher Planungsanteil \/ Rücklage/);
  assert.match(html,/Erwartete Abbuchungen laut Vertrag/);
  assert.match(html,/Bereits zugeordnete echte Zahlungen/);
- assert.match(html,/FixedSchedule\.expectedInMonth\(x,month\)/);
+ assert.match(html,/FixedSchedule\.expectedInMonth\(ContractHistory\.effectivePlan\(x,month\),month\)/);
  assert.match(html,/Abbuchungsprognose ist unvollständig/);
 });
 
@@ -131,7 +131,7 @@ test('CSV-Vertragsabgleich ist lokal und nur als Prüfhinweis eingebunden',()=>{
  const sw=fs.readFileSync(path.join(root,'service-worker.js'),'utf8');
  assert.match(html,/src="\.\/statement-reconciliation\.js"/);
  assert.match(sw,/statement-reconciliation\.js/);
- assert.match(html,/StatementReconciliation\.reconcile\(data\.fixed,observed,selectedAccount,month\)/);
+ assert.match(html,/StatementReconciliation\.reconcile\(data\.fixed\.map\(x=>ContractHistory\.effectivePlan\(x,month\)\),observed,selectedAccount,month\)/);
  assert.match(html,/Nicht gefunden bedeutet nicht, dass die Zahlung ausgeblieben ist/);
 });
 
@@ -143,7 +143,7 @@ test('CSV-Vertragsabweichungen verlangen manuelle Entscheidung und Freigabe',()=
  assert.match(html,/Neuen Vertragsbetrag übernehmen/);
  assert.match(html,/Vertraglichen Fälligkeitstag korrigieren/);
  assert.match(html,/plan\.scope!=='private'/);
- assert.match(html,/if\(!save\(\)\)\{plan\.amount=previous\.amount;plan\.dueDay=previous\.dueDay;return;\}/);
+ assert.match(html,/if\(!save\(\)\)\{plan\.amount=previous\.amount;plan\.dueDay=previous\.dueDay;plan\.baseAmount=previous\.baseAmount;plan\.amountHistory=previous\.amountHistory;return;\}/);
  assert.match(html,/CSV-Auszug und echte Buchungen bleiben unverändert/);
 });
 
