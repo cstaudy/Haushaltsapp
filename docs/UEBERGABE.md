@@ -888,3 +888,6 @@ Die lokale CSV-Vorschau zeigt je Bankmonat einen Kontrollabgleich: kategorisiert
 
 ### 2026-11-18 – Wiederkehrende interne Überträge nicht als Fixkosten
 Die strenge CSV-Fixkostenmustererkennung berücksichtigt nur Zeilen mit Status `Neu` oder `Planvorschlag`. Insbesondere wiederkehrende Zeilen mit `Transferverdacht` dürfen auch bei drei aufeinanderfolgenden Monaten, identischem Betrag und identischem Buchungstag keinen Fixkostenvorschlag auslösen. Ein Regressionstest mit drei monatlichen Sparüberträgen schützt diese Trennung. Keine automatische Buchung oder Persistierung.
+
+### 2026-11-18 – Datenqualität je CSV-Bankmonat
+Die CSV-Vorschau weist je Monat gesondert aus, ob keine CSV-Umsätze vorliegen, ungeklärte/ausgeschlossene Zeilen oder mögliche Umbuchungen offen sind, oder keine offenen Prüfposten festgestellt wurden. Der Hinweis ist ausdrücklich keine Vollständigkeitsgarantie für einen Bankauszug; auch ein rechnerisch korrekter Kontrollabgleich beweist nicht, dass die Bankdatei vollständig ist. Tests prüfen leere, offene und ohne offene Prüfposten dargestellte Monate. Keine Buchung, keine Speicherung.
