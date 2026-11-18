@@ -44,6 +44,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Validate both Render static site publish directories
+        run: node scripts/check-render-static.cjs
       - name: Validate PWA shell and CSV JavaScript syntax
         run: |
           set -o pipefail
