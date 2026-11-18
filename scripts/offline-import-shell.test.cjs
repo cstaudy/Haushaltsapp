@@ -79,7 +79,7 @@ test('Fixkostenvorschläge bleiben lokal, offline und ohne automatische Übernah
  assert.match(html,/RecurringSuggestions\.detect\(observed\)/);
  assert.match(html,/keine automatische Bestätigung/);
  assert.match(sw,/recurring-suggestions\.js/);
- assert.match(sw,/haushaltsplaner-public-demo-v7/);
+ assert.match(sw,/haushaltsplaner-public-demo-v8/);
 });
 
 test('Wiederkehrende Abbuchungen können nur nach ausdrücklicher privater Freigabe gespeichert werden',()=>{
@@ -145,4 +145,15 @@ test('CSV-Vertragsabweichungen verlangen manuelle Entscheidung und Freigabe',()=
  assert.match(html,/plan\.scope!=='private'/);
  assert.match(html,/if\(!save\(\)\)\{plan\.amount=previous\.amount;plan\.dueDay=previous\.dueDay;return;\}/);
  assert.match(html,/CSV-Auszug und echte Buchungen bleiben unverändert/);
+});
+
+test('Vertrags-Preisverlauf ist in Vorschau und Offline-Shell eingebunden',()=>{
+ const root=path.join(__dirname,'../public-demo');
+ const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+ const sw=fs.readFileSync(path.join(root,'service-worker.js'),'utf8');
+ assert.match(html,/src="\.\/contract-history\.js"/);
+ assert.match(sw,/contract-history\.js/);
+ assert.match(html,/ContractHistory\.amountAt\(x,month\)/);
+ assert.match(html,/ContractHistory\.addAmountChange\(plan,fromMonth,amount\)/);
+ assert.match(html,/Preisverlauf:/);
 });
