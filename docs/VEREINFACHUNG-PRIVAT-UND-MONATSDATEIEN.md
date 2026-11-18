@@ -279,3 +279,10 @@
 - Die Vorschau zeigt pro geprüftem Monat die Ergebnisse als **Hinweise**. Es werden weder Buchungen importiert noch Verträge oder Kontostände geändert. „Nicht gefunden“ ist **kein Nachweis** einer ausgebliebenen Zahlung.
 - Das Modul ist im Offline-Cache enthalten, die Tests für private Kontentrennung, Betragsabweichung, Mehrdeutigkeit und fehlende Fälligkeit sind in die CI-Konfiguration aufgenommen.
 - **Grenzen:** einfacher Textabgleich statt verlässlicher Gläubiger-ID, starres ±7-Tage-Fenster, keine automatische Bestätigung, keine Monatswechselzuordnung außerhalb des importierten Monats, keine sichere Authentifizierung und kein echter PDF-Binärimport. Browser- und Modulscripte wurden auf JavaScript-Syntax geprüft; vollständiger CI-Erfolg nicht bestätigt.
+
+## Implementierungsschritt: Abweichungen bewusst bearbeiten (2026-11-18)
+- Die CSV-Vertragsabgleichsvorschau bietet nun eine **manuelle Prüfmaske** für gefundene Preisabweichungen, passende Zahlungen, nicht gefundene Zahlungen und Verträge ohne Fälligkeit.
+- Entscheidungen: **einmalige Abweichung** (nur im aktuellen Vorschaufenster markiert, keine Speicherung), **Vertragsbetrag korrigieren** (nur bei eindeutig gefundener Zahlung), **Fälligkeitstag korrigieren** (1–31).
+- Änderungen an privaten Vertragsplänen verlangen eine zusätzliche Bestätigung. Vor der Änderung werden Kontokontext, privater Geltungsbereich und bestehender Vertrag erneut geprüft. Bei lokalem Speicherfehler werden Betrag und Termin zurückgesetzt.
+- Die importierten CSV-Zeilen, tatsächlichen Buchungen und Kontostände bleiben unverändert; keine automatische Freigabe an den Haushalt. Browser-Syntax wurde geprüft, neue statische Regressionstests ergänzt.
+- **Offen:** Änderungsverlauf/Versionierung, dauerhafte Kennzeichnung einmaliger Ausnahmen, nachvollziehbare Gültigkeit von Preisänderungen ab einem bestimmten Monat, echte Mehrbenutzer-Authentifizierung, vollständige automatisierte Tests und verlässlicher Vertragsbelegabgleich.
