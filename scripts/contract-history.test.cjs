@@ -19,7 +19,7 @@ test('Mehrere Preisänderungen werden nach Gültigkeitsmonat gewählt',()=>{
 test('Doppelte Monate und ungültige Beträge werden abgelehnt',()=>{
  const first=addAmountChange({amount:1000},'2026-12',1100);
  assert.throws(()=>addAmountChange(first,'2026-12',1200));
- assert.throws(()=>addAmountChange(first,'2026-11',1200));
+ assert.equal(amountAt(addAmountChange(first,'2026-11',1200),'2026-11'),1200);
  assert.throws(()=>addAmountChange(first,'2027-01',0));
 });
 test('Alte Verträge ohne Historie behalten ihren bisherigen Betrag',()=>{
