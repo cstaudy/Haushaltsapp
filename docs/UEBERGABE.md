@@ -906,3 +906,6 @@ Die lokale Vorschau zeigt zusätzlich zu den Monatsqualitätsindikatoren, wie vi
 
 ### 2026-11-18 – Unklare CSV-Zeilen nach Datumsqualität aufschlüsseln
 Der Zähler für unklare CSV-Zeilen unterscheidet jetzt Zeilen ohne gültiges Datum und solche mit gültigem Datum, aber weiteren ungültigen Angaben. Dadurch lassen sich Fehler in der Datumsspalte gezielter von anderen CSV-Problemen unterscheiden. Der Kategorienvergleich bleibt bei jeglichen unklaren Zeilen als unsicher gekennzeichnet. Regressionstests decken beide Fälle ab. Keine automatische Buchung oder Speicherung.
+
+### 2026-11-18 – Gründe unklarer CSV-Zeilen zählen
+Zusätzlich zur Trennung nach gültigem/ungültigem Datum zeigt die lokale Vorschau jetzt gruppierte Begründungen aller `Unklar`-Zeilen mit Anzahl. Fehlende Gründe werden als solche ausgewiesen; angezeigte Texte werden HTML-escaped. Damit lassen sich problematische CSV-Spalten oder ungültige Werte gezielt identifizieren. Tests prüfen Gruppierung, Zählung und die bisherige Statusaufschlüsselung. Keine Buchung oder Speicherung.
