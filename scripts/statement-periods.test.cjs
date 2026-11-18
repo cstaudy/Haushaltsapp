@@ -33,3 +33,17 @@ test('Monatssummen bleiben sichere Ganzzahlen und überlaufende Zeilen werden au
  assert.equal(result.issues.length,1);
  assert.match(result.issues[0].reason,/Zahlenbereich/);
 });
+
+test('Kollidierende Trennzeichen in Konto-ID und Beschreibung erzeugen keine falschen Dubletten',()=>{
+ const result=groupStatements([
+  {type:'csv',accountId:'konto|a',rows:[{date:'2026-11-01',amountCents:100,description:'Text'}]},
+  {type:'csv',accountId:'konto',rows:[{date:'2026-11-01',amountCents:100,description:'a|Text'}]}
+ ]);
+ assert.equal(result.issues.length,0);
+ assert.equal(result.months[0].count,2);
+});
+test('Überlauf ohne gezählte Buchung erzeugt keinen leeren Monat',()=>{
+ const result=groupStatements([{type:'csv',rows:[{date:'2026-11-01',amountCents:-Number.MAX_SAFE_INTEGER,description:'Grenzwert'}]}]);
+ assert.equal(result.months.length,0);
+ assert.equal(result.issues.length,1);
+});
