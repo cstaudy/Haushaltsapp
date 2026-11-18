@@ -5,14 +5,14 @@ on:
       - 'backend/**'
       - 'docs/browser-test/**'
       - 'public-demo/**'
-      - 'scripts/check-pwa.cjs'
+      - 'scripts/**'
       - '.github/workflows/project-quality.yml'
   pull_request:
     paths:
       - 'backend/**'
       - 'docs/browser-test/**'
       - 'public-demo/**'
-      - 'scripts/check-pwa.cjs'
+      - 'scripts/**'
       - '.github/workflows/project-quality.yml'
   workflow_dispatch:
 permissions:
@@ -35,5 +35,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Validate PWA shell
-        run: node scripts/check-pwa.cjs
+      - name: Validate PWA shell and CSV JavaScript syntax
+        run: |
+          node --check public-demo/csv-preview.js
+          node scripts/check-pwa.cjs
+      - name: Check CSV import preview
+        run: node --test scripts/csv-preview.test.cjs
