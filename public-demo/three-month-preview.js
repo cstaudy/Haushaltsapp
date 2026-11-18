@@ -34,12 +34,15 @@ function parseFile(file){
  if(file.bytes.length<1||file.bytes.length>MAX_BYTES)throw Error('CSV leer oder größer als 1 MB');
  if(file.bytes.length>=5&&file.bytes[0]===37&&file.bytes[1]===80&&file.bytes[2]===68&&file.bytes[3]===70&&file.bytes[4]===45)throw Error('PDF-Inhalt ist keine CSV-Datei');
  if(file.bytes.some(b=>b===0))throw Error('Binärdatei statt CSV erkannt');
- const content=decode(file.bytes),candidates=[';',',','\t'];let best=null;
+ const content=decode(file.bytes),candidates=[';',',','\t'],matches=[];
  for(const delimiter of candidates){
   try{const table=csv.parseCsv(content,delimiter),mapping=chooseMapping(table.headers);
-   if(mapping&&(!best||table.headers.length>best.table.headers.length))best={table,mapping};
+   if(mapping)matches.push({table,mapping});
   }catch{}
  }
+ // Mehrere gültige Trennzeichen dürfen nicht nach Spaltenzahl erraten werden.
+ if(matches.length>1)throw Error('CSV-Trennzeichen mehrdeutig; bitte Datei manuell prüfen');
+ const best=matches[0];
  if(!best)throw Error('Datum, Buchungstext und Betrag nicht eindeutig zuordenbar; bitte CSV-Spalten manuell prüfen');
  const {table,mapping}=best,rows=[],issues=[];
  table.rows.forEach((fields,index)=>{
