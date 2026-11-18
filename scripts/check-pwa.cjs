@@ -300,6 +300,8 @@ assert.match(publicHtml,/HaushaltsCsvImport\.view\(data\s*,\s*candidate\s*=>/);
 const csvPreviewSource=publicRead('csv-preview.js');
 assert.match(csvPreviewSource,/function summarizeMonths\(/);
 assert.match(csvPreviewSource,/function assessMonthlyCoverage\(/);
+assert.match(csvPreviewSource,/duplicateCount=excludedRows\.filter/);
+assert.match(csvPreviewSource,/Umbuchungsverdacht/);
 assert.match(csvPreviewSource,/function assessUnallocatedCsvRows\(/);
 assert.match(csvPreviewSource,/CSV-Zeilen mit besonderem Prüfstatus/);
 assert.match(csvPreviewSource,/Gründe unklarer Zeilen/);
@@ -416,6 +418,14 @@ assert.equal(csvHelper.detectIrregularRecurringExpenses(groceryRepeat,categoryFi
   'Repeated supermarket shopping must not be labeled a recurring-payment hint');
 assert.equal(csvHelper.summarizeExpenseCategories(groceryRepeat,categoryFixture,irregularConfig)
  .find(x=>x.month==='2026-11').categories.Lebensmittel,3000);
+const qualityBreakdown=csvHelper.assessMonthlyCoverage([{
+ month:'2026-11',reviewed:2,excluded:3,transferCount:1,duplicateCount:2,unclearCount:1
+}])[0];
+assert.equal(qualityBreakdown.unresolved,4);
+assert.equal(qualityBreakdown.duplicateCount,2);
+assert.equal(qualityBreakdown.unclearCount,1);
+assert.equal(qualityBreakdown.transferCount,1);
+assert.equal(qualityBreakdown.ready,false);
 const orphanRows=csvHelper.assessUnallocatedCsvRows({items:[
  {status:'Unklar',date:''},{status:'Außerhalb Zeitraum',date:'2026-01-01'},
  {status:'Vor Startsaldo',date:'2026-09-01'},{status:'Neu',date:'2026-11-01'}
