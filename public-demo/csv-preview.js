@@ -212,6 +212,49 @@
     }
     return months;
   }
+  // Konservative, rein lokale Kategorien-Hinweise. Nicht zuordenbare Zahlungen
+  // bleiben ausdrücklich ungeklärt; ein Händlername ist kein Beweis.
+  function suggestExpenseCategory(label, categories) {
+    const name = normalize(label);
+    const rules = [
+      {category:'Lebensmittel', words:['spar','billa','hofer','lidl','aldi','rewe','supermarkt','interspar']},
+      {category:'Haustiere', words:['fressnapf','tierarzt','zooplus']},
+      {category:'Mobilität', words:['tankstelle','omv','shell','bp tank','oebb','öbb','westbahn']},
+      {category:'Freizeit', words:['kino','cinema','museum']}
+    ];
+    for (const rule of rules) {
+      if (!(categories || []).includes(rule.category)) continue;
+      if (rule.words.some(word => new RegExp('(^|[^\\p{L}])'+word+'(?=$|[^\\p{L}])','u').test(name))) return rule.category;
+    }
+    return null;
+  }
+  function summarizeExpenseCategories(table, data, config) {
+    const review = reviewRows(table, data, config);
+    const recurring = detectRecurringExpenses(table, data, config);
+    const fixedKeys = new Set(recurring.flatMap(candidate => candidate.dates.map(date =>
+      JSON.stringify([date,normalize(candidate.label),candidate.amount]))));
+    const result = [];
+    let current = review.start;
+    while (current <= review.end) {
+      const categories = new Map();
+      let fixedCandidates = 0, unassigned = 0, transferSuspects = 0, excluded = 0;
+      for (const item of review.items.filter(x => x.date.slice(0,7) === current && x.type === 'expense')) {
+        if (!['Neu','Planvorschlag','Transferverdacht'].includes(item.status)) { excluded += item.amount; continue; }
+        if (item.status === 'Transferverdacht') { transferSuspects += item.amount; continue; }
+        if (fixedKeys.has(JSON.stringify([item.date,normalize(item.label),item.amount]))) {
+          fixedCandidates += item.amount; continue;
+        }
+        const category = suggestExpenseCategory(item.label,data.categories || []);
+        if (category) categories.set(category,(categories.get(category)||0)+item.amount);
+        else unassigned += item.amount;
+      }
+      result.push({month:current,categories:Object.fromEntries(categories),fixedCandidates,
+        unassigned,transferSuspects,excluded,provisional:true});
+      const [year,month] = current.split('-').map(Number);
+      current = String(year+(month===12?1:0))+'-'+String(month===12?1:month+1).padStart(2,'0');
+    }
+    return result;
+  }
   // Nur Hinweise auf mögliche monatliche Fixkosten, niemals automatische Anlage.
   // Mindestens drei unterschiedliche Monate, gleicher Betrag und ähnlicher Buchungstag.
   function detectRecurringExpenses(table, data, config) {
@@ -413,6 +456,11 @@
             ' · ' + m.reviewed + ' berücksichtigt / ' + m.excluded + ' ausgeschlossen</div></div><strong>' +
             (m.balance/100).toLocaleString('de-AT',{style:'currency',currency:'EUR'}) + '</strong></div>').join('');
 
+        const categoryMonths = summarizeExpenseCategories(state.table, state.data, state);
+        html += '<h4>Variable Ausgaben · Kategorienvorschläge</h4><p class="muted">Nur vorsichtige Händler-Hinweise, keine automatische Zuordnung. Fixkosten-Kandidaten, Transferverdacht und unklare Ausgaben bleiben separat; die Summen sind vorläufig.</p>' +
+          categoryMonths.map(m => '<div class="card"><h4>'+esc(m.month)+'</h4>'+
+            Object.entries(m.categories).map(([category,amount])=>'<div class="transaction-line"><span>'+esc(category)+' (Vorschlag)</span><strong>'+(amount/100).toLocaleString('de-AT',{style:'currency',currency:'EUR'})+'</strong></div>').join('')+
+            [['Nicht zugeordnet',m.unassigned],['Mögliche Fixkosten',m.fixedCandidates],['Mögliche Umbuchungen',m.transferSuspects],['Ausgeschlossene Ausgaben',m.excluded]].map(([label,amount])=>'<div class="transaction-line"><span>'+esc(label)+'</span><strong>'+(amount/100).toLocaleString('de-AT',{style:'currency',currency:'EUR'})+'</strong></div>').join('')+'</div>').join('');
         html += '<h4>Wiederkehrende Ausgaben · mögliche Fixkosten</h4>' +
           '<p class="muted">Hinweise ab drei Monaten mit gleichem Betrag und Buchungstag innerhalb von vier Tagen. Nur Vorschläge, keine automatische Fixkostenanlage.</p>' +
           (recurring.length ? recurring.map(x => '<div class="transaction-line"><div><strong>' + esc(x.label) +
@@ -442,7 +490,7 @@
     const slot = root && root.document.getElementById('csv-preview-root');
     if (slot) slot.outerHTML = renderCard();
   }
-  const api = {parseCsv, decodeCsv, parseAmount, parseDate, monthRange, reviewRows, summarizeMonths, detectRecurringExpenses, buildImportPlan, reviewAgainstJournal, buildAuditSummary, validateJournal, previewJournalRestore, canExportAudit, exportAuditJson,
+  const api = {parseCsv, decodeCsv, parseAmount, parseDate, monthRange, reviewRows, summarizeMonths, suggestExpenseCategory, summarizeExpenseCategories, detectRecurringExpenses, buildImportPlan, reviewAgainstJournal, buildAuditSummary, validateJournal, previewJournalRestore, canExportAudit, exportAuditJson,
     view(data, onConfirmFixed) { state.data = data; state.onConfirmFixed = typeof onConfirmFixed === 'function' ? onConfirmFixed : null; return renderCard(); }};
   if (root && root.document) {
     root.document.addEventListener('change', async e => {
