@@ -81,3 +81,14 @@ test('Fixkostenvorschläge bleiben lokal, offline und ohne automatische Übernah
  assert.match(sw,/recurring-suggestions\.js/);
  assert.match(sw,/haushaltsplaner-public-demo-v5/);
 });
+
+test('Wiederkehrende Abbuchungen können nur nach ausdrücklicher privater Freigabe gespeichert werden',()=>{
+ const html=fs.readFileSync(path.join(__dirname,'../public-demo/index.html'),'utf8');
+ assert.match(html,/data-recurring-action/);
+ assert.match(html,/dataset\.recurringAction==='reject'/);
+ assert.match(html,/if\(!confirm\('Privaten Fixkostenplan/);
+ assert.match(html,/scope:'private',sourceAccountId:selected/);
+ assert.match(html,/data\.fixed\.push\(plan\)/);
+ assert.match(html,/if\(!save\(\)\)\{data\.fixed\.pop\(\);return;\}/);
+ assert.match(html,/recurringReview=\[\];\s*const output=document\.getElementById\('starter-statement-result'\)/);
+});
