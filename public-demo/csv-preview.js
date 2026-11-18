@@ -284,6 +284,14 @@
     }
     return false;
   }
+  // Häufige variable Einkaufsstellen sind selbst bei drei gleichen Beträgen
+  // keine belastbaren Fixkosten-Kandidaten.
+  function isLikelyVariableMerchant(label) {
+    const name=normalize(label);
+    return ['spar','interspar','billa','hofer','lidl','aldi','rewe','supermarkt',
+      'dm drogerie','bipa','tankstelle','shell','omv','fressnapf','zooplus']
+      .some(word=>new RegExp('(^|[^\\p{L}])'+word+'(?=$|[^\\p{L}])','u').test(name));
+  }
   // Nur Hinweise auf mögliche monatliche Fixkosten, niemals automatische Anlage.
   // Mindestens drei unterschiedliche Monate, gleicher Betrag und ähnlicher Buchungstag.
   function detectRecurringExpenses(table, data, config) {
@@ -305,7 +313,7 @@
         if (!months.has(month)) months.set(month, []);
         months.get(month).push(item);
       }
-      if (months.size !== 3 || !consecutiveMonths([...months.keys()]) || [...months.values()].some(rows => rows.length !== 1)) continue;
+      if (isLikelyVariableMerchant(items[0].label) || months.size !== 3 || !consecutiveMonths([...months.keys()]) || [...months.values()].some(rows => rows.length !== 1)) continue;
       const dates = [...months.values()].map(rows => rows[0].date).sort();
       if (!matchesMonthlyBookingDays(dates)) continue;
       const first = items[0];
@@ -329,7 +337,7 @@
     }
     const suggestions = [];
     for (const [key,items] of groups) {
-      if (confirmed.has(key)) continue;
+      if (confirmed.has(key) || isLikelyVariableMerchant(items[0].label)) continue;
       const byMonth = new Map();
       for (const item of items) {
         const month = item.date.slice(0,7);
@@ -536,7 +544,7 @@
               '</select></label>';
           }).join('');
         html += '<h4>Wiederkehrende Ausgaben · mögliche Fixkosten</h4>' +
-          '<p class="muted">Hinweise ab drei Monaten mit gleichem Betrag und Buchungstag innerhalb von vier Tagen. Nur Vorschläge, keine automatische Fixkostenanlage.</p>' +
+          '<p class="muted">Hinweise aus drei aufeinanderfolgenden Monaten mit gleichem Betrag und plausiblen Buchungstagen (Wochenenden berücksichtigt). Typische variable Einkaufsstellen werden ausgeschlossen. Nur Vorschläge, keine automatische Fixkostenanlage.</p>' +
           (recurring.length ? recurring.map(x => '<div class="transaction-line"><div><strong>' + esc(x.label) +
             '</strong><div class="muted">Monatlich · ' + esc(x.dates.join(' · ')) +
             ' · Bitte selbst prüfen</div></div><strong>' + (x.amount / 100).toLocaleString('de-AT', {style:'currency',currency:'EUR'}) +
@@ -572,7 +580,7 @@
     const slot = root && root.document.getElementById('csv-preview-root');
     if (slot) slot.outerHTML = renderCard();
   }
-  const api = {parseCsv, decodeCsv, parseAmount, parseDate, monthRange, reviewRows, summarizeMonths, suggestExpenseCategory, summarizeExpenseCategories, detectRecurringExpenses, detectIrregularRecurringExpenses, buildImportPlan, reviewAgainstJournal, buildAuditSummary, validateJournal, previewJournalRestore, canExportAudit, exportAuditJson,
+  const api = {parseCsv, decodeCsv, parseAmount, parseDate, monthRange, reviewRows, summarizeMonths, suggestExpenseCategory, summarizeExpenseCategories, isLikelyVariableMerchant, detectRecurringExpenses, detectIrregularRecurringExpenses, buildImportPlan, reviewAgainstJournal, buildAuditSummary, validateJournal, previewJournalRestore, canExportAudit, exportAuditJson,
     view(data, onConfirmFixed) { state.data = data; state.onConfirmFixed = typeof onConfirmFixed === 'function' ? onConfirmFixed : null; return renderCard(); }};
   if (root && root.document) {
     root.document.addEventListener('change', async e => {
