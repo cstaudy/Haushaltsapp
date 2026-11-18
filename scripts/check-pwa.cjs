@@ -304,6 +304,22 @@ assert.match(publicHtml,/if\(act==='copy-next-plan'\)/);
 assert.match(publicHtml,/data-action="confirm-next-plan"/);
 assert.match(publicHtml,/id="plan-copy-count"/);
 assert.match(publicHtml,/const planCopyTargets=/);
+
+const planHelperMatch=publicHtml.match(/const planCopyTargets=([\\s\\S]*?);\\nconst fixedActual=/);
+assert.ok(planHelperMatch,'Plan-copy calculation must remain extractable for behavioral tests');
+const nextMonthForTest=month=>{const [year,m]=month.split('-').map(Number);return (year+(m===12?1:0))+'-'+String(m===12?1:m+1).padStart(2,'0')};
+const planFixture={
+  categories:['Lebensmittel','Haustiere'],
+  plannedIncome:{'2026-12':320000,'2027-01':0},
+  variableBudgets:{'2026-12':{Lebensmittel:40000,Haustiere:10000},'2027-01':{Lebensmittel:45000},'2027-03':{Haustiere:0}}
+};
+const planCopyForTest=new Function('data','nextMonth','return ('+planHelperMatch[1]+')')(planFixture,nextMonthForTest);
+const planResult=planCopyForTest('2026-12',3);
+assert.deepEqual(planResult.targets.map(t=>t.month),['2027-01','2027-02','2027-03'],'December rollover and three distinct targets');
+assert.deepEqual(planResult.targets.map(t=>t.copyIncome),[false,true,true],'Explicit zero income is a protected existing target');
+assert.deepEqual(planResult.targets.map(t=>t.missing),[['Haustiere'],['Lebensmittel','Haustiere'],['Lebensmittel']],'Each target independently preserves existing category values, including zero');
+assert.deepEqual(planResult.targets[0].preserved,['Lebensmittel']);
+
 assert.match(publicHtml,/for\(const t of plan\.targets\)/);
 assert.match(publicHtml,/data-action="cancel-next-plan"/);
 assert.match(publicHtml,/if\(act==='confirm-next-plan'\)/);
