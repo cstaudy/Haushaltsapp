@@ -1,0 +1,11 @@
+'use strict';const test=require('node:test'),assert=require('node:assert/strict');const pdf=require('../public-demo/pdf-statement-text.js');const periods=require('../public-demo/statement-periods.js');
+test('Bereits extrahierte eindeutige PDF-Textzeilen nach Buchungsdatum gruppieren',()=>{
+ const r=pdf.parseExtractedText('31.10.2026 | Gehalt | 2.000,00\n01.11.2026 | Einkauf | -30,00','privat');
+ assert.equal(r.rows.length,2);assert.equal(r.accountId,'privat');
+ const m=periods.groupStatements([r]).months;assert.deepEqual(m.map(x=>x.month),['2026-10','2026-11']);assert.equal(m[0].incomeCents,200000);
+});
+test('Fließtext, unklare Zahlen und falsche Daten werden nicht als Buchung gewertet',()=>{
+ const r=pdf.parseExtractedText('Kontostand am 01.11.2026: 1.000,00\n31.02.2026 | Ungültig | -1,00\n01.11.2026 | Buchung | 12EUR34');
+ assert.equal(r.rows.length,0);assert.equal(r.issues.length,3);
+});
+test('Grenzen und Eingabeformate werden strikt geprüft',()=>{assert.throws(()=>pdf.parseExtractedText(''));assert.throws(()=>pdf.parseExtractedText('a'.repeat(300001)));assert.throws(()=>pdf.parseExtractedText('x\n'.repeat(3001)));});
