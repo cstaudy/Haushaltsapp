@@ -143,3 +143,7 @@
 ## Schritt 25: Währungszusatz in CSV-Umsatzspalten
 - Die CSV-Monatsvorschau erkennt nun `Umsatz (EUR)` und `Umsatz (€)` zusätzlich zu `Umsatz` als Betragsüberschrift. Die Zuordnung bleibt auf das Buchungsdatum begrenzt.
 - Wenn zugleich `Betrag` und `Umsatz (EUR)` vorkommen, wird die Datei als mehrdeutig abgelehnt, statt eine Spalte stillschweigend auszuwählen.
+
+## Schritt 26: Fremdwährungen nicht stillschweigend als Euro zählen
+- CSV-Betragsspalten mit eindeutigem Zusatz `(EUR)` oder `(€)` werden akzeptiert. Explizite Fremdwährungskennzeichnungen wie `Betrag (USD)`, `Umsatz (CHF)` oder `Amount (GBP)` führen zur Ablehnung der Datei, da keine Währungsumrechnung implementiert ist.
+- Auch eine zusätzliche explizite Fremdwährungsspalte neben `Betrag` blockiert die automatische Zuordnung. Währungslose Spalten bleiben weiterhin eine unbestätigte Annahme und erfordern Nutzerprüfung.
