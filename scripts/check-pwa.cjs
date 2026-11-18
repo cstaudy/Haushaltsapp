@@ -117,9 +117,9 @@ assert.match(publicHtml,/readReceiptArchive\(\)\]\.map/);
 
 assert.match(publicHtml,/id="export-with-photos"/);
 assert.match(publicHtml,/const dataUrlAsBlob=url=>/);
-assert.match(publicHtml,/version:2,exportedAt:/);
+assert.match(publicHtml,/version:3,exportedAt:/);
 assert.match(publicHtml,/photos.push\(\{entryId:entry.id,image:/);
-assert.match(publicHtml,/payload.version===2/);
+assert.match(publicHtml,/payload.version===3/);
 assert.match(publicHtml,/for\(const p of photos\)await receiptImage\(p.id,'put',p.blob\)/);
 
 assert.match(publicHtml,/protectedIds=new Set/);
@@ -139,7 +139,7 @@ assert.match(publicHtml,/validBackupData\(old\)/);
 
 assert.match(publicHtml,/const validBackupData=d=>/);
 assert.match(publicHtml,/payload.format!=='haushaltsapp-demo-backup'/);
-assert.match(publicHtml,/!\[1,2\]\.includes\(payload.version\)/);
+assert.match(publicHtml,/!\[1,2,3\]\.includes\(payload.version\)/);
 assert.match(publicHtml,/localStorage.setItem\(KEY,JSON.stringify\(restored\)\)/);
 
 assert.match(publicHtml,/data-action="delete-item"/);
@@ -393,3 +393,6 @@ async function testImageSignatures(){
 }
 testImageSignatures().then(()=>console.log('PWA shell and image signature checks passed (not a device or security test).')).catch(error=>{console.error(error);process.exitCode=1});
 
+
+assert.match(publicHtml,/archive=readReceiptArchive\(\)/);
+assert.match(publicHtml,/data,archive,photos/);
