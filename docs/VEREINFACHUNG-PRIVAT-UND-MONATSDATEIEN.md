@@ -286,3 +286,10 @@
 - Änderungen an privaten Vertragsplänen verlangen eine zusätzliche Bestätigung. Vor der Änderung werden Kontokontext, privater Geltungsbereich und bestehender Vertrag erneut geprüft. Bei lokalem Speicherfehler werden Betrag und Termin zurückgesetzt.
 - Die importierten CSV-Zeilen, tatsächlichen Buchungen und Kontostände bleiben unverändert; keine automatische Freigabe an den Haushalt. Browser-Syntax wurde geprüft, neue statische Regressionstests ergänzt.
 - **Offen:** Änderungsverlauf/Versionierung, dauerhafte Kennzeichnung einmaliger Ausnahmen, nachvollziehbare Gültigkeit von Preisänderungen ab einem bestimmten Monat, echte Mehrbenutzer-Authentifizierung, vollständige automatisierte Tests und verlässlicher Vertragsbelegabgleich.
+
+## Implementierungsschritt: Preisverlauf ab Gültigkeitsmonat (2026-11-18)
+- Bestätigte Preisänderungen aus der CSV-Abweichungsprüfung fragen nach dem **Gültigkeitsmonat**. Das Modul `public-demo/contract-history.js` hält den ursprünglichen Betrag als `baseAmount` und dokumentiert Änderungen als `amountHistory: [{fromMonth,amount}]`.
+- Die Monatsplanung, die erwartete Vertragsabbuchung und der CSV-Vertragsabgleich verwenden jeweils den für den ausgewählten Monat gültigen Betrag. Ältere Monate behalten ihren ursprünglichen Planbetrag; tatsächliche Buchungen werden nicht verändert.
+- Die Fixkostenübersicht zeigt die Preisänderungsmonate und Beträge. Die allgemeine Bearbeitungsmaske verhindert bei vorhandener Historie eine direkte Betragsüberschreibung; für neue Änderungen ist weiterhin die bestätigungspflichtige Abweichungsprüfung vorgesehen.
+- Offline-Cache, CI-Testkonfiguration und Tests für mehrere Preisstufen, unveränderte Altmonate und ungültige Eingaben sind ergänzt. JavaScript-Syntax der Browserdatei und des Historienmoduls geprüft.
+- **Grenzen:** Preisverlauf ist eine lokale Demo-Funktion, kein manipulationssicheres Auditprotokoll. Es gibt noch keine Bearbeitungs-/Stornierungsmaske für Historieneinträge und keine tatsächliche private Benutzeranmeldung.
