@@ -924,3 +924,6 @@ Die Monatsdatenqualität zeigt bei offenen Prüfposten neben der Gesamtzahl nun 
 
 ### 2026-11-18 – Nicht zugeordnete Ausgaben je Bankmonat anzeigen
 Im Dreimonats-Kategorienvergleich werden nicht zugeordnete variable Ausgaben nun sowohl insgesamt als auch für jeden betroffenen Bankmonat ausgewiesen. So wird sichtbar, welche Monate für eine aussagekräftige Kategorienplanung noch manuell bearbeitet werden sollten. Tests prüfen die Monatsaufteilung. Die Zuordnung bleibt flüchtig und die Vorschau rein lokal.
+
+### 2026-11-18 – Spannweite im Kategorien-Dreimonatsvergleich
+Der lokale Kategorienvergleich zeigt neben dem arithmetischen Durchschnitt den niedrigsten und höchsten vorläufig zugeordneten Monatsbetrag je Kategorie. Das macht Schwankungen sichtbar, ohne daraus eine Prognose oder Budgetempfehlung abzuleiten. Monate ohne Zahlungen in einer Kategorie gehen mit null in die Spannweite ein; unvollständige Bankmonate bleiben gesondert gekennzeichnet. Regressionstests prüfen Minimum, Maximum und Differenz.
