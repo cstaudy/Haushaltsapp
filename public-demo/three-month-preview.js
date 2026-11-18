@@ -64,6 +64,8 @@ function qualitySummary(result,selectedCount,unreadableCount=0){
  const parsed=(result.files||[]).reduce((sum,f)=>sum+f.rows,0);
  const counted=(result.months||[]).reduce((sum,m)=>sum+m.count,0);
  const excluded=Math.max(0,parsed-counted);
+ // unreadableCount erfasst bereits vor dem Parser verworfene Dateien; rejected
+ // erfasst Parser-Fehler in den übergebenen Dateien. Die Mengen sind getrennt.
  const unreadable=(result.rejected||[]).length+unreadableCount;
  const flagged=(result.issues||[]).length;
  return {selected:selectedCount,readable:(result.files||[]).length,unreadable,parsed,counted,excluded,flagged,
