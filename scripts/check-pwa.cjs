@@ -305,6 +305,8 @@ assert.match(csvPreviewSource,/transferIncome,transferExpenses/);
 assert.match(csvPreviewSource,/Umbuchungen offen/);
 assert.match(csvPreviewSource,/function summarizeExpenseCategories\(/);
 assert.match(csvPreviewSource,/function reconcileExpenseMonths\(/);
+assert.match(csvPreviewSource,/function summarizeCategoryTrends\(/);
+assert.match(csvPreviewSource,/Kategorienvergleich · drei Bankmonate/);
 assert.match(csvPreviewSource,/Abgleich · Haushaltsausgaben je Monat/);
 assert.match(csvPreviewSource,/function detectIrregularRecurringExpenses\(/);
 assert.match(csvPreviewSource,/function isLikelyVariableMerchant\(/);
@@ -419,6 +421,18 @@ assert.equal(coverage[0].ready,false);
 assert.equal(coverage[1].unresolved,2);
 assert.equal(coverage[1].ready,false);
 assert.equal(coverage[2].ready,true);
+const trend=csvHelper.summarizeCategoryTrends([
+ {month:'2026-09',categories:{Lebensmittel:1000}},
+ {month:'2026-10',categories:{Lebensmittel:2000,Haustiere:300}},
+ {month:'2026-11',categories:{Lebensmittel:3000}}
+],[{empty:false,ready:true},{empty:false,ready:true},{empty:false,ready:true}]);
+assert.equal(trend.incomplete,false);
+assert.deepEqual(trend.rows.find(x=>x.category==='Lebensmittel').amounts,[1000,2000,3000]);
+assert.equal(trend.rows.find(x=>x.category==='Lebensmittel').average,2000);
+assert.equal(trend.rows.find(x=>x.category==='Haustiere').average,100);
+assert.equal(csvHelper.summarizeCategoryTrends([
+ {month:'2026-09',categories:{}},{month:'2026-10',categories:{}},{month:'2026-11',categories:{}}
+],[{empty:true,ready:false},{empty:false,ready:true},{empty:false,ready:true}]).incomplete,true);
 const reconcileMonthly=csvHelper.summarizeMonths(categoryTable,categoryFixture,categoryConfig);
 const reconcileCategories=csvHelper.summarizeExpenseCategories(categoryTable,categoryFixture,categoryConfig,{1:'Haustiere'});
 const reconciliation=csvHelper.reconcileExpenseMonths(reconcileMonthly,reconcileCategories);
@@ -433,7 +447,7 @@ assert.equal(categoryCleared.find(x=>x.month==='2026-11').unassigned,3500);
 
 assert.match(csvPreviewSource,/Monatsauswertung · getrennte Bankmonate/);
 assert.match(csvPreviewSource,/reviewed:eligible\.length,transferCount:transferRows\.length,transferIncome,transferExpenses,\s*excluded:rows\.length-eligible\.length-transferRows\.length/);
-assert.match(csvPreviewSource,/summarizeMonths, assessMonthlyCoverage, suggestExpenseCategory, summarizeExpenseCategories, reconcileExpenseMonths, isLikelyVariableMerchant, detectRecurringExpenses/);
+assert.match(csvPreviewSource,/summarizeMonths, assessMonthlyCoverage, suggestExpenseCategory, summarizeExpenseCategories, summarizeCategoryTrends, reconcileExpenseMonths, isLikelyVariableMerchant, detectRecurringExpenses/);
 assert.match(publicHtml,/data-action="copy-next-budget"/);
 assert.match(publicHtml,/data-action="copy-next-income"/);
 assert.match(publicHtml,/data-action="copy-next-plan"/);
