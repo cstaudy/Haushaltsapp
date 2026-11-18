@@ -909,3 +909,6 @@ Der Zähler für unklare CSV-Zeilen unterscheidet jetzt Zeilen ohne gültiges Da
 
 ### 2026-11-18 – Gründe unklarer CSV-Zeilen zählen
 Zusätzlich zur Trennung nach gültigem/ungültigem Datum zeigt die lokale Vorschau jetzt gruppierte Begründungen aller `Unklar`-Zeilen mit Anzahl. Fehlende Gründe werden als solche ausgewiesen; angezeigte Texte werden HTML-escaped. Damit lassen sich problematische CSV-Spalten oder ungültige Werte gezielt identifizieren. Tests prüfen Gruppierung, Zählung und die bisherige Statusaufschlüsselung. Keine Buchung oder Speicherung.
+
+### 2026-11-18 – Sichere Gruppierung beliebiger CSV-Fehlertexte
+Die Gruppierung von `Unklar`-Begründungen verwendet eine `Map`, damit auch spezielle Eigenschaftsnamen wie `__proto__` oder `constructor` als normale Textwerte gezählt werden. Regressionstests prüfen die korrekte Anzahl und Reihenfolge. Keine Änderung an Buchungs- oder Speicherlogik.
