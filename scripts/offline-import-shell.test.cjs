@@ -92,3 +92,14 @@ test('Wiederkehrende Abbuchungen können nur nach ausdrücklicher privater Freig
  assert.match(html,/if\(!save\(\)\)\{data\.fixed\.pop\(\);return;\}/);
  assert.match(html,/recurringReview=\[\];\s*const output=document\.getElementById\('starter-statement-result'\)/);
 });
+
+test('Fixkostenprüfmaske zeigt Termin, Monatsrhythmus und bleibt privat',()=>{
+ const html=fs.readFileSync(path.join(__dirname,'../public-demo/index.html'),'utf8');
+ assert.match(html,/data-recurring-form/);
+ assert.match(html,/Vermuteter Abbuchungstag/);
+ assert.match(html,/Zahlungsrhythmus: monatlich/);
+ assert.match(html,/paymentFrequency:'monthly'/);
+ assert.match(html,/sourceAccountId:selected,dueDay/);
+ assert.match(html,/form\.addEventListener\('submit'/);
+ assert.match(html,/Keine Buchungen importieren, keine gemeinsame Freigabe/);
+});
