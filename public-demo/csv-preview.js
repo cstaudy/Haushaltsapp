@@ -9,7 +9,7 @@
     raw: '', bytes: null, table: null, error: '', delimiter: ';', encoding: 'utf-8', mode: 'amount',
     mapping: {date: -1, label: -1, amount: -1, debit: -1, credit: -1},
     accountId: '', month: localMonth(), openingDate: '', data: null,
-    journalText: '', journalResult: null, categoryOverrides: {}, categoryPage: 0, onConfirmFixed: null
+    journalText: '', journalResult: null, categoryOverrides: {}, categoryPage: 0, categoryUnassignedOnly: false, onConfirmFixed: null
   };
 
   let selectionEpoch = 0;
@@ -649,11 +649,21 @@
         const assignableRows = result.items.filter(item => item.type === 'expense' && ['Neu','Planvorschlag'].includes(item.status) &&
           !recurring.some(candidate => candidate.dates.includes(item.date) && candidate.amount === item.amount &&
             normalize(candidate.label) === normalize(item.label)));
-        const categoryPageCount = Math.max(1,Math.ceil(assignableRows.length/100));
+        const visibleCategoryRows=state.categoryUnassignedOnly ? assignableRows.filter(item=>{
+          const chosen=Object.hasOwn(state.categoryOverrides,item.number) ? state.categoryOverrides[item.number] :
+            suggestExpenseCategory(item.label,state.data.categories || []);
+          return !chosen;
+        }) : assignableRows;
+        const categoryPageCount = Math.max(1,Math.ceil(visibleCategoryRows.length/100));
         state.categoryPage = Math.min(state.categoryPage,categoryPageCount-1);
         html += '<h4>Einzelne Ausgaben zuordnen · nur diese Vorschau</h4><p class="muted">Zuordnungen werden nicht gespeichert und beim Wechsel der CSV-Datei oder CSV-Einstellungen verworfen. Fixkosten-Kandidaten, Umbuchungen und gesperrte Zeilen sind hier nicht zuordenbar.</p>' +
-          (assignableRows.length > 100 ? '<p role="status">Seite ' + (state.categoryPage+1) + ' von ' + categoryPageCount + ' · ' + assignableRows.length + ' zuordenbare Ausgaben. Alle bleiben in der Monatsauswertung enthalten.</p>' : '') +
-          assignableRows.slice(state.categoryPage*100,(state.categoryPage+1)*100).map(item => {
+          '<button type="button" class="btn secondary small" data-csv-category-filter="toggle" aria-pressed="'+
+            (state.categoryUnassignedOnly?'true':'false')+'">'+
+            (state.categoryUnassignedOnly?'Alle Ausgaben zeigen':'Nur nicht zugeordnete zeigen')+'</button>'+
+          '<p role="status">'+visibleCategoryRows.length+' von '+assignableRows.length+' zuordenbaren Ausgaben angezeigt.'+
+            (visibleCategoryRows.length>100?' Seite '+(state.categoryPage+1)+' von '+categoryPageCount+'.':'')+
+            ' Alle Ausgaben bleiben in der Monatsauswertung enthalten.</p>'+
+          visibleCategoryRows.slice(state.categoryPage*100,(state.categoryPage+1)*100).map(item => {
             const suggestion = suggestExpenseCategory(item.label,state.data.categories || []);
             const chosen = Object.hasOwn(state.categoryOverrides,item.number) ? state.categoryOverrides[item.number] : suggestion || '';
             return '<label>' + esc(item.date) + ' · ' + esc(item.label) + ' · ' +
@@ -749,7 +759,7 @@
         const requestEpoch = ++selectionEpoch;
         const file = el.files && el.files[0]; el.value = '';
         if (!file) return;
-        state.error = ''; state.table = null; state.raw = ''; state.bytes = null; state.categoryOverrides = {}; state.categoryPage = 0;
+        state.error = ''; state.table = null; state.raw = ''; state.bytes = null; state.categoryOverrides = {}; state.categoryPage = 0; state.categoryUnassignedOnly = false;
         state.journalText = ''; state.journalResult = null;
         if (file.size <= 0 || file.size > MAX_BYTES || !/\.(csv|txt)$/i.test(file.name)) {
           state.error = 'Nur CSV-/Textdateien bis 1 MB wählen.'; refresh(); return;
@@ -791,7 +801,7 @@
       else if (el.dataset.csvMap) state.mapping[el.dataset.csvMap] = Number(el.value);
       else return;
       ++selectionEpoch;
-      state.categoryOverrides = {}; state.categoryPage = 0;
+      state.categoryOverrides = {}; state.categoryPage = 0; state.categoryUnassignedOnly = false;
       state.journalResult = null;
       if (state.journalText && state.table) {
         try { state.journalResult = previewJournalRestore(state.journalText, buildImportPlan(state.table, state.data, state)); }
@@ -800,6 +810,12 @@
       refresh();
     });
     root.document.addEventListener('click', e => {
+      const filterButton=e.target.closest('[data-csv-category-filter]');
+      if (filterButton) {
+        state.categoryUnassignedOnly=!state.categoryUnassignedOnly;
+        state.categoryPage=0;
+        refresh(); return;
+      }
       const pageButton=e.target.closest('[data-csv-category-page]');
       if (pageButton) {
         state.categoryPage=Math.max(0,state.categoryPage+(pageButton.dataset.csvCategoryPage==='next'?1:-1));
@@ -837,7 +853,7 @@
       }
       if (e.target.id !== 'csv-preview-clear') return;
       ++selectionEpoch;
-      state.raw = ''; state.bytes = null; state.table = null; state.error = ''; state.categoryOverrides = {}; state.categoryPage = 0;
+      state.raw = ''; state.bytes = null; state.table = null; state.error = ''; state.categoryOverrides = {}; state.categoryPage = 0; state.categoryUnassignedOnly = false;
       state.journalText = ''; state.journalResult = null;
       state.mapping = {date:-1,label:-1,amount:-1,debit:-1,credit:-1};
       refresh();
