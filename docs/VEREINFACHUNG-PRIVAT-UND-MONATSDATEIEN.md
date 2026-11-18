@@ -440,3 +440,8 @@
 - Bei Viewport-Breiten bis 390 CSS-Pixel werden Fixkosten- und variable Kostenkarte einspaltig statt zweispaltig angezeigt; bei höchstens 340 Pixeln stapeln sich zusätzlich die oberen Kennzahlen und die Ringdiagramm-Legende.
 - Der Cache-Name des öffentlichen PWA-Service-Workers wurde von `haushaltsplaner-public-demo-v9` auf `haushaltsplaner-public-demo-v10` erhöht. Der bestehende Aktivierungsmechanismus entfernt ältere öffentliche Shell-Caches; lokale Finanzdaten werden dabei nicht angefasst.
 - Zwei CSS-Assertions und eine Cache-Assertion ergänzt. Inline-JavaScript und Testdatei sind syntaktisch gültig; alle 241 statisch ausgewerteten `publicHtml`-Regex-Assertions passen. Ein tatsächlicher Safari-/Chrome-Layouttest und vollständiger CI-Lauf sind weiterhin erforderlich.
+
+## Sparziele vollständig manuell bearbeiten (2026-11-18)
+- Im bestehenden Sparziel-Formular können nun Name, Zielbetrag und bereits zurückgelegter Betrag gemeinsam aktualisiert werden. Zielbetrag muss positiv, Sparbetrag nicht negativ und der Name nicht leer sein (max. 80 Zeichen).
+- Bei einem lokalen Speicherfehler wird der vorherige Zustand wiederhergestellt. Die Änderung erzeugt weder Buchungen noch automatische Überweisungen.
+- PWA-Shell-Assertions angepasst; 244 statisch ausgewertete `publicHtml`-Regex-Assertions passen zum aktuellen HTML. Syntaxprüfung erfolgreich; vollständiger Node-/Browser-/CI-Test bleibt ausstehend.
