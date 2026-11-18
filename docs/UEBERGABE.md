@@ -900,3 +900,6 @@ Die lokale Vorschau zeigt je variabler Kategorie die Beträge der drei ausgewäh
 
 ### 2026-11-18 – Abdeckung der Kategorie-Durchschnitte transparent machen
 Der Dreimonatsvergleich weist jetzt zusätzlich die über alle betrachteten Monate nicht zugeordneten Ausgaben und die getrennt behandelten möglichen Fixkosten aus. So sind Kategorien-Durchschnitte nicht irrtümlich als vollständige Haushaltsausgaben interpretierbar. Eine leere Eingabe verursacht keine Division durch null. Tests prüfen die gesonderten Summen und den leeren Fall. Alle Werte bleiben vorläufig und rein lokal.
+
+### 2026-11-18 – CSV-Zeilen ohne Monatszuordnung sichtbar
+Die lokale Vorschau zeigt zusätzlich zu den Monatsqualitätsindikatoren, wie viele CSV-Zeilen unklar sind (auch fehlende/ungültige Datumsangaben), außerhalb des Dreimonatsfensters liegen oder vor beziehungsweise am Startsaldo-Stichtag ausgeschlossen wurden. Diese Zeilen dürfen nicht stillschweigend in Monatszahlen verschwinden. Bei unklaren Zeilen wird der Kategorie-Dreimonatsvergleich ausdrücklich als unvollständig markiert. Außerhalb des Fensters liegende Zeilen sind hingegen nicht automatisch ein Fehler. Regressionstests prüfen Zähler und leere Eingabe. Keine automatische Buchung oder Speicherung.
