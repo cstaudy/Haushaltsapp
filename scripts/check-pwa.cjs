@@ -300,6 +300,8 @@ assert.match(publicHtml,/HaushaltsCsvImport\.view\(data\s*,\s*candidate\s*=>/);
 const csvPreviewSource=publicRead('csv-preview.js');
 assert.match(csvPreviewSource,/function summarizeMonths\(/);
 assert.match(csvPreviewSource,/function summarizeExpenseCategories\(/);
+assert.match(csvPreviewSource,/function detectIrregularRecurringExpenses\(/);
+assert.match(csvPreviewSource,/Unregelmäßige Wiederholungen · nur Prüfhinweise/);
 assert.match(csvPreviewSource,/function suggestExpenseCategory\(/);
 assert.match(csvPreviewSource,/Variable Ausgaben · Kategorienvorschläge/);
 assert.match(csvPreviewSource,/Mögliche Umbuchungen/);
@@ -318,6 +320,18 @@ assert.equal(categoryDefault.find(x=>x.month==='2026-11').unassigned,1500);
 const categoryCorrected=csvHelper.summarizeExpenseCategories(categoryTable,categoryFixture,categoryConfig,{1:'Haustiere',2:'Lebensmittel'});
 assert.equal(categoryCorrected.find(x=>x.month==='2026-11').categories.Haustiere,2000);
 assert.equal(categoryCorrected.find(x=>x.month==='2026-11').categories.Lebensmittel,1500);
+const irregularTable={headers:['Datum','Text','Betrag'],rows:[
+ ['05.09.2026','Strom Abschlag','-45,00'],
+ ['05.10.2026','Strom Abschlag','-47,00'],
+ ['05.11.2026','Strom Abschlag','-49,00'],
+ ['10.10.2026','Verein Beitrag','-20,00'],
+ ['10.11.2026','Verein Beitrag','-20,00']
+]};
+const irregularConfig={...categoryConfig,month:'2026-11'};
+const irregularHints=csvHelper.detectIrregularRecurringExpenses(irregularTable,categoryFixture,irregularConfig);
+assert.equal(irregularHints.length,2,'Variable amounts and two-month patterns are review hints');
+assert.ok(irregularHints.every(x=>x.createPerformed===false && x.status==='Manuell prüfen'));
+assert.equal(csvHelper.detectRecurringExpenses(irregularTable,categoryFixture,irregularConfig).length,0);
 const categoryCleared=csvHelper.summarizeExpenseCategories(categoryTable,categoryFixture,categoryConfig,{1:''});
 assert.equal(categoryCleared.find(x=>x.month==='2026-11').unassigned,3500);
 
