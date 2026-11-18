@@ -44,3 +44,8 @@
 - Die Dublettenprüfung verwendet die Konto-ID, damit gleiche Buchungsdaten auf verschiedenen Konten getrennt betrachtet werden. Ohne Kontoauswahl bleiben gleichlautende Buchungen mehrdeutig.
 - Die Browser-Demo besitzt weiterhin **keine Benutzeranmeldung und keine verlässliche Privatheit bei gemeinsamem Gerät**. Eine sichere echte Kontoinhaberschaft benötigt Backend-/Mobile-Migration.
 - PDF-Dateien werden noch nicht ausgelesen; lokale PDF-Extraktion/OCR und Tests stehen aus.
+
+## Schritt 5: Fehlertolerante Drei-Dateien-Vorschau
+- Eine unlesbare CSV-Datei verhindert nicht mehr die Auswertung der anderen gültigen Dateien; jede abgewiesene Datei erhält einen eigenen Grund.
+- Prüfhinweise enthalten Dateinamen und soweit vorhanden Zeilenangaben. Die Oberfläche begrenzt die angezeigten Einzelhinweise auf 15, zeigt aber die Gesamtzahl.
+- Keine Änderungen an bestehenden Konten/Buchungen, kein Upload an einen Server, keine PDF-Auswertung. Die Vorschau bleibt ausdrücklich ungeprüft und für fiktive Testdaten.
