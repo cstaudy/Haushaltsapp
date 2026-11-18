@@ -8,7 +8,7 @@
   const state = {
     raw: '', bytes: null, table: null, error: '', delimiter: ';', encoding: 'utf-8', mode: 'amount',
     mapping: {date: -1, label: -1, amount: -1, debit: -1, credit: -1},
-    accountId: '', month: localMonth(), data: null
+    accountId: '', month: localMonth(), openingDate: '', data: null
   };
 
   function localMonth() {
@@ -111,6 +111,8 @@
       throw Error('Bitte die benötigten CSV-Spalten eindeutig zuordnen');
     }
     const [start, end] = monthRange(month);
+    const openingDate = config.openingDate || '';
+    if (openingDate && !validDate(openingDate)) throw Error('Ungültiger Startsaldo-Stichtag');
     const seenRows = new Set();
     const items = table.rows.map((row, index) => {
       let item = {number: index + 1, date: '', label: '', amount: 0, type: '', status: 'Unklar', reason: ''};
@@ -140,6 +142,9 @@
         item.status = 'Duplikatverdacht'; item.reason = 'Gleicher Umsatz mehrfach in dieser CSV-Datei'; return item;
       }
       seenRows.add(fingerprint);
+      if (openingDate && date <= openingDate) {
+        item.status = 'Vor Startsaldo'; item.reason = 'Buchung am oder vor dem Startsaldo-Stichtag; niemals zusätzlich aufaddieren'; return item;
+      }
       if (date.slice(0, 7) < start || date.slice(0, 7) > end) {
         item.status = 'Außerhalb Zeitraum'; item.reason = 'Nicht im gewählten Dreimonatsfenster'; return item;
       }
@@ -183,7 +188,8 @@
       '<label>Zeichenkodierung<select id="csv-preview-encoding">' +
       [['utf-8','UTF-8'],['windows-1252','Windows-1252 (ältere Bank-CSV)'],['iso-8859-1','ISO-8859-1']].map(p => '<option value="' + p[0] + '"' + (state.encoding === p[0] ? ' selected' : '') + '>' + p[1] + '</option>').join('') +
       '</select></label>' +
-      '<label>Endmonat des Dreimonatszeitraums<input id="csv-preview-month" type="month" value="' + esc(state.month) + '"></label>';
+      '<label>Endmonat des Dreimonatszeitraums<input id="csv-preview-month" type="month" value="' + esc(state.month) + '"></label>' +
+      '<label>Startsaldo-Stichtag (optional; Tag des bereits enthaltenen Kontostands)<input id="csv-preview-opening-date" type="date" value="' + esc(state.openingDate) + '"></label>';
     if (state.table) {
       html += '<p class="muted">' + state.table.rows.length + ' CSV-Zeilen eingelesen (nur im Arbeitsspeicher). Spalten bitte ausdrücklich zuordnen.</p>' +
         '<label>Haushaltskonto<select id="csv-preview-account"><option value="">Konto wählen</option>' +
@@ -208,7 +214,7 @@
       html += '<button type="button" class="btn secondary small" id="csv-preview-clear">CSV-Vorschau verwerfen</button>';
     }
     if (state.error) html += '<p role="alert">' + esc(state.error) + '</p>';
-    return html + '<p class="muted">Diese Funktion analysiert nur lokale CSV-Dateien. Es gibt bewusst keinen Übernehmen-Knopf; ungeprüfte und historische Umsätze verändern keine Kontostände.</p></section>';
+    return html + '<p class="muted">Diese Funktion analysiert nur lokale CSV-Dateien. Es gibt bewusst keinen Übernehmen-Knopf; der optionale Startsaldo-Stichtag wird nur zur Prüfung verwendet und nicht gespeichert. Ungeprüfte und historische Umsätze verändern keine Kontostände.</p></section>';
   }
   function refresh() {
     const slot = root && root.document.getElementById('csv-preview-root');
@@ -253,6 +259,7 @@
           state.mapping = {date:-1,label:-1,amount:-1,debit:-1,credit:-1};
         }
       } else if (el.id === 'csv-preview-month') state.month = el.value;
+      else if (el.id === 'csv-preview-opening-date') state.openingDate = el.value;
       else if (el.id === 'csv-preview-account') state.accountId = el.value;
       else if (el.id === 'csv-preview-mode') state.mode = el.value;
       else if (el.dataset.csvMap) state.mapping[el.dataset.csvMap] = Number(el.value);
