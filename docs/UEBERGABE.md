@@ -1027,3 +1027,8 @@ Ein fachlicher Fehler wurde behoben: Die gemeinsame Monatsvorschau war bislang n
 ## 2026-11-19 – Nicht lesbare PDF-Dateien in gemischten Importen berücksichtigen
 
 Wenn PDF.js eine ausgewählte PDF nicht auslesen konnte, wurden diese Dateien bisher nicht in `pdfParsed` aufgenommen. Bei gemischter CSV/PDF-Auswahl konnten deshalb die verbliebenen CSV-Summen ohne ausreichend deutliche Warnung erscheinen. Der Import zählt jetzt fehlgeschlagene PDF-Extraktionen und kennzeichnet die gemeinsame Auswertung als unvollständig; auch bei ausschließlich erfolgreichem CSV-Anteil gibt es eine ausdrückliche Warnung. Statischer Regressionstest ergänzt. CI weiterhin ohne Runner, keine Live-Änderung.
+
+
+## 2026-11-19 – Verständliche Vorschau auf dem iPhone
+
+Hinweistext für gemischte CSV/PDF-Vorschau korrigiert: Es wird nicht mehr behauptet, dass ausgeblendete CSV-Einzelsummen unten sichtbar seien. Stattdessen erklärt die Oberfläche eindeutig, dass CSV- und PDF-Zwischensummen nicht zur gemeinsamen Monatsübersicht addiert werden dürfen. Statischen Regressionstest ergänzt. Noch nicht lokal oder durch CI ausgeführt; Live-App unverändert.

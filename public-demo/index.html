@@ -472,7 +472,7 @@ document.addEventListener('change',async e=>{
   if(!combined.months.length)messages.push('Keine eindeutig auswertbaren Buchungen. Keine Übernahme.');
   const heading=document.createElement('h3');heading.textContent='Gemeinsame CSV/PDF-Monatsvorschau · maßgeblich';output.prepend(heading);
   const summary=document.createElement('section');summary.className='card';
-  const warning=document.createElement('p');warning.className='muted';warning.textContent='Nur Vorschau. Identische Buchungen werden auch zwischen CSV und PDF ausgeschlossen. CSV-Einzelsummen unten sind keine zusätzlichen Ausgaben oder Einnahmen.'+(incomplete?' Achtung: Unklare, ausgeschlossene oder nicht lesbare Zeilen – gemeinsame Summen unvollständig; Originalauszüge prüfen.':'');summary.appendChild(warning);
+  const warning=document.createElement('p');warning.className='muted';warning.textContent='Nur Vorschau. Identische Buchungen werden auch zwischen CSV und PDF ausgeschlossen. CSV- und PDF-Zwischensummen dürfen nicht zur gemeinsamen Monatsübersicht addiert werden.'+(incomplete?' Achtung: Unklare, ausgeschlossene oder nicht lesbare Zeilen – gemeinsame Summen unvollständig; Originalauszüge prüfen.':'');summary.appendChild(warning);
   for(const m of combined.months){const line=document.createElement('p');line.textContent=m.month+' · '+m.count+' Buchungen · Einnahmen '+eur(m.incomeCents)+' · Ausgaben '+eur(m.expenseCents);summary.appendChild(line);}
   if(combined.issues.length){const conflict=document.createElement('p');conflict.textContent=combined.issues.length+' Buchungen wegen Konflikten ausgeschlossen – Originalauszüge prüfen.';summary.appendChild(conflict);}
   heading.after(summary);

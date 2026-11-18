@@ -70,3 +70,9 @@ test('Unreadable PDF in a mixed selection cannot silently produce a complete CSV
  assert.match(html,/PDF-Datei\(en\) konnten nicht ausgewertet werden/);
  assert.match(html,/unreadablePdfCount>0\|\|csvParsed\.length/);
 });
+
+test('Mixed import does not claim hidden CSV standalone totals are shown',()=>{
+ const html=fs.readFileSync(path.join(root,'public-demo/index.html'),'utf8');
+ assert.doesNotMatch(html,/CSV-Einzelsummen unten/);
+ assert.match(html,/CSV- und PDF-Zwischensummen dürfen nicht zur gemeinsamen Monatsübersicht addiert werden/);
+});
