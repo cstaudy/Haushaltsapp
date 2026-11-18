@@ -49,9 +49,10 @@ function parseFile(file){
 }
 function summarize(files){
  if(!Array.isArray(files)||files.length<1||files.length>3)throw Error('Bitte ein bis drei Dateien auswählen');
- const parsed=files.map(parseFile);
- const grouped=periods.groupStatements(parsed);
- return {months:grouped.months,issues:[...parsed.flatMap(f=>f.issues.map(reason=>({file:f.name,reason}))),...grouped.issues],files:parsed.map(f=>({name:f.name,rows:f.rows.length,accountId:f.accountId})),readOnly:true};
+ const parsed=[],rejected=[];
+ files.forEach(f=>{try{parsed.push(parseFile(f));}catch(err){rejected.push({name:String(f&&f.name||'Datei').slice(0,100),reason:String(err&&err.message||'Unbekannter Fehler')});}});
+ const grouped=parsed.length?periods.groupStatements(parsed):{months:[],issues:[]};
+ return {months:grouped.months,issues:[...parsed.flatMap(f=>f.issues.map(reason=>({file:f.name,reason}))),...grouped.issues.map(issue=>({...issue,file:parsed[issue.file]?.name||issue.file}))],files:parsed.map(f=>({name:f.name,rows:f.rows.length,accountId:f.accountId})),rejected,readOnly:true};
 }
 return {chooseMapping,parseFile,summarize};
 });
