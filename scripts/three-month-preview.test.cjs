@@ -6,3 +6,5 @@ test('Drei CSV-Dateien nach Buchungsdatum statt Dateiname gruppieren',()=>{
 });
 test('Ungültige Beträge werden nicht umgewandelt',()=>{const r=preview.summarize([f('test.csv','Datum;Text;Betrag\n01.11.2026;Fehler;12EUR34\n02.11.2026;OK;-5,00')]);assert.equal(r.months[0].count,1);assert.equal(r.issues.length,1)});
 test('Unbekannte Spalten und mehr als drei Dateien ablehnen',()=>{assert.throws(()=>preview.summarize([f('x.csv','a;b\n1;2')]));assert.throws(()=>preview.summarize([f('x.csv','Datum;Text;Betrag\n01.11.2026;x;1,00'),f('x.csv','Datum;Text;Betrag\n01.11.2026;x;1,00'),f('x.csv','Datum;Text;Betrag\n01.11.2026;x;1,00'),f('x.csv','Datum;Text;Betrag\n01.11.2026;x;1,00')]))});
+
+test('Kontozuordnung bleibt in Vorschau und beeinflusst Dublettenprüfung',()=>{const one=f('eins.csv','Datum;Text;Betrag\n01.11.2026;Test;-1,00'),two=f('zwei.csv','Datum;Text;Betrag\n01.11.2026;Test;-1,00');one.accountId='privat-1';two.accountId='privat-2';const r=preview.summarize([one,two]);assert.equal(r.months[0].count,2);assert.equal(r.issues.length,0);assert.deepEqual(r.files.map(x=>x.accountId),['privat-1','privat-2']);});
