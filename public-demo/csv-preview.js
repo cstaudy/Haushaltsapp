@@ -230,12 +230,12 @@
     const unclear=review.items.filter(item=>item.status==='Unklar');
     const undated=unclear.filter(item=>!item.date).length;
     const datedUnclear=unclear.length-undated;
-    const reasons={};
+    const reasons=new Map();
     for (const item of unclear) {
       const reason=item.reason || 'Grund nicht angegeben';
-      reasons[reason]=(reasons[reason] || 0)+1;
+      reasons.set(reason,(reasons.get(reason) || 0)+1);
     }
-    const reasonCounts=Object.entries(reasons).sort((a,b)=>b[1]-a[1] || a[0].localeCompare(b[0],'de'))
+    const reasonCounts=[...reasons.entries()].sort((a,b)=>b[1]-a[1] || a[0].localeCompare(b[0],'de'))
       .map(([reason,count])=>({reason,count}));
     const outside=review.items.filter(item=>item.status==='Außerhalb Zeitraum').length;
     const beforeOpening=review.items.filter(item=>item.status==='Vor Startsaldo').length;
