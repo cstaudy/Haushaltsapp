@@ -405,3 +405,8 @@
 - Alle Werte werden aus den vorhandenen lokalen Daten für den ausgewählten Monat berechnet; keine Referenzbild-Beträge und keine zusätzlichen Bankbuchungen. Rücklagen sind ausdrücklich keine Ist-Zahlungen. Ohne Buchungen zeigt der Ring einen neutralen Hintergrund.
 - Die ursprüngliche detaillierte Startübersicht bleibt vorerst darunter erhalten, damit bestehende Funktionen nicht verloren gehen. Der mobile Zwei-Spalten-Entwurf muss noch auf echten Geräten auf Lesbarkeit geprüft werden.
 - PWA-Shell-Prüfungen um die neuen Dashboard-Elemente ergänzt. Vollständiger Browser- und CI-Test weiterhin offen; sichere Mehrbenutzertrennung, Synchronisierung und automatische PDF-Erkennung sind nicht Teil dieser Demo.
+
+## Sparpotenzial-Karte nach Designvorlage (2026-11-18)
+- Die Startseite zeigt nun für maximal fünf Kategorien mit angelegtem variablem Monatsbudget den Ist-Betrag und den verbleibenden Spielraum beziehungsweise die Budgetüberschreitung. Rot kennzeichnet Überschreitungen, grün verbleibende Budgets.
+- Ohne variable Monatsbudgets wird die Karte nicht angezeigt; keine fiktiven Werte oder automatische Sparversprechen. Nur Buchungen ohne Fixkostenzuordnung fließen in den Vergleich ein.
+- JavaScript-Syntax des aktuellen Inline-Skripts geprüft und PWA-Shell-Assertions ergänzt. Ein vollständiger Browser- und CI-Lauf steht weiterhin aus.
