@@ -810,3 +810,6 @@ Die Startseite zeigt zusätzlich den Monatssaldo (Ist-Einnahmen minus Ist-Ausgab
 
 ### 2026-11-18 – Dashboard-Monatsnavigation
 Die Startseite erhält ein Monatsfeld (`home-month`). Es verwendet dieselbe validierte Monatsauswahl (`selectedMonth`) wie die Finanz- und Fixkostenbereiche. Dadurch wechseln die Ist-/Plan-Kennzahlen und der Monatssaldo zusammen; berechnete Kontostände bleiben unabhängig vom Monatsfilter als aktuelle lokale Vorschau gekennzeichnet. Keine neuen Speicherfelder und keine Bankanbindung.
+
+### 2026-11-18 – Fixkostenstatus direkt auf der Startseite
+Dashboard listet pro Fixkostenposition geplanten Betrag, ausdrücklich zugeordnete Zahlungen im gewählten Monat und verbleibenden offenen Betrag. Summen basieren auf `fixedActual` und `monthSummary`; nicht zugeordnete Ausgaben werden nicht automatisch als bezahlt interpretiert. Ein Direktlink führt in `Mehr → Abos & Fixkosten`. Keine neuen Datenfelder oder Buchungsänderungen.
