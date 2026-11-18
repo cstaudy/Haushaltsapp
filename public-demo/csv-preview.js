@@ -270,7 +270,7 @@
   // Feiertage werden bewusst NICHT geraten.
   function matchesMonthlyBookingDays(dates) {
     const days = dates.map(date=>Number(date.slice(8)));
-    if (Math.max(...days)-Math.min(...days)<=4) return true;
+    if (Math.max(...days)-Math.min(...days)<=1) return true;
     for (let nominal=1;nominal<=31;nominal++) {
       if (dates.every(date=>{
         const [year,month,day]=date.split('-').map(Number);
