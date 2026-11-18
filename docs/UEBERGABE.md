@@ -795,3 +795,6 @@ Die CSV-Vorschau hat jetzt ein lokales JSON-Dateifeld für das Importjournal (ma
 
 ### 2026-11-18 – Veraltete asynchrone Dateiladevorgänge ignorieren
 CSV- und Journal-Dateileser erhalten eine gemeinsame Auswahlgeneration (`selectionEpoch`). Nach einer neuen Dateiauswahl, Änderung der Prüfparameter oder Verwerfen der Vorschau wird die Generation erhöht. Ein später fertiggestellter älterer Lesevorgang darf den Zustand nicht mehr überschreiben. Regressionstest prüft die Schutzstellen; weiterhin keine Persistenz und kein Upload.
+
+### 2026-11-18 – Auch verspätete Lesefehler verwerfen
+Der Generationenvergleich für asynchrone CSV-/Journal-Dateiauswahl gilt jetzt ebenfalls im Fehlerpfad (`catch`). Ein Fehler eines älteren, inzwischen überholten Dateilesers darf weder die neue Vorschau löschen noch eine veraltete Fehlermeldung anzeigen. Regressionstest ergänzt. Keine Persistenz.
