@@ -8,7 +8,9 @@ function matchingHeaders(headers,terms){
 function chooseMapping(headers){
  const date=matchingHeaders(headers,[/^buchungsdatum$/,/^buchungstag$/,/^datum$/,/^date$/,/^booking[ ._-]?date$/]);
  const label=matchingHeaders(headers,[/^verwendungszweck$/,/^buchungstext$/,/^buchung(?:sart|sdetails)?$/,/^beschreibung$/,/^text$/,/^description$/,/^empfaenger/,/^beguenstigter/,/^merchant$/]);
- const amount=matchingHeaders(headers,[/^betrag(?:\s*\(.*\))?$/,/^amount$/,/^umsatz(?:\s*\(.*\))?$/]);
+ // Ohne Wechselkurs dürfen fremde Währungen nicht als Euro summiert werden.
+ const amount=matchingHeaders(headers,[/^betrag(?:\s*\(\s*(?:eur|€)\s*\))?$/,/^amount$/,/^umsatz(?:\s*\(\s*(?:eur|€)\s*\))?$/]);
+ if(headers.some(h=>/^(?:betrag|umsatz|amount)\s*\([^)]*\)$/i.test(String(h).trim())&&!/^(?:betrag|umsatz|amount)\s*\(\s*(?:eur|€)\s*\)$/i.test(String(h).trim())))return null;
  const debit=matchingHeaders(headers,[/^soll(?:betrag)?$/,/^debit$/,/^belastung$/]);
  const credit=matchingHeaders(headers,[/^haben(?:betrag)?$/,/^credit$/,/^gutschrift$/]);
  // Mehrere mögliche Datums-, Text- oder Betragsspalten dürfen nicht stillschweigend
