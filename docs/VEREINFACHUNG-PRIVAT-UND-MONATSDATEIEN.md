@@ -425,3 +425,8 @@
 - Bei einer direkten Gegenprüfung aller `assert.match`-/`assert.doesNotMatch`-Ausdrücke für `publicHtml` in `scripts/check-pwa.cjs` wurde eine falsche Erwartung entdeckt: `Variable Ausgaben · Ist` statt der tatsächlich gerenderten Überschrift `Variable Ausgaben`. Die Assertion wurde korrigiert; danach stimmten alle 234 auf `publicHtml` bezogenen regulären Ausdrücke mit dem HTML-Quelltext überein.
 - Dies ist eine statische Gegenprüfung, **kein** vollständiger `node scripts/check-pwa.cjs`-Lauf und kein Browsertest.
 - GitHub-Actions-Run `44405486362` zum vorherigen Stand meldete `failure` für `backend` und `pwa`. Die Job-Step-Abfragen lieferten keine Schritte und die Artefaktliste war leer; eine belastbare Ursache für beide Jobfehler ist deshalb noch nicht belegt. Ein grüner CI-Lauf nach der Korrektur wurde nicht nachgewiesen.
+
+## Sparziel-Fortschritt nachträglich ändern (2026-11-18)
+- Pro Sparziel kann der manuell angegebene bereits zurückgelegte Betrag über ein eigenes Formular aktualisiert werden. Negative/ungültige Beträge werden abgelehnt; das bestehende Sparziel wird nur lokal geändert und bei Speicherfehler zurückgesetzt.
+- Die Aktualisierung verändert weder Konten noch Buchungen und überweist kein Geld. Fortschritt kann auch oberhalb des Zielbetrags liegen; die visuelle Fortschrittsleiste bleibt bei 100 % begrenzt, die Euro-Werte bleiben sichtbar.
+- Inline-JavaScript und die Syntax von `scripts/check-pwa.cjs` geprüft; alle 237 statisch ausgewerteten `publicHtml`-Regex-Assertions entsprechen dem aktuellen HTML. Ein kompletter Node-Testlauf und ein echter mobiler Browsertest sind damit nicht ersetzt.
