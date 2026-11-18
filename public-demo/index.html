@@ -187,11 +187,12 @@ document.addEventListener('change',async e=>{
    const result=ThreeMonthPreview.summarize(prepared);
    messages.push('CSV-Vorschau (nicht gebucht):');
    result.months.forEach(m=>messages.push(m.month+' · '+m.from+' bis '+m.to+' · '+m.count+' Buchungen · Einnahmen '+eur(m.incomeCents)+' · Ausgaben '+eur(m.expenseCents)));
+   output.innerHTML='<h3>Monatsübersicht · nur Vorschau</h3>'+result.months.map(m=>'<section class="card"><strong>'+esc(m.month)+'</strong><p class="muted">'+esc(m.from)+' bis '+esc(m.to)+' · '+m.count+' eindeutige Buchungen</p><div class="row"><span>Einnahmen</span><strong>'+eur(m.incomeCents)+'</strong></div><div class="row"><span>Ausgaben</span><strong>'+eur(m.expenseCents)+'</strong></div></section>').join('')+'<p class="muted" id="starter-file-notes"></p>';
    result.files.forEach(f=>messages.push(f.name+': '+f.rows+' geprüfte Zeilen'));
    if(result.issues.length)messages.push(result.issues.length+' Zeilen/Hinweise müssen geprüft werden (u. a. mögliche Duplikate).');
   }catch(err){messages.push('CSV-Prüfung: '+String(err.message||'Datei nicht lesbar'));}
  }
- output.textContent=messages.join('\n');
+ const notes=output.querySelector('#starter-file-notes');if(notes)notes.textContent=messages.join('\n');else output.textContent=messages.join('\n');
 });
 render();
 </script><script>
