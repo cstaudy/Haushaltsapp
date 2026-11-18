@@ -36,9 +36,24 @@
     return validDate(value) ? value : null;
   }
   function parseAmount(raw) {
-    let s = String(raw == null ? '' : raw).trim().replace(/\s*(?:€|EUR)\s*/gi, '').replace(/\s/g, '');
+    // Währungssymbole nur am Rand erlauben: "12EUR34" darf nicht zu 1234 werden.
+    // Tausender-Leerzeichen nur in korrekten Dreiergruppen akzeptieren.
+    let s = String(raw == null ? '' : raw).trim().replace(/[\u00a0\u202f]/g, ' ');
+    const currencyMatches = s.match(/€|EUR/gi) || [];
+    if (currencyMatches.length > 1) return null;
+    if (/^(?:€|EUR)/i.test(s)) {
+      s = s.replace(/^(?:€|EUR)\s*/i, '').trim();
+    } else if (/^[+-]\s*(?:€|EUR)/i.test(s)) {
+      s = s.replace(/^([+-])\s*(?:€|EUR)\s*/i, '$1').trim();
+    } else if (/(?:€|EUR)$/i.test(s)) {
+      s = s.replace(/\s*(?:€|EUR)$/i, '').trim();
+    } else if (currencyMatches.length) return null;
     const sign = s[0] === '-' ? -1 : 1;
-    if (s[0] === '-' || s[0] === '+') s = s.slice(1);
+    if (s[0] === '-' || s[0] === '+') s = s.slice(1).trim();
+    if (/\s/.test(s)) {
+      if (!/^\d{1,3}(?: \d{3})+(?:[,.]\d{2})?$/.test(s)) return null;
+      s = s.replace(/ /g, '');
+    }
     if (/^\d{1,3}(?:\.\d{3})+,\d{2}$/.test(s)) s = s.replace(/\./g, '').replace(',', '.');
     else if (/^\d{1,3}(?:,\d{3})+\.\d{2}$/.test(s)) s = s.replace(/,/g, '');
     else if (/^\d+(?:[,.]\d{2})?$/.test(s)) s = s.replace(',', '.');
