@@ -117,3 +117,11 @@ test('Manuell verschobene Zahlung erscheint nicht doppelt in Einzelmonatsübersi
  assert.equal(december.status,'unconfirmed');
  assert.equal(timeline(p,[e],'2026-12',2,manual).reduce((sum,x)=>sum+x.paidCents,0),4999);
 });
+
+test('Kalenderprüfung berücksichtigt Jahrhundert-Schaltjahre korrekt',()=>{
+ const old={...plan,startMonth:'1900-01'};
+ assert.equal(summary(old,[entry('1900-02-29',4999)],'1900-02').status,'unconfirmed');
+ const leap={...plan,startMonth:'2000-01'};
+ assert.equal(summary(leap,[entry('2000-02-29',4999)],'2000-02').status,'matched');
+ assert.equal(summary(plan,[entry('0000-02-29',4999)],'2026-02').status,'unconfirmed');
+});
