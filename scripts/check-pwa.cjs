@@ -100,6 +100,11 @@ assert.match(publicHtml,/const receiptImage=\(id,mode,file\)=>/);
 assert.match(publicHtml,/const receiptImageKeys=\(\)=>/);
 assert.match(publicHtml,/id="cleanup-receipts"/);
 assert.match(publicHtml,/id="show-receipt-archive"/);
+assert.match(publicHtml,/data-tab="receipts"/);
+assert.match(publicHtml,/id="planned-income"/);
+assert.match(publicHtml,/Monatsplan/);
+assert.match(publicHtml,/Beleggalerie/);
+
 assert.match(publicHtml,/data-action="detach-receipt"/);
 assert.match(publicHtml,/if\(act==='delete-archived-receipt'\)/);
 assert.match(publicHtml,/readReceiptArchive\(\)\]\.map/);
