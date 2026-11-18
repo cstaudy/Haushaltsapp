@@ -891,3 +891,6 @@ Die strenge CSV-Fixkostenmustererkennung berücksichtigt nur Zeilen mit Status `
 
 ### 2026-11-18 – Datenqualität je CSV-Bankmonat
 Die CSV-Vorschau weist je Monat gesondert aus, ob keine CSV-Umsätze vorliegen, ungeklärte/ausgeschlossene Zeilen oder mögliche Umbuchungen offen sind, oder keine offenen Prüfposten festgestellt wurden. Der Hinweis ist ausdrücklich keine Vollständigkeitsgarantie für einen Bankauszug; auch ein rechnerisch korrekter Kontrollabgleich beweist nicht, dass die Bankdatei vollständig ist. Tests prüfen leere, offene und ohne offene Prüfposten dargestellte Monate. Keine Buchung, keine Speicherung.
+
+### 2026-11-18 – Paginierte manuelle CSV-Kategorienzuordnung
+Bei mehr als 100 geeigneten Ausgaben zeigt die Vorschau die Anzahl und Seitenposition sowie Navigation für jeweils 100 Zeilen. Alle geeigneten CSV-Ausgaben können so nacheinander manuell einer bestehenden Kategorie oder „Nicht zugeordnet“ zugewiesen werden. Die Monatsauswertung berücksichtigt auch Zeilen auf anderen Seiten; Zuordnungen bleiben ausschließlich im Arbeitsspeicher. Bei neuer Datei oder veränderten CSV-Einstellungen werden Zuordnungen und Seitenauswahl zurückgesetzt. Keine automatische Buchung.
