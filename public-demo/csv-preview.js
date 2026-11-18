@@ -8,7 +8,8 @@
   const state = {
     raw: '', bytes: null, table: null, error: '', delimiter: ';', encoding: 'utf-8', mode: 'amount',
     mapping: {date: -1, label: -1, amount: -1, debit: -1, credit: -1},
-    accountId: '', month: localMonth(), openingDate: '', data: null
+    accountId: '', month: localMonth(), openingDate: '', data: null,
+    journalText: '', journalResult: null
   };
 
   function localMonth() {
@@ -330,6 +331,13 @@
       '<label>Endmonat des Dreimonatszeitraums<input id="csv-preview-month" type="month" value="' + esc(state.month) + '"></label>' +
       '<label>Startsaldo-Stichtag (optional; Tag des bereits enthaltenen Kontostands)<input id="csv-preview-opening-date" type="date" value="' + esc(state.openingDate) + '"></label>';
     if (state.table) {
+      html += '<label>Importjournal als JSON prüfen (nur Simulation, maximal 1 MB)<input id="csv-preview-journal-file" type="file" accept=".json,application/json"></label>';
+      if (state.journalResult) {
+        const j = state.journalResult;
+        html += '<p class="muted" role="status">Journalprüfung: ' + esc(j.journalEntries) +
+          ' bekannte Schlüssel · ' + esc(j.candidateCount) + ' mögliche Kandidaten · ' +
+          esc(j.blockedCount) + ' gesperrt. Keine Wiederherstellung, keine Buchung.</p>';
+      }
       let auditReady = false;
       html += '<p class="muted">' + state.table.rows.length + ' CSV-Zeilen eingelesen (nur im Arbeitsspeicher). Spalten bitte ausdrücklich zuordnen.</p>' +
         '<label>Haushaltskonto<select id="csv-preview-account"><option value="">Konto wählen</option>' +
@@ -371,10 +379,28 @@
   if (root && root.document) {
     root.document.addEventListener('change', async e => {
       const el = e.target;
+      if (el.id === 'csv-preview-journal-file') {
+        const file = el.files && el.files[0]; el.value = '';
+        state.error = ''; state.journalResult = null; state.journalText = '';
+        if (!file) return;
+        if (!state.table || !state.data || file.size <= 0 || file.size > MAX_BYTES ||
+            !/\.json$/i.test(file.name)) {
+          state.error = 'Erst CSV zuordnen und eine Journal-JSON-Datei bis 1 MB wählen.';
+          refresh(); return;
+        }
+        try {
+          const text = await file.text();
+          const plan = buildImportPlan(state.table, state.data, state);
+          const result = previewJournalRestore(text, plan);
+          state.journalText = text; state.journalResult = result;
+        } catch (err) { state.error = err.message; }
+        refresh(); return;
+      }
       if (el.id === 'csv-preview-file') {
         const file = el.files && el.files[0]; el.value = '';
         if (!file) return;
         state.error = ''; state.table = null; state.raw = ''; state.bytes = null;
+        state.journalText = ''; state.journalResult = null;
         if (file.size <= 0 || file.size > MAX_BYTES || !/\.(csv|txt)$/i.test(file.name)) {
           state.error = 'Nur CSV-/Textdateien bis 1 MB wählen.'; refresh(); return;
         }
@@ -410,6 +436,11 @@
       else if (el.id === 'csv-preview-mode') state.mode = el.value;
       else if (el.dataset.csvMap) state.mapping[el.dataset.csvMap] = Number(el.value);
       else return;
+      state.journalResult = null;
+      if (state.journalText && state.table) {
+        try { state.journalResult = previewJournalRestore(state.journalText, buildImportPlan(state.table, state.data, state)); }
+        catch (err) { state.error = err.message; }
+      }
       refresh();
     });
     root.document.addEventListener('click', e => {
@@ -430,6 +461,7 @@
       }
       if (e.target.id !== 'csv-preview-clear') return;
       state.raw = ''; state.bytes = null; state.table = null; state.error = '';
+      state.journalText = ''; state.journalResult = null;
       state.mapping = {date:-1,label:-1,amount:-1,debit:-1,credit:-1};
       refresh();
     });
