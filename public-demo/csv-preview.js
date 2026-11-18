@@ -297,9 +297,10 @@
     const incomplete=coverage.some(x=>x.empty || !x.ready);
     const incompleteMonths=coverage.filter(x=>x.empty || !x.ready).map(x=>x.month);
     const unassignedTotal=categoryMonths.reduce((sum,m)=>sum+(m.unassigned || 0),0);
+    const unassignedMonths=categoryMonths.filter(m=>m.unassigned>0).map(m=>({month:m.month,amount:m.unassigned}));
     const fixedCandidateTotal=categoryMonths.reduce((sum,m)=>sum+(m.fixedCandidates || 0),0);
     const names=[...new Set(categoryMonths.flatMap(x=>Object.keys(x.categories)))].sort((a,b)=>a.localeCompare(b,'de'));
-    return {months,incomplete,incompleteMonths,unassignedTotal,fixedCandidateTotal,rows:names.map(category=>{
+    return {months,incomplete,incompleteMonths,unassignedTotal,unassignedMonths,fixedCandidateTotal,rows:names.map(category=>{
       const amounts=categoryMonths.map(x=>x.categories[category] || 0);
       const total=amounts.reduce((sum,amount)=>sum+amount,0);
       return {category,amounts,total,average:categoryMonths.length ? Math.round(total/categoryMonths.length) : 0};
@@ -617,7 +618,9 @@
             (trends.incompleteMonths.length?' Leere oder ungeklärte Bankmonate: '+trends.incompleteMonths.map(esc).join(', ')+'.':'')+
             (unallocated.undated?' Zusätzlich '+unallocated.undated+' unklare CSV-Zeile(n) ohne gültiges Datum, die nicht sicher einem Monat zugeordnet werden können.':'')
             :' Auch ohne offene Prüfposten ist die Vollständigkeit der Bankdatei nicht garantiert.')+
-          (trends.unassignedTotal?' Nicht zugeordnet: '+(trends.unassignedTotal/100).toLocaleString('de-AT',{style:'currency',currency:'EUR'})+' – Kategorien-Durchschnitte decken nicht alle variablen Ausgaben ab.':'')+
+          (trends.unassignedTotal?' Nicht zugeordnet: '+(trends.unassignedTotal/100).toLocaleString('de-AT',{style:'currency',currency:'EUR'})+
+            ' ('+trends.unassignedMonths.map(m=>esc(m.month)+': '+(m.amount/100).toLocaleString('de-AT',{style:'currency',currency:'EUR'})).join(' · ')+
+            ') – Kategorien-Durchschnitte decken nicht alle variablen Ausgaben ab.':'')+
           (trends.fixedCandidateTotal?' Mögliche Fixkosten separat: '+(trends.fixedCandidateTotal/100).toLocaleString('de-AT',{style:'currency',currency:'EUR'})+'.':'')+'</p>' +
           trends.rows.map(row=>'<div class="transaction-line"><div><strong>'+esc(row.category)+'</strong><div class="muted">'+
             row.amounts.map((amount,index)=>esc(trends.months[index])+': '+(amount/100).toLocaleString('de-AT',{style:'currency',currency:'EUR'})).join(' · ')+
