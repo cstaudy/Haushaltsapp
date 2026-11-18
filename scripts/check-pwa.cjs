@@ -316,6 +316,7 @@ assert.match(csvPreviewSource,/Spannweite:/);
 assert.match(csvPreviewSource,/Median /);
 assert.match(csvPreviewSource,/trends\.unassignedMonths\.map/);
 assert.match(csvPreviewSource,/unassignedCount\+\+/);
+assert.match(csvPreviewSource,/trends\.unassignedRowCount/);
 assert.match(csvPreviewSource,/unklare CSV-Zeile\(n\) ohne gültiges Datum, die nicht sicher einem Monat zugeordnet werden können/);
 assert.match(csvPreviewSource,/if \(unallocated\.undated\) trends\.incomplete=true/);
 assert.match(csvPreviewSource,/Abgleich · Haushaltsausgaben je Monat/);
@@ -501,12 +502,14 @@ const incompleteCategoryTrend=csvHelper.summarizeCategoryTrends([
  {month:'2026-10',categories:{},unassigned:100,fixedCandidates:0}
 ],[{empty:false,ready:true},{empty:false,ready:true}]);
 assert.equal(incompleteCategoryTrend.unassignedTotal,500);
+assert.equal(incompleteCategoryTrend.unassignedRowCount,0);
 assert.deepEqual(incompleteCategoryTrend.unassignedMonths,[{month:'2026-09',amount:400,count:0},{month:'2026-10',amount:100,count:0}]);
 assert.equal(incompleteCategoryTrend.fixedCandidateTotal,500);
 const countedTrend=csvHelper.summarizeCategoryTrends([
  {month:'2026-09',categories:{},unassigned:800,unassignedCount:3},
  {month:'2026-10',categories:{},unassigned:200,unassignedCount:1}
 ],[{month:'2026-09',ready:true},{month:'2026-10',ready:true}]);
+assert.equal(countedTrend.unassignedRowCount,4);
 assert.deepEqual(countedTrend.unassignedMonths,[
  {month:'2026-09',amount:800,count:3},{month:'2026-10',amount:200,count:1}
 ]);
