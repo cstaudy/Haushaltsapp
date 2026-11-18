@@ -405,7 +405,7 @@ assert.equal(categoryCleared.find(x=>x.month==='2026-11').unassigned,3500);
 
 assert.match(csvPreviewSource,/Monatsauswertung · getrennte Bankmonate/);
 assert.match(csvPreviewSource,/reviewed:eligible\.length,transferCount:transferRows\.length,transferIncome,transferExpenses,\s*excluded:rows\.length-eligible\.length-transferRows\.length/);
-assert.match(csvPreviewSource,/summarizeMonths, suggestExpenseCategory, summarizeExpenseCategories, isLikelyVariableMerchant, detectRecurringExpenses/);
+assert.match(csvPreviewSource,/summarizeMonths, suggestExpenseCategory, summarizeExpenseCategories, reconcileExpenseMonths, isLikelyVariableMerchant, detectRecurringExpenses/);
 assert.match(publicHtml,/data-action="copy-next-budget"/);
 assert.match(publicHtml,/data-action="copy-next-income"/);
 assert.match(publicHtml,/data-action="copy-next-plan"/);
