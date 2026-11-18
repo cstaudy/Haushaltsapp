@@ -176,3 +176,7 @@
 ## Schritt 33: Fremdwährung ohne Klammern in CSV-Überschriften
 - Neben `Betrag (USD)` werden nun auch klare Schreibweisen wie `Betrag USD`, `Betrag in USD`, `Umsatz CHF` und `Amount GBP` zurückgewiesen.
 - Wenn eine solche Spalte neben einer Euro-Spalte steht, wird die gesamte automatische Spaltenzuordnung gestoppt. Die Vorschau nimmt keine Wechselkurse an und schreibt keine Buchungen.
+
+## Schritt 34: CSV-Rohbytes nach Vorschau bereinigen
+- Nach der lokalen CSV-Monatsvorschau überschreibt die Browseroberfläche ihre eingelesenen `Uint8Array`-Dateipuffer mit Nullen. Auch wenn eine neuere Auswahl eine laufende Vorschau ablöst, werden bereits vorbereitete Puffer bereinigt.
+- Das ist eine zusätzliche Datensparmaßnahme, aber **keine Garantie**, dass Browser, JavaScript-Engine oder Betriebssystem keine weiteren Kopien im Arbeitsspeicher behalten. Die Vorschau speichert weiterhin keine Buchungen.
