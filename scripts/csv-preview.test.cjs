@@ -111,8 +111,9 @@ test('explicit legacy CSV decoding preserves German umlauts and rejects invalid 
 test('repeated CSV rows are flagged even when no existing entry matches', () => {
   const table = csv.parseCsv('Datum;Text;Betrag\n17.11.2026;Buchladen;-10,00\n17.11.2026;BUCHLADEN;-10,00\n17.11.2026;Buchladen;-11,00', ';');
   const result = csv.reviewRows(table, fixture, config);
-  assert.deepEqual(result.items.map(x => x.status), ['Neu','Duplikatverdacht','Neu']);
-  assert.match(result.items[1].reason, /mehrfach in dieser CSV/);
+  assert.deepEqual(result.items.map(x => x.status), ['Duplikatverdacht','Duplikatverdacht','Neu']);
+  assert.match(result.items[0].reason, /alle Vorkommen manuell prüfen/);
+  assert.match(result.items[1].reason, /alle Vorkommen manuell prüfen/);
 });
 
 
@@ -132,11 +133,10 @@ test('read-only import plan includes only new rows and stable candidate fingerpr
   const plan = csv.buildImportPlan(table, fixture, {...config,openingDate:'2026-11-15'});
   assert.equal(plan.writable, false);
   assert.equal(plan.total, 4);
-  assert.deepEqual(plan.candidates.map(x => x.number), [2]);
-  assert.deepEqual(plan.blocked.map(x => x.status), ['Vor Startsaldo','Duplikatverdacht','Vor Startsaldo']);
-  assert.equal(plan.candidates[0].amount, 1000);
-  assert.equal(plan.candidates[0].type, 'expense');
-  assert.equal(plan.candidates[0].fingerprint, csv.buildImportPlan(table, fixture, {...config,openingDate:'2026-11-15'}).candidates[0].fingerprint);
+  assert.deepEqual(plan.candidates.map(x => x.number), []);
+  assert.deepEqual(plan.blocked.map(x => x.status), ['Vor Startsaldo','Duplikatverdacht','Duplikatverdacht','Vor Startsaldo']);
+  assert.equal(plan.writable, false);
+  assert.equal(plan.blocked.length, 4);
   assert.equal(JSON.stringify(fixture), before);
 });
 
