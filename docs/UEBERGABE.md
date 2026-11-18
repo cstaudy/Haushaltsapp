@@ -927,3 +927,6 @@ Im Dreimonats-Kategorienvergleich werden nicht zugeordnete variable Ausgaben nun
 
 ### 2026-11-18 – Spannweite im Kategorien-Dreimonatsvergleich
 Der lokale Kategorienvergleich zeigt neben dem arithmetischen Durchschnitt den niedrigsten und höchsten vorläufig zugeordneten Monatsbetrag je Kategorie. Das macht Schwankungen sichtbar, ohne daraus eine Prognose oder Budgetempfehlung abzuleiten. Monate ohne Zahlungen in einer Kategorie gehen mit null in die Spannweite ein; unvollständige Bankmonate bleiben gesondert gekennzeichnet. Regressionstests prüfen Minimum, Maximum und Differenz.
+
+### 2026-11-18 – Median im Dreimonatsvergleich
+Der lokale Kategorienvergleich zeigt zusätzlich zum Durchschnitt und zur Spannweite den Median der vorläufig zugeordneten Monatsausgaben. Er ist bei einzelnen hohen Ausreißern aussagekräftiger als der Durchschnitt, bleibt aber wegen möglicher CSV-Lücken und ungeklärter Umsätze ein unverbindlicher Orientierungswert. Tests prüfen Ausreißer, Nullmonate und die Berechnung bei gerader Monatsanzahl. Keine automatische Budgetübernahme.
