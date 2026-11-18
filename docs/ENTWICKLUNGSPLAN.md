@@ -971,3 +971,10 @@ Commit `178e200`: In der Kontenverwaltung können manuelle interne Umbuchungen m
 3. Eindeutige, persistente Import-IDs und Quellfingerprints, Duplikatabgleich über wiederholte Importe, explizite Vorschau-Freigabe und sichere Undo-/Backup-Logik vor **jedem** echten CSV-Import entwickeln.
 4. Buchungen aus Kontoauszügen niemals als zusätzliche Einnahmen/Ausgaben zählen, wenn sie bereits als Beleg- oder manuelle Buchung vorhanden sind; interne Transfers nie als Haushaltsaufwand.
 5. Nur fiktive Daten in der Demo; echte Kontodaten, Bank-Login und Online-Bankanbindung bleiben ausgeschlossen.
+
+### Fortsetzung 2026-11-18 – Kodierung, doppelte CSV-Zeilen und Startsaldo
+- Zeichensatz-Auswahl UTF-8, Windows-1252, ISO-8859-1 für ältere Bankexporte; ungültige UTF-8-Daten werden ausdrücklich abgelehnt.
+- Identische CSV-Umsätze innerhalb eines Imports erhalten `Duplikatverdacht` statt mehrfach `Neu`.
+- Optionaler, nur für die Vorschau gültiger Startsaldo-Stichtag: ältere und stichtagsgleiche Umsätze werden als `Vor Startsaldo` markiert. Keine Speicherung, kein Schreibimport.
+- Zusätzliche Regressionstests für Kodierung, CSV-interne Duplikate und Stichtagsgrenze.
+- Offen: persistente Quellidentität, sichere Rückabwicklung, Stichtagsdatenmodell und bestätigter Import.
