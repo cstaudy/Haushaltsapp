@@ -978,3 +978,7 @@ Commit `178e200`: In der Kontenverwaltung können manuelle interne Umbuchungen m
 - Optionaler, nur für die Vorschau gültiger Startsaldo-Stichtag: ältere und stichtagsgleiche Umsätze werden als `Vor Startsaldo` markiert. Keine Speicherung, kein Schreibimport.
 - Zusätzliche Regressionstests für Kodierung, CSV-interne Duplikate und Stichtagsgrenze.
 - Offen: persistente Quellidentität, sichere Rückabwicklung, Stichtagsdatenmodell und bestätigter Import.
+
+### 2026-11-18 – CSV-Beträge gegen stille Fehlinterpretation gehärtet
+
+Code-Review der lokalen, nicht buchenden CSV-Vorschau: Die bisherige Betragsfunktion entfernte EUR/€ und Leerzeichen auch zwischen Ziffern. Dadurch konnten defekte Bankwerte (z. B. 12EUR34 oder 1 2,50) zu gültig scheinenden Cents werden. Die Prüfung akzeptiert Währungssymbole jetzt nur am Anfang oder Ende (auch nach einem Vorzeichen) und Leerzeichen als Tausendertrenner nur in vollständigen Dreiergruppen; mehrdeutige Eingaben bleiben Unklar. Positive und negative Eurobeträge mit regulärer Tausendertrennung bleiben unterstützt. Regressionstests schützen die Einlesegrenze und den schreibgeschützten Importplan. Keine Buchungen, Saldenänderung, Produktivfreigabe oder echte Finanzdaten. iPhone-/Android-Praxistests weiter offen.
