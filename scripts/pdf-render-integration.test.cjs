@@ -47,3 +47,10 @@ test('Mixed import uses one cross-format grouping and keeps CSV bytes ephemeral'
  assert.match(html,/const incomplete=csvParsed\.length!==prepared\.length/);
  assert.match(html,/finally\{clearPrepared\(\);\}/);
 });
+
+test('Mixed CSV/PDF view suppresses competing totals and unsafe recurring suggestions',()=>{
+ const html=fs.readFileSync(path.join(root,'public-demo/index.html'),'utf8');
+ assert.match(html,/CSV-Zwischenstand · nicht addieren/);
+ assert.match(html,/pdfParsed\.length\?'':result\.months\.map/);
+ assert.match(html,/if\(!pdfParsed\.length&&selectedAccount&&result\.rejected\.length===0/);
+});

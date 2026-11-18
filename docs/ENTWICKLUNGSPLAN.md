@@ -1020,3 +1020,8 @@ In der lokalen Vorschau wird jetzt ausdrücklich gewarnt, wenn CSV und PDF gemei
 ## 2026-11-19 – Gemeinsame CSV/PDF-Dublettenprüfung in Entwicklungs-PWA
 
 Bei gemischter Auswahl werden die auswertbaren CSV-Zeilen und PDF-Zeilen jetzt mit `StatementPeriods.groupStatements` **gemeinsam** geprüft. Gleiche Buchungen mit demselben Konto, Datum, Betrag und Text werden auch formatübergreifend ausgeschlossen; gemeinsame Monatsübersicht wird vorrangig dargestellt. Fehlerhafte CSV-Dateien erzeugen eine Unvollständigkeitswarnung. Bisherige CSV-Zwischensummen sind nicht zusätzlich zu addieren. Die Vorschau bleibt schreibgeschützt; CSV-Rohbytes werden wie zuvor gelöscht. Statischer Integrationstest ergänzt. **Noch kein bestätigter grüner Build oder iPhone-Test**, Live-App unverändert. Nächster Schritt: echte Testläufe und fachliche Prüfung gemischter Auszüge.
+
+
+## 2026-11-19 – Gemischte CSV/PDF-Ansicht bereinigt
+
+Bei gemischter Auswahl werden konkurrierende CSV-Monatskarten unterdrückt; die gemeinsame CSV/PDF-Monatsvorschau bleibt maßgeblich. Nur auf CSV-Daten basierende Fixkosten-/Vertragsvorschläge werden bei gemischter Auswahl nicht angeboten. Regressionstest ergänzt. GitHub Actions weiterhin ohne bestätigten erfolgreichen Lauf, keine Änderung an Live-App, keine Echtdaten.
