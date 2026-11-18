@@ -159,3 +159,7 @@
 ## Schritt 29: Unsichtbare Steuerzeichen in CSV-Dateien
 - CSV-Kontoauszüge mit nicht erlaubten Steuerzeichen (beispielsweise ESC, DEL oder SOH) werden vor der Spaltenauswertung abgelehnt. Diese Zeichen könnten Buchungstexte verfälschen.
 - Reguläre Zeilenenden (LF/CRLF) und Tabulatoren als Trennzeichen bleiben zulässig. Dateien werden weiterhin nur lokal und schreibgeschützt als Vorschau ausgewertet.
+
+## Schritt 30: Verständliche Ablehnung vollständig fehlerhafter CSV-Dateien
+- Falls eine CSV-Datei zwar eindeutig zugeordnete Spalten hat, aber keine einzige gültige Buchung, zeigt die Vorschau jetzt die Anzahl fehlerhafter Zeilen und den ersten Zeilenhinweis an.
+- Buchungstexte und Beträge werden nicht in diese Fehlermeldung kopiert. Bei teilweise gültigen Dateien werden lesbare Buchungen weiterhin angezeigt und unlesbare Zeilen als Prüfhinweise markiert.
