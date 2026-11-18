@@ -849,3 +849,6 @@ Unter Mehr → Kategorien kann die kombinierte Aktion „Gesamte Monatsplanung �
 
 ### 2026-11-18 – Vorschau vor kombinierter Monatsübernahme
 Die kombinierte Monatsübernahme zeigt vor dem Speichern einen Bestätigungsdialog mit Quell- und Zielmonat, dem Status des Einnahmenplans sowie jeder im Quellmonat belegten Kategorie: zu übernehmender Betrag oder vorhandener unveränderter Zielwert. Es werden nur tatsächlich fehlende positive Planwerte kopiert. Ein Abbruch verändert keine Daten. Der Dialog ist eine native Browser-Bestätigung (noch keine eigene barrierearme Vorschau-Komponente). Die PWA-Shell-Prüfung kontrolliert die Vorschau und explizite Bestätigung.
+
+### 2026-11-18 – Monatsübernahme als Vorschau in der App
+Die kombinierte Monatsübernahme nutzt nun statt `window.confirm` eine Vorschaukarte unter Mehr → Kategorien. Die Karte trennt „Wird übernommen“ (fehlende positive Einnahmen-/Kategorienplanwerte) und „Bleibt unverändert“ (bereits im Zielmonat vorhandene Werte). Die Aktionen „Übernahme bestätigen“ und „Abbrechen“ sind getrennt. Ohne übernehmbare Werte ist die Bestätigung deaktiviert; beim Bestätigen werden Quell-/Zielwerte erneut gelesen und ausschließlich fehlende Werte gespeichert. Ein Monatswechsel verwirft die Vorschau. Die einzelnen bisherigen Kopieraktionen bleiben bestehen.
