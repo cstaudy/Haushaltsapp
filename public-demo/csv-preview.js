@@ -179,7 +179,7 @@
     }
     for (const item of items) {
       if (!item.date || !item.type || !item.label || !item.amount ||
-          item.status === 'Vor Startsaldo' || item.status === 'Außerhalb Zeitraum') continue;
+          item.status === 'Unklar' || item.status === 'Vor Startsaldo' || item.status === 'Außerhalb Zeitraum') continue;
       const key = JSON.stringify([String(account.id), item.date, item.type, item.amount, normalize(item.label)]);
       if (frequencies.get(key) > 1) {
         item.status = 'Duplikatverdacht';
