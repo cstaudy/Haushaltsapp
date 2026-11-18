@@ -654,6 +654,7 @@
             suggestExpenseCategory(item.label,state.data.categories || []);
           return !chosen;
         }) : assignableRows;
+        const visibleUnassignedAmount=visibleCategoryRows.reduce((sum,item)=>sum+item.amount,0);
         const categoryPageCount = Math.max(1,Math.ceil(visibleCategoryRows.length/100));
         state.categoryPage = Math.min(state.categoryPage,categoryPageCount-1);
         html += '<h4>Einzelne Ausgaben zuordnen · nur diese Vorschau</h4><p class="muted">Zuordnungen werden nicht gespeichert und beim Wechsel der CSV-Datei oder CSV-Einstellungen verworfen. Fixkosten-Kandidaten, Umbuchungen und gesperrte Zeilen sind hier nicht zuordenbar.</p>' +
@@ -661,6 +662,7 @@
             (state.categoryUnassignedOnly?'true':'false')+'">'+
             (state.categoryUnassignedOnly?'Alle Ausgaben zeigen':'Nur nicht zugeordnete zeigen')+'</button>'+
           '<p role="status">'+visibleCategoryRows.length+' von '+assignableRows.length+' zuordenbaren Ausgaben angezeigt.'+
+            (state.categoryUnassignedOnly?' Offener Betrag: '+(visibleUnassignedAmount/100).toLocaleString('de-AT',{style:'currency',currency:'EUR'})+'.':'')+
             (visibleCategoryRows.length>100?' Seite '+(state.categoryPage+1)+' von '+categoryPageCount+'.':'')+
             ' Alle Ausgaben bleiben in der Monatsauswertung enthalten.</p>'+
           visibleCategoryRows.slice(state.categoryPage*100,(state.categoryPage+1)*100).map(item => {
