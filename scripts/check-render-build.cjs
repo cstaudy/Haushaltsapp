@@ -16,11 +16,12 @@ for(const name of ['pdf.mjs','pdf.worker.mjs']){
 const checks=[
  ['Render static assets','node',['scripts/check-render-static.cjs']],
  ['PWA JavaScript syntax','node',['--check','public-demo/csv-preview.js']],
+ ['PDF browser extractor syntax','node',['--check','public-demo/pdf-browser-extract.mjs']],
  ['PWA shell regression','node',['scripts/check-pwa.cjs']],
  ['CSV and household module tests','node',['--test',
   'scripts/csv-preview.test.cjs','scripts/statement-periods.test.cjs',
   'scripts/three-month-preview.test.cjs','scripts/offline-import-shell.test.cjs',
-  'scripts/pdf-statement-text.test.cjs','scripts/household-sharing.test.cjs',
+  'scripts/pdf-statement-text.test.cjs','scripts/pdf-browser-extract.test.cjs','scripts/household-sharing.test.cjs',
   'scripts/recurring-suggestions.test.cjs','scripts/fixed-schedule.test.cjs',
   'scripts/statement-reconciliation.test.cjs','scripts/contract-history.test.cjs',
   'scripts/contract-payments.test.cjs']],

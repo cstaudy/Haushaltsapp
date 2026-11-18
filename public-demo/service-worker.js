@@ -1,8 +1,8 @@
 'use strict';
 // Cache only static app shell. Personal household data stays in browser storage;
 // this demo has no server authentication or cross-device synchronization.
-const CACHE = 'haushaltsplaner-public-demo-v10';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg', './csv-preview.js', './statement-periods.js', './three-month-preview.js', './pdf-statement-text.js', './recurring-suggestions.js', './fixed-schedule.js', './statement-reconciliation.js', './contract-history.js', './contract-payments.js'];
+const CACHE = 'haushaltsplaner-public-demo-v11';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg', './csv-preview.js', './statement-periods.js', './three-month-preview.js', './pdf-statement-text.js', './pdf-browser-extract.mjs', './vendor/pdf.mjs', './vendor/pdf.worker.mjs', './recurring-suggestions.js', './fixed-schedule.js', './statement-reconciliation.js', './contract-history.js', './contract-payments.js'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
 });
