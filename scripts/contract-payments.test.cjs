@@ -1,0 +1,28 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const {summary,timeline}=require('../public-demo/contract-payments.js');
+const plan={id:7,amount:4999,startMonth:'2026-01',paymentFrequency:'monthly',dueDay:5};
+const entry=(date,amount,fixedId=7)=>({type:'expense',date,amount,fixedId});
+test('Vertragszahlung aus bereits zugeordneten Buchungen bestätigt',()=>{
+ const r=summary(plan,[entry('2026-11-06',4999)],'2026-11');
+ assert.equal(r.status,'matched');assert.equal(r.paidCents,4999);assert.equal(r.readOnly,true);
+});
+test('Fehlende Zuordnung bleibt ungeklärt, nicht unbezahlt',()=>{assert.equal(summary(plan,[],'2026-11').status,'unconfirmed');});
+test('Abweichung und fremde Buchungen werden getrennt',()=>{
+ const r=summary(plan,[entry('2026-11-06',5999),entry('2026-11-06',9999,8)],'2026-11');
+ assert.equal(r.status,'amount-differs');assert.equal(r.paidCents,5999);
+});
+test('Jahresvertrag hat Monate ohne geplante Abbuchung',()=>{
+ const yearly={...plan,amount:60000,paymentFrequency:'yearly',startMonth:'2026-12'};
+ assert.equal(summary(yearly,[],'2026-11').status,'no-payment-due');
+ assert.equal(summary(yearly,[],'2026-12').status,'unconfirmed');
+ assert.equal(summary(yearly,[entry('2026-11-15',60000)],'2026-11').status,'unexpected-payment');
+});
+test('Preisverlauf wird pro Monat berücksichtigt',()=>{
+ const changed={...plan,baseAmount:4999,amount:5499,amountHistory:[{fromMonth:'2026-12',amount:5499}]};
+ assert.equal(summary(changed,[entry('2026-11-05',4999)],'2026-11').status,'matched');
+ assert.equal(summary(changed,[entry('2026-12-05',5499)],'2026-12').status,'matched');
+});
+test('Zeitraum enthält genau die vergangenen Monate',()=>{
+ const rows=timeline(plan,[],'2026-01',6);assert.deepEqual(rows.map(x=>x.month),['2026-01','2025-12','2025-11','2025-10','2025-09','2025-08']);
+});
