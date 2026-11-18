@@ -293,3 +293,9 @@
 - Die Fixkostenübersicht zeigt die Preisänderungsmonate und Beträge. Die allgemeine Bearbeitungsmaske verhindert bei vorhandener Historie eine direkte Betragsüberschreibung; für neue Änderungen ist weiterhin die bestätigungspflichtige Abweichungsprüfung vorgesehen.
 - Offline-Cache, CI-Testkonfiguration und Tests für mehrere Preisstufen, unveränderte Altmonate und ungültige Eingaben sind ergänzt. JavaScript-Syntax der Browserdatei und des Historienmoduls geprüft.
 - **Grenzen:** Preisverlauf ist eine lokale Demo-Funktion, kein manipulationssicheres Auditprotokoll. Es gibt noch keine Bearbeitungs-/Stornierungsmaske für Historieneinträge und keine tatsächliche private Benutzeranmeldung.
+
+## Implementierungsschritt: Vertragsdetailansicht (2026-11-18)
+- Über **Fixkosten → Details** öffnet sich innerhalb der Fixkostenansicht eine auf einen Vertrag begrenzte Detailkarte mit Kategorie, Status, gültigem Vertragsbetrag für den ausgewählten Monat, rechnerischem Monatsanteil, Zahlungsrhythmus, vertraglichem Fälligkeitstag, nächstem erwarteten Termin sowie Beginn/Ende.
+- Die Detailkarte zeigt die dokumentierten Preisstufen und bis zu 30 tatsächlich vorhandene, über `fixedId` zugeordnete Ausgabenbuchungen (neueste zuerst). Es werden keine zusätzlichen Zahlungen erzeugt.
+- Von der Detailkarte aus kann die bestehende Bearbeitungsmaske geöffnet werden; die Karte lässt sich wieder schließen. Regressionstest der Browseroberfläche ergänzt; Inline-JavaScript-Syntax geprüft.
+- Noch offen: eigene navigierbare Vertragsroute, echte private Benutzerrechte, Änderungs-Audit und eine vollständige Ende-zu-Ende-Prüfung im Browser.
