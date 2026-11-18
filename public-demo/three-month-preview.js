@@ -4,8 +4,8 @@
 const MAX_BYTES=1024*1024;
 function headerIndex(headers,terms){return headers.findIndex(h=>terms.some(t=>t.test(String(h).trim().toLowerCase().replace(/[ä]/g,'ae').replace(/[ü]/g,'ue'))));}
 function chooseMapping(headers){
- const date=headerIndex(headers,[/^buchungsdatum$/,/^datum$/,/^date$/,/^booking.date$/]);
- const label=headerIndex(headers,[/^verwendungszweck$/,/^buchungstext$/,/^beschreibung$/,/^text$/,/^description$/,/^empfaenger/,/^beguenstigter/,/^merchant$/]);
+ const date=headerIndex(headers,[/^buchungsdatum$/,/^buchungstag$/,/^datum$/,/^date$/,/^booking[ ._-]?date$/]);
+ const label=headerIndex(headers,[/^verwendungszweck$/,/^buchungstext$/,/^buchung(?:sart|sdetails)?$/,/^beschreibung$/,/^text$/,/^description$/,/^empfaenger/,/^beguenstigter/,/^merchant$/]);
  const amount=headerIndex(headers,[/^betrag(?:\s*\(.*\))?$/,/^amount$/,/^umsatz$/]);
  const debit=headerIndex(headers,[/^soll(?:betrag)?$/,/^debit$/,/^belastung$/]);
  const credit=headerIndex(headers,[/^haben(?:betrag)?$/,/^credit$/,/^gutschrift$/]);
