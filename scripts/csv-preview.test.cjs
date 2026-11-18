@@ -169,3 +169,21 @@ test('exported audit JSON is parseable, deterministic and contains no raw statem
   assert.equal(output.includes('"accountId"'), false);
   assert.equal(JSON.stringify(fixture), before);
 });
+
+
+test('cross-file journal matching blocks known candidates without changing any data', () => {
+  const table = csv.parseCsv('Datum;Text;Betrag\n17.11.2026;Buchladen;-10,00\n18.11.2026;Bäcker;-3,00', ';');
+  const plan = csv.buildImportPlan(table, fixture, config);
+  const journal = [{fingerprint:plan.candidates[0].fingerprint}];
+  const originalPlan = JSON.stringify(plan);
+  const originalJournal = JSON.stringify(journal);
+  const result = csv.reviewAgainstJournal(plan, journal);
+  assert.equal(result.writable, false);
+  assert.deepEqual(result.candidates.map(x => x.number), [2]);
+  assert.deepEqual(result.blocked.map(x => x.status), ['Bereits im Journal']);
+  assert.equal(JSON.stringify(plan), originalPlan);
+  assert.equal(JSON.stringify(journal), originalJournal);
+  assert.equal(csv.reviewAgainstJournal(plan, []).candidates.length, 2);
+  assert.throws(() => csv.reviewAgainstJournal(plan, [{fingerprint:123}]), /Journaleintrag/);
+  assert.throws(() => csv.reviewAgainstJournal({...plan,writable:true}, []), /schreibgeschützten/);
+});
