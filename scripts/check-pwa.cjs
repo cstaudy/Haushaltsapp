@@ -397,3 +397,8 @@ testImageSignatures().then(()=>console.log('PWA shell and image signature checks
 
 assert.match(publicHtml,/archive=readReceiptArchive\(\)/);
 assert.match(publicHtml,/data,archive,photos/);
+
+assert.match(publicHtml,/const monthSummary=month=>/);
+assert.match(publicHtml,/summary=monthSummary\(selectedMonth\)/);
+assert.match(publicHtml,/Fixkosten offen/);
+assert.match(publicHtml,/Plan ist keine Buchung/);
