@@ -119,3 +119,7 @@
 - Eindeutig beschriftete Spaltenüberschriften wie `Buchungsdatum | Buchungstext | Betrag (EUR)` oder `Datum<TAB>Beschreibung<TAB>Betrag` werden bei der manuellen PDF-Textvorschau nicht als fehlerhafte Buchungszeilen gezählt.
 - Mehrdeutige Überschriften, insbesondere `Valutadatum`, werden weiterhin als Prüfhinweise gemeldet; nur Buchungsdaten dürfen für die Monatszuordnung verwendet werden.
 - Der PDF-Dateiimport selbst ist unverändert nicht implementiert.
+
+## Schritt 20: Gemischte PDF-Text-Spaltentrenner ablehnen
+- Der Parser erlaubt pro Buchungszeile entweder exakt zwei `|`-Trenner oder exakt zwei Tabulatoren, jeweils mit optionalen Leerzeichen. Versteckte Tabulatoren neben Pipe-Trennern werden nicht mehr durch allgemeine Whitespace-Muster verschluckt.
+- Mehrdeutige Mischzeilen werden als Prüfhinweise gemeldet und nicht in Monatssummen übernommen. Automatische PDF-Binärextraktion bleibt offen.
