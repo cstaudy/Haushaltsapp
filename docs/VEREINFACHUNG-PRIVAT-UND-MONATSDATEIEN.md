@@ -79,3 +79,8 @@
 - Die CSV-Vorschau erkennt zusätzlich `Buchungstag`, `Buchung` und weitere eindeutige Varianten. Für die Monatszuordnung bleibt das **Buchungsdatum** entscheidend; `Valutadatum` allein wird bewusst nicht als Buchungsdatum angenommen.
 - Einzelne Prüfhinweise behalten in der Startansicht ihre Zeilenumbrüche und sind als Status für Hilfstechnologien gekennzeichnet.
 - Keine Übernahme in echte Konten; keine PDF-Binäranalyse und keine Änderungen an vorhandenen Daten.
+
+## Schritt 12: Mehrdeutige CSV-Spalten verhindern
+- Wenn ein Export mehrere passende Datums-, Text- oder Betragsspalten enthält, wird keine Spalte mehr willkürlich gewählt. Die Datei bleibt zur manuellen Klärung abgewiesen.
+- Gleichzeitige Summen- und Soll/Haben-Spalten gelten ebenfalls als mehrdeutig, um doppelte oder falsch signierte Umsätze zu vermeiden.
+- Automatisierte Tests decken diese Konstellationen ab. Die Vorschau schreibt weiterhin keine Finanzdaten.
