@@ -780,3 +780,6 @@ Fehlgeschlagenen CI-Test untersucht: Test-Regex war grammatisch falsch und wurde
 
 ### 2026-11-18 – Keine stillschweigende Kürzung von Bankbeschreibungen
 Beschreibungen mit mehr als 120 Zeichen werden jetzt als `Unklar` blockiert. Zuvor wurde der angezeigte/importplanfähige Text auf 120 Zeichen gekürzt, während die Duplikaterkennung noch den vollständigen Text verwendete; das konnte zu widersprüchlichen Vergleichsschlüsseln führen. Ein Regressionstest stellt sicher, dass zwei lange, nur am Ende verschiedene Texte keine Importkandidaten werden. Die letzte GitHub-CI vor dieser Änderung war erfolgreich.
+
+### 2026-11-18 – Fehlerstatus bei ungültigen CSV-Zeilen bewahren
+CI zeigte, dass die nachgelagerte Duplikaterkennung zwei überlange Beschreibungen wegen der gekürzten Anzeige als `Duplikatverdacht` umklassifizierte. Der Abgleich überspringt nun `Unklar`-Zeilen, sodass Validierungsfehler sichtbar bleiben und solche Zeilen niemals Kandidaten werden. Zusätzlicher Regressionstest für doppelte ungültige Datumszeilen.
