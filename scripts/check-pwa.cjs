@@ -95,6 +95,12 @@ assert.match(publicHtml,/const exactEntryDuplicate=/);
 assert.match(publicHtml,/const clearReceiptMatches=entryId=>/);
 assert.match(publicHtml,/id="import-demo"/);
 assert.match(publicHtml,/id="restore-previous"/);
+assert.match(publicHtml,/const RECEIPT_DB=/);
+assert.match(publicHtml,/const receiptImage=\(id,mode,file\)=>/);
+assert.match(publicHtml,/name="keepPhoto"/);
+assert.match(publicHtml,/data-action="view-receipt"/);
+assert.match(publicHtml,/await receiptImage\(id,'delete'\)/);
+
 assert.match(publicHtml,/const PREVIOUS_KEY=KEY\+'-previous'/);
 assert.match(publicHtml,/localStorage.setItem\(PREVIOUS_KEY,previous\)/);
 assert.match(publicHtml,/validBackupData\(old\)/);
