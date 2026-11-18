@@ -79,6 +79,8 @@ function summarizeExtracted(files,extractor){
   if(f&&f.type==='pdf'){
    if(typeof f.extractedText!=='string')throw Error('PDF-Text wurde noch nicht lokal extrahiert');
    const result=extractor(f.extractedText,f.accountId);
+   if(!result||!Array.isArray(result.rows)||!result.rows.length)throw Error('Keine eindeutig lesbaren Buchungen im PDF-Text');
+   if(result.type!=='pdf'||result.readOnly!==true||result.requiresVerifiedExtraction!==true)throw Error('PDF-Textadapter nicht vertrauenswürdig');
    parsed.push({...result,name:String(f.name||'PDF').slice(0,100)});
   }else parsed.push(parseFile(f));
  }catch(err){rejected.push({name:String(f&&f.name||'Datei').slice(0,100),reason:String(err&&err.message||'Fehler')});}});
