@@ -115,3 +115,12 @@ test('Vertragsrhythmus und Fälligkeit sind in Bearbeitung und Offline-Cache ein
  assert.match(html,/FixedSchedule\.nextDue\(x,month\)/);
  assert.match(html,/fixedMonthlyAmount\(x\)/);
 });
+
+test('Fixkostenansicht trennt Rücklage, erwartete Abbuchung und Ist',()=>{
+ const html=fs.readFileSync(path.join(__dirname,'../public-demo/index.html'),'utf8');
+ assert.match(html,/Monatlicher Planungsanteil \/ Rücklage/);
+ assert.match(html,/Erwartete Abbuchungen laut Vertrag/);
+ assert.match(html,/Bereits zugeordnete echte Zahlungen/);
+ assert.match(html,/FixedSchedule\.expectedInMonth\(x,month\)/);
+ assert.match(html,/Abbuchungsprognose ist unvollständig/);
+});
