@@ -333,7 +333,7 @@ assert.match(csvPreviewSource,/data-csv-category-filter="toggle"/);
 assert.match(csvPreviewSource,/Nur nicht zugeordnete zeigen/);
 assert.match(csvPreviewSource,/state\.categoryUnassignedOnly=!state\.categoryUnassignedOnly/);
 assert.match(csvPreviewSource,/visibleCategoryRows\.slice/);
-assert.match(csvPreviewSource,/assignableRows\.slice\(state\.categoryPage\*100/);
+assert.match(csvPreviewSource,/visibleCategoryRows\.slice\(state\.categoryPage\*100/);
 assert.match(csvPreviewSource,/state\.categoryPage = 0/);
 assert.match(csvPreviewSource,/state\.categoryOverrides\[number\] = el\.value/);
 assert.match(csvPreviewSource,/state\.categoryOverrides = \{\}/);
