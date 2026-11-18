@@ -9,7 +9,7 @@
     raw: '', bytes: null, table: null, error: '', delimiter: ';', encoding: 'utf-8', mode: 'amount',
     mapping: {date: -1, label: -1, amount: -1, debit: -1, credit: -1},
     accountId: '', month: localMonth(), openingDate: '', data: null,
-    journalText: '', journalResult: null, onConfirmFixed: null
+    journalText: '', journalResult: null, categoryOverrides: {}, onConfirmFixed: null
   };
 
   let selectionEpoch = 0;
@@ -228,7 +228,7 @@
     }
     return null;
   }
-  function summarizeExpenseCategories(table, data, config) {
+  function summarizeExpenseCategories(table, data, config, overrides = {}) {
     const review = reviewRows(table, data, config);
     const recurring = detectRecurringExpenses(table, data, config);
     const fixedKeys = new Set(recurring.flatMap(candidate => candidate.dates.map(date =>
@@ -244,7 +244,8 @@
         if (fixedKeys.has(JSON.stringify([item.date,normalize(item.label),item.amount]))) {
           fixedCandidates += item.amount; continue;
         }
-        const category = suggestExpenseCategory(item.label,data.categories || []);
+        const chosen = Object.hasOwn(overrides,item.number) ? overrides[item.number] : undefined;
+        const category = chosen !== undefined ? ((data.categories || []).includes(chosen) ? chosen : null) : suggestExpenseCategory(item.label,data.categories || []);
         if (category) categories.set(category,(categories.get(category)||0)+item.amount);
         else unassigned += item.amount;
       }
@@ -456,11 +457,24 @@
             ' · ' + m.reviewed + ' berücksichtigt / ' + m.excluded + ' ausgeschlossen</div></div><strong>' +
             (m.balance/100).toLocaleString('de-AT',{style:'currency',currency:'EUR'}) + '</strong></div>').join('');
 
-        const categoryMonths = summarizeExpenseCategories(state.table, state.data, state);
+        const categoryMonths = summarizeExpenseCategories(state.table, state.data, state, state.categoryOverrides);
         html += '<h4>Variable Ausgaben · Kategorienvorschläge</h4><p class="muted">Nur vorsichtige Händler-Hinweise, keine automatische Zuordnung. Fixkosten-Kandidaten, Transferverdacht und unklare Ausgaben bleiben separat; die Summen sind vorläufig.</p>' +
           categoryMonths.map(m => '<div class="card"><h4>'+esc(m.month)+'</h4>'+
             Object.entries(m.categories).map(([category,amount])=>'<div class="transaction-line"><span>'+esc(category)+' (Vorschlag)</span><strong>'+(amount/100).toLocaleString('de-AT',{style:'currency',currency:'EUR'})+'</strong></div>').join('')+
             [['Nicht zugeordnet',m.unassigned],['Mögliche Fixkosten',m.fixedCandidates],['Mögliche Umbuchungen',m.transferSuspects],['Ausgeschlossene Ausgaben',m.excluded]].map(([label,amount])=>'<div class="transaction-line"><span>'+esc(label)+'</span><strong>'+(amount/100).toLocaleString('de-AT',{style:'currency',currency:'EUR'})+'</strong></div>').join('')+'</div>').join('');
+        html += '<h4>Einzelne Ausgaben zuordnen · nur diese Vorschau</h4><p class="muted">Zuordnungen werden nicht gespeichert und beim Wechsel der CSV-Datei oder CSV-Einstellungen verworfen. Fixkosten-Kandidaten, Umbuchungen und gesperrte Zeilen sind hier nicht zuordenbar.</p>' +
+          result.items.filter(item => item.type === 'expense' && ['Neu','Planvorschlag'].includes(item.status) &&
+            !recurring.some(candidate => candidate.dates.includes(item.date) && candidate.amount === item.amount &&
+              normalize(candidate.label) === normalize(item.label))).slice(0,100).map(item => {
+            const suggestion = suggestExpenseCategory(item.label,state.data.categories || []);
+            const chosen = Object.hasOwn(state.categoryOverrides,item.number) ? state.categoryOverrides[item.number] : suggestion || '';
+            return '<label>' + esc(item.date) + ' · ' + esc(item.label) + ' · ' +
+              (item.amount/100).toLocaleString('de-AT',{style:'currency',currency:'EUR'}) +
+              '<select data-csv-category-row="' + item.number + '"><option value="">Nicht zugeordnet</option>' +
+              (state.data.categories || []).map(category => '<option value="' + esc(category) + '"' +
+                (chosen === category ? ' selected' : '') + '>' + esc(category) + '</option>').join('') +
+              '</select></label>';
+          }).join('');
         html += '<h4>Wiederkehrende Ausgaben · mögliche Fixkosten</h4>' +
           '<p class="muted">Hinweise ab drei Monaten mit gleichem Betrag und Buchungstag innerhalb von vier Tagen. Nur Vorschläge, keine automatische Fixkostenanlage.</p>' +
           (recurring.length ? recurring.map(x => '<div class="transaction-line"><div><strong>' + esc(x.label) +
@@ -495,6 +509,22 @@
   if (root && root.document) {
     root.document.addEventListener('change', async e => {
       const el = e.target;
+      if (el.dataset.csvCategoryRow !== undefined) {
+        if (!state.table || !state.data) return;
+        const number = Number(el.dataset.csvCategoryRow);
+        try {
+          const review = reviewRows(state.table,state.data,state);
+          const recurring = detectRecurringExpenses(state.table,state.data,state);
+          const item = review.items.find(x => x.number === number);
+          if (!Number.isSafeInteger(number) || !item || item.type !== 'expense' ||
+              !['Neu','Planvorschlag'].includes(item.status) ||
+              recurring.some(candidate => candidate.dates.includes(item.date) && candidate.amount === item.amount && normalize(candidate.label) === normalize(item.label)) ||
+              (el.value !== '' && !(state.data.categories || []).includes(el.value))) return;
+          state.categoryOverrides[number] = el.value;
+          refresh();
+        } catch (err) { state.error = err.message; refresh(); }
+        return;
+      }
       if (el.id === 'csv-preview-journal-file') {
         const requestEpoch = ++selectionEpoch;
         const file = el.files && el.files[0]; el.value = '';
@@ -521,7 +551,7 @@
         const requestEpoch = ++selectionEpoch;
         const file = el.files && el.files[0]; el.value = '';
         if (!file) return;
-        state.error = ''; state.table = null; state.raw = ''; state.bytes = null;
+        state.error = ''; state.table = null; state.raw = ''; state.bytes = null; state.categoryOverrides = {};
         state.journalText = ''; state.journalResult = null;
         if (file.size <= 0 || file.size > MAX_BYTES || !/\.(csv|txt)$/i.test(file.name)) {
           state.error = 'Nur CSV-/Textdateien bis 1 MB wählen.'; refresh(); return;
@@ -563,6 +593,7 @@
       else if (el.dataset.csvMap) state.mapping[el.dataset.csvMap] = Number(el.value);
       else return;
       ++selectionEpoch;
+      state.categoryOverrides = {};
       state.journalResult = null;
       if (state.journalText && state.table) {
         try { state.journalResult = previewJournalRestore(state.journalText, buildImportPlan(state.table, state.data, state)); }
@@ -603,7 +634,7 @@
       }
       if (e.target.id !== 'csv-preview-clear') return;
       ++selectionEpoch;
-      state.raw = ''; state.bytes = null; state.table = null; state.error = '';
+      state.raw = ''; state.bytes = null; state.table = null; state.error = ''; state.categoryOverrides = {};
       state.journalText = ''; state.journalResult = null;
       state.mapping = {date:-1,label:-1,amount:-1,debit:-1,credit:-1};
       refresh();
