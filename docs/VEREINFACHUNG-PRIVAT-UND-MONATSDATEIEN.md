@@ -99,3 +99,8 @@
 - In der Startansicht kann man bereits selbst kopierte, eindeutig formatierte Textzeilen aus einem PDF unter „PDF-Text manuell als Vorschau prüfen“ eingeben (`Datum | Buchungstext | Betrag`). Das ist eine experimentelle, rein lokale und schreibgeschützte Vorschau; der Text wird nicht gebucht.
 - Der PDF-Textadapter ist im Offline-App-Shell enthalten. Er akzeptiert ausschließlich eindeutig erkennbare Textzeilen und lehnt Texte ohne gültige Buchung ab.
 - **Keine automatische PDF-Datei-Extraktion, kein OCR und keine Zusicherung vollständiger Kontoauszüge.** Bitte bis zur abgeschlossenen Sicherheitsprüfung nur fiktive Daten verwenden.
+
+## Schritt 16: PDF-Textvorschau in beiden Startzuständen
+- Der experimentelle Bereich zum manuellen Prüfen bereits kopierter PDF-Textzeilen ist jetzt sowohl beim leeren Start als auch bei vorhandenen Demodaten zugänglich.
+- Ein UI-Strukturtest verhindert, dass die Funktion künftig nur in einem der beiden Startzustände erscheint.
+- Der Bereich bleibt schreibgeschützt und ist **kein automatischer PDF-Import**. Das Auslesen von PDF-Dateien, OCR, sichere Benutzerkonten und die Nutzung echter Finanzdaten sind weiterhin nicht freigegeben.
