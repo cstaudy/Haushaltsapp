@@ -7,7 +7,7 @@ function matchingHeaders(headers,terms){
 }
 function chooseMapping(headers){
  const date=matchingHeaders(headers,[/^buchungsdatum$/,/^buchungstag$/,/^datum$/,/^date$/,/^booking[ ._-]?date$/]);
- const label=matchingHeaders(headers,[/^verwendungszweck$/,/^buchungstext$/,/^buchung(?:sart|sdetails)?$/,/^beschreibung$/,/^text$/,/^description$/,/^empfaenger/,/^beguenstigter/,/^merchant$/]);
+ const label=matchingHeaders(headers,[/^verwendungszweck$/,/^buchungstext$/,/^buchung(?:sart|sdetails)?$/,/^beschreibung$/,/^text$/,/^description$/,/^empfaenger(?:\/in)?$/,/^beguenstigter(?:\/in)?$/,/^auftraggeber(?:\/in)?$/,/^zahlungspartner(?:\/in)?$/,/^merchant$/]);
  // Ohne Wechselkurs dürfen fremde Währungen nicht als Euro summiert werden.
  const amount=matchingHeaders(headers,[/^betrag(?:\s*\(\s*(?:eur|€)\s*\))?$/,/^amount$/,/^umsatz(?:\s*\(\s*(?:eur|€)\s*\))?$/]);
  if(headers.some(h=>/^(?:betrag|umsatz|amount)\s*\([^)]*\)$/i.test(String(h).trim())&&!/^(?:betrag|umsatz|amount)\s*\(\s*(?:eur|€)\s*\)$/i.test(String(h).trim())))return null;
