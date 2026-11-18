@@ -135,3 +135,7 @@
 ## Schritt 23: Weitere eindeutige Umsatz-Tabellenköpfe
 - Die manuelle PDF-Textvorschau erkennt neben `Betrag` auch `Umsatz`, `Umsatz (EUR)` und `Umsatz (€)` als klar bezeichnete Betragsspalte, sofern Buchungsdatum und Buchungstext eindeutig benannt sind.
 - `Valutadatum` wird weiterhin nicht als Buchungsdatum akzeptiert; die zusätzliche Erkennung betrifft nur Tabellenüberschriften und ändert nichts an der fehlenden PDF-Binärextraktion.
+
+## Schritt 24: Weitere klare Textspalten in PDF-Kopien
+- In manuell kopierten PDF-Tabellen werden jetzt auch `Buchung`, `Empfänger`/`Empfaenger` und `Begünstigter`/`Beguenstigter` als eindeutig bezeichnete Beschreibungsspalten akzeptiert.
+- Eine Überschrift `Kontostand` wird weiterhin nicht als Buchungstext erkannt. Die Anpassung betrifft nur Kopfzeilen und ist kein PDF-Dateiimport.
