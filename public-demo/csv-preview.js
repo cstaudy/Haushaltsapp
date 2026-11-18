@@ -119,7 +119,7 @@
       }
       item = {...item, date: date || '', label: label.slice(0, 120),
         amount: signed == null ? 0 : Math.abs(signed),
-        type: signed < 0 ? 'expense' : 'income'};
+        type: signed === null || signed === 0 ? '' : signed < 0 ? 'expense' : 'income'};
       if (!date || !label || label.length > 160 || signed === null || signed === 0) {
         item.reason = 'Datum, Betrag oder Beschreibung ungültig'; return item;
       }
