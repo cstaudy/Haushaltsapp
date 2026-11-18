@@ -62,3 +62,15 @@ test('Mehrere mögliche Datums- oder Betragsspalten erfordern manuelle Klärung'
  const splitAndAmount=preview.summarize([f('daten.csv','Datum;Text;Betrag;Soll;Haben\n01.11.2026;Beispiel;-5,00;5,00;')]);
  assert.equal(splitAndAmount.rejected.length,1);
 });
+
+test('Soll/Haben: positive Werte richtig signieren, negative Werte nicht stillschweigend umdeuten',()=>{
+ const valid=preview.summarize([f('split.csv','Datum;Text;Soll;Haben\n01.11.2026;Einkauf;12,50;\n02.11.2026;Gehalt;;100,00')]);
+ assert.equal(valid.rejected.length,0);
+ assert.equal(valid.months[0].expenseCents,1250);
+ assert.equal(valid.months[0].incomeCents,10000);
+ const ambiguous=preview.summarize([f('split.csv','Datum;Text;Soll;Haben\n01.11.2026;Einkauf;-12,50;\n02.11.2026;Gehalt;;100,00')]);
+ assert.equal(ambiguous.months[0].expenseCents,0);
+ assert.equal(ambiguous.months[0].incomeCents,10000);
+ assert.equal(ambiguous.issues.length,1);
+ assert.match(ambiguous.issues[0].reason,/negativ/);
+});
