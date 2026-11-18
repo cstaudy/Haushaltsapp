@@ -138,3 +138,17 @@ test('CSV-Vorschau enthält Schutz gegen mehrdeutige Trennzeichen',()=>{
  assert.match(source,/matches\.length>1/);
  assert.match(source,/CSV-Trennzeichen mehrdeutig/);
 });
+
+test('CSV mit unsichtbaren Steuerzeichen wird vollständig zurückgewiesen',()=>{
+ for(const control of ['\u0001','\u001b','\u007f']){
+  const result=preview.summarize([f('bank.csv','Datum;Text;Betrag\n01.11.2026;Super'+control+'markt;-5,00')]);
+  assert.equal(result.files.length,0);
+  assert.equal(result.rejected.length,1);
+  assert.match(result.rejected[0].reason,/Steuerzeichen/);
+ }
+});
+test('Tabulatoren und reguläre Zeilenenden bleiben als CSV erlaubt',()=>{
+ const result=preview.summarize([f('bank.csv','Datum\tText\tBetrag\r\n01.11.2026\tMarkt\t-5,00\r\n')]);
+ assert.equal(result.rejected.length,0);
+ assert.equal(result.months[0].expenseCents,500);
+});
