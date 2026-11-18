@@ -203,19 +203,34 @@ document.addEventListener('click',e=>{
  if(button.dataset.recurringAction==='reject'){
   recurringReview.splice(index,1);button.closest('.transaction-line')?.remove();return;
  }
- const label=prompt('Bezeichnung des privaten Fixkostenplans:',item.description);if(label===null)return;
- if(!label.trim()||label.length>100){alert('Bitte eine Bezeichnung mit höchstens 100 Zeichen eingeben.');return;}
- const raw=prompt('Monatlicher Betrag in EUR (Buchungen werden NICHT übernommen):',(item.lastAmountCents/100).toFixed(2).replace('.',','));if(raw===null)return;
- const amount=HaushaltsCsvImport.parseAmount(raw);if(!Number.isSafeInteger(amount)||amount<=0){alert('Ungültiger Monatsbetrag.');return;}
- const category=prompt('Fixkosten-Kategorie: Wohnen, Abonnements oder Versicherungen?','Abonnements');if(category===null)return;
- if(!['Wohnen','Abonnements','Versicherungen'].includes(category)||!data.categories.includes(category)){alert('Bitte eine vorhandene Fixkosten-Kategorie wählen.');return;}
- if(data.fixed.some(f=>String(f.label||'').trim().toLocaleLowerCase('de')===label.trim().toLocaleLowerCase('de')&&Number(f.amount)===amount)){
-  alert('Ein gleichnamiger Fixkostenplan mit diesem Betrag existiert bereits.');return;
- }
- if(!confirm('Privaten Fixkostenplan „'+label.trim()+'“ für '+eur(amount)+' monatlich anlegen? Keine Buchungen importieren, keine gemeinsame Freigabe.'))return;
- const plan={id:Date.now()+Math.floor(Math.random()*1000),label:label.trim(),amount,category,scope:'private',sourceAccountId:selected};
- data.fixed.push(plan);
- if(!save()){data.fixed.pop();return;}
+ const form=document.createElement('form');form.className='card';form.dataset.recurringForm=String(index);
+ const title=document.createElement('h4');title.textContent='Privaten Fixkostenplan prüfen';form.appendChild(title);
+ const field=(caption,name,value,type='text')=>{const label=document.createElement('label');label.textContent=caption;const input=document.createElement('input');input.name=name;input.type=type;input.value=value;input.required=true;label.appendChild(input);form.appendChild(label);return input;};
+ field('Bezeichnung','label',item.description);
+ field('Monatsbetrag in EUR','amount',(item.lastAmountCents/100).toFixed(2).replace('.',','));
+ const categoryLabel=document.createElement('label');categoryLabel.textContent='Fixkostenbereich';const category=document.createElement('select');category.name='category';for(const name of ['Wohnen','Abonnements','Versicherungen']){if(!data.categories.includes(name))continue;const option=document.createElement('option');option.value=name;option.textContent=name;category.appendChild(option);}categoryLabel.appendChild(category);form.appendChild(categoryLabel);
+ const day=field('Vermuteter Abbuchungstag (1–31, bitte Vertrag prüfen)','day',String(Number(item.observedDates.at(-1).slice(8))),'number');day.min='1';day.max='31';
+ const hint=document.createElement('p');hint.className='muted';hint.textContent='Zahlungsrhythmus: monatlich (aus den beobachteten Monaten abgeleitet). Der tatsächliche Vertragstermin kann abweichen. Andere Intervalle später manuell ergänzen.';form.appendChild(hint);
+ const submit=document.createElement('button');submit.type='submit';submit.className='btn';submit.textContent='Privaten Fixkostenplan speichern';form.appendChild(submit);
+ const cancel=document.createElement('button');cancel.type='button';cancel.className='btn secondary';cancel.textContent='Abbrechen';cancel.addEventListener('click',()=>form.remove());form.appendChild(cancel);
+ form.addEventListener('submit',event=>{
+  event.preventDefault();
+  if(!output.isConnected||!output.contains(form)||recurringReview[index]!==item||document.getElementById('starter-account')?.value!==selected){alert('Vorschlag nicht mehr aktuell. Bitte erneut importieren.');form.remove();return;}
+  const label=String(form.elements.namedItem('label').value||'').trim();
+  const amount=HaushaltsCsvImport.parseAmount(form.elements.namedItem('amount').value);
+  const chosen=form.elements.namedItem('category').value;
+  const dueDay=Number(form.elements.namedItem('day').value);
+  if(!label||label.length>100||!Number.isSafeInteger(amount)||amount<=0||!['Wohnen','Abonnements','Versicherungen'].includes(chosen)||!data.categories.includes(chosen)||!Number.isInteger(dueDay)||dueDay<1||dueDay>31){alert('Bitte alle Vertragsangaben prüfen.');return;}
+  if(data.fixed.some(f=>String(f.label||'').trim().toLocaleLowerCase('de')===label.toLocaleLowerCase('de')&&Number(f.amount)===amount)){alert('Ein gleichnamiger Fixkostenplan mit diesem Betrag existiert bereits.');return;}
+  if(!confirm('Privaten Fixkostenplan „'+label+'“ für '+eur(amount)+' monatlich anlegen? Keine Buchungen importieren, keine gemeinsame Freigabe.'))return;
+  const plan={id:Date.now()+Math.floor(Math.random()*1000),label,amount,category:chosen,scope:'private',sourceAccountId:selected,dueDay,paymentFrequency:'monthly'};
+  data.fixed.push(plan);
+  if(!save()){data.fixed.pop();return;}
+  recurringReview.splice(index,1);button.closest('.transaction-line')?.remove();form.remove();
+  alert('Privater Fixkostenplan gespeichert. Keine Kontoabbuchung übernommen.');
+ });
+ button.closest('.transaction-line')?.after(form);
+ return;
  recurringReview.splice(index,1);button.closest('.transaction-line')?.remove();
  alert('Privater Fixkostenplan gespeichert. Keine Kontoabbuchung übernommen.');
 });
