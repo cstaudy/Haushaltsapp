@@ -179,3 +179,12 @@ test('Vertragsdetails enthalten den sechs- oder zwölfmonatigen Soll-Ist-Verlauf
  assert.match(html,/id="contract-history-months"/);
  assert.match(html,/Ungeklärt“ bedeutet nicht, dass eine Zahlung ausgeblieben ist/);
 });
+
+test('Mehrdeutige Vertragszahlung ist nur manuell und widerrufbar zuordenbar',()=>{
+ const html=fs.readFileSync(path.join(__dirname,'../public-demo/index.html'),'utf8');
+ assert.match(html,/data-action="assign-contract-month"/);
+ assert.match(html,/data-action="clear-contract-month"/);
+ assert.match(html,/ContractPayments\.candidates\(plan,data\.entries,month/);
+ assert.match(html,/contractPaymentAssignments/);
+ assert.match(html,/Der Buchungstag und der Kontostand bleiben unverändert/);
+});
