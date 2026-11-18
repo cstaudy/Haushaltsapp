@@ -1,12 +1,13 @@
-# Optional Render Blueprint for a PUBLIC static demo.
-# Deploys only docs/demo, never the backend or financial data.
+# Optional Render Blueprint: one canonical household planner preview.
+# Existing Render service remains authoritative until this Blueprint is deliberately applied.
+# Do not create a second static site from this file.
 services:
   - type: web
-    name: haushaltsapp-demo
+    name: haushaltsplaner-vorschau
     runtime: static
-    buildCommand: echo "Static HTML demo – no build required"
-    staticPublishPath: docs/demo
-    autoDeployTrigger: off
+    buildCommand: node scripts/check-render-build.cjs
+    staticPublishPath: public-demo
+    autoDeployTrigger: commit
     headers:
       - path: /*
         name: X-Content-Type-Options
