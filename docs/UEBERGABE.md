@@ -804,3 +804,6 @@ Der Generationenvergleich für asynchrone CSV-/Journal-Dateiauswahl gilt jetzt e
 
 ### 2026-11-18 – Ungültige CSV-Zeilen nicht in Duplikatfrequenzen aufnehmen
 Eine überlange Beschreibung wird in der Vorschau auf 120 Zeichen begrenzt, ist aber für den Import `Unklar` und gesperrt. Zuvor konnte ihre gekürzte Anzeige bei der abschließenden Frequenzzählung einen tatsächlich gültigen Umsatz mit genau diesen 120 Zeichen fälschlich als Duplikat markieren. `Unklar`-Zeilen werden deshalb aus der Frequenzzählung ausgeschlossen; Regressionstest ergänzt. Keine automatische Buchung.
+
+### 2026-11-18 – Dashboard als nächster Produktschwerpunkt
+Die Startseite zeigt zusätzlich den Monatssaldo (Ist-Einnahmen minus Ist-Ausgaben) mit eindeutiger Abgrenzung zu Kontostand und Prognose. Prioritäten für die nächste UI-Ausbaustufe: (1) verständliche Kennzahlen und Monatsnavigation, (2) Buchungsliste mit Suche/Filter und Kontenzuordnung, (3) Fixkostenstatus und Budget je Kategorie. CSV bleibt vorerst reine lokale Vorschau. Die Demo darf weiterhin nur fiktive Daten enthalten.
