@@ -127,3 +127,7 @@
 ## Schritt 21: Zeiträume in der manuellen PDF-Textvorschau
 - Die schreibgeschützte PDF-Textvorschau zeigt nun für jeden Monat das erste und letzte gezählte Buchungsdatum (`von` bis `bis`), nicht bloß die Monatskennung.
 - Nicht auswertbare Texte werden in der Qualitätszeile ausdrücklich gezählt. Ein auswertbarer Zeitraum bestätigt nicht, dass alle Zeilen des ursprünglichen PDFs vollständig übernommen wurden.
+
+## Schritt 22: Tabellenüberschriften genauso streng prüfen wie Buchungen
+- Auch Spaltenüberschriften werden nur noch übersprungen, wenn sie genau zwei gleiche Trennzeichen verwenden: entweder `|` oder Tabulatoren.
+- Überschriften mit gemischten Trennzeichen werden als Prüfhinweis mit Zeilennummer sichtbar statt stillschweigend ignoriert. Das verhindert eine falsche Entwarnung bei inkonsistent kopierten Tabellen.
