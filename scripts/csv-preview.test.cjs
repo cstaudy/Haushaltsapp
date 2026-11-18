@@ -198,3 +198,15 @@ test('journal reconciliation rejects malformed and repeated candidate keys', () 
   assert.deepEqual(result.blocked.map(x=>x.status), ['Duplikatverdacht','Duplikatverdacht']);
   assert.throws(() => csv.reviewAgainstJournal({...plan,candidates:[{fingerprint:null}]}, []), /Importkandidat/);
 });
+
+
+test('descriptions longer than stored identity are blocked instead of silently truncated', () => {
+  const prefix = 'A'.repeat(120);
+  const table = csv.parseCsv('Datum;Text;Betrag\n17.11.2026;' + prefix + 'X;-10,00\n17.11.2026;' + prefix + 'Y;-10,00', ';');
+  const review = csv.reviewRows(table, fixture, config);
+  assert.deepEqual(review.items.map(x => x.status), ['Unklar','Unklar']);
+  assert.ok(review.items.every(x => /über 120 Zeichen/.test(x.reason)));
+  const plan = csv.buildImportPlan(table, fixture, config);
+  assert.equal(plan.candidates.length, 0);
+  assert.equal(plan.blocked.length, 2);
+});
