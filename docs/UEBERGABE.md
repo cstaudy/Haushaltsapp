@@ -936,3 +936,6 @@ Die Kategorienvorschau zählt nun pro Bankmonat nicht nur den Betrag, sondern au
 
 ### 2026-11-18 – Gesamtzahl offener Kategorienzuordnungen
 Der Dreimonatsvergleich summiert nun auch die Anzahl nicht kategorisierter variabler Ausgabenzeilen über alle drei Bankmonate. Der Gesamtzähler ergänzt die bereits vorhandene Betrags- und Monatsübersicht und hilft, den manuellen Zuordnungsaufwand einzuschätzen. Tests prüfen die Summierung. Keine dauerhafte Speicherung oder automatische Buchung.
+
+### 2026-11-18 – Filter für nicht kategorisierte CSV-Ausgaben
+Die manuelle Kategorienzuordnung bietet jetzt einen umschaltbaren Filter „Nur nicht zugeordnete zeigen“. Er berücksichtigt vorhandene Händler-Vorschläge und flüchtige manuelle Änderungen, setzt die Seitenposition beim Umschalten zurück und paginiert die gefilterten Zeilen weiterhin in 100er-Schritten. Ein Status zeigt die Anzahl sichtbarer und insgesamt zuordenbarer Zeilen. Der Filter beeinflusst weder die Monatsberechnung noch die Buchungsdaten; bei CSV-/Einstellungswechsel und Zurücksetzen wird er zurückgesetzt.
