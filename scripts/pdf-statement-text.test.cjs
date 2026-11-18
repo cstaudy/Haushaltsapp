@@ -63,3 +63,16 @@ test('Gemischte PDF-Tabellenüberschriften werden als Prüfhinweis angezeigt',()
  assert.equal(result.issues.length,2);
  assert.deepEqual(result.issues.map(i=>i.line),[1,2]);
 });
+
+test('Umsatz als eindeutig beschriftete Betragsspalte wird erkannt',()=>{
+ const result=pdf.parseExtractedText('Buchungstag | Verwendungszweck | Umsatz (EUR)\n30.11.2026 | Lebensmittel | -18,20\nDatum\tText\tUmsatz\n01.12.2026\tLohn\t2.000,00');
+ assert.equal(result.rows.length,2);
+ assert.equal(result.issues.length,0);
+ assert.equal(result.rows[0].amountCents,-1820);
+ assert.equal(result.rows[1].amountCents,200000);
+});
+test('Valutadatum bleibt trotz Umsatz-Überschrift ungeeignet',()=>{
+ const result=pdf.parseExtractedText('Valutadatum | Verwendungszweck | Umsatz\n01.12.2026 | Test | -1,00');
+ assert.equal(result.rows.length,1);
+ assert.equal(result.issues.length,1);
+});
