@@ -399,3 +399,9 @@
 - Erste tatsächliche UI-Anpassung: grün-weiße Farbwelt, weichere Karten, größere Guthaben-Typografie, mobil optimierte fünfteilige Navigation und zentraler Plus-Button. Dieser öffnet derzeit den vorhandenen Finanzbereich, nicht unmittelbar ein neues Buchungsformular. Der PWA-Shell-Check wurde an die neue Navigation angepasst.
 - Noch offen: echtes zweispaltiges mobiles Kostenlayout, gemeinsame Dashboard-Ansicht, Budget-Ringdiagramm, Sparziele und Sparpotenzial-Karten sowie Screenshot-Vergleich in einem echten Browser. Keine Screenshot-Beträge als echte Daten übernehmen; die bisherige lokale Demo bleibt ohne sichere Anmeldung/Synchronisierung.
 - Die visuelle Änderung wurde noch nicht im Browser und nicht durch einen vollständigen erfolgreichen CI-Lauf bestätigt.
+
+## Dashboard-Design: Karten und Ringdiagramm (2026-11-18)
+- Startseite ergänzt um eine responsive Übersicht nach den zwei Referenzbildern: Einnahmen und Monatssaldo (Ist), Fixkosten-Rücklagen, variable Ist-Ausgaben nach Kategorie und Ausgabenring (Fixkostenbuchungen versus variable Buchungen).
+- Alle Werte werden aus den vorhandenen lokalen Daten für den ausgewählten Monat berechnet; keine Referenzbild-Beträge und keine zusätzlichen Bankbuchungen. Rücklagen sind ausdrücklich keine Ist-Zahlungen. Ohne Buchungen zeigt der Ring einen neutralen Hintergrund.
+- Die ursprüngliche detaillierte Startübersicht bleibt vorerst darunter erhalten, damit bestehende Funktionen nicht verloren gehen. Der mobile Zwei-Spalten-Entwurf muss noch auf echten Geräten auf Lesbarkeit geprüft werden.
+- PWA-Shell-Prüfungen um die neuen Dashboard-Elemente ergänzt. Vollständiger Browser- und CI-Test weiterhin offen; sichere Mehrbenutzertrennung, Synchronisierung und automatische PDF-Erkennung sind nicht Teil dieser Demo.
