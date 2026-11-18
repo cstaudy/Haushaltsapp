@@ -74,3 +74,16 @@ test('Soll/Haben: positive Werte richtig signieren, negative Werte nicht stillsc
  assert.equal(ambiguous.issues.length,1);
  assert.match(ambiguous.issues[0].reason,/negativ/);
 });
+
+test('CSV-Umsatzspalten mit Währungszusatz werden korrekt zugeordnet',()=>{
+ const result=preview.summarize([f('umsatz.csv','Buchungstag;Buchung;Umsatz (EUR)\n30.11.2026;Markt;-12,50\n01.12.2026;Lohn;1.500,00')]);
+ assert.equal(result.rejected.length,0);
+ assert.deepEqual(result.months.map(m=>m.month),['2026-11','2026-12']);
+ assert.equal(result.months[0].expenseCents,1250);
+ assert.equal(result.months[1].incomeCents,150000);
+});
+test('Mehrdeutige CSV-Umsatz- und Betragsspalten werden abgelehnt',()=>{
+ const result=preview.summarize([f('unklar.csv','Datum;Text;Betrag;Umsatz (EUR)\n01.11.2026;Markt;-12,50;-12,50')]);
+ assert.equal(result.files.length,0);
+ assert.equal(result.rejected.length,1);
+});
