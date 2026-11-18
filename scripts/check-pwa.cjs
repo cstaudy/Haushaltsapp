@@ -114,6 +114,8 @@ assert.match(publicHtml,/e\.target\.matches\('\.dashboard-goal-update'\)/);
 assert.match(publicHtml,/Fortschritt speichern/);
 assert.match(publicHtml,/remove-savings-goal/);
 assert.match(publicHtml,/savingsGoalsPanel\(\)/);
+assert.match(publicHtml,/Konto anlegen<\/button><\/section>'\+savingsGoalsPanel\(\)/);
+assert.match(publicHtml,/dashboard-month-picker/);
 assert.match(publicHtml,/const householdIncomePreview=month=>/);
 assert.match(publicHtml,/Einnahmen nach Kontoinhaber/);
 assert.match(publicHtml,/Nicht zugeordnet/);
