@@ -293,6 +293,7 @@
       '<label>Endmonat des Dreimonatszeitraums<input id="csv-preview-month" type="month" value="' + esc(state.month) + '"></label>' +
       '<label>Startsaldo-Stichtag (optional; Tag des bereits enthaltenen Kontostands)<input id="csv-preview-opening-date" type="date" value="' + esc(state.openingDate) + '"></label>';
     if (state.table) {
+      let auditReady = false;
       html += '<p class="muted">' + state.table.rows.length + ' CSV-Zeilen eingelesen (nur im Arbeitsspeicher). Spalten bitte ausdrücklich zuordnen.</p>' +
         '<label>Haushaltskonto<select id="csv-preview-account"><option value="">Konto wählen</option>' +
         (state.data.accounts || []).map(a => '<option value="' + esc(a.id) + '"' + (String(state.accountId) === String(a.id) ? ' selected' : '') + '>' + esc(a.name) + ' (' + esc(a.owner || 'Gemeinsam') + ')</option>').join('') +
@@ -304,6 +305,7 @@
         const result = reviewRows(state.table, state.data, state);
         const plan = buildImportPlan(state.table, state.data, state);
         const audit = buildAuditSummary(state.table, state.data, state);
+        auditReady = true;
         html += '<p class="muted">Zeitraum ' + esc(result.start) + ' bis ' + esc(result.end) + ' · ' +
           Object.entries(result.counts).map(([k, v]) => esc(k) + ': ' + v).join(' · ') +
           '</p><p class="muted">Importplan (nur Vorschlag): ' + plan.candidates.length + ' mögliche neue Umsätze; ' + plan.blocked.length + ' gesperrt / manuell zu prüfen. Kein Schreibimport möglich.</p>' +
@@ -317,7 +319,7 @@
       } catch (e) {
         html += '<p class="muted" role="status">' + esc(e.message) + '</p>';
       }
-      html += '<button type="button" class="btn secondary small" id="csv-preview-export-audit">Prüfprotokoll als JSON speichern</button> ' +
+      html += '<button type="button" class="btn secondary small" id="csv-preview-export-audit"' + (auditReady ? '' : ' disabled title="Erst Konto und CSV-Spalten gültig zuordnen"') + '>Prüfprotokoll als JSON speichern</button> ' +
         '<button type="button" class="btn secondary small" id="csv-preview-clear">CSV-Vorschau verwerfen</button>';
     }
     if (state.error) html += '<p role="alert">' + esc(state.error) + '</p>';
