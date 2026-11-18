@@ -59,3 +59,8 @@
 - `public-demo/pdf-statement-text.js` verarbeitet **bereits von einem separaten lokalen PDF-Parser extrahierten** Klartext in einem streng begrenzten, eindeutig strukturierten `Datum | Buchungstext | Betrag`-Format. Unklare Zeilen werden verworfen und mit Grund gemeldet; Kontostände aus Fließtext werden nicht als Umsätze interpretiert.
 - `ThreeMonthPreview.summarizeExtracted` kann diese PDF-Textzeilen und CSV-Zeilen in einer schreibgeschützten Monatsübersicht zusammenführen. Tests decken Mischformate und ungültige PDF-Textzeilen ab.
 - **Die Browser-Oberfläche verwendet diesen Adapter noch nicht.** Weder Binär-PDF-Extraktion noch OCR ist eingebaut. PDF-Dateien bleiben im Upload-Bereich weiterhin als nicht auswertbar gekennzeichnet. Es dürfen keine realen Kontoauszüge verwendet werden.
+
+## Schritt 8: Datenqualität transparent anzeigen
+- Die Browser-Startansicht zeigt die Anzahl erkannter Buchungszeilen, konkrete Prüfhinweise und nicht auswertbare Dateien zusätzlich zu den Monatskarten.
+- Eine konfliktfreie Vorschau ist **kein Nachweis**, dass die Kontoauszüge vollständig sind. Der Hinweis „Dateivollständigkeit nicht bestätigt“ bleibt deshalb sichtbar.
+- Weiterhin keine PDF-Binärtext-Extraktion, keine automatische Buchung und keine Änderung vorhandener Daten.
