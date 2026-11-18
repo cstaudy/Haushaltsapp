@@ -270,6 +270,17 @@
     }
     return result;
   }
+  // Vergleichswerte sind nur Orientierung; ein fehlender CSV-Monat ist kein Nullmonat.
+  function summarizeCategoryTrends(categoryMonths, coverage) {
+    const months=categoryMonths.map(x=>x.month);
+    const incomplete=coverage.some(x=>x.empty || !x.ready);
+    const names=[...new Set(categoryMonths.flatMap(x=>Object.keys(x.categories)))].sort((a,b)=>a.localeCompare(b,'de'));
+    return {months,incomplete,rows:names.map(category=>{
+      const amounts=categoryMonths.map(x=>x.categories[category] || 0);
+      const total=amounts.reduce((sum,amount)=>sum+amount,0);
+      return {category,amounts,total,average:Math.round(total/categoryMonths.length)};
+    })};
+  }
   // Prüft die vollständige Aufteilung ohne Transfer- oder Sperrposten.
   function reconcileExpenseMonths(monthly,categoryMonths) {
     return monthly.map(month=>{
@@ -563,6 +574,13 @@
           categoryMonths.map(m => '<div class="card"><h4>'+esc(m.month)+'</h4>'+
             Object.entries(m.categories).map(([category,amount])=>'<div class="transaction-line"><span>'+esc(category)+' (Vorschlag)</span><strong>'+(amount/100).toLocaleString('de-AT',{style:'currency',currency:'EUR'})+'</strong></div>').join('')+
             [['Nicht zugeordnet',m.unassigned],['Mögliche Fixkosten',m.fixedCandidates],['Mögliche Umbuchungen',m.transferSuspects],['Ausgeschlossene Ausgaben',m.excluded]].map(([label,amount])=>'<div class="transaction-line"><span>'+esc(label)+'</span><strong>'+(amount/100).toLocaleString('de-AT',{style:'currency',currency:'EUR'})+'</strong></div>').join('')+'</div>').join('');
+        const trends=summarizeCategoryTrends(categoryMonths,coverage);
+        html += '<h4>Kategorienvergleich · drei Bankmonate</h4>' +
+          '<p class="muted">Monatswerte und rechnerischer Durchschnitt, nur aus vorläufig zugeordneten variablen Ausgaben. Keine automatische Budgetübernahme.'+
+          (trends.incomplete?' Achtung: Mindestens ein Monat ist leer oder hat offene Prüfposten; Durchschnitt nicht als verlässlichen Budgetwert verwenden.':' Auch ohne offene Prüfposten ist die Vollständigkeit der Bankdatei nicht garantiert.')+'</p>' +
+          trends.rows.map(row=>'<div class="transaction-line"><div><strong>'+esc(row.category)+'</strong><div class="muted">'+
+            row.amounts.map((amount,index)=>esc(trends.months[index])+': '+(amount/100).toLocaleString('de-AT',{style:'currency',currency:'EUR'})).join(' · ')+
+            '</div></div><strong>Ø '+(row.average/100).toLocaleString('de-AT',{style:'currency',currency:'EUR'})+'</strong></div>').join('');
         const reconciliation = reconcileExpenseMonths(monthly,categoryMonths);
         html += '<h4>Abgleich · Haushaltsausgaben je Monat</h4>' +
           '<p class="muted">Kategorieausgaben + nicht zugeordnet + mögliche Fixkosten müssen exakt den vorläufigen Haushaltsausgaben entsprechen. Mögliche Umbuchungen und ausgeschlossene Zeilen zählen nicht mit.</p>' +
@@ -626,7 +644,7 @@
     const slot = root && root.document.getElementById('csv-preview-root');
     if (slot) slot.outerHTML = renderCard();
   }
-  const api = {parseCsv, decodeCsv, parseAmount, parseDate, monthRange, reviewRows, summarizeMonths, assessMonthlyCoverage, suggestExpenseCategory, summarizeExpenseCategories, reconcileExpenseMonths, isLikelyVariableMerchant, detectRecurringExpenses, detectIrregularRecurringExpenses, buildImportPlan, reviewAgainstJournal, buildAuditSummary, validateJournal, previewJournalRestore, canExportAudit, exportAuditJson,
+  const api = {parseCsv, decodeCsv, parseAmount, parseDate, monthRange, reviewRows, summarizeMonths, assessMonthlyCoverage, suggestExpenseCategory, summarizeExpenseCategories, summarizeCategoryTrends, reconcileExpenseMonths, isLikelyVariableMerchant, detectRecurringExpenses, detectIrregularRecurringExpenses, buildImportPlan, reviewAgainstJournal, buildAuditSummary, validateJournal, previewJournalRestore, canExportAudit, exportAuditJson,
     view(data, onConfirmFixed) { state.data = data; state.onConfirmFixed = typeof onConfirmFixed === 'function' ? onConfirmFixed : null; return renderCard(); }};
   if (root && root.document) {
     root.document.addEventListener('change', async e => {
