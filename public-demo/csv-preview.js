@@ -175,7 +175,9 @@
     });
     const frequencies = new Map();
     for (const item of items) {
-      if (!item.date || !item.type || !item.label || !item.amount) continue;
+      // Ungültige oder abgeschnitten dargestellte Zeilen sind keine verlässliche
+      // Vergleichsidentität und dürfen gültige Kandidaten nicht kontaminieren.
+      if (item.status === 'Unklar' || !item.date || !item.type || !item.label || !item.amount) continue;
       const key = JSON.stringify([String(account.id), item.date, item.type, item.amount, normalize(item.label)]);
       frequencies.set(key, (frequencies.get(key) || 0) + 1);
     }
