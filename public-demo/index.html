@@ -209,10 +209,10 @@ document.addEventListener('change',async e=>{
   if(!file.size||file.size>1024*1024){messages.push(name+': leer oder größer als 1 MB');continue;}
   try{
    const bytes=new Uint8Array(await file.arrayBuffer());
-   if(request!==starterPreviewRequest||!output.isConnected){clearPrepared();return;}
+   if(request!==starterPreviewRequest||!output.isConnected){bytes.fill(0);clearPrepared();return;}
    const pdf=bytes.length>=5&&bytes[0]===37&&bytes[1]===80&&bytes[2]===68&&bytes[3]===70&&bytes[4]===45;
-   if(pdf){messages.push(name+': PDF erkannt; Texterkennung ist noch nicht verfügbar.');continue;}
-   if(!/\.csv$/i.test(file.name)){messages.push(name+': unbekanntes Dateiformat');continue;}
+   if(pdf){bytes.fill(0);messages.push(name+': PDF erkannt; Texterkennung ist noch nicht verfügbar.');continue;}
+   if(!/\.csv$/i.test(file.name)){bytes.fill(0);messages.push(name+': unbekanntes Dateiformat');continue;}
    prepared.push({name,bytes,accountId:selectedAccount});
   }catch{messages.push(name+': konnte nicht gelesen werden');}
  }
