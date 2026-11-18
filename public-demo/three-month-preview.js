@@ -52,7 +52,7 @@ function qualitySummary(result,selectedCount,unreadableCount=0){
  const rejected=(result.rejected||[]).length+unreadableCount;
  const flagged=(result.issues||[]).length;
  return {selected:selectedCount,readable:(result.files||[]).length,unreadable:rejected,accepted,flagged,
-  complete:rejected===0&&flagged===0&&accepted>0,
+  noKnownIssues:rejected===0&&flagged===0&&accepted>0,
   status:rejected||flagged?'Unvollständige Vorschau – bitte prüfen':accepted?'Keine erkannten Konflikte – Dateivollständigkeit nicht bestätigt':'Keine Buchungen erkannt'};
 }
 function summarizeExtracted(files,extractor){
