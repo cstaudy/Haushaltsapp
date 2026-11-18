@@ -114,3 +114,13 @@ test('repeated CSV rows are flagged even when no existing entry matches', () => 
   assert.deepEqual(result.items.map(x => x.status), ['Neu','Duplikatverdacht','Neu']);
   assert.match(result.items[1].reason, /mehrfach in dieser CSV/);
 });
+
+
+test('opening balance cutoff flags transactions on or before the selected date', () => {
+  const table = csv.parseCsv('Datum;Text;Betrag\n14.11.2026;Alt;-20,00\n15.11.2026;Stichtag;-30,00\n16.11.2026;Neu;-40,00', ';');
+  const before = JSON.stringify(fixture);
+  const result = csv.reviewRows(table, fixture, {...config, openingDate:'2026-11-15'});
+  assert.deepEqual(result.items.map(x => x.status), ['Vor Startsaldo','Vor Startsaldo','Neu']);
+  assert.equal(JSON.stringify(fixture), before);
+  assert.throws(() => csv.reviewRows(table, fixture, {...config, openingDate:'2026-02-31'}), /Stichtag/);
+});
