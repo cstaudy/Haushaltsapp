@@ -369,3 +369,9 @@
 - `ContractPayments.validDate` akzeptiert nur echte ISO-Kalendertage; beispielsweise werden `2026-02-30` und `2026-04-31` nicht mehr als gültige Buchungstage verarbeitet. Gültige Schalttage bleiben erlaubt.
 - `assignmentIssues` toleriert nun fehlende beziehungsweise beschädigte manuelle Zuordnungsobjekte und meldet sie als ungültig, statt beim Zugriff auf den Monat abzustürzen.
 - Regressionstests ergänzt und gezielte Laufzeitprüfungen durchgeführt. Der CI-Lauf `44355882401` meldete weiterhin Backend- und PWA-Fehler; keine Diagnoseartefakte abrufbar. Vollständiger Testlauf weiterhin unbestätigt.
+
+## Veraltete manuelle Entscheidungen blockieren keine erneute Prüfung (2026-11-18)
+- `ContractPayments.candidates` ignoriert bei der Kandidatenauswahl eine frühere manuelle Monatszuordnung, wenn `assignmentIssues` sie als ungültig bewertet. Damit kann dieselbe vorhandene Buchung nach einer Änderung wieder korrekt geprüft und bewusst neu zugeordnet werden.
+- Gültige Zuordnungen zu einem anderen Monat bleiben weiterhin ausgeschlossen. Bankbuchungen und Kontostände werden nicht verändert; die gesonderte Bereinigungsanzeige für veraltete Entscheidungen bleibt erhalten.
+- Regressionstest und gezielte Laufzeitprüfung für alte Oktober-Zuordnung, November-Kandidaten und gültige manuelle Zuordnung erfolgreich.
+- Workflow zu `ed3e707e0a75ec3e45e7e5d26ef7d84b42076c4c` (Run `44356741270`) weiterhin als fehlgeschlagen gemeldet. Keine vollständige CI-Bestätigung.
