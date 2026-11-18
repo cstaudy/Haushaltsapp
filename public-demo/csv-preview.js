@@ -207,9 +207,12 @@
       const transferExpenses = transferRows.filter(item => item.type === 'expense').reduce((sum,item) => sum+item.amount,0);
       const income = eligible.filter(item => item.type === 'income').reduce((sum,item) => sum + item.amount, 0);
       const expenses = eligible.filter(item => item.type === 'expense').reduce((sum,item) => sum + item.amount, 0);
+      const excludedRows=rows.filter(item=>!['Neu','Planvorschlag','Transferverdacht'].includes(item.status));
+      const duplicateCount=excludedRows.filter(item=>item.status==='Duplikatverdacht').length;
+      const unclearCount=excludedRows.filter(item=>item.status==='Unklar').length;
       months.push({month:current,income,expenses,balance:income-expenses,
         reviewed:eligible.length,transferCount:transferRows.length,transferIncome,transferExpenses,
-        excluded:rows.length-eligible.length-transferRows.length,
+        excluded:excludedRows.length,duplicateCount,unclearCount,
         provisional:true});
       const [year,month] = current.split('-').map(Number);
       current = String(year + (month === 12 ? 1 : 0)) + '-' + String(month === 12 ? 1 : month+1).padStart(2,'0');
@@ -222,7 +225,9 @@
       const unresolved=m.excluded+m.transferCount;
       const empty=m.reviewed+m.transferCount+m.excluded===0;
       return {month:m.month,ready:!empty && unresolved===0,
-        unresolved,empty,status:empty?'Keine CSV-Umsätze':unresolved?
+        unresolved,empty,duplicateCount:m.duplicateCount || 0,unclearCount:m.unclearCount || 0,
+        transferCount:m.transferCount || 0,
+        status:empty?'Keine CSV-Umsätze':unresolved?
           'Prüfung erforderlich':'Ohne offene Prüfposten'};
     });
   }
@@ -594,7 +599,10 @@
         html += '<h4>Datenqualität · je Bankmonat</h4>' +
           '<p class="muted">Auch bei rechnerisch stimmigen Summen können CSV-Zeilen fehlen, außerhalb des Zeitraums liegen oder ungeklärt sein. Ein leerer Monat bedeutet nicht automatisch null Ausgaben.</p>' +
           coverage.map(m=>'<div class="transaction-line"><span>'+esc(m.month)+
-            '</span><strong>'+esc(m.status)+(m.unresolved?' ('+m.unresolved+' offene Zeilen)':'')+
+            '</span><strong>'+esc(m.status)+(m.unresolved?' ('+m.unresolved+' Prüfposten: '+m.duplicateCount+' Duplikatverdacht, '+
+              m.unclearCount+' unklar, '+m.transferCount+' Umbuchungsverdacht'+
+              (m.unresolved-m.duplicateCount-m.unclearCount-m.transferCount?
+                ', '+(m.unresolved-m.duplicateCount-m.unclearCount-m.transferCount)+' sonstige': '')+')':'')+
             '</strong></div>').join('');
         const categoryMonths = summarizeExpenseCategories(state.table, state.data, state, state.categoryOverrides);
         html += '<h4>Variable Ausgaben · Kategorienvorschläge</h4><p class="muted">Nur vorsichtige Händler-Hinweise, keine automatische Zuordnung. Fixkosten-Kandidaten, Transferverdacht und unklare Ausgaben bleiben separat; die Summen sind vorläufig.</p>' +
