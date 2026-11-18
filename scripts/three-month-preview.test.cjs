@@ -53,3 +53,12 @@ test('Nur Valutadatum ohne Buchungstag nicht als Buchungsdatum umdeuten',()=>{
  assert.equal(result.files.length,0);
  assert.equal(result.rejected.length,1);
 });
+
+test('Mehrere mögliche Datums- oder Betragsspalten erfordern manuelle Klärung',()=>{
+ const dates=preview.summarize([f('daten.csv','Buchungstag;Buchungsdatum;Text;Betrag\n01.11.2026;02.11.2026;Beispiel;-5,00')]);
+ assert.equal(dates.files.length,0);assert.equal(dates.rejected.length,1);
+ const amounts=preview.summarize([f('daten.csv','Datum;Text;Betrag;Umsatz\n01.11.2026;Beispiel;-5,00;-5,00')]);
+ assert.equal(amounts.files.length,0);assert.equal(amounts.rejected.length,1);
+ const splitAndAmount=preview.summarize([f('daten.csv','Datum;Text;Betrag;Soll;Haben\n01.11.2026;Beispiel;-5,00;5,00;')]);
+ assert.equal(splitAndAmount.rejected.length,1);
+});
