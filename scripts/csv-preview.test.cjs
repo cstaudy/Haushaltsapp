@@ -293,8 +293,8 @@ test('invalid overlong label cannot falsely mark a valid 120-character label as 
 });
 
 
-test('recurring fixed-cost hints tolerate four-day monthly shifts but never create entries', () => {
-  const rows = 'Datum;Text;Betrag\n02.09.2026;Klimaticket Muster;-99,00\n04.10.2026;Klimaticket Muster;-99,00\n01.11.2026;Klimaticket Muster;-99,00';
+test('recurring fixed-cost hints tolerate weekend shifts but reject arbitrary date jumps', () => {
+  const rows = 'Datum;Text;Betrag\n15.09.2026;Klimaticket Muster;-99,00\n15.10.2026;Klimaticket Muster;-99,00\n16.11.2026;Klimaticket Muster;-99,00';
   const table = csv.parseCsv(rows, ';');
   const before = JSON.stringify(fixture);
   const hints = csv.detectRecurringExpenses(table, fixture, config);
