@@ -35,3 +35,11 @@ test('Datenqualität zeigt gezählte und ausgeschlossene Buchungen statt undefin
  assert.match(html,/quality\.counted\+' gezählte Buchungen/);
  assert.match(html,/quality\.excluded\+' ausgeschlossene Buchungen/);
 });
+
+test('Manueller PDF-Text kann in beiden Startansichten vollständig gelöscht werden',()=>{
+ const html=fs.readFileSync(path.join(__dirname,'../public-demo/index.html'),'utf8');
+ assert.equal((html.match(/id="starter-pdf-clear"/g)||[]).length,2);
+ assert.match(html,/if\(input\)input\.value='';/);
+ assert.match(html,/\+\+starterPreviewRequest;/);
+ assert.match(html,/Manuell kopierter Text und Vorschau gelöscht/);
+});
