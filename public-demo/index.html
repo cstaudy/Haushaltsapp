@@ -177,7 +177,7 @@ document.addEventListener('click',e=>{
   result.months.forEach(m=>lines.push(m.month+' · '+m.count+' Buchungen · Einnahmen '+eur(m.incomeCents)+' · Ausgaben '+eur(m.expenseCents)));
   result.rejected.forEach(f=>lines.push(f.name+': '+f.reason));
   result.issues.slice(0,15).forEach(i=>lines.push('Prüfhinweis: '+i.reason));
-  output.textContent=lines.join('\\n');
+  output.textContent=lines.join('\n');
   output.style.whiteSpace='pre-wrap';
  }catch(err){output.textContent='PDF-Textprüfung: '+String(err.message||'nicht lesbar');}
 });
