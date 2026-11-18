@@ -172,3 +172,7 @@
 - Überschriften wie `Betrag (USD)`, `Umsatz (CHF)` oder `Amount (GBP)` führen in der manuellen PDF-Textprüfung zur Ablehnung, damit Beträge nicht stillschweigend als Euro summiert werden.
 - Euro-Überschriften `(EUR)` und `(€)` bleiben unterstützt. Ein automatischer PDF-Dateiimport oder eine Währungsumrechnung ist weiterhin nicht vorhanden.
 - CI-Hinweis: Mehrere GitHub-Actions-Läufe zeigen seit Schritt 30 sowohl für Backend als auch PWA `failure`, aber keine abrufbaren Jobschritte; eine technische Ursache ist damit noch nicht bestätigt.
+
+## Schritt 33: Fremdwährung ohne Klammern in CSV-Überschriften
+- Neben `Betrag (USD)` werden nun auch klare Schreibweisen wie `Betrag USD`, `Betrag in USD`, `Umsatz CHF` und `Amount GBP` zurückgewiesen.
+- Wenn eine solche Spalte neben einer Euro-Spalte steht, wird die gesamte automatische Spaltenzuordnung gestoppt. Die Vorschau nimmt keine Wechselkurse an und schreibt keine Buchungen.
