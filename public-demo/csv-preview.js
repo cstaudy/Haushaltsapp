@@ -9,7 +9,7 @@
     raw: '', bytes: null, table: null, error: '', delimiter: ';', encoding: 'utf-8', mode: 'amount',
     mapping: {date: -1, label: -1, amount: -1, debit: -1, credit: -1},
     accountId: '', month: localMonth(), openingDate: '', data: null,
-    journalText: '', journalResult: null
+    journalText: '', journalResult: null, onConfirmFixed: null
   };
 
   let selectionEpoch = 0;
@@ -392,7 +392,7 @@
           (recurring.length ? recurring.map(x => '<div class="transaction-line"><div><strong>' + esc(x.label) +
             '</strong><div class="muted">Monatlich · ' + esc(x.dates.join(' · ')) +
             ' · Bitte selbst prüfen</div></div><strong>' + (x.amount / 100).toLocaleString('de-AT', {style:'currency',currency:'EUR'}) +
-            '</strong></div>').join('') : '<p class="muted">Noch kein ausreichend eindeutiges monatliches Muster erkannt.</p>');
+            '</strong><button type="button" class="btn secondary small" data-csv-confirm-fixed="'+recurring.indexOf(x)+'">Als Fixkosten vorschlagen</button></div>').join('') : '<p class="muted">Noch kein ausreichend eindeutiges monatliches Muster erkannt.</p>');
         html += '<p class="muted">Zeitraum ' + esc(result.start) + ' bis ' + esc(result.end) + ' · ' +
           Object.entries(result.counts).map(([k, v]) => esc(k) + ': ' + v).join(' · ') +
           '</p><p class="muted">Importplan (nur Vorschlag): ' + plan.candidates.length + ' mögliche neue Umsätze; ' + plan.blocked.length + ' gesperrt / manuell zu prüfen. Kein Schreibimport möglich.</p>' +
@@ -410,14 +410,14 @@
         '<button type="button" class="btn secondary small" id="csv-preview-clear">CSV-Vorschau verwerfen</button>';
     }
     if (state.error) html += '<p role="alert">' + esc(state.error) + '</p>';
-    return html + '<p class="muted">Diese Funktion analysiert nur lokale CSV-Dateien. Es gibt bewusst keinen Übernehmen-Knopf; der optionale Startsaldo-Stichtag wird nur zur Prüfung verwendet und nicht gespeichert. Ungeprüfte und historische Umsätze verändern keine Kontostände.</p></section>';
+    return html + '<p class="muted">Diese Funktion analysiert nur lokale CSV-Dateien. Es gibt keinen Buchungsimport; nur nach ausdrücklicher Bestätigung kann ein Fixkostenplan entstehen. Der optionale Startsaldo-Stichtag wird nur zur Prüfung verwendet und nicht gespeichert. Ungeprüfte und historische Umsätze verändern keine Kontostände.</p></section>';
   }
   function refresh() {
     const slot = root && root.document.getElementById('csv-preview-root');
     if (slot) slot.outerHTML = renderCard();
   }
   const api = {parseCsv, decodeCsv, parseAmount, parseDate, monthRange, reviewRows, detectRecurringExpenses, buildImportPlan, reviewAgainstJournal, buildAuditSummary, validateJournal, previewJournalRestore, canExportAudit, exportAuditJson,
-    view(data) { state.data = data; return renderCard(); }};
+    view(data, onConfirmFixed) { state.data = data; state.onConfirmFixed = typeof onConfirmFixed === 'function' ? onConfirmFixed : null; return renderCard(); }};
   if (root && root.document) {
     root.document.addEventListener('change', async e => {
       const el = e.target;
@@ -497,6 +497,21 @@
       refresh();
     });
     root.document.addEventListener('click', e => {
+      const candidateButton=e.target.closest('[data-csv-confirm-fixed]');
+      if(candidateButton){
+        if(!state.table||!state.data||!state.onConfirmFixed)return;
+        try{
+          const suggestions=detectRecurringExpenses(state.table,state.data,state);
+          const index=Number(candidateButton.dataset.csvConfirmFixed);
+          if(!Number.isSafeInteger(index)||index<0||index>=suggestions.length)return;
+          const candidate=suggestions[index];
+          if((state.data.fixed||[]).some(x=>normalize(x.label)===normalize(candidate.label)&&x.amount===candidate.amount)){
+            state.error='Ein gleichnamiger Fixkostenplan mit diesem Betrag existiert bereits.';refresh();return;
+          }
+          state.onConfirmFixed(candidate);
+        }catch(err){state.error=err.message;refresh()}
+        return;
+      }
       if (e.target.id === 'csv-preview-export-audit') {
         if (!canExportAudit(state.table, state.data, state)) {
           state.error = 'Prüfprotokoll erst nach gültiger Konto- und Spaltenzuordnung verfügbar.';
