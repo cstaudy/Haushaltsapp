@@ -6,7 +6,7 @@
   const MAX_COLUMNS = 40;
   const MAX_FIELD = 500;
   const state = {
-    raw: '', table: null, error: '', delimiter: ';', mode: 'amount',
+    raw: '', bytes: null, table: null, error: '', delimiter: ';', encoding: 'utf-8', mode: 'amount',
     mapping: {date: -1, label: -1, amount: -1, debit: -1, credit: -1},
     accountId: '', month: localMonth(), data: null
   };
@@ -44,6 +44,17 @@
     const parts = s.split('.');
     const cents = Number(parts[0]) * 100 + Number(parts[1] || '00');
     return Number.isSafeInteger(cents) && cents <= 100000000000 ? sign * cents : null;
+  }
+  function decodeCsv(bytes, encoding) {
+    if (!['utf-8', 'windows-1252', 'iso-8859-1'].includes(encoding)) throw Error('Nicht unterstützte Zeichenkodierung');
+    if (!(bytes instanceof Uint8Array) || bytes.byteLength === 0 || bytes.byteLength > MAX_BYTES) {
+      throw Error('CSV ist leer oder zu groß (maximal 1 MB)');
+    }
+    try {
+      return new TextDecoder(encoding, {fatal: true}).decode(bytes);
+    } catch {
+      throw Error('Dateikodierung ungültig. Bitte die Kodierung ausdrücklich auswählen.');
+    }
   }
   function parseCsv(text, delimiter) {
     if (![';', ',', '\t'].includes(delimiter)) throw Error('Unbekanntes Trennzeichen');
@@ -100,6 +111,7 @@
       throw Error('Bitte die benötigten CSV-Spalten eindeutig zuordnen');
     }
     const [start, end] = monthRange(month);
+    const seenRows = new Set();
     const items = table.rows.map((row, index) => {
       let item = {number: index + 1, date: '', label: '', amount: 0, type: '', status: 'Unklar', reason: ''};
       if (row.length !== table.headers.length) {
@@ -123,6 +135,11 @@
       if (!date || !label || label.length > 160 || signed === null || signed === 0) {
         item.reason = 'Datum, Betrag oder Beschreibung ungültig'; return item;
       }
+      const fingerprint = JSON.stringify([String(account.id), date, item.type, item.amount, normalize(label)]);
+      if (seenRows.has(fingerprint)) {
+        item.status = 'Duplikatverdacht'; item.reason = 'Gleicher Umsatz mehrfach in dieser CSV-Datei'; return item;
+      }
+      seenRows.add(fingerprint);
       if (date.slice(0, 7) < start || date.slice(0, 7) > end) {
         item.status = 'Außerhalb Zeitraum'; item.reason = 'Nicht im gewählten Dreimonatsfenster'; return item;
       }
@@ -163,6 +180,9 @@
       '<label>Trennzeichen<select id="csv-preview-delimiter">' +
       [[';', 'Semikolon (;)'], [',', 'Komma (,)'], ['\t', 'Tabulator']].map(p => '<option value="' + esc(p[0]) + '"' + (state.delimiter === p[0] ? ' selected' : '') + '>' + p[1] + '</option>').join('') +
       '</select></label>' +
+      '<label>Zeichenkodierung<select id="csv-preview-encoding">' +
+      [['utf-8','UTF-8'],['windows-1252','Windows-1252 (ältere Bank-CSV)'],['iso-8859-1','ISO-8859-1']].map(p => '<option value="' + p[0] + '"' + (state.encoding === p[0] ? ' selected' : '') + '>' + p[1] + '</option>').join('') +
+      '</select></label>' +
       '<label>Endmonat des Dreimonatszeitraums<input id="csv-preview-month" type="month" value="' + esc(state.month) + '"></label>';
     if (state.table) {
       html += '<p class="muted">' + state.table.rows.length + ' CSV-Zeilen eingelesen (nur im Arbeitsspeicher). Spalten bitte ausdrücklich zuordnen.</p>' +
@@ -194,7 +214,7 @@
     const slot = root && root.document.getElementById('csv-preview-root');
     if (slot) slot.outerHTML = renderCard();
   }
-  const api = {parseCsv, parseAmount, parseDate, monthRange, reviewRows,
+  const api = {parseCsv, decodeCsv, parseAmount, parseDate, monthRange, reviewRows,
     view(data) { state.data = data; return renderCard(); }};
   if (root && root.document) {
     root.document.addEventListener('change', async e => {
@@ -202,20 +222,30 @@
       if (el.id === 'csv-preview-file') {
         const file = el.files && el.files[0]; el.value = '';
         if (!file) return;
-        state.error = ''; state.table = null; state.raw = '';
+        state.error = ''; state.table = null; state.raw = ''; state.bytes = null;
         if (file.size <= 0 || file.size > MAX_BYTES || !/\.(csv|txt)$/i.test(file.name)) {
           state.error = 'Nur CSV-/Textdateien bis 1 MB wählen.'; refresh(); return;
         }
         try {
-          const contents = await file.text();
-          state.raw = contents;
+          const bytes = new Uint8Array(await file.arrayBuffer());
+          const contents = decodeCsv(bytes, state.encoding);
+          state.bytes = bytes; state.raw = contents;
           state.table = parseCsv(contents, state.delimiter);
           state.mapping = {date:-1,label:-1,amount:-1,debit:-1,credit:-1};
-        } catch (err) { state.error = err.message; state.table = null; state.raw = ''; }
+        } catch (err) { state.error = err.message; state.table = null; state.raw = ''; state.bytes = null; }
         refresh();
         return;
       }
-      if (el.id === 'csv-preview-delimiter') {
+      if (el.id === 'csv-preview-encoding') {
+        state.encoding = el.value; state.error = '';
+        if (state.bytes) {
+          try {
+            state.raw = decodeCsv(state.bytes, state.encoding);
+            state.table = parseCsv(state.raw, state.delimiter);
+          } catch (err) { state.table = null; state.raw = ''; state.error = err.message; }
+          state.mapping = {date:-1,label:-1,amount:-1,debit:-1,credit:-1};
+        }
+      } else if (el.id === 'csv-preview-delimiter') {
         state.delimiter = el.value; state.error = '';
         if (state.raw) {
           try { state.table = parseCsv(state.raw, state.delimiter); }
@@ -231,7 +261,7 @@
     });
     root.document.addEventListener('click', e => {
       if (e.target.id !== 'csv-preview-clear') return;
-      state.raw = ''; state.table = null; state.error = '';
+      state.raw = ''; state.bytes = null; state.table = null; state.error = '';
       state.mapping = {date:-1,label:-1,amount:-1,debit:-1,credit:-1};
       refresh();
     });
