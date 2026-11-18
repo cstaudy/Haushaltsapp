@@ -270,6 +270,15 @@
       importAuthorized: false
     };
   }
+  function canExportAudit(table, data, config) {
+    try {
+      if (!table || !data || !config) return false;
+      buildAuditSummary(table, data, config);
+      return true;
+    } catch {
+      return false;
+    }
+  }
   function exportAuditJson(table, data, config) {
     // Reproduzierbare lokale Zusammenfassung ohne Rohumsätze, IDs oder Beträge.
     return JSON.stringify(buildAuditSummary(table, data, config), null, 2) + '\n';
@@ -329,7 +338,7 @@
     const slot = root && root.document.getElementById('csv-preview-root');
     if (slot) slot.outerHTML = renderCard();
   }
-  const api = {parseCsv, decodeCsv, parseAmount, parseDate, monthRange, reviewRows, buildImportPlan, reviewAgainstJournal, buildAuditSummary, exportAuditJson,
+  const api = {parseCsv, decodeCsv, parseAmount, parseDate, monthRange, reviewRows, buildImportPlan, reviewAgainstJournal, buildAuditSummary, canExportAudit, exportAuditJson,
     view(data) { state.data = data; return renderCard(); }};
   if (root && root.document) {
     root.document.addEventListener('change', async e => {
@@ -377,7 +386,10 @@
     });
     root.document.addEventListener('click', e => {
       if (e.target.id === 'csv-preview-export-audit') {
-        if (!state.table || !state.data) return;
+        if (!canExportAudit(state.table, state.data, state)) {
+          state.error = 'Prüfprotokoll erst nach gültiger Konto- und Spaltenzuordnung verfügbar.';
+          refresh(); return;
+        }
         try {
           const json = exportAuditJson(state.table, state.data, state);
           const url = URL.createObjectURL(new Blob([json], {type:'application/json'}));
