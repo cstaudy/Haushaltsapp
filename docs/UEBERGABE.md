@@ -870,3 +870,6 @@ Die schreibgeschützte CSV-Vorschau bietet pro geeigneter Ausgabe ein Auswahlfel
 
 ### 2026-11-18 – Unregelmäßige wiederkehrende CSV-Ausgaben
 Zusätzlich zu strengen Dreimonats-Fixkostenkandidaten zeigt die lokale CSV-Vorschau gesonderte Prüfhinweise für dieselbe Beschreibung in mindestens zwei unterschiedlichen Monaten, jeweils nur eine Zahlung pro Monat und ähnlichen Buchungstag (maximal vier Tage Abstand). Abweichende Beträge oder nur zwei Monate begründen ausdrücklich keine Fixkostenanlage. Verdächtige Transfers, gesperrte und unklare Buchungen werden dafür nicht berücksichtigt. Nur Anzeige, keine automatische Übernahme; zusätzliche Tests prüfen diese Trennung.
+
+### 2026-11-18 – Monatsabstände bei CSV-Wiederholungen
+Wiederkehrende CSV-Ausgaben werden nur bei lückenlos aufeinanderfolgenden Kalendermonaten als monatliches Muster berücksichtigt. Die strenge Fixkosten-Vorschau verlangt genau drei unterschiedliche, aufeinanderfolgende Monate; schwächere Prüfhinweise benötigen mindestens zwei aufeinanderfolgende Monate. Dadurch erzeugen z. B. Zahlungen im September und November ohne Oktober keine monatlichen Muster. Regressionstests decken die Lücke und den gültigen Dreimonatsfall ab.
