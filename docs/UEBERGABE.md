@@ -768,3 +768,6 @@ Die Vorschau kann jetzt UTF-8, Windows-1252 und ISO-8859-1 ausdrücklich dekodie
 
 ### 2026-11-18 – Lokaler Download des Prüfprotokolls
 Die CSV-Vorschau bietet jetzt einen ausdrücklich ausgelösten JSON-Download des datensparsamen Prüfprotokolls (`csv-pruefprotokoll.json`). Die Datei enthält nur Zählwerte, Zeitraum, Modus und No-Write-Flags, keine CSV-Rohzeilen, Beschreibungen, Kontonummern oder Einzelbeträge. Der Download erfolgt lokal per Browser-Blob ohne Upload oder Buchung. Regressionstest auf deterministischen, gültigen JSON-Export und fehlende vertrauliche Felder ergänzt.
+
+### 2026-11-18 – Mehrfachumsätze konservativ behandeln
+Der Importplan sperrt nun **alle** Vorkommen identischer Konto-/Datum-/Richtung-/Betrag-/Beschreibung-Kombinationen innerhalb einer CSV, nicht nur die zweite und weitere Zeilen. Solche Umsätze können echte getrennte Zahlungen oder Duplikate sein; ohne bankseitige Umsatz-ID ist die Zuordnung nicht sicher. Vor-Startsaldo- und außerhalb-des-Zeitraums-Zeilen bleiben unabhängig davon gesperrt. Regressionstests entsprechend angepasst. Keine automatische Buchung.
