@@ -435,3 +435,8 @@
 - Im leeren Demo-Zustand ohne Konten, Buchungen und Fixkosten ist das manuelle Sparziel-Formular jetzt direkt erreichbar; bisher wurde es nur im gefüllten Dashboard gerendert.
 - Bei vorhandenen Finanzdaten steht die Monatsauswahl jetzt vor den Monatskarten statt darunter. Die detaillierte Bestandsübersicht bleibt erhalten.
 - Inline-JavaScript-Syntax geprüft und zwei PWA-Shell-Assertions ergänzt; alle 239 statisch geprüften `publicHtml`-Assertions stimmen überein. Dies ersetzt weder einen vollständigen Node-Testlauf noch eine Browser-/Mobilprüfung.
+
+## Schmale iPhone-Ansicht und Offline-Cache (2026-11-18)
+- Bei Viewport-Breiten bis 390 CSS-Pixel werden Fixkosten- und variable Kostenkarte einspaltig statt zweispaltig angezeigt; bei höchstens 340 Pixeln stapeln sich zusätzlich die oberen Kennzahlen und die Ringdiagramm-Legende.
+- Der Cache-Name des öffentlichen PWA-Service-Workers wurde von `haushaltsplaner-public-demo-v9` auf `haushaltsplaner-public-demo-v10` erhöht. Der bestehende Aktivierungsmechanismus entfernt ältere öffentliche Shell-Caches; lokale Finanzdaten werden dabei nicht angefasst.
+- Zwei CSS-Assertions und eine Cache-Assertion ergänzt. Inline-JavaScript und Testdatei sind syntaktisch gültig; alle 241 statisch ausgewerteten `publicHtml`-Regex-Assertions passen. Ein tatsächlicher Safari-/Chrome-Layouttest und vollständiger CI-Lauf sind weiterhin erforderlich.
