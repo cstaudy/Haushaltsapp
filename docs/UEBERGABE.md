@@ -912,3 +912,6 @@ Zusätzlich zur Trennung nach gültigem/ungültigem Datum zeigt die lokale Vorsc
 
 ### 2026-11-18 – Sichere Gruppierung beliebiger CSV-Fehlertexte
 Die Gruppierung von `Unklar`-Begründungen verwendet eine `Map`, damit auch spezielle Eigenschaftsnamen wie `__proto__` oder `constructor` als normale Textwerte gezählt werden. Regressionstests prüfen die korrekte Anzahl und Reihenfolge. Keine Änderung an Buchungs- oder Speicherlogik.
+
+### 2026-11-18 – Datenqualitätswarnung im Kategorienvergleich präzisiert
+Der Kategorienvergleich nennt jetzt konkrete leere/ungeklärte Bankmonate, wenn die Monatsprüfung diese ermittelt. Unklare CSV-Zeilen, die keinem Monat sicher zugeordnet werden können, werden dagegen ausdrücklich separat ausgewiesen; die Warnung behauptet für sie keine bestimmte Monatszugehörigkeit. Tests prüfen die Liste betroffener Monate. Der rechnerische Durchschnitt bleibt ein unverbindlicher lokaler Hinweis, ohne Budgetübernahme.
