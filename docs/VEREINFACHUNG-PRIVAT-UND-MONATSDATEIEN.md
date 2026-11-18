@@ -26,3 +26,9 @@
 - CSV-Dateien erhalten ausschließlich vorläufige, ungeprüfte Monatshinweise aus erkannten Datumsstrings; noch keine Spalten-/Betragsprüfung oder Buchung. PDF wird anhand der Dateisignatur erkannt und explizit als **noch nicht auslesbar** gekennzeichnet.
 - Dateigröße maximal 1 MB je Datei; die Dateiauswahl wird nicht gespeichert oder übertragen. Es werden keine bestehenden Einträge geändert.
 - Bestehende Nutzer mit lokalen Daten sehen weiterhin ihre bisherige Übersicht. Die vollständige private Kontomigration und der Import-Workflow sind weiterhin offen.
+
+## Schritt 2: drei CSV-Dateien als Monatsvorschau (2026-11-18)
+- `public-demo/three-month-preview.js` nutzt den bestehenden geprüften CSV-Parser und Betrag-/Datumsparser; gängige Datum/Text/Betrag- oder Soll/Haben-Spalten werden erkannt. Nicht zuordenbare CSV-Dateien werden mit Fehlerhinweis abgewiesen, nicht geraten.
+- Die Startansicht zeigt nach Auswahl von bis zu drei Dateien je Buchungsmonat den tatsächlich beobachteten Zeitraum, die Anzahl und die Einnahmen/Ausgaben in Euro. PDF bleibt bis zur lokalen Extraktion ausdrücklich nicht lesbar.
+- Die Ausgabe ist ausschließlich eine flüchtige Vorschau; es werden keine Daten in LocalStorage/IndexedDB geschrieben und keine Buchungen erstellt. Unklare Zeilen und mögliche Duplikate werden als Prüfhinweise gezählt.
+- Neue automatisierte Tests: `scripts/three-month-preview.test.cjs`. Offene Punkte: Kontoauswahl, Formatvielfalt, Dubletten über Bank-Umsatz-ID, vollständige PDF-Textextraktion/OCR, private Nutzer-Migration.
