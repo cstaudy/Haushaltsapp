@@ -15,7 +15,7 @@ function reconcile(plans,rows,accountId,month){
   if(forecast.known&&forecast.amountCents){
    const label=normalize(plan.label);
    rows.forEach((r,index)=>{
-    if(!r||r.accountId!==accountId||typeof r.date!=='string'||!/^(\\d{4})-(\\d{2})-(\\d{2})$/.test(r.date)||!Number.isSafeInteger(r.amountCents)||r.amountCents>=0)return;
+    if(!r||r.accountId!==accountId||typeof r.date!=='string'||!/^(\d{4})-(\d{2})-(\d{2})$/.test(r.date)||!Number.isSafeInteger(r.amountCents)||r.amountCents>=0)return;
     const desc=normalize(r.description);
     if(!label||!desc||!(desc.includes(label)||label.includes(desc)))return;
     const delta=dayDiff(r.date,forecast.date);

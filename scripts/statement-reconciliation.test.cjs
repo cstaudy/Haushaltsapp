@@ -25,3 +25,10 @@ test('Eindeutige verschiedene Vertragsabbuchungen bleiben zuordenbar',()=>{
  assert.deepEqual(r.results.map(x=>x.status),['matched','matched']);
  assert.equal(r.unmatchedRows,0);
 });
+
+test('Abgleich erkennt nur echte ISO-Daten und verwirft ungültige Datumsangaben',()=>{
+ const r=reconcile([plan],[row('2026-11-05',-4999)],'a','2026-11');
+ assert.equal(r.results[0].status,'matched');
+ const invalid=reconcile([plan],[row('2026-11-xx',-4999)],'a','2026-11');
+ assert.equal(invalid.results[0].status,'not-found');
+});
