@@ -759,3 +759,6 @@ In der Belegprüfung gibt es jetzt die optionale Auswahl „Fixkostenplan“ (`a
 
 ### 2026-11-18 – CSV-Härtung
 Die Vorschau kann jetzt UTF-8, Windows-1252 und ISO-8859-1 ausdrücklich dekodieren (fehlerhafte UTF-8-Sequenzen werden nicht stillschweigend ersetzt). Wiederholte Datensätze innerhalb derselben CSV werden als Duplikatverdacht gekennzeichnet. Optionaler Startsaldo-Stichtag markiert alle Umsätze am oder vor diesem Datum als `Vor Startsaldo`; der Stichtag wird **nicht** in Haushaltsdaten gespeichert und ist keine automatische Buchungsfreigabe. Regressionstests ergänzt. Der echte bestätigte Import bleibt offen.
+
+### 2026-11-18 – Schreibgeschützter Importplan
+`buildImportPlan` trennt streng `Neu`-Kandidaten von allen anderen Vorschauzeilen, liefert Kontozuordnung, Datum, Vorzeichenart, Integer-Cent-Betrag und deterministischen Vergleichsschlüssel. `writable: false` ist ausdrücklich Teil des Ergebnisses. Der Vergleichsschlüssel ersetzt keine bankseitige eindeutige Umsatz-ID; insbesondere können zwei reale identische Zahlungen nicht sicher unterschieden werden. Die Oberfläche zeigt nur Kandidaten- und Sperrzahlen. Regressionstest ergänzt. Vor tatsächlichem Buchen weiterhin erforderlich: bankseitige ID/Importjournal oder überprüfbare Zuordnungsstrategie, dauerhafter Startsaldo-Stichtag, Backup/Undo und explizite Freigabe.
