@@ -254,3 +254,12 @@ test('browser UI exposes only a read-only journal file preview', () => {
   assert.match(source, /Keine Wiederherstellung, keine Buchung/);
   assert.doesNotMatch(source, /localStorage\.setItem|fetch\(/);
 });
+
+
+test('file selection epoch guards against stale asynchronous read results', () => {
+  const fs = require('node:fs');
+  const source = fs.readFileSync(require('node:path').join(__dirname,'../public-demo/csv-preview.js'),'utf8');
+  assert.match(source, /const requestEpoch = \+\+selectionEpoch;\s+const file/);
+  assert.equal((source.match(/if \(requestEpoch !== selectionEpoch\) return;/g) || []).length, 2);
+  assert.match(source, /if \(e\.target\.id !== 'csv-preview-clear'\) return;\s+\+\+selectionEpoch/);
+});
