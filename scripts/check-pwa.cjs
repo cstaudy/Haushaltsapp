@@ -312,6 +312,7 @@ assert.match(csvPreviewSource,/function summarizeExpenseCategories\(/);
 assert.match(csvPreviewSource,/function reconcileExpenseMonths\(/);
 assert.match(csvPreviewSource,/function summarizeCategoryTrends\(/);
 assert.match(csvPreviewSource,/Kategorienvergleich · drei Bankmonate/);
+assert.match(csvPreviewSource,/Spannweite:/);
 assert.match(csvPreviewSource,/trends\.unassignedMonths\.map/);
 assert.match(csvPreviewSource,/unklare CSV-Zeile\(n\) ohne gültiges Datum, die nicht sicher einem Monat zugeordnet werden können/);
 assert.match(csvPreviewSource,/if \(unallocated\.undated\) trends\.incomplete=true/);
@@ -473,6 +474,11 @@ assert.equal(trend.incomplete,false);
 assert.deepEqual(trend.incompleteMonths,[]);
 assert.deepEqual(trend.rows.find(x=>x.category==='Lebensmittel').amounts,[1000,2000,3000]);
 assert.equal(trend.rows.find(x=>x.category==='Lebensmittel').average,2000);
+assert.equal(trend.rows.find(x=>x.category==='Lebensmittel').minimum,1000);
+assert.equal(trend.rows.find(x=>x.category==='Lebensmittel').maximum,3000);
+assert.equal(trend.rows.find(x=>x.category==='Lebensmittel').range,2000);
+assert.equal(trend.rows.find(x=>x.category==='Haustiere').minimum,0);
+assert.equal(trend.rows.find(x=>x.category==='Haustiere').maximum,300);
 assert.equal(trend.rows.find(x=>x.category==='Haustiere').average,100);
 const incompleteCategoryTrend=csvHelper.summarizeCategoryTrends([
  {month:'2026-09',categories:{Lebensmittel:1000},unassigned:400,fixedCandidates:500},
