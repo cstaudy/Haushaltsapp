@@ -879,3 +879,6 @@ Die CSV-Mustererkennung toleriert einen Unterschied von höchstens einem Buchung
 
 ### 2026-11-18 – Variable Händler nicht als Fixkosten vorschlagen
 Die schreibgeschützte CSV-Wiederholungserkennung ignoriert bei Fixkosten- und unregelmäßigen Wiederholungshinweisen typische variable Einkaufsstellen (u. a. Supermärkte, Drogerien, Tankstellen, Tierbedarf), selbst wenn drei Zahlungen denselben Betrag und ähnliche Buchungstage haben. Die Zahlungen bleiben in der normalen Monats- und Kategorienauswertung. Die Händlerliste ist eine konservative Heuristik und kein Nachweis; es wird nichts automatisch gebucht. Tests prüfen, dass wiederholte Supermarktausgaben als Lebensmittel sichtbar bleiben.
+
+### 2026-11-18 – Umbuchungsverdacht getrennt von Haushaltsumsätzen
+Die schreibgeschützte Dreimonats-CSV-Auswertung nimmt als `Transferverdacht` markierte Zeilen nicht mehr in Einnahmen, Ausgaben und Monatsdifferenz auf. Sie weist mögliche Überträge je Monat getrennt als Einnahme-/Ausgabebetrag und Anzahl aus. Damit verzerren mögliche interne Kontoüberträge die Haushaltsauswertung nicht; die Klassifikation bleibt vorläufig und muss geprüft werden. Duplikate/unklare Zeilen bleiben ausgeschlossen, keine Buchungen werden ausgeführt. Ein Regressionstest prüft diese Summen.
