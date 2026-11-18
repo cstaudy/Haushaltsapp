@@ -157,3 +157,14 @@ test('Vertrags-Preisverlauf ist in Vorschau und Offline-Shell eingebunden',()=>{
  assert.match(html,/ContractHistory\.addAmountChange\(plan,fromMonth,amount\)/);
  assert.match(html,/Preisverlauf:/);
 });
+
+test('Fixkosten-Vertragsdetails zeigen Historie, Termin und echte Zuordnungen',()=>{
+ const html=fs.readFileSync(path.join(__dirname,'../public-demo/index.html'),'utf8');
+ assert.match(html,/const contractDetail=x=>/);
+ assert.match(html,/id="contract-detail"/);
+ assert.match(html,/Nächster erwarteter Termin/);
+ assert.match(html,/Zugeordnete Buchungen/);
+ assert.match(html,/Number\(e\.fixedId\)===Number\(x\.id\)/);
+ assert.match(html,/btn\('contract-detail',x\.id,'Details'\)/);
+ assert.match(html,/if\(act==='close-contract-detail'\)/);
+});
