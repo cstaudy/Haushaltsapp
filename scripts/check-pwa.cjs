@@ -326,6 +326,19 @@ const transferTable={headers:['Datum','Text','Betrag'],rows:[
  ['04.11.2026','Einkauf','-20,00'],
  ['05.11.2026','Lohn','+2000,00']
 ]};
+const recurringTransferFixture={...transferFixture,transfers:[
+ {date:'2026-09-05',amount:50000,fromId:1,toId:2},
+ {date:'2026-10-05',amount:50000,fromId:1,toId:2},
+ {date:'2026-11-05',amount:50000,fromId:1,toId:2}
+]};
+const recurringTransferTable={headers:['Datum','Text','Betrag'],rows:[
+ ['05.09.2026','Monatlicher Sparübertrag','-500,00'],
+ ['05.10.2026','Monatlicher Sparübertrag','-500,00'],
+ ['05.11.2026','Monatlicher Sparübertrag','-500,00']
+]};
+assert.equal(csvHelper.detectRecurringExpenses(recurringTransferTable,recurringTransferFixture,
+ {mapping:{date:0,label:1,amount:2},mode:'amount',accountId:1,month:'2026-11'}).length,0,
+ 'Recurring internal transfers must never become fixed-cost suggestions');
 const transferMonth=csvHelper.summarizeMonths(transferTable,transferFixture,
  {mapping:{date:0,label:1,amount:2},mode:'amount',accountId:1,month:'2026-11'})
  .find(x=>x.month==='2026-11');
