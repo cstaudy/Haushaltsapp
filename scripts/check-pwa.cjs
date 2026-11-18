@@ -301,6 +301,7 @@ const csvPreviewSource=publicRead('csv-preview.js');
 assert.match(csvPreviewSource,/function summarizeMonths\(/);
 assert.match(csvPreviewSource,/function summarizeExpenseCategories\(/);
 assert.match(csvPreviewSource,/function detectIrregularRecurringExpenses\(/);
+assert.match(csvPreviewSource,/function isLikelyVariableMerchant\(/);
 assert.match(csvPreviewSource,/Unregelmäßige Wiederholungen · nur Prüfhinweise/);
 assert.match(csvPreviewSource,/function suggestExpenseCategory\(/);
 assert.match(csvPreviewSource,/Variable Ausgaben · Kategorienvorschläge/);
@@ -359,6 +360,18 @@ assert.equal(csvHelper.detectRecurringExpenses(unrelatedDayTable,categoryFixture
 assert.equal(csvHelper.detectRecurringExpenses(skippedMonthTable,categoryFixture,irregularConfig).length,1,
   'Three consecutive months remain a strict recurring candidate');
 
+const groceryRepeat={headers:['Datum','Text','Betrag'],rows:[
+ ['05.09.2026','SPAR LINZ','-30,00'],
+ ['05.10.2026','SPAR LINZ','-30,00'],
+ ['05.11.2026','SPAR LINZ','-30,00']
+]};
+assert.equal(csvHelper.isLikelyVariableMerchant('SPAR LINZ'),true);
+assert.equal(csvHelper.detectRecurringExpenses(groceryRepeat,categoryFixture,irregularConfig).length,0,
+  'Repeated supermarket shopping must not be suggested as fixed costs');
+assert.equal(csvHelper.detectIrregularRecurringExpenses(groceryRepeat,categoryFixture,irregularConfig).length,0,
+  'Repeated supermarket shopping must not be labeled a recurring-payment hint');
+assert.equal(csvHelper.summarizeExpenseCategories(groceryRepeat,categoryFixture,irregularConfig)
+ .find(x=>x.month==='2026-11').categories.Lebensmittel,3000);
 const categoryCleared=csvHelper.summarizeExpenseCategories(categoryTable,categoryFixture,categoryConfig,{1:''});
 assert.equal(categoryCleared.find(x=>x.month==='2026-11').unassigned,3500);
 
