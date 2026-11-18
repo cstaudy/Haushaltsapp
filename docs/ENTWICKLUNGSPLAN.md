@@ -1030,3 +1030,8 @@ Bei gemischter Auswahl werden konkurrierende CSV-Monatskarten unterdrückt; die 
 ## 2026-11-19 – CI-Testlücke für PDF-Entwicklung geschlossen
 
 Der GitHub-Workflow `project-quality.yml` installiert jetzt PDF.js und führt denselben vollständigen Render-Build-Check aus wie die Veröffentlichung (`scripts/check-render-build.cjs`), inklusive neuer PDF-Integrationstests und Backend-Tests. Das PDF-Build-Protokoll wird als Diagnoseartefakt vorgesehen. Außerdem veraltete Regex-Testannahme nach Ergänzung von `csvParsed` aktualisiert. **CI-Erfolg nicht behauptet:** letzter vorheriger Lauf fehlgeschlagen, neue Ausführung noch zu prüfen. Keine Änderung an Live-App und keine echten Finanzdaten.
+
+
+## 2026-11-19 – CI-Startfehler eingegrenzt und fachliche Mischformat-Tests ergänzt
+
+Run `44423351677`: GitHub Jobs API liefert für `pwa` und `backend` jeweils `steps: []`, `runner_id: 0`, leeren Runnernamen und Laufzeit ca. 2 Sekunden. Das ist ein Start-/Runnerproblem; **keine Aussage über Testerfolg des Codes**. Tracking: GitHub Issue #7. Zusätzliche ausführbare Tests prüfen identische CSV/PDF-Buchungen, unterschiedliche Konten und eine eindeutige Buchung neben Dubletten. Tests sind eingecheckt, aber wegen des Runnerproblems **noch nicht ausgeführt**. Kein Live-Deploy, keine echten Finanzdaten.

@@ -73,3 +73,40 @@ test('Fehlender Buchungstext aus CSV/PDF-Rohzeilen kann keine Dublettenidentitä
  assert.equal(r.issues.length,2);
  assert.equal(r.readOnly,true);
 });
+
+
+test('CSV und PDF mit identischem Umsatz werden formatübergreifend beide ausgeschlossen',()=>{
+ const row={date:'2026-11-12',amountCents:-1299,description:'Supermarkt'};
+ const r=groupStatements([
+  {type:'csv',accountId:'privat',rows:[row]},
+  {type:'pdf',accountId:'privat',rows:[{...row}]}
+ ]);
+ assert.equal(r.months.length,0);
+ assert.equal(r.issues.length,2);
+ assert.ok(r.issues.every(x=>/Mehrdeutige identische Buchung/.test(x.reason)));
+ assert.equal(r.readOnly,true);
+});
+
+test('Gleicher Umsatz auf verschiedenen Konten bleibt auch bei CSV/PDF unterscheidbar',()=>{
+ const row={date:'2026-11-12',amountCents:-1299,description:'Supermarkt'};
+ const r=groupStatements([
+  {type:'csv',accountId:'konto-a',rows:[row]},
+  {type:'pdf',accountId:'konto-b',rows:[{...row}]}
+ ]);
+ assert.equal(r.months.length,1);
+ assert.equal(r.months[0].count,2);
+ assert.equal(r.months[0].expenseCents,2598);
+ assert.equal(r.issues.length,0);
+});
+
+test('Doppelte CSV/PDF-Zeilen und eine eindeutige Buchung zählen nur die eindeutige',()=>{
+ const same={date:'2026-11-12',amountCents:-1299,description:'Supermarkt'};
+ const r=groupStatements([
+  {type:'csv',accountId:'privat',rows:[same,{date:'2026-11-13',amountCents:200000,description:'Gehalt'}]},
+  {type:'pdf',accountId:'privat',rows:[{...same}]}
+ ]);
+ assert.equal(r.months[0].count,1);
+ assert.equal(r.months[0].incomeCents,200000);
+ assert.equal(r.months[0].expenseCents,0);
+ assert.equal(r.issues.length,2);
+});
