@@ -97,6 +97,10 @@ assert.match(publicHtml,/id="import-demo"/);
 assert.match(publicHtml,/id="restore-previous"/);
 assert.match(publicHtml,/const RECEIPT_DB=/);
 assert.match(publicHtml,/const receiptImage=\(id,mode,file\)=>/);
+assert.match(publicHtml,/const newEntryId=\(\)=>/);
+assert.match(publicHtml,/data-action="remove-receipt-photo"/);
+assert.match(publicHtml,/if\(act==='remove-receipt-photo'\)/);
+
 assert.match(publicHtml,/name="keepPhoto"/);
 assert.match(publicHtml,/data-action="view-receipt"/);
 assert.match(publicHtml,/await receiptImage\(id,'delete'\)/);
