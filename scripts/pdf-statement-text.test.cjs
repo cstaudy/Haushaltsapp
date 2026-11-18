@@ -97,3 +97,19 @@ test('Vollständig unlesbarer PDF-Text zeigt erste Problemzeile ohne Finanztext'
  assert.match(result.rejected[0].reason,/Zeile 1/);
  assert.doesNotMatch(result.rejected[0].reason,/Privater Zahlungspartner/);
 });
+
+test('PDF-Text mit ausdrücklich fremder Währung wird nicht als Euro gezählt',()=>{
+ for(const header of ['Betrag (USD)','Umsatz (CHF)','Amount (GBP)']){
+  assert.throws(()=>pdf.parseExtractedText('Datum | Text | '+header+'\n01.11.2026 | Markt | 10,00'),/Währungskennzeichnung/,header);
+  const result=preview.summarizeExtracted([{type:'pdf',name:'auszug.pdf',extractedText:'Datum | Text | '+header+'\n01.11.2026 | Markt | 10,00'}],pdf.parseExtractedText);
+  assert.equal(result.files.length,0,header);
+  assert.equal(result.rejected.length,1,header);
+ }
+});
+test('Euro-Spalten im PDF-Text bleiben weiterhin gültig',()=>{
+ for(const header of ['Betrag (EUR)','Betrag (€)','Umsatz (EUR)','Umsatz (€)']){
+  const result=pdf.parseExtractedText('Datum | Text | '+header+'\n01.11.2026 | Markt | -10,00');
+  assert.equal(result.rows.length,1,header);
+  assert.equal(result.issues.length,0,header);
+ }
+});
