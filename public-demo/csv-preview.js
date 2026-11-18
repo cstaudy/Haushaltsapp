@@ -216,6 +216,16 @@
     }
     return months;
   }
+  // Qualitätsindikator der Vorschau, kein Urteil über die Bankdaten.
+  function assessMonthlyCoverage(monthly) {
+    return monthly.map(m=>{
+      const unresolved=m.excluded+m.transferCount;
+      const empty=m.reviewed+m.transferCount+m.excluded===0;
+      return {month:m.month,ready:!empty && unresolved===0,
+        unresolved,empty,status:empty?'Keine CSV-Umsätze':unresolved?
+          'Prüfung erforderlich':'Ohne offene Prüfposten'};
+    });
+  }
   // Konservative, rein lokale Kategorien-Hinweise. Nicht zuordenbare Zahlungen
   // bleiben ausdrücklich ungeklärt; ein Händlername ist kein Beweis.
   function suggestExpenseCategory(label, categories) {
@@ -542,6 +552,12 @@
             ' (' + m.transferCount + ') · ' + m.reviewed + ' berücksichtigt / ' + m.excluded + ' ausgeschlossen</div></div><strong>' +
             (m.balance/100).toLocaleString('de-AT',{style:'currency',currency:'EUR'}) + '</strong></div>').join('');
 
+        const coverage=assessMonthlyCoverage(monthly);
+        html += '<h4>Datenqualität · je Bankmonat</h4>' +
+          '<p class="muted">Auch bei rechnerisch stimmigen Summen können CSV-Zeilen fehlen, außerhalb des Zeitraums liegen oder ungeklärt sein. Ein leerer Monat bedeutet nicht automatisch null Ausgaben.</p>' +
+          coverage.map(m=>'<div class="transaction-line"><span>'+esc(m.month)+
+            '</span><strong>'+esc(m.status)+(m.unresolved?' ('+m.unresolved+' offene Zeilen)':'')+
+            '</strong></div>').join('');
         const categoryMonths = summarizeExpenseCategories(state.table, state.data, state, state.categoryOverrides);
         html += '<h4>Variable Ausgaben · Kategorienvorschläge</h4><p class="muted">Nur vorsichtige Händler-Hinweise, keine automatische Zuordnung. Fixkosten-Kandidaten, Transferverdacht und unklare Ausgaben bleiben separat; die Summen sind vorläufig.</p>' +
           categoryMonths.map(m => '<div class="card"><h4>'+esc(m.month)+'</h4>'+
@@ -604,7 +620,7 @@
     const slot = root && root.document.getElementById('csv-preview-root');
     if (slot) slot.outerHTML = renderCard();
   }
-  const api = {parseCsv, decodeCsv, parseAmount, parseDate, monthRange, reviewRows, summarizeMonths, suggestExpenseCategory, summarizeExpenseCategories, reconcileExpenseMonths, isLikelyVariableMerchant, detectRecurringExpenses, detectIrregularRecurringExpenses, buildImportPlan, reviewAgainstJournal, buildAuditSummary, validateJournal, previewJournalRestore, canExportAudit, exportAuditJson,
+  const api = {parseCsv, decodeCsv, parseAmount, parseDate, monthRange, reviewRows, summarizeMonths, assessMonthlyCoverage, suggestExpenseCategory, summarizeExpenseCategories, reconcileExpenseMonths, isLikelyVariableMerchant, detectRecurringExpenses, detectIrregularRecurringExpenses, buildImportPlan, reviewAgainstJournal, buildAuditSummary, validateJournal, previewJournalRestore, canExportAudit, exportAuditJson,
     view(data, onConfirmFixed) { state.data = data; state.onConfirmFixed = typeof onConfirmFixed === 'function' ? onConfirmFixed : null; return renderCard(); }};
   if (root && root.document) {
     root.document.addEventListener('change', async e => {
