@@ -228,3 +228,19 @@ test('audit download readiness requires valid mapping and account', () => {
   assert.equal(csv.canExportAudit(table, fixture, {...config,mapping:{...config.mapping,date:-1}}), false);
   assert.throws(() => csv.exportAuditJson(table, fixture, {...config,accountId:'unknown'}), /Konto/);
 });
+
+
+test('journal JSON restore preview checks schema and never writes data', () => {
+  const table = csv.parseCsv('Datum;Text;Betrag\n17.11.2026;Buchladen;-10,00', ';');
+  const plan = csv.buildImportPlan(table, fixture, config);
+  const journal = {schema:'haushaltsapp.csv-journal.v1', records:[{fingerprint:plan.candidates[0].fingerprint}]};
+  const before = JSON.stringify(fixture);
+  const result = csv.previewJournalRestore(JSON.stringify(journal), plan);
+  assert.deepEqual(result, {schema:'haushaltsapp.csv-journal.v1',journalEntries:1,
+    candidateCount:0,blockedCount:1,writePerformed:false,restorePerformed:false});
+  assert.equal(JSON.stringify(fixture), before);
+  assert.throws(()=>csv.previewJournalRestore('{bad', plan), /JSON/);
+  assert.throws(()=>csv.previewJournalRestore(JSON.stringify({...journal,schema:'other'}), plan), /Journalformat/);
+  assert.throws(()=>csv.previewJournalRestore(JSON.stringify({...journal,records:[...journal.records,...journal.records]}), plan), /Doppelter/);
+  assert.throws(()=>csv.previewJournalRestore(JSON.stringify({...journal,extra:true}), plan), /Journalformat/);
+});
