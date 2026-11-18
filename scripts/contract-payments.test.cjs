@@ -65,3 +65,18 @@ test('Fremde Verträge und ungültige Kandidaten können nicht ausgewählt werde
  assert.equal(candidates(end,[{...entry('2026-12-01',4999,8),id:33}],'2026-11').length,0);
  assert.equal(candidates(end,[{...entry('2026-12-01',5999),id:34}],'2026-11').length,0);
 });
+
+test('Gelöschte oder geänderte Buchungen entwerten manuelle Monatszuordnungen',()=>{
+ const {assignmentIssues}=require('../public-demo/contract-payments.js');
+ const p={...plan,dueDay:30};
+ const original={...entry('2026-12-02',4999),id:101};
+ const manual={'101':{fixedId:7,month:'2026-11'}};
+ assert.equal(assignmentIssues([p],[original],manual).length,0);
+ assert.equal(assignmentIssues([p],[],manual)[0].reason,'entry-missing');
+ assert.equal(assignmentIssues([p],[{...original,amount:5999}],manual)[0].reason,'amount-changed');
+ assert.equal(assignmentIssues([p],[{...original,date:'2026-12-20'}],manual)[0].reason,'date-changed');
+ assert.equal(assignmentIssues([p],[{...original,fixedId:8}],manual)[0].reason,'link-changed');
+ const rows=timeline(p,[{...original,amount:5999}],'2026-12',2,manual);
+ assert.equal(rows[1].manual,false);
+ assert.equal(rows[1].status,'unconfirmed');
+});
