@@ -254,7 +254,7 @@ document.addEventListener('click',e=>{
  const cancel=document.createElement('button');cancel.type='button';cancel.className='btn secondary';cancel.textContent='Abbrechen';cancel.addEventListener('click',()=>form.remove());form.appendChild(cancel);
  form.addEventListener('submit',event=>{
   event.preventDefault();
-  if(!output.contains(form)||reconciliationReview[Number(button.dataset.reconcileIndex)]!==item||data.fixed.find(x=>x.id===plan.id)!==plan){alert('Vertrag oder Vorschau geändert.');form.remove();return;}
+  if(!output.contains(form)||document.getElementById('starter-account')?.value!==item.accountId||reconciliationReview[Number(button.dataset.reconcileIndex)]!==item||data.fixed.find(x=>x.id===plan.id)!==plan){alert('Vertrag oder Vorschau geändert.');form.remove();return;}
   const decision=select.value;
   if(decision==='once'){if(!confirm('Diese Abweichung nur für die aktuelle Vorschau als einmalig markieren? Der Vertrag bleibt unverändert.'))return;form.remove();button.disabled=true;button.textContent='Einmalig geprüft';return;}
   if(decision==='price'&&item.observedCents===null){alert('Ohne eindeutig gefundene Zahlung ist keine automatische Preisanpassung möglich.');return;}
@@ -330,9 +330,7 @@ document.addEventListener('change',async e=>{
       const status={'matched':'Betrag und Termin passen','amount-differs':'Betrag weicht ab','not-found':'Im Auszug nicht gefunden','ambiguous':'Mehrere mögliche Abbuchungen','unknown-date':'Fälligkeit fehlt'}[item.status]||'Prüfen';
       const info=document.createElement('span');info.textContent=item.month+' · '+item.label+' · '+status+(item.expectedCents===null?'':' · erwartet '+eur(item.expectedCents))+(item.observedCents===null?'':' · gefunden '+eur(item.observedCents));line.appendChild(info);
       if(['amount-differs','matched','not-found','unknown-date'].includes(item.status)){
-       const action=document.createElement('button');action.type='button';action.className='btn secondary small';action.textContent='Abweichung prüfen';action.dataset.reconcileAction='review';action.dataset.reconcileIndex=String(reconciliationReview.indexOf(item));
-       // Die Anzeige enthält Kopien mit Kontokontext; Index anhand der Position ermitteln.
-       action.dataset.reconcileIndex=String(matched.indexOf(item));line.appendChild(action);
+       const action=document.createElement('button');action.type='button';action.className='btn secondary small';action.textContent='Abweichung prüfen';action.dataset.reconcileAction='review';action.dataset.reconcileIndex=String(matched.indexOf(item));line.appendChild(action);
       }
       panel.appendChild(line);
      }
