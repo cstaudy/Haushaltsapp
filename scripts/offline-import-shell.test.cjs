@@ -70,3 +70,14 @@ test('PDF- und unbekannte Dateien werden nach Signaturprüfung sofort aus dem Sp
  assert.ok(html.includes("if(!/\\.csv$/i.test(file.name)){bytes.fill(0);messages.push"));
  assert.match(html,/if\(request!==starterPreviewRequest\|\|!output\.isConnected\)\{bytes\.fill\(0\);clearPrepared\(\);return;\}/);
 });
+
+test('Fixkostenvorschläge bleiben lokal, offline und ohne automatische Übernahme',()=>{
+ const root=path.join(__dirname,'..','public-demo');
+ const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+ const sw=fs.readFileSync(path.join(root,'service-worker.js'),'utf8');
+ assert.match(html,/src="\.\/recurring-suggestions\.js"/);
+ assert.match(html,/RecurringSuggestions\.detect\(observed\)/);
+ assert.match(html,/keine automatische Bestätigung/);
+ assert.match(sw,/recurring-suggestions\.js/);
+ assert.match(sw,/haushaltsplaner-public-demo-v5/);
+});
