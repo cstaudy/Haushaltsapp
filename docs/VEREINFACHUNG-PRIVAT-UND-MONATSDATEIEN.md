@@ -9,7 +9,7 @@
 - Kein Hochladen von Originalauszügen an einen Server; keine stillen Buchungen, keine Kontostandsänderungen.
 
 ## Technischer Zwischenstand
-`public-demo/statement-periods.js` enthält einen unabhängigen, schreibgeschützten Gruppierungsbaustein für 1–3 bereits extrahierte Dateien (CSV/PDF-Zeilen), Datumssortierung, Monatsgrenzen, Einnahmen/Ausgaben und Warnungen für unklare Zeilen und mögliche Duplikate. `scripts/statement-periods.test.cjs` prüft Kernfälle. **Noch nicht an die Demo-Oberfläche angeschlossen.** Für PDF existiert **noch kein Extraktor**; `type: 'pdf'` bedeutet lediglich, dass zuvor anderweitig sicher extrahierte Zeilen akzeptiert werden.
+`public-demo/statement-periods.js` enthält einen unabhängigen, schreibgeschützten Gruppierungsbaustein für 1–3 bereits extrahierte Dateien (CSV/PDF-Zeilen), Datumssortierung, Monatsgrenzen, Einnahmen/Ausgaben und Warnungen für unklare Zeilen und mögliche Duplikate. `scripts/statement-periods.test.cjs` prüft Kernfälle. **Die neue Startansicht ist an die Browser-Demo angeschlossen.** Für PDF existiert **noch kein Extraktor**; `type: 'pdf'` bedeutet lediglich, dass zuvor anderweitig sicher extrahierte Zeilen akzeptiert werden.
 
 ## Nächste Umsetzungsschritte
 1. Persönliche Kontoauswahl und leeren Erststart ohne Datenlöschung in der PWA integrieren; Altbestände unverändert lassen.
@@ -19,3 +19,10 @@
 5. Bestätigten, idempotenten Import erst nach Backup/Undo, Fingerprint, Stichtag und Gerätetests erlauben.
 
 **Nicht freigegeben:** Echtdaten, automatischer Import, PDF-OCR, produktive Synchronisation.
+
+## Startansicht umgesetzt (2026-11-18)
+- Neu angelegte Browser-Demodaten beginnen mit leeren Konten, Buchungen und Fixkosten; Kategorien bleiben verfügbar. Bereits vorhandene lokale Browserdaten werden unverändert weiterverwendet.
+- Die Startansicht zeigt 0,00 € und eine Dateiauswahl für maximal drei CSV/PDF-Dateien.
+- CSV-Dateien erhalten ausschließlich vorläufige, ungeprüfte Monatshinweise aus erkannten Datumsstrings; noch keine Spalten-/Betragsprüfung oder Buchung. PDF wird anhand der Dateisignatur erkannt und explizit als **noch nicht auslesbar** gekennzeichnet.
+- Dateigröße maximal 1 MB je Datei; die Dateiauswahl wird nicht gespeichert oder übertragen. Es werden keine bestehenden Einträge geändert.
+- Bestehende Nutzer mit lokalen Daten sehen weiterhin ihre bisherige Übersicht. Die vollständige private Kontomigration und der Import-Workflow sind weiterhin offen.
