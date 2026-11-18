@@ -230,9 +230,16 @@
     const unclear=review.items.filter(item=>item.status==='Unklar');
     const undated=unclear.filter(item=>!item.date).length;
     const datedUnclear=unclear.length-undated;
+    const reasons={};
+    for (const item of unclear) {
+      const reason=item.reason || 'Grund nicht angegeben';
+      reasons[reason]=(reasons[reason] || 0)+1;
+    }
+    const reasonCounts=Object.entries(reasons).sort((a,b)=>b[1]-a[1] || a[0].localeCompare(b[0],'de'))
+      .map(([reason,count])=>({reason,count}));
     const outside=review.items.filter(item=>item.status==='Außerhalb Zeitraum').length;
     const beforeOpening=review.items.filter(item=>item.status==='Vor Startsaldo').length;
-    return {unclarified:unclear.length,undated,datedUnclear,outside,beforeOpening,
+    return {unclarified:unclear.length,undated,datedUnclear,reasonCounts,outside,beforeOpening,
       hasUnclarified:unclear.length>0};
   }
   // Konservative, rein lokale Kategorien-Hinweise. Nicht zuordenbare Zahlungen
@@ -579,7 +586,9 @@
           '<p role="status">Unklare Zeilen: '+unallocated.unclarified+
           ' (ohne gültiges Datum: '+unallocated.undated+', mit Datum: '+unallocated.datedUnclear+')'+
           ' · Außerhalb des Dreimonatsfensters: '+unallocated.outside+
-          ' · Vor oder am Startsaldo-Stichtag: '+unallocated.beforeOpening+'</p>';
+          ' · Vor oder am Startsaldo-Stichtag: '+unallocated.beforeOpening+'</p>' +
+          (unallocated.reasonCounts.length ? '<p class="muted">Gründe unklarer Zeilen: '+
+            unallocated.reasonCounts.map(item=>esc(item.reason)+' ('+item.count+')').join(' · ')+'</p>' : '');
         const coverage=assessMonthlyCoverage(monthly);
         html += '<h4>Datenqualität · je Bankmonat</h4>' +
           '<p class="muted">Auch bei rechnerisch stimmigen Summen können CSV-Zeilen fehlen, außerhalb des Zeitraums liegen oder ungeklärt sein. Ein leerer Monat bedeutet nicht automatisch null Ausgaben.</p>' +
