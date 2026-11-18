@@ -966,3 +966,6 @@ Code-Review der lokalen, nicht buchenden CSV-Vorschau: Die bisherige Betragsfunk
 
 ### 2026-11-18 – EUR-Tabellenköpfe in PDF-Textvorschau
 Nach der Fremdwährungs-Härtung werden eindeutige Euro-Überschriften ohne Klammern (`Betrag EUR`, `Betrag in EUR`, `Umsatz EUR`, `Umsatz in €`) nun auch korrekt als Kopfzeile übersprungen, statt einen irreführenden Prüfhinweis zu erzeugen. Regressionstests prüfen null Prüfhinweise und unveränderte EUR-Beträge. Keine Speicherung oder Buchung; CI und Gerätetest noch offen.
+
+### 2026-11-18 – Unbeschriebene Kontoauszugszeilen ausschließen
+Die reine Monatsgruppierung nimmt keine Zeilen ohne gültigen, nichtleeren Buchungstext mehr in die Summen auf. Auch Texte über 200 Zeichen bleiben prüfpflichtig, statt eine zweifelhafte Duplikatidentität zu erzeugen. Zwei Regressionstests prüfen das Verhalten mit fiktiven CSV-/PDF-Zeilen. Keine Buchung, kein Import, keine Speicherung; CI und mobile Praxistests noch offen.

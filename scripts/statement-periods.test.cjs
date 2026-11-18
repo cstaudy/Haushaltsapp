@@ -48,3 +48,28 @@ test('Grenzwert selbst ist noch ein gültiger Betrag',()=>{
  assert.equal(result.months[0].expenseCents,Number.MAX_SAFE_INTEGER);
  assert.equal(result.issues.length,0);
 });
+
+test('Buchungen ohne eindeutigen Text nicht als geprüfte Monatsumsätze zählen',()=>{
+ const r=groupStatements([{type:'csv',accountId:'privat',rows:[
+  {date:'2026-11-01',amountCents:-200},
+  {date:'2026-11-02',amountCents:500,description:'  '},
+  {date:'2026-11-03',amountCents:700,description:'X'.repeat(201)},
+  {date:'2026-11-04',amountCents:-300,description:'Markt'}
+ ]}]);
+ assert.equal(r.months.length,1);
+ assert.equal(r.months[0].count,1);
+ assert.equal(r.months[0].expenseCents,300);
+ assert.equal(r.months[0].incomeCents,0);
+ assert.equal(r.issues.length,3);
+ assert.ok(r.issues.every(i=>/Buchungstext/.test(i.reason)));
+});
+
+test('Fehlender Buchungstext aus CSV/PDF-Rohzeilen kann keine Dublettenidentität bilden',()=>{
+ const r=groupStatements([{type:'pdf',rows:[
+  {date:'2026-11-01',amountCents:100,description:null},
+  {date:'2026-11-01',amountCents:100,description:''}
+ ]}]);
+ assert.equal(r.months.length,0);
+ assert.equal(r.issues.length,2);
+ assert.equal(r.readOnly,true);
+});

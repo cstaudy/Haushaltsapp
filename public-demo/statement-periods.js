@@ -19,7 +19,12 @@ function groupStatements(files){
       const parsed=date(row&&row.date);
       if(!parsed){issues.push({file:i,row:j,reason:'Ungültiges Buchungsdatum'});return;}
       if(typeof row.amountCents!=='number'||!Number.isSafeInteger(row.amountCents)){issues.push({file:i,row:j,reason:'Ungültiger Betrag'});return;}
-      const month=parsed.slice(0,7),key=JSON.stringify([String(file.accountId||''),parsed,row.amountCents,String(row.description||'').trim()]);
+      // Ohne eindeutigen Buchungstext ist weder die Zuordnung noch ein sicherer
+      // Dublettenabgleich möglich. Keine unbeschriebenen Umsätze summieren.
+      if(typeof row.description!=='string'||!row.description.trim()||row.description.trim().length>200){
+        issues.push({file:i,row:j,reason:'Buchungstext fehlt oder ist zu lang'});return;
+      }
+      const month=parsed.slice(0,7),key=JSON.stringify([String(file.accountId||''),parsed,row.amountCents,row.description.trim()]);
       const candidate={file:i,row:j,month,date:parsed,amount:row.amountCents,key};
       candidates.push(candidate);
       if(!seen.has(key))seen.set(key,[]);
