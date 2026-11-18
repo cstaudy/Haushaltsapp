@@ -26,3 +26,24 @@ test('Preisverlauf wird pro Monat berücksichtigt',()=>{
 test('Zeitraum enthält genau die vergangenen Monate',()=>{
  const rows=timeline(plan,[],'2026-01',6);assert.deepEqual(rows.map(x=>x.month),['2026-01','2025-12','2025-11','2025-10','2025-09','2025-08']);
 });
+
+test('Buchung am Monatsanfang kann dem Vormonat eindeutig zugeordnet werden',()=>{
+ const endMonth={...plan,dueDay:31};
+ const rows=timeline(endMonth,[entry('2026-12-02',4999)],'2026-12',2);
+ assert.equal(rows[1].month,'2026-11');
+ assert.equal(rows[1].status,'matched');
+ assert.equal(rows[1].shifted,true);
+ assert.equal(rows[0].status,'unconfirmed');
+ assert.equal(rows[0].paidCents,0);
+});
+test('Mehrdeutige Monatswechsel-Zahlungen werden nicht automatisch zugeordnet',()=>{
+ const endMonth={...plan,dueDay:30};
+ const rows=timeline(endMonth,[entry('2026-12-01',4999),entry('2026-12-02',4999)],'2026-12',2);
+ assert.equal(rows[1].status,'ambiguous');
+ assert.equal(rows[1].paidCents,0);
+});
+test('Abweichender Betrag wird nicht automatisch über Monatsgrenzen verschoben',()=>{
+ const rows=timeline({...plan,dueDay:30},[entry('2026-12-02',5999)],'2026-12',2);
+ assert.equal(rows[1].status,'unconfirmed');
+ assert.equal(rows[0].paidCents,5999);
+});
