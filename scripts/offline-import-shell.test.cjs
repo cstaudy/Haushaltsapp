@@ -79,7 +79,7 @@ test('Fixkostenvorschläge bleiben lokal, offline und ohne automatische Übernah
  assert.match(html,/RecurringSuggestions\.detect\(observed\)/);
  assert.match(html,/keine automatische Bestätigung/);
  assert.match(sw,/recurring-suggestions\.js/);
- assert.match(sw,/haushaltsplaner-public-demo-v5/);
+ assert.match(sw,/haushaltsplaner-public-demo-v6/);
 });
 
 test('Wiederkehrende Abbuchungen können nur nach ausdrücklicher privater Freigabe gespeichert werden',()=>{
@@ -102,4 +102,16 @@ test('Fixkostenprüfmaske zeigt Termin, Monatsrhythmus und bleibt privat',()=>{
  assert.match(html,/sourceAccountId:selected,dueDay/);
  assert.match(html,/form\.addEventListener\('submit'/);
  assert.match(html,/Keine Buchungen importieren, keine gemeinsame Freigabe/);
+});
+
+test('Vertragsrhythmus und Fälligkeit sind in Bearbeitung und Offline-Cache eingebunden',()=>{
+ const root=path.join(__dirname,'../public-demo');
+ const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+ const sw=fs.readFileSync(path.join(root,'service-worker.js'),'utf8');
+ assert.match(html,/src="\.\/fixed-schedule\.js"/);
+ assert.match(sw,/fixed-schedule\.js/);
+ assert.match(html,/name="paymentFrequency"/);
+ assert.match(html,/name="dueDay"/);
+ assert.match(html,/FixedSchedule\.nextDue\(x,month\)/);
+ assert.match(html,/fixedMonthlyAmount\(x\)/);
 });
