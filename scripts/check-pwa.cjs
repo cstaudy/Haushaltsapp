@@ -303,6 +303,8 @@ assert.match(publicHtml,/data-action="copy-next-plan"/);
 assert.match(publicHtml,/if\(act==='copy-next-plan'\)/);
 assert.match(publicHtml,/data-action="confirm-next-plan"/);
 assert.match(publicHtml,/id="plan-copy-count"/);
+assert.match(publicHtml,/value="6"/);
+assert.match(publicHtml,/planPreviewCount=e\.target\.value==='6'\?6/);
 assert.match(publicHtml,/const planCopyTargets=/);
 
 const planHelperMatch=publicHtml.match(/const planCopyTargets=([\s\S]*?);\nconst fixedActual=/);
@@ -319,6 +321,10 @@ assert.deepEqual(planResult.targets.map(t=>t.month),['2027-01','2027-02','2027-0
 assert.deepEqual(planResult.targets.map(t=>t.copyIncome),[false,true,true],'Explicit zero income is a protected existing target');
 assert.deepEqual(planResult.targets.map(t=>t.missing),[['Haustiere'],['Lebensmittel','Haustiere'],['Lebensmittel']],'Each target independently preserves existing category values, including zero');
 assert.deepEqual(planResult.targets[0].preserved,['Lebensmittel']);
+const sixMonthResult=planCopyForTest('2026-12',6);
+assert.deepEqual(sixMonthResult.targets.map(t=>t.month),['2027-01','2027-02','2027-03','2027-04','2027-05','2027-06']);
+assert.equal(sixMonthResult.targets[5].copyIncome,true);
+assert.deepEqual(sixMonthResult.targets[5].missing,['Lebensmittel','Haustiere']);
 
 assert.match(publicHtml,/for\(const t of plan\.targets\)/);
 assert.match(publicHtml,/data-action="cancel-next-plan"/);
