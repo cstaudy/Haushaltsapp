@@ -80,3 +80,17 @@ test('Gelöschte oder geänderte Buchungen entwerten manuelle Monatszuordnungen'
  assert.equal(rows[1].manual,false);
  assert.equal(rows[1].status,'unconfirmed');
 });
+
+test('Ungültige Kalendertage werden nicht als Vertragszahlung gezählt',()=>{
+ assert.equal(summary(plan,[entry('2026-02-30',4999)],'2026-02').status,'unconfirmed');
+ assert.equal(summary(plan,[entry('2026-04-31',4999)],'2026-04').status,'unconfirmed');
+ assert.equal(summary(plan,[entry('2028-02-29',4999)],'2028-02').status,'matched');
+});
+test('Beschädigte manuelle Zuordnungen lassen die Übersicht nicht abstürzen',()=>{
+ const {assignmentIssues}=require('../public-demo/contract-payments.js');
+ const p={...plan,dueDay:30};
+ const e={...entry('2026-12-02',4999),id:101};
+ assert.equal(assignmentIssues([p],[e],{'101':null})[0].reason,'contract-missing');
+ assert.equal(assignmentIssues([p],[e],{'101':{fixedId:7}})[0].reason,'date-invalid');
+ assert.equal(timeline(p,[e],'2026-12',2,{'101':null})[1].manual,false);
+});
