@@ -942,3 +942,6 @@ Die manuelle Kategorienzuordnung bietet jetzt einen umschaltbaren Filter „Nur 
 
 ### 2026-11-18 – Offenen Betrag direkt im Kategorienfilter anzeigen
 Bei aktiviertem Filter „Nur nicht zugeordnete zeigen“ nennt der Status neben der Zahl sichtbarer Zeilen auch deren summierten Ausgabenbetrag. Die Summe berücksichtigt die gesamte gefilterte Menge, nicht nur die aktuelle 100er-Seite, und wird nach manuellen Zuordnungen neu berechnet. Ohne Filter bleibt die normale Zeilenzählung sichtbar. Keine Speicherung oder automatische Budgetübernahme.
+
+### 2026-11-18 – Verständlicher Leerzustand des Kategorienfilters
+Wenn „Nur nicht zugeordnete zeigen“ keine Ausgaben mehr findet, erklärt die Vorschau ausdrücklich, dass alle aktuell zuordenbaren Ausgaben eine Kategorie haben, die Händler-Vorschläge aber weiterhin geprüft werden sollten. Das ist keine Aussage über die Vollständigkeit der Bankdatei oder die Richtigkeit aller Zuordnungen. Statische Regressionstests prüfen den Leerzustand.
