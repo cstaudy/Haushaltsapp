@@ -180,3 +180,7 @@
 ## Schritt 34: CSV-Rohbytes nach Vorschau bereinigen
 - Nach der lokalen CSV-Monatsvorschau überschreibt die Browseroberfläche ihre eingelesenen `Uint8Array`-Dateipuffer mit Nullen. Auch wenn eine neuere Auswahl eine laufende Vorschau ablöst, werden bereits vorbereitete Puffer bereinigt.
 - Das ist eine zusätzliche Datensparmaßnahme, aber **keine Garantie**, dass Browser, JavaScript-Engine oder Betriebssystem keine weiteren Kopien im Arbeitsspeicher behalten. Die Vorschau speichert weiterhin keine Buchungen.
+
+## Schritt 35: Auch abgewiesene Dateipuffer sofort bereinigen
+- Bei hochgeladenen PDF-Dateien ohne Extraktor und unbekannten Dateiformaten werden die gelesenen Rohbytes unmittelbar nach der Dateitypprüfung überschrieben.
+- Wird eine laufende Dateiauswahl durch eine neuere ersetzt, wird auch der gerade eingelesene Puffer vor dem Abbruch überschrieben. Das ergänzt die bisherige Bereinigung gültiger CSV-Puffer, ist aber keine Garantie für vollständige Speicherlöschung im Browser oder Betriebssystem.
