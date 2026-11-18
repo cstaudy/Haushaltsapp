@@ -322,7 +322,7 @@ assert.match(publicHtml,/Dieser Browser bietet TextDetector/);
 assert.match(publicHtml,/PDF-Text wird derzeit nicht automatisch erkannt/);
 assert.doesNotMatch(publicHtml,/pilot-login\.html|\/auth\/login|Bearer /);
 assert.doesNotMatch(publicWorker,/pilot-login\.html/);
-assert.match(publicWorker,/public-demo-v9/);
+assert.match(publicWorker,/key.startsWith\('haushaltsplaner-public-demo-'\)/);
 assert.match(publicHtml,/src="\.\/csv-preview\.js"/);
 assert.match(publicHtml,/HaushaltsCsvImport\.view\(data\s*,\s*candidate\s*=>/);
 const csvPreviewSource=publicRead('csv-preview.js');
