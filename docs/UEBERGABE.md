@@ -789,3 +789,6 @@ Der JSON-Downloadknopf bleibt bei fehlender/ungültiger Konto- oder Spaltenzuord
 
 ### 2026-11-18 – Journal-Wiederherstellung als reine Simulation
 `previewJournalRestore(json, plan)` validiert ein zukünftiges `haushaltsapp.csv-journal.v1`-JSON mit `records` und berechnet die Sperrwirkung gegenüber einem schreibgeschützten Importplan. Die Funktion weist ungültiges JSON, fremde Schemas, zusätzliche Top-Level-Felder, doppelte und fehlerhafte Journal-Fingerprints zurück. Ergebnis enthält nur Zählwerte und `writePerformed:false` / `restorePerformed:false`. Es wird weder ein Journal eingelesen und dauerhaft gespeichert noch ein Haushaltseintrag verändert. Tests ergänzt; die vorherige CI war erfolgreich.
+
+### 2026-11-18 – Journalprüfung in der CSV-Oberfläche
+Die CSV-Vorschau hat jetzt ein lokales JSON-Dateifeld für das Importjournal (maximal 1 MB). Nach gültiger CSV-/Kontozuordnung zeigt `previewJournalRestore` ausschließlich die Zahl bekannter Schlüssel, verbleibender Kandidaten und gesperrter Zeilen. Bei Änderungen der Zuordnung wird das Simulationsergebnis neu berechnet; beim Verwerfen der CSV werden Journalinhalt und Ergebnis aus dem Arbeitsspeicher entfernt. Kein Journal-Upload, keine dauerhafte Speicherung, keine Buchung. UI-Verkabelung wird zusätzlich getestet.
