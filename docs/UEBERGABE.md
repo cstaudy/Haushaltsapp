@@ -834,3 +834,6 @@ Fixkosten haben jetzt optionale Felder `startMonth` (erster geplanter Monat), `c
 
 ### 2026-11-18 – Vertragsstatus und frei werdende Monatsbeträge
 Unter Mehr → Fixkosten zeigt die Demo im ausgewählten Monat Vertragsstatus (aktiv, gekündigt und noch laufend, beendet; künftiger Beginn wird separat als „Beginnt YYYY-MM“ markiert) sowie bekannte Vertragsenden. Für jedes künftig endende Abo wird der **ab dem Folgemonat geplante** monatliche Entlastungsbetrag angezeigt. Das ist keine tatsächliche Gutschrift und berücksichtigt keine möglichen neuen Verträge. Die bestehenden Fixkosten bleiben bearbeitbar, historische Zahlungen erhalten.
+
+### 2026-11-18 – Sechs-Monats-Prognose
+Unter Mehr → Fixkosten werden ab dem ausgewählten Monat sechs Monatszeilen mit geplanten Einnahmen, aktiven Fixkosten, variablen Kategorienbudgets und rechnerischem Rest angezeigt. Vertragsbeginn und -ende gelten monatsgenau. Es gibt bewusst **keine automatische Fortschreibung** von Einnahmen- oder variablen Budgets auf Folgemonate; fehlende Planwerte können den Restbetrag irreführend machen und werden im UI ausdrücklich gekennzeichnet. Keine Kontostandsprognose, keine automatische Bankbuchung.
