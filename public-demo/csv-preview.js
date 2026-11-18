@@ -194,6 +194,24 @@
     for (const item of items) counts[item.status] = (counts[item.status] || 0) + 1;
     return {items, counts, start, end};
   }
+  // Monatliche Ist-Werte aus validierten CSV-Zeilen, ohne Kontostände zu verändern.
+  function summarizeMonths(table, data, config) {
+    const review = reviewRows(table, data, config);
+    const months = [];
+    let current = review.start;
+    while (current <= review.end) {
+      const rows = review.items.filter(item => item.date.slice(0, 7) === current);
+      const eligible = rows.filter(item => ['Neu','Planvorschlag','Transferverdacht'].includes(item.status));
+      const income = eligible.filter(item => item.type === 'income').reduce((sum,item) => sum + item.amount, 0);
+      const expenses = eligible.filter(item => item.type === 'expense').reduce((sum,item) => sum + item.amount, 0);
+      months.push({month:current,income,expenses,balance:income-expenses,
+        reviewed:eligible.length,excluded:rows.length-eligible.length,
+        provisional:true});
+      const [year,month] = current.split('-').map(Number);
+      current = String(year + (month === 12 ? 1 : 0)) + '-' + String(month === 12 ? 1 : month+1).padStart(2,'0');
+    }
+    return months;
+  }
   // Nur Hinweise auf mögliche monatliche Fixkosten, niemals automatische Anlage.
   // Mindestens drei unterschiedliche Monate, gleicher Betrag und ähnlicher Buchungstag.
   function detectRecurringExpenses(table, data, config) {
@@ -387,6 +405,14 @@
         const audit = buildAuditSummary(state.table, state.data, state);
         auditReady = true;
         const recurring = detectRecurringExpenses(state.table, state.data, state);
+        const monthly = summarizeMonths(state.table, state.data, state);
+        html += '<h4>Monatsauswertung · getrennte Bankmonate</h4><p class="muted">Vorläufige Ist-Werte aus eindeutig lesbaren CSV-Zeilen. Verdächtige Transfers sind enthalten und müssen geprüft werden; Duplikate und unklare Zeilen sind ausgeschlossen. Keine Buchungen.</p>' +
+          monthly.map(m => '<div class="transaction-line"><div><strong>' + esc(m.month) + '</strong><div class="muted">Einnahmen ' +
+            (m.income/100).toLocaleString('de-AT',{style:'currency',currency:'EUR'}) + ' · Ausgaben ' +
+            (m.expenses/100).toLocaleString('de-AT',{style:'currency',currency:'EUR'}) +
+            ' · ' + m.reviewed + ' berücksichtigt / ' + m.excluded + ' ausgeschlossen</div></div><strong>' +
+            (m.balance/100).toLocaleString('de-AT',{style:'currency',currency:'EUR'}) + '</strong></div>').join('');
+
         html += '<h4>Wiederkehrende Ausgaben · mögliche Fixkosten</h4>' +
           '<p class="muted">Hinweise ab drei Monaten mit gleichem Betrag und Buchungstag innerhalb von vier Tagen. Nur Vorschläge, keine automatische Fixkostenanlage.</p>' +
           (recurring.length ? recurring.map(x => '<div class="transaction-line"><div><strong>' + esc(x.label) +
@@ -416,7 +442,7 @@
     const slot = root && root.document.getElementById('csv-preview-root');
     if (slot) slot.outerHTML = renderCard();
   }
-  const api = {parseCsv, decodeCsv, parseAmount, parseDate, monthRange, reviewRows, detectRecurringExpenses, buildImportPlan, reviewAgainstJournal, buildAuditSummary, validateJournal, previewJournalRestore, canExportAudit, exportAuditJson,
+  const api = {parseCsv, decodeCsv, parseAmount, parseDate, monthRange, reviewRows, summarizeMonths, detectRecurringExpenses, buildImportPlan, reviewAgainstJournal, buildAuditSummary, validateJournal, previewJournalRestore, canExportAudit, exportAuditJson,
     view(data, onConfirmFixed) { state.data = data; state.onConfirmFixed = typeof onConfirmFixed === 'function' ? onConfirmFixed : null; return renderCard(); }};
   if (root && root.document) {
     root.document.addEventListener('change', async e => {
