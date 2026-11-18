@@ -777,3 +777,6 @@ Der Importplan sperrt nun **alle** Vorkommen identischer Konto-/Datum-/Richtung-
 
 ### 2026-11-18 – Journaltests und Schutz vor manipulierten Importplänen
 Fehlgeschlagenen CI-Test untersucht: Test-Regex war grammatisch falsch und wurde korrigiert. Der Journalabgleich validiert nun auch Kandidatenschlüssel und blockiert **alle** Kandidaten, wenn identische Schlüssel in einem übergebenen Importplan mehrfach vorkommen (auch wenn dieser Plan nicht aus dem regulären CSV-Prüfer stammt). Regressionstest ergänzt. Keine Persistenz und keine Buchungsfreigabe.
+
+### 2026-11-18 – Keine stillschweigende Kürzung von Bankbeschreibungen
+Beschreibungen mit mehr als 120 Zeichen werden jetzt als `Unklar` blockiert. Zuvor wurde der angezeigte/importplanfähige Text auf 120 Zeichen gekürzt, während die Duplikaterkennung noch den vollständigen Text verwendete; das konnte zu widersprüchlichen Vergleichsschlüsseln führen. Ein Regressionstest stellt sicher, dass zwei lange, nur am Ende verschiedene Texte keine Importkandidaten werden. Die letzte GitHub-CI vor dieser Änderung war erfolgreich.
