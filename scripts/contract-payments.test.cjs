@@ -125,3 +125,13 @@ test('Kalenderprüfung berücksichtigt Jahrhundert-Schaltjahre korrekt',()=>{
  assert.equal(summary(leap,[entry('2000-02-29',4999)],'2000-02').status,'matched');
  assert.equal(summary(plan,[entry('0000-02-29',4999)],'2026-02').status,'unconfirmed');
 });
+
+test('Passende Zahlung im Sollmonat wird nicht durch Nachbarmonatskandidaten mehrdeutig',()=>{
+ const p={...plan,dueDay:30};
+ const entries=[entry('2026-11-30',4999),entry('2026-12-01',4999),entry('2026-12-02',4999)];
+ const result=summary(p,entries,'2026-11');
+ assert.equal(result.status,'matched');
+ assert.equal(result.paidCents,4999);
+ assert.equal(result.linkedCount,1);
+ assert.equal(result.shifted,false);
+});
