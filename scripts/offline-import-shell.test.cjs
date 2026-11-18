@@ -188,3 +188,13 @@ test('Mehrdeutige Vertragszahlung ist nur manuell und widerrufbar zuordenbar',()
  assert.match(html,/contractPaymentAssignments/);
  assert.match(html,/Der Buchungstag und der Kontostand bleiben unverändert/);
 });
+
+test('Offene Vertragsprüfungen sind gesammelt in der Fixkostenübersicht sichtbar',()=>{
+ const html=fs.readFileSync(path.join(__dirname,'../public-demo/index.html'),'utf8');
+ assert.match(html,/const contractOpenReviews=month=>/);
+ assert.match(html,/ContractPayments\.summary\(plan,data\.entries,month,data\.contractPaymentAssignments\|\|\{\}\)/);
+ assert.match(html,/id="contract-open-reviews"/);
+ assert.match(html,/contractReviewPanel\(month\)/);
+ assert.match(html,/Keine zugeordnete Zahlung · ungeklärt/);
+ assert.match(html,/btn\('contract-detail',plan\.id,'Prüfen'\)/);
+});
