@@ -1005,3 +1005,8 @@ Im Entwicklungszweig zwei bereits aus dem erfolgreichen `main`-Build bekannte ve
 ## 2026-11-19 – PDF-Dateien gemeinsam auf Dubletten prüfen
 
 Die PDF-Auswahl in der experimentellen PWA gruppiert nun alle ausgewählten und lesbaren PDF-Auszüge **gemeinsam** statt jeden separat; dadurch können identische Buchungen über mehrere PDFs als mehrdeutig ausgeschlossen werden. Prüfhinweise bleiben sichtbar, keine Buchung/Speicherung. Statischer Regressionstest ergänzt. GitHub Actions Run `44422626107` meldete für vorherigen Stand `failure` in `backend` und `pwa`; Joblogs waren nicht abrufbar (404). **Aktueller Testlauf noch nicht bestätigt**, kein Merge und keine Änderung an Render-Live. Nächster Schritt: Testlogs/Build reproduzierbar prüfen und echte synthetische PDF-Binärdateien mit PDF.js testen.
+
+
+## 2026-11-19 – Echter PDF-Binärtest ohne Bankdaten ergänzt
+
+Neuer Integrationstest `scripts/pdf-real-binary.test.cjs` erzeugt eine zweitseitige synthetische PDF-Datei im Arbeitsspeicher und lässt sie durch **das echte lokal installierte PDF.js** und den strengen PDF-Textadapter laufen. Prüft Monatsbeträge und eine leere PDF-Seite ohne erfundene Buchungen. In `scripts/check-render-build.cjs` aufgenommen. **Noch kein erfolgreicher Lauf bestätigt**: GitHub Actions Run `44422808685` meldete `failure`; kein Log verfügbar. Kein Merge, keine Änderung an Live oder privaten Daten. Nächster Schritt: tatsächlichen Node/Render-Testlauf prüfen, eventuelle Fehler beheben.
