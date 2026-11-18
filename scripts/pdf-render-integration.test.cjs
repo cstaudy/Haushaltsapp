@@ -36,6 +36,14 @@ test('Multiple PDFs are grouped together before reporting monthly totals and dup
 
 test('Mixed CSV and PDF selection warns about cross-format duplicates',()=>{
  const html=fs.readFileSync(path.join(root,'public-demo/index.html'),'utf8');
- assert.match(html,/CSV- und PDF-Dateien werden derzeit getrennt geprüft/);
- assert.match(html,/Summen nicht addieren oder übernehmen/);
+ assert.match(html,/CSV und PDF werden gemeinsam auf identische Buchungen geprüft/);
+ assert.match(html,/Einzelne CSV- und PDF-Zwischensummen bitte nicht addieren/);
+});
+
+test('Mixed import uses one cross-format grouping and keeps CSV bytes ephemeral',()=>{
+ const html=fs.readFileSync(path.join(root,'public-demo/index.html'),'utf8');
+ assert.match(html,/StatementPeriods\.groupStatements\(\[\.\.\.pdfParsed,\.\.\.csvParsed\]\)/);
+ assert.match(html,/csvParsed\.push\(ThreeMonthPreview\.parseFile\(file\)\)/);
+ assert.match(html,/const incomplete=csvParsed\.length!==prepared\.length/);
+ assert.match(html,/finally\{clearPrepared\(\);\}/);
 });

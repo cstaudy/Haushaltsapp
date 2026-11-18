@@ -1015,3 +1015,8 @@ Neuer Integrationstest `scripts/pdf-real-binary.test.cjs` erzeugt eine zweitseit
 ## 2026-11-19 – Gemischte CSV/PDF-Auswahl vor falschen Summen schützen
 
 In der lokalen Vorschau wird jetzt ausdrücklich gewarnt, wenn CSV und PDF gemeinsam ausgewählt wurden: Der Dublettenabgleich arbeitet bislang nur **innerhalb** der jeweiligen Dateiformate, nicht formatübergreifend. Die getrennten Summen dürfen daher nicht addiert oder übernommen werden. Regressionstest ergänzt. CI-Run `44422917938` für vorherigen Stand meldete weiterhin `failure` ohne abrufbare Logs. **Noch kein erfolgreicher Testlauf**, keine Änderung an Live-App, keine Echtdaten. Nächster Schritt: formatübergreifende Gruppierung und reproduzierbaren PDF.js-Build prüfen.
+
+
+## 2026-11-19 – Gemeinsame CSV/PDF-Dublettenprüfung in Entwicklungs-PWA
+
+Bei gemischter Auswahl werden die auswertbaren CSV-Zeilen und PDF-Zeilen jetzt mit `StatementPeriods.groupStatements` **gemeinsam** geprüft. Gleiche Buchungen mit demselben Konto, Datum, Betrag und Text werden auch formatübergreifend ausgeschlossen; gemeinsame Monatsübersicht wird vorrangig dargestellt. Fehlerhafte CSV-Dateien erzeugen eine Unvollständigkeitswarnung. Bisherige CSV-Zwischensummen sind nicht zusätzlich zu addieren. Die Vorschau bleibt schreibgeschützt; CSV-Rohbytes werden wie zuvor gelöscht. Statischer Integrationstest ergänzt. **Noch kein bestätigter grüner Build oder iPhone-Test**, Live-App unverändert. Nächster Schritt: echte Testläufe und fachliche Prüfung gemischter Auszüge.

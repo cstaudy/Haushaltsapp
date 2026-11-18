@@ -358,7 +358,7 @@ document.addEventListener('change',async e=>{
  if(!files.length){output.textContent='Noch keine Dateien ausgewählt.';return;}
  if(files.length>3){output.textContent='Bitte höchstens drei Monatsdateien auswählen.';return;}
  const selectedAccount=document.getElementById('starter-account')?.value||'';
- const prepared=[],pdfParsed=[],messages=[];
+ const prepared=[],pdfParsed=[],csvParsed=[],messages=[];
  const clearPrepared=()=>prepared.forEach(item=>item.bytes.fill(0));
  for(const file of files){
   const name=String(file.name||'Datei').slice(0,100);
@@ -387,7 +387,7 @@ document.addEventListener('change',async e=>{
   }catch{messages.push(name+': konnte nicht gelesen werden');}
  }
  if(request!==starterPreviewRequest||!output.isConnected){clearPrepared();return;}
- if(pdfParsed.length){
+ if(pdfParsed.length&&!prepared.length){
   const grouped=StatementPeriods.groupStatements(pdfParsed);
   messages.push('PDF-Gesamtvorschau für '+pdfParsed.length+' Datei(en) · nicht gebucht:');
   for(const m of grouped.months)messages.push(m.month+' · '+m.count+' eindeutige Buchungen · Einnahmen '+eur(m.incomeCents)+' · Ausgaben '+eur(m.expenseCents));
@@ -395,13 +395,14 @@ document.addEventListener('change',async e=>{
   if(!grouped.months.length)messages.push('PDF: Keine eindeutig auswertbaren Buchungen; keine Übernahme.');
  }
  if(prepared.length){
-  if(pdfParsed.length)messages.push('Achtung: CSV- und PDF-Dateien werden derzeit getrennt geprüft. Identische Buchungen zwischen CSV und PDF können in den beiden Vorschauen doppelt erscheinen. Summen nicht addieren oder übernehmen.');
+  if(pdfParsed.length)messages.push('CSV und PDF werden gemeinsam auf identische Buchungen geprüft. Einzelne CSV- und PDF-Zwischensummen bitte nicht addieren.');
   try{
    const result=ThreeMonthPreview.summarize(prepared);
+   if(pdfParsed.length)for(const file of prepared){try{csvParsed.push(ThreeMonthPreview.parseFile(file));}catch{}}
    const quality=ThreeMonthPreview.qualitySummary(result,files.length,files.length-prepared.length);
    messages.push('Datenqualität: '+quality.status+' · '+quality.counted+' gezählte Buchungen · '+quality.excluded+' ausgeschlossene Buchungen · '+quality.flagged+' Prüfhinweise · '+quality.unreadable+' nicht auswertbare Dateien.');
    messages.push('CSV-Vorschau (nicht gebucht; Konto: '+(selectedAccount?(data.accounts.find(a=>String(a.id)===selectedAccount)?.name||'Ausgewählt'):'nicht zugeordnet')+'):');
-   result.months.forEach(m=>messages.push(m.month+' · '+m.from+' bis '+m.to+' · '+m.count+' Buchungen · Einnahmen '+eur(m.incomeCents)+' · Ausgaben '+eur(m.expenseCents)));
+   if(!pdfParsed.length)result.months.forEach(m=>messages.push(m.month+' · '+m.from+' bis '+m.to+' · '+m.count+' Buchungen · Einnahmen '+eur(m.incomeCents)+' · Ausgaben '+eur(m.expenseCents)));
    output.innerHTML='<h3>Monatsübersicht · nur Vorschau</h3><p class="muted" id="starter-quality"></p>'+result.months.map(m=>'<section class="card"><strong>'+esc(m.month)+'</strong><p class="muted">'+esc(m.from)+' bis '+esc(m.to)+' · '+m.count+' eindeutige Buchungen</p><div class="row"><span>Einnahmen</span><strong>'+eur(m.incomeCents)+'</strong></div><div class="row"><span>Ausgaben</span><strong>'+eur(m.expenseCents)+'</strong></div></section>').join('')+'<p class="muted" id="starter-file-notes" style="white-space:pre-wrap" role="status" aria-live="polite"></p>';
    const qualityElement=output.querySelector('#starter-quality');if(qualityElement)qualityElement.textContent=quality.status+' · '+quality.counted+' gezählte Buchungen · '+quality.excluded+' ausgeschlossene Buchungen · '+quality.flagged+' Prüfhinweise · '+quality.unreadable+' nicht auswertbare Dateien.';
    // Nur bei vollständig lesbarer, konfliktfreier CSV-Vorschau Hinweise ableiten.
@@ -455,6 +456,22 @@ document.addEventListener('change',async e=>{
    if(result.issues.length){messages.push(result.issues.length+' Prüfhinweise:');result.issues.slice(0,15).forEach(x=>messages.push('Datei '+x.file+(Number.isInteger(x.row)?', Zeile '+(x.row+2):'')+': '+x.reason));if(result.issues.length>15)messages.push('Weitere '+(result.issues.length-15)+' Hinweise nicht angezeigt.');}
   }catch(err){messages.push('CSV-Prüfung: '+String(err.message||'Datei nicht lesbar'));}
   finally{clearPrepared();} // Rohbytes nach der schreibgeschützten Auswertung überschreiben.
+ }
+ if(pdfParsed.length&&prepared.length){
+  // Gemeinsame schreibgeschützte Prüfung beider Formate; nie Einzelsummen addieren.
+  const combined=StatementPeriods.groupStatements([...pdfParsed,...csvParsed]);
+  const incomplete=csvParsed.length!==prepared.length;
+  messages.push('GEMEINSAME CSV/PDF-VORSCHAU · nicht gebucht'+(incomplete?' · UNVOLLSTÄNDIG':'')+':');
+  for(const m of combined.months)messages.push(m.month+' · '+m.count+' eindeutige Buchungen · Einnahmen '+eur(m.incomeCents)+' · Ausgaben '+eur(m.expenseCents));
+  if(combined.issues.length)messages.push(combined.issues.length+' identische, mehrdeutige oder ungültige Buchungen formatübergreifend ausgeschlossen.');
+  if(incomplete)messages.push('Mindestens eine CSV-Datei war nicht auswertbar. Die gemeinsamen Summen sind unvollständig.');
+  if(!combined.months.length)messages.push('Keine eindeutig auswertbaren Buchungen. Keine Übernahme.');
+  const heading=document.createElement('h3');heading.textContent='Gemeinsame CSV/PDF-Monatsvorschau · maßgeblich';output.prepend(heading);
+  const summary=document.createElement('section');summary.className='card';
+  const warning=document.createElement('p');warning.className='muted';warning.textContent='Nur Vorschau. Identische Buchungen werden auch zwischen CSV und PDF ausgeschlossen. CSV-Einzelsummen unten sind keine zusätzlichen Ausgaben oder Einnahmen.'+(incomplete?' Mindestens eine CSV-Datei konnte nicht gelesen werden.':'');summary.appendChild(warning);
+  for(const m of combined.months){const line=document.createElement('p');line.textContent=m.month+' · '+m.count+' Buchungen · Einnahmen '+eur(m.incomeCents)+' · Ausgaben '+eur(m.expenseCents);summary.appendChild(line);}
+  if(combined.issues.length){const conflict=document.createElement('p');conflict.textContent=combined.issues.length+' Buchungen wegen Konflikten ausgeschlossen – Originalauszüge prüfen.';summary.appendChild(conflict);}
+  heading.after(summary);
  }
  const notes=output.querySelector('#starter-file-notes');if(notes)notes.textContent=messages.join('\n');else{output.textContent=messages.join('\n');output.style.whiteSpace='pre-wrap';}
 });
