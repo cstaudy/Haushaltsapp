@@ -9,3 +9,5 @@ test('Fließtext, unklare Zahlen und falsche Daten werden nicht als Buchung gewe
  assert.equal(r.rows.length,0);assert.equal(r.issues.length,3);
 });
 test('Grenzen und Eingabeformate werden strikt geprüft',()=>{assert.throws(()=>pdf.parseExtractedText(''));assert.throws(()=>pdf.parseExtractedText('a'.repeat(300001)));assert.throws(()=>pdf.parseExtractedText('x\n'.repeat(3001)));});
+
+test('Bereits extrahierte PDF-Zeilen und CSV in einer Monatsübersicht kombinieren',()=>{const preview=require('../public-demo/three-month-preview.js');const csvFile={name:'okt.csv',bytes:new TextEncoder().encode('Datum;Text;Betrag\n15.10.2026;Bus;-2,00')};const result=preview.summarizeExtracted([csvFile,{name:'nov.pdf',type:'pdf',extractedText:'02.11.2026 | Lohn | 100,00'}],pdf.parseExtractedText);assert.deepEqual(result.months.map(x=>x.month),['2026-10','2026-11']);assert.equal(result.months[1].incomeCents,10000);});
