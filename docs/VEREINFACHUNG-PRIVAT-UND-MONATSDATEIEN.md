@@ -306,3 +306,10 @@
 - Es werden ausschließlich bestehende Ausgaben mit passender `fixedId` berücksichtigt. Die Auswertung ist schreibgeschützt und verändert weder Verträge noch Kontostände. Der Offline-Cache und die CI-Testkonfiguration wurden ergänzt.
 - Tests decken bestätigte Zahlungen, abweichende Beträge, fehlende Zuordnungen, Jahresrhythmen, Preisstufen und den Monatswechsel ab. JavaScript-Syntax geprüft; ein erfolgreicher vollständiger CI- oder Browsertest ist noch nicht bestätigt.
 - **Offen:** separate Behandlung von Zahlungen, die wegen Bankarbeitstagen in einen anderen Kalendermonat fallen; dauerhafte Import-Zuordnung; echte private Mehrbenutzerrechte.
+
+## Implementierungsschritt: Monatswechsel bei Vertragszahlungen (2026-11-18)
+- Der Soll-Ist-Verlauf kann eine **bereits explizit dem Vertrag zugeordnete** Zahlung aus dem Nachbarmonat dem erwarteten Fälligkeitsmonat zuordnen, wenn Betrag exakt stimmt, die Datumsabweichung höchstens 7 Kalendertage beträgt und genau ein passender Kandidat vorliegt.
+- Zugeordnete Zahlungen werden innerhalb der angezeigten Historie nur **einmal** gezählt. Eine vorhandene passende Buchung im Soll-Monat hat Vorrang. Die Oberfläche kennzeichnet verschobene Zuordnungen ausdrücklich.
+- Bei mehreren passenden Kandidaten lautet der Status **mehrdeutig**; es erfolgt keine automatische Zuordnung. Bei Betragsabweichungen wird nicht über die Monatsgrenze hinweg zugeordnet.
+- **Keine Feiertags- oder Bankarbeitstagsberechnung:** Die Datumsnähe ist lediglich ein vorsichtiger Hinweis, kein Nachweis des Zahlungsgrundes. Keine Buchung, kein Vertrag und kein Kontostand wird verändert.
+- Regressionstests für eindeutige, mehrdeutige und abweichende Monatswechsel ergänzt; vollständige CI-/Browsertests bleiben gesondert zu prüfen.
