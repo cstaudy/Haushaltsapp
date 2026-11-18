@@ -42,3 +42,21 @@ test('Zwei gültige Verträge mit derselben ID werden beide ausgeschlossen',()=>
  assert.equal(r.shared.length,0);
  assert.equal(r.issues.length,2);
 });
+
+test('Private Dublette blockiert Freigabe derselben Vertrags-ID',()=>{
+ const privatePlan={id:'doppelt',monthlyCents:9000,householdCents:9000,effectiveMonth:'2026-11',description:'Privat'};
+ const sharedPlan={id:'doppelt',shareWithHousehold:true,monthlyCents:1000,householdCents:500,effectiveMonth:'2026-11'};
+ for(const contracts of [[privatePlan,sharedPlan],[sharedPlan,privatePlan]]){
+  const r=projectSharedContracts(contracts,'person-a');
+  assert.deepEqual(r.shared,[]);
+  assert.equal(r.issues.length,1);
+ }
+});
+test('Eindeutige Freigabe neben anderem privaten Vertrag bleibt sichtbar',()=>{
+ const r=projectSharedContracts([
+  {id:'privat',monthlyCents:1000},
+  {id:'freigabe',shareWithHousehold:true,monthlyCents:2000,householdCents:700,effectiveMonth:'2026-11'}
+ ],'person-a');
+ assert.deepEqual(r.shared.map(x=>x.sourceContractId),['freigabe']);
+ assert.equal(r.issues.length,0);
+});

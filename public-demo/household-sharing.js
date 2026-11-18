@@ -7,7 +7,9 @@ function projectSharedContracts(contracts,ownerId){
  const normalizedOwner=ownerId.trim();
  // Mehrfach verwendete IDs vollständig ausschließen, unabhängig von der Reihenfolge.
  contracts.forEach(contract=>{
-  if(!contract||contract.shareWithHousehold!==true)return;
+  // Auch nicht freigegebene Verträge zählen: sonst wäre die Herkunft
+  // einer freigegebenen ID bei einer privaten Dublette nicht eindeutig.
+  if(!contract)return;
   const id=typeof contract.id==='string'||Number.isSafeInteger(contract.id)?String(contract.id).trim():'';
   if(id)counts.set(id,(counts.get(id)||0)+1);
  });
