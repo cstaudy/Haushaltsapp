@@ -10,7 +10,7 @@ const vendor=path.join(root,'public-demo','vendor');
 fs.mkdirSync(vendor,{recursive:true});
 for(const name of ['pdf.mjs','pdf.worker.mjs']){
  const source=path.join(root,'node_modules','pdfjs-dist','build',name);
- if(!fs.existsSync(source)){console.error('PDF.js fehlt: npm ci vor dem Render-Build ausführen');process.exit(1);}
+ if(!fs.existsSync(source)){console.error('PDF.js fehlt: npm install vor dem Render-Build ausführen');process.exit(1);}
  fs.copyFileSync(source,path.join(vendor,name));
 }
 const checks=[
@@ -21,7 +21,7 @@ const checks=[
  ['CSV and household module tests','node',['--test',
   'scripts/csv-preview.test.cjs','scripts/statement-periods.test.cjs',
   'scripts/three-month-preview.test.cjs','scripts/offline-import-shell.test.cjs',
-  'scripts/pdf-statement-text.test.cjs','scripts/pdf-browser-extract.test.cjs','scripts/household-sharing.test.cjs',
+  'scripts/pdf-statement-text.test.cjs','scripts/pdf-browser-extract.test.cjs','scripts/pdf-render-integration.test.cjs','scripts/household-sharing.test.cjs',
   'scripts/recurring-suggestions.test.cjs','scripts/fixed-schedule.test.cjs',
   'scripts/statement-reconciliation.test.cjs','scripts/contract-history.test.cjs',
   'scripts/contract-payments.test.cjs']],

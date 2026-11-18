@@ -5,7 +5,7 @@ services:
   - type: web
     name: haushaltsplaner-vorschau
     runtime: static
-    buildCommand: node scripts/check-render-build.cjs
+    buildCommand: npm install --ignore-scripts --no-audit --no-fund --no-package-lock && node scripts/check-render-build.cjs
     staticPublishPath: public-demo
     autoDeployTrigger: commit
     headers:
