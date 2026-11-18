@@ -915,3 +915,6 @@ Die Gruppierung von `Unklar`-Begründungen verwendet eine `Map`, damit auch spez
 
 ### 2026-11-18 – Datenqualitätswarnung im Kategorienvergleich präzisiert
 Der Kategorienvergleich nennt jetzt konkrete leere/ungeklärte Bankmonate, wenn die Monatsprüfung diese ermittelt. Unklare CSV-Zeilen, die keinem Monat sicher zugeordnet werden können, werden dagegen ausdrücklich separat ausgewiesen; die Warnung behauptet für sie keine bestimmte Monatszugehörigkeit. Tests prüfen die Liste betroffener Monate. Der rechnerische Durchschnitt bleibt ein unverbindlicher lokaler Hinweis, ohne Budgetübernahme.
+
+### 2026-11-18 – Unklare Zeilen mit gültigem Datum nicht als undatiert behandeln
+Die CSV-Qualitätsanzeige unterscheidet nun korrekt: Unklare Zeilen mit gültigem Datum sind bereits im betroffenen Bankmonat als offene Prüfposten enthalten; nur Zeilen ohne gültiges Datum können keinem Monat zugeordnet werden und lösen die zusätzliche globale Warnung im Kategorienvergleich aus. Überschrift und Hilfetext wurden entsprechend präzisiert, statische Regressionstests aktualisiert. Keine Änderung an Buchungs- oder Speicherlogik.
