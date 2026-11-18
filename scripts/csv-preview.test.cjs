@@ -218,3 +218,13 @@ test('invalid CSV rows keep their error status even when their visible fields ma
   assert.deepEqual(review.items.map(x=>x.status), ['Unklar','Unklar','Neu']);
   assert.equal(csv.buildImportPlan(table, fixture, config).candidates.length, 1);
 });
+
+
+test('audit download readiness requires valid mapping and account', () => {
+  const table = csv.parseCsv('Datum;Text;Betrag\n17.11.2026;Buchladen;-10,00', ';');
+  assert.equal(csv.canExportAudit(table, fixture, config), true);
+  assert.equal(csv.canExportAudit(null, fixture, config), false);
+  assert.equal(csv.canExportAudit(table, fixture, {...config,accountId:'unknown'}), false);
+  assert.equal(csv.canExportAudit(table, fixture, {...config,mapping:{...config.mapping,date:-1}}), false);
+  assert.throws(() => csv.exportAuditJson(table, fixture, {...config,accountId:'unknown'}), /Konto/);
+});
