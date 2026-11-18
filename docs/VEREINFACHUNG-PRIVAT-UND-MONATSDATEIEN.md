@@ -375,3 +375,9 @@
 - Gültige Zuordnungen zu einem anderen Monat bleiben weiterhin ausgeschlossen. Bankbuchungen und Kontostände werden nicht verändert; die gesonderte Bereinigungsanzeige für veraltete Entscheidungen bleibt erhalten.
 - Regressionstest und gezielte Laufzeitprüfung für alte Oktober-Zuordnung, November-Kandidaten und gültige manuelle Zuordnung erfolgreich.
 - Workflow zu `ed3e707e0a75ec3e45e7e5d26ef7d84b42076c4c` (Run `44356741270`) weiterhin als fehlgeschlagen gemeldet. Keine vollständige CI-Bestätigung.
+
+## Manuelle Monatszuordnung in Einzelmonatsansichten (2026-11-18)
+- `ContractPayments.timeline` reserviert jetzt auch solche Buchungen, die gültig einem anderen Vertragsmonat zugeordnet sind, der außerhalb des angezeigten Zeitfensters liegt.
+- Damit wird eine manuell dem November zugewiesene Dezember-Buchung bei der isolierten Dezember-Auswertung nicht ein zweites Mal als Zahlung gezählt. Der November bleibt bei der isolierten Auswertung korrekt als manuell bestätigt markiert.
+- Regressionstest ergänzt und gezielte Laufzeitprüfung für November, Dezember und kombinierte Zweimonatsansicht erfolgreich. Keine Veränderung der Originalbuchungen oder Kontostände.
+- Der GitHub-Workflow zu `24832cf3d183f4a439f6f3ca0daa2b1d19d4aca3` (Run `44357768969`) meldete weiterhin `failure`; vollständige CI-Bestätigung steht aus.
