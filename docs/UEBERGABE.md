@@ -762,3 +762,6 @@ Die Vorschau kann jetzt UTF-8, Windows-1252 und ISO-8859-1 ausdrücklich dekodie
 
 ### 2026-11-18 – Schreibgeschützter Importplan
 `buildImportPlan` trennt streng `Neu`-Kandidaten von allen anderen Vorschauzeilen, liefert Kontozuordnung, Datum, Vorzeichenart, Integer-Cent-Betrag und deterministischen Vergleichsschlüssel. `writable: false` ist ausdrücklich Teil des Ergebnisses. Der Vergleichsschlüssel ersetzt keine bankseitige eindeutige Umsatz-ID; insbesondere können zwei reale identische Zahlungen nicht sicher unterschieden werden. Die Oberfläche zeigt nur Kandidaten- und Sperrzahlen. Regressionstest ergänzt. Vor tatsächlichem Buchen weiterhin erforderlich: bankseitige ID/Importjournal oder überprüfbare Zuordnungsstrategie, dauerhafter Startsaldo-Stichtag, Backup/Undo und explizite Freigabe.
+
+### 2026-11-18 – Datenschutzfreundliches CSV-Prüfprotokoll
+`buildAuditSummary` liefert nur Schema-Version, Prüfmodus, Zeitraum, optionalen Startsaldo-Stichtag, Statuszählungen und ausdrückliche `writePerformed: false`/`importAuthorized: false`-Flags. Es enthält keine CSV-Zeilen, Beschreibungen, Beträge oder Kontodaten. Die Oberfläche zeigt die summarischen Werte; ein Regressionstest stellt sicher, dass ein privater Verwendungszweck nicht im Protokoll auftaucht. Weiterhin keine Persistenz und keine Buchungsfreigabe.
