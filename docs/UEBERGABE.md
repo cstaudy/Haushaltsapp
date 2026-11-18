@@ -774,3 +774,6 @@ Der Importplan sperrt nun **alle** Vorkommen identischer Konto-/Datum-/Richtung-
 
 ### 2026-11-18 – Journalabgleich als schreibgeschützte Grundlage
 `reviewAgainstJournal(plan, journal)` gleicht den nur lesbaren Importplan mit einem explizit übergebenen Array früherer Vergleichsschlüssel ab. Treffer werden als `Bereits im Journal` blockiert; ungültige Journaleinträge und nicht-schreibgeschützte Pläne werden abgewiesen. Die Funktion verändert weder Journal noch Plan noch Haushaltsdaten. **Noch keine Journalpersistenz und kein Schreibimport.** Ein Fingerprint ist keine bankseitige Umsatz-ID und ein Nichttreffer keine Importfreigabe. Regressionstest ergänzt.
+
+### 2026-11-18 – Journaltests und Schutz vor manipulierten Importplänen
+Fehlgeschlagenen CI-Test untersucht: Test-Regex war grammatisch falsch und wurde korrigiert. Der Journalabgleich validiert nun auch Kandidatenschlüssel und blockiert **alle** Kandidaten, wenn identische Schlüssel in einem übergebenen Importplan mehrfach vorkommen (auch wenn dieser Plan nicht aus dem regulären CSV-Prüfer stammt). Regressionstest ergänzt. Keine Persistenz und keine Buchungsfreigabe.
