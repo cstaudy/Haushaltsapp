@@ -20,3 +20,16 @@ test('Maximal drei Dateien; keine Veränderung der Eingabe',()=>{
 });
 
 test('Identische Umsätze über zwei Dateien sind beide prüfpflichtig',()=>{const row={date:'2026-11-02',description:'A',amountCents:-120};const r=groupStatements([{type:'csv',rows:[row]},{type:'csv',rows:[row]}]);assert.equal(r.months.length,0);assert.equal(r.issues.length,2);});
+
+test('Monatssummen bleiben sichere Ganzzahlen und überlaufende Zeilen werden ausgeschlossen',()=>{
+ const big=Number.MAX_SAFE_INTEGER-50;
+ const result=groupStatements([{type:'csv',accountId:'a',rows:[
+  {date:'2026-11-01',description:'Großer Eingang',amountCents:big},
+  {date:'2026-11-30',description:'Überlauf',amountCents:100}
+ ]}]);
+ assert.equal(result.months[0].incomeCents,big);
+ assert.equal(result.months[0].count,1);
+ assert.equal(result.months[0].to,'2026-11-01');
+ assert.equal(result.issues.length,1);
+ assert.match(result.issues[0].reason,/Zahlenbereich/);
+});
