@@ -1,18 +1,39 @@
-/* Vertragssicht: nur bereits gespeicherte, explizit zugeordnete Buchungen. */
+/* Vertragssicht: nur gespeicherte, explizit zugeordnete Buchungen. Keine Feiertagsbehauptungen. */
 (function(root,factory){const api=factory(typeof module==='object'&&module.exports?require('./fixed-schedule.js'):root.FixedSchedule,typeof module==='object'&&module.exports?require('./contract-history.js'):root.ContractHistory);if(typeof module==='object'&&module.exports)module.exports=api;else root.ContractPayments=api;})(typeof globalThis!=='undefined'?globalThis:this,function(schedule,history){
 'use strict';
-function summary(plan,entries,month){
- if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(month))throw Error('Ungültiger Monat');
- const expected=schedule.expectedInMonth(history.effectivePlan(plan,month),month);
- const linked=entries.filter(e=>e&&e.type==='expense'&&String(e.fixedId||'')===String(plan.id)&&e.date?.slice(0,7)===month&&Number.isSafeInteger(e.amount)&&e.amount>=0);
- const paidCents=linked.reduce((sum,e)=>sum+e.amount,0);
- const status=!expected.known?'unknown-date':expected.amountCents===0?(linked.length?'unexpected-payment':'no-payment-due'):!linked.length?'unconfirmed':paidCents===expected.amountCents?'matched':'amount-differs';
- return {month,status,expectedCents:expected.known?expected.amountCents:null,paidCents,linkedCount:linked.length,readOnly:true};
-}
+const validMonth=s=>/^\d{4}-(0[1-9]|1[0-2])$/.test(s);
+const validDate=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&!Number.isNaN(Date.parse(s+'T12:00:00Z'));
+const daysBetween=(a,b)=>Math.round((Date.parse(a+'T12:00:00Z')-Date.parse(b+'T12:00:00Z'))/86400000);
+const shiftMonth=(month,delta)=>{const [y,m]=month.split('-').map(Number),n=y*12+m-1+delta;return Math.floor(n/12)+'-'+String(n%12+1).padStart(2,'0');};
 function timeline(plan,entries,throughMonth,count=6){
- if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(throughMonth)||!Number.isInteger(count)||count<1||count>24)throw Error('Ungültiger Zeitraum');
- const [y,m]=throughMonth.split('-').map(Number),end=y*12+m-1;
- return Array.from({length:count},(_,i)=>{const n=end-i;return summary(plan,entries,Math.floor(n/12)+'-'+String(n%12+1).padStart(2,'0'));});
+ if(!validMonth(throughMonth)||!Number.isInteger(count)||count<1||count>24||!Array.isArray(entries))throw Error('Ungültiger Zeitraum');
+ const months=Array.from({length:count},(_,i)=>shiftMonth(throughMonth,-i));
+ const linked=entries.filter(e=>e&&e.type==='expense'&&String(e.fixedId||'')===String(plan.id)&&validDate(e.date)&&Number.isSafeInteger(e.amount)&&e.amount>=0);
+ const used=new Set();
+ const records=months.map(month=>{const expected=schedule.expectedInMonth(history.effectivePlan(plan,month),month);return {month,expected,assigned:[]};});
+ // Nur am Monatswechsel darf eine bereits zugeordnete Zahlung einem anderen Soll-Monat
+ // zugeordnet werden. Betrag muss exakt passen; keine Annahmen über Bankarbeitstage.
+ for(const record of records){
+  const {expected,month}=record;
+  if(!expected.known||!expected.amountCents||!expected.date)continue;
+  const candidates=linked.map((e,i)=>({e,i,delta:daysBetween(e.date,expected.date)})).filter(x=>!used.has(x.i)&&x.e.amount===expected.amountCents&&Math.abs(x.delta)<=7&&x.e.date.slice(0,7)!==month);
+  if(candidates.length===1){
+   const candidate=candidates[0];
+   // Monatsübergreifende Zuordnung nur bei einem eindeutigen Betrag und Termin.
+   // Zahlungen innerhalb ihres eigenen Fälligkeitsmonats haben Vorrang.
+   const own=linked.some(e=>e.date.slice(0,7)===month&&e.amount===expected.amountCents);
+   if(!own){record.assigned.push(candidate.e);used.add(candidate.i);record.shifted=true;}
+  }else if(candidates.length>1)record.ambiguous=true;
+ }
+ for(const record of records){
+  linked.forEach((e,i)=>{if(!used.has(i)&&e.date.slice(0,7)===record.month){record.assigned.push(e);used.add(i);}});
+ }
+ return records.map(({month,expected,assigned,shifted,ambiguous})=>{
+  const paidCents=assigned.reduce((sum,e)=>sum+e.amount,0);
+  const status=!expected.known?'unknown-date':ambiguous?'ambiguous':expected.amountCents===0?(assigned.length?'unexpected-payment':'no-payment-due'):!assigned.length?'unconfirmed':paidCents===expected.amountCents?'matched':'amount-differs';
+  return {month,status,expectedCents:expected.known?expected.amountCents:null,paidCents,linkedCount:assigned.length,shifted:Boolean(shifted),readOnly:true};
+ });
 }
+function summary(plan,entries,month){return timeline(plan,entries,month,1)[0];}
 return {summary,timeline};
 });
