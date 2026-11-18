@@ -219,7 +219,7 @@
   function reviewAgainstJournal(plan, journal) {
     if (!plan || !Array.isArray(plan.candidates) || !Array.isArray(plan.blocked) ||
         plan.writable !== false) throw Error('Ungültiger schreibgeschützter Importplan');
-    if (!Array.isArray(journal) || journal.length > 10000) throw Error('Ungültiges Importjournal');
+    validateJournal(journal);
     const known = new Set();
     for (const record of journal) {
       if (!record || typeof record.fingerprint !== 'string' ||
