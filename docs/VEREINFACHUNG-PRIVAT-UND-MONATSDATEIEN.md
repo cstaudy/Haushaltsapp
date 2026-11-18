@@ -258,3 +258,10 @@
 - Gespeichert werden `dueDay` und `paymentFrequency: 'monthly'` zusammen mit dem **privaten** Fixkostenplan. Die Angaben sind manuell überprüfbar; der beobachtete Tag ist **kein nachgewiesener Vertragstermin**.
 - Die Browser-JavaScript-Syntax der beiden Inline-Skripte wurde separat geprüft. Ein erfolgreicher vollständiger CI-Testlauf ist dadurch **nicht** belegt.
 - Weiter offen: eigene Vertragsbearbeitungsmaske, Fälligkeitsprognosen mit Monatsenden und Wochenenden, quartals-/jahresweise Intervalle, Ablehnungsmerkliste, echte Rechte-/Partnerverknüpfung.
+
+## Implementierungsschritt: Vertragsrhythmus und erwartete Fälligkeit (2026-11-18)
+- Die vorhandene Fixkosten-Bearbeitungsmaske bietet jetzt monatliche, vierteljährliche und jährliche Zahlung, optionalen Fälligkeitstag (1–31) und Vertragsbeginn. Bei vierteljährlichen/jährlichen Verträgen ist der erste Zahlungsmonat erforderlich.
+- `public-demo/fixed-schedule.js` berechnet aus dem Zahlungsbetrag einen **rechnerischen Monatsanteil** und aus Beginn, Intervall und Fälligkeitstag den nächsten **erwarteten** Zahlungstermin; bei Monaten mit weniger Tagen wird auf den letzten Kalendertag begrenzt. Wochenend-/Feiertagsverschiebungen werden noch nicht prognostiziert.
+- Die Monatsplanung verwendet den Monatsanteil für die Vorschau, die tatsächlichen Buchungen bleiben unverändert und werden nicht künstlich erzeugt. Bestehende Fixkosten ohne Rhythmus werden weiterhin als monatlich interpretiert (Rückwärtskompatibilität).
+- `scripts/fixed-schedule.test.cjs` enthält Fälle für Monatsanteile, Jahreswechsel, Monatsenden und abgelaufene Verträge. Offline-Shell und CI-Konfiguration wurden erweitert.
+- **Einschränkung:** Monatsanteile sind vereinfachte Rücklagen, keine periodengenaue Buchführung. Bei tatsächlichen Jahres-/Quartalsabbuchungen können Plananteil und Ist-Zahlung im Abbuchungsmonat voneinander abweichen. Die bestehende Anzeige „Plan und Ist“ muss dafür langfristig um eine getrennte Zahlungsprognose ergänzt werden.
