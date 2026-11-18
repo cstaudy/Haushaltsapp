@@ -19,3 +19,11 @@ test('Manuell kopierter PDF-Text ist als Offline-Modul eingebunden',()=>{
  assert.match(html,/id="starter-pdf-check"/);
  assert.match(sw,/pdf-statement-text\.js/);
 });
+
+test('PDF-Textvorschau ist sowohl beim leeren Start als auch mit Demodaten sichtbar',()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const html=fs.readFileSync(path.join(__dirname,'../public-demo/index.html'),'utf8');
+ const matches=html.match(/id="starter-pdf-check"/g)||[];
+ assert.equal(matches.length,2);
+ assert.match(html,/PDF-Dateien werden noch nicht automatisch ausgelesen/);
+});
