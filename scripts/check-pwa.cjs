@@ -333,6 +333,8 @@ assert.match(csvPreviewSource,/data-csv-category-filter="toggle"/);
 assert.match(csvPreviewSource,/Nur nicht zugeordnete zeigen/);
 assert.match(csvPreviewSource,/state\.categoryUnassignedOnly=!state\.categoryUnassignedOnly/);
 assert.match(csvPreviewSource,/visibleCategoryRows\.slice/);
+assert.match(csvPreviewSource,/visibleUnassignedAmount=visibleCategoryRows\.reduce/);
+assert.match(csvPreviewSource,/Offener Betrag:/);
 assert.match(csvPreviewSource,/visibleCategoryRows\.slice\(state\.categoryPage\*100/);
 assert.match(csvPreviewSource,/state\.categoryPage = 0/);
 assert.match(csvPreviewSource,/state\.categoryOverrides\[number\] = el\.value/);
