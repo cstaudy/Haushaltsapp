@@ -105,6 +105,10 @@ assert.match(publicHtml,/data-action="go-finances" class="nav-add" aria-label="B
 assert.match(publicHtml,/const dashboardOverview=month=>/);
 assert.match(publicHtml,/dashboardOverview\(selectedMonth\)/);
 assert.match(publicHtml,/dashboard-donut/);
+assert.match(publicHtml,/const budgetInsights=Object.entries/);
+assert.match(publicHtml,/Sparpotenzial · Budgetvergleich/);
+assert.match(publicHtml,/Noch im Budget:/);
+assert.match(publicHtml,/Über Budget:/);
 assert.match(publicHtml,/Variable Ausgaben · Ist/);
 assert.match(publicHtml,/id="planned-income"/);
 assert.match(publicHtml,/Monatsplan/);
