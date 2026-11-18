@@ -25,3 +25,13 @@ test('Doppelte Monate und ungültige Beträge werden abgelehnt',()=>{
 test('Alte Verträge ohne Historie behalten ihren bisherigen Betrag',()=>{
  assert.equal(amountAt({amount:4000},'2026-11'),4000);
 });
+
+test('Nachgetragene ältere Preisänderung überschreibt nicht den neuesten Vertragsbetrag',()=>{
+ const latest=addAmountChange({amount:4999},'2027-03',5999);
+ const updated=addAmountChange(latest,'2027-01',5499);
+ assert.equal(updated.amount,5999);
+ assert.equal(amountAt(updated,'2026-12'),4999);
+ assert.equal(amountAt(updated,'2027-02'),5499);
+ assert.equal(amountAt(updated,'2027-03'),5999);
+ assert.equal(latest.amount,5999);
+});
