@@ -290,10 +290,11 @@
   function summarizeCategoryTrends(categoryMonths, coverage) {
     const months=categoryMonths.map(x=>x.month);
     const incomplete=coverage.some(x=>x.empty || !x.ready);
+    const incompleteMonths=coverage.filter(x=>x.empty || !x.ready).map(x=>x.month);
     const unassignedTotal=categoryMonths.reduce((sum,m)=>sum+(m.unassigned || 0),0);
     const fixedCandidateTotal=categoryMonths.reduce((sum,m)=>sum+(m.fixedCandidates || 0),0);
     const names=[...new Set(categoryMonths.flatMap(x=>Object.keys(x.categories)))].sort((a,b)=>a.localeCompare(b,'de'));
-    return {months,incomplete,unassignedTotal,fixedCandidateTotal,rows:names.map(category=>{
+    return {months,incomplete,incompleteMonths,unassignedTotal,fixedCandidateTotal,rows:names.map(category=>{
       const amounts=categoryMonths.map(x=>x.categories[category] || 0);
       const total=amounts.reduce((sum,amount)=>sum+amount,0);
       return {category,amounts,total,average:categoryMonths.length ? Math.round(total/categoryMonths.length) : 0};
@@ -604,7 +605,10 @@
         if (unallocated.hasUnclarified) trends.incomplete=true;
         html += '<h4>Kategorienvergleich · drei Bankmonate</h4>' +
           '<p class="muted">Monatswerte und rechnerischer Durchschnitt, nur aus vorläufig zugeordneten variablen Ausgaben. Keine automatische Budgetübernahme.'+
-          (trends.incomplete?' Achtung: Mindestens ein Monat ist leer oder hat offene Prüfposten; Durchschnitt nicht als verlässlichen Budgetwert verwenden.':' Auch ohne offene Prüfposten ist die Vollständigkeit der Bankdatei nicht garantiert.')+
+          (trends.incomplete?' Achtung: Durchschnitt nicht als verlässlichen Budgetwert verwenden.'+
+            (trends.incompleteMonths.length?' Leere oder ungeklärte Bankmonate: '+trends.incompleteMonths.map(esc).join(', ')+'.':'')+
+            (unallocated.hasUnclarified?' Zusätzlich '+unallocated.unclarified+' unklare CSV-Zeile(n), die nicht sicher einem Monat zugeordnet werden können.':'')
+            :' Auch ohne offene Prüfposten ist die Vollständigkeit der Bankdatei nicht garantiert.')+
           (trends.unassignedTotal?' Nicht zugeordnet: '+(trends.unassignedTotal/100).toLocaleString('de-AT',{style:'currency',currency:'EUR'})+' – Kategorien-Durchschnitte decken nicht alle variablen Ausgaben ab.':'')+
           (trends.fixedCandidateTotal?' Mögliche Fixkosten separat: '+(trends.fixedCandidateTotal/100).toLocaleString('de-AT',{style:'currency',currency:'EUR'})+'.':'')+'</p>' +
           trends.rows.map(row=>'<div class="transaction-line"><div><strong>'+esc(row.category)+'</strong><div class="muted">'+
