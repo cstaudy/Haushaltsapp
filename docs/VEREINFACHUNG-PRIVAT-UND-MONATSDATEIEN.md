@@ -184,3 +184,12 @@
 ## Schritt 35: Auch abgewiesene Dateipuffer sofort bereinigen
 - Bei hochgeladenen PDF-Dateien ohne Extraktor und unbekannten Dateiformaten werden die gelesenen Rohbytes unmittelbar nach der Dateitypprüfung überschrieben.
 - Wird eine laufende Dateiauswahl durch eine neuere ersetzt, wird auch der gerade eingelesene Puffer vor dem Abbruch überschrieben. Das ergänzt die bisherige Bereinigung gültiger CSV-Puffer, ist aber keine Garantie für vollständige Speicherlöschung im Browser oder Betriebssystem.
+
+## Verbindliche Produktentscheidung: Privat Max, Privat Laura, Gemeinsam (Designvorlagen 2026-11-18)
+- **Drei getrennte Bereiche:** Max und Laura besitzen jeweils ihren privaten Finanzbereich; dazu gibt es einen gemeinsamen Haushalt. Keine private Buchung wird allein durch eine Kontoverbindung sichtbar.
+- **Design:** Die bereitgestellte mobile Kontoübersicht ist die visuelle Richtung für Privat; die bereitgestellte breite Budgetübersicht ist die Richtung für Gemeinsam. Beide erhalten ein einheitliches Designsystem und einen einfachen Bereichswechsel. Die Beispielbeträge und Personenbilder aus den Vorlagen sind **keine App-Daten**.
+- **Vertragsänderungen:** Ein privat angelegter oder geänderter Vertrag kann bei expliziter Kennzeichnung als Haushaltsausgabe mit seinem freigegebenen Haushaltsanteil in Gemeinsam erscheinen. Bei Änderungen wird dieselbe Quelle neu projiziert, nicht ein zweiter unabhängiger Vertrag erzeugt.
+- **Kostenlogik:** Der private Bereich zeigt die zahlende Person; Gemeinsam zeigt ausschließlich den freigegebenen Haushaltsanteil. Diese Ansichten dürfen nicht doppelt in einer Gesamtbilanz summiert werden. Geteilte Anteile (z. B. 60/40) sind fachlich vorgesehen, aber noch nicht vollständig implementiert.
+- **Berechtigung:** Ohne ausdrückliche Freigabe keine Übertragung. Private IBAN, private Buchungstexte und nicht freigegebene Verträge bleiben privat. Verknüpfungen und Änderungsverlauf brauchen später echte Identitäts- und Berechtigungsprüfungen.
+- **Noch offen:** Ob größere Vertragsänderungen vor der gemeinsamen Übernahme eine Bestätigung der anderen Person brauchen. Bis zur Entscheidung keine automatische Änderung an gespeicherten gemeinsamen Finanzdaten vornehmen.
+- **Technischer erster Schritt:** `public-demo/household-sharing.js` bietet eine reine, schreibgeschützte Projektion ausdrücklich freigegebener Monatsanteile. Es gibt noch **keine** verlässliche Kontenverbindung, serverseitige Rechteprüfung, automatische Synchronisierung zwischen Geräten oder Buchungsübernahme.
