@@ -386,6 +386,13 @@
         const plan = buildImportPlan(state.table, state.data, state);
         const audit = buildAuditSummary(state.table, state.data, state);
         auditReady = true;
+        const recurring = detectRecurringExpenses(state.table, state.data, state);
+        html += '<h4>Wiederkehrende Ausgaben · mögliche Fixkosten</h4>' +
+          '<p class="muted">Hinweise ab drei Monaten mit gleichem Betrag und Buchungstag innerhalb von vier Tagen. Nur Vorschläge, keine automatische Fixkostenanlage.</p>' +
+          (recurring.length ? recurring.map(x => '<div class="transaction-line"><div><strong>' + esc(x.label) +
+            '</strong><div class="muted">Monatlich · ' + esc(x.dates.join(' · ')) +
+            ' · Bitte selbst prüfen</div></div><strong>' + (x.amount / 100).toLocaleString('de-AT', {style:'currency',currency:'EUR'}) +
+            '</strong></div>').join('') : '<p class="muted">Noch kein ausreichend eindeutiges monatliches Muster erkannt.</p>');
         html += '<p class="muted">Zeitraum ' + esc(result.start) + ' bis ' + esc(result.end) + ' · ' +
           Object.entries(result.counts).map(([k, v]) => esc(k) + ': ' + v).join(' · ') +
           '</p><p class="muted">Importplan (nur Vorschlag): ' + plan.candidates.length + ' mögliche neue Umsätze; ' + plan.blocked.length + ' gesperrt / manuell zu prüfen. Kein Schreibimport möglich.</p>' +
