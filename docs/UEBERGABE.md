@@ -977,3 +977,8 @@ Die CSV-Vorschau akzeptiert eindeutige EUR-/€-Spaltenköpfe auch ohne Klammern
 ## 2026-11-19 – Arbeitsgrundlage übernommen
 
 **Dateien:** `docs/HAUSHALTSAPP-FAHRPLAN.md` (neu), `docs/ENTWICKLUNGSPLAN.md`, `docs/UEBERGABE.md`. **Ergebnis:** Priorisierte Entwicklungsphasen mit expliziten Test-/Abnahmekriterien, Schutz der bestehenden Belegfoto-/Upload-/OCR-Funktionen und Trennung von Render-Live-Version und unfertigem PDF-Zweig festgeschrieben. **Teststatus:** Dokumentationsänderung; kein zusätzlicher PDF-Build und kein iPhone-Test ausgeführt. **Risiken:** PDF.js/iPhone, OCR, reale Banklayouts, Datenschutz und Sync offen. **Nächster Schritt:** PDF-Test-Build und synthetische mehrseitige PDF-Prüfung, anschließend Belegfunktionen auf iPhone verifizieren. Details: [HAUSHALTSAPP-FAHRPLAN.md](HAUSHALTSAPP-FAHRPLAN.md).
+
+
+## 2026-11-19 – PDF-Zweig: Render-Testblocker vor dem Build bereinigt
+
+Im Entwicklungszweig zwei bereits aus dem erfolgreichen `main`-Build bekannte veraltete Testannahmen korrigiert: Extraktion des Plan-Kopierhelfers in `scripts/check-pwa.cjs` und Service-Worker-Cacheprüfung in `scripts/offline-import-shell.test.cjs` auf PDF-Cache v11. **Kein Build-Test bestätigt**, kein Merge, keine Änderung an Live-App oder echten Finanzdaten. Als Nächstes vollständigen PDF-Build einschließlich PDF.js-Installation und iPhone-Tests nachweisen.

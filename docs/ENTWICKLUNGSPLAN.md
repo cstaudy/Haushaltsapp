@@ -995,3 +995,8 @@ Code-Review der lokalen, nicht buchenden CSV-Vorschau: Die bisherige Betragsfunk
 ## 2026-11-19 – Gemeinsamer umsetzbarer Entwicklungsfahrplan
 
 Der verbindliche, priorisierte Fahrplan liegt in [HAUSHALTSAPP-FAHRPLAN.md](HAUSHALTSAPP-FAHRPLAN.md). Er enthält Phasen P0/P1, konkrete Abnahmekriterien, Datenschutzgrenzen, Kontoauszugsimport, Belegfoto/OCR, Dashboard, Fixkosten, Zwei-Personen-Zugänge und iPhone-Freigabe. Stand: Plan dokumentiert, **keine neuen Funktionstests oder Produktivfreigabe**. Nächster Schritt: PDF-Entwicklungsbuild und synthetische Tests tatsächlich verifizieren.
+
+
+## 2026-11-19 – PDF-Zweig: Render-Testblocker vor dem Build bereinigt
+
+Im Entwicklungszweig zwei bereits aus dem erfolgreichen `main`-Build bekannte veraltete Testannahmen korrigiert: Extraktion des Plan-Kopierhelfers in `scripts/check-pwa.cjs` und Service-Worker-Cacheprüfung in `scripts/offline-import-shell.test.cjs` auf PDF-Cache v11. **Kein Build-Test bestätigt**, kein Merge, keine Änderung an Live-App oder echten Finanzdaten. Als Nächstes vollständigen PDF-Build einschließlich PDF.js-Installation und iPhone-Tests nachweisen.

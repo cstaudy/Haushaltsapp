@@ -79,7 +79,7 @@ test('Fixkostenvorschläge bleiben lokal, offline und ohne automatische Übernah
  assert.match(html,/RecurringSuggestions\.detect\(observed\)/);
  assert.match(html,/keine automatische Bestätigung/);
  assert.match(sw,/recurring-suggestions\.js/);
- assert.match(sw,/haushaltsplaner-public-demo-v9/);
+ assert.match(sw,/const CACHE = 'haushaltsplaner-public-demo-v11'/);
 });
 
 test('Wiederkehrende Abbuchungen können nur nach ausdrücklicher privater Freigabe gespeichert werden',()=>{
