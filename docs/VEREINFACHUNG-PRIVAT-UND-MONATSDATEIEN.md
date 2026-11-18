@@ -1,0 +1,21 @@
+# Vereinfachung: Privat zuerst, Monatsauszüge danach (2026-11-18)
+
+## Verbindliche Produktentscheidung
+- Jede Person startet mit **ihrem eigenen privaten Bereich** und ihren eigenen Konten; keine sichtbaren Platzhalter „Person A/B“.
+- Gemeinsame Ansichten entstehen **nur nach ausdrücklicher Freigabe** einzelner Konten/Buchungen. Kein implizites Teilen, keine gemeinsame Standard-Datenbank.
+- **Leere Startübersicht**: neue Benutzer sehen 0,00 € und eine klare Einladung zum ersten Import. Bereits vorhandene lokale Daten **niemals automatisch löschen oder zurücksetzen**. Der bestehende Demo-Haushalt bleibt isoliert.
+- Bis zu **drei Kontoauszugsdateien** pro Importvorschau; Monatszuordnung anhand **gültiger Buchungsdaten**, auch wenn eine Datei mehrere Monate umfasst. Bei Überschneidungen Duplikate markieren; keine automatische Buchung.
+- CSV zunächst mit bestehendem lokalen Parser. PDF **erst nach geprüfter lokaler Textextraktion**; gescannte PDFs benötigen OCR und eine gesonderte Datenschutz- und Genauigkeitsprüfung. PDF-Dateien dürfen nicht als bereits ausgelesen dargestellt werden.
+- Kein Hochladen von Originalauszügen an einen Server; keine stillen Buchungen, keine Kontostandsänderungen.
+
+## Technischer Zwischenstand
+`public-demo/statement-periods.js` enthält einen unabhängigen, schreibgeschützten Gruppierungsbaustein für 1–3 bereits extrahierte Dateien (CSV/PDF-Zeilen), Datumssortierung, Monatsgrenzen, Einnahmen/Ausgaben und Warnungen für unklare Zeilen und mögliche Duplikate. `scripts/statement-periods.test.cjs` prüft Kernfälle. **Noch nicht an die Demo-Oberfläche angeschlossen.** Für PDF existiert **noch kein Extraktor**; `type: 'pdf'` bedeutet lediglich, dass zuvor anderweitig sicher extrahierte Zeilen akzeptiert werden.
+
+## Nächste Umsetzungsschritte
+1. Persönliche Kontoauswahl und leeren Erststart ohne Datenlöschung in der PWA integrieren; Altbestände unverändert lassen.
+2. CSV-Mehrfachauswahl an den bestehenden Parser anbinden; 1–3 Dateien, Zeiträume, Dubletten, Fehlermeldungen und Vorschau im UI anzeigen.
+3. PDF-Textextraktion lokal implementieren und gegen echte Bankformatvarianten mit **synthetischen** Testdateien prüfen; OCR gesondert behandeln.
+4. Sichere Kontoinhaberschaft und ausdrückliche Freigaben über Backend und mobile Datenbank konsistent modellieren; Migration und Berechtigungstests.
+5. Bestätigten, idempotenten Import erst nach Backup/Undo, Fingerprint, Stichtag und Gerätetests erlauben.
+
+**Nicht freigegeben:** Echtdaten, automatischer Import, PDF-OCR, produktive Synchronisation.
