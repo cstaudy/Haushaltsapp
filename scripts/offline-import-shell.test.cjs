@@ -134,3 +134,15 @@ test('CSV-Vertragsabgleich ist lokal und nur als Prüfhinweis eingebunden',()=>{
  assert.match(html,/StatementReconciliation\.reconcile\(data\.fixed,observed,selectedAccount,month\)/);
  assert.match(html,/Nicht gefunden bedeutet nicht, dass die Zahlung ausgeblieben ist/);
 });
+
+test('CSV-Vertragsabweichungen verlangen manuelle Entscheidung und Freigabe',()=>{
+ const html=fs.readFileSync(path.join(__dirname,'../public-demo/index.html'),'utf8');
+ assert.match(html,/data-reconcile-action/);
+ assert.match(html,/data-reconcile-form/);
+ assert.match(html,/Einmalige Abweichung – Vertrag unverändert lassen/);
+ assert.match(html,/Neuen Vertragsbetrag übernehmen/);
+ assert.match(html,/Vertraglichen Fälligkeitstag korrigieren/);
+ assert.match(html,/plan\.scope!=='private'/);
+ assert.match(html,/if\(!save\(\)\)\{plan\.amount=previous\.amount;plan\.dueDay=previous\.dueDay;return;\}/);
+ assert.match(html,/CSV-Auszug und echte Buchungen bleiben unverändert/);
+});
