@@ -8,7 +8,10 @@ function nextDue(plan,fromMonth){
  if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(fromMonth))throw Error('Ungültiger Monat');
  const freq=frequency(plan?.paymentFrequency),step=rhythms[freq],day=Number(plan?.dueDay);
  if(!Number.isInteger(day)||day<1||day>31)return null;
- const start=typeof plan.startMonth==='string'&&/^\d{4}-(0[1-9]|1[0-2])$/.test(plan.startMonth)?plan.startMonth:fromMonth;
+ const hasStart=typeof plan.startMonth==='string'&&/^\d{4}-(0[1-9]|1[0-2])$/.test(plan.startMonth);
+ // Bei Quartals-/Jahresverträgen ist ohne Anker der Fälligkeitsmonat unbekannt.
+ if(step>1&&!hasStart)return null;
+ const start=hasStart?plan.startMonth:fromMonth;
  const [sy,sm]=start.split('-').map(Number),[fy,fm]=fromMonth.split('-').map(Number);
  const base=sy*12+sm-1,from=fy*12+fm-1;
  const offset=Math.max(0,Math.ceil((from-base)/step));
