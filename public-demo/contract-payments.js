@@ -32,6 +32,9 @@ function timeline(plan,entries,throughMonth,count=6,manual={}){
  const used=new Set();
  const invalid=new Set(assignmentIssues([plan],entries,manual).map(x=>x.entryId));
  const manualAssignments=Object.fromEntries(Object.entries(manual||{}).filter(([id,a])=>String(a?.fixedId)!==String(plan.id)||!invalid.has(id)));
+ // Auch bei einer Einzelmonatsansicht dürfen gültig anderswo zugeordnete Zahlungen
+ // nicht erneut im Buchungsmonat erscheinen.
+ linked.forEach((e,i)=>{const a=manualAssignments[String(e.id)];if(a&&String(a.fixedId)===String(plan.id)&&!months.includes(a.month))used.add(i);});
  const records=months.map(month=>{const expected=schedule.expectedInMonth(history.effectivePlan(plan,month),month);return {month,expected,assigned:[]};});
  // Manuell bestätigte Zuordnung ist vorrangig und nur für bestehende, passende Buchungen gültig.
  for(const record of records){
