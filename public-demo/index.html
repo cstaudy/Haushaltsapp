@@ -185,10 +185,12 @@ document.addEventListener('click',e=>{
   const lines=[quality.status+' · '+quality.counted+' gezählte Buchungen · '+quality.excluded+' ausgeschlossene Buchungen · '+quality.flagged+' Prüfhinweise'];
   result.months.forEach(m=>lines.push(m.month+' · '+m.count+' Buchungen · Einnahmen '+eur(m.incomeCents)+' · Ausgaben '+eur(m.expenseCents)));
   result.rejected.forEach(f=>lines.push(f.name+': '+f.reason));
-  result.issues.slice(0,15).forEach(i=>lines.push('Prüfhinweis: '+i.reason));
+  result.issues.slice(0,15).forEach(i=>lines.push('Prüfhinweis'+(Number.isInteger(i.line)?' in Zeile '+i.line:'')+': '+i.reason));
+  if(result.issues.length>15)lines.push('Weitere '+(result.issues.length-15)+' Prüfhinweise nicht angezeigt.');
   output.textContent=lines.join('\n');
   output.style.whiteSpace='pre-wrap';
  }catch(err){output.textContent='PDF-Textprüfung: '+String(err.message||'nicht lesbar');}
+ finally{input.value='';} // Kopierten Finanztext nach jeder Prüfung aus dem Eingabefeld entfernen.
 });
 // Lokale Vorschau: CSV wird geprüft und gruppiert; PDF benötigt später einen Extraktor.
 let starterPreviewRequest=0;
