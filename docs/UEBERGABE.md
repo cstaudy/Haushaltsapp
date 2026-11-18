@@ -882,3 +882,6 @@ Die schreibgeschützte CSV-Wiederholungserkennung ignoriert bei Fixkosten- und u
 
 ### 2026-11-18 – Umbuchungsverdacht getrennt von Haushaltsumsätzen
 Die schreibgeschützte Dreimonats-CSV-Auswertung nimmt als `Transferverdacht` markierte Zeilen nicht mehr in Einnahmen, Ausgaben und Monatsdifferenz auf. Sie weist mögliche Überträge je Monat getrennt als Einnahme-/Ausgabebetrag und Anzahl aus. Damit verzerren mögliche interne Kontoüberträge die Haushaltsauswertung nicht; die Klassifikation bleibt vorläufig und muss geprüft werden. Duplikate/unklare Zeilen bleiben ausgeschlossen, keine Buchungen werden ausgeführt. Ein Regressionstest prüft diese Summen.
+
+### 2026-11-18 – Kontrollabgleich für CSV-Monatsausgaben
+Die lokale CSV-Vorschau zeigt je Bankmonat einen Kontrollabgleich: kategorisierte variable Ausgaben + nicht zugeordnete Ausgaben + mögliche Fixkosten müssen den vorläufigen Haushaltsausgaben aus der Monatsauswertung entsprechen. Transferverdacht und ausgeschlossene Zeilen bleiben außerhalb beider Seiten. Eine Differenz wird ausdrücklich angezeigt statt verdeckt; keine automatische Korrektur oder Buchung. Tests decken exakten Abgleich und absichtlich inkonsistente Werte ab.
