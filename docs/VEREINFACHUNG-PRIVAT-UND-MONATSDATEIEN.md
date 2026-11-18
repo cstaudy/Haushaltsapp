@@ -163,3 +163,7 @@
 ## Schritt 30: Verständliche Ablehnung vollständig fehlerhafter CSV-Dateien
 - Falls eine CSV-Datei zwar eindeutig zugeordnete Spalten hat, aber keine einzige gültige Buchung, zeigt die Vorschau jetzt die Anzahl fehlerhafter Zeilen und den ersten Zeilenhinweis an.
 - Buchungstexte und Beträge werden nicht in diese Fehlermeldung kopiert. Bei teilweise gültigen Dateien werden lesbare Buchungen weiterhin angezeigt und unlesbare Zeilen als Prüfhinweise markiert.
+
+## Schritt 31: PDF-Textfehler mit Zeilenangabe erklären
+- Wenn manuell kopierter PDF-Text keine einzige eindeutig lesbare Buchung enthält, zeigt die Vorschau die Zahl der Prüfhinweise und – soweit vorhanden – die erste betroffene Zeile mit einer allgemeinen Fehlerbeschreibung.
+- Vertrauliche Buchungstexte werden nicht in die Ablehnungsmeldung kopiert. Es handelt sich weiterhin ausschließlich um die lokale Prüfung manuell kopierten Textes, nicht um PDF-Dateiextraktion.
