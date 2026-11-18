@@ -123,3 +123,7 @@
 ## Schritt 20: Gemischte PDF-Text-Spaltentrenner ablehnen
 - Der Parser erlaubt pro Buchungszeile entweder exakt zwei `|`-Trenner oder exakt zwei Tabulatoren, jeweils mit optionalen Leerzeichen. Versteckte Tabulatoren neben Pipe-Trennern werden nicht mehr durch allgemeine Whitespace-Muster verschluckt.
 - Mehrdeutige Mischzeilen werden als Prüfhinweise gemeldet und nicht in Monatssummen übernommen. Automatische PDF-Binärextraktion bleibt offen.
+
+## Schritt 21: Zeiträume in der manuellen PDF-Textvorschau
+- Die schreibgeschützte PDF-Textvorschau zeigt nun für jeden Monat das erste und letzte gezählte Buchungsdatum (`von` bis `bis`), nicht bloß die Monatskennung.
+- Nicht auswertbare Texte werden in der Qualitätszeile ausdrücklich gezählt. Ein auswertbarer Zeitraum bestätigt nicht, dass alle Zeilen des ursprünglichen PDFs vollständig übernommen wurden.
