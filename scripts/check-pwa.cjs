@@ -104,6 +104,12 @@ assert.match(publicHtml,/data-tab="receipts"/);
 assert.match(publicHtml,/id="planned-income"/);
 assert.match(publicHtml,/Monatsplan/);
 assert.match(publicHtml,/Beleggalerie/);
+assert.match(publicHtml,/data-gallery-image/);
+assert.match(publicHtml,/const populateGallery=async/);
+assert.match(publicHtml,/clearGallery\(\)/);
+assert.match(publicHtml,/if\(act==='edit-archived-receipt'\)/);
+assert.match(publicHtml,/archive.push\(\{id,label:entry.label,date:entry.date\|\|''\}\)/);
+
 
 assert.match(publicHtml,/data-action="detach-receipt"/);
 assert.match(publicHtml,/if\(act==='delete-archived-receipt'\)/);
