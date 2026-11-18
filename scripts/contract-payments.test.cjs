@@ -94,3 +94,14 @@ test('Beschädigte manuelle Zuordnungen lassen die Übersicht nicht abstürzen',
  assert.equal(assignmentIssues([p],[e],{'101':{fixedId:7}})[0].reason,'date-invalid');
  assert.equal(timeline(p,[e],'2026-12',2,{'101':null})[1].manual,false);
 });
+
+test('Veraltete Monatsentscheidung blockiert neue gültige Kandidaten nicht',()=>{
+ const {candidates,assignmentIssues}=require('../public-demo/contract-payments.js');
+ const p={...plan,dueDay:30};
+ const e={...entry('2026-12-02',4999),id:101};
+ const stale={'101':{fixedId:7,month:'2026-10'}};
+ assert.equal(assignmentIssues([p],[e],stale)[0].reason,'date-changed');
+ assert.deepEqual(candidates(p,[e],'2026-11',stale).map(x=>x.id),[101]);
+ const valid={'101':{fixedId:7,month:'2026-11'}};
+ assert.deepEqual(candidates(p,[e],'2026-10',valid),[]);
+});
