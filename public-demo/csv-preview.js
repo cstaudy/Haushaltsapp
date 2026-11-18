@@ -226,6 +226,12 @@
           'Prüfung erforderlich':'Ohne offene Prüfposten'};
     });
   }
+  function assessUnallocatedCsvRows(review) {
+    const unclarified=review.items.filter(item=>item.status==='Unklar').length;
+    const outside=review.items.filter(item=>item.status==='Außerhalb Zeitraum').length;
+    const beforeOpening=review.items.filter(item=>item.status==='Vor Startsaldo').length;
+    return {unclarified,outside,beforeOpening,hasUnclarified:unclarified>0};
+  }
   // Konservative, rein lokale Kategorien-Hinweise. Nicht zuordenbare Zahlungen
   // bleiben ausdrücklich ungeklärt; ein Händlername ist kein Beweis.
   function suggestExpenseCategory(label, categories) {
@@ -565,6 +571,11 @@
             ' (' + m.transferCount + ') · ' + m.reviewed + ' berücksichtigt / ' + m.excluded + ' ausgeschlossen</div></div><strong>' +
             (m.balance/100).toLocaleString('de-AT',{style:'currency',currency:'EUR'}) + '</strong></div>').join('');
 
+        const unallocated=assessUnallocatedCsvRows(result);
+        html += '<h4>CSV-Zeilen außerhalb der Monatszuordnung</h4><p class="muted">Zeilen ohne gültiges Datum oder mit unklaren Angaben können keinem Bankmonat sicher zugeordnet werden und fehlen deshalb in den Monatssummen.</p>' +
+          '<p role="status">Unklare Zeilen: '+unallocated.unclarified+
+          ' · Außerhalb des Dreimonatsfensters: '+unallocated.outside+
+          ' · Vor oder am Startsaldo-Stichtag: '+unallocated.beforeOpening+'</p>';
         const coverage=assessMonthlyCoverage(monthly);
         html += '<h4>Datenqualität · je Bankmonat</h4>' +
           '<p class="muted">Auch bei rechnerisch stimmigen Summen können CSV-Zeilen fehlen, außerhalb des Zeitraums liegen oder ungeklärt sein. Ein leerer Monat bedeutet nicht automatisch null Ausgaben.</p>' +
@@ -577,6 +588,7 @@
             Object.entries(m.categories).map(([category,amount])=>'<div class="transaction-line"><span>'+esc(category)+' (Vorschlag)</span><strong>'+(amount/100).toLocaleString('de-AT',{style:'currency',currency:'EUR'})+'</strong></div>').join('')+
             [['Nicht zugeordnet',m.unassigned],['Mögliche Fixkosten',m.fixedCandidates],['Mögliche Umbuchungen',m.transferSuspects],['Ausgeschlossene Ausgaben',m.excluded]].map(([label,amount])=>'<div class="transaction-line"><span>'+esc(label)+'</span><strong>'+(amount/100).toLocaleString('de-AT',{style:'currency',currency:'EUR'})+'</strong></div>').join('')+'</div>').join('');
         const trends=summarizeCategoryTrends(categoryMonths,coverage);
+        if (unallocated.hasUnclarified) trends.incomplete=true;
         html += '<h4>Kategorienvergleich · drei Bankmonate</h4>' +
           '<p class="muted">Monatswerte und rechnerischer Durchschnitt, nur aus vorläufig zugeordneten variablen Ausgaben. Keine automatische Budgetübernahme.'+
           (trends.incomplete?' Achtung: Mindestens ein Monat ist leer oder hat offene Prüfposten; Durchschnitt nicht als verlässlichen Budgetwert verwenden.':' Auch ohne offene Prüfposten ist die Vollständigkeit der Bankdatei nicht garantiert.')+
@@ -648,7 +660,7 @@
     const slot = root && root.document.getElementById('csv-preview-root');
     if (slot) slot.outerHTML = renderCard();
   }
-  const api = {parseCsv, decodeCsv, parseAmount, parseDate, monthRange, reviewRows, summarizeMonths, assessMonthlyCoverage, suggestExpenseCategory, summarizeExpenseCategories, summarizeCategoryTrends, reconcileExpenseMonths, isLikelyVariableMerchant, detectRecurringExpenses, detectIrregularRecurringExpenses, buildImportPlan, reviewAgainstJournal, buildAuditSummary, validateJournal, previewJournalRestore, canExportAudit, exportAuditJson,
+  const api = {parseCsv, decodeCsv, parseAmount, parseDate, monthRange, reviewRows, summarizeMonths, assessMonthlyCoverage, assessUnallocatedCsvRows, suggestExpenseCategory, summarizeExpenseCategories, summarizeCategoryTrends, reconcileExpenseMonths, isLikelyVariableMerchant, detectRecurringExpenses, detectIrregularRecurringExpenses, buildImportPlan, reviewAgainstJournal, buildAuditSummary, validateJournal, previewJournalRestore, canExportAudit, exportAuditJson,
     view(data, onConfirmFixed) { state.data = data; state.onConfirmFixed = typeof onConfirmFixed === 'function' ? onConfirmFixed : null; return renderCard(); }};
   if (root && root.document) {
     root.document.addEventListener('change', async e => {
