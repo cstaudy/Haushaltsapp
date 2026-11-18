@@ -38,3 +38,15 @@ test('Gemischte und unklare PDF-Spaltentrenner werden nicht geraten',()=>{
  assert.equal(result.rows.length,0);
  assert.equal(result.issues.length,2);
 });
+
+test('Eindeutige Tabellenköpfe werden nicht als Fehler gezählt',()=>{
+ const result=pdf.parseExtractedText('Buchungsdatum | Buchungstext | Betrag (EUR)\n01.11.2026 | Einkauf | -12,50\nDatum\tBeschreibung\tBetrag\n02.11.2026\tGehalt\t100,00');
+ assert.equal(result.rows.length,2);
+ assert.equal(result.issues.length,0);
+ assert.equal(result.rows[0].amountCents,-1250);
+});
+test('Ähnliche, aber unklare Tabellenköpfe bleiben Prüfhinweise',()=>{
+ const result=pdf.parseExtractedText('Valutadatum | Buchungstext | Betrag\nKontostand | Beschreibung | Betrag\n01.11.2026 | Einkauf | -5,00');
+ assert.equal(result.rows.length,1);
+ assert.equal(result.issues.length,2);
+});
