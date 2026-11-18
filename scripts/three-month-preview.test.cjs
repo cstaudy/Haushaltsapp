@@ -167,3 +167,16 @@ test('Einzelne unlesbare CSV-Zeile blockiert gültige Buchungen nicht',()=>{
  assert.equal(result.months[0].expenseCents,500);
  assert.equal(result.issues.length,1);
 });
+
+test('CSV-Fremdwährungen ohne Klammern nicht als Euro auswerten',()=>{
+ for(const heading of ['Betrag USD','Betrag in USD','Umsatz CHF','Amount GBP']){
+  const result=preview.summarize([f('fremd.csv','Datum;Text;'+heading+'\n01.11.2026;Test;100,00')]);
+  assert.equal(result.files.length,0,heading);
+  assert.equal(result.rejected.length,1,heading);
+ }
+});
+test('Explizite Fremdwährung neben Euro-Spalte verhindert automatische Auswahl',()=>{
+ const result=preview.summarize([f('gemischt.csv','Datum;Text;Betrag (EUR);Umsatz CHF\n01.11.2026;Test;100,00;99,00')]);
+ assert.equal(result.files.length,0);
+ assert.equal(result.rejected.length,1);
+});
