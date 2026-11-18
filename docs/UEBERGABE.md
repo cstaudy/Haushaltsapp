@@ -843,3 +843,6 @@ Unter Mehr → Kategorien kann die Nutzerin/der Nutzer per Schaltfläche und zus
 
 ### 2026-11-18 – Einnahmenplan bewusst in den Folgemonat kopieren
 Unter Finanzen → Monatsplan kann ein positiver geplanter Einnahmenbetrag nach ausdrücklicher Bestätigung einmalig in den nächsten Kalendermonat kopiert werden. Ein bereits vorhandener Zielmonatswert wird niemals überschrieben (auch 0 zählt als vorhandene Planung). Die Ansicht springt danach zum Zielmonat. Keine automatische Fortschreibung, keine Einnahmenbuchung und keine Veränderung des Kontostands. PWA-Regressionsprüfungen decken Schaltfläche und Nicht-Überschreiben-Schutz ab.
+
+### 2026-11-18 – Gesamte Monatsplanung übernehmen
+Unter Mehr → Kategorien kann die kombinierte Aktion „Gesamte Monatsplanung übernehmen“ nach Bestätigung den positiven Einnahmenplan und alle positiven Kategorienbudgets des gewählten Monats in den Folgemonat kopieren. Bereits vorhandene Zielwerte werden einzeln ausgespart; die Aktion kann deshalb auch nur einen Teil übernehmen. Sie speichert beide Arten in einem Schritt und öffnet den Zielmonat. Fixkosten werden nicht kopiert, sondern weiterhin aus den Vertragslaufzeiten berechnet. Keine Buchungen, keine automatische Fortschreibung, keine Kontostandsänderung.
