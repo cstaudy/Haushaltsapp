@@ -45,13 +45,14 @@ function timeline(plan,entries,throughMonth,count=6,manual={}){
  for(const record of records){
   const {expected,month}=record;
   if(!expected.known||!expected.amountCents||!expected.date||record.manual)continue;
+  // Eine passende Zahlung im Fälligkeitsmonat hat Vorrang vor allen
+  // benachbarten Kandidaten; diese dürfen keinen falschen Mehrdeutig-Status auslösen.
+  const own=linked.some((e,i)=>!used.has(i)&&e.date.slice(0,7)===month&&e.amount===expected.amountCents);
+  if(own)continue;
   const candidates=linked.map((e,i)=>({e,i,delta:daysBetween(e.date,expected.date)})).filter(x=>!used.has(x.i)&&x.e.amount===expected.amountCents&&Math.abs(x.delta)<=7&&x.e.date.slice(0,7)!==month);
   if(candidates.length===1){
    const candidate=candidates[0];
-   // Monatsübergreifende Zuordnung nur bei einem eindeutigen Betrag und Termin.
-   // Zahlungen innerhalb ihres eigenen Fälligkeitsmonats haben Vorrang.
-   const own=linked.some(e=>e.date.slice(0,7)===month&&e.amount===expected.amountCents);
-   if(!own){record.assigned.push(candidate.e);used.add(candidate.i);record.shifted=true;}
+   record.assigned.push(candidate.e);used.add(candidate.i);record.shifted=true;
   }else if(candidates.length>1)record.ambiguous=true;
  }
  for(const record of records){
