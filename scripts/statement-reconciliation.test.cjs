@@ -1,0 +1,11 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const {reconcile}=require('../public-demo/statement-reconciliation.js');
+const plan={id:1,label:'Internet GmbH',amount:4999,scope:'private',sourceAccountId:'a',paymentFrequency:'monthly',startMonth:'2026-01',dueDay:5};
+const row=(date,amountCents,description='Internet GmbH',accountId='a')=>({date,amountCents,description,accountId});
+test('Bestätigter privater Vertrag passt zur CSV-Abbuchung',()=>{const r=reconcile([plan],[row('2026-11-06',-4999)],'a','2026-11');assert.equal(r.results[0].status,'matched');assert.equal(r.readOnly,true);});
+test('Betragsabweichung wird markiert statt überschrieben',()=>{assert.equal(reconcile([plan],[row('2026-11-05',-5999)],'a','2026-11').results[0].status,'amount-differs');});
+test('Nicht gefunden ist keine bestätigte ausgebliebene Zahlung',()=>{assert.equal(reconcile([plan],[],'a','2026-11').results[0].status,'not-found');});
+test('Doppelte passende Zahlungen bleiben mehrdeutig',()=>{assert.equal(reconcile([plan],[row('2026-11-05',-4999),row('2026-11-06',-4999)],'a','2026-11').results[0].status,'ambiguous');});
+test('Andere Konten und gemeinsame Verträge werden nicht abgeglichen',()=>{assert.equal(reconcile([plan],[row('2026-11-05',-4999,'Internet GmbH','b')],'a','2026-11').results[0].status,'not-found');assert.equal(reconcile([{...plan,scope:'shared'}],[row('2026-11-05',-4999)],'a','2026-11').results.length,0);});
+test('Ohne Fälligkeitstag kein erfundener Match',()=>{assert.equal(reconcile([{...plan,dueDay:null}],[row('2026-11-05',-4999)],'a','2026-11').results[0].status,'unknown-date');});
