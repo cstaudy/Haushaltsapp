@@ -950,3 +950,7 @@ Umsetzungsreihenfolge:
 6. Backup- und Rückgängig-Logik für Kontoinhaber, Transfers und Importmetadaten erweitern; danach Tests mit fiktiven CSV-Dateien auf iPhone Safari.
 
 Noch nicht implementiert: CSV-Import, Personen-/Transfermodell, wiederkehrende Einnahmenpläne. Keine Bankanbindung geplant.
+
+## 2026-11-18 – Interne Umbuchungen (erste Umsetzung)
+
+Commit `178e200`: In der Kontenverwaltung können manuelle interne Umbuchungen mit zwei verschiedenen vorhandenen Konten, Betrag, Datum und optionaler Notiz erfasst und wieder gelöscht werden. Die Transferdatensätze liegen separat in `data.transfers`; `accountMovement` berücksichtigt sie mit negativem Betrag am Quellkonto und positivem Betrag am Zielkonto. Monats-Einnahmen und -Ausgaben werden weiterhin nur aus tatsächlichen `data.entries` berechnet; Transfers verändern daher keine Haushaltssummen. Ein Konto mit bestehenden Transfers kann nicht gelöscht werden. Die bestehende Backup-Prüfung validiert die Transferstruktur, ältere Backups ohne Transfers bleiben zulässig. Statische Prüfungen in `scripts/check-pwa.cjs` (`7f09528`). **Offen:** Transfers bearbeiten, echte CSV-Importvorschau, Stichtagslogik für historische Kontostände, dynamische und iPhone-Safari-Tests. Keine echte Überweisung.
