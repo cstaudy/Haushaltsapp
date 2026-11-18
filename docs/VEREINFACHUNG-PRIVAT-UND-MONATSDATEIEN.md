@@ -339,3 +339,10 @@
 - Ungültige Zuordnungen werden beim Soll-Ist-Abgleich **nicht als manuell bestätigt** berücksichtigt. Die Fixkostenübersicht zeigt sie gesondert mit Begründung; über **Alte Zuordnung entfernen** kann nur die Zuordnungsentscheidung gelöscht werden, nicht die Buchung.
 - Laufzeit-Smoketests für gültige, gelöschte und geänderte Buchungen sowie JavaScript-Syntaxprüfung erfolgreich; Regressionstests ergänzt. Vollständiger CI-/Browsertest nicht bestätigt.
 - Die Erkennung läuft bei Darstellung der Fixkostenübersicht, nicht als Hintergrundbenachrichtigung. Keine automatische Reparatur und kein revisionssicheres Audit-Protokoll.
+
+## Gesamtprüfung: CI und rückwirkende Preisänderungen (2026-11-18)
+- Der GitHub-Actions-Lauf `44346937377` für den Entwicklungszweig wurde als **fehlgeschlagen** gemeldet; Backend- und PWA-Job waren betroffen. Die vollständigen Job-Logs waren über die verfügbare GitHub-Verbindung nicht abrufbar. Ursachen daher noch nicht abschließend geklärt.
+- `ContractHistory.addAmountChange` erlaubt jetzt nachgetragene ältere Preisänderungen und hält `plan.amount` auf dem **chronologisch neuesten** dokumentierten Betrag, statt ihn auf einen nachträglich eingefügten älteren Wert zu setzen. Monatsgenaue `amountAt`-Werte bleiben erhalten.
+- Regressionstest für rückwirkend eingefügte Preisänderungen ergänzt und bisherige Erwartung für ältere Änderungen angepasst. Gezielte Laufzeitprüfung mit Januar- und März-Änderungen erfolgreich.
+- Veraltete statische Test-Erwartung für `ContractPayments.timeline` an den tatsächlichen Aufruf mit manuellen Zuordnungen angepasst.
+- **Offen:** vollständige GitHub-CI-Ergebnisse der neuen Commits abwarten und weitere Fehlermeldungen anhand abrufbarer Logs beheben; keine Aussage über vollständig bestandene Tests.
