@@ -407,3 +407,9 @@ assert.match(publicHtml,/const accountOwner=a=>/);
 assert.match(publicHtml,/name="owner"/);
 assert.match(publicHtml,/Konten nach Inhaber/);
 assert.match(publicHtml,/accountOwner\(x\)/);
+
+assert.match(publicHtml,/id="transfer-form"/);
+assert.match(publicHtml,/if\(act==='delete-transfer'\)/);
+assert.match(publicHtml,/data\.transfers\|\|\[\]/);
+assert.match(publicHtml,/t\.fromId!==t\.toId/);
+assert.match(publicHtml,/Interne Umbuchung erfassen/);
