@@ -151,3 +151,7 @@
 ## Schritt 27: Weitere Buchungstextspalten für Bank-CSV
 - Die CSV-Vorschau erkennt jetzt auch `Auftraggeber`, `Auftraggeber/in`, `Zahlungspartner` und `Zahlungspartner/in` als mögliche Buchungsbeschreibung, einschließlich Umlaut-Normalisierung.
 - Bei mehreren gleichzeitig passenden Textspalten wird die Datei weiterhin zur manuellen Prüfung zurückgewiesen; eine automatische Wahl könnte Zahlungen falsch beschriften.
+
+## Schritt 28: Mehrdeutige CSV-Trennzeichen nicht erraten
+- Die Vorschau prüft Semikolon, Komma und Tabulator. Falls mehrere Varianten eine gültige Spaltenzuordnung ergeben, wird die Datei zur manuellen Prüfung zurückgewiesen, statt die Variante mit den meisten Spalten zu wählen.
+- Eindeutige Standarddateien mit allen drei Trennzeichen bleiben unterstützt. Die Vorschau speichert weiterhin keine Buchungen.
