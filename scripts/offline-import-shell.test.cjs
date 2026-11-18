@@ -198,3 +198,13 @@ test('Offene Vertragsprüfungen sind gesammelt in der Fixkostenübersicht sichtb
  assert.match(html,/Keine zugeordnete Zahlung · ungeklärt/);
  assert.match(html,/btn\('contract-detail',plan\.id,'Prüfen'\)/);
 });
+
+test('Vertragsprüfliste bietet Filter und widerrufbares Zurückstellen',()=>{
+ const html=fs.readFileSync(path.join(__dirname,'../public-demo/index.html'),'utf8');
+ assert.match(html,/id="contract-review-filter"/);
+ assert.match(html,/data-action="toggle-contract-deferred"/);
+ assert.match(html,/deferredContractReviews/);
+ assert.match(html,/Später prüfen/);
+ assert.match(html,/Wieder aktivieren/);
+ assert.match(html,/contractReviewFilter==='deferred'/);
+});
