@@ -272,3 +272,10 @@
 - Fehlt der Fälligkeitstag, wird die Prognose als **unvollständig** gekennzeichnet, statt eine erfundene Null-Fälligkeit zu behaupten.
 - Neue Tests prüfen Jahres- und Quartalsverträge sowie fehlende Termine. Die Syntax der Inline-Skripte und des neuen Berechnungsmoduls wurde geprüft; vollständige CI-Läufe sind nicht als erfolgreich bestätigt.
 - Noch offen: Bankarbeitstage/Feiertage, genaue Rücklagenführung mit Rundungsresten, historisierte Vertragsänderungen, Soll-Ist-Abgleich pro tatsächlichem Fälligkeitstermin und sichere private Mehrbenutzerrechte.
+
+## Implementierungsschritt: importierte Abbuchungen gegen Vertragsprognosen prüfen (2026-11-18)
+- `public-demo/statement-reconciliation.js` vergleicht nach erfolgreicher CSV-Vorschau ausschließlich **private**, dem ausgewählten Konto explizit zugeordnete Fixkostenpläne mit den lokal gelesenen negativen Buchungszeilen.
+- Der Abgleich berücksichtigt normalisierte Bezeichnungen, den erwarteten Fälligkeitstermin mit ±7 Kalendertagen und den erwarteten Zahlungsbetrag. Ergebnisse: `matched`, `amount-differs`, `not-found`, `ambiguous`, `unknown-date`. Mehrdeutige Zahlungen werden **nicht** automatisch zugeordnet.
+- Die Vorschau zeigt pro geprüftem Monat die Ergebnisse als **Hinweise**. Es werden weder Buchungen importiert noch Verträge oder Kontostände geändert. „Nicht gefunden“ ist **kein Nachweis** einer ausgebliebenen Zahlung.
+- Das Modul ist im Offline-Cache enthalten, die Tests für private Kontentrennung, Betragsabweichung, Mehrdeutigkeit und fehlende Fälligkeit sind in die CI-Konfiguration aufgenommen.
+- **Grenzen:** einfacher Textabgleich statt verlässlicher Gläubiger-ID, starres ±7-Tage-Fenster, keine automatische Bestätigung, keine Monatswechselzuordnung außerhalb des importierten Monats, keine sichere Authentifizierung und kein echter PDF-Binärimport. Browser- und Modulscripte wurden auf JavaScript-Syntax geprüft; vollständiger CI-Erfolg nicht bestätigt.
