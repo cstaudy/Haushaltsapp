@@ -23,6 +23,8 @@ function parseFile(file){
  if(!file||!file.name||!/\.csv$/i.test(file.name))throw Error('Keine CSV-Datei');
  if(!(file.bytes instanceof Uint8Array))throw Error('Datei nicht geladen');
  if(file.bytes.length<1||file.bytes.length>MAX_BYTES)throw Error('CSV leer oder größer als 1 MB');
+ if(file.bytes.length>=5&&file.bytes[0]===37&&file.bytes[1]===80&&file.bytes[2]===68&&file.bytes[3]===70&&file.bytes[4]===45)throw Error('PDF-Inhalt ist keine CSV-Datei');
+ if(file.bytes.some(b=>b===0))throw Error('Binärdatei statt CSV erkannt');
  const content=decode(file.bytes),candidates=[';',',','\t'];let best=null;
  for(const delimiter of candidates){
   try{const table=csv.parseCsv(content,delimiter),mapping=chooseMapping(table.headers);
@@ -45,6 +47,7 @@ function parseFile(file){
   if(!date||!description||amount===null){issues.push('Zeile '+(index+2)+': Datum, Text oder Betrag unklar');return;}
   rows.push({date,description,amountCents:amount});
  });
+ if(!rows.length)throw Error('Keine eindeutig lesbaren Buchungen in CSV-Datei');
  return {type:'csv',accountId:String(file.accountId||''),rows,issues,name:file.name};
 }
 function qualitySummary(result,selectedCount,unreadableCount=0){
