@@ -310,6 +310,7 @@ assert.match(csvPreviewSource,/function summarizeExpenseCategories\(/);
 assert.match(csvPreviewSource,/function reconcileExpenseMonths\(/);
 assert.match(csvPreviewSource,/function summarizeCategoryTrends\(/);
 assert.match(csvPreviewSource,/Kategorienvergleich · drei Bankmonate/);
+assert.match(csvPreviewSource,/unklare CSV-Zeile\(n\), die nicht sicher einem Monat zugeordnet werden können/);
 assert.match(csvPreviewSource,/Abgleich · Haushaltsausgaben je Monat/);
 assert.match(csvPreviewSource,/function detectIrregularRecurringExpenses\(/);
 assert.match(csvPreviewSource,/function isLikelyVariableMerchant\(/);
@@ -457,6 +458,7 @@ const trend=csvHelper.summarizeCategoryTrends([
  {month:'2026-11',categories:{Lebensmittel:3000}}
 ],[{empty:false,ready:true},{empty:false,ready:true},{empty:false,ready:true}]);
 assert.equal(trend.incomplete,false);
+assert.deepEqual(trend.incompleteMonths,[]);
 assert.deepEqual(trend.rows.find(x=>x.category==='Lebensmittel').amounts,[1000,2000,3000]);
 assert.equal(trend.rows.find(x=>x.category==='Lebensmittel').average,2000);
 assert.equal(trend.rows.find(x=>x.category==='Haustiere').average,100);
@@ -471,6 +473,9 @@ assert.equal(csvHelper.summarizeCategoryTrends([],[]).rows.length,0);
 assert.equal(csvHelper.summarizeCategoryTrends([
  {month:'2026-09',categories:{}},{month:'2026-10',categories:{}},{month:'2026-11',categories:{}}
 ],[{empty:true,ready:false},{empty:false,ready:true},{empty:false,ready:true}]).incomplete,true);
+assert.deepEqual(csvHelper.summarizeCategoryTrends([
+ {month:'2026-09',categories:{}},{month:'2026-10',categories:{}},{month:'2026-11',categories:{}}
+],[{month:'2026-09',empty:true,ready:false},{month:'2026-10',empty:false,ready:true},{month:'2026-11',empty:false,ready:true}]).incompleteMonths,['2026-09']);
 const reconcileMonthly=csvHelper.summarizeMonths(categoryTable,categoryFixture,categoryConfig);
 const reconcileCategories=csvHelper.summarizeExpenseCategories(categoryTable,categoryFixture,categoryConfig,{1:'Haustiere'});
 const reconciliation=csvHelper.reconcileExpenseMonths(reconcileMonthly,reconcileCategories);
