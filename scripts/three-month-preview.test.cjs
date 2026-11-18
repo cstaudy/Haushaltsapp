@@ -107,3 +107,16 @@ test('Eine zusätzliche Fremdwährungsspalte verhindert stille Euro-Auswahl',()=
  assert.equal(result.files.length,0);
  assert.equal(result.rejected.length,1);
 });
+
+test('Auftraggeber und Zahlungspartner sind eindeutige CSV-Beschreibungsspalten',()=>{
+ for(const label of ['Auftraggeber','Auftraggeber/in','Zahlungspartner','Zahlungspartner/in']){
+  const result=preview.summarize([f('bank.csv','Buchungstag;'+label+';Betrag (EUR)\n01.11.2026;Test;-7,50')]);
+  assert.equal(result.rejected.length,0,label);
+  assert.equal(result.months[0].expenseCents,750,label);
+ }
+});
+test('Mehrere mögliche CSV-Beschreibungsspalten erfordern manuelle Klärung',()=>{
+ const result=preview.summarize([f('bank.csv','Buchungstag;Auftraggeber;Zahlungspartner;Betrag\n01.11.2026;A;B;-7,50')]);
+ assert.equal(result.files.length,0);
+ assert.equal(result.rejected.length,1);
+});
