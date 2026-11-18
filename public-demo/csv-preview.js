@@ -113,6 +113,8 @@
     const [start, end] = monthRange(month);
     const openingDate = config.openingDate || '';
     if (openingDate && !validDate(openingDate)) throw Error('Ungültiger Startsaldo-Stichtag');
+    // Gleichartige CSV-Zeilen sind ohne bankseitige Umsatz-ID nicht unterscheidbar.
+    // Alle Vorkommen sperren, auch das erste; niemals nur das zweite markieren.
     const seenRows = new Set();
     const items = table.rows.map((row, index) => {
       let item = {number: index + 1, date: '', label: '', amount: 0, type: '', status: 'Unklar', reason: ''};
@@ -168,6 +170,21 @@
       }
       return item;
     });
+    const frequencies = new Map();
+    for (const item of items) {
+      if (!item.date || !item.type || !item.label || !item.amount) continue;
+      const key = JSON.stringify([String(account.id), item.date, item.type, item.amount, normalize(item.label)]);
+      frequencies.set(key, (frequencies.get(key) || 0) + 1);
+    }
+    for (const item of items) {
+      if (!item.date || !item.type || !item.label || !item.amount ||
+          item.status === 'Vor Startsaldo' || item.status === 'Außerhalb Zeitraum') continue;
+      const key = JSON.stringify([String(account.id), item.date, item.type, item.amount, normalize(item.label)]);
+      if (frequencies.get(key) > 1) {
+        item.status = 'Duplikatverdacht';
+        item.reason = 'Mehrfach gleicher Umsatz in CSV: alle Vorkommen manuell prüfen';
+      }
+    }
     const counts = {};
     for (const item of items) counts[item.status] = (counts[item.status] || 0) + 1;
     return {items, counts, start, end};
