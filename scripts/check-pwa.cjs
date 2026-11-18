@@ -301,9 +301,15 @@ assert.match(publicHtml,/data-action="copy-next-budget"/);
 assert.match(publicHtml,/data-action="copy-next-income"/);
 assert.match(publicHtml,/data-action="copy-next-plan"/);
 assert.match(publicHtml,/if\(act==='copy-next-plan'\)/);
-assert.match(publicHtml,/const incomePreview=copyIncome/);
-assert.match(publicHtml,/const categoryPreview=data\.categories/);
-assert.match(publicHtml,/if\(!confirm\(preview\)\)return/);
+assert.match(publicHtml,/data-action="confirm-next-plan"/);
+assert.match(publicHtml,/data-action="cancel-next-plan"/);
+assert.match(publicHtml,/if\(act==='confirm-next-plan'\)/);
+assert.match(publicHtml,/if\(act==='cancel-next-plan'\)/);
+assert.match(publicHtml,/Wird übernommen/);
+assert.match(publicHtml,/Bleibt unverändert/);
+
+
+
 assert.match(publicHtml,/if\(act==='copy-next-income'\)/);
 assert.match(publicHtml,/Object\.hasOwn\(data\.plannedIncome\|\|\{\},targetMonth\)/);
 assert.match(publicHtml,/if\(act==='copy-next-budget'\)/);
