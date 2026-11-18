@@ -56,3 +56,10 @@ test('PDF-Textvorschau zeigt Monatszeitraum und nicht auswertbare Texte',()=>{
  assert.match(html,/m\.month\+' · '\+m\.from\+' bis '\+m\.to/);
  assert.match(html,/quality\.unreadable\+' nicht auswertbare Texte/);
 });
+
+test('CSV-Rohbytes nach Vorschau und bei veralteter Auswahl überschreiben',()=>{
+ const html=require('node:fs').readFileSync(require('node:path').join(__dirname,'../public-demo/index.html'),'utf8');
+ assert.match(html,/const clearPrepared=\(\)=>prepared\.forEach\(item=>item\.bytes\.fill\(0\)\)/);
+ assert.match(html,/finally\{clearPrepared\(\);\}/);
+ assert.match(html,/if\(request!==starterPreviewRequest\|\|!output\.isConnected\)\{clearPrepared\(\);return;\}/);
+});
