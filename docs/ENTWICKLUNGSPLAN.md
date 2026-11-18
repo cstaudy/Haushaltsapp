@@ -1010,3 +1010,8 @@ Die PDF-Auswahl in der experimentellen PWA gruppiert nun alle ausgewählten und 
 ## 2026-11-19 – Echter PDF-Binärtest ohne Bankdaten ergänzt
 
 Neuer Integrationstest `scripts/pdf-real-binary.test.cjs` erzeugt eine zweitseitige synthetische PDF-Datei im Arbeitsspeicher und lässt sie durch **das echte lokal installierte PDF.js** und den strengen PDF-Textadapter laufen. Prüft Monatsbeträge und eine leere PDF-Seite ohne erfundene Buchungen. In `scripts/check-render-build.cjs` aufgenommen. **Noch kein erfolgreicher Lauf bestätigt**: GitHub Actions Run `44422808685` meldete `failure`; kein Log verfügbar. Kein Merge, keine Änderung an Live oder privaten Daten. Nächster Schritt: tatsächlichen Node/Render-Testlauf prüfen, eventuelle Fehler beheben.
+
+
+## 2026-11-19 – Gemischte CSV/PDF-Auswahl vor falschen Summen schützen
+
+In der lokalen Vorschau wird jetzt ausdrücklich gewarnt, wenn CSV und PDF gemeinsam ausgewählt wurden: Der Dublettenabgleich arbeitet bislang nur **innerhalb** der jeweiligen Dateiformate, nicht formatübergreifend. Die getrennten Summen dürfen daher nicht addiert oder übernommen werden. Regressionstest ergänzt. CI-Run `44422917938` für vorherigen Stand meldete weiterhin `failure` ohne abrufbare Logs. **Noch kein erfolgreicher Testlauf**, keine Änderung an Live-App, keine Echtdaten. Nächster Schritt: formatübergreifende Gruppierung und reproduzierbaren PDF.js-Build prüfen.

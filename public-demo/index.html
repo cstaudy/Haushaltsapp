@@ -395,6 +395,7 @@ document.addEventListener('change',async e=>{
   if(!grouped.months.length)messages.push('PDF: Keine eindeutig auswertbaren Buchungen; keine Übernahme.');
  }
  if(prepared.length){
+  if(pdfParsed.length)messages.push('Achtung: CSV- und PDF-Dateien werden derzeit getrennt geprüft. Identische Buchungen zwischen CSV und PDF können in den beiden Vorschauen doppelt erscheinen. Summen nicht addieren oder übernehmen.');
   try{
    const result=ThreeMonthPreview.summarize(prepared);
    const quality=ThreeMonthPreview.qualitySummary(result,files.length,files.length-prepared.length);

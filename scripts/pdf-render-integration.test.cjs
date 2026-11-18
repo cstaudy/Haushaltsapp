@@ -33,3 +33,9 @@ test('Multiple PDFs are grouped together before reporting monthly totals and dup
  assert.doesNotMatch(handler,/StatementPeriods\.groupStatements\(\[parsed\]\)/);
  assert.match(handler,/mehrdeutige, doppelte oder ungültige Zeilen ausgeschlossen/);
 });
+
+test('Mixed CSV and PDF selection warns about cross-format duplicates',()=>{
+ const html=fs.readFileSync(path.join(root,'public-demo/index.html'),'utf8');
+ assert.match(html,/CSV- und PDF-Dateien werden derzeit getrennt geprüft/);
+ assert.match(html,/Summen nicht addieren oder übernehmen/);
+});
