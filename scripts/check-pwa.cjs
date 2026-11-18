@@ -166,7 +166,7 @@ assert.match(publicHtml,/Von welchem Konto abziehen/);
 assert.doesNotMatch(publicHtml,/data-tab="reconcile"/);
 assert.match(publicHtml,/open-reconcile/);
 assert.match(publicHtml,/back-finances/);
-assert.match(publicHtml,/if\(tab!=='reconcile'\)html\+=/);
+assert.match(publicHtml,/if\(tab!=='reconcile'&&tab!=='receipts'\)html\+=/);
 
 assert.match(publicHtml,/const demoBankTransactions=/);
 assert.match(publicHtml,/const compactEntry=x=>/);
