@@ -214,6 +214,10 @@
       importAuthorized: false
     };
   }
+  function exportAuditJson(table, data, config) {
+    // Reproduzierbare lokale Zusammenfassung ohne Rohumsätze, IDs oder Beträge.
+    return JSON.stringify(buildAuditSummary(table, data, config), null, 2) + '\n';
+  }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
   function selector(key, title) {
     const opts = '<option value="-1">Spalte auswählen</option>' +
@@ -257,7 +261,8 @@
       } catch (e) {
         html += '<p class="muted" role="status">' + esc(e.message) + '</p>';
       }
-      html += '<button type="button" class="btn secondary small" id="csv-preview-clear">CSV-Vorschau verwerfen</button>';
+      html += '<button type="button" class="btn secondary small" id="csv-preview-export-audit">Prüfprotokoll als JSON speichern</button> ' +
+        '<button type="button" class="btn secondary small" id="csv-preview-clear">CSV-Vorschau verwerfen</button>';
     }
     if (state.error) html += '<p role="alert">' + esc(state.error) + '</p>';
     return html + '<p class="muted">Diese Funktion analysiert nur lokale CSV-Dateien. Es gibt bewusst keinen Übernehmen-Knopf; der optionale Startsaldo-Stichtag wird nur zur Prüfung verwendet und nicht gespeichert. Ungeprüfte und historische Umsätze verändern keine Kontostände.</p></section>';
@@ -266,7 +271,7 @@
     const slot = root && root.document.getElementById('csv-preview-root');
     if (slot) slot.outerHTML = renderCard();
   }
-  const api = {parseCsv, decodeCsv, parseAmount, parseDate, monthRange, reviewRows, buildImportPlan, buildAuditSummary,
+  const api = {parseCsv, decodeCsv, parseAmount, parseDate, monthRange, reviewRows, buildImportPlan, buildAuditSummary, exportAuditJson,
     view(data) { state.data = data; return renderCard(); }};
   if (root && root.document) {
     root.document.addEventListener('change', async e => {
@@ -313,6 +318,18 @@
       refresh();
     });
     root.document.addEventListener('click', e => {
+      if (e.target.id === 'csv-preview-export-audit') {
+        if (!state.table || !state.data) return;
+        try {
+          const json = exportAuditJson(state.table, state.data, state);
+          const url = URL.createObjectURL(new Blob([json], {type:'application/json'}));
+          const a = root.document.createElement('a');
+          a.href = url; a.download = 'csv-pruefprotokoll.json';
+          root.document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        } catch (err) { state.error = err.message; refresh(); }
+        return;
+      }
       if (e.target.id !== 'csv-preview-clear') return;
       state.raw = ''; state.bytes = null; state.table = null; state.error = '';
       state.mapping = {date:-1,label:-1,amount:-1,debit:-1,credit:-1};
