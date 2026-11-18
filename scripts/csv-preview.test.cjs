@@ -85,7 +85,7 @@ test('Soll/Haben mapping accepts one positive side and rejects ambiguity or nega
   ]};
   const result = csv.reviewRows(table, fixture, {mode:'split',month:'2026-11',accountId:1,
     mapping:{date:0,label:1,amount:-1,debit:2,credit:3}});
-  assert.deepEqual(result.items.map(x=>x.type),['expense','income','income','income','income']);
+  assert.deepEqual(result.items.map(x=>x.type),['expense','income','','','']);
   assert.deepEqual(result.items.map(x=>x.status),['Neu','Neu','Unklar','Unklar','Unklar']);
   assert.throws(() => csv.reviewRows(table, fixture, {mode:'split',month:'2026-11',accountId:1,
     mapping:{date:0,label:1,debit:2,credit:2}}), /eindeutig/);
