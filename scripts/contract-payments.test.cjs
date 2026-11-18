@@ -47,3 +47,21 @@ test('Abweichender Betrag wird nicht automatisch über Monatsgrenzen verschoben'
  assert.equal(rows[1].status,'unconfirmed');
  assert.equal(rows[0].paidCents,5999);
 });
+
+test('Mehrdeutige Zahlung kann explizit einem Vertragsmonat zugeordnet werden',()=>{
+ const planEnd={...plan,dueDay:30};
+ const first={...entry('2026-12-01',4999),id:101},second={...entry('2026-12-02',4999),id:102};
+ const {candidates}=require('../public-demo/contract-payments.js');
+ assert.equal(candidates(planEnd,[first,second],'2026-11').length,2);
+ const rows=timeline(planEnd,[first,second],'2026-12',2,{'101':{fixedId:7,month:'2026-11'}});
+ assert.equal(rows[1].status,'matched');
+ assert.equal(rows[1].manual,true);
+ assert.equal(rows[1].paidCents,4999);
+ assert.equal(rows[0].paidCents,4999);
+});
+test('Fremde Verträge und ungültige Kandidaten können nicht ausgewählt werden',()=>{
+ const {candidates}=require('../public-demo/contract-payments.js');
+ const end={...plan,dueDay:30};
+ assert.equal(candidates(end,[{...entry('2026-12-01',4999,8),id:33}],'2026-11').length,0);
+ assert.equal(candidates(end,[{...entry('2026-12-01',5999),id:34}],'2026-11').length,0);
+});
