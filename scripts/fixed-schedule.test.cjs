@@ -1,0 +1,21 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const {monthlyShare,nextDue,frequency}=require('../public-demo/fixed-schedule.js');
+test('Monatlicher Plananteil für verschiedene Intervalle',()=>{
+ assert.equal(monthlyShare(4999,'monthly'),4999);
+ assert.equal(monthlyShare(12000,'quarterly'),4000);
+ assert.equal(monthlyShare(12000,'yearly'),1000);
+ assert.equal(frequency(undefined),'monthly');
+});
+test('Nächste Fälligkeit berücksichtigt Jahreswechsel und Monatsende',()=>{
+ assert.deepEqual(nextDue({startMonth:'2026-11',paymentFrequency:'quarterly',dueDay:31},'2027-01'),{date:'2027-02-28',estimated:true,frequency:'quarterly'});
+ assert.deepEqual(nextDue({startMonth:'2026-11',paymentFrequency:'yearly',dueDay:15},'2027-01'),{date:'2027-11-15',estimated:true,frequency:'yearly'});
+});
+test('Abgelaufene Verträge und fehlende Tage ergeben keinen Termin',()=>{
+ assert.equal(nextDue({startMonth:'2026-01',endMonth:'2026-12',paymentFrequency:'yearly',dueDay:3},'2027-01'),null);
+ assert.equal(nextDue({paymentFrequency:'monthly'},'2026-11'),null);
+});
+test('Ungültige Geldbeträge und Monate werden abgelehnt',()=>{
+ assert.throws(()=>monthlyShare(-1,'monthly'));
+ assert.throws(()=>nextDue({dueDay:1},'2026-13'));
+});
