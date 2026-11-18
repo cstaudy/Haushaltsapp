@@ -164,8 +164,10 @@ document.getElementById('export-demo').addEventListener('click',()=>{
 });
 
 // Lokale Vorschau: CSV wird geprüft und gruppiert; PDF benötigt später einen Extraktor.
+let starterPreviewRequest=0;
 document.addEventListener('change',async e=>{
  if(e.target?.id!=='starter-statements')return;
+ const request=++starterPreviewRequest;
  const output=document.getElementById('starter-statement-result');if(!output)return;
  const files=Array.from(e.target.files||[]);e.target.value='';
  if(!files.length){output.textContent='Noch keine Dateien ausgewählt.';return;}
@@ -177,17 +179,19 @@ document.addEventListener('change',async e=>{
   if(!file.size||file.size>1024*1024){messages.push(name+': leer oder größer als 1 MB');continue;}
   try{
    const bytes=new Uint8Array(await file.arrayBuffer());
+   if(request!==starterPreviewRequest||!output.isConnected)return;
    const pdf=bytes.length>=5&&bytes[0]===37&&bytes[1]===80&&bytes[2]===68&&bytes[3]===70&&bytes[4]===45;
    if(pdf){messages.push(name+': PDF erkannt; Texterkennung ist noch nicht verfügbar.');continue;}
    if(!/\.csv$/i.test(file.name)){messages.push(name+': unbekanntes Dateiformat');continue;}
    prepared.push({name,bytes,accountId:selectedAccount});
   }catch{messages.push(name+': konnte nicht gelesen werden');}
  }
+ if(request!==starterPreviewRequest||!output.isConnected)return;
  if(prepared.length){
   try{
    const result=ThreeMonthPreview.summarize(prepared);
    const quality=ThreeMonthPreview.qualitySummary(result,files.length,files.length-prepared.length);
-   messages.push('Datenqualität: '+quality.status+' · '+quality.accepted+' erkannte Zeilen · '+quality.flagged+' Prüfhinweise · '+quality.unreadable+' nicht auswertbare Dateien.');
+   messages.push('Datenqualität: '+quality.status+' · '+quality.counted+' gezählte Buchungen · '+quality.excluded+' ausgeschlossene Buchungen · '+quality.flagged+' Prüfhinweise · '+quality.unreadable+' nicht auswertbare Dateien.');
    messages.push('CSV-Vorschau (nicht gebucht; Konto: '+(selectedAccount?(data.accounts.find(a=>String(a.id)===selectedAccount)?.name||'Ausgewählt'):'nicht zugeordnet')+'):');
    result.months.forEach(m=>messages.push(m.month+' · '+m.from+' bis '+m.to+' · '+m.count+' Buchungen · Einnahmen '+eur(m.incomeCents)+' · Ausgaben '+eur(m.expenseCents)));
    output.innerHTML='<h3>Monatsübersicht · nur Vorschau</h3><p class="muted" id="starter-quality"></p>'+result.months.map(m=>'<section class="card"><strong>'+esc(m.month)+'</strong><p class="muted">'+esc(m.from)+' bis '+esc(m.to)+' · '+m.count+' eindeutige Buchungen</p><div class="row"><span>Einnahmen</span><strong>'+eur(m.incomeCents)+'</strong></div><div class="row"><span>Ausgaben</span><strong>'+eur(m.expenseCents)+'</strong></div></section>').join('')+'<p class="muted" id="starter-file-notes"></p>';
