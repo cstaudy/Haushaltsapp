@@ -420,3 +420,8 @@
 - Die Startseite bietet nun Sparziele mit Name, Zielbetrag, manuell eingetragenem bereits zurückgelegtem Betrag und Fortschrittsbalken. Ziele können angelegt und nach Bestätigung entfernt werden.
 - Speicherung im bisherigen lokalen Demodatensatz unter `savingsGoals`; keine Bankbuchung, keine automatische Abbuchung, keine Kontostandsänderung und keine behauptete sichere Trennung der Nutzer. Bei fehlgeschlagener Speicherung wird die Änderung zurückgenommen.
 - Fehlerhafte Sparziel-Datensätze werden bei der Anzeige übersprungen, neue IDs vermeiden vorhandene numerische IDs. PWA-Shell-Assertions ergänzt; Inline-JavaScript-Syntax geprüft, aber noch kein vollständiger Browser-/CI-Test.
+
+## Qualitätstest: PWA-Assertions und GitHub Actions (2026-11-18)
+- Bei einer direkten Gegenprüfung aller `assert.match`-/`assert.doesNotMatch`-Ausdrücke für `publicHtml` in `scripts/check-pwa.cjs` wurde eine falsche Erwartung entdeckt: `Variable Ausgaben · Ist` statt der tatsächlich gerenderten Überschrift `Variable Ausgaben`. Die Assertion wurde korrigiert; danach stimmten alle 234 auf `publicHtml` bezogenen regulären Ausdrücke mit dem HTML-Quelltext überein.
+- Dies ist eine statische Gegenprüfung, **kein** vollständiger `node scripts/check-pwa.cjs`-Lauf und kein Browsertest.
+- GitHub-Actions-Run `44405486362` zum vorherigen Stand meldete `failure` für `backend` und `pwa`. Die Job-Step-Abfragen lieferten keine Schritte und die Artefaktliste war leer; eine belastbare Ursache für beide Jobfehler ist deshalb noch nicht belegt. Ein grüner CI-Lauf nach der Korrektur wurde nicht nachgewiesen.
