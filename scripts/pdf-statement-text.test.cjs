@@ -113,3 +113,26 @@ test('Euro-Spalten im PDF-Text bleiben weiterhin gültig',()=>{
   assert.equal(result.issues.length,0,header);
  }
 });
+
+test('PDF-Text: Fremdwährungen ohne Klammern nicht als Euro auswerten',()=>{
+ for(const heading of ['Betrag USD','Betrag in USD','Umsatz CHF','Amount GBP','Betrag SEK','Umsatz ($)']){
+  const extracted='Datum | Beschreibung | '+heading+'\n01.11.2026 | Einkauf | 10,00';
+  assert.throws(()=>pdf.parseExtractedText(extracted),/Währungskennzeichnung/,heading);
+  const r=preview.summarizeExtracted([{type:'pdf',name:'test.pdf',extractedText:extracted}],pdf.parseExtractedText);
+  assert.equal(r.files.length,0,heading);
+  assert.equal(r.rejected.length,1,heading);
+ }
+});
+
+test('PDF-Text: Fremdwährung auch bei unklarem Datums-Kopf sperren',()=>{
+ const extracted='Valutadatum\tBeschreibung\tBetrag (CHF)\n01.11.2026\tEinkauf\t10,00';
+ assert.throws(()=>pdf.parseExtractedText(extracted),/Währungskennzeichnung/);
+});
+
+test('PDF-Text: explizite EUR-Angaben bleiben auswertbar',()=>{
+ for(const heading of ['Betrag (EUR)','Betrag (€)','Betrag EUR','Betrag in EUR']){
+  const r=pdf.parseExtractedText('Datum | Text | '+heading+'\n01.11.2026 | Einkauf | -10,00');
+  assert.equal(r.rows.length,1,heading);
+  assert.equal(r.rows[0].amountCents,-1000,heading);
+ }
+});

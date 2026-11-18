@@ -16,10 +16,13 @@ function parseExtractedText(text,accountId){
   const headerParts=(!line.includes('\t')&&line.split('|').length===3)?line.split('|'):
    (!line.includes('|')&&line.split('\t').length===3)?line.split('\t'):[];
   const header=headerParts.map(x=>x.trim().toLocaleLowerCase('de'));
-  // Fremdwährungen in kopierten PDF-Tabellen nicht als Euro addieren.
-  if(header.length===3&&['datum','buchungsdatum','buchungstag'].includes(header[0])&&
-     /^(?:betrag|umsatz|amount)\s*\([^)]*\)$/.test(header[2])&&
-     !/^(?:betrag|umsatz)\s*\(\s*(?:eur|€)\s*\)$/.test(header[2]))
+  // Explizite Fremdwährungen nie stillschweigend als EUR interpretieren.
+  // Auch Schreibweisen ohne Klammern und fehlerhafte Datumsüberschriften sperren.
+  const amountHeading=header.length===3?header[2]:'';
+  const bracketCurrency=/^(?:betrag|umsatz|amount)\s*\(([^)]*)\)$/.exec(amountHeading);
+  const suffixCurrency=/^(?:betrag|umsatz|amount)\s+(?:in\s+)?([a-z]{3}|€|\$)$/.exec(amountHeading);
+  const declaredCurrency=bracketCurrency?bracketCurrency[1].trim():suffixCurrency?.[1];
+  if(declaredCurrency!==undefined&&declaredCurrency!=='eur'&&declaredCurrency!=='€')
    throw Error('PDF-Text enthält eine nicht unterstützte Währungskennzeichnung');
   if(header.length===3&&['datum','buchungsdatum','buchungstag'].includes(header[0])&&
      ['buchungstext','beschreibung','text','verwendungszweck','buchung','empfänger','empfaenger','begünstigter','beguenstigter'].includes(header[1])&&

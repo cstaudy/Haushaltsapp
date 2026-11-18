@@ -445,3 +445,11 @@
 - Im bestehenden Sparziel-Formular können nun Name, Zielbetrag und bereits zurückgelegter Betrag gemeinsam aktualisiert werden. Zielbetrag muss positiv, Sparbetrag nicht negativ und der Name nicht leer sein (max. 80 Zeichen).
 - Bei einem lokalen Speicherfehler wird der vorherige Zustand wiederhergestellt. Die Änderung erzeugt weder Buchungen noch automatische Überweisungen.
 - PWA-Shell-Assertions angepasst; 244 statisch ausgewertete `publicHtml`-Regex-Assertions passen zum aktuellen HTML. Syntaxprüfung erfolgreich; vollständiger Node-/Browser-/CI-Test bleibt ausstehend.
+
+
+## 2026-11-18 – Fremdwährungen in kopierten PDF-Tabellen strenger abweisen
+
+- Der lokale PDF-**Text**adapter lehnt explizite Fremdwährungsüberschriften nun auch ohne Klammern ab (z. B. `Betrag USD`, `Betrag in USD`, `Umsatz CHF`, `Amount GBP`). Auch bei einer unklaren Datumsüberschrift wird die fremde Währung nicht als Euro verarbeitet.
+- Regressionstests prüfen die Ablehnung einschließlich der nicht buchenden Monatsvorschau sowie weiterhin zulässige EUR-Beträge.
+- Keine Binär-PDF-Extraktion, kein OCR, keine Änderung von Buchungen/Kontoständen und keine Freigabe für echte Finanzdaten.
+- CI-Stand bei Umsetzung: Run `44409086955` meldet beide Jobs als `failure`, aber die Verbindung liefert keine Jobschritte, Logs oder Artefakte; Ursache und vollständiger Teststatus bleiben ungeklärt.
