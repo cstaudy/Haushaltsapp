@@ -933,3 +933,6 @@ Der lokale Kategorienvergleich zeigt zusätzlich zum Durchschnitt und zur Spannw
 
 ### 2026-11-18 – Anzahl nicht zugeordneter Ausgabenzeilen
 Die Kategorienvorschau zählt nun pro Bankmonat nicht nur den Betrag, sondern auch die Zahl der noch nicht kategorisierten variablen Ausgabenzeilen. Die Dreimonatsübersicht zeigt diese Zahl neben dem jeweiligen Monatsbetrag, damit der Umfang der manuellen Nacharbeit sichtbar wird. Regressionstests prüfen die Monatswerte. CSV-Daten und manuelle Zuordnungen bleiben rein lokal und flüchtig.
+
+### 2026-11-18 – Gesamtzahl offener Kategorienzuordnungen
+Der Dreimonatsvergleich summiert nun auch die Anzahl nicht kategorisierter variabler Ausgabenzeilen über alle drei Bankmonate. Der Gesamtzähler ergänzt die bereits vorhandene Betrags- und Monatsübersicht und hilft, den manuellen Zuordnungsaufwand einzuschätzen. Tests prüfen die Summierung. Keine dauerhafte Speicherung oder automatische Buchung.
