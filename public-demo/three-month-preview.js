@@ -45,13 +45,13 @@ function parseFile(file){
   if(!date||!description||amount===null){issues.push('Zeile '+(index+2)+': Datum, Text oder Betrag unklar');return;}
   rows.push({date,description,amountCents:amount});
  });
- return {type:'csv',accountId:'',rows,issues,name:file.name};
+ return {type:'csv',accountId:String(file.accountId||''),rows,issues,name:file.name};
 }
 function summarize(files){
  if(!Array.isArray(files)||files.length<1||files.length>3)throw Error('Bitte ein bis drei Dateien auswählen');
  const parsed=files.map(parseFile);
  const grouped=periods.groupStatements(parsed);
- return {months:grouped.months,issues:[...parsed.flatMap(f=>f.issues.map(reason=>({file:f.name,reason}))),...grouped.issues],files:parsed.map(f=>({name:f.name,rows:f.rows.length})),readOnly:true};
+ return {months:grouped.months,issues:[...parsed.flatMap(f=>f.issues.map(reason=>({file:f.name,reason}))),...grouped.issues],files:parsed.map(f=>({name:f.name,rows:f.rows.length,accountId:f.accountId})),readOnly:true};
 }
 return {chooseMapping,parseFile,summarize};
 });
