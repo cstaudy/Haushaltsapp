@@ -18,5 +18,13 @@ function nextDue(plan,fromMonth){
  const last=new Date(Date.UTC(y,m,0)).getUTCDate();
  return {date:month+'-'+String(Math.min(day,last)).padStart(2,'0'),estimated:true,frequency:freq};
 }
-return {frequency,monthlyShare,nextDue};
+function expectedInMonth(plan,month){
+ if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(month))throw Error('Ungültiger Monat');
+ if(!plan||!Number.isSafeInteger(plan.amount)||plan.amount<0)throw Error('Ungültiger Vertragsbetrag');
+ if((plan.startMonth&&plan.startMonth>month)||(plan.endMonth&&plan.endMonth<month))return {amountCents:0,date:null,known:true};
+ const due=nextDue(plan,month);
+ if(!due)return {amountCents:0,date:null,known:false};
+ return {amountCents:due.date.slice(0,7)===month?plan.amount:0,date:due.date,known:true};
+}
+return {frequency,monthlyShare,nextDue,expectedInMonth};
 });
