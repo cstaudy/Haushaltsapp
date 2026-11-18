@@ -296,7 +296,7 @@ assert.doesNotMatch(publicHtml,/pilot-login\.html|\/auth\/login|Bearer /);
 assert.doesNotMatch(publicWorker,/pilot-login\.html/);
 assert.match(publicWorker,/public-demo-v2/);
 assert.match(publicHtml,/src="\.\/csv-preview\.js"/);
-assert.match(publicHtml,/HaushaltsCsvImport\.view\(data\)/);
+assert.match(publicHtml,/HaushaltsCsvImport\.view\(data\s*,\s*candidate\s*=>/);
 assert.match(publicWorker,/csv-preview\.js/);
 assert.ok(fs.existsSync(path.join(publicDemoRoot,'csv-preview.js')));
 for(const file of ['index.html','manifest.webmanifest','icon.svg','service-worker.js'])assert.ok(fs.existsSync(path.join(publicDemoRoot,file)));
