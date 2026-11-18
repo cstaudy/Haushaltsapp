@@ -11,7 +11,7 @@ function date(value){
 }
 function groupStatements(files){
   if(!Array.isArray(files)||files.length<1||files.length>3)throw Error('Bitte ein bis drei Monatsdateien auswählen.');
-  const months=new Map(),issues=[],seen=new Set();
+  const months=new Map(),issues=[],candidates=[],seen=new Map();
   files.forEach((file,i)=>{
     if(!file||!['csv','pdf'].includes(file.type)||!Array.isArray(file.rows)){issues.push({file:i,reason:'Datei nicht ausgewertet'});return;}
     // PDF muss vorab durch einen separaten, geprüften Extraktor in Zeilen überführt werden.
@@ -20,15 +20,22 @@ function groupStatements(files){
       if(!parsed){issues.push({file:i,row:j,reason:'Ungültiges Buchungsdatum'});return;}
       if(typeof row.amountCents!=='number'||!Number.isSafeInteger(row.amountCents)){issues.push({file:i,row:j,reason:'Ungültiger Betrag'});return;}
       const month=parsed.slice(0,7),key=[file.accountId||'',parsed,row.amountCents,String(row.description||'').trim()].join('|');
-      if(seen.has(key)){issues.push({file:i,row:j,reason:'Mögliches Duplikat – nicht doppelt gezählt'});return;}
-      seen.add(key);
-      if(!months.has(month))months.set(month,{month,from:parsed,to:parsed,incomeCents:0,expenseCents:0,count:0});
-      const entry=months.get(month);
-      if(parsed<entry.from)entry.from=parsed;
-      if(parsed>entry.to)entry.to=parsed;
-      if(row.amountCents>=0)entry.incomeCents+=row.amountCents;else entry.expenseCents-=row.amountCents;
-      entry.count++;
+      const candidate={file:i,row:j,month,date:parsed,amount:row.amountCents,key};
+      candidates.push(candidate);
+      if(!seen.has(key))seen.set(key,[]);
+      seen.get(key).push(candidate);
     });
+  });
+  // Bei identischen Buchungen ohne Bank-Umsatz-ID lässt sich nicht feststellen,
+  // ob eine Wiederholung echt oder ein doppelter Export ist. Keine davon stillschweigend zählen.
+  candidates.forEach(c=>{
+    if(seen.get(c.key).length>1){issues.push({file:c.file,row:c.row,reason:'Mehrdeutige identische Buchung – nicht in Summe enthalten'});return;}
+    if(!months.has(c.month))months.set(c.month,{month:c.month,from:c.date,to:c.date,incomeCents:0,expenseCents:0,count:0});
+    const entry=months.get(c.month);
+    if(c.date<entry.from)entry.from=c.date;
+    if(c.date>entry.to)entry.to=c.date;
+    if(c.amount>=0)entry.incomeCents+=c.amount;else entry.expenseCents-=c.amount;
+    entry.count++;
   });
   return {months:Array.from(months.values()).sort((a,b)=>a.month.localeCompare(b.month)),issues,readOnly:true};
 }
