@@ -430,6 +430,14 @@ assert.equal(trend.incomplete,false);
 assert.deepEqual(trend.rows.find(x=>x.category==='Lebensmittel').amounts,[1000,2000,3000]);
 assert.equal(trend.rows.find(x=>x.category==='Lebensmittel').average,2000);
 assert.equal(trend.rows.find(x=>x.category==='Haustiere').average,100);
+const incompleteCategoryTrend=csvHelper.summarizeCategoryTrends([
+ {month:'2026-09',categories:{Lebensmittel:1000},unassigned:400,fixedCandidates:500},
+ {month:'2026-10',categories:{},unassigned:100,fixedCandidates:0}
+],[{empty:false,ready:true},{empty:false,ready:true}]);
+assert.equal(incompleteCategoryTrend.unassignedTotal,500);
+assert.equal(incompleteCategoryTrend.fixedCandidateTotal,500);
+assert.equal(csvHelper.summarizeCategoryTrends([],[]).rows.length,0);
+
 assert.equal(csvHelper.summarizeCategoryTrends([
  {month:'2026-09',categories:{}},{month:'2026-10',categories:{}},{month:'2026-11',categories:{}}
 ],[{empty:true,ready:false},{empty:false,ready:true},{empty:false,ready:true}]).incomplete,true);
