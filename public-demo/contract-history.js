@@ -6,7 +6,7 @@ function amountAt(plan,month){
  if(!validMonth(month))throw Error('Ungültiger Monat');
  const history=Array.isArray(plan?.amountHistory)?plan.amountHistory:[];
  const applicable=history.filter(x=>x&&validMonth(x.fromMonth)&&x.fromMonth<=month&&Number.isSafeInteger(x.amount)&&x.amount>0).sort((a,b)=>b.fromMonth.localeCompare(a.fromMonth));
- return applicable.length?applicable[0].amount:plan.amount;
+ return applicable.length?applicable[0].amount:(Number.isSafeInteger(plan.baseAmount)?plan.baseAmount:plan.amount);
 }
 function addAmountChange(plan,fromMonth,newAmount){
  if(!validMonth(fromMonth)||!Number.isSafeInteger(newAmount)||newAmount<=0)throw Error('Ungültige Vertragsänderung');
