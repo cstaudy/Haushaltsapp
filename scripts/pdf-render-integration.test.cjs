@@ -44,7 +44,7 @@ test('Mixed import uses one cross-format grouping and keeps CSV bytes ephemeral'
  const html=fs.readFileSync(path.join(root,'public-demo/index.html'),'utf8');
  assert.match(html,/StatementPeriods\.groupStatements\(\[\.\.\.pdfParsed,\.\.\.csvParsed\]\)/);
  assert.match(html,/csvParsed\.push\(ThreeMonthPreview\.parseFile\(file\)\)/);
- assert.match(html,/const incomplete=csvParsed\.length!==prepared\.length/);
+ assert.match(html,/const incomplete=csvParsed\.length!==prepared\.length\|\|pdfUnclear>0\|\|csvUnclear>0\|\|combined\.issues\.length>0/);
  assert.match(html,/finally\{clearPrepared\(\);\}/);
 });
 
@@ -53,4 +53,12 @@ test('Mixed CSV/PDF view suppresses competing totals and unsafe recurring sugges
  assert.match(html,/CSV-Zwischenstand · nicht addieren/);
  assert.match(html,/pdfParsed\.length\?'':result\.months\.map/);
  assert.match(html,/if\(!pdfParsed\.length&&selectedAccount&&result\.rejected\.length===0/);
+});
+
+test('Mixed CSV/PDF summary is marked incomplete for parser warnings and excluded rows',()=>{
+ const html=fs.readFileSync(path.join(root,'public-demo/index.html'),'utf8');
+ assert.match(html,/const pdfUnclear=pdfParsed\.reduce/);
+ assert.match(html,/const csvUnclear=csvParsed\.reduce/);
+ assert.match(html,/Unklare, ausgeschlossene oder nicht lesbare Zeilen/);
+ assert.match(html,/Originalauszüge prüfen/);
 });

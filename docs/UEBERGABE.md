@@ -1017,3 +1017,8 @@ Der GitHub-Workflow `project-quality.yml` installiert jetzt PDF.js und führt de
 ## 2026-11-19 – CI-Startfehler eingegrenzt und fachliche Mischformat-Tests ergänzt
 
 Run `44423351677`: GitHub Jobs API liefert für `pwa` und `backend` jeweils `steps: []`, `runner_id: 0`, leeren Runnernamen und Laufzeit ca. 2 Sekunden. Das ist ein Start-/Runnerproblem; **keine Aussage über Testerfolg des Codes**. Tracking: GitHub Issue #7. Zusätzliche ausführbare Tests prüfen identische CSV/PDF-Buchungen, unterschiedliche Konten und eine eindeutige Buchung neben Dubletten. Tests sind eingecheckt, aber wegen des Runnerproblems **noch nicht ausgeführt**. Kein Live-Deploy, keine echten Finanzdaten.
+
+
+## 2026-11-19 – Unvollständigkeit in gemischter CSV/PDF-Vorschau korrekt kennzeichnen
+
+Ein fachlicher Fehler wurde behoben: Die gemeinsame Monatsvorschau war bislang nur bei vollständig verworfenen CSV-Dateien als `UNVOLLSTÄNDIG` markiert. Nun kennzeichnet sie auch **unklare PDF-/CSV-Parserzeilen und vom Dublettenabgleich ausgeschlossene Zeilen** als unvollständig, mit separaten Zählern und Hinweis auf Originalauszüge. Regressionstest und bestehende Assertion angepasst. CI weiterhin ohne zugewiesenen Runner (Issue #7), Tests noch nicht tatsächlich ausgeführt; kein Live-Deploy, keine Echtdaten.

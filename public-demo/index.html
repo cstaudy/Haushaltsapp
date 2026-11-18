@@ -460,15 +460,17 @@ document.addEventListener('change',async e=>{
  if(pdfParsed.length&&prepared.length){
   // Gemeinsame schreibgeschützte Prüfung beider Formate; nie Einzelsummen addieren.
   const combined=StatementPeriods.groupStatements([...pdfParsed,...csvParsed]);
-  const incomplete=csvParsed.length!==prepared.length;
+  const pdfUnclear=pdfParsed.reduce((sum,file)=>sum+file.issues.length,0);
+  const csvUnclear=csvParsed.reduce((sum,file)=>sum+file.issues.length,0);
+  const incomplete=csvParsed.length!==prepared.length||pdfUnclear>0||csvUnclear>0||combined.issues.length>0;
   messages.push('GEMEINSAME CSV/PDF-VORSCHAU · nicht gebucht'+(incomplete?' · UNVOLLSTÄNDIG':'')+':');
   for(const m of combined.months)messages.push(m.month+' · '+m.count+' eindeutige Buchungen · Einnahmen '+eur(m.incomeCents)+' · Ausgaben '+eur(m.expenseCents));
   if(combined.issues.length)messages.push(combined.issues.length+' identische, mehrdeutige oder ungültige Buchungen formatübergreifend ausgeschlossen.');
-  if(incomplete)messages.push('Mindestens eine CSV-Datei war nicht auswertbar. Die gemeinsamen Summen sind unvollständig.');
+  if(incomplete)messages.push('Gemeinsame Summen sind nicht vollständig verifiziert: '+pdfUnclear+' unklare PDF-Zeilen, '+csvUnclear+' unklare CSV-Zeilen, '+combined.issues.length+' ausgeschlossene Dubletten oder ungültige Buchungen'+(csvParsed.length!==prepared.length?', mindestens eine nicht lesbare CSV-Datei':'')+'. Originalauszüge prüfen.');
   if(!combined.months.length)messages.push('Keine eindeutig auswertbaren Buchungen. Keine Übernahme.');
   const heading=document.createElement('h3');heading.textContent='Gemeinsame CSV/PDF-Monatsvorschau · maßgeblich';output.prepend(heading);
   const summary=document.createElement('section');summary.className='card';
-  const warning=document.createElement('p');warning.className='muted';warning.textContent='Nur Vorschau. Identische Buchungen werden auch zwischen CSV und PDF ausgeschlossen. CSV-Einzelsummen unten sind keine zusätzlichen Ausgaben oder Einnahmen.'+(incomplete?' Mindestens eine CSV-Datei konnte nicht gelesen werden.':'');summary.appendChild(warning);
+  const warning=document.createElement('p');warning.className='muted';warning.textContent='Nur Vorschau. Identische Buchungen werden auch zwischen CSV und PDF ausgeschlossen. CSV-Einzelsummen unten sind keine zusätzlichen Ausgaben oder Einnahmen.'+(incomplete?' Achtung: Unklare, ausgeschlossene oder nicht lesbare Zeilen – gemeinsame Summen unvollständig; Originalauszüge prüfen.':'');summary.appendChild(warning);
   for(const m of combined.months){const line=document.createElement('p');line.textContent=m.month+' · '+m.count+' Buchungen · Einnahmen '+eur(m.incomeCents)+' · Ausgaben '+eur(m.expenseCents);summary.appendChild(line);}
   if(combined.issues.length){const conflict=document.createElement('p');conflict.textContent=combined.issues.length+' Buchungen wegen Konflikten ausgeschlossen – Originalauszüge prüfen.';summary.appendChild(conflict);}
   heading.after(summary);
