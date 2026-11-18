@@ -990,3 +990,8 @@ Code-Review der lokalen, nicht buchenden CSV-Vorschau: Die bisherige Betragsfunk
 - Regressionstests prüfen die Ablehnung einschließlich der nicht buchenden Monatsvorschau sowie weiterhin zulässige EUR-Beträge.
 - Keine Binär-PDF-Extraktion, kein OCR, keine Änderung von Buchungen/Kontoständen und keine Freigabe für echte Finanzdaten.
 - CI-Stand bei Umsetzung: Run `44409086955` meldet beide Jobs als `failure`, aber die Verbindung liefert keine Jobschritte, Logs oder Artefakte; Ursache und vollständiger Teststatus bleiben ungeklärt.
+
+
+## 2026-11-19 – Gemeinsamer umsetzbarer Entwicklungsfahrplan
+
+Der verbindliche, priorisierte Fahrplan liegt in [HAUSHALTSAPP-FAHRPLAN.md](HAUSHALTSAPP-FAHRPLAN.md). Er enthält Phasen P0/P1, konkrete Abnahmekriterien, Datenschutzgrenzen, Kontoauszugsimport, Belegfoto/OCR, Dashboard, Fixkosten, Zwei-Personen-Zugänge und iPhone-Freigabe. Stand: Plan dokumentiert, **keine neuen Funktionstests oder Produktivfreigabe**. Nächster Schritt: PDF-Entwicklungsbuild und synthetische Tests tatsächlich verifizieren.
