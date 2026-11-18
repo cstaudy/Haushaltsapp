@@ -227,8 +227,18 @@
     }
     const candidates = [];
     const blocked = plan.blocked.map(x => ({...x}));
+    // Auch doppelte Kandidatenschlüssel in einem fremden Plan nicht freigeben.
+    const candidateCounts = new Map();
     for (const item of plan.candidates) {
-      if (known.has(item.fingerprint)) {
+      if (!item || typeof item.fingerprint !== 'string' || !item.fingerprint.length ||
+          item.fingerprint.length > 1024) throw Error('Ungültiger Importkandidat');
+      candidateCounts.set(item.fingerprint, (candidateCounts.get(item.fingerprint) || 0) + 1);
+    }
+    for (const item of plan.candidates) {
+      if (candidateCounts.get(item.fingerprint) > 1) {
+        blocked.push({number:item.number, status:'Duplikatverdacht',
+          reason:'Mehrfach gleicher Schlüssel im Importplan; manuell prüfen'});
+      } else if (known.has(item.fingerprint)) {
         blocked.push({number:item.number, status:'Bereits im Journal',
           reason:'Gleicher Vergleichsschlüssel in früherer Prüfung; manuell prüfen'});
       } else {
