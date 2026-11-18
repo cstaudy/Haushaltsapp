@@ -265,6 +265,25 @@
     }
     return true;
   }
+  // Buchungstage dürfen sich nur bei plausibler Wochenendverschiebung
+  // gegenüber demselben nominellen Kalendertag unterscheiden.
+  // Feiertage werden bewusst NICHT geraten.
+  function matchesMonthlyBookingDays(dates) {
+    const days = dates.map(date=>Number(date.slice(8)));
+    if (Math.max(...days)-Math.min(...days)<=4) return true;
+    for (let nominal=1;nominal<=31;nominal++) {
+      if (dates.every(date=>{
+        const [year,month,day]=date.split('-').map(Number);
+        const last=new Date(Date.UTC(year,month,0)).getUTCDate();
+        if (nominal>last) return false;
+        const weekday=new Date(Date.UTC(year,month-1,nominal)).getUTCDay();
+        const shifted=weekday===6 ? nominal+2 : weekday===0 ? nominal+1 : nominal;
+        return day===nominal || (weekday===6 || weekday===0) &&
+          day===shifted && shifted<=last;
+      })) return true;
+    }
+    return false;
+  }
   // Nur Hinweise auf mögliche monatliche Fixkosten, niemals automatische Anlage.
   // Mindestens drei unterschiedliche Monate, gleicher Betrag und ähnlicher Buchungstag.
   function detectRecurringExpenses(table, data, config) {
@@ -288,8 +307,7 @@
       }
       if (months.size !== 3 || !consecutiveMonths([...months.keys()]) || [...months.values()].some(rows => rows.length !== 1)) continue;
       const dates = [...months.values()].map(rows => rows[0].date).sort();
-      const days = dates.map(date => Number(date.slice(8)));
-      if (Math.max(...days) - Math.min(...days) > 4) continue;
+      if (!matchesMonthlyBookingDays(dates)) continue;
       const first = items[0];
       suggestions.push({label:first.label, amount:first.amount, accountId:String(config.accountId),
         months:dates.map(date => date.slice(0, 7)), dates, frequency:'monthly',
@@ -320,8 +338,7 @@
       }
       if (byMonth.size < 2 || !consecutiveMonths([...byMonth.keys()]) || [...byMonth.values()].some(rows=>rows.length!==1)) continue;
       const ordered = [...byMonth.values()].map(rows=>rows[0]).sort((a,b)=>a.date.localeCompare(b.date));
-      const days = ordered.map(x=>Number(x.date.slice(8)));
-      if (Math.max(...days)-Math.min(...days)>4) continue;
+      if (!matchesMonthlyBookingDays(ordered.map(x=>x.date))) continue;
       const amounts = ordered.map(x=>x.amount);
       const sameAmount = amounts.every(x=>x===amounts[0]);
       suggestions.push({label:ordered[0].label,months:ordered.map(x=>x.date.slice(0,7)),
