@@ -955,3 +955,20 @@ Der Leerzustand des Filters „Nur nicht zugeordnete zeigen“ weist jetzt auf d
 ### 2026-11-18 – CSV-Beträge gegen stille Fehlinterpretation gehärtet
 
 Code-Review der lokalen, nicht buchenden CSV-Vorschau: Die bisherige Betragsfunktion entfernte EUR/€ und Leerzeichen auch zwischen Ziffern. Dadurch konnten defekte Bankwerte (z. B. 12EUR34 oder 1 2,50) zu gültig scheinenden Cents werden. Die Prüfung akzeptiert Währungssymbole jetzt nur am Anfang oder Ende (auch nach einem Vorzeichen) und Leerzeichen als Tausendertrenner nur in vollständigen Dreiergruppen; mehrdeutige Eingaben bleiben Unklar. Positive und negative Eurobeträge mit regulärer Tausendertrennung bleiben unterstützt. Regressionstests schützen die Einlesegrenze und den schreibgeschützten Importplan. Keine Buchungen, Saldenänderung, Produktivfreigabe oder echte Finanzdaten. iPhone-/Android-Praxistests weiter offen.
+
+
+## 2026-11-18 – Fremdwährungen in kopierten PDF-Tabellen strenger abweisen
+
+- Der lokale PDF-**Text**adapter lehnt explizite Fremdwährungsüberschriften nun auch ohne Klammern ab (z. B. `Betrag USD`, `Betrag in USD`, `Umsatz CHF`, `Amount GBP`). Auch bei einer unklaren Datumsüberschrift wird die fremde Währung nicht als Euro verarbeitet.
+- Regressionstests prüfen die Ablehnung einschließlich der nicht buchenden Monatsvorschau sowie weiterhin zulässige EUR-Beträge.
+- Keine Binär-PDF-Extraktion, kein OCR, keine Änderung von Buchungen/Kontoständen und keine Freigabe für echte Finanzdaten.
+- CI-Stand bei Umsetzung: Run `44409086955` meldet beide Jobs als `failure`, aber die Verbindung liefert keine Jobschritte, Logs oder Artefakte; Ursache und vollständiger Teststatus bleiben ungeklärt.
+
+### 2026-11-18 – EUR-Tabellenköpfe in PDF-Textvorschau
+Nach der Fremdwährungs-Härtung werden eindeutige Euro-Überschriften ohne Klammern (`Betrag EUR`, `Betrag in EUR`, `Umsatz EUR`, `Umsatz in €`) nun auch korrekt als Kopfzeile übersprungen, statt einen irreführenden Prüfhinweis zu erzeugen. Regressionstests prüfen null Prüfhinweise und unveränderte EUR-Beträge. Keine Speicherung oder Buchung; CI und Gerätetest noch offen.
+
+### 2026-11-18 – Unbeschriebene Kontoauszugszeilen ausschließen
+Die reine Monatsgruppierung nimmt keine Zeilen ohne gültigen, nichtleeren Buchungstext mehr in die Summen auf. Auch Texte über 200 Zeichen bleiben prüfpflichtig, statt eine zweifelhafte Duplikatidentität zu erzeugen. Zwei Regressionstests prüfen das Verhalten mit fiktiven CSV-/PDF-Zeilen. Keine Buchung, kein Import, keine Speicherung; CI und mobile Praxistests noch offen.
+
+### 2026-11-18 – CSV-Währungskennzeichnungen angleichen
+Die CSV-Vorschau akzeptiert eindeutige EUR-/€-Spaltenköpfe auch ohne Klammern (z. B. `Betrag in EUR`, `Umsatz €`) und sperrt explizite andere Währungen anhand der Währungsangabe statt einer unvollständigen Ländercode-Liste. Regressionstests für SEK, NOK, PLN, DKK, USD und EUR ergänzt. Keine Umrechnung oder Speicherung; CI weiterhin separat prüfen.
