@@ -270,6 +270,34 @@
       importAuthorized: false
     };
   }
+  // Nur strukturelle Validierung; keine Rohumsätze und kein Journal persistieren.
+  function validateJournal(journal) {
+    if (!Array.isArray(journal) || journal.length > 10000) throw Error('Ungültiges Importjournal');
+    const seen = new Set();
+    for (const record of journal) {
+      if (!record || typeof record.fingerprint !== 'string' ||
+          !record.fingerprint.length || record.fingerprint.length > 1024) {
+        throw Error('Ungültiger Journaleintrag');
+      }
+      if (seen.has(record.fingerprint)) throw Error('Doppelter Journaleintrag');
+      seen.add(record.fingerprint);
+    }
+    return true;
+  }
+  function previewJournalRestore(json, plan) {
+    if (typeof json !== 'string' || json.length > 1024 * 1024) throw Error('Journaldatei zu groß oder ungültig');
+    let parsed;
+    try { parsed = JSON.parse(json); } catch { throw Error('Journal ist kein gültiges JSON'); }
+    if (!parsed || parsed.schema !== 'haushaltsapp.csv-journal.v1' ||
+        !Array.isArray(parsed.records) || Object.keys(parsed).some(k => !['schema','records'].includes(k))) {
+      throw Error('Unbekanntes Journalformat');
+    }
+    validateJournal(parsed.records);
+    const review = reviewAgainstJournal(plan, parsed.records);
+    return {schema:parsed.schema, journalEntries:parsed.records.length,
+      candidateCount:review.candidates.length, blockedCount:review.blocked.length,
+      writePerformed:false, restorePerformed:false};
+  }
   function canExportAudit(table, data, config) {
     try {
       if (!table || !data || !config) return false;
@@ -338,7 +366,7 @@
     const slot = root && root.document.getElementById('csv-preview-root');
     if (slot) slot.outerHTML = renderCard();
   }
-  const api = {parseCsv, decodeCsv, parseAmount, parseDate, monthRange, reviewRows, buildImportPlan, reviewAgainstJournal, buildAuditSummary, canExportAudit, exportAuditJson,
+  const api = {parseCsv, decodeCsv, parseAmount, parseDate, monthRange, reviewRows, buildImportPlan, reviewAgainstJournal, buildAuditSummary, validateJournal, previewJournalRestore, canExportAudit, exportAuditJson,
     view(data) { state.data = data; return renderCard(); }};
   if (root && root.document) {
     root.document.addEventListener('change', async e => {
