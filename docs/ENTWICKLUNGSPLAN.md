@@ -962,7 +962,7 @@ Commit `178e200`: In der Kontenverwaltung können manuelle interne Umbuchungen m
 - Maximal 1 MB, 3000 Datenzeilen, 40 Spalten und 500 Zeichen je Feld; parserseitige Ablehnung kaputter Quoting-Strukturen, lokale Beträge in ganzzahligen Cents und gültige Kalendertage.
 - Freie Auswahl von Semikolon, Komma oder Tabulator und ausdrückliche Spaltenzuordnung für Buchungsdatum, Verwendungszweck, signierten Betrag oder getrennte Soll-/Haben-Spalten. Kein automatisches Erraten bankabhängiger CSV-Header.
 - Auswahl eines bestehenden Haushaltskontos und eines Endmonats mit angezeigtem Drei-Monats-Fenster; getrennte Kennzeichnung `Neu`, `Duplikatverdacht`, `Transferverdacht`, `Planvorschlag`, `Unklar` und `Außerhalb Zeitraum`. Keine automatische Entscheidung bei Unsicherheit.
-- Unit-Testdatei `scripts/csv-preview.test.cjs` und CI-Aufruf in `.github/workflows/project-quality.yml` ergänzt; Syntaxcheck für neues Browser-Skript. **CI-/Geräteergebnis bis zur tatsächlichen Prüfung offen.**
+- Unit-Testdatei `scripts/csv-preview.test.cjs` und CI-Aufruf in `.github/workflows/project-quality.yml` ergänzt; Syntaxcheck für neues Browser-Skript. **CI bestätigt:** Push [44255371529](https://github.com/cstaudy/Haushaltsapp/actions/runs/44255371529) und PR [44255396439](https://github.com/cstaudy/Haushaltsapp/actions/runs/44255396439) erfolgreich (Backend, PWA/JavaScript-Syntax, CSV-Tests). **Gerätetests weiterhin offen.**
 - `public-demo/service-worker.js` lädt das neue Skript offline mit neuem Cache-Namen.
 
 **Nicht erledigt / als Nächstes:**
