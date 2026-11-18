@@ -936,3 +936,17 @@ Die Foto-Sicherung in `public-demo/index.html` verwendet nun **Version 3** (`9a7
 ## 2026-11-18 – Einheitliche Monatswerte für Start und Finanzen
 
 `public-demo/index.html` (`70007aa`) verwendet jetzt die gemeinsame Funktion `monthSummary(month)` für Plan-/Ist-Monatswerte. **Start** zeigt links Einnahmen (Plan, Ist, noch offen), rechts Ausgaben (Fixkostenplan, Ist gesamt, noch offene ausdrücklich verknüpfte Fixkosten); darüber den separat berechneten Kontostand. **Finanzen** nutzt dieselbe Berechnungsfunktion. Tatsächliche Werte stammen nur aus datierten `data.entries`; `plannedIncome` und `data.fixed` sind reine Plandaten und erzeugen keine zusätzlichen Buchungen. Noch offene Einnahmen sind eine einfache Betragsdifferenz ohne eindeutige Verknüpfung einzelner Einnahmenpläne; offene Fixkosten zählen nur explizit verknüpfte Ist-Zahlungen. Keine echte Bankverbindung, keine Bankanmeldung, kein automatischer Import. Statische Tests (`7239c69`), iPhone-Praxistest offen.
+
+## Beschluss: manuelle Haushaltskonten und CSV-Umsatzimport (2026-11-18)
+
+Produktgrenze: keine Bankanmeldung, keine Überweisungen und keine Speicherung von Zugangsdaten. Konten pro Person und gemeinsame Konten bleiben lokale, manuell verwaltete Haushaltskonten. Ein CSV-Import aus dem Onlinebanking ist optional.
+
+Umsetzungsreihenfolge:
+1. Kontenmodell rückwärtskompatibel um Kontoinhaber (Person A, Person B, Gemeinsam) erweitern; keine IBAN-Pflicht. Interne Umbuchungen getrennt von Einnahmen und Ausgaben modellieren.
+2. Wiederkehrende Einnahmenpläne mit tatsächlichen Buchungen verknüpfen; Fixkosten ebenso. Planwerte sind niemals zusätzliche Kontobewegungen.
+3. CSV-Import zunächst als lokale Vorschau: Datum, Betrag bzw. Soll/Haben, Verwendungszweck, Kontozuordnung und frei prüfbarer Dreimonatszeitraum. Unterschiedliche Bankformate über explizite Spaltenzuordnung statt unbelegte Annahmen unterstützen.
+4. Zeilen als neu, Duplikatverdacht, Plan-Zuordnung, Transferverdacht oder unklar kennzeichnen. Nichts Unklares automatisch verbuchen. Nutzer bestätigt; wiederholte Importe dürfen nicht doppelt zählen.
+5. Monatsauswertung nur aus bestätigten Ist-Buchungen. Transfers zählen weder als Haushaltseinnahme noch als Haushaltsausgabe. Historische CSV-Umsätze dürfen nicht blind zu einem aktuellen Kontostand addiert werden: Anfangsbestand braucht einen Stichtag.
+6. Backup- und Rückgängig-Logik für Kontoinhaber, Transfers und Importmetadaten erweitern; danach Tests mit fiktiven CSV-Dateien auf iPhone Safari.
+
+Noch nicht implementiert: CSV-Import, Personen-/Transfermodell, wiederkehrende Einnahmenpläne. Keine Bankanbindung geplant.
