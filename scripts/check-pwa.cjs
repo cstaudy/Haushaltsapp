@@ -294,7 +294,306 @@ assert.match(publicHtml,/Dieser Browser bietet TextDetector/);
 assert.match(publicHtml,/PDF-Text wird derzeit nicht automatisch erkannt/);
 assert.doesNotMatch(publicHtml,/pilot-login\.html|\/auth\/login|Bearer /);
 assert.doesNotMatch(publicWorker,/pilot-login\.html/);
-assert.match(publicWorker,/public-demo-v1/);
+assert.match(publicWorker,/public-demo-v2/);
+assert.match(publicHtml,/src="\.\/csv-preview\.js"/);
+assert.match(publicHtml,/HaushaltsCsvImport\.view\(data\s*,\s*candidate\s*=>/);
+const csvPreviewSource=publicRead('csv-preview.js');
+assert.match(csvPreviewSource,/function summarizeMonths\(/);
+assert.match(csvPreviewSource,/function assessMonthlyCoverage\(/);
+assert.match(csvPreviewSource,/duplicateCount=excludedRows\.filter/);
+assert.match(csvPreviewSource,/Umbuchungsverdacht/);
+assert.match(csvPreviewSource,/function assessUnallocatedCsvRows\(/);
+assert.match(csvPreviewSource,/CSV-Zeilen mit besonderem Prüfstatus/);
+assert.match(csvPreviewSource,/Gründe unklarer Zeilen/);
+assert.match(csvPreviewSource,/Datenqualität · je Bankmonat/);
+assert.match(csvPreviewSource,/transferIncome,transferExpenses/);
+assert.match(csvPreviewSource,/Umbuchungen offen/);
+assert.match(csvPreviewSource,/function summarizeExpenseCategories\(/);
+assert.match(csvPreviewSource,/function reconcileExpenseMonths\(/);
+assert.match(csvPreviewSource,/function summarizeCategoryTrends\(/);
+assert.match(csvPreviewSource,/Kategorienvergleich · drei Bankmonate/);
+assert.match(csvPreviewSource,/Spannweite:/);
+assert.match(csvPreviewSource,/Median /);
+assert.match(csvPreviewSource,/trends\.unassignedMonths\.map/);
+assert.match(csvPreviewSource,/unassignedCount\+\+/);
+assert.match(csvPreviewSource,/trends\.unassignedRowCount/);
+assert.match(csvPreviewSource,/unklare CSV-Zeile\(n\) ohne gültiges Datum, die nicht sicher einem Monat zugeordnet werden können/);
+assert.match(csvPreviewSource,/if \(unallocated\.undated\) trends\.incomplete=true/);
+assert.match(csvPreviewSource,/Abgleich · Haushaltsausgaben je Monat/);
+assert.match(csvPreviewSource,/function detectIrregularRecurringExpenses\(/);
+assert.match(csvPreviewSource,/function isLikelyVariableMerchant\(/);
+assert.match(csvPreviewSource,/Unregelmäßige Wiederholungen · nur Prüfhinweise/);
+assert.match(csvPreviewSource,/function suggestExpenseCategory\(/);
+assert.match(csvPreviewSource,/Variable Ausgaben · Kategorienvorschläge/);
+assert.match(csvPreviewSource,/Mögliche Umbuchungen/);
+assert.match(csvPreviewSource,/Nicht zugeordnet/);
+assert.match(csvPreviewSource,/data-csv-category-row/);
+assert.match(csvPreviewSource,/data-csv-category-page/);
+assert.match(csvPreviewSource,/data-csv-category-filter="toggle"/);
+assert.match(csvPreviewSource,/Nur nicht zugeordnete zeigen/);
+assert.match(csvPreviewSource,/state\.categoryUnassignedOnly=!state\.categoryUnassignedOnly/);
+assert.match(csvPreviewSource,/visibleCategoryRows\.slice/);
+assert.match(csvPreviewSource,/visibleUnassignedAmount=visibleCategoryRows\.reduce/);
+assert.match(csvPreviewSource,/Offener Betrag:/);
+assert.match(csvPreviewSource,/Alle zuordenbaren Ausgaben haben eine Kategorie/);
+assert.match(csvPreviewSource,/Händler-Vorschlag\/Vorschläge sind noch ungeprüft/);
+assert.match(csvPreviewSource,/Es gibt keine offenen Händler-Vorschläge/);
+assert.match(csvPreviewSource,/Die Vollständigkeit der Bankdatei ist damit nicht bestätigt/);
+assert.match(csvPreviewSource,/manualCategoryCount=assignableRows\.filter/);
+assert.match(csvPreviewSource,/suggestedCategoryCount=assignableRows\.filter/);
+assert.match(csvPreviewSource,/mit ungeprüftem Vorschlag/);
+assert.match(csvPreviewSource,/state\.categoryUnassignedOnly && !visibleCategoryRows\.length/);
+assert.match(csvPreviewSource,/visibleCategoryRows\.slice\(state\.categoryPage\*100/);
+assert.match(csvPreviewSource,/state\.categoryPage = 0/);
+assert.match(csvPreviewSource,/state\.categoryOverrides\[number\] = el\.value/);
+assert.match(csvPreviewSource,/state\.categoryOverrides = \{\}/);
+assert.match(csvPreviewSource,/summarizeExpenseCategories\(state\.table, state\.data, state, state\.categoryOverrides\)/);
+const csvHelper=require('../public-demo/csv-preview.js');
+const categoryFixture={accounts:[{id:1}],categories:['Lebensmittel','Haustiere'],entries:[],fixed:[],transfers:[]};
+const categoryTable={headers:['Datum','Text','Betrag'],rows:[['02.11.2026','SPAR','-20,00'],['03.11.2026','Unbekannter Händler','-15,00']]};
+const categoryConfig={mapping:{date:0,label:1,amount:2},mode:'amount',accountId:1,month:'2026-11'};
+const transferFixture={accounts:[{id:1},{id:2}],categories:[],entries:[],fixed:[],
+ transfers:[{date:'2026-11-03',amount:50000,fromId:1,toId:2}]};
+const transferTable={headers:['Datum','Text','Betrag'],rows:[
+ ['03.11.2026','Übertrag Sparen','-500,00'],
+ ['04.11.2026','Einkauf','-20,00'],
+ ['05.11.2026','Lohn','+2000,00']
+]};
+const recurringTransferFixture={...transferFixture,transfers:[
+ {date:'2026-09-05',amount:50000,fromId:1,toId:2},
+ {date:'2026-10-05',amount:50000,fromId:1,toId:2},
+ {date:'2026-11-05',amount:50000,fromId:1,toId:2}
+]};
+const recurringTransferTable={headers:['Datum','Text','Betrag'],rows:[
+ ['05.09.2026','Monatlicher Sparübertrag','-500,00'],
+ ['05.10.2026','Monatlicher Sparübertrag','-500,00'],
+ ['05.11.2026','Monatlicher Sparübertrag','-500,00']
+]};
+assert.equal(csvHelper.detectRecurringExpenses(recurringTransferTable,recurringTransferFixture,
+ {mapping:{date:0,label:1,amount:2},mode:'amount',accountId:1,month:'2026-11'}).length,0,
+ 'Recurring internal transfers must never become fixed-cost suggestions');
+const transferMonth=csvHelper.summarizeMonths(transferTable,transferFixture,
+ {mapping:{date:0,label:1,amount:2},mode:'amount',accountId:1,month:'2026-11'})
+ .find(x=>x.month==='2026-11');
+assert.equal(transferMonth.income,200000);
+assert.equal(transferMonth.expenses,2000);
+assert.equal(transferMonth.transferExpenses,50000);
+assert.equal(transferMonth.transferCount,1);
+assert.equal(transferMonth.balance,198000);
+const categoryDefault=csvHelper.summarizeExpenseCategories(categoryTable,categoryFixture,categoryConfig);
+assert.equal(categoryDefault.find(x=>x.month==='2026-11').categories.Lebensmittel,2000);
+assert.equal(categoryDefault.find(x=>x.month==='2026-11').unassigned,1500);
+const categoryCorrected=csvHelper.summarizeExpenseCategories(categoryTable,categoryFixture,categoryConfig,{1:'Haustiere',2:'Lebensmittel'});
+assert.equal(categoryCorrected.find(x=>x.month==='2026-11').categories.Haustiere,2000);
+assert.equal(categoryCorrected.find(x=>x.month==='2026-11').categories.Lebensmittel,1500);
+const irregularTable={headers:['Datum','Text','Betrag'],rows:[
+ ['05.09.2026','Strom Abschlag','-45,00'],
+ ['05.10.2026','Strom Abschlag','-47,00'],
+ ['05.11.2026','Strom Abschlag','-49,00'],
+ ['10.10.2026','Verein Beitrag','-20,00'],
+ ['10.11.2026','Verein Beitrag','-20,00']
+]};
+const irregularConfig={...categoryConfig,month:'2026-11'};
+const irregularHints=csvHelper.detectIrregularRecurringExpenses(irregularTable,categoryFixture,irregularConfig);
+assert.equal(irregularHints.length,2,'Variable amounts and two-month patterns are review hints');
+assert.ok(irregularHints.every(x=>x.createPerformed===false && x.status==='Manuell prüfen'));
+assert.equal(csvHelper.detectRecurringExpenses(irregularTable,categoryFixture,irregularConfig).length,0);
+
+const skippedMonthTable={headers:['Datum','Text','Betrag'],rows:[
+ ['05.09.2026','Abo Lücke','-10,00'],
+ ['05.11.2026','Abo Lücke','-10,00'],
+ ['08.09.2026','Miete Lücke','-800,00'],
+ ['08.10.2026','Miete Lücke','-800,00'],
+ ['08.11.2026','Miete Lücke','-800,00']
+]};
+assert.equal(csvHelper.detectIrregularRecurringExpenses(skippedMonthTable,categoryFixture,irregularConfig).length,0,
+  'Missing October must not create a monthly irregular hint');
+const weekendTable={headers:['Datum','Text','Betrag'],rows:[
+ ['17.08.2026','Monatsabo Wochenende','-12,00'],
+ ['15.09.2026','Monatsabo Wochenende','-12,00'],
+ ['15.10.2026','Monatsabo Wochenende','-12,00']
+]};
+assert.equal(csvHelper.detectRecurringExpenses(weekendTable,categoryFixture,
+ {...irregularConfig,month:'2026-10'}).length,1,'Saturday August 15 shifted to Monday August 17');
+const unrelatedDayTable={headers:['Datum','Text','Betrag'],rows:[
+ ['17.08.2026','Abo Sprung','-12,00'],
+ ['12.09.2026','Abo Sprung','-12,00'],
+ ['15.10.2026','Abo Sprung','-12,00']
+]};
+assert.equal(csvHelper.detectRecurringExpenses(unrelatedDayTable,categoryFixture,
+ {...irregularConfig,month:'2026-10'}).length,0,'Unexplained day jumps are not recurring fixed costs');
+assert.equal(csvHelper.detectRecurringExpenses(skippedMonthTable,categoryFixture,irregularConfig).length,1,
+  'Three consecutive months remain a strict recurring candidate');
+
+const groceryRepeat={headers:['Datum','Text','Betrag'],rows:[
+ ['05.09.2026','SPAR LINZ','-30,00'],
+ ['05.10.2026','SPAR LINZ','-30,00'],
+ ['05.11.2026','SPAR LINZ','-30,00']
+]};
+assert.equal(csvHelper.isLikelyVariableMerchant('SPAR LINZ'),true);
+assert.equal(csvHelper.detectRecurringExpenses(groceryRepeat,categoryFixture,irregularConfig).length,0,
+  'Repeated supermarket shopping must not be suggested as fixed costs');
+assert.equal(csvHelper.detectIrregularRecurringExpenses(groceryRepeat,categoryFixture,irregularConfig).length,0,
+  'Repeated supermarket shopping must not be labeled a recurring-payment hint');
+assert.equal(csvHelper.summarizeExpenseCategories(groceryRepeat,categoryFixture,irregularConfig)
+ .find(x=>x.month==='2026-11').categories.Lebensmittel,3000);
+const outlierTrend=csvHelper.summarizeCategoryTrends([
+ {month:'2026-09',categories:{Freizeit:5000}},
+ {month:'2026-10',categories:{Freizeit:6000}},
+ {month:'2026-11',categories:{Freizeit:40000}}
+],[{month:'2026-09',ready:true},{month:'2026-10',ready:true},{month:'2026-11',ready:true}]);
+assert.equal(outlierTrend.rows[0].median,6000);
+assert.equal(outlierTrend.rows[0].average,17000);
+const evenTrend=csvHelper.summarizeCategoryTrends([
+ {month:'2026-09',categories:{Freizeit:100}},
+ {month:'2026-10',categories:{Freizeit:200}}
+],[{month:'2026-09',ready:true},{month:'2026-10',ready:true}]);
+assert.equal(evenTrend.rows[0].median,150);
+const qualityBreakdown=csvHelper.assessMonthlyCoverage([{
+ month:'2026-11',reviewed:2,excluded:3,transferCount:1,duplicateCount:2,unclearCount:1
+}])[0];
+assert.equal(qualityBreakdown.unresolved,4);
+assert.equal(qualityBreakdown.duplicateCount,2);
+assert.equal(qualityBreakdown.unclearCount,1);
+assert.equal(qualityBreakdown.transferCount,1);
+assert.equal(qualityBreakdown.ready,false);
+const orphanRows=csvHelper.assessUnallocatedCsvRows({items:[
+ {status:'Unklar',date:''},{status:'Außerhalb Zeitraum',date:'2026-01-01'},
+ {status:'Vor Startsaldo',date:'2026-09-01'},{status:'Neu',date:'2026-11-01'}
+]});
+assert.deepEqual(orphanRows,{unclarified:1,undated:1,datedUnclear:0,reasonCounts:[{reason:'Grund nicht angegeben',count:1}],outside:1,beforeOpening:1,hasUnclarified:true});
+const datedOrphanRows=csvHelper.assessUnallocatedCsvRows({items:[
+ {status:'Unklar',date:'2026-11-12'},{status:'Unklar',date:''}
+]});
+assert.equal(datedOrphanRows.undated,1);
+assert.equal(datedOrphanRows.datedUnclear,1);
+const groupedOrphans=csvHelper.assessUnallocatedCsvRows({items:[
+ {status:'Unklar',date:'',reason:'Ungültiges Datum'},
+ {status:'Unklar',date:'',reason:'Ungültiges Datum'},
+ {status:'Unklar',date:'2026-11-02',reason:'Ungültiger Betrag'}
+]});
+assert.deepEqual(groupedOrphans.reasonCounts,[
+ {reason:'Ungültiges Datum',count:2},{reason:'Ungültiger Betrag',count:1}
+]);
+const unusualReasons=csvHelper.assessUnallocatedCsvRows({items:[
+ {status:'Unklar',date:'',reason:'__proto__'},
+ {status:'Unklar',date:'',reason:'constructor'},
+ {status:'Unklar',date:'',reason:'__proto__'}
+]});
+assert.deepEqual(unusualReasons.reasonCounts,[
+ {reason:'__proto__',count:2},{reason:'constructor',count:1}
+]);
+assert.equal(csvHelper.assessUnallocatedCsvRows({items:[]}).hasUnclarified,false);
+const coverage=csvHelper.assessMonthlyCoverage([
+ {month:'2026-09',reviewed:0,transferCount:0,excluded:0},
+ {month:'2026-10',reviewed:2,transferCount:1,excluded:1},
+ {month:'2026-11',reviewed:3,transferCount:0,excluded:0}
+]);
+assert.equal(coverage[0].status,'Keine CSV-Umsätze');
+assert.equal(coverage[0].ready,false);
+assert.equal(coverage[1].unresolved,2);
+assert.equal(coverage[1].ready,false);
+assert.equal(coverage[2].ready,true);
+const trend=csvHelper.summarizeCategoryTrends([
+ {month:'2026-09',categories:{Lebensmittel:1000}},
+ {month:'2026-10',categories:{Lebensmittel:2000,Haustiere:300}},
+ {month:'2026-11',categories:{Lebensmittel:3000}}
+],[{empty:false,ready:true},{empty:false,ready:true},{empty:false,ready:true}]);
+assert.equal(trend.incomplete,false);
+assert.deepEqual(trend.incompleteMonths,[]);
+assert.deepEqual(trend.rows.find(x=>x.category==='Lebensmittel').amounts,[1000,2000,3000]);
+assert.equal(trend.rows.find(x=>x.category==='Lebensmittel').average,2000);
+assert.equal(trend.rows.find(x=>x.category==='Lebensmittel').minimum,1000);
+assert.equal(trend.rows.find(x=>x.category==='Lebensmittel').maximum,3000);
+assert.equal(trend.rows.find(x=>x.category==='Lebensmittel').range,2000);
+assert.equal(trend.rows.find(x=>x.category==='Lebensmittel').median,2000);
+assert.equal(trend.rows.find(x=>x.category==='Haustiere').median,0);
+assert.equal(trend.rows.find(x=>x.category==='Haustiere').minimum,0);
+assert.equal(trend.rows.find(x=>x.category==='Haustiere').maximum,300);
+assert.equal(trend.rows.find(x=>x.category==='Haustiere').average,100);
+const incompleteCategoryTrend=csvHelper.summarizeCategoryTrends([
+ {month:'2026-09',categories:{Lebensmittel:1000},unassigned:400,fixedCandidates:500},
+ {month:'2026-10',categories:{},unassigned:100,fixedCandidates:0}
+],[{empty:false,ready:true},{empty:false,ready:true}]);
+assert.equal(incompleteCategoryTrend.unassignedTotal,500);
+assert.equal(incompleteCategoryTrend.unassignedRowCount,0);
+assert.deepEqual(incompleteCategoryTrend.unassignedMonths,[{month:'2026-09',amount:400,count:0},{month:'2026-10',amount:100,count:0}]);
+assert.equal(incompleteCategoryTrend.fixedCandidateTotal,500);
+const countedTrend=csvHelper.summarizeCategoryTrends([
+ {month:'2026-09',categories:{},unassigned:800,unassignedCount:3},
+ {month:'2026-10',categories:{},unassigned:200,unassignedCount:1}
+],[{month:'2026-09',ready:true},{month:'2026-10',ready:true}]);
+assert.equal(countedTrend.unassignedRowCount,4);
+assert.deepEqual(countedTrend.unassignedMonths,[
+ {month:'2026-09',amount:800,count:3},{month:'2026-10',amount:200,count:1}
+]);
+assert.equal(csvHelper.summarizeCategoryTrends([],[]).rows.length,0);
+
+assert.equal(csvHelper.summarizeCategoryTrends([
+ {month:'2026-09',categories:{}},{month:'2026-10',categories:{}},{month:'2026-11',categories:{}}
+],[{empty:true,ready:false},{empty:false,ready:true},{empty:false,ready:true}]).incomplete,true);
+assert.deepEqual(csvHelper.summarizeCategoryTrends([
+ {month:'2026-09',categories:{}},{month:'2026-10',categories:{}},{month:'2026-11',categories:{}}
+],[{month:'2026-09',empty:true,ready:false},{month:'2026-10',empty:false,ready:true},{month:'2026-11',empty:false,ready:true}]).incompleteMonths,['2026-09']);
+const reconcileMonthly=csvHelper.summarizeMonths(categoryTable,categoryFixture,categoryConfig);
+const reconcileCategories=csvHelper.summarizeExpenseCategories(categoryTable,categoryFixture,categoryConfig,{1:'Haustiere'});
+const reconciliation=csvHelper.reconcileExpenseMonths(reconcileMonthly,reconcileCategories);
+assert.ok(reconciliation.every(x=>x.matched && x.difference===0));
+assert.equal(reconciliation.find(x=>x.month==='2026-11').expenses,3500);
+const inconsistent=csvHelper.reconcileExpenseMonths([{month:'2026-11',expenses:3500}],
+ [{month:'2026-11',categories:{Haustiere:2000},unassigned:0,fixedCandidates:0}]);
+assert.equal(inconsistent[0].matched,false);
+assert.equal(inconsistent[0].difference,1500);
+const categoryCleared=csvHelper.summarizeExpenseCategories(categoryTable,categoryFixture,categoryConfig,{1:''});
+assert.equal(categoryCleared.find(x=>x.month==='2026-11').unassigned,3500);
+
+assert.match(csvPreviewSource,/Monatsauswertung · getrennte Bankmonate/);
+assert.match(csvPreviewSource,/reviewed:eligible\.length,transferCount:transferRows\.length,transferIncome,transferExpenses,\s*excluded:excludedRows\.length,duplicateCount,unclearCount/);
+assert.match(csvPreviewSource,/summarizeMonths, assessMonthlyCoverage, assessUnallocatedCsvRows, suggestExpenseCategory, summarizeExpenseCategories, summarizeCategoryTrends, reconcileExpenseMonths, isLikelyVariableMerchant, detectRecurringExpenses/);
+assert.match(publicHtml,/data-action="copy-next-budget"/);
+assert.match(publicHtml,/data-action="copy-next-income"/);
+assert.match(publicHtml,/data-action="copy-next-plan"/);
+assert.match(publicHtml,/if\(act==='copy-next-plan'\)/);
+assert.match(publicHtml,/data-action="confirm-next-plan"/);
+assert.match(publicHtml,/id="plan-copy-count"/);
+assert.match(publicHtml,/value="6"/);
+assert.match(publicHtml,/planPreviewCount=e\.target\.value==='6'\?6/);
+assert.match(publicHtml,/const planCopyTargets=/);
+
+const planHelperMatch=publicHtml.match(/const planCopyTargets=([\s\S]*?);\nconst fixedActual=/);
+assert.ok(planHelperMatch,'Plan-copy calculation must remain extractable for behavioral tests');
+const nextMonthForTest=month=>{const [year,m]=month.split('-').map(Number);return (year+(m===12?1:0))+'-'+String(m===12?1:m+1).padStart(2,'0')};
+const planFixture={
+  categories:['Lebensmittel','Haustiere'],
+  plannedIncome:{'2026-12':320000,'2027-01':0},
+  variableBudgets:{'2026-12':{Lebensmittel:40000,Haustiere:10000},'2027-01':{Lebensmittel:45000},'2027-03':{Haustiere:0}}
+};
+const planCopyForTest=new Function('data','nextMonth','return ('+planHelperMatch[1]+')')(planFixture,nextMonthForTest);
+const planResult=planCopyForTest('2026-12',3);
+assert.deepEqual(planResult.targets.map(t=>t.month),['2027-01','2027-02','2027-03'],'December rollover and three distinct targets');
+assert.deepEqual(planResult.targets.map(t=>t.copyIncome),[false,true,true],'Explicit zero income is a protected existing target');
+assert.deepEqual(planResult.targets.map(t=>t.missing),[['Haustiere'],['Lebensmittel','Haustiere'],['Lebensmittel']],'Each target independently preserves existing category values, including zero');
+assert.deepEqual(planResult.targets[0].preserved,['Lebensmittel']);
+const sixMonthResult=planCopyForTest('2026-12',6);
+assert.deepEqual(sixMonthResult.targets.map(t=>t.month),['2027-01','2027-02','2027-03','2027-04','2027-05','2027-06']);
+assert.equal(sixMonthResult.targets[5].copyIncome,true);
+assert.deepEqual(sixMonthResult.targets[5].missing,['Lebensmittel','Haustiere']);
+
+assert.match(publicHtml,/for\(const t of plan\.targets\)/);
+assert.match(publicHtml,/data-action="cancel-next-plan"/);
+assert.match(publicHtml,/if\(act==='confirm-next-plan'\)/);
+assert.match(publicHtml,/if\(act==='cancel-next-plan'\)/);
+assert.match(publicHtml,/Wird übernommen/);
+assert.match(publicHtml,/Bleibt unverändert/);
+
+
+
+assert.match(publicHtml,/if\(act==='copy-next-income'\)/);
+assert.match(publicHtml,/Object\.hasOwn\(data\.plannedIncome\|\|\{\},targetMonth\)/);
+assert.match(publicHtml,/if\(act==='copy-next-budget'\)/);
+assert.match(publicHtml,/Object\.hasOwn\(target,category\)/);
+assert.match(publicWorker,/csv-preview\.js/);
+assert.ok(fs.existsSync(path.join(publicDemoRoot,'csv-preview.js')));
 for(const file of ['index.html','manifest.webmanifest','icon.svg','service-worker.js'])assert.ok(fs.existsSync(path.join(publicDemoRoot,file)));
 for (const [name,source] of [['offline demo',html],['public demo',publicHtml],['pilot login',pilotLogin]]) {
   const scripts=[...source.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)];

@@ -1,6 +1,6 @@
 # Projektübergabe – immer aktuell halten
 
-**Stand:** 2026-11-16. **Branch:** `main`. **Repository:** `cstaudy/Haushaltsapp`.
+**Stand:** 2026-11-18. **Branch:** `feature/csv-local-preview-2026-11-18` (Entwicklungsstand, nicht gemergt). **Repository:** `cstaudy/Haushaltsapp`.
 
 ## Auftrag und unveränderliche Produktentscheidungen
 
@@ -746,3 +746,212 @@ Umgesetzt in `public-demo/index.html` (`db92fe4c06d27066eba8ad51f21c82913798d448
 ## 2026-11-17 – Beleg direkt einem Fixkostenplan zuordnen
 
 In der Belegprüfung gibt es jetzt die optionale Auswahl „Fixkostenplan“ (`a2106397`). Beim Speichern wird `fixedId` nur übernommen, wenn die referenzierte Planposition existiert. Die Zahlung bleibt **ein einziger** Ausgabeneintrag; die Plan-/Ist-Auswertung liest dieselbe Buchung. In der manuellen Bearbeitung ist eine Fixkostenzuordnung für Einnahmen ausdrücklich gesperrt. Die aktuelle Monatsanzeige nutzt das lokale Jahr/den lokalen Monat statt UTC. Ergänzte statische Tests (`3ac2a966`). Noch nicht auf iPhone Safari/PWA oder Android praktisch getestet. Offene Punkte: eine verlässliche eindeutige Buchungsidentität beim künftigen read-only Bankimport, Löschung/Umbenennung verknüpfter Pläne, Belegbildspeicherung und Zeitraumauswahl.
+
+## 2026-11-18 – Erster lokaler Bank-CSV-Prüfschritt (Feature-Branch)
+
+**Branch:** `feature/csv-local-preview-2026-11-18`. **Dateien:** `public-demo/csv-preview.js`, `public-demo/index.html`, `public-demo/service-worker.js`, `scripts/csv-preview.test.cjs`, `.github/workflows/project-quality.yml`, diese Übergabe und `docs/ENTWICKLUNGSPLAN.md`. **Commits (Code):** `e55845c`, `605b2c8`, `56503f5`, `38e82e2`, `a58f560`, `007d213`, `e8744c0`.
+
+**Ergebnis:** In **Mehr → Konten** der öffentlichen lokalen Beispiel-Demo ist ein ausschließlich lesender CSV-Auszug-Prüfbereich integriert. CSV-Dateien bis 1 MB / 3000 Datenzeilen werden nur im Browser-Arbeitsspeicher verarbeitet, mit wählbarem Trennzeichen (Semikolon, Komma, Tabulator), expliziter Zuordnung von Datum, Verwendungszweck und Betrag oder Soll/Haben, manuell ausgewähltem Haushaltskonto und einem frei ausgewählten Dreimonatsfenster. Datums- und Cent-Betragsparser lehnen mehrdeutige Eingaben ab, auch beschädigte Anführungszeichen und überlange Felder. Jede Zeile erhält einen unverbindlichen Hinweis: Neu, Duplikatverdacht, Transferverdacht, Planvorschlag, Unklar oder Außerhalb Zeitraum. Bestehende Buchungen, Kontostände, Transfers und Planwerte werden **nicht** verändert: kein Übernehmen-Knopf, keine automatische Buchung, keine externe Anfrage, keine Bankanmeldung und keine echte Überweisung. Der Service Worker nimmt die neue statische Datei in die Offline-Hülle auf und wechselt die Cache-Version.
+
+**Teststatus:** Automatisierte Node-Tests in `scripts/csv-preview.test.cjs` und die Ausführung im Workflow `Project quality checks` sind eingerichtet. **GitHub Actions bestätigt:** Push-Lauf [44255371529](https://github.com/cstaudy/Haushaltsapp/actions/runs/44255371529) und Pull-Request-Lauf [44255396439](https://github.com/cstaudy/Haushaltsapp/actions/runs/44255396439) erfolgreich: Backend-Tests, PWA-/JavaScript-Prüfung und neue CSV-Unit-Tests. Kein realer iPhone-/Android-Gerätetest. Nur fiktive CSV-Testdaten verwenden. Die öffentliche Demo ist weder verschlüsselte Finanzdatenablage noch echtes Bankinterface.
+
+**Offene Risiken/Nächster Schritt:** CSV-Formate unterschiedlicher Banken (inkl. Kodierung, Vorzeichen, mehrzeiliger Verwendungszwecke, separater Wertstellungsdaten) praktisch mit künstlichen Belegen vergleichen; dann ausdrücklich bestätigten, idempotenten Import mit eindeutiger Quellkonto-/Bankumsatzkennung, Backup-/Rückgängig-Semantik und historischem **Startsaldo-Stichtag** entwerfen. Ohne diese Sperren **keine Übernahme** in `data.entries`. Weiterhin Safari/iPhone, Android, Offline und Datenschutz prüfen.
+
+### 2026-11-18 – CSV-Härtung
+Die Vorschau kann jetzt UTF-8, Windows-1252 und ISO-8859-1 ausdrücklich dekodieren (fehlerhafte UTF-8-Sequenzen werden nicht stillschweigend ersetzt). Wiederholte Datensätze innerhalb derselben CSV werden als Duplikatverdacht gekennzeichnet. Optionaler Startsaldo-Stichtag markiert alle Umsätze am oder vor diesem Datum als `Vor Startsaldo`; der Stichtag wird **nicht** in Haushaltsdaten gespeichert und ist keine automatische Buchungsfreigabe. Regressionstests ergänzt. Der echte bestätigte Import bleibt offen.
+
+### 2026-11-18 – Schreibgeschützter Importplan
+`buildImportPlan` trennt streng `Neu`-Kandidaten von allen anderen Vorschauzeilen, liefert Kontozuordnung, Datum, Vorzeichenart, Integer-Cent-Betrag und deterministischen Vergleichsschlüssel. `writable: false` ist ausdrücklich Teil des Ergebnisses. Der Vergleichsschlüssel ersetzt keine bankseitige eindeutige Umsatz-ID; insbesondere können zwei reale identische Zahlungen nicht sicher unterschieden werden. Die Oberfläche zeigt nur Kandidaten- und Sperrzahlen. Regressionstest ergänzt. Vor tatsächlichem Buchen weiterhin erforderlich: bankseitige ID/Importjournal oder überprüfbare Zuordnungsstrategie, dauerhafter Startsaldo-Stichtag, Backup/Undo und explizite Freigabe.
+
+### 2026-11-18 – Datenschutzfreundliches CSV-Prüfprotokoll
+`buildAuditSummary` liefert nur Schema-Version, Prüfmodus, Zeitraum, optionalen Startsaldo-Stichtag, Statuszählungen und ausdrückliche `writePerformed: false`/`importAuthorized: false`-Flags. Es enthält keine CSV-Zeilen, Beschreibungen, Beträge oder Kontodaten. Die Oberfläche zeigt die summarischen Werte; ein Regressionstest stellt sicher, dass ein privater Verwendungszweck nicht im Protokoll auftaucht. Weiterhin keine Persistenz und keine Buchungsfreigabe.
+
+### 2026-11-18 – Lokaler Download des Prüfprotokolls
+Die CSV-Vorschau bietet jetzt einen ausdrücklich ausgelösten JSON-Download des datensparsamen Prüfprotokolls (`csv-pruefprotokoll.json`). Die Datei enthält nur Zählwerte, Zeitraum, Modus und No-Write-Flags, keine CSV-Rohzeilen, Beschreibungen, Kontonummern oder Einzelbeträge. Der Download erfolgt lokal per Browser-Blob ohne Upload oder Buchung. Regressionstest auf deterministischen, gültigen JSON-Export und fehlende vertrauliche Felder ergänzt.
+
+### 2026-11-18 – Mehrfachumsätze konservativ behandeln
+Der Importplan sperrt nun **alle** Vorkommen identischer Konto-/Datum-/Richtung-/Betrag-/Beschreibung-Kombinationen innerhalb einer CSV, nicht nur die zweite und weitere Zeilen. Solche Umsätze können echte getrennte Zahlungen oder Duplikate sein; ohne bankseitige Umsatz-ID ist die Zuordnung nicht sicher. Vor-Startsaldo- und außerhalb-des-Zeitraums-Zeilen bleiben unabhängig davon gesperrt. Regressionstests entsprechend angepasst. Keine automatische Buchung.
+
+### 2026-11-18 – Journalabgleich als schreibgeschützte Grundlage
+`reviewAgainstJournal(plan, journal)` gleicht den nur lesbaren Importplan mit einem explizit übergebenen Array früherer Vergleichsschlüssel ab. Treffer werden als `Bereits im Journal` blockiert; ungültige Journaleinträge und nicht-schreibgeschützte Pläne werden abgewiesen. Die Funktion verändert weder Journal noch Plan noch Haushaltsdaten. **Noch keine Journalpersistenz und kein Schreibimport.** Ein Fingerprint ist keine bankseitige Umsatz-ID und ein Nichttreffer keine Importfreigabe. Regressionstest ergänzt.
+
+### 2026-11-18 – Journaltests und Schutz vor manipulierten Importplänen
+Fehlgeschlagenen CI-Test untersucht: Test-Regex war grammatisch falsch und wurde korrigiert. Der Journalabgleich validiert nun auch Kandidatenschlüssel und blockiert **alle** Kandidaten, wenn identische Schlüssel in einem übergebenen Importplan mehrfach vorkommen (auch wenn dieser Plan nicht aus dem regulären CSV-Prüfer stammt). Regressionstest ergänzt. Keine Persistenz und keine Buchungsfreigabe.
+
+### 2026-11-18 – Keine stillschweigende Kürzung von Bankbeschreibungen
+Beschreibungen mit mehr als 120 Zeichen werden jetzt als `Unklar` blockiert. Zuvor wurde der angezeigte/importplanfähige Text auf 120 Zeichen gekürzt, während die Duplikaterkennung noch den vollständigen Text verwendete; das konnte zu widersprüchlichen Vergleichsschlüsseln führen. Ein Regressionstest stellt sicher, dass zwei lange, nur am Ende verschiedene Texte keine Importkandidaten werden. Die letzte GitHub-CI vor dieser Änderung war erfolgreich.
+
+### 2026-11-18 – Fehlerstatus bei ungültigen CSV-Zeilen bewahren
+CI zeigte, dass die nachgelagerte Duplikaterkennung zwei überlange Beschreibungen wegen der gekürzten Anzeige als `Duplikatverdacht` umklassifizierte. Der Abgleich überspringt nun `Unklar`-Zeilen, sodass Validierungsfehler sichtbar bleiben und solche Zeilen niemals Kandidaten werden. Zusätzlicher Regressionstest für doppelte ungültige Datumszeilen.
+
+### 2026-11-18 – Prüfprotokoll nur bei gültiger CSV-Zuordnung
+Der JSON-Downloadknopf bleibt bei fehlender/ungültiger Konto- oder Spaltenzuordnung deaktiviert. Zusätzlich validiert der Klick-Handler mit `canExportAudit` nochmals den vollständigen Prüfplan, bevor ein Browser-Download erzeugt wird. Regressionstests für fehlende Datei, unbekanntes Konto und unvollständige Spaltenzuordnung ergänzt. Keine Buchung und kein Upload.
+
+### 2026-11-18 – Journal-Wiederherstellung als reine Simulation
+`previewJournalRestore(json, plan)` validiert ein zukünftiges `haushaltsapp.csv-journal.v1`-JSON mit `records` und berechnet die Sperrwirkung gegenüber einem schreibgeschützten Importplan. Die Funktion weist ungültiges JSON, fremde Schemas, zusätzliche Top-Level-Felder, doppelte und fehlerhafte Journal-Fingerprints zurück. Ergebnis enthält nur Zählwerte und `writePerformed:false` / `restorePerformed:false`. Es wird weder ein Journal eingelesen und dauerhaft gespeichert noch ein Haushaltseintrag verändert. Tests ergänzt; die vorherige CI war erfolgreich.
+
+### 2026-11-18 – Journalprüfung in der CSV-Oberfläche
+Die CSV-Vorschau hat jetzt ein lokales JSON-Dateifeld für das Importjournal (maximal 1 MB). Nach gültiger CSV-/Kontozuordnung zeigt `previewJournalRestore` ausschließlich die Zahl bekannter Schlüssel, verbleibender Kandidaten und gesperrter Zeilen. Bei Änderungen der Zuordnung wird das Simulationsergebnis neu berechnet; beim Verwerfen der CSV werden Journalinhalt und Ergebnis aus dem Arbeitsspeicher entfernt. Kein Journal-Upload, keine dauerhafte Speicherung, keine Buchung. UI-Verkabelung wird zusätzlich getestet.
+
+### 2026-11-18 – Veraltete asynchrone Dateiladevorgänge ignorieren
+CSV- und Journal-Dateileser erhalten eine gemeinsame Auswahlgeneration (`selectionEpoch`). Nach einer neuen Dateiauswahl, Änderung der Prüfparameter oder Verwerfen der Vorschau wird die Generation erhöht. Ein später fertiggestellter älterer Lesevorgang darf den Zustand nicht mehr überschreiben. Regressionstest prüft die Schutzstellen; weiterhin keine Persistenz und kein Upload.
+
+### 2026-11-18 – Auch verspätete Lesefehler verwerfen
+Der Generationenvergleich für asynchrone CSV-/Journal-Dateiauswahl gilt jetzt ebenfalls im Fehlerpfad (`catch`). Ein Fehler eines älteren, inzwischen überholten Dateilesers darf weder die neue Vorschau löschen noch eine veraltete Fehlermeldung anzeigen. Regressionstest ergänzt. Keine Persistenz.
+
+### 2026-11-18 – Journalprüfung vereinheitlicht
+`reviewAgainstJournal` verwendet jetzt dieselbe strikte `validateJournal`-Prüfung wie die JSON-Wiederherstellungssimulation und weist auch bei direktem Funktionsaufruf doppelte Journalschlüssel zurück. Regressionstest ergänzt. Außerdem wurde die CI-Testzählung für die vier Generationenprüfungen (je Erfolgs- und Fehlerpfad) korrigiert.
+
+### 2026-11-18 – Ungültige CSV-Zeilen nicht in Duplikatfrequenzen aufnehmen
+Eine überlange Beschreibung wird in der Vorschau auf 120 Zeichen begrenzt, ist aber für den Import `Unklar` und gesperrt. Zuvor konnte ihre gekürzte Anzeige bei der abschließenden Frequenzzählung einen tatsächlich gültigen Umsatz mit genau diesen 120 Zeichen fälschlich als Duplikat markieren. `Unklar`-Zeilen werden deshalb aus der Frequenzzählung ausgeschlossen; Regressionstest ergänzt. Keine automatische Buchung.
+
+### 2026-11-18 – Dashboard als nächster Produktschwerpunkt
+Die Startseite zeigt zusätzlich den Monatssaldo (Ist-Einnahmen minus Ist-Ausgaben) mit eindeutiger Abgrenzung zu Kontostand und Prognose. Prioritäten für die nächste UI-Ausbaustufe: (1) verständliche Kennzahlen und Monatsnavigation, (2) Buchungsliste mit Suche/Filter und Kontenzuordnung, (3) Fixkostenstatus und Budget je Kategorie. CSV bleibt vorerst reine lokale Vorschau. Die Demo darf weiterhin nur fiktive Daten enthalten.
+
+### 2026-11-18 – Dashboard-Monatsnavigation
+Die Startseite erhält ein Monatsfeld (`home-month`). Es verwendet dieselbe validierte Monatsauswahl (`selectedMonth`) wie die Finanz- und Fixkostenbereiche. Dadurch wechseln die Ist-/Plan-Kennzahlen und der Monatssaldo zusammen; berechnete Kontostände bleiben unabhängig vom Monatsfilter als aktuelle lokale Vorschau gekennzeichnet. Keine neuen Speicherfelder und keine Bankanbindung.
+
+### 2026-11-18 – Fixkostenstatus direkt auf der Startseite
+Dashboard listet pro Fixkostenposition geplanten Betrag, ausdrücklich zugeordnete Zahlungen im gewählten Monat und verbleibenden offenen Betrag. Summen basieren auf `fixedActual` und `monthSummary`; nicht zugeordnete Ausgaben werden nicht automatisch als bezahlt interpretiert. Ein Direktlink führt in `Mehr → Abos & Fixkosten`. Keine neuen Datenfelder oder Buchungsänderungen.
+
+### 2026-11-18 – Wiederkehrende Abbuchungen als Fixkostenhinweise
+`detectRecurringExpenses` untersucht ausschließlich lokal geprüfte CSV-Zeilen. Monatliche Kandidaten erfordern mindestens drei unterschiedliche Monate, gleiche normalisierte Beschreibung, gleichen Cent-Betrag, höchstens vier Kalendertage Streuung und genau einen passenden Umsatz je Monat. Ungültige, vor dem Startsaldo liegende, außerhalb des Zeitraums liegende und doppelte Zeilen werden ausgeschlossen. Die CSV-Vorschau zeigt die Hinweise mit Datum und Betrag; `createPerformed:false`, keine automatische Fixkostenanlage, keine Persistenz. Künftige Erweiterungen: Händler-Alias, variable Beträge, Monatsende/Feiertagsverschiebungen, Nutzerbestätigung und eindeutige Transaktions-IDs.
+
+### 2026-11-18 – Vertragsende und verfügbares Planbudget
+Manuelle Fixkostenpläne können einen optionalen letzten Vertragsmonat (`endMonth`, YYYY-MM) erhalten. `activeFixed(month)` berücksichtigt sie bis einschließlich dieses Monats; danach entfallen sie aus Fixkostenplan und offenen Fixkosten, ohne bestehende Zahlungen zu löschen. Die JSON-Backupvalidierung akzeptiert nur gültige Monatsangaben. Das Dashboard zeigt geplante Einnahmen abzüglich aktiver Fixkosten ausdrücklich **vor** variablen Ausgaben (Lebensmittel, Haustiere usw.); ohne gepflegten Einnahmenplan ist dieser Wert nicht aussagekräftig. CSV-Mustererkennung erstellt weiterhin **keine** Fixkosten automatisch. Eine bestätigte Übernahme und variable Kategorienbudgets sind noch umzusetzen.
+
+### 2026-11-18 – Variable Budgets je Monat und Kategorie
+`variableBudgets` speichert in der Offline-Demo optional Cent-Beträge pro `YYYY-MM` und Kategorie. Bearbeitung unter Mehr → Kategorien mit eigenem Monatswähler; 0/leer entfernt das Budget. Beim Umbenennen/Löschen einer Kategorie werden zugehörige Budgets angepasst. JSON-Backupvalidierung prüft Monatsschlüssel, Kategorien, Beträge und Größenlimits. Dashboard trennt „nach Fixkosten“ und „nach Fixkosten und variablen Budgets“ als **Planwerte**, niemals als Kontoguthaben. Noch offen: Ist-vs-Budget pro Kategorie und explizite Bestätigung erkannter Fixkosten-Vorschläge. Keine Bankbuchung oder Synchronisierung.
+
+### 2026-11-18 – Monatsbudget gegen tatsächliche Ausgaben
+Die Startseite zeigt pro gepflegtem variablem Kategorienbudget Plan, erfasste Ausgaben im gewählten Monat und verbleibenden Betrag bzw. Überschreitung. Buchungen mit expliziter Fixkostenzuordnung werden nicht zusätzlich als variable Ausgabe gerechnet. Nicht zugeordnete Fixkostenzahlungen können allerdings noch in der Kategorie auftauchen und werden ausdrücklich als Prüfhinweis genannt. Direktlink zur Budgetbearbeitung unter Mehr → Kategorien. Ein Fehler im HTML-String des Budget-Monatswählers wurde korrigiert. Die CI muss für den aktuellen Stand grün sein, bevor die Änderung als geprüft gilt.
+
+### 2026-11-18 – CSV-Hinweise ausdrücklich als Fixkostenplan bestätigen
+Erkannte monatliche CSV-Kandidaten haben jetzt eine Aktion „Als Fixkosten vorschlagen“. Bei Klick wird das Muster aus den aktuell zugeordneten CSV-Daten erneut berechnet, auf einen bestehenden gleichnamigen Plan mit gleichem Betrag geprüft und eine bestehende Kategorie abgefragt. Erst nach einer weiteren expliziten Bestätigung wird **nur** ein manueller Fixkostenplan (`data.fixed`) gespeichert. CSV-Zeilen, Buchungen und Kontostände werden **nicht** importiert oder verändert. Kein automatisches Zuordnen historischer Zahlungen; keine Bankverbindung. Diese erste Version setzt private Sichtbarkeit und erfordert bei geänderten Beträgen oder Bezeichnungen weiterhin manuelle Pflege. UI und CI prüfen.
+
+### 2026-11-18 – Vertragslebenszyklus in Fixkostenplänen
+Fixkosten haben jetzt optionale Felder `startMonth` (erster geplanter Monat), `cancelledAt` (Datum der Kündigung, rein informativ) und `endMonth` (letzter geplanter Monat). Nur Beginn und Ende beeinflussen die Monatsplanung; die Kündigung allein beendet keine Abbuchung. Alte Fixkosten ohne Felder bleiben unbegrenzt aktiv. Formular und Backupvalidierung prüfen Monatsformat, echtes Kündigungsdatum und Beginn ≤ Ende. In der Übersicht werden nicht aktive Verträge markiert; historische Zahlungen bleiben erhalten. Für bestätigte CSV-Hinweise bleiben Vertragsdaten zunächst leer und können nachträglich bearbeitet werden.
+
+### 2026-11-18 – Vertragsstatus und frei werdende Monatsbeträge
+Unter Mehr → Fixkosten zeigt die Demo im ausgewählten Monat Vertragsstatus (aktiv, gekündigt und noch laufend, beendet; künftiger Beginn wird separat als „Beginnt YYYY-MM“ markiert) sowie bekannte Vertragsenden. Für jedes künftig endende Abo wird der **ab dem Folgemonat geplante** monatliche Entlastungsbetrag angezeigt. Das ist keine tatsächliche Gutschrift und berücksichtigt keine möglichen neuen Verträge. Die bestehenden Fixkosten bleiben bearbeitbar, historische Zahlungen erhalten.
+
+### 2026-11-18 – Sechs-Monats-Prognose
+Unter Mehr → Fixkosten werden ab dem ausgewählten Monat sechs Monatszeilen mit geplanten Einnahmen, aktiven Fixkosten, variablen Kategorienbudgets und rechnerischem Rest angezeigt. Vertragsbeginn und -ende gelten monatsgenau. Es gibt bewusst **keine automatische Fortschreibung** von Einnahmen- oder variablen Budgets auf Folgemonate; fehlende Planwerte können den Restbetrag irreführend machen und werden im UI ausdrücklich gekennzeichnet. Keine Kontostandsprognose, keine automatische Bankbuchung.
+
+### 2026-11-18 – Kategorienbudgets bewusst in den Folgemonat kopieren
+Unter Mehr → Kategorien kann die Nutzerin/der Nutzer per Schaltfläche und zusätzlicher Bestätigung alle positiven Budgets des ausgewählten Monats einmalig in den nächsten Kalendermonat übernehmen. Nur Kategorien ohne vorhandenen Budgetwert im Zielmonat werden ergänzt; vorhandene Zielwerte werden niemals überschrieben. Nach dem Kopieren öffnet die Ansicht den Zielmonat. Es gibt keine automatische Fortschreibung und keine Änderung von Buchungen, Fixkosten oder Kontoständen. Die PWA-Shell-Prüfung kontrolliert die Schaltfläche und den Nicht-Überschreiben-Schutz.
+
+### 2026-11-18 – Einnahmenplan bewusst in den Folgemonat kopieren
+Unter Finanzen → Monatsplan kann ein positiver geplanter Einnahmenbetrag nach ausdrücklicher Bestätigung einmalig in den nächsten Kalendermonat kopiert werden. Ein bereits vorhandener Zielmonatswert wird niemals überschrieben (auch 0 zählt als vorhandene Planung). Die Ansicht springt danach zum Zielmonat. Keine automatische Fortschreibung, keine Einnahmenbuchung und keine Veränderung des Kontostands. PWA-Regressionsprüfungen decken Schaltfläche und Nicht-Überschreiben-Schutz ab.
+
+### 2026-11-18 – Gesamte Monatsplanung übernehmen
+Unter Mehr → Kategorien kann die kombinierte Aktion „Gesamte Monatsplanung übernehmen“ nach Bestätigung den positiven Einnahmenplan und alle positiven Kategorienbudgets des gewählten Monats in den Folgemonat kopieren. Bereits vorhandene Zielwerte werden einzeln ausgespart; die Aktion kann deshalb auch nur einen Teil übernehmen. Sie speichert beide Arten in einem Schritt und öffnet den Zielmonat. Fixkosten werden nicht kopiert, sondern weiterhin aus den Vertragslaufzeiten berechnet. Keine Buchungen, keine automatische Fortschreibung, keine Kontostandsänderung.
+
+### 2026-11-18 – Vorschau vor kombinierter Monatsübernahme
+Die kombinierte Monatsübernahme zeigt vor dem Speichern einen Bestätigungsdialog mit Quell- und Zielmonat, dem Status des Einnahmenplans sowie jeder im Quellmonat belegten Kategorie: zu übernehmender Betrag oder vorhandener unveränderter Zielwert. Es werden nur tatsächlich fehlende positive Planwerte kopiert. Ein Abbruch verändert keine Daten. Der Dialog ist eine native Browser-Bestätigung (noch keine eigene barrierearme Vorschau-Komponente). Die PWA-Shell-Prüfung kontrolliert die Vorschau und explizite Bestätigung.
+
+### 2026-11-18 – Monatsübernahme als Vorschau in der App
+Die kombinierte Monatsübernahme nutzt nun statt `window.confirm` eine Vorschaukarte unter Mehr → Kategorien. Die Karte trennt „Wird übernommen“ (fehlende positive Einnahmen-/Kategorienplanwerte) und „Bleibt unverändert“ (bereits im Zielmonat vorhandene Werte). Die Aktionen „Übernahme bestätigen“ und „Abbrechen“ sind getrennt. Ohne übernehmbare Werte ist die Bestätigung deaktiviert; beim Bestätigen werden Quell-/Zielwerte erneut gelesen und ausschließlich fehlende Werte gespeichert. Ein Monatswechsel verwirft die Vorschau. Die einzelnen bisherigen Kopieraktionen bleiben bestehen.
+
+### 2026-11-18 – Monatsübernahme für 1 oder 3 Folgemonate
+Unter Mehr → Kategorien ist vor der kombinierten Monatsübernahme ein Zeitraum von einem oder drei Folgemonaten wählbar. Die Vorschau trennt für **jeden** Zielmonat übernommene und erhaltene Werte. Alle Zielmonate beziehen sich unabhängig auf den ausgewählten Ausgangsmonat; bereits bestehende Zielmonatswerte werden nicht überschrieben. Erst die Bestätigung speichert die fehlenden positiven Einnahmen-/Kategorienplanwerte gesammelt. Nach dem Speichern wird der letzte Zielmonat geöffnet. Kein automatischer Dauerauftrag und keine Buchungen.
+
+### 2026-11-18 – Planung für bis zu sechs Folgemonate
+Die kombinierte Monatsübernahme bietet nun 1, 3 oder 6 Folgemonate. Die Vorschau und die Speicherung behandeln jeden Zielmonat unabhängig und lassen bestehende Einnahmen- und Kategorienplanwerte (einschließlich 0 €) unberührt. Zusätzliche Berechnungstests prüfen den Jahreswechsel, die sechs Zielmonate und die unveränderte Behandlung vorhandener Werte. Keine automatischen Buchungen.
+
+### 2026-11-18 – Vorläufige CSV-Auswertung je Bankmonat
+Die lokale, schreibgeschützte CSV-Vorschau zeigt für die drei Monate des ausgewählten Fensters getrennt Einnahmen, Ausgaben, Saldo sowie berücksichtigte/ausgeschlossene Zeilen. Nur als `Neu`, `Planvorschlag` oder `Transferverdacht` klassifizierte Zeilen gehen in diese vorläufigen Summen ein. Duplikate, unklare und außerhalb des Fensters liegende Zeilen werden nicht gezählt; Transferverdacht muss vor einer verbindlichen Haushaltsauswertung geklärt werden. Kein Schreibimport, keine automatischen Fixkosten.
+
+### 2026-11-18 – Vorläufige Kategorienauswertung aus CSV
+In der lokalen CSV-Vorschau werden variable Ausgaben je Bankmonat mit konservativen Händler-Schlüsselwörtern nur dann Kategorien zugeordnet, wenn die jeweilige Haushaltskategorie existiert. Unbekannte Ausgaben bleiben „Nicht zugeordnet“. Erkannte wiederkehrende Fixkosten-Kandidaten und Transferverdacht werden getrennt ausgewiesen, ebenso ausgeschlossene Ausgaben. Es gibt keine automatische Buchung oder Kategorienübernahme; sämtliche Summen bleiben prüfbedürftig. Die Erkennung ist bewusst nicht vollständig und sollte vor realen Daten um eine manuelle Zuordnungsansicht ergänzt werden.
+
+### 2026-11-18 – Einzelne CSV-Ausgaben manuell kategorisieren
+Die schreibgeschützte CSV-Vorschau bietet pro geeigneter Ausgabe ein Auswahlfeld für bestehende Haushaltskategorien oder „Nicht zugeordnet“. Eine Korrektur überschreibt nur den lokalen Vorschlagswert im Arbeitsspeicher; die vorläufige Monatsauswertung wird neu berechnet. Fixkosten-Kandidaten, Transferverdacht und blockierte Zeilen sind von dieser manuellen Kategorienzuordnung ausgeschlossen. Beim Laden einer anderen CSV, Ändern von Zuordnungs-/Zeitraum-Einstellungen oder Verwerfen der Vorschau werden alle Korrekturen gelöscht. Keine Buchung und kein Speichern der CSV-Inhalte.
+
+### 2026-11-18 – Unregelmäßige wiederkehrende CSV-Ausgaben
+Zusätzlich zu strengen Dreimonats-Fixkostenkandidaten zeigt die lokale CSV-Vorschau gesonderte Prüfhinweise für dieselbe Beschreibung in mindestens zwei unterschiedlichen Monaten, jeweils nur eine Zahlung pro Monat und ähnlichen Buchungstag (maximal vier Tage Abstand). Abweichende Beträge oder nur zwei Monate begründen ausdrücklich keine Fixkostenanlage. Verdächtige Transfers, gesperrte und unklare Buchungen werden dafür nicht berücksichtigt. Nur Anzeige, keine automatische Übernahme; zusätzliche Tests prüfen diese Trennung.
+
+### 2026-11-18 – Monatsabstände bei CSV-Wiederholungen
+Wiederkehrende CSV-Ausgaben werden nur bei lückenlos aufeinanderfolgenden Kalendermonaten als monatliches Muster berücksichtigt. Die strenge Fixkosten-Vorschau verlangt genau drei unterschiedliche, aufeinanderfolgende Monate; schwächere Prüfhinweise benötigen mindestens zwei aufeinanderfolgende Monate. Dadurch erzeugen z. B. Zahlungen im September und November ohne Oktober keine monatlichen Muster. Regressionstests decken die Lücke und den gültigen Dreimonatsfall ab.
+
+### 2026-11-18 – Wochenendverschobene Monatsbuchungen
+Die CSV-Mustererkennung toleriert einen Unterschied von höchstens einem Buchungstag oder eine explizit plausibilisierte Verschiebung eines nominellen Samstag-/Sonntag-Termins auf den folgenden Montag (innerhalb desselben Monats). Größere unbegründete Tagessprünge gelten nicht mehr als monatlicher Fixkostenkandidat. Feiertagsverschiebungen werden nicht automatisch angenommen. Zusätzliche Tests prüfen einen Samstag-Montag-Fall und einen unbegründeten Datumssprung. Alle Ergebnisse bleiben Vorschläge ohne automatischen Buchungsimport.
+
+### 2026-11-18 – Variable Händler nicht als Fixkosten vorschlagen
+Die schreibgeschützte CSV-Wiederholungserkennung ignoriert bei Fixkosten- und unregelmäßigen Wiederholungshinweisen typische variable Einkaufsstellen (u. a. Supermärkte, Drogerien, Tankstellen, Tierbedarf), selbst wenn drei Zahlungen denselben Betrag und ähnliche Buchungstage haben. Die Zahlungen bleiben in der normalen Monats- und Kategorienauswertung. Die Händlerliste ist eine konservative Heuristik und kein Nachweis; es wird nichts automatisch gebucht. Tests prüfen, dass wiederholte Supermarktausgaben als Lebensmittel sichtbar bleiben.
+
+### 2026-11-18 – Umbuchungsverdacht getrennt von Haushaltsumsätzen
+Die schreibgeschützte Dreimonats-CSV-Auswertung nimmt als `Transferverdacht` markierte Zeilen nicht mehr in Einnahmen, Ausgaben und Monatsdifferenz auf. Sie weist mögliche Überträge je Monat getrennt als Einnahme-/Ausgabebetrag und Anzahl aus. Damit verzerren mögliche interne Kontoüberträge die Haushaltsauswertung nicht; die Klassifikation bleibt vorläufig und muss geprüft werden. Duplikate/unklare Zeilen bleiben ausgeschlossen, keine Buchungen werden ausgeführt. Ein Regressionstest prüft diese Summen.
+
+### 2026-11-18 – Kontrollabgleich für CSV-Monatsausgaben
+Die lokale CSV-Vorschau zeigt je Bankmonat einen Kontrollabgleich: kategorisierte variable Ausgaben + nicht zugeordnete Ausgaben + mögliche Fixkosten müssen den vorläufigen Haushaltsausgaben aus der Monatsauswertung entsprechen. Transferverdacht und ausgeschlossene Zeilen bleiben außerhalb beider Seiten. Eine Differenz wird ausdrücklich angezeigt statt verdeckt; keine automatische Korrektur oder Buchung. Tests decken exakten Abgleich und absichtlich inkonsistente Werte ab.
+
+### 2026-11-18 – Wiederkehrende interne Überträge nicht als Fixkosten
+Die strenge CSV-Fixkostenmustererkennung berücksichtigt nur Zeilen mit Status `Neu` oder `Planvorschlag`. Insbesondere wiederkehrende Zeilen mit `Transferverdacht` dürfen auch bei drei aufeinanderfolgenden Monaten, identischem Betrag und identischem Buchungstag keinen Fixkostenvorschlag auslösen. Ein Regressionstest mit drei monatlichen Sparüberträgen schützt diese Trennung. Keine automatische Buchung oder Persistierung.
+
+### 2026-11-18 – Datenqualität je CSV-Bankmonat
+Die CSV-Vorschau weist je Monat gesondert aus, ob keine CSV-Umsätze vorliegen, ungeklärte/ausgeschlossene Zeilen oder mögliche Umbuchungen offen sind, oder keine offenen Prüfposten festgestellt wurden. Der Hinweis ist ausdrücklich keine Vollständigkeitsgarantie für einen Bankauszug; auch ein rechnerisch korrekter Kontrollabgleich beweist nicht, dass die Bankdatei vollständig ist. Tests prüfen leere, offene und ohne offene Prüfposten dargestellte Monate. Keine Buchung, keine Speicherung.
+
+### 2026-11-18 – Paginierte manuelle CSV-Kategorienzuordnung
+Bei mehr als 100 geeigneten Ausgaben zeigt die Vorschau die Anzahl und Seitenposition sowie Navigation für jeweils 100 Zeilen. Alle geeigneten CSV-Ausgaben können so nacheinander manuell einer bestehenden Kategorie oder „Nicht zugeordnet“ zugewiesen werden. Die Monatsauswertung berücksichtigt auch Zeilen auf anderen Seiten; Zuordnungen bleiben ausschließlich im Arbeitsspeicher. Bei neuer Datei oder veränderten CSV-Einstellungen werden Zuordnungen und Seitenauswahl zurückgesetzt. Keine automatische Buchung.
+
+### 2026-11-18 – Dreimonatsvergleich variabler CSV-Kategorien
+Die lokale Vorschau zeigt je variabler Kategorie die Beträge der drei ausgewählten Bankmonate und den arithmetischen Durchschnitt (in Cent gerundet). Manuelle Kategorienzuordnungen wirken sofort auf den Vergleich. Bei leeren Monaten oder offenen Prüfposten wird ausdrücklich vor der Verwendung des Durchschnitts als Budgetwert gewarnt. Auch ohne Warnung ist die Vollständigkeit der CSV-Datei nicht nachgewiesen. Der Vergleich ist rein lesend, ohne Budgetübernahme oder Buchung; Regressionstests prüfen die Berechnung und Warnung.
+
+### 2026-11-18 – Abdeckung der Kategorie-Durchschnitte transparent machen
+Der Dreimonatsvergleich weist jetzt zusätzlich die über alle betrachteten Monate nicht zugeordneten Ausgaben und die getrennt behandelten möglichen Fixkosten aus. So sind Kategorien-Durchschnitte nicht irrtümlich als vollständige Haushaltsausgaben interpretierbar. Eine leere Eingabe verursacht keine Division durch null. Tests prüfen die gesonderten Summen und den leeren Fall. Alle Werte bleiben vorläufig und rein lokal.
+
+### 2026-11-18 – CSV-Zeilen ohne Monatszuordnung sichtbar
+Die lokale Vorschau zeigt zusätzlich zu den Monatsqualitätsindikatoren, wie viele CSV-Zeilen unklar sind (auch fehlende/ungültige Datumsangaben), außerhalb des Dreimonatsfensters liegen oder vor beziehungsweise am Startsaldo-Stichtag ausgeschlossen wurden. Diese Zeilen dürfen nicht stillschweigend in Monatszahlen verschwinden. Bei unklaren Zeilen wird der Kategorie-Dreimonatsvergleich ausdrücklich als unvollständig markiert. Außerhalb des Fensters liegende Zeilen sind hingegen nicht automatisch ein Fehler. Regressionstests prüfen Zähler und leere Eingabe. Keine automatische Buchung oder Speicherung.
+
+### 2026-11-18 – Unklare CSV-Zeilen nach Datumsqualität aufschlüsseln
+Der Zähler für unklare CSV-Zeilen unterscheidet jetzt Zeilen ohne gültiges Datum und solche mit gültigem Datum, aber weiteren ungültigen Angaben. Dadurch lassen sich Fehler in der Datumsspalte gezielter von anderen CSV-Problemen unterscheiden. Der Kategorienvergleich bleibt bei jeglichen unklaren Zeilen als unsicher gekennzeichnet. Regressionstests decken beide Fälle ab. Keine automatische Buchung oder Speicherung.
+
+### 2026-11-18 – Gründe unklarer CSV-Zeilen zählen
+Zusätzlich zur Trennung nach gültigem/ungültigem Datum zeigt die lokale Vorschau jetzt gruppierte Begründungen aller `Unklar`-Zeilen mit Anzahl. Fehlende Gründe werden als solche ausgewiesen; angezeigte Texte werden HTML-escaped. Damit lassen sich problematische CSV-Spalten oder ungültige Werte gezielt identifizieren. Tests prüfen Gruppierung, Zählung und die bisherige Statusaufschlüsselung. Keine Buchung oder Speicherung.
+
+### 2026-11-18 – Sichere Gruppierung beliebiger CSV-Fehlertexte
+Die Gruppierung von `Unklar`-Begründungen verwendet eine `Map`, damit auch spezielle Eigenschaftsnamen wie `__proto__` oder `constructor` als normale Textwerte gezählt werden. Regressionstests prüfen die korrekte Anzahl und Reihenfolge. Keine Änderung an Buchungs- oder Speicherlogik.
+
+### 2026-11-18 – Datenqualitätswarnung im Kategorienvergleich präzisiert
+Der Kategorienvergleich nennt jetzt konkrete leere/ungeklärte Bankmonate, wenn die Monatsprüfung diese ermittelt. Unklare CSV-Zeilen, die keinem Monat sicher zugeordnet werden können, werden dagegen ausdrücklich separat ausgewiesen; die Warnung behauptet für sie keine bestimmte Monatszugehörigkeit. Tests prüfen die Liste betroffener Monate. Der rechnerische Durchschnitt bleibt ein unverbindlicher lokaler Hinweis, ohne Budgetübernahme.
+
+### 2026-11-18 – Unklare Zeilen mit gültigem Datum nicht als undatiert behandeln
+Die CSV-Qualitätsanzeige unterscheidet nun korrekt: Unklare Zeilen mit gültigem Datum sind bereits im betroffenen Bankmonat als offene Prüfposten enthalten; nur Zeilen ohne gültiges Datum können keinem Monat zugeordnet werden und lösen die zusätzliche globale Warnung im Kategorienvergleich aus. Überschrift und Hilfetext wurden entsprechend präzisiert, statische Regressionstests aktualisiert. Keine Änderung an Buchungs- oder Speicherlogik.
+
+### 2026-11-18 – Offene CSV-Prüfposten je Bankmonat aufgeschlüsselt
+Die Monatsdatenqualität zeigt bei offenen Prüfposten neben der Gesamtzahl nun gesondert Duplikatverdacht, unklare Zeilen und Umbuchungsverdacht sowie gegebenenfalls sonstige Ausschlüsse. Diese Beträge bleiben wie zuvor aus der vorläufigen Haushaltsauswertung ausgeschlossen. Regressionstests prüfen die Aufschlüsselung und den weiterhin konservativen Qualitätsstatus. Keine automatische Buchung.
+
+### 2026-11-18 – Nicht zugeordnete Ausgaben je Bankmonat anzeigen
+Im Dreimonats-Kategorienvergleich werden nicht zugeordnete variable Ausgaben nun sowohl insgesamt als auch für jeden betroffenen Bankmonat ausgewiesen. So wird sichtbar, welche Monate für eine aussagekräftige Kategorienplanung noch manuell bearbeitet werden sollten. Tests prüfen die Monatsaufteilung. Die Zuordnung bleibt flüchtig und die Vorschau rein lokal.
+
+### 2026-11-18 – Spannweite im Kategorien-Dreimonatsvergleich
+Der lokale Kategorienvergleich zeigt neben dem arithmetischen Durchschnitt den niedrigsten und höchsten vorläufig zugeordneten Monatsbetrag je Kategorie. Das macht Schwankungen sichtbar, ohne daraus eine Prognose oder Budgetempfehlung abzuleiten. Monate ohne Zahlungen in einer Kategorie gehen mit null in die Spannweite ein; unvollständige Bankmonate bleiben gesondert gekennzeichnet. Regressionstests prüfen Minimum, Maximum und Differenz.
+
+### 2026-11-18 – Median im Dreimonatsvergleich
+Der lokale Kategorienvergleich zeigt zusätzlich zum Durchschnitt und zur Spannweite den Median der vorläufig zugeordneten Monatsausgaben. Er ist bei einzelnen hohen Ausreißern aussagekräftiger als der Durchschnitt, bleibt aber wegen möglicher CSV-Lücken und ungeklärter Umsätze ein unverbindlicher Orientierungswert. Tests prüfen Ausreißer, Nullmonate und die Berechnung bei gerader Monatsanzahl. Keine automatische Budgetübernahme.
+
+### 2026-11-18 – Anzahl nicht zugeordneter Ausgabenzeilen
+Die Kategorienvorschau zählt nun pro Bankmonat nicht nur den Betrag, sondern auch die Zahl der noch nicht kategorisierten variablen Ausgabenzeilen. Die Dreimonatsübersicht zeigt diese Zahl neben dem jeweiligen Monatsbetrag, damit der Umfang der manuellen Nacharbeit sichtbar wird. Regressionstests prüfen die Monatswerte. CSV-Daten und manuelle Zuordnungen bleiben rein lokal und flüchtig.
+
+### 2026-11-18 – Gesamtzahl offener Kategorienzuordnungen
+Der Dreimonatsvergleich summiert nun auch die Anzahl nicht kategorisierter variabler Ausgabenzeilen über alle drei Bankmonate. Der Gesamtzähler ergänzt die bereits vorhandene Betrags- und Monatsübersicht und hilft, den manuellen Zuordnungsaufwand einzuschätzen. Tests prüfen die Summierung. Keine dauerhafte Speicherung oder automatische Buchung.
+
+### 2026-11-18 – Filter für nicht kategorisierte CSV-Ausgaben
+Die manuelle Kategorienzuordnung bietet jetzt einen umschaltbaren Filter „Nur nicht zugeordnete zeigen“. Er berücksichtigt vorhandene Händler-Vorschläge und flüchtige manuelle Änderungen, setzt die Seitenposition beim Umschalten zurück und paginiert die gefilterten Zeilen weiterhin in 100er-Schritten. Ein Status zeigt die Anzahl sichtbarer und insgesamt zuordenbarer Zeilen. Der Filter beeinflusst weder die Monatsberechnung noch die Buchungsdaten; bei CSV-/Einstellungswechsel und Zurücksetzen wird er zurückgesetzt.
+
+### 2026-11-18 – Offenen Betrag direkt im Kategorienfilter anzeigen
+Bei aktiviertem Filter „Nur nicht zugeordnete zeigen“ nennt der Status neben der Zahl sichtbarer Zeilen auch deren summierten Ausgabenbetrag. Die Summe berücksichtigt die gesamte gefilterte Menge, nicht nur die aktuelle 100er-Seite, und wird nach manuellen Zuordnungen neu berechnet. Ohne Filter bleibt die normale Zeilenzählung sichtbar. Keine Speicherung oder automatische Budgetübernahme.
+
+### 2026-11-18 – Verständlicher Leerzustand des Kategorienfilters
+Wenn „Nur nicht zugeordnete zeigen“ keine Ausgaben mehr findet, erklärt die Vorschau ausdrücklich, dass alle aktuell zuordenbaren Ausgaben eine Kategorie haben, die Händler-Vorschläge aber weiterhin geprüft werden sollten. Das ist keine Aussage über die Vollständigkeit der Bankdatei oder die Richtigkeit aller Zuordnungen. Statische Regressionstests prüfen den Leerzustand.
+
+### 2026-11-18 – Manuelle Kategorien und ungeprüfte Händler-Vorschläge unterscheiden
+Der Status der CSV-Kategorienbearbeitung zeigt nun getrennte Zähler für explizit manuell zugeordnete Ausgabenzeilen und Zeilen mit bloßem, ungeprüftem Händlervorschlag. Manuell auf „Nicht zugeordnet“ gesetzte Zeilen zählen zu keinem der beiden Zähler. Die Zahlen beziehen sich auf alle zuordenbaren Ausgaben, unabhängig von Filter und 100er-Seitennavigation. Die Zuordnungen bleiben flüchtig und werden nicht automatisch als bestätigte Budgetwerte übernommen.
+
+### 2026-11-18 – Restliche Händler-Vorschläge im Leerzustand
+Der Leerzustand des Filters „Nur nicht zugeordnete zeigen“ weist jetzt auf die genaue Zahl verbleibender ungeprüfter Händler-Vorschläge hin. Falls keine vorhanden sind, wird dies ausdrücklich gesagt. Zusätzlich wird klargestellt, dass die Vollständigkeit der Bankdatei damit nicht bestätigt ist. Der Filter und seine Meldung ändern keine Buchungs- oder Budgetdaten.
+
+### 2026-11-18 – CSV-Beträge gegen stille Fehlinterpretation gehärtet
+
+Code-Review der lokalen, nicht buchenden CSV-Vorschau: Die bisherige Betragsfunktion entfernte EUR/€ und Leerzeichen auch zwischen Ziffern. Dadurch konnten defekte Bankwerte (z. B. 12EUR34 oder 1 2,50) zu gültig scheinenden Cents werden. Die Prüfung akzeptiert Währungssymbole jetzt nur am Anfang oder Ende (auch nach einem Vorzeichen) und Leerzeichen als Tausendertrenner nur in vollständigen Dreiergruppen; mehrdeutige Eingaben bleiben Unklar. Positive und negative Eurobeträge mit regulärer Tausendertrennung bleiben unterstützt. Regressionstests schützen die Einlesegrenze und den schreibgeschützten Importplan. Keine Buchungen, Saldenänderung, Produktivfreigabe oder echte Finanzdaten. iPhone-/Android-Praxistests weiter offen.

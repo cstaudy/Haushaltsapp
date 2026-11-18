@@ -954,3 +954,31 @@ Noch nicht implementiert: CSV-Import, Personen-/Transfermodell, wiederkehrende E
 ## 2026-11-18 – Interne Umbuchungen (erste Umsetzung)
 
 Commit `178e200`: In der Kontenverwaltung können manuelle interne Umbuchungen mit zwei verschiedenen vorhandenen Konten, Betrag, Datum und optionaler Notiz erfasst und wieder gelöscht werden. Die Transferdatensätze liegen separat in `data.transfers`; `accountMovement` berücksichtigt sie mit negativem Betrag am Quellkonto und positivem Betrag am Zielkonto. Monats-Einnahmen und -Ausgaben werden weiterhin nur aus tatsächlichen `data.entries` berechnet; Transfers verändern daher keine Haushaltssummen. Ein Konto mit bestehenden Transfers kann nicht gelöscht werden. Die bestehende Backup-Prüfung validiert die Transferstruktur, ältere Backups ohne Transfers bleiben zulässig. Statische Prüfungen in `scripts/check-pwa.cjs` (`7f09528`). **Offen:** Transfers bearbeiten, echte CSV-Importvorschau, Stichtagslogik für historische Kontostände, dynamische und iPhone-Safari-Tests. Keine echte Überweisung.
+
+## 2026-11-18 – CSV-Umsätze: lokale, nicht buchende Prüfansicht
+
+**Erledigt auf Branch `feature/csv-local-preview-2026-11-18`:**
+- Unter **Mehr → Konten** neue CSV-Vorschau als reine clientseitige Dateiverarbeitung (`public-demo/csv-preview.js`) ergänzt; eine CSV-Datei wird weder hochgeladen noch gespeichert und verändert keine Haushaltsdaten.
+- Maximal 1 MB, 3000 Datenzeilen, 40 Spalten und 500 Zeichen je Feld; parserseitige Ablehnung kaputter Quoting-Strukturen, lokale Beträge in ganzzahligen Cents und gültige Kalendertage.
+- Freie Auswahl von Semikolon, Komma oder Tabulator und ausdrückliche Spaltenzuordnung für Buchungsdatum, Verwendungszweck, signierten Betrag oder getrennte Soll-/Haben-Spalten. Kein automatisches Erraten bankabhängiger CSV-Header.
+- Auswahl eines bestehenden Haushaltskontos und eines Endmonats mit angezeigtem Drei-Monats-Fenster; getrennte Kennzeichnung `Neu`, `Duplikatverdacht`, `Transferverdacht`, `Planvorschlag`, `Unklar` und `Außerhalb Zeitraum`. Keine automatische Entscheidung bei Unsicherheit.
+- Unit-Testdatei `scripts/csv-preview.test.cjs` und CI-Aufruf in `.github/workflows/project-quality.yml` ergänzt; Syntaxcheck für neues Browser-Skript. **CI bestätigt:** Push [44255371529](https://github.com/cstaudy/Haushaltsapp/actions/runs/44255371529) und PR [44255396439](https://github.com/cstaudy/Haushaltsapp/actions/runs/44255396439) erfolgreich (Backend, PWA/JavaScript-Syntax, CSV-Tests). **Gerätetests weiterhin offen.**
+- `public-demo/service-worker.js` lädt das neue Skript offline mit neuem Cache-Namen.
+
+**Nicht erledigt / als Nächstes:**
+1. Erfolgreichen CI-Status des PR nachweisen und manuelle Safari-/Android-Tests mit ausgedachten CSV-Dateien durchführen; Fehlerszenarien (Kodierung, Dezimalzeichen, Zeilenumbrüche, leere Daten) abdecken.
+2. Stichtagsmodell für Konto-Anfangssaldo, Kontoauszug-Zeiträume und schreibgeschützte Importmetadaten festlegen. Keine historischen Bankumsätze unkontrolliert auf den aktuellen Kontostand aufaddieren.
+3. Eindeutige, persistente Import-IDs und Quellfingerprints, Duplikatabgleich über wiederholte Importe, explizite Vorschau-Freigabe und sichere Undo-/Backup-Logik vor **jedem** echten CSV-Import entwickeln.
+4. Buchungen aus Kontoauszügen niemals als zusätzliche Einnahmen/Ausgaben zählen, wenn sie bereits als Beleg- oder manuelle Buchung vorhanden sind; interne Transfers nie als Haushaltsaufwand.
+5. Nur fiktive Daten in der Demo; echte Kontodaten, Bank-Login und Online-Bankanbindung bleiben ausgeschlossen.
+
+### Fortsetzung 2026-11-18 – Kodierung, doppelte CSV-Zeilen und Startsaldo
+- Zeichensatz-Auswahl UTF-8, Windows-1252, ISO-8859-1 für ältere Bankexporte; ungültige UTF-8-Daten werden ausdrücklich abgelehnt.
+- Identische CSV-Umsätze innerhalb eines Imports erhalten `Duplikatverdacht` statt mehrfach `Neu`.
+- Optionaler, nur für die Vorschau gültiger Startsaldo-Stichtag: ältere und stichtagsgleiche Umsätze werden als `Vor Startsaldo` markiert. Keine Speicherung, kein Schreibimport.
+- Zusätzliche Regressionstests für Kodierung, CSV-interne Duplikate und Stichtagsgrenze.
+- Offen: persistente Quellidentität, sichere Rückabwicklung, Stichtagsdatenmodell und bestätigter Import.
+
+### 2026-11-18 – CSV-Beträge gegen stille Fehlinterpretation gehärtet
+
+Code-Review der lokalen, nicht buchenden CSV-Vorschau: Die bisherige Betragsfunktion entfernte EUR/€ und Leerzeichen auch zwischen Ziffern. Dadurch konnten defekte Bankwerte (z. B. 12EUR34 oder 1 2,50) zu gültig scheinenden Cents werden. Die Prüfung akzeptiert Währungssymbole jetzt nur am Anfang oder Ende (auch nach einem Vorzeichen) und Leerzeichen als Tausendertrenner nur in vollständigen Dreiergruppen; mehrdeutige Eingaben bleiben Unklar. Positive und negative Eurobeträge mit regulärer Tausendertrennung bleiben unterstützt. Regressionstests schützen die Einlesegrenze und den schreibgeschützten Importplan. Keine Buchungen, Saldenänderung, Produktivfreigabe oder echte Finanzdaten. iPhone-/Android-Praxistests weiter offen.
