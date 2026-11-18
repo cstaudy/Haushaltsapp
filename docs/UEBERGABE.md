@@ -861,3 +861,6 @@ Die kombinierte Monatsübernahme bietet nun 1, 3 oder 6 Folgemonate. Die Vorscha
 
 ### 2026-11-18 – Vorläufige CSV-Auswertung je Bankmonat
 Die lokale, schreibgeschützte CSV-Vorschau zeigt für die drei Monate des ausgewählten Fensters getrennt Einnahmen, Ausgaben, Saldo sowie berücksichtigte/ausgeschlossene Zeilen. Nur als `Neu`, `Planvorschlag` oder `Transferverdacht` klassifizierte Zeilen gehen in diese vorläufigen Summen ein. Duplikate, unklare und außerhalb des Fensters liegende Zeilen werden nicht gezählt; Transferverdacht muss vor einer verbindlichen Haushaltsauswertung geklärt werden. Kein Schreibimport, keine automatischen Fixkosten.
+
+### 2026-11-18 – Vorläufige Kategorienauswertung aus CSV
+In der lokalen CSV-Vorschau werden variable Ausgaben je Bankmonat mit konservativen Händler-Schlüsselwörtern nur dann Kategorien zugeordnet, wenn die jeweilige Haushaltskategorie existiert. Unbekannte Ausgaben bleiben „Nicht zugeordnet“. Erkannte wiederkehrende Fixkosten-Kandidaten und Transferverdacht werden getrennt ausgewiesen, ebenso ausgeschlossene Ausgaben. Es gibt keine automatische Buchung oder Kategorienübernahme; sämtliche Summen bleiben prüfbedürftig. Die Erkennung ist bewusst nicht vollständig und sollte vor realen Daten um eine manuelle Zuordnungsansicht ergänzt werden.
