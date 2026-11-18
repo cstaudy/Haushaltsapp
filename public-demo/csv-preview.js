@@ -665,6 +665,8 @@
             (state.categoryUnassignedOnly?' Offener Betrag: '+(visibleUnassignedAmount/100).toLocaleString('de-AT',{style:'currency',currency:'EUR'})+'.':'')+
             (visibleCategoryRows.length>100?' Seite '+(state.categoryPage+1)+' von '+categoryPageCount+'.':'')+
             ' Alle Ausgaben bleiben in der Monatsauswertung enthalten.</p>'+
+          (state.categoryUnassignedOnly && !visibleCategoryRows.length ?
+            '<p role="status">Alle zuordenbaren Ausgaben haben eine Kategorie. Die Vorschläge bitte trotzdem prüfen.</p>' : '')+
           visibleCategoryRows.slice(state.categoryPage*100,(state.categoryPage+1)*100).map(item => {
             const suggestion = suggestExpenseCategory(item.label,state.data.categories || []);
             const chosen = Object.hasOwn(state.categoryOverrides,item.number) ? state.categoryOverrides[item.number] : suggestion || '';
