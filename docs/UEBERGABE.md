@@ -831,3 +831,6 @@ Erkannte monatliche CSV-Kandidaten haben jetzt eine Aktion „Als Fixkosten vors
 
 ### 2026-11-18 – Vertragslebenszyklus in Fixkostenplänen
 Fixkosten haben jetzt optionale Felder `startMonth` (erster geplanter Monat), `cancelledAt` (Datum der Kündigung, rein informativ) und `endMonth` (letzter geplanter Monat). Nur Beginn und Ende beeinflussen die Monatsplanung; die Kündigung allein beendet keine Abbuchung. Alte Fixkosten ohne Felder bleiben unbegrenzt aktiv. Formular und Backupvalidierung prüfen Monatsformat, echtes Kündigungsdatum und Beginn ≤ Ende. In der Übersicht werden nicht aktive Verträge markiert; historische Zahlungen bleiben erhalten. Für bestätigte CSV-Hinweise bleiben Vertragsdaten zunächst leer und können nachträglich bearbeitet werden.
+
+### 2026-11-18 – Vertragsstatus und frei werdende Monatsbeträge
+Unter Mehr → Fixkosten zeigt die Demo im ausgewählten Monat Vertragsstatus (aktiv, gekündigt und noch laufend, beendet; künftiger Beginn wird separat als „Beginnt YYYY-MM“ markiert) sowie bekannte Vertragsenden. Für jedes künftig endende Abo wird der **ab dem Folgemonat geplante** monatliche Entlastungsbetrag angezeigt. Das ist keine tatsächliche Gutschrift und berücksichtigt keine möglichen neuen Verträge. Die bestehenden Fixkosten bleiben bearbeitbar, historische Zahlungen erhalten.
