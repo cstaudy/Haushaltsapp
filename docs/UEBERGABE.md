@@ -1,6 +1,6 @@
 # Projektübergabe – immer aktuell halten
 
-**Stand:** 2026-11-16. **Branch:** `main`. **Repository:** `cstaudy/Haushaltsapp`.
+**Stand:** 2026-11-18. **Branch:** `feature/csv-local-preview-2026-11-18` (Entwicklungsstand, nicht gemergt). **Repository:** `cstaudy/Haushaltsapp`.
 
 ## Auftrag und unveränderliche Produktentscheidungen
 
@@ -746,3 +746,13 @@ Umgesetzt in `public-demo/index.html` (`db92fe4c06d27066eba8ad51f21c82913798d448
 ## 2026-11-17 – Beleg direkt einem Fixkostenplan zuordnen
 
 In der Belegprüfung gibt es jetzt die optionale Auswahl „Fixkostenplan“ (`a2106397`). Beim Speichern wird `fixedId` nur übernommen, wenn die referenzierte Planposition existiert. Die Zahlung bleibt **ein einziger** Ausgabeneintrag; die Plan-/Ist-Auswertung liest dieselbe Buchung. In der manuellen Bearbeitung ist eine Fixkostenzuordnung für Einnahmen ausdrücklich gesperrt. Die aktuelle Monatsanzeige nutzt das lokale Jahr/den lokalen Monat statt UTC. Ergänzte statische Tests (`3ac2a966`). Noch nicht auf iPhone Safari/PWA oder Android praktisch getestet. Offene Punkte: eine verlässliche eindeutige Buchungsidentität beim künftigen read-only Bankimport, Löschung/Umbenennung verknüpfter Pläne, Belegbildspeicherung und Zeitraumauswahl.
+
+## 2026-11-18 – Erster lokaler Bank-CSV-Prüfschritt (Feature-Branch)
+
+**Branch:** `feature/csv-local-preview-2026-11-18`. **Dateien:** `public-demo/csv-preview.js`, `public-demo/index.html`, `public-demo/service-worker.js`, `scripts/csv-preview.test.cjs`, `.github/workflows/project-quality.yml`, diese Übergabe und `docs/ENTWICKLUNGSPLAN.md`. **Commits (Code):** `e55845c`, `605b2c8`, `56503f5`, `38e82e2`, `a58f560`, `007d213`, `e8744c0`.
+
+**Ergebnis:** In **Mehr → Konten** der öffentlichen lokalen Beispiel-Demo ist ein ausschließlich lesender CSV-Auszug-Prüfbereich integriert. CSV-Dateien bis 1 MB / 3000 Datenzeilen werden nur im Browser-Arbeitsspeicher verarbeitet, mit wählbarem Trennzeichen (Semikolon, Komma, Tabulator), expliziter Zuordnung von Datum, Verwendungszweck und Betrag oder Soll/Haben, manuell ausgewähltem Haushaltskonto und einem frei ausgewählten Dreimonatsfenster. Datums- und Cent-Betragsparser lehnen mehrdeutige Eingaben ab, auch beschädigte Anführungszeichen und überlange Felder. Jede Zeile erhält einen unverbindlichen Hinweis: Neu, Duplikatverdacht, Transferverdacht, Planvorschlag, Unklar oder Außerhalb Zeitraum. Bestehende Buchungen, Kontostände, Transfers und Planwerte werden **nicht** verändert: kein Übernehmen-Knopf, keine automatische Buchung, keine externe Anfrage, keine Bankanmeldung und keine echte Überweisung. Der Service Worker nimmt die neue statische Datei in die Offline-Hülle auf und wechselt die Cache-Version.
+
+**Teststatus:** Automatisierte Node-Tests in `scripts/csv-preview.test.cjs` und die Ausführung im Workflow `Project quality checks` sind eingerichtet. Erfolg oder CI-/Geräte-Abnahme erst nach tatsächlicher Prüfung behaupten. Nur fiktive CSV-Testdaten verwenden. Die öffentliche Demo ist weder verschlüsselte Finanzdatenablage noch echtes Bankinterface.
+
+**Offene Risiken/Nächster Schritt:** CSV-Formate unterschiedlicher Banken (inkl. Kodierung, Vorzeichen, mehrzeiliger Verwendungszwecke, separater Wertstellungsdaten) praktisch mit künstlichen Belegen vergleichen; dann ausdrücklich bestätigten, idempotenten Import mit eindeutiger Quellkonto-/Bankumsatzkennung, Backup-/Rückgängig-Semantik und historischem **Startsaldo-Stichtag** entwerfen. Ohne diese Sperren **keine Übernahme** in `data.entries`. Weiterhin Safari/iPhone, Android, Offline und Datenschutz prüfen.
