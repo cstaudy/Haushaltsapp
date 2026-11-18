@@ -415,3 +415,8 @@
 - Die Startseite zeigt erfasste Einnahmen des ausgewählten Monats nach Inhaber des zugeordneten Kontos: Person A, Person B, Gemeinsam oder Nicht zugeordnet. Unbekannte Konten werden nicht willkürlich einer Person zugewiesen.
 - Die Zahlen sind reine lokale Ist-Buchungen; es wird weder ein gemeinsamer Haushaltsanspruch noch eine Freigabe daraus abgeleitet. Person A/B bleiben Demo-Platzhalter, nicht Max/Laura-Logins. Private Daten sind in dieser Browser-Demo nicht durch Anmeldung getrennt.
 - PWA-Shell-Assertion ergänzt und Inline-JavaScript auf Syntax geprüft. Vollständige CI und visueller Browsertest stehen aus.
+
+## Manuelle Sparziele in der Browser-Demo (2026-11-18)
+- Die Startseite bietet nun Sparziele mit Name, Zielbetrag, manuell eingetragenem bereits zurückgelegtem Betrag und Fortschrittsbalken. Ziele können angelegt und nach Bestätigung entfernt werden.
+- Speicherung im bisherigen lokalen Demodatensatz unter `savingsGoals`; keine Bankbuchung, keine automatische Abbuchung, keine Kontostandsänderung und keine behauptete sichere Trennung der Nutzer. Bei fehlgeschlagener Speicherung wird die Änderung zurückgenommen.
+- Fehlerhafte Sparziel-Datensätze werden bei der Anzeige übersprungen, neue IDs vermeiden vorhandene numerische IDs. PWA-Shell-Assertions ergänzt; Inline-JavaScript-Syntax geprüft, aber noch kein vollständiger Browser-/CI-Test.
