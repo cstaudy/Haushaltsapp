@@ -313,6 +313,7 @@ assert.match(csvPreviewSource,/function reconcileExpenseMonths\(/);
 assert.match(csvPreviewSource,/function summarizeCategoryTrends\(/);
 assert.match(csvPreviewSource,/Kategorienvergleich · drei Bankmonate/);
 assert.match(csvPreviewSource,/Spannweite:/);
+assert.match(csvPreviewSource,/Median /);
 assert.match(csvPreviewSource,/trends\.unassignedMonths\.map/);
 assert.match(csvPreviewSource,/unklare CSV-Zeile\(n\) ohne gültiges Datum, die nicht sicher einem Monat zugeordnet werden können/);
 assert.match(csvPreviewSource,/if \(unallocated\.undated\) trends\.incomplete=true/);
@@ -420,6 +421,18 @@ assert.equal(csvHelper.detectIrregularRecurringExpenses(groceryRepeat,categoryFi
   'Repeated supermarket shopping must not be labeled a recurring-payment hint');
 assert.equal(csvHelper.summarizeExpenseCategories(groceryRepeat,categoryFixture,irregularConfig)
  .find(x=>x.month==='2026-11').categories.Lebensmittel,3000);
+const outlierTrend=csvHelper.summarizeCategoryTrends([
+ {month:'2026-09',categories:{Freizeit:5000}},
+ {month:'2026-10',categories:{Freizeit:6000}},
+ {month:'2026-11',categories:{Freizeit:40000}}
+],[{month:'2026-09',ready:true},{month:'2026-10',ready:true},{month:'2026-11',ready:true}]);
+assert.equal(outlierTrend.rows[0].median,6000);
+assert.equal(outlierTrend.rows[0].average,17000);
+const evenTrend=csvHelper.summarizeCategoryTrends([
+ {month:'2026-09',categories:{Freizeit:100}},
+ {month:'2026-10',categories:{Freizeit:200}}
+],[{month:'2026-09',ready:true},{month:'2026-10',ready:true}]);
+assert.equal(evenTrend.rows[0].median,150);
 const qualityBreakdown=csvHelper.assessMonthlyCoverage([{
  month:'2026-11',reviewed:2,excluded:3,transferCount:1,duplicateCount:2,unclearCount:1
 }])[0];
@@ -477,6 +490,8 @@ assert.equal(trend.rows.find(x=>x.category==='Lebensmittel').average,2000);
 assert.equal(trend.rows.find(x=>x.category==='Lebensmittel').minimum,1000);
 assert.equal(trend.rows.find(x=>x.category==='Lebensmittel').maximum,3000);
 assert.equal(trend.rows.find(x=>x.category==='Lebensmittel').range,2000);
+assert.equal(trend.rows.find(x=>x.category==='Lebensmittel').median,2000);
+assert.equal(trend.rows.find(x=>x.category==='Haustiere').median,0);
 assert.equal(trend.rows.find(x=>x.category==='Haustiere').minimum,0);
 assert.equal(trend.rows.find(x=>x.category==='Haustiere').maximum,300);
 assert.equal(trend.rows.find(x=>x.category==='Haustiere').average,100);
