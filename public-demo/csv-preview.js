@@ -194,6 +194,38 @@
     for (const item of items) counts[item.status] = (counts[item.status] || 0) + 1;
     return {items, counts, start, end};
   }
+  // Nur Hinweise auf mögliche monatliche Fixkosten, niemals automatische Anlage.
+  // Mindestens drei unterschiedliche Monate, gleicher Betrag und ähnlicher Buchungstag.
+  function detectRecurringExpenses(table, data, config) {
+    const review = reviewRows(table, data, config);
+    const groups = new Map();
+    for (const item of review.items) {
+      if (item.type !== 'expense' || !item.date || !item.label || !item.amount ||
+          item.status === 'Unklar' || item.status === 'Vor Startsaldo' ||
+          item.status === 'Außerhalb Zeitraum' || item.status === 'Duplikatverdacht') continue;
+      const key = JSON.stringify([String(config.accountId), normalize(item.label), item.amount]);
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(item);
+    }
+    const suggestions = [];
+    for (const items of groups.values()) {
+      const months = new Map();
+      for (const item of items) {
+        const month = item.date.slice(0, 7);
+        if (!months.has(month)) months.set(month, []);
+        months.get(month).push(item);
+      }
+      if (months.size < 3 || [...months.values()].some(rows => rows.length !== 1)) continue;
+      const dates = [...months.values()].map(rows => rows[0].date).sort();
+      const days = dates.map(date => Number(date.slice(8)));
+      if (Math.max(...days) - Math.min(...days) > 4) continue;
+      const first = items[0];
+      suggestions.push({label:first.label, amount:first.amount, accountId:String(config.accountId),
+        months:dates.map(date => date.slice(0, 7)), dates, frequency:'monthly',
+        confidence:'Hinweis', status:'Prüfen', createPerformed:false});
+    }
+    return suggestions.sort((a,b) => a.label.localeCompare(b.label, 'de-AT'));
+  }
   // Deterministischer, schreibgeschützter Importplan. Nur eindeutig neue Umsätze
   // sind Kandidaten; kein Persistieren, keine Saldenänderung, keine Freigabe.
   function buildImportPlan(table, data, config) {
@@ -377,7 +409,7 @@
     const slot = root && root.document.getElementById('csv-preview-root');
     if (slot) slot.outerHTML = renderCard();
   }
-  const api = {parseCsv, decodeCsv, parseAmount, parseDate, monthRange, reviewRows, buildImportPlan, reviewAgainstJournal, buildAuditSummary, validateJournal, previewJournalRestore, canExportAudit, exportAuditJson,
+  const api = {parseCsv, decodeCsv, parseAmount, parseDate, monthRange, reviewRows, detectRecurringExpenses, buildImportPlan, reviewAgainstJournal, buildAuditSummary, validateJournal, previewJournalRestore, canExportAudit, exportAuditJson,
     view(data) { state.data = data; return renderCard(); }};
   if (root && root.document) {
     root.document.addEventListener('change', async e => {
