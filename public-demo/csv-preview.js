@@ -210,6 +210,34 @@
     return {candidates, blocked, total: review.items.length, counts: review.counts,
       writable: false, warning: 'Nur Vorschlag. Keine eindeutige Bank-Transaktions-ID und kein sicherer Schreibimport.'};
   }
+  // Künftiges Importjournal: rein lesender Abgleich gegen bekannte Schlüssel.
+  // Journal wird hier weder erstellt noch gespeichert. Ein Treffer blockiert
+  // den Kandidaten; ein fehlender Treffer beweist keine Eindeutigkeit.
+  function reviewAgainstJournal(plan, journal) {
+    if (!plan || !Array.isArray(plan.candidates) || !Array.isArray(plan.blocked) ||
+        plan.writable !== false) throw Error('Ungültiger schreibgeschützter Importplan');
+    if (!Array.isArray(journal) || journal.length > 10000) throw Error('Ungültiges Importjournal');
+    const known = new Set();
+    for (const record of journal) {
+      if (!record || typeof record.fingerprint !== 'string' ||
+          record.fingerprint.length > 1024 || !record.fingerprint.length) {
+        throw Error('Ungültiger Journaleintrag');
+      }
+      known.add(record.fingerprint);
+    }
+    const candidates = [];
+    const blocked = plan.blocked.map(x => ({...x}));
+    for (const item of plan.candidates) {
+      if (known.has(item.fingerprint)) {
+        blocked.push({number:item.number, status:'Bereits im Journal',
+          reason:'Gleicher Vergleichsschlüssel in früherer Prüfung; manuell prüfen'});
+      } else {
+        candidates.push({...item});
+      }
+    }
+    return {candidates, blocked, total:plan.total, writable:false,
+      warning:'Journalabgleich ist nur ein Warnsignal, keine Buchungsfreigabe.'};
+  }
   // Striktes, portables Prüfprotokoll: nur technische Metadaten,
   // niemals rohe CSV-Inhalte oder personenbezogene Verwendungszwecke.
   function buildAuditSummary(table, data, config) {
@@ -288,7 +316,7 @@
     const slot = root && root.document.getElementById('csv-preview-root');
     if (slot) slot.outerHTML = renderCard();
   }
-  const api = {parseCsv, decodeCsv, parseAmount, parseDate, monthRange, reviewRows, buildImportPlan, buildAuditSummary, exportAuditJson,
+  const api = {parseCsv, decodeCsv, parseAmount, parseDate, monthRange, reviewRows, buildImportPlan, reviewAgainstJournal, buildAuditSummary, exportAuditJson,
     view(data) { state.data = data; return renderCard(); }};
   if (root && root.document) {
     root.document.addEventListener('change', async e => {
