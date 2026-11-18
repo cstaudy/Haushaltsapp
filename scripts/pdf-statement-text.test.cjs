@@ -25,3 +25,16 @@ test('Ungeprüfter PDF-Textadapter wird nicht akzeptiert',()=>{
  assert.equal(r.rejected.length,1);
  assert.match(r.rejected[0].reason,/nicht vertrauenswürdig/);
 });
+
+test('Kopierte PDF-Tabellen mit TAB-Spalten werden strikt ausgewertet',()=>{
+ const result=pdf.parseExtractedText('01.11.2026\tBäckerei\t-4,50\n02.11.2026\tGehalt\t1.200,00');
+ assert.equal(result.rows.length,2);
+ assert.equal(result.rows[0].amountCents,-450);
+ assert.equal(result.rows[1].amountCents,120000);
+ assert.equal(result.issues.length,0);
+});
+test('Gemischte und unklare PDF-Spaltentrenner werden nicht geraten',()=>{
+ const result=pdf.parseExtractedText('01.11.2026 | Laden\t-4,50\n02.11.2026\tLaden | -4,50');
+ assert.equal(result.rows.length,0);
+ assert.equal(result.issues.length,2);
+});
