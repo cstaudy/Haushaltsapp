@@ -381,3 +381,8 @@
 - Damit wird eine manuell dem November zugewiesene Dezember-Buchung bei der isolierten Dezember-Auswertung nicht ein zweites Mal als Zahlung gezählt. Der November bleibt bei der isolierten Auswertung korrekt als manuell bestätigt markiert.
 - Regressionstest ergänzt und gezielte Laufzeitprüfung für November, Dezember und kombinierte Zweimonatsansicht erfolgreich. Keine Veränderung der Originalbuchungen oder Kontostände.
 - Der GitHub-Workflow zu `24832cf3d183f4a439f6f3ca0daa2b1d19d4aca3` (Run `44357768969`) meldete weiterhin `failure`; vollständige CI-Bestätigung steht aus.
+
+## Datumsprüfung: Jahrhundert-Schaltjahre (2026-11-18)
+- Die Kalendervalidierung in `ContractPayments` berechnet Monatslängen und gregorianische Schaltjahre jetzt direkt statt über `Date.UTC`, das Jahre 0–99 speziell behandelt. Jahr 0000 wird nicht als gültiges Buchungsjahr angenommen.
+- Regressionstests: 1900-02-29 ungültig, 2000-02-29 gültig, 0000-02-29 ungültig. Gezielte Ausführung der drei Fälle erfolgreich; vollständige CI weiterhin unbestätigt.
+- Der letzte geprüfte GitHub-Workflow `44357768969` war weiterhin fehlgeschlagen. Der genaue CI-Fehler ist mangels abrufbarer Diagnostik nicht geklärt.
