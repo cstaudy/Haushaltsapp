@@ -327,3 +327,9 @@
 - Die Liste nutzt den bestehenden `ContractPayments.summary`-Abgleich einschließlich bestätigter Monatswechselzuordnungen und Preisverlauf. Fehlende Zuordnungen werden ausdrücklich als **ungeklärt**, nicht als unbezahlt bezeichnet.
 - Ein statischer Oberflächentest wurde ergänzt; JavaScript-Syntax der Browserdatei geprüft. Vollständiger CI- und Browserdurchlauf noch nicht bestätigt.
 - **Offen:** nutzerbezogene Zugriffsrechte und Trennung der persönlichen Daten, dauerhafte Prüfung von ungültig gewordenen Zuordnungen, Filter nach Prüfgrund und explizite Erledigt-Markierungen.
+
+## Implementierungsschritt: Filter und „Später prüfen“ (2026-11-18)
+- Die zentrale Vertragsprüfliste kann nach Prüfstatus sowie nach **Später prüfen** gefiltert werden. Ein Zähler zeigt sichtbare und insgesamt offene Hinweise.
+- Eine Zurückstellung wird lokal als `data.deferredContractReviews[contractId+'|'+month]=status` gespeichert und kann über **Wieder aktivieren** aufgehoben werden. Sie verändert weder Buchungen noch Verträge noch den Soll-Ist-Abgleich.
+- Die Zurückstellung ist an den konkreten Prüfstatus gebunden: Nach einer Statusänderung wird der neue Hinweis nicht automatisch als zurückgestellt markiert. Die Liste bleibt auch ohne Filter verfügbar.
+- Statischer Oberflächentest ergänzt und Inline-JavaScript-Syntax geprüft. Vollständige CI-/Browsertests sind noch nicht bestätigt.
