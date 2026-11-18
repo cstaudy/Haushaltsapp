@@ -54,3 +54,8 @@
 - Der Service Worker speichert nun auch `statement-periods.js` und `three-month-preview.js` als Teil der installierbaren Demo. Der Cache wurde versioniert, sodass bestehende Installationen die neuen Module erhalten können.
 - Ein neuer automatisierter Test prüft, dass alle benötigten Importskripte sowohl im HTML eingebunden als auch im Offline-Cache aufgeführt sind.
 - **Keine PDF-Inhaltsanalyse implementiert**. Ein PDF-Parser darf nicht durch eine unsichere Dateiendungs-/Textsuche ersetzt werden. Bis eine lokale PDF-Engine geprüft und eingebunden ist, bleibt PDF nur als nicht auswertbares Dateiformat erkennbar.
+
+## Schritt 7: PDF-Textadapter (Vorbereitung, noch kein PDF-Upload-Import)
+- `public-demo/pdf-statement-text.js` verarbeitet **bereits von einem separaten lokalen PDF-Parser extrahierten** Klartext in einem streng begrenzten, eindeutig strukturierten `Datum | Buchungstext | Betrag`-Format. Unklare Zeilen werden verworfen und mit Grund gemeldet; Kontostände aus Fließtext werden nicht als Umsätze interpretiert.
+- `ThreeMonthPreview.summarizeExtracted` kann diese PDF-Textzeilen und CSV-Zeilen in einer schreibgeschützten Monatsübersicht zusammenführen. Tests decken Mischformate und ungültige PDF-Textzeilen ab.
+- **Die Browser-Oberfläche verwendet diesen Adapter noch nicht.** Weder Binär-PDF-Extraktion noch OCR ist eingebaut. PDF-Dateien bleiben im Upload-Bereich weiterhin als nicht auswertbar gekennzeichnet. Es dürfen keine realen Kontoauszüge verwendet werden.
