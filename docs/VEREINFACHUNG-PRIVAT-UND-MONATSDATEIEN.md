@@ -89,3 +89,8 @@
 - Das Muster für Bankspalten wie `Betrag (EUR)` wurde korrigiert; damit kann die automatische Zuordnung wieder regulär geprüft werden.
 - Negative Zahlen in getrennten Soll-/Haben-Spalten werden nicht mehr mit `Math.abs` stillschweigend umgedeutet. Diese Zeilen bleiben als Prüfhinweise außerhalb der Monatsbeträge.
 - Zusätzliche Tests prüfen positive Soll-/Haben-Beträge und mehrdeutige negative Werte. Weiterhin ausschließlich schreibgeschützte Testvorschau.
+
+## Schritt 14: Überlaufschutz bei Monatsbeträgen
+- Monatliche Einnahmen und Ausgaben werden nur addiert, solange die Cent-Summen sichere Ganzzahlen bleiben. Eine überlaufende Buchung wird mit Prüfhinweis ausgeschlossen, statt eine ungenaue Summe auszugeben.
+- Der angezeigte Datumsbereich eines Monats wird nur aus tatsächlich gezählten Buchungen gebildet.
+- Ein zusätzlicher Test prüft diese Randfälle. Die Grenzen der lokalen CSV-Vorschau und die ausstehende PDF-Textextraktion gelten unverändert.
