@@ -42,8 +42,9 @@ test('Kollidierende Trennzeichen in Konto-ID und Beschreibung erzeugen keine fal
  assert.equal(result.issues.length,0);
  assert.equal(result.months[0].count,2);
 });
-test('Überlauf ohne gezählte Buchung erzeugt keinen leeren Monat',()=>{
+test('Grenzwert selbst ist noch ein gültiger Betrag',()=>{
  const result=groupStatements([{type:'csv',rows:[{date:'2026-11-01',amountCents:-Number.MAX_SAFE_INTEGER,description:'Grenzwert'}]}]);
- assert.equal(result.months.length,0);
- assert.equal(result.issues.length,1);
+ assert.equal(result.months.length,1);
+ assert.equal(result.months[0].expenseCents,Number.MAX_SAFE_INTEGER);
+ assert.equal(result.issues.length,0);
 });
