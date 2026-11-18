@@ -193,6 +193,27 @@
     return {candidates, blocked, total: review.items.length, counts: review.counts,
       writable: false, warning: 'Nur Vorschlag. Keine eindeutige Bank-Transaktions-ID und kein sicherer Schreibimport.'};
   }
+  // Striktes, portables Prüfprotokoll: nur technische Metadaten,
+  // niemals rohe CSV-Inhalte oder personenbezogene Verwendungszwecke.
+  function buildAuditSummary(table, data, config) {
+    const plan = buildImportPlan(table, data, config);
+    const allowed = ['Neu', 'Duplikatverdacht', 'Transferverdacht',
+      'Planvorschlag', 'Unklar', 'Außerhalb Zeitraum', 'Vor Startsaldo'];
+    const counts = {};
+    for (const status of allowed) counts[status] = plan.counts[status] || 0;
+    return {
+      schema: 'haushaltsapp.csv-audit.v1',
+      mode: config.mode,
+      period: monthRange(config.month),
+      openingDate: config.openingDate || null,
+      rows: plan.total,
+      candidateCount: plan.candidates.length,
+      blockedCount: plan.blocked.length,
+      counts,
+      writePerformed: false,
+      importAuthorized: false
+    };
+  }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
   function selector(key, title) {
     const opts = '<option value="-1">Spalte auswählen</option>' +
@@ -222,9 +243,11 @@
       try {
         const result = reviewRows(state.table, state.data, state);
         const plan = buildImportPlan(state.table, state.data, state);
+        const audit = buildAuditSummary(state.table, state.data, state);
         html += '<p class="muted">Zeitraum ' + esc(result.start) + ' bis ' + esc(result.end) + ' · ' +
           Object.entries(result.counts).map(([k, v]) => esc(k) + ': ' + v).join(' · ') +
           '</p><p class="muted">Importplan (nur Vorschlag): ' + plan.candidates.length + ' mögliche neue Umsätze; ' + plan.blocked.length + ' gesperrt / manuell zu prüfen. Kein Schreibimport möglich.</p>' +
+          '<p class="muted">Prüfprotokoll: ' + esc(audit.rows) + ' Zeilen · ' + esc(audit.candidateCount) + ' Kandidaten · kein Import ausgeführt. Es werden keine CSV-Zeilen gespeichert.</p>' +
           '<p class="muted">Die ersten 30 Zeilen der Vorschau, auch fehlerhafte. „Neu“ ist kein Freigabevermerk.</p>' +
           result.items.slice(0, 30).map(x => '<div class="transaction-line"><div><strong>' + esc(x.status) + '</strong> · ' +
             esc(x.date || 'Datum ungültig') + ' · ' + esc(x.label || 'Ohne Beschreibung') +
@@ -243,7 +266,7 @@
     const slot = root && root.document.getElementById('csv-preview-root');
     if (slot) slot.outerHTML = renderCard();
   }
-  const api = {parseCsv, decodeCsv, parseAmount, parseDate, monthRange, reviewRows, buildImportPlan,
+  const api = {parseCsv, decodeCsv, parseAmount, parseDate, monthRange, reviewRows, buildImportPlan, buildAuditSummary,
     view(data) { state.data = data; return renderCard(); }};
   if (root && root.document) {
     root.document.addEventListener('change', async e => {
