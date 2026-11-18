@@ -939,3 +939,6 @@ Der Dreimonatsvergleich summiert nun auch die Anzahl nicht kategorisierter varia
 
 ### 2026-11-18 – Filter für nicht kategorisierte CSV-Ausgaben
 Die manuelle Kategorienzuordnung bietet jetzt einen umschaltbaren Filter „Nur nicht zugeordnete zeigen“. Er berücksichtigt vorhandene Händler-Vorschläge und flüchtige manuelle Änderungen, setzt die Seitenposition beim Umschalten zurück und paginiert die gefilterten Zeilen weiterhin in 100er-Schritten. Ein Status zeigt die Anzahl sichtbarer und insgesamt zuordenbarer Zeilen. Der Filter beeinflusst weder die Monatsberechnung noch die Buchungsdaten; bei CSV-/Einstellungswechsel und Zurücksetzen wird er zurückgesetzt.
+
+### 2026-11-18 – Offenen Betrag direkt im Kategorienfilter anzeigen
+Bei aktiviertem Filter „Nur nicht zugeordnete zeigen“ nennt der Status neben der Zahl sichtbarer Zeilen auch deren summierten Ausgabenbetrag. Die Summe berücksichtigt die gesamte gefilterte Menge, nicht nur die aktuelle 100er-Seite, und wird nach manuellen Zuordnungen neu berechnet. Ohne Filter bleibt die normale Zeilenzählung sichtbar. Keine Speicherung oder automatische Budgetübernahme.
