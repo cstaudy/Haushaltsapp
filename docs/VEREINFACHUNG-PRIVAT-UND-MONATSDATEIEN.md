@@ -320,3 +320,10 @@
 - Der Abgleich prüft weiterhin die bestehende `fixedId`-Verknüpfung; fremde Buchungen können nicht als Kandidaten gewählt werden. Manuelle Entscheidungen haben bei der Zuordnung Vorrang, und eine Buchung wird in der betrachteten Historie höchstens einmal gezählt.
 - Tests für zwei gleich hohe Monatswechselbuchungen, eindeutige Zuordnung und fremde Kandidaten ergänzt; gezielter Laufzeit-Smoketest und JavaScript-Syntaxprüfung erfolgreich. Vollständige CI-/Browserprüfungen stehen aus.
 - **Offen:** echte Mehrbenutzer-Zugriffskontrolle, Revisionsprotokoll, dauerhaftes UI zur Prüfung veralteter Zuordnungen nach Buchungsänderungen.
+
+## Implementierungsschritt: zentrale Prüfliste für Vertragsabweichungen (2026-11-18)
+- Die Fixkostenübersicht zeigt unter **Offene Vertragsprüfungen** für den ausgewählten Monat alle Verträge mit Status `unconfirmed`, `amount-differs`, `ambiguous`, `unknown-date` oder `unexpected-payment`.
+- Pro Hinweis werden Vertragsname, Prüfgrund, erwarteter Betrag und Summe bereits zugeordneter Zahlungen angezeigt. **Prüfen** öffnet die bestehende Vertragsdetailkarte; es werden keine Zahlungen oder Verträge automatisch verändert.
+- Die Liste nutzt den bestehenden `ContractPayments.summary`-Abgleich einschließlich bestätigter Monatswechselzuordnungen und Preisverlauf. Fehlende Zuordnungen werden ausdrücklich als **ungeklärt**, nicht als unbezahlt bezeichnet.
+- Ein statischer Oberflächentest wurde ergänzt; JavaScript-Syntax der Browserdatei geprüft. Vollständiger CI- und Browserdurchlauf noch nicht bestätigt.
+- **Offen:** nutzerbezogene Zugriffsrechte und Trennung der persönlichen Daten, dauerhafte Prüfung von ungültig gewordenen Zuordnungen, Filter nach Prüfgrund und explizite Erledigt-Markierungen.
