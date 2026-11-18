@@ -46,8 +46,8 @@ jobs:
           node-version: '22'
       - name: Validate PWA shell and CSV JavaScript syntax
         run: |
-          node --check public-demo/csv-preview.js
-          node scripts/check-pwa.cjs
+          set -o pipefail
+          { node --check public-demo/csv-preview.js && node scripts/check-pwa.cjs; } 2>&1 | tee pwa-shell.log
       - name: Check CSV import preview
         run: |
           set -o pipefail
@@ -57,5 +57,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: pwa-test-diagnostics
-          path: pwa-test.log
+          path: |
+            pwa-shell.log
+            pwa-test.log
           if-no-files-found: warn
