@@ -2,7 +2,7 @@
 (function(root,factory){const api=factory(typeof module==='object'&&module.exports?require('./fixed-schedule.js'):root.FixedSchedule,typeof module==='object'&&module.exports?require('./contract-history.js'):root.ContractHistory);if(typeof module==='object'&&module.exports)module.exports=api;else root.ContractPayments=api;})(typeof globalThis!=='undefined'?globalThis:this,function(schedule,history){
 'use strict';
 const validMonth=s=>/^\d{4}-(0[1-9]|1[0-2])$/.test(s);
-const validDate=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&!Number.isNaN(Date.parse(s+'T12:00:00Z'));
+const validDate=s=>{if(typeof s!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(s))return false;const [y,m,d]=s.split('-').map(Number);if(m<1||m>12||d<1)return false;return d<=new Date(Date.UTC(y,m,0)).getUTCDate();};
 const daysBetween=(a,b)=>Math.round((Date.parse(a+'T12:00:00Z')-Date.parse(b+'T12:00:00Z'))/86400000);
 const shiftMonth=(month,delta)=>{const [y,m]=month.split('-').map(Number),n=y*12+m-1+delta;return Math.floor(n/12)+'-'+String(n%12+1).padStart(2,'0');};
 function assignmentIssues(plans,entries,manual={}){
@@ -14,7 +14,7 @@ function assignmentIssues(plans,entries,manual={}){
   if(!plan)reason='contract-missing';
   else if(!entry)reason='entry-missing';
   else if(entry.type!=='expense'||String(entry.fixedId||'')!==String(plan.id))reason='link-changed';
-  else if(!validMonth(assignment.month)||!validDate(entry.date))reason='date-invalid';
+  else if(!validMonth(assignment?.month)||!validDate(entry.date))reason='date-invalid';
   else {
    const expected=schedule.expectedInMonth(history.effectivePlan(plan,assignment.month),assignment.month);
    if(!expected.known||!expected.date||!expected.amountCents)reason='due-changed';
