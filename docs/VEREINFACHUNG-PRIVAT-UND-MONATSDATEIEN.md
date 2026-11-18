@@ -32,3 +32,8 @@
 - Die Startansicht zeigt nach Auswahl von bis zu drei Dateien je Buchungsmonat den tatsächlich beobachteten Zeitraum, die Anzahl und die Einnahmen/Ausgaben in Euro. PDF bleibt bis zur lokalen Extraktion ausdrücklich nicht lesbar.
 - Die Ausgabe ist ausschließlich eine flüchtige Vorschau; es werden keine Daten in LocalStorage/IndexedDB geschrieben und keine Buchungen erstellt. Unklare Zeilen und mögliche Duplikate werden als Prüfhinweise gezählt.
 - Neue automatisierte Tests: `scripts/three-month-preview.test.cjs`. Offene Punkte: Kontoauswahl, Formatvielfalt, Dubletten über Bank-Umsatz-ID, vollständige PDF-Textextraktion/OCR, private Nutzer-Migration.
+
+## Schritt 3: Lesbarkeit und Dublettensicherheit
+- Je Monat eigene Karte mit erkannten Datumsgrenzen, Einnahmen, Ausgaben und Anzahl eindeutiger Buchungen.
+- Ohne bankseitige eindeutige Umsatz-ID werden **alle** identischen Kandidaten als mehrdeutig aus der Vorschau-Summe ausgeschlossen, statt einen Kandidaten willkürlich zu übernehmen. Die Rohdateien werden nicht verändert.
+- PDF-Erkennung bleibt vorhanden, **keine PDF-Textextraktion/OCR implementiert**. Dafür ist ein lokal bereitgestellter, überprüfter PDF-Parser mit Tests für Text-PDFs und gescannte PDFs erforderlich.
