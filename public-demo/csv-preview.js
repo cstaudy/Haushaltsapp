@@ -649,6 +649,11 @@
         const assignableRows = result.items.filter(item => item.type === 'expense' && ['Neu','Planvorschlag'].includes(item.status) &&
           !recurring.some(candidate => candidate.dates.includes(item.date) && candidate.amount === item.amount &&
             normalize(candidate.label) === normalize(item.label)));
+        const manualCategoryCount=assignableRows.filter(item=>
+          Object.hasOwn(state.categoryOverrides,item.number) && !!state.categoryOverrides[item.number]).length;
+        const suggestedCategoryCount=assignableRows.filter(item=>
+          !Object.hasOwn(state.categoryOverrides,item.number) &&
+          !!suggestExpenseCategory(item.label,state.data.categories || [])).length;
         const visibleCategoryRows=state.categoryUnassignedOnly ? assignableRows.filter(item=>{
           const chosen=Object.hasOwn(state.categoryOverrides,item.number) ? state.categoryOverrides[item.number] :
             suggestExpenseCategory(item.label,state.data.categories || []);
@@ -661,7 +666,8 @@
           '<button type="button" class="btn secondary small" data-csv-category-filter="toggle" aria-pressed="'+
             (state.categoryUnassignedOnly?'true':'false')+'">'+
             (state.categoryUnassignedOnly?'Alle Ausgaben zeigen':'Nur nicht zugeordnete zeigen')+'</button>'+
-          '<p role="status">'+visibleCategoryRows.length+' von '+assignableRows.length+' zuordenbaren Ausgaben angezeigt.'+
+          '<p role="status">'+visibleCategoryRows.length+' von '+assignableRows.length+' zuordenbaren Ausgaben angezeigt. '+
+            manualCategoryCount+' manuell zugeordnet, '+suggestedCategoryCount+' mit ungeprüftem Vorschlag.'+
             (state.categoryUnassignedOnly?' Offener Betrag: '+(visibleUnassignedAmount/100).toLocaleString('de-AT',{style:'currency',currency:'EUR'})+'.':'')+
             (visibleCategoryRows.length>100?' Seite '+(state.categoryPage+1)+' von '+categoryPageCount+'.':'')+
             ' Alle Ausgaben bleiben in der Monatsauswertung enthalten.</p>'+
