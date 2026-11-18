@@ -76,3 +76,15 @@ test('Valutadatum bleibt trotz Umsatz-Überschrift ungeeignet',()=>{
  assert.equal(result.rows.length,1);
  assert.equal(result.issues.length,1);
 });
+
+test('Empfänger, Begünstigter und Buchung als eindeutige Textüberschriften',()=>{
+ const result=pdf.parseExtractedText('Datum | Empfänger | Betrag\n01.11.2026 | Markt | -2,00\nBuchungstag\tBegünstigter\tUmsatz (EUR)\n02.11.2026\tMiete\t-400,00\nBuchungsdatum | Buchung | Betrag (€)\n03.11.2026 | Lohn | 800,00');
+ assert.equal(result.rows.length,3);
+ assert.equal(result.issues.length,0);
+ assert.deepEqual(result.rows.map(r=>r.amountCents),[-200,-40000,80000]);
+});
+test('Unklare Kontostandsüberschriften werden nicht als Buchungen interpretiert',()=>{
+ const result=pdf.parseExtractedText('Datum | Kontostand | Betrag\n01.11.2026 | Markt | -2,00');
+ assert.equal(result.rows.length,1);
+ assert.equal(result.issues.length,1);
+});
