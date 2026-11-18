@@ -208,3 +208,11 @@ test('Vertragsprüfliste bietet Filter und widerrufbares Zurückstellen',()=>{
  assert.match(html,/Wieder aktivieren/);
  assert.match(html,/contractReviewFilter==='deferred'/);
 });
+
+test('Veraltete Vertragszuordnungen erscheinen mit Bereinigungsaktion',()=>{
+ const html=fs.readFileSync(path.join(__dirname,'../public-demo/index.html'),'utf8');
+ assert.match(html,/ContractPayments\.assignmentIssues\(data\.fixed,data\.entries,data\.contractPaymentAssignments\|\|\{\}\)/);
+ assert.match(html,/id="contract-assignment-issues"/);
+ assert.match(html,/data-action="discard-stale-contract-assignment"/);
+ assert.match(html,/contractAssignmentIssuePanel\(\)/);
+});
