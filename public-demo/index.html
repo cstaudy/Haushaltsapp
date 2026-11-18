@@ -229,10 +229,8 @@ document.addEventListener('click',e=>{
   recurringReview.splice(index,1);button.closest('.transaction-line')?.remove();form.remove();
   alert('Privater Fixkostenplan gespeichert. Keine Kontoabbuchung übernommen.');
  });
+ button.closest('.transaction-line')?.parentElement?.querySelectorAll('[data-recurring-form]').forEach(el=>el.remove());
  button.closest('.transaction-line')?.after(form);
- return;
- recurringReview.splice(index,1);button.closest('.transaction-line')?.remove();
- alert('Privater Fixkostenplan gespeichert. Keine Kontoabbuchung übernommen.');
 });
 // Lokale Vorschau: CSV wird geprüft und gruppiert; PDF benötigt später einen Extraktor.
 let recurringReview=[];
