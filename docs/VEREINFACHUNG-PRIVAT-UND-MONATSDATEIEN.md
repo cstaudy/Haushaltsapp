@@ -430,3 +430,8 @@
 - Pro Sparziel kann der manuell angegebene bereits zurückgelegte Betrag über ein eigenes Formular aktualisiert werden. Negative/ungültige Beträge werden abgelehnt; das bestehende Sparziel wird nur lokal geändert und bei Speicherfehler zurückgesetzt.
 - Die Aktualisierung verändert weder Konten noch Buchungen und überweist kein Geld. Fortschritt kann auch oberhalb des Zielbetrags liegen; die visuelle Fortschrittsleiste bleibt bei 100 % begrenzt, die Euro-Werte bleiben sichtbar.
 - Inline-JavaScript und die Syntax von `scripts/check-pwa.cjs` geprüft; alle 237 statisch ausgewerteten `publicHtml`-Regex-Assertions entsprechen dem aktuellen HTML. Ein kompletter Node-Testlauf und ein echter mobiler Browsertest sind damit nicht ersetzt.
+
+## Startseite ohne Konten und Monatsauswahl (2026-11-18)
+- Im leeren Demo-Zustand ohne Konten, Buchungen und Fixkosten ist das manuelle Sparziel-Formular jetzt direkt erreichbar; bisher wurde es nur im gefüllten Dashboard gerendert.
+- Bei vorhandenen Finanzdaten steht die Monatsauswahl jetzt vor den Monatskarten statt darunter. Die detaillierte Bestandsübersicht bleibt erhalten.
+- Inline-JavaScript-Syntax geprüft und zwei PWA-Shell-Assertions ergänzt; alle 239 statisch geprüften `publicHtml`-Assertions stimmen überein. Dies ersetzt weder einen vollständigen Node-Testlauf noch eine Browser-/Mobilprüfung.
