@@ -40,3 +40,16 @@ test('Doppelte Buchungen zählen nicht als geprüfte Monatsumsätze',()=>{
  assert.equal(quality.flagged,2);
  assert.equal(quality.noKnownIssues,false);
 });
+
+test('Buchungstag statt Valutadatum für die Monatszuordnung nutzen',()=>{
+ const csv='Buchungstag;Valutadatum;Buchung;Betrag (EUR)\n31.10.2026;02.11.2026;Supermarkt;-19,90';
+ const result=preview.summarize([f('bank.csv',csv)]);
+ assert.equal(result.rejected.length,0);
+ assert.deepEqual(result.months.map(x=>x.month),['2026-10']);
+ assert.equal(result.months[0].expenseCents,1990);
+});
+test('Nur Valutadatum ohne Buchungstag nicht als Buchungsdatum umdeuten',()=>{
+ const result=preview.summarize([f('bank.csv','Valutadatum;Buchung;Betrag\n02.11.2026;Kauf;-19,90')]);
+ assert.equal(result.files.length,0);
+ assert.equal(result.rejected.length,1);
+});
