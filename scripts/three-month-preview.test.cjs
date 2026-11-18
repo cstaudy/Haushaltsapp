@@ -14,7 +14,7 @@ test('Eine kaputte Datei blockiert nicht die zwei lesbaren Dateien',()=>{const r
 test('Datenqualität zeigt unlesbare Dateien und Prüfhinweise ohne Vollständigkeitsbehauptung',()=>{
  const result=preview.summarize([f('gut.csv','Datum;Text;Betrag\n01.11.2026;Lohn;100,00'),f('falsch.csv','x;y\n1;2')]);
  const q=preview.qualitySummary(result,3,1);
- assert.equal(q.accepted,1);assert.equal(q.unreadable,2);assert.equal(q.noKnownIssues,false);assert.match(q.status,/Unvollständige Vorschau/);
+ assert.equal(q.counted,1);assert.equal(q.unreadable,2);assert.equal(q.noKnownIssues,false);assert.match(q.status,/Unvollständige Vorschau/);
  const clean=preview.qualitySummary(preview.summarize([f('gut.csv','Datum;Text;Betrag\n01.11.2026;Lohn;100,00')]),1);
  assert.equal(clean.noKnownIssues,true);assert.match(clean.status,/Dateivollständigkeit nicht bestätigt/);
 });
@@ -28,4 +28,15 @@ test('Binärdaten und CSV ohne gültige Buchung werden abgewiesen',()=>{
  assert.equal(binary.rejected.length,1);assert.match(binary.rejected[0].reason,/Binärdatei/);
  const empty=preview.summarize([f('leer.csv','Datum;Text;Betrag\n31.02.2026;Falsch;3,00')]);
  assert.equal(empty.files.length,0);assert.match(empty.rejected[0].reason,/Keine eindeutig/);
+});
+
+test('Doppelte Buchungen zählen nicht als geprüfte Monatsumsätze',()=>{
+ const row='Datum;Text;Betrag\n01.11.2026;Beispiel;-10,00';
+ const result=preview.summarize([f('a.csv',row),f('b.csv',row)]);
+ const quality=preview.qualitySummary(result,2);
+ assert.equal(quality.parsed,2);
+ assert.equal(quality.counted,0);
+ assert.equal(quality.excluded,2);
+ assert.equal(quality.flagged,2);
+ assert.equal(quality.noKnownIssues,false);
 });
