@@ -32,8 +32,6 @@ function groupStatements(files){
     if(seen.get(c.key).length>1){issues.push({file:c.file,row:c.row,reason:'Mehrdeutige identische Buchung – nicht in Summe enthalten'});return;}
     if(!months.has(c.month))months.set(c.month,{month:c.month,from:c.date,to:c.date,incomeCents:0,expenseCents:0,count:0});
     const entry=months.get(c.month);
-    if(c.date<entry.from)entry.from=c.date;
-    if(c.date>entry.to)entry.to=c.date;
     const field=c.amount>=0?'incomeCents':'expenseCents';
     const increment=Math.abs(c.amount);
     if(!Number.isSafeInteger(increment)||!Number.isSafeInteger(entry[field]+increment)){
@@ -41,6 +39,8 @@ function groupStatements(files){
       return;
     }
     entry[field]+=increment;
+    if(c.date<entry.from)entry.from=c.date;
+    if(c.date>entry.to)entry.to=c.date;
     entry.count++;
   });
   return {months:Array.from(months.values()).sort((a,b)=>a.month.localeCompare(b.month)),issues,readOnly:true};
