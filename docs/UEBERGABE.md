@@ -951,3 +951,7 @@ Der Status der CSV-Kategorienbearbeitung zeigt nun getrennte Zähler für expliz
 
 ### 2026-11-18 – Restliche Händler-Vorschläge im Leerzustand
 Der Leerzustand des Filters „Nur nicht zugeordnete zeigen“ weist jetzt auf die genaue Zahl verbleibender ungeprüfter Händler-Vorschläge hin. Falls keine vorhanden sind, wird dies ausdrücklich gesagt. Zusätzlich wird klargestellt, dass die Vollständigkeit der Bankdatei damit nicht bestätigt ist. Der Filter und seine Meldung ändern keine Buchungs- oder Budgetdaten.
+
+### 2026-11-18 – CSV-Beträge gegen stille Fehlinterpretation gehärtet
+
+Code-Review der lokalen, nicht buchenden CSV-Vorschau: Die bisherige Betragsfunktion entfernte EUR/€ und Leerzeichen auch zwischen Ziffern. Dadurch konnten defekte Bankwerte (z. B. 12EUR34 oder 1 2,50) zu gültig scheinenden Cents werden. Die Prüfung akzeptiert Währungssymbole jetzt nur am Anfang oder Ende (auch nach einem Vorzeichen) und Leerzeichen als Tausendertrenner nur in vollständigen Dreiergruppen; mehrdeutige Eingaben bleiben Unklar. Positive und negative Eurobeträge mit regulärer Tausendertrennung bleiben unterstützt. Regressionstests schützen die Einlesegrenze und den schreibgeschützten Importplan. Keine Buchungen, Saldenänderung, Produktivfreigabe oder echte Finanzdaten. iPhone-/Android-Praxistests weiter offen.
