@@ -40,4 +40,4 @@ jobs:
           node --check public-demo/csv-preview.js
           node scripts/check-pwa.cjs
       - name: Check CSV import preview
-        run: node --test scripts/csv-preview.test.cjs scripts/statement-periods.test.cjs scripts/three-month-preview.test.cjs scripts/offline-import-shell.test.cjs scripts/pdf-statement-text.test.cjs
+        run: node --test scripts/csv-preview.test.cjs scripts/statement-periods.test.cjs scripts/three-month-preview.test.cjs scripts/offline-import-shell.test.cjs scripts/pdf-statement-text.test.cjs scripts/household-sharing.test.cjs
