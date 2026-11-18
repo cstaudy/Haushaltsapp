@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
-const {monthlyShare,nextDue,frequency}=require('../public-demo/fixed-schedule.js');
+const {monthlyShare,nextDue,frequency,expectedInMonth}=require('../public-demo/fixed-schedule.js');
 test('Monatlicher Plananteil für verschiedene Intervalle',()=>{
  assert.equal(monthlyShare(4999,'monthly'),4999);
  assert.equal(monthlyShare(12000,'quarterly'),4000);
@@ -18,4 +18,21 @@ test('Abgelaufene Verträge und fehlende Tage ergeben keinen Termin',()=>{
 test('Ungültige Geldbeträge und Monate werden abgelehnt',()=>{
  assert.throws(()=>monthlyShare(-1,'monthly'));
  assert.throws(()=>nextDue({dueDay:1},'2026-13'));
+});
+
+test('Jahresversicherung wird nur im Fälligkeitsmonat als Abbuchung prognostiziert',()=>{
+ const plan={amount:60000,startMonth:'2026-12',paymentFrequency:'yearly',dueDay:15};
+ assert.equal(monthlyShare(plan.amount,plan.paymentFrequency),5000);
+ assert.deepEqual(expectedInMonth(plan,'2026-11'),{amountCents:0,date:null,known:true});
+ assert.deepEqual(expectedInMonth(plan,'2026-12'),{amountCents:60000,date:'2026-12-15',known:true});
+ assert.deepEqual(expectedInMonth(plan,'2027-01'),{amountCents:0,date:'2027-12-15',known:true});
+});
+test('Unbekannte Fälligkeit darf nicht als Null-Abbuchung ausgegeben werden',()=>{
+ assert.deepEqual(expectedInMonth({amount:4900,paymentFrequency:'monthly'},'2026-11'),{amountCents:0,date:null,known:false});
+});
+test('Vierteljährliche Abbuchung nur in den passenden Monaten',()=>{
+ const plan={amount:9000,startMonth:'2026-11',paymentFrequency:'quarterly',dueDay:31};
+ assert.equal(expectedInMonth(plan,'2026-11').amountCents,9000);
+ assert.equal(expectedInMonth(plan,'2026-12').amountCents,0);
+ assert.deepEqual(expectedInMonth(plan,'2027-02'),{amountCents:9000,date:'2027-02-28',known:true});
 });
