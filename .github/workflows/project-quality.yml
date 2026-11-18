@@ -27,7 +27,16 @@ jobs:
           node-version: '22'
       - name: Backend integration tests
         working-directory: backend
-        run: npm test
+        run: |
+          set -o pipefail
+          npm test 2>&1 | tee ../backend-test.log
+      - name: Upload backend test diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-test-diagnostics
+          path: backend-test.log
+          if-no-files-found: warn
   pwa:
     runs-on: ubuntu-latest
     steps:
@@ -40,4 +49,13 @@ jobs:
           node --check public-demo/csv-preview.js
           node scripts/check-pwa.cjs
       - name: Check CSV import preview
-        run: node --test scripts/csv-preview.test.cjs scripts/statement-periods.test.cjs scripts/three-month-preview.test.cjs scripts/offline-import-shell.test.cjs scripts/pdf-statement-text.test.cjs scripts/household-sharing.test.cjs scripts/recurring-suggestions.test.cjs scripts/fixed-schedule.test.cjs scripts/statement-reconciliation.test.cjs scripts/contract-history.test.cjs scripts/contract-payments.test.cjs
+        run: |
+          set -o pipefail
+          node --test scripts/csv-preview.test.cjs scripts/statement-periods.test.cjs scripts/three-month-preview.test.cjs scripts/offline-import-shell.test.cjs scripts/pdf-statement-text.test.cjs scripts/household-sharing.test.cjs scripts/recurring-suggestions.test.cjs scripts/fixed-schedule.test.cjs scripts/statement-reconciliation.test.cjs scripts/contract-history.test.cjs scripts/contract-payments.test.cjs 2>&1 | tee pwa-test.log
+      - name: Upload PWA test diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pwa-test-diagnostics
+          path: pwa-test.log
+          if-no-files-found: warn
