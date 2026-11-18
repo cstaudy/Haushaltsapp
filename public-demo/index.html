@@ -233,13 +233,53 @@ document.addEventListener('click',e=>{
  button.closest('.transaction-line')?.parentElement?.querySelectorAll('[data-recurring-form]').forEach(el=>el.remove());
  button.closest('.transaction-line')?.after(form);
 });
+// Vertragsänderungen aus CSV-Hinweisen benötigen immer eine explizite Bestätigung.
+document.addEventListener('click',e=>{
+ const button=e.target?.closest?.('[data-reconcile-action]');if(!button)return;
+ const item=reconciliationReview[Number(button.dataset.reconcileIndex)];
+ const output=document.getElementById('starter-statement-result');
+ if(!item||!output?.contains(button)||document.getElementById('starter-account')?.value!==item.accountId){alert('Abgleich nicht mehr aktuell. Bitte Auszug erneut prüfen.');return;}
+ const plan=data.fixed.find(x=>String(x.id)===String(item.planId));
+ if(!plan||plan.scope!=='private'||String(plan.sourceAccountId)!==String(item.accountId)){alert('Der private Vertrag ist nicht mehr verfügbar.');return;}
+ const existing=output.querySelector('[data-reconcile-form]');if(existing)existing.remove();
+ const form=document.createElement('form');form.className='card';form.dataset.reconcileForm='true';
+ const title=document.createElement('h4');title.textContent='Vertragsabweichung prüfen: '+plan.label;form.appendChild(title);
+ const details=document.createElement('p');details.className='muted';details.textContent='Beobachtung: '+item.month+' · '+item.status+'. Nur der private Vertragsplan kann geändert werden, niemals eine importierte Buchung.';form.appendChild(details);
+ const label=document.createElement('label');label.textContent='Entscheidung';const select=document.createElement('select');select.name='decision';
+ for(const [value,name] of [['once','Einmalige Abweichung – Vertrag unverändert lassen'],['price','Neuen Vertragsbetrag übernehmen'],['day','Vertraglichen Fälligkeitstag korrigieren']]){const option=document.createElement('option');option.value=value;option.textContent=name;select.appendChild(option);}label.appendChild(select);form.appendChild(label);
+ const field=(text,name,value)=>{const wrap=document.createElement('label');wrap.textContent=text;const input=document.createElement('input');input.name=name;input.value=value;wrap.appendChild(input);form.appendChild(wrap);return input;};
+ const amountInput=field('Neuer Vertragsbetrag in Euro (nur bei Preisanpassung)', 'amount',((item.observedCents??plan.amount)/100).toFixed(2).replace('.',','));
+ const dayInput=field('Neuer vertraglicher Fälligkeitstag (1–31, nur bei Terminkorrektur)','day',String(plan.dueDay||1));dayInput.type='number';dayInput.min='1';dayInput.max='31';
+ const submit=document.createElement('button');submit.type='submit';submit.className='btn';submit.textContent='Entscheidung bestätigen';form.appendChild(submit);
+ const cancel=document.createElement('button');cancel.type='button';cancel.className='btn secondary';cancel.textContent='Abbrechen';cancel.addEventListener('click',()=>form.remove());form.appendChild(cancel);
+ form.addEventListener('submit',event=>{
+  event.preventDefault();
+  if(!output.contains(form)||reconciliationReview[Number(button.dataset.reconcileIndex)]!==item||data.fixed.find(x=>x.id===plan.id)!==plan){alert('Vertrag oder Vorschau geändert.');form.remove();return;}
+  const decision=select.value;
+  if(decision==='once'){if(!confirm('Diese Abweichung nur für die aktuelle Vorschau als einmalig markieren? Der Vertrag bleibt unverändert.'))return;form.remove();button.disabled=true;button.textContent='Einmalig geprüft';return;}
+  if(decision==='price'&&item.observedCents===null){alert('Ohne eindeutig gefundene Zahlung ist keine automatische Preisanpassung möglich.');return;}
+  const amount=HaushaltsCsvImport.parseAmount(amountInput.value),day=Number(dayInput.value);
+  if(decision==='price'&&(!Number.isSafeInteger(amount)||amount<=0)){alert('Bitte gültigen Betrag eingeben.');return;}
+  if(decision==='day'&&(!Number.isInteger(day)||day<1||day>31)){alert('Bitte Fälligkeitstag zwischen 1 und 31 eingeben.');return;}
+  const previous={amount:plan.amount,dueDay:plan.dueDay};
+  const change=decision==='price'?'Betrag auf '+eur(amount):'Fälligkeitstag auf '+day;
+  if(!confirm('Privaten Vertrag „'+plan.label+'“ ändern: '+change+'? Keine Bankbuchung und keine Haushaltsfreigabe.'))return;
+  if(decision==='price')plan.amount=amount;else if(decision==='day')plan.dueDay=day;
+  if(!save()){plan.amount=previous.amount;plan.dueDay=previous.dueDay;return;}
+  form.remove();button.disabled=true;button.textContent='Vertrag aktualisiert';
+  alert('Privater Vertragsplan aktualisiert. CSV-Auszug und echte Buchungen bleiben unverändert.');
+ });
+ button.closest('.transaction-line')?.after(form);
+});
 // Lokale Vorschau: CSV wird geprüft und gruppiert; PDF benötigt später einen Extraktor.
 let recurringReview=[];
+let reconciliationReview=[];
 let starterPreviewRequest=0;
 document.addEventListener('change',async e=>{
  if(e.target?.id!=='starter-statements')return;
  const request=++starterPreviewRequest;
  recurringReview=[];
+ reconciliationReview=[];
  const output=document.getElementById('starter-statement-result');if(!output)return;
  const files=Array.from(e.target.files||[]);e.target.value='';
  if(!files.length){output.textContent='Noch keine Dateien ausgewählt.';return;}
@@ -272,6 +312,7 @@ document.addEventListener('change',async e=>{
    // Nur bei vollständig lesbarer, konfliktfreier CSV-Vorschau Hinweise ableiten.
    // Keine Verträge oder Fixkosten werden hier gespeichert.
    recurringReview=[];
+   reconciliationReview=[];
    let reconciliationPanel=null;
    if(selectedAccount&&result.rejected.length===0&&result.issues.length===0&&typeof RecurringSuggestions!=='undefined'){
     const observed=prepared.flatMap(f=>ThreeMonthPreview.parseFile(f).rows.map(row=>({...row,accountId:selectedAccount})));
@@ -279,6 +320,7 @@ document.addEventListener('change',async e=>{
     // Aus CSV-Zeilen werden weder Buchungen noch Kontostandsänderungen erzeugt.
     const months=[...new Set(observed.map(row=>row.date.slice(0,7)))].sort();
     const matched=months.flatMap(month=>StatementReconciliation.reconcile(data.fixed,observed,selectedAccount,month).results.map(item=>({...item,month})));
+    reconciliationReview=matched.map(item=>({...item,accountId:selectedAccount}));
     if(matched.length){
      const panel=document.createElement('section');panel.className='card';
      const heading=document.createElement('h3');heading.textContent='Vertragsabbuchungen mit Auszug abgleichen';panel.appendChild(heading);
@@ -286,7 +328,12 @@ document.addEventListener('change',async e=>{
      for(const item of matched.slice(0,30)){
       const line=document.createElement('div');line.className='transaction-line';
       const status={'matched':'Betrag und Termin passen','amount-differs':'Betrag weicht ab','not-found':'Im Auszug nicht gefunden','ambiguous':'Mehrere mögliche Abbuchungen','unknown-date':'Fälligkeit fehlt'}[item.status]||'Prüfen';
-      line.textContent=item.month+' · '+item.label+' · '+status+(item.expectedCents===null?'':' · erwartet '+eur(item.expectedCents))+(item.observedCents===null?'':' · gefunden '+eur(item.observedCents));
+      const info=document.createElement('span');info.textContent=item.month+' · '+item.label+' · '+status+(item.expectedCents===null?'':' · erwartet '+eur(item.expectedCents))+(item.observedCents===null?'':' · gefunden '+eur(item.observedCents));line.appendChild(info);
+      if(['amount-differs','matched','not-found','unknown-date'].includes(item.status)){
+       const action=document.createElement('button');action.type='button';action.className='btn secondary small';action.textContent='Abweichung prüfen';action.dataset.reconcileAction='review';action.dataset.reconcileIndex=String(reconciliationReview.indexOf(item));
+       // Die Anzeige enthält Kopien mit Kontokontext; Index anhand der Position ermitteln.
+       action.dataset.reconcileIndex=String(matched.indexOf(item));line.appendChild(action);
+      }
       panel.appendChild(line);
      }
      reconciliationPanel=panel;
