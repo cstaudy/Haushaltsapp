@@ -65,7 +65,7 @@ function parseFile(file){
   if(!date||!description||amount===null){issues.push('Zeile '+(index+2)+': Datum, Text oder Betrag unklar');return;}
   rows.push({date,description,amountCents:amount});
  });
- if(!rows.length)throw Error('Keine eindeutig lesbaren Buchungen in CSV-Datei');
+ if(!rows.length)throw Error('Keine eindeutig lesbaren Buchungen in CSV-Datei'+(issues.length?' ('+issues.length+' fehlerhafte Zeilen; '+issues[0]+')':''));
  return {type:'csv',accountId:String(file.accountId||''),rows,issues,name:file.name};
 }
 function qualitySummary(result,selectedCount,unreadableCount=0){
