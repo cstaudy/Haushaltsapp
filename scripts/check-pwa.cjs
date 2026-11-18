@@ -117,7 +117,7 @@ assert.match(publicHtml,/Nicht zugeordnet/);
 assert.match(publicHtml,/householdIncomePreview\(month\)/);
 assert.match(publicHtml,/Noch im Budget:/);
 assert.match(publicHtml,/Über Budget:/);
-assert.match(publicHtml,/Variable Ausgaben · Ist/);
+assert.match(publicHtml,/<h2>Variable Ausgaben<\/h2>/);
 assert.match(publicHtml,/id="planned-income"/);
 assert.match(publicHtml,/Monatsplan/);
 assert.match(publicHtml,/Beleggalerie/);
