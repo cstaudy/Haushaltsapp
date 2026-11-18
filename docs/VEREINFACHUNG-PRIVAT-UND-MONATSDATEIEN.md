@@ -252,3 +252,9 @@
 - **Prüfen** fragt Bezeichnung, monatlichen Euro-Betrag und eine vorhandene Fixkosten-Kategorie ab und verlangt anschließend eine ausdrückliche Bestätigung. Erst danach wird ein `scope: 'private'`-Fixkostenplan mit `sourceAccountId` in den bestehenden lokalen Demo-Daten gespeichert. **Keine Kontoabbuchung, keine gemeinsame Freigabe und keine echte Vertragserkennung.**
 - Bei einem Speicherfehler wird die neu angelegte Position wieder aus dem lokalen Datenmodell entfernt. Gleiche Bezeichnung und gleicher Betrag werden vor dem Speichern gegen bestehende Fixkosten geprüft. Neue Dateiauswahl verwirft alte Vorschläge.
 - **Einschränkungen:** Dialogbasierte erste Bedienoberfläche; keine vollständige Vertragsmaske für Fälligkeit, jährliche Intervalle oder nachträgliche Bearbeitung; keine dauerhaft gespeicherten Ablehnungen; keine sichere Mehrbenutzer-Trennung in der Browser-Demo. CSV-Buchungen werden nicht als echte Transaktionen übernommen. Die automatischen GitHub-Checks sind gesondert zu prüfen.
+
+## Implementierungsschritt: Prüfmaske statt Browser-Prompts (2026-11-18)
+- Die schreibgeschützten monatlichen Fixkostenvorschläge erhalten eine Formularmaske mit Bezeichnung, Monatsbetrag, Kategorie und **vermutetem Abbuchungstag (1–31)**. Vor dem lokalen Speichern ist weiterhin eine ausdrückliche Bestätigung nötig.
+- Gespeichert werden `dueDay` und `paymentFrequency: 'monthly'` zusammen mit dem **privaten** Fixkostenplan. Die Angaben sind manuell überprüfbar; der beobachtete Tag ist **kein nachgewiesener Vertragstermin**.
+- Die Browser-JavaScript-Syntax der beiden Inline-Skripte wurde separat geprüft. Ein erfolgreicher vollständiger CI-Testlauf ist dadurch **nicht** belegt.
+- Weiter offen: eigene Vertragsbearbeitungsmaske, Fälligkeitsprognosen mit Monatsenden und Wochenenden, quartals-/jahresweise Intervalle, Ablehnungsmerkliste, echte Rechte-/Partnerverknüpfung.
