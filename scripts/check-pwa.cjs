@@ -300,6 +300,8 @@ assert.match(publicHtml,/HaushaltsCsvImport\.view\(data\s*,\s*candidate\s*=>/);
 const csvPreviewSource=publicRead('csv-preview.js');
 assert.match(csvPreviewSource,/function summarizeMonths\(/);
 assert.match(csvPreviewSource,/function assessMonthlyCoverage\(/);
+assert.match(csvPreviewSource,/function assessUnallocatedCsvRows\(/);
+assert.match(csvPreviewSource,/CSV-Zeilen außerhalb der Monatszuordnung/);
 assert.match(csvPreviewSource,/Datenqualität · je Bankmonat/);
 assert.match(csvPreviewSource,/transferIncome,transferExpenses/);
 assert.match(csvPreviewSource,/Umbuchungen offen/);
@@ -411,6 +413,12 @@ assert.equal(csvHelper.detectIrregularRecurringExpenses(groceryRepeat,categoryFi
   'Repeated supermarket shopping must not be labeled a recurring-payment hint');
 assert.equal(csvHelper.summarizeExpenseCategories(groceryRepeat,categoryFixture,irregularConfig)
  .find(x=>x.month==='2026-11').categories.Lebensmittel,3000);
+const orphanRows=csvHelper.assessUnallocatedCsvRows({items:[
+ {status:'Unklar',date:''},{status:'Außerhalb Zeitraum',date:'2026-01-01'},
+ {status:'Vor Startsaldo',date:'2026-09-01'},{status:'Neu',date:'2026-11-01'}
+]});
+assert.deepEqual(orphanRows,{unclarified:1,outside:1,beforeOpening:1,hasUnclarified:true});
+assert.equal(csvHelper.assessUnallocatedCsvRows({items:[]}).hasUnclarified,false);
 const coverage=csvHelper.assessMonthlyCoverage([
  {month:'2026-09',reviewed:0,transferCount:0,excluded:0},
  {month:'2026-10',reviewed:2,transferCount:1,excluded:1},
@@ -455,7 +463,7 @@ assert.equal(categoryCleared.find(x=>x.month==='2026-11').unassigned,3500);
 
 assert.match(csvPreviewSource,/Monatsauswertung · getrennte Bankmonate/);
 assert.match(csvPreviewSource,/reviewed:eligible\.length,transferCount:transferRows\.length,transferIncome,transferExpenses,\s*excluded:rows\.length-eligible\.length-transferRows\.length/);
-assert.match(csvPreviewSource,/summarizeMonths, assessMonthlyCoverage, suggestExpenseCategory, summarizeExpenseCategories, summarizeCategoryTrends, reconcileExpenseMonths, isLikelyVariableMerchant, detectRecurringExpenses/);
+assert.match(csvPreviewSource,/summarizeMonths, assessMonthlyCoverage, assessUnallocatedCsvRows, suggestExpenseCategory, summarizeExpenseCategories, summarizeCategoryTrends, reconcileExpenseMonths, isLikelyVariableMerchant, detectRecurringExpenses/);
 assert.match(publicHtml,/data-action="copy-next-budget"/);
 assert.match(publicHtml,/data-action="copy-next-income"/);
 assert.match(publicHtml,/data-action="copy-next-plan"/);
