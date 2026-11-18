@@ -570,10 +570,12 @@
             (m.matched?'Aufteilung vollständig':'Abweichung prüfen')+'</span><strong>'+
             (m.difference/100).toLocaleString('de-AT',{style:'currency',currency:'EUR'})+
             ' Differenz</strong></div>').join('');
+        const assignableRows = result.items.filter(item => item.type === 'expense' && ['Neu','Planvorschlag'].includes(item.status) &&
+          !recurring.some(candidate => candidate.dates.includes(item.date) && candidate.amount === item.amount &&
+            normalize(candidate.label) === normalize(item.label)));
         html += '<h4>Einzelne Ausgaben zuordnen · nur diese Vorschau</h4><p class="muted">Zuordnungen werden nicht gespeichert und beim Wechsel der CSV-Datei oder CSV-Einstellungen verworfen. Fixkosten-Kandidaten, Umbuchungen und gesperrte Zeilen sind hier nicht zuordenbar.</p>' +
-          result.items.filter(item => item.type === 'expense' && ['Neu','Planvorschlag'].includes(item.status) &&
-            !recurring.some(candidate => candidate.dates.includes(item.date) && candidate.amount === item.amount &&
-              normalize(candidate.label) === normalize(item.label))).slice(0,100).map(item => {
+          (assignableRows.length > 100 ? '<p role="status">Nur die ersten 100 von ' + assignableRows.length + ' zuordenbaren Ausgaben werden angezeigt. Die übrigen bleiben in der Monatsauswertung enthalten, sind hier aber nicht einzeln bearbeitbar.</p>' : '') +
+          assignableRows.slice(0,100).map(item => {
             const suggestion = suggestExpenseCategory(item.label,state.data.categories || []);
             const chosen = Object.hasOwn(state.categoryOverrides,item.number) ? state.categoryOverrides[item.number] : suggestion || '';
             return '<label>' + esc(item.date) + ' · ' + esc(item.label) + ' · ' +
