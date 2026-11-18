@@ -346,3 +346,9 @@
 - Regressionstest für rückwirkend eingefügte Preisänderungen ergänzt und bisherige Erwartung für ältere Änderungen angepasst. Gezielte Laufzeitprüfung mit Januar- und März-Änderungen erfolgreich.
 - Veraltete statische Test-Erwartung für `ContractPayments.timeline` an den tatsächlichen Aufruf mit manuellen Zuordnungen angepasst.
 - **Offen:** vollständige GitHub-CI-Ergebnisse der neuen Commits abwarten und weitere Fehlermeldungen anhand abrufbarer Logs beheben; keine Aussage über vollständig bestandene Tests.
+
+## CI-Nachprüfung: veraltete PWA-Assertions (2026-11-18)
+- Der Pull-Request-Workflow zum Commit `c02105629791df4aee7b293b0368357fff36e8e8` (Run `44348307193`) meldete erneut **failure** für Backend und PWA. GitHub-Job-Logs waren über die Verbindung nicht abrufbar; der konkrete Fehlertext ist nicht belegt.
+- In `scripts/offline-import-shell.test.cjs` wurden sechs veraltete Assertions korrigiert: Service-Worker-Cache v9, Zurücksetzen der Reconciliation-Vorschau, monatsbezogener Fixkostenanteil, Preisverlauf in Fälligkeitsprognosen, Preisverlauf im CSV-Abgleich und vollständiger Rollback bei Speicherversagen.
+- Alle `assert.match(html|sw,...)`-Muster dieser Testdatei wurden anschließend gegen die aktuelle Browserdatei und den Service Worker geprüft; **kein Mismatch** mehr. Dies ersetzt weder `node --test` noch einen erfolgreichen CI-Lauf.
+- Backend-Fehlerursache weiterhin offen; neue Workflow-Ergebnisse nach dem Commit abwarten.
