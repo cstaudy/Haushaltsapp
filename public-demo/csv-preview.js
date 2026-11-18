@@ -583,7 +583,7 @@
             (m.balance/100).toLocaleString('de-AT',{style:'currency',currency:'EUR'}) + '</strong></div>').join('');
 
         const unallocated=assessUnallocatedCsvRows(result);
-        html += '<h4>CSV-Zeilen außerhalb der Monatszuordnung</h4><p class="muted">Zeilen ohne gültiges Datum oder mit unklaren Angaben können keinem Bankmonat sicher zugeordnet werden und fehlen deshalb in den Monatssummen.</p>' +
+        html += '<h4>CSV-Zeilen mit besonderem Prüfstatus</h4><p class="muted">Zeilen ohne gültiges Datum lassen sich keinem Bankmonat sicher zuordnen. Unklare Zeilen mit gültigem Datum sind dagegen im jeweiligen Monat als offene Prüfposten berücksichtigt.</p>' +
           '<p role="status">Unklare Zeilen: '+unallocated.unclarified+
           ' (ohne gültiges Datum: '+unallocated.undated+', mit Datum: '+unallocated.datedUnclear+')'+
           ' · Außerhalb des Dreimonatsfensters: '+unallocated.outside+
@@ -602,12 +602,12 @@
             Object.entries(m.categories).map(([category,amount])=>'<div class="transaction-line"><span>'+esc(category)+' (Vorschlag)</span><strong>'+(amount/100).toLocaleString('de-AT',{style:'currency',currency:'EUR'})+'</strong></div>').join('')+
             [['Nicht zugeordnet',m.unassigned],['Mögliche Fixkosten',m.fixedCandidates],['Mögliche Umbuchungen',m.transferSuspects],['Ausgeschlossene Ausgaben',m.excluded]].map(([label,amount])=>'<div class="transaction-line"><span>'+esc(label)+'</span><strong>'+(amount/100).toLocaleString('de-AT',{style:'currency',currency:'EUR'})+'</strong></div>').join('')+'</div>').join('');
         const trends=summarizeCategoryTrends(categoryMonths,coverage);
-        if (unallocated.hasUnclarified) trends.incomplete=true;
+        if (unallocated.undated) trends.incomplete=true;
         html += '<h4>Kategorienvergleich · drei Bankmonate</h4>' +
           '<p class="muted">Monatswerte und rechnerischer Durchschnitt, nur aus vorläufig zugeordneten variablen Ausgaben. Keine automatische Budgetübernahme.'+
           (trends.incomplete?' Achtung: Durchschnitt nicht als verlässlichen Budgetwert verwenden.'+
             (trends.incompleteMonths.length?' Leere oder ungeklärte Bankmonate: '+trends.incompleteMonths.map(esc).join(', ')+'.':'')+
-            (unallocated.hasUnclarified?' Zusätzlich '+unallocated.unclarified+' unklare CSV-Zeile(n), die nicht sicher einem Monat zugeordnet werden können.':'')
+            (unallocated.undated?' Zusätzlich '+unallocated.undated+' unklare CSV-Zeile(n) ohne gültiges Datum, die nicht sicher einem Monat zugeordnet werden können.':'')
             :' Auch ohne offene Prüfposten ist die Vollständigkeit der Bankdatei nicht garantiert.')+
           (trends.unassignedTotal?' Nicht zugeordnet: '+(trends.unassignedTotal/100).toLocaleString('de-AT',{style:'currency',currency:'EUR'})+' – Kategorien-Durchschnitte decken nicht alle variablen Ausgaben ab.':'')+
           (trends.fixedCandidateTotal?' Mögliche Fixkosten separat: '+(trends.fixedCandidateTotal/100).toLocaleString('de-AT',{style:'currency',currency:'EUR'})+'.':'')+'</p>' +
