@@ -50,3 +50,9 @@ test('Ähnliche, aber unklare Tabellenköpfe bleiben Prüfhinweise',()=>{
  assert.equal(result.rows.length,1);
  assert.equal(result.issues.length,2);
 });
+
+test('Versteckte TABs neben Pipe-Trennern werden abgewiesen',()=>{
+ const result=pdf.parseExtractedText('01.11.2026\t| Laden | -4,50\n02.11.2026 | Laden\t| -5,00\n03.11.2026 | Laden |\t-6,00');
+ assert.equal(result.rows.length,0);
+ assert.equal(result.issues.length,3);
+});
