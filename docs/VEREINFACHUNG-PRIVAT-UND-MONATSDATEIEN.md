@@ -114,3 +114,8 @@
 - Der manuell eingefügte PDF-Text wird nach jedem Prüfdurchlauf automatisch aus dem Eingabefeld entfernt – auch wenn der Parser einen Fehler meldet. Das reduziert die Verweildauer von eingefügtem Text in der Ansicht.
 - Die Vorschau zeigt bis zu 15 konkrete Prüfhinweise mit Zeilennummer (soweit verfügbar) und nennt die Anzahl weiterer Hinweise.
 - Die berechnete Vorschau bleibt bis zur expliziten Löschung oder Navigation sichtbar. Die automatische Feldleerung ist keine sichere Speicherbereinigung und betrifft nicht die Zwischenablage.
+
+## Schritt 19: Kopierte Tabellenüberschriften erkennen
+- Eindeutig beschriftete Spaltenüberschriften wie `Buchungsdatum | Buchungstext | Betrag (EUR)` oder `Datum<TAB>Beschreibung<TAB>Betrag` werden bei der manuellen PDF-Textvorschau nicht als fehlerhafte Buchungszeilen gezählt.
+- Mehrdeutige Überschriften, insbesondere `Valutadatum`, werden weiterhin als Prüfhinweise gemeldet; nur Buchungsdaten dürfen für die Monatszuordnung verwendet werden.
+- Der PDF-Dateiimport selbst ist unverändert nicht implementiert.
