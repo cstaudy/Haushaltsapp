@@ -299,6 +299,8 @@ assert.match(publicHtml,/src="\.\/csv-preview\.js"/);
 assert.match(publicHtml,/HaushaltsCsvImport\.view\(data\s*,\s*candidate\s*=>/);
 const csvPreviewSource=publicRead('csv-preview.js');
 assert.match(csvPreviewSource,/function summarizeMonths\(/);
+assert.match(csvPreviewSource,/transferIncome,transferExpenses/);
+assert.match(csvPreviewSource,/Umbuchungen offen/);
 assert.match(csvPreviewSource,/function summarizeExpenseCategories\(/);
 assert.match(csvPreviewSource,/function detectIrregularRecurringExpenses\(/);
 assert.match(csvPreviewSource,/function isLikelyVariableMerchant\(/);
@@ -315,6 +317,21 @@ const csvHelper=require('../public-demo/csv-preview.js');
 const categoryFixture={accounts:[{id:1}],categories:['Lebensmittel','Haustiere'],entries:[],fixed:[],transfers:[]};
 const categoryTable={headers:['Datum','Text','Betrag'],rows:[['02.11.2026','SPAR','-20,00'],['03.11.2026','Unbekannter Händler','-15,00']]};
 const categoryConfig={mapping:{date:0,label:1,amount:2},mode:'amount',accountId:1,month:'2026-11'};
+const transferFixture={accounts:[{id:1},{id:2}],categories:[],entries:[],fixed:[],
+ transfers:[{date:'2026-11-03',amount:50000,fromId:1,toId:2}]};
+const transferTable={headers:['Datum','Text','Betrag'],rows:[
+ ['03.11.2026','Übertrag Sparen','-500,00'],
+ ['04.11.2026','Einkauf','-20,00'],
+ ['05.11.2026','Lohn','+2000,00']
+]};
+const transferMonth=csvHelper.summarizeMonths(transferTable,transferFixture,
+ {mapping:{date:0,label:1,amount:2},mode:'amount',accountId:1,month:'2026-11'})
+ .find(x=>x.month==='2026-11');
+assert.equal(transferMonth.income,200000);
+assert.equal(transferMonth.expenses,2000);
+assert.equal(transferMonth.transferExpenses,50000);
+assert.equal(transferMonth.transferCount,1);
+assert.equal(transferMonth.balance,198000);
 const categoryDefault=csvHelper.summarizeExpenseCategories(categoryTable,categoryFixture,categoryConfig);
 assert.equal(categoryDefault.find(x=>x.month==='2026-11').categories.Lebensmittel,2000);
 assert.equal(categoryDefault.find(x=>x.month==='2026-11').unassigned,1500);
