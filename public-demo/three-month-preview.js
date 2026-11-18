@@ -1,0 +1,57 @@
+/* Lokale, schreibgeschützte CSV-Monatsvorschau. Keine Speicherung oder Buchung. */
+(function(root,factory){const api=factory(typeof module==='object'&&module.exports?require('./csv-preview.js'):root.HaushaltsCsvImport,typeof module==='object'&&module.exports?require('./statement-periods.js'):root.StatementPeriods);if(typeof module==='object'&&module.exports)module.exports=api;else root.ThreeMonthPreview=api;})(typeof globalThis!=='undefined'?globalThis:this,function(csv,periods){
+'use strict';
+const MAX_BYTES=1024*1024;
+function headerIndex(headers,terms){return headers.findIndex(h=>terms.some(t=>t.test(String(h).trim().toLowerCase().replace(/[ä]/g,'ae').replace(/[ü]/g,'ue'))));}
+function chooseMapping(headers){
+ const date=headerIndex(headers,[/^buchungsdatum$/,/^datum$/,/^date$/,/^booking.date$/]);
+ const label=headerIndex(headers,[/^verwendungszweck$/,/^buchungstext$/,/^beschreibung$/,/^text$/,/^description$/,/^empfaenger/,/^beguenstigter/,/^merchant$/]);
+ const amount=headerIndex(headers,[/^betrag(?:\s*\(.*\))?$/,/^amount$/,/^umsatz$/]);
+ const debit=headerIndex(headers,[/^soll(?:betrag)?$/,/^debit$/,/^belastung$/]);
+ const credit=headerIndex(headers,[/^haben(?:betrag)?$/,/^credit$/,/^gutschrift$/]);
+ const mode=amount>=0?'amount':debit>=0&&credit>=0?'split':null;
+ const indices=mode==='amount'?[date,label,amount]:[date,label,debit,credit];
+ return mode&&indices.every(x=>x>=0)&&new Set(indices).size===indices.length?{date,label,amount,debit,credit,mode}:null;
+}
+function decode(bytes){
+ for(const encoding of ['utf-8','windows-1252']){
+  try{return csv.decodeCsv(bytes,encoding)}catch{}
+ }
+ throw Error('Zeichenkodierung nicht unterstützt');
+}
+function parseFile(file){
+ if(!file||!file.name||!/\.csv$/i.test(file.name))throw Error('Keine CSV-Datei');
+ if(!(file.bytes instanceof Uint8Array))throw Error('Datei nicht geladen');
+ if(file.bytes.length<1||file.bytes.length>MAX_BYTES)throw Error('CSV leer oder größer als 1 MB');
+ const content=decode(file.bytes),candidates=[';',',','\t'];let best=null;
+ for(const delimiter of candidates){
+  try{const table=csv.parseCsv(content,delimiter),mapping=chooseMapping(table.headers);
+   if(mapping&&(!best||table.headers.length>best.table.headers.length))best={table,mapping};
+  }catch{}
+ }
+ if(!best)throw Error('Datum, Buchungstext und Betrag nicht eindeutig zuordenbar; bitte CSV-Spalten manuell prüfen');
+ const {table,mapping}=best,rows=[],issues=[];
+ table.rows.forEach((fields,index)=>{
+  if(fields.length!==table.headers.length){issues.push('Zeile '+(index+2)+': abweichende Spaltenzahl');return;}
+  const date=csv.parseDate(fields[mapping.date]),description=String(fields[mapping.label]||'').trim();
+  let amount=null;
+  if(mapping.mode==='amount')amount=csv.parseAmount(fields[mapping.amount]);
+  else{
+   const debit=String(fields[mapping.debit]||'').trim(),credit=String(fields[mapping.credit]||'').trim();
+   if(Boolean(debit)===Boolean(credit)){issues.push('Zeile '+(index+2)+': Soll/Haben unklar');return;}
+   const value=csv.parseAmount(debit||credit);
+   amount=value===null?null:debit?-Math.abs(value):Math.abs(value);
+  }
+  if(!date||!description||amount===null){issues.push('Zeile '+(index+2)+': Datum, Text oder Betrag unklar');return;}
+  rows.push({date,description,amountCents:amount});
+ });
+ return {type:'csv',accountId:'',rows,issues,name:file.name};
+}
+function summarize(files){
+ if(!Array.isArray(files)||files.length<1||files.length>3)throw Error('Bitte ein bis drei Dateien auswählen');
+ const parsed=files.map(parseFile);
+ const grouped=periods.groupStatements(parsed);
+ return {months:grouped.months,issues:[...parsed.flatMap(f=>f.issues.map(reason=>({file:f.name,reason}))),...grouped.issues],files:parsed.map(f=>({name:f.name,rows:f.rows.length})),readOnly:true};
+}
+return {chooseMapping,parseFile,summarize};
+});
