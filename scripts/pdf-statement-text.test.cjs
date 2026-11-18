@@ -56,3 +56,10 @@ test('Versteckte TABs neben Pipe-Trennern werden abgewiesen',()=>{
  assert.equal(result.rows.length,0);
  assert.equal(result.issues.length,3);
 });
+
+test('Gemischte PDF-Tabellenüberschriften werden als Prüfhinweis angezeigt',()=>{
+ const result=pdf.parseExtractedText('Datum | Beschreibung\tBetrag\nBuchungsdatum\tBuchungstext | Betrag (EUR)\n01.11.2026 | Test | -2,00');
+ assert.equal(result.rows.length,1);
+ assert.equal(result.issues.length,2);
+ assert.deepEqual(result.issues.map(i=>i.line),[1,2]);
+});
