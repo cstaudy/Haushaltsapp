@@ -21,3 +21,15 @@ test('PDF file handler does not persist or upload PDF bytes',()=>{
  assert.match(handler,/extractPdfText\(bytes\)/);
  assert.doesNotMatch(handler,/fetch\(|XMLHttpRequest|localStorage\.setItem|save\(/);
 });
+
+test('Multiple PDFs are grouped together before reporting monthly totals and duplicates',()=>{
+ const html=fs.readFileSync(path.join(root,'public-demo/index.html'),'utf8');
+ const start=html.indexOf("if(e.target?.id!=='starter-statements')return;");
+ const end=html.indexOf('\nrender();',start);
+ const handler=html.slice(start,end);
+ assert.match(handler,/const prepared=\[\],pdfParsed=\[\],messages=\[\]/);
+ assert.match(handler,/pdfParsed\.push\(parsed\)/);
+ assert.match(handler,/StatementPeriods\.groupStatements\(pdfParsed\)/);
+ assert.doesNotMatch(handler,/StatementPeriods\.groupStatements\(\[parsed\]\)/);
+ assert.match(handler,/mehrdeutige, doppelte oder ungültige Zeilen ausgeschlossen/);
+});

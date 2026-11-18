@@ -982,3 +982,8 @@ Die CSV-Vorschau akzeptiert eindeutige EUR-/€-Spaltenköpfe auch ohne Klammern
 ## 2026-11-19 – PDF-Zweig: Render-Testblocker vor dem Build bereinigt
 
 Im Entwicklungszweig zwei bereits aus dem erfolgreichen `main`-Build bekannte veraltete Testannahmen korrigiert: Extraktion des Plan-Kopierhelfers in `scripts/check-pwa.cjs` und Service-Worker-Cacheprüfung in `scripts/offline-import-shell.test.cjs` auf PDF-Cache v11. **Kein Build-Test bestätigt**, kein Merge, keine Änderung an Live-App oder echten Finanzdaten. Als Nächstes vollständigen PDF-Build einschließlich PDF.js-Installation und iPhone-Tests nachweisen.
+
+
+## 2026-11-19 – PDF-Dateien gemeinsam auf Dubletten prüfen
+
+Die PDF-Auswahl in der experimentellen PWA gruppiert nun alle ausgewählten und lesbaren PDF-Auszüge **gemeinsam** statt jeden separat; dadurch können identische Buchungen über mehrere PDFs als mehrdeutig ausgeschlossen werden. Prüfhinweise bleiben sichtbar, keine Buchung/Speicherung. Statischer Regressionstest ergänzt. GitHub Actions Run `44422626107` meldete für vorherigen Stand `failure` in `backend` und `pwa`; Joblogs waren nicht abrufbar (404). **Aktueller Testlauf noch nicht bestätigt**, kein Merge und keine Änderung an Render-Live. Nächster Schritt: Testlogs/Build reproduzierbar prüfen und echte synthetische PDF-Binärdateien mit PDF.js testen.

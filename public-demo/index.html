@@ -358,7 +358,7 @@ document.addEventListener('change',async e=>{
  if(!files.length){output.textContent='Noch keine Dateien ausgewählt.';return;}
  if(files.length>3){output.textContent='Bitte höchstens drei Monatsdateien auswählen.';return;}
  const selectedAccount=document.getElementById('starter-account')?.value||'';
- const prepared=[],messages=[];
+ const prepared=[],pdfParsed=[],messages=[];
  const clearPrepared=()=>prepared.forEach(item=>item.bytes.fill(0));
  for(const file of files){
   const name=String(file.name||'Datei').slice(0,100);
@@ -374,15 +374,10 @@ document.addEventListener('change',async e=>{
      const extracted=await module.extractPdfText(bytes);
      if(request!==starterPreviewRequest||!output.isConnected){clearPrepared();return;}
      const parsed=PdfStatementText.parseExtractedText(extracted.text,selectedAccount);
+     pdfParsed.push(parsed);
      messages.push(name+': '+extracted.pages+' PDF-Seite(n) lokal gelesen; '+parsed.rows.length+' eindeutig formatierte Buchungszeilen, '+parsed.issues.length+' unklare Textzeilen.');
      if(!parsed.rows.length)messages.push(name+': Kein eindeutig lesbares Buchungsschema erkannt. '+(extracted.text.trim()?'Text vorhanden, aber Banklayout muss angepasst werden.':'Kein eingebetteter Text; gescannte Seiten benötigen OCR.') );
-     if(parsed.rows.length){
-      const monthly=StatementPeriods.groupStatements([parsed]);
-      messages.push(name+' · PDF-Monatsvorschau (nicht gebucht):');
-      for(const m of monthly.months)messages.push(m.month+' · '+m.count+' Buchungen · Einnahmen '+eur(m.incomeCents)+' · Ausgaben '+eur(m.expenseCents));
-     }
      if(parsed.issues.length)messages.push(name+': '+parsed.issues.length+' Zeilen nicht zugeordnet – keine automatische Übernahme.');
-     if(monthly?.issues?.length)messages.push(name+': '+monthly.issues.length+' weitere Konflikte oder Dubletten ausgeschlossen.');
     }catch(err){messages.push(name+': PDF-Vorschau nicht möglich – '+String(err.message||err).slice(0,150));}
     finally{bytes.fill(0);}
     continue;
@@ -392,6 +387,13 @@ document.addEventListener('change',async e=>{
   }catch{messages.push(name+': konnte nicht gelesen werden');}
  }
  if(request!==starterPreviewRequest||!output.isConnected){clearPrepared();return;}
+ if(pdfParsed.length){
+  const grouped=StatementPeriods.groupStatements(pdfParsed);
+  messages.push('PDF-Gesamtvorschau für '+pdfParsed.length+' Datei(en) · nicht gebucht:');
+  for(const m of grouped.months)messages.push(m.month+' · '+m.count+' eindeutige Buchungen · Einnahmen '+eur(m.incomeCents)+' · Ausgaben '+eur(m.expenseCents));
+  if(grouped.issues.length)messages.push('PDF: '+grouped.issues.length+' mehrdeutige, doppelte oder ungültige Zeilen ausgeschlossen – bitte Originalauszüge prüfen.');
+  if(!grouped.months.length)messages.push('PDF: Keine eindeutig auswertbaren Buchungen; keine Übernahme.');
+ }
  if(prepared.length){
   try{
    const result=ThreeMonthPreview.summarize(prepared);
