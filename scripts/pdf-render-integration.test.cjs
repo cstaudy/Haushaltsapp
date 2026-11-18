@@ -1,0 +1,23 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const root=path.resolve(__dirname,'..');
+test('Render blueprint installs PDF.js before validating and publishing',()=>{
+ const blueprint=fs.readFileSync(path.join(root,'render.yaml'),'utf8');
+ assert.match(blueprint,/buildCommand: npm install --ignore-scripts --no-audit --no-fund --no-package-lock && node scripts\/check-render-build\.cjs/);
+ const build=fs.readFileSync(path.join(root,'scripts/check-render-build.cjs'),'utf8');
+ assert.match(build,/pdfjs-dist/);assert.match(build,/pdf\.worker\.mjs/);
+});
+test('Offline shell includes local PDF.js module and worker',()=>{
+ const worker=fs.readFileSync(path.join(root,'public-demo/service-worker.js'),'utf8');
+ for(const name of ['pdf-browser-extract.mjs','vendor/pdf.mjs','vendor/pdf.worker.mjs'])assert.ok(worker.includes(name),name+' not cached');
+});
+test('PDF file handler does not persist or upload PDF bytes',()=>{
+ const html=fs.readFileSync(path.join(root,'public-demo/index.html'),'utf8');
+ const start=html.indexOf("if(e.target?.id!=='starter-statements')return;");
+ assert.ok(start>0);
+ const end=html.indexOf('\nrender();',start);
+ const handler=html.slice(start,end);
+ assert.match(handler,/bytes\.fill\(0\)/);
+ assert.match(handler,/extractPdfText\(bytes\)/);
+ assert.doesNotMatch(handler,/fetch\(|XMLHttpRequest|localStorage\.setItem|save\(/);
+});
