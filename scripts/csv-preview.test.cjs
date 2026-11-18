@@ -263,3 +263,11 @@ test('file selection epoch guards against stale asynchronous read results', () =
   assert.equal((source.match(/if \(requestEpoch !== selectionEpoch\) return;/g) || []).length, 2);
   assert.match(source, /if \(e\.target\.id !== 'csv-preview-clear'\) return;\s+\+\+selectionEpoch/);
 });
+
+
+test('stale file read failures cannot replace a newer preview error or state', () => {
+  const fs = require('node:fs');
+  const source = fs.readFileSync(require('node:path').join(__dirname,'../public-demo/csv-preview.js'),'utf8');
+  assert.match(source, /catch \(err\) \{\s*if \(requestEpoch !== selectionEpoch\) return;\s*state\.error = err\.message;/);
+  assert.match(source, /catch \(err\) \{\s*if \(requestEpoch !== selectionEpoch\) return;\s*state\.error = err\.message; state\.table = null/);
+});
