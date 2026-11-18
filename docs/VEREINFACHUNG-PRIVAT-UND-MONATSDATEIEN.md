@@ -386,3 +386,9 @@
 - Die Kalendervalidierung in `ContractPayments` berechnet Monatslängen und gregorianische Schaltjahre jetzt direkt statt über `Date.UTC`, das Jahre 0–99 speziell behandelt. Jahr 0000 wird nicht als gültiges Buchungsjahr angenommen.
 - Regressionstests: 1900-02-29 ungültig, 2000-02-29 gültig, 0000-02-29 ungültig. Gezielte Ausführung der drei Fälle erfolgreich; vollständige CI weiterhin unbestätigt.
 - Der letzte geprüfte GitHub-Workflow `44357768969` war weiterhin fehlgeschlagen. Der genaue CI-Fehler ist mangels abrufbarer Diagnostik nicht geklärt.
+
+## Monatswechsel: echte Sollmonatszahlung hat Vorrang (2026-11-18)
+- `ContractPayments.timeline` prüft jetzt vor der Kandidatenverschiebung, ob eine noch nicht anderweitig verwendete, betragsgleiche Buchung im tatsächlichen Fälligkeitsmonat existiert.
+- Ist sie vorhanden, erzeugen zusätzliche Zahlungen im Nachbarmonat keinen fälschlichen Status `ambiguous`. Fehlt die Sollmonatszahlung, bleiben mehrere gleich plausible Kandidaten weiterhin `ambiguous` und werden nicht automatisch ausgewählt.
+- Regressionstest und gezielte Laufzeitprüfung für beide Fälle ergänzt; es werden keine Kontobewegungen verändert.
+- GitHub-Workflow `44375781157` zum vorherigen Commit meldete weiterhin `failure`. Der vollständige CI-Test ist nicht bestätigt.
