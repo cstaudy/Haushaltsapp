@@ -49,7 +49,10 @@ function parseFile(file){
    const debit=String(fields[mapping.debit]||'').trim(),credit=String(fields[mapping.credit]||'').trim();
    if(Boolean(debit)===Boolean(credit)){issues.push('Zeile '+(index+2)+': Soll/Haben unklar');return;}
    const value=csv.parseAmount(debit||credit);
-   amount=value===null?null:debit?-Math.abs(value):Math.abs(value);
+   // Soll/Haben sind Richtungsfelder: negative Eingaben sind mehrdeutig und werden
+   // nicht stillschweigend durch Math.abs in positive Werte umgewandelt.
+   if(value===null||value<0){issues.push('Zeile '+(index+2)+': Soll/Haben-Betrag ungültig oder negativ');return;}
+   amount=debit?-value:value;
   }
   if(!date||!description||amount===null){issues.push('Zeile '+(index+2)+': Datum, Text oder Betrag unklar');return;}
   rows.push({date,description,amountCents:amount});
