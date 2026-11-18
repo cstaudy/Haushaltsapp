@@ -342,6 +342,20 @@ const skippedMonthTable={headers:['Datum','Text','Betrag'],rows:[
 ]};
 assert.equal(csvHelper.detectIrregularRecurringExpenses(skippedMonthTable,categoryFixture,irregularConfig).length,0,
   'Missing October must not create a monthly irregular hint');
+const weekendTable={headers:['Datum','Text','Betrag'],rows:[
+ ['17.08.2026','Monatsabo Wochenende','-12,00'],
+ ['15.09.2026','Monatsabo Wochenende','-12,00'],
+ ['15.10.2026','Monatsabo Wochenende','-12,00']
+]};
+assert.equal(csvHelper.detectRecurringExpenses(weekendTable,categoryFixture,
+ {...irregularConfig,month:'2026-10'}).length,1,'Saturday August 15 shifted to Monday August 17');
+const unrelatedDayTable={headers:['Datum','Text','Betrag'],rows:[
+ ['17.08.2026','Abo Sprung','-12,00'],
+ ['12.09.2026','Abo Sprung','-12,00'],
+ ['15.10.2026','Abo Sprung','-12,00']
+]};
+assert.equal(csvHelper.detectRecurringExpenses(unrelatedDayTable,categoryFixture,
+ {...irregularConfig,month:'2026-10'}).length,0,'Unexplained day jumps are not recurring fixed costs');
 assert.equal(csvHelper.detectRecurringExpenses(skippedMonthTable,categoryFixture,irregularConfig).length,1,
   'Three consecutive months remain a strict recurring candidate');
 
