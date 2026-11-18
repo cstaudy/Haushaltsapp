@@ -63,3 +63,10 @@ test('CSV-Rohbytes nach Vorschau und bei veralteter Auswahl überschreiben',()=>
  assert.match(html,/finally\{clearPrepared\(\);\}/);
  assert.match(html,/if\(request!==starterPreviewRequest\|\|!output\.isConnected\)\{clearPrepared\(\);return;\}/);
 });
+
+test('PDF- und unbekannte Dateien werden nach Signaturprüfung sofort aus dem Speicherpuffer gelöscht',()=>{
+ const html=require('node:fs').readFileSync(require('node:path').join(__dirname,'../public-demo/index.html'),'utf8');
+ assert.match(html,/if\(pdf\)\{bytes\.fill\(0\);messages\.push/);
+ assert.match(html,/if\(!\/\\\.csv\$\/i\.test\(file\.name\)\)\{bytes\.fill\(0\);messages\.push/);
+ assert.match(html,/if\(request!==starterPreviewRequest\|\|!output\.isConnected\)\{bytes\.fill\(0\);clearPrepared\(\);return;\}/);
+});
