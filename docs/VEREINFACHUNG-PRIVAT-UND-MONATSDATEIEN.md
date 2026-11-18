@@ -147,3 +147,7 @@
 ## Schritt 26: Fremdwährungen nicht stillschweigend als Euro zählen
 - CSV-Betragsspalten mit eindeutigem Zusatz `(EUR)` oder `(€)` werden akzeptiert. Explizite Fremdwährungskennzeichnungen wie `Betrag (USD)`, `Umsatz (CHF)` oder `Amount (GBP)` führen zur Ablehnung der Datei, da keine Währungsumrechnung implementiert ist.
 - Auch eine zusätzliche explizite Fremdwährungsspalte neben `Betrag` blockiert die automatische Zuordnung. Währungslose Spalten bleiben weiterhin eine unbestätigte Annahme und erfordern Nutzerprüfung.
+
+## Schritt 27: Weitere Buchungstextspalten für Bank-CSV
+- Die CSV-Vorschau erkennt jetzt auch `Auftraggeber`, `Auftraggeber/in`, `Zahlungspartner` und `Zahlungspartner/in` als mögliche Buchungsbeschreibung, einschließlich Umlaut-Normalisierung.
+- Bei mehreren gleichzeitig passenden Textspalten wird die Datei weiterhin zur manuellen Prüfung zurückgewiesen; eine automatische Wahl könnte Zahlungen falsch beschriften.
