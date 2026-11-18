@@ -33,3 +33,12 @@ test('Eigentümer-ID wird ohne Leerzeichen als Haushaltsreferenz geführt',()=>{
  const r=projectSharedContracts([{id:'internet',shareWithHousehold:true,monthlyCents:1000,householdCents:500,effectiveMonth:'2026-11'}],' person-a ');
  assert.equal(r.shared[0].sourceOwnerId,'person-a');
 });
+
+test('Zwei gültige Verträge mit derselben ID werden beide ausgeschlossen',()=>{
+ const r=projectSharedContracts([
+  {id:'gleich',shareWithHousehold:true,monthlyCents:1000,householdCents:500,effectiveMonth:'2026-11'},
+  {id:'gleich',shareWithHousehold:true,monthlyCents:2000,householdCents:800,effectiveMonth:'2026-11'}
+ ],'person-a');
+ assert.equal(r.shared.length,0);
+ assert.equal(r.issues.length,2);
+});
