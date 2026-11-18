@@ -244,3 +244,13 @@ test('journal JSON restore preview checks schema and never writes data', () => {
   assert.throws(()=>csv.previewJournalRestore(JSON.stringify({...journal,records:[...journal.records,...journal.records]}), plan), /Doppelter/);
   assert.throws(()=>csv.previewJournalRestore(JSON.stringify({...journal,extra:true}), plan), /Journalformat/);
 });
+
+
+test('browser UI exposes only a read-only journal file preview', () => {
+  const fs = require('node:fs');
+  const source = fs.readFileSync(require('node:path').join(__dirname,'../public-demo/csv-preview.js'),'utf8');
+  assert.match(source, /id="csv-preview-journal-file"/);
+  assert.match(source, /previewJournalRestore\(text, plan\)/);
+  assert.match(source, /Keine Wiederherstellung, keine Buchung/);
+  assert.doesNotMatch(source, /localStorage\.setItem|fetch\(/);
+});
