@@ -786,3 +786,6 @@ CI zeigte, dass die nachgelagerte Duplikaterkennung zwei überlange Beschreibung
 
 ### 2026-11-18 – Prüfprotokoll nur bei gültiger CSV-Zuordnung
 Der JSON-Downloadknopf bleibt bei fehlender/ungültiger Konto- oder Spaltenzuordnung deaktiviert. Zusätzlich validiert der Klick-Handler mit `canExportAudit` nochmals den vollständigen Prüfplan, bevor ein Browser-Download erzeugt wird. Regressionstests für fehlende Datei, unbekanntes Konto und unvollständige Spaltenzuordnung ergänzt. Keine Buchung und kein Upload.
+
+### 2026-11-18 – Journal-Wiederherstellung als reine Simulation
+`previewJournalRestore(json, plan)` validiert ein zukünftiges `haushaltsapp.csv-journal.v1`-JSON mit `records` und berechnet die Sperrwirkung gegenüber einem schreibgeschützten Importplan. Die Funktion weist ungültiges JSON, fremde Schemas, zusätzliche Top-Level-Felder, doppelte und fehlerhafte Journal-Fingerprints zurück. Ergebnis enthält nur Zählwerte und `writePerformed:false` / `restorePerformed:false`. Es wird weder ein Journal eingelesen und dauerhaft gespeichert noch ein Haushaltseintrag verändert. Tests ergänzt; die vorherige CI war erfolgreich.
