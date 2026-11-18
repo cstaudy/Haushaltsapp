@@ -969,3 +969,6 @@ Nach der Fremdwährungs-Härtung werden eindeutige Euro-Überschriften ohne Klam
 
 ### 2026-11-18 – Unbeschriebene Kontoauszugszeilen ausschließen
 Die reine Monatsgruppierung nimmt keine Zeilen ohne gültigen, nichtleeren Buchungstext mehr in die Summen auf. Auch Texte über 200 Zeichen bleiben prüfpflichtig, statt eine zweifelhafte Duplikatidentität zu erzeugen. Zwei Regressionstests prüfen das Verhalten mit fiktiven CSV-/PDF-Zeilen. Keine Buchung, kein Import, keine Speicherung; CI und mobile Praxistests noch offen.
+
+### 2026-11-18 – CSV-Währungskennzeichnungen angleichen
+Die CSV-Vorschau akzeptiert eindeutige EUR-/€-Spaltenköpfe auch ohne Klammern (z. B. `Betrag in EUR`, `Umsatz €`) und sperrt explizite andere Währungen anhand der Währungsangabe statt einer unvollständigen Ländercode-Liste. Regressionstests für SEK, NOK, PLN, DKK, USD und EUR ergänzt. Keine Umrechnung oder Speicherung; CI weiterhin separat prüfen.

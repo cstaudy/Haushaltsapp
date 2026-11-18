@@ -180,3 +180,20 @@ test('Explizite Fremdwährung neben Euro-Spalte verhindert automatische Auswahl'
  assert.equal(result.files.length,0);
  assert.equal(result.rejected.length,1);
 });
+
+test('CSV: weitere explizite Fremdwährungen verhindern Euro-Auswertung',()=>{
+ for(const heading of ['Betrag SEK','Umsatz NOK','Amount PLN','Betrag (DKK)','Betrag in USD','Umsatz ($)']){
+  const r=preview.summarize([f('fremd.csv','Datum;Text;'+heading+'\n01.11.2026;Einkauf;10,00')]);
+  assert.equal(r.files.length,0,heading);
+  assert.equal(r.rejected.length,1,heading);
+ }
+});
+
+test('CSV: Euro-Spalten ohne Klammern bleiben eindeutig auswertbar',()=>{
+ for(const heading of ['Betrag EUR','Betrag in EUR','Betrag €','Umsatz EUR','Umsatz in €','Amount EUR']){
+  const r=preview.summarize([f('euro.csv','Datum;Text;'+heading+'\n01.11.2026;Einkauf;-5,00')]);
+  assert.equal(r.rejected.length,0,heading);
+  assert.equal(r.issues.length,0,heading);
+  assert.equal(r.months[0].expenseCents,500,heading);
+ }
+});

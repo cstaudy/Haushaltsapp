@@ -9,11 +9,13 @@ function chooseMapping(headers){
  const date=matchingHeaders(headers,[/^buchungsdatum$/,/^buchungstag$/,/^datum$/,/^date$/,/^booking[ ._-]?date$/]);
  const label=matchingHeaders(headers,[/^verwendungszweck$/,/^buchungstext$/,/^buchung(?:sart|sdetails)?$/,/^beschreibung$/,/^text$/,/^description$/,/^empfaenger(?:\/in)?$/,/^beguenstigter(?:\/in)?$/,/^auftraggeber(?:\/in)?$/,/^zahlungspartner(?:\/in)?$/,/^merchant$/]);
  // Ohne Wechselkurs dürfen fremde Währungen nicht als Euro summiert werden.
- const amount=matchingHeaders(headers,[/^betrag(?:\s*\(\s*(?:eur|€)\s*\))?$/,/^amount$/,/^umsatz(?:\s*\(\s*(?:eur|€)\s*\))?$/]);
+ const amount=matchingHeaders(headers,[/^(?:betrag|umsatz|amount)(?:\s*\(\s*(?:eur|€)\s*\)|\s+(?:in\s+)?(?:eur|€))?$/]);
  if(headers.some(h=>{
-  const value=String(h).trim();
-  return (/^(?:betrag|umsatz|amount)\s*\([^)]*\)$/i.test(value)&&!/^(?:betrag|umsatz|amount)\s*\(\s*(?:eur|€)\s*\)$/i.test(value))||
-   /^(?:betrag|umsatz|amount)\s+(?:in\s+)?(?:usd|chf|gbp|cad|aud|jpy)\b/i.test(value);
+  const value=String(h).trim().toLocaleLowerCase('de');
+  const bracket=/^(?:betrag|umsatz|amount)\s*\(([^)]*)\)$/.exec(value);
+  const suffix=/^(?:betrag|umsatz|amount)\s+(?:in\s+)?([a-z]{3}|€|\$)$/.exec(value);
+  const currency=bracket?bracket[1].trim():suffix?.[1];
+  return currency!==undefined&&currency!=='eur'&&currency!=='€';
  }))return null;
  const debit=matchingHeaders(headers,[/^soll(?:betrag)?$/,/^debit$/,/^belastung$/]);
  const credit=matchingHeaders(headers,[/^haben(?:betrag)?$/,/^credit$/,/^gutschrift$/]);
