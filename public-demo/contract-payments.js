@@ -5,17 +5,22 @@ const validMonth=s=>/^\d{4}-(0[1-9]|1[0-2])$/.test(s);
 const validDate=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&!Number.isNaN(Date.parse(s+'T12:00:00Z'));
 const daysBetween=(a,b)=>Math.round((Date.parse(a+'T12:00:00Z')-Date.parse(b+'T12:00:00Z'))/86400000);
 const shiftMonth=(month,delta)=>{const [y,m]=month.split('-').map(Number),n=y*12+m-1+delta;return Math.floor(n/12)+'-'+String(n%12+1).padStart(2,'0');};
-function timeline(plan,entries,throughMonth,count=6){
+function timeline(plan,entries,throughMonth,count=6,manual={}){
  if(!validMonth(throughMonth)||!Number.isInteger(count)||count<1||count>24||!Array.isArray(entries))throw Error('Ungültiger Zeitraum');
  const months=Array.from({length:count},(_,i)=>shiftMonth(throughMonth,-i));
  const linked=entries.filter(e=>e&&e.type==='expense'&&String(e.fixedId||'')===String(plan.id)&&validDate(e.date)&&Number.isSafeInteger(e.amount)&&e.amount>=0);
  const used=new Set();
+ const manualAssignments=manual&&typeof manual==='object'?manual:{};
  const records=months.map(month=>{const expected=schedule.expectedInMonth(history.effectivePlan(plan,month),month);return {month,expected,assigned:[]};});
+ // Manuell bestätigte Zuordnung ist vorrangig und nur für bestehende, passende Buchungen gültig.
+ for(const record of records){
+  linked.forEach((e,i)=>{const assignment=manualAssignments[String(e.id)];if(assignment&&String(assignment.fixedId)===String(plan.id)&&assignment.month===record.month&&!used.has(i)){record.assigned.push(e);used.add(i);record.manual=true;}});
+ }
  // Nur am Monatswechsel darf eine bereits zugeordnete Zahlung einem anderen Soll-Monat
  // zugeordnet werden. Betrag muss exakt passen; keine Annahmen über Bankarbeitstage.
  for(const record of records){
   const {expected,month}=record;
-  if(!expected.known||!expected.amountCents||!expected.date)continue;
+  if(!expected.known||!expected.amountCents||!expected.date||record.manual)continue;
   const candidates=linked.map((e,i)=>({e,i,delta:daysBetween(e.date,expected.date)})).filter(x=>!used.has(x.i)&&x.e.amount===expected.amountCents&&Math.abs(x.delta)<=7&&x.e.date.slice(0,7)!==month);
   if(candidates.length===1){
    const candidate=candidates[0];
@@ -28,12 +33,18 @@ function timeline(plan,entries,throughMonth,count=6){
  for(const record of records){
   linked.forEach((e,i)=>{if(!used.has(i)&&e.date.slice(0,7)===record.month){record.assigned.push(e);used.add(i);}});
  }
- return records.map(({month,expected,assigned,shifted,ambiguous})=>{
+ return records.map(({month,expected,assigned,shifted,ambiguous,manual})=>{
   const paidCents=assigned.reduce((sum,e)=>sum+e.amount,0);
   const status=!expected.known?'unknown-date':ambiguous?'ambiguous':expected.amountCents===0?(assigned.length?'unexpected-payment':'no-payment-due'):!assigned.length?'unconfirmed':paidCents===expected.amountCents?'matched':'amount-differs';
-  return {month,status,expectedCents:expected.known?expected.amountCents:null,paidCents,linkedCount:assigned.length,shifted:Boolean(shifted),readOnly:true};
+  return {month,status,expectedCents:expected.known?expected.amountCents:null,paidCents,linkedCount:assigned.length,shifted:Boolean(shifted),manual:Boolean(manual),readOnly:true};
  });
 }
-function summary(plan,entries,month){return timeline(plan,entries,month,1)[0];}
-return {summary,timeline};
+function summary(plan,entries,month,manual={}){return timeline(plan,entries,month,1,manual)[0];}
+function candidates(plan,entries,month,manual={}){
+ if(!validMonth(month))throw Error('Ungültiger Monat');
+ const expected=schedule.expectedInMonth(history.effectivePlan(plan,month),month);
+ if(!expected.known||!expected.date||!expected.amountCents)return [];
+ return entries.filter(e=>e&&e.id!=null&&e.type==='expense'&&String(e.fixedId||'')===String(plan.id)&&validDate(e.date)&&e.date.slice(0,7)!==month&&Number.isSafeInteger(e.amount)&&e.amount===expected.amountCents&&Math.abs(daysBetween(e.date,expected.date))<=7&&(!manual[String(e.id)]||manual[String(e.id)].month===month)).map(e=>({id:e.id,date:e.date,amount:e.amount,label:e.label}));
+}
+return {summary,timeline,candidates};
 });
