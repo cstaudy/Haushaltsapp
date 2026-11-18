@@ -297,11 +297,12 @@
     const incomplete=coverage.some(x=>x.empty || !x.ready);
     const incompleteMonths=coverage.filter(x=>x.empty || !x.ready).map(x=>x.month);
     const unassignedTotal=categoryMonths.reduce((sum,m)=>sum+(m.unassigned || 0),0);
+    const unassignedRowCount=categoryMonths.reduce((sum,m)=>sum+(m.unassignedCount || 0),0);
     const unassignedMonths=categoryMonths.filter(m=>m.unassignedCount>0 || m.unassigned>0)
       .map(m=>({month:m.month,amount:m.unassigned,count:m.unassignedCount || 0}));
     const fixedCandidateTotal=categoryMonths.reduce((sum,m)=>sum+(m.fixedCandidates || 0),0);
     const names=[...new Set(categoryMonths.flatMap(x=>Object.keys(x.categories)))].sort((a,b)=>a.localeCompare(b,'de'));
-    return {months,incomplete,incompleteMonths,unassignedTotal,unassignedMonths,fixedCandidateTotal,rows:names.map(category=>{
+    return {months,incomplete,incompleteMonths,unassignedTotal,unassignedRowCount,unassignedMonths,fixedCandidateTotal,rows:names.map(category=>{
       const amounts=categoryMonths.map(x=>x.categories[category] || 0);
       const total=amounts.reduce((sum,amount)=>sum+amount,0);
       const minimum=amounts.length ? Math.min(...amounts) : 0;
@@ -627,6 +628,7 @@
             (unallocated.undated?' Zusätzlich '+unallocated.undated+' unklare CSV-Zeile(n) ohne gültiges Datum, die nicht sicher einem Monat zugeordnet werden können.':'')
             :' Auch ohne offene Prüfposten ist die Vollständigkeit der Bankdatei nicht garantiert.')+
           (trends.unassignedTotal?' Nicht zugeordnet: '+(trends.unassignedTotal/100).toLocaleString('de-AT',{style:'currency',currency:'EUR'})+
+            (trends.unassignedRowCount?' aus '+trends.unassignedRowCount+' CSV-Zeile(n)':'')+
             ' ('+trends.unassignedMonths.map(m=>esc(m.month)+': '+(m.amount/100).toLocaleString('de-AT',{style:'currency',currency:'EUR'})+
               (m.count?' / '+m.count+' Zeile(n)':'')).join(' · ')+
             ') – Kategorien-Durchschnitte decken nicht alle variablen Ausgaben ab.':'')+
