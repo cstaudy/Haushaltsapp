@@ -948,3 +948,6 @@ Wenn „Nur nicht zugeordnete zeigen“ keine Ausgaben mehr findet, erklärt die
 
 ### 2026-11-18 – Manuelle Kategorien und ungeprüfte Händler-Vorschläge unterscheiden
 Der Status der CSV-Kategorienbearbeitung zeigt nun getrennte Zähler für explizit manuell zugeordnete Ausgabenzeilen und Zeilen mit bloßem, ungeprüftem Händlervorschlag. Manuell auf „Nicht zugeordnet“ gesetzte Zeilen zählen zu keinem der beiden Zähler. Die Zahlen beziehen sich auf alle zuordenbaren Ausgaben, unabhängig von Filter und 100er-Seitennavigation. Die Zuordnungen bleiben flüchtig und werden nicht automatisch als bestätigte Budgetwerte übernommen.
+
+### 2026-11-18 – Restliche Händler-Vorschläge im Leerzustand
+Der Leerzustand des Filters „Nur nicht zugeordnete zeigen“ weist jetzt auf die genaue Zahl verbleibender ungeprüfter Händler-Vorschläge hin. Falls keine vorhanden sind, wird dies ausdrücklich gesagt. Zusätzlich wird klargestellt, dass die Vollständigkeit der Bankdatei damit nicht bestätigt ist. Der Filter und seine Meldung ändern keine Buchungs- oder Budgetdaten.
