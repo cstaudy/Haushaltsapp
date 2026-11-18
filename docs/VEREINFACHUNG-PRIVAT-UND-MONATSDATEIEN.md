@@ -84,3 +84,8 @@
 - Wenn ein Export mehrere passende Datums-, Text- oder Betragsspalten enthält, wird keine Spalte mehr willkürlich gewählt. Die Datei bleibt zur manuellen Klärung abgewiesen.
 - Gleichzeitige Summen- und Soll/Haben-Spalten gelten ebenfalls als mehrdeutig, um doppelte oder falsch signierte Umsätze zu vermeiden.
 - Automatisierte Tests decken diese Konstellationen ab. Die Vorschau schreibt weiterhin keine Finanzdaten.
+
+## Schritt 13: Betragsformat und Soll/Haben-Vorzeichen
+- Das Muster für Bankspalten wie `Betrag (EUR)` wurde korrigiert; damit kann die automatische Zuordnung wieder regulär geprüft werden.
+- Negative Zahlen in getrennten Soll-/Haben-Spalten werden nicht mehr mit `Math.abs` stillschweigend umgedeutet. Diese Zeilen bleiben als Prüfhinweise außerhalb der Monatsbeträge.
+- Zusätzliche Tests prüfen positive Soll-/Haben-Beträge und mehrdeutige negative Werte. Weiterhin ausschließlich schreibgeschützte Testvorschau.
