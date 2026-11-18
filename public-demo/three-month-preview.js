@@ -51,12 +51,15 @@ function parseFile(file){
  return {type:'csv',accountId:String(file.accountId||''),rows,issues,name:file.name};
 }
 function qualitySummary(result,selectedCount,unreadableCount=0){
- const accepted=(result.files||[]).reduce((sum,f)=>sum+f.rows,0);
- const rejected=(result.rejected||[]).length+unreadableCount;
+ const parsed=(result.files||[]).reduce((sum,f)=>sum+f.rows,0);
+ const counted=(result.months||[]).reduce((sum,m)=>sum+m.count,0);
+ const excluded=Math.max(0,parsed-counted);
+ const unreadable=(result.rejected||[]).length+unreadableCount;
  const flagged=(result.issues||[]).length;
- return {selected:selectedCount,readable:(result.files||[]).length,unreadable:rejected,accepted,flagged,
-  noKnownIssues:rejected===0&&flagged===0&&accepted>0,
-  status:rejected||flagged?'Unvollständige Vorschau – bitte prüfen':accepted?'Keine erkannten Konflikte – Dateivollständigkeit nicht bestätigt':'Keine Buchungen erkannt'};
+ return {selected:selectedCount,readable:(result.files||[]).length,unreadable,parsed,counted,excluded,flagged,
+  // Ein fehlerfreier Parser-Lauf beweist nicht, dass der Bankauszug vollständig ist.
+  noKnownIssues:unreadable===0&&flagged===0&&excluded===0&&counted>0,
+  status:unreadable||flagged||excluded?'Unvollständige Vorschau – bitte prüfen':counted?'Keine erkannten Konflikte – Dateivollständigkeit nicht bestätigt':'Keine Buchungen erkannt'};
 }
 function summarizeExtracted(files,extractor){
  if(!Array.isArray(files)||files.length<1||files.length>3)throw Error('Bitte ein bis drei Dateien auswählen');
