@@ -94,3 +94,8 @@
 - Monatliche Einnahmen und Ausgaben werden nur addiert, solange die Cent-Summen sichere Ganzzahlen bleiben. Eine überlaufende Buchung wird mit Prüfhinweis ausgeschlossen, statt eine ungenaue Summe auszugeben.
 - Der angezeigte Datumsbereich eines Monats wird nur aus tatsächlich gezählten Buchungen gebildet.
 - Ein zusätzlicher Test prüft diese Randfälle. Die Grenzen der lokalen CSV-Vorschau und die ausstehende PDF-Textextraktion gelten unverändert.
+
+## Schritt 15: Manuelle PDF-Textvorschau ohne Datei-Upload
+- In der Startansicht kann man bereits selbst kopierte, eindeutig formatierte Textzeilen aus einem PDF unter „PDF-Text manuell als Vorschau prüfen“ eingeben (`Datum | Buchungstext | Betrag`). Das ist eine experimentelle, rein lokale und schreibgeschützte Vorschau; der Text wird nicht gebucht.
+- Der PDF-Textadapter ist im Offline-App-Shell enthalten. Er akzeptiert ausschließlich eindeutig erkennbare Textzeilen und lehnt Texte ohne gültige Buchung ab.
+- **Keine automatische PDF-Datei-Extraktion, kein OCR und keine Zusicherung vollständiger Kontoauszüge.** Bitte bis zur abgeschlossenen Sicherheitsprüfung nur fiktive Daten verwenden.
