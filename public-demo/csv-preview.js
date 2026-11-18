@@ -9,7 +9,7 @@
     raw: '', bytes: null, table: null, error: '', delimiter: ';', encoding: 'utf-8', mode: 'amount',
     mapping: {date: -1, label: -1, amount: -1, debit: -1, credit: -1},
     accountId: '', month: localMonth(), openingDate: '', data: null,
-    journalText: '', journalResult: null, categoryOverrides: {}, onConfirmFixed: null
+    journalText: '', journalResult: null, categoryOverrides: {}, categoryPage: 0, onConfirmFixed: null
   };
 
   let selectionEpoch = 0;
@@ -573,9 +573,11 @@
         const assignableRows = result.items.filter(item => item.type === 'expense' && ['Neu','Planvorschlag'].includes(item.status) &&
           !recurring.some(candidate => candidate.dates.includes(item.date) && candidate.amount === item.amount &&
             normalize(candidate.label) === normalize(item.label)));
+        const categoryPageCount = Math.max(1,Math.ceil(assignableRows.length/100));
+        state.categoryPage = Math.min(state.categoryPage,categoryPageCount-1);
         html += '<h4>Einzelne Ausgaben zuordnen · nur diese Vorschau</h4><p class="muted">Zuordnungen werden nicht gespeichert und beim Wechsel der CSV-Datei oder CSV-Einstellungen verworfen. Fixkosten-Kandidaten, Umbuchungen und gesperrte Zeilen sind hier nicht zuordenbar.</p>' +
-          (assignableRows.length > 100 ? '<p role="status">Nur die ersten 100 von ' + assignableRows.length + ' zuordenbaren Ausgaben werden angezeigt. Die übrigen bleiben in der Monatsauswertung enthalten, sind hier aber nicht einzeln bearbeitbar.</p>' : '') +
-          assignableRows.slice(0,100).map(item => {
+          (assignableRows.length > 100 ? '<p role="status">Seite ' + (state.categoryPage+1) + ' von ' + categoryPageCount + ' · ' + assignableRows.length + ' zuordenbare Ausgaben. Alle bleiben in der Monatsauswertung enthalten.</p>' : '') +
+          assignableRows.slice(state.categoryPage*100,(state.categoryPage+1)*100).map(item => {
             const suggestion = suggestExpenseCategory(item.label,state.data.categories || []);
             const chosen = Object.hasOwn(state.categoryOverrides,item.number) ? state.categoryOverrides[item.number] : suggestion || '';
             return '<label>' + esc(item.date) + ' · ' + esc(item.label) + ' · ' +
@@ -585,6 +587,8 @@
                 (chosen === category ? ' selected' : '') + '>' + esc(category) + '</option>').join('') +
               '</select></label>';
           }).join('');
+        if (categoryPageCount > 1) html += '<div><button type="button" class="btn secondary small" data-csv-category-page="previous"'+(state.categoryPage===0?' disabled':'')+'>Vorherige 100</button> ' +
+          '<button type="button" class="btn secondary small" data-csv-category-page="next"'+(state.categoryPage===categoryPageCount-1?' disabled':'')+'>Nächste 100</button></div>';
         html += '<h4>Wiederkehrende Ausgaben · mögliche Fixkosten</h4>' +
           '<p class="muted">Hinweise aus drei aufeinanderfolgenden Monaten mit gleichem Betrag und plausiblen Buchungstagen (Wochenenden berücksichtigt). Typische variable Einkaufsstellen werden ausgeschlossen. Nur Vorschläge, keine automatische Fixkostenanlage.</p>' +
           (recurring.length ? recurring.map(x => '<div class="transaction-line"><div><strong>' + esc(x.label) +
@@ -669,7 +673,7 @@
         const requestEpoch = ++selectionEpoch;
         const file = el.files && el.files[0]; el.value = '';
         if (!file) return;
-        state.error = ''; state.table = null; state.raw = ''; state.bytes = null; state.categoryOverrides = {};
+        state.error = ''; state.table = null; state.raw = ''; state.bytes = null; state.categoryOverrides = {}; state.categoryPage = 0;
         state.journalText = ''; state.journalResult = null;
         if (file.size <= 0 || file.size > MAX_BYTES || !/\.(csv|txt)$/i.test(file.name)) {
           state.error = 'Nur CSV-/Textdateien bis 1 MB wählen.'; refresh(); return;
@@ -711,7 +715,7 @@
       else if (el.dataset.csvMap) state.mapping[el.dataset.csvMap] = Number(el.value);
       else return;
       ++selectionEpoch;
-      state.categoryOverrides = {};
+      state.categoryOverrides = {}; state.categoryPage = 0;
       state.journalResult = null;
       if (state.journalText && state.table) {
         try { state.journalResult = previewJournalRestore(state.journalText, buildImportPlan(state.table, state.data, state)); }
@@ -720,6 +724,11 @@
       refresh();
     });
     root.document.addEventListener('click', e => {
+      const pageButton=e.target.closest('[data-csv-category-page]');
+      if (pageButton) {
+        state.categoryPage=Math.max(0,state.categoryPage+(pageButton.dataset.csvCategoryPage==='next'?1:-1));
+        refresh(); return;
+      }
       const candidateButton=e.target.closest('[data-csv-confirm-fixed]');
       if(candidateButton){
         if(!state.table||!state.data||!state.onConfirmFixed)return;
@@ -752,7 +761,7 @@
       }
       if (e.target.id !== 'csv-preview-clear') return;
       ++selectionEpoch;
-      state.raw = ''; state.bytes = null; state.table = null; state.error = ''; state.categoryOverrides = {};
+      state.raw = ''; state.bytes = null; state.table = null; state.error = ''; state.categoryOverrides = {}; state.categoryPage = 0;
       state.journalText = ''; state.journalResult = null;
       state.mapping = {date:-1,label:-1,amount:-1,debit:-1,credit:-1};
       refresh();
