@@ -432,6 +432,14 @@ const groupedOrphans=csvHelper.assessUnallocatedCsvRows({items:[
 assert.deepEqual(groupedOrphans.reasonCounts,[
  {reason:'Ungültiges Datum',count:2},{reason:'Ungültiger Betrag',count:1}
 ]);
+const unusualReasons=csvHelper.assessUnallocatedCsvRows({items:[
+ {status:'Unklar',date:'',reason:'__proto__'},
+ {status:'Unklar',date:'',reason:'constructor'},
+ {status:'Unklar',date:'',reason:'__proto__'}
+]});
+assert.deepEqual(unusualReasons.reasonCounts,[
+ {reason:'__proto__',count:2},{reason:'constructor',count:1}
+]);
 assert.equal(csvHelper.assessUnallocatedCsvRows({items:[]}).hasUnclarified,false);
 const coverage=csvHelper.assessMonthlyCoverage([
  {month:'2026-09',reviewed:0,transferCount:0,excluded:0},
