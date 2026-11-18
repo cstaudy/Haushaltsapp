@@ -306,7 +306,7 @@ assert.match(csvPreviewSource,/Mögliche Umbuchungen/);
 assert.match(csvPreviewSource,/Nicht zugeordnet/);
 assert.match(csvPreviewSource,/Monatsauswertung · getrennte Bankmonate/);
 assert.match(csvPreviewSource,/reviewed:eligible\.length,excluded:rows\.length-eligible\.length/);
-assert.match(csvPreviewSource,/summarizeMonths, detectRecurringExpenses/);
+assert.match(csvPreviewSource,/summarizeMonths, suggestExpenseCategory, summarizeExpenseCategories, detectRecurringExpenses/);
 assert.match(publicHtml,/data-action="copy-next-budget"/);
 assert.match(publicHtml,/data-action="copy-next-income"/);
 assert.match(publicHtml,/data-action="copy-next-plan"/);
