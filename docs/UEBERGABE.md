@@ -846,3 +846,6 @@ Unter Finanzen → Monatsplan kann ein positiver geplanter Einnahmenbetrag nach 
 
 ### 2026-11-18 – Gesamte Monatsplanung übernehmen
 Unter Mehr → Kategorien kann die kombinierte Aktion „Gesamte Monatsplanung übernehmen“ nach Bestätigung den positiven Einnahmenplan und alle positiven Kategorienbudgets des gewählten Monats in den Folgemonat kopieren. Bereits vorhandene Zielwerte werden einzeln ausgespart; die Aktion kann deshalb auch nur einen Teil übernehmen. Sie speichert beide Arten in einem Schritt und öffnet den Zielmonat. Fixkosten werden nicht kopiert, sondern weiterhin aus den Vertragslaufzeiten berechnet. Keine Buchungen, keine automatische Fortschreibung, keine Kontostandsänderung.
+
+### 2026-11-18 – Vorschau vor kombinierter Monatsübernahme
+Die kombinierte Monatsübernahme zeigt vor dem Speichern einen Bestätigungsdialog mit Quell- und Zielmonat, dem Status des Einnahmenplans sowie jeder im Quellmonat belegten Kategorie: zu übernehmender Betrag oder vorhandener unveränderter Zielwert. Es werden nur tatsächlich fehlende positive Planwerte kopiert. Ein Abbruch verändert keine Daten. Der Dialog ist eine native Browser-Bestätigung (noch keine eigene barrierearme Vorschau-Komponente). Die PWA-Shell-Prüfung kontrolliert die Vorschau und explizite Bestätigung.
