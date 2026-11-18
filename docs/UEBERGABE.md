@@ -792,3 +792,6 @@ Der JSON-Downloadknopf bleibt bei fehlender/ungültiger Konto- oder Spaltenzuord
 
 ### 2026-11-18 – Journalprüfung in der CSV-Oberfläche
 Die CSV-Vorschau hat jetzt ein lokales JSON-Dateifeld für das Importjournal (maximal 1 MB). Nach gültiger CSV-/Kontozuordnung zeigt `previewJournalRestore` ausschließlich die Zahl bekannter Schlüssel, verbleibender Kandidaten und gesperrter Zeilen. Bei Änderungen der Zuordnung wird das Simulationsergebnis neu berechnet; beim Verwerfen der CSV werden Journalinhalt und Ergebnis aus dem Arbeitsspeicher entfernt. Kein Journal-Upload, keine dauerhafte Speicherung, keine Buchung. UI-Verkabelung wird zusätzlich getestet.
+
+### 2026-11-18 – Veraltete asynchrone Dateiladevorgänge ignorieren
+CSV- und Journal-Dateileser erhalten eine gemeinsame Auswahlgeneration (`selectionEpoch`). Nach einer neuen Dateiauswahl, Änderung der Prüfparameter oder Verwerfen der Vorschau wird die Generation erhöht. Ein später fertiggestellter älterer Lesevorgang darf den Zustand nicht mehr überschreiben. Regressionstest prüft die Schutzstellen; weiterhin keine Persistenz und kein Upload.
