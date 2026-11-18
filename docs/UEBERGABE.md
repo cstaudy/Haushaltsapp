@@ -894,3 +894,6 @@ Die CSV-Vorschau weist je Monat gesondert aus, ob keine CSV-Umsätze vorliegen, 
 
 ### 2026-11-18 – Paginierte manuelle CSV-Kategorienzuordnung
 Bei mehr als 100 geeigneten Ausgaben zeigt die Vorschau die Anzahl und Seitenposition sowie Navigation für jeweils 100 Zeilen. Alle geeigneten CSV-Ausgaben können so nacheinander manuell einer bestehenden Kategorie oder „Nicht zugeordnet“ zugewiesen werden. Die Monatsauswertung berücksichtigt auch Zeilen auf anderen Seiten; Zuordnungen bleiben ausschließlich im Arbeitsspeicher. Bei neuer Datei oder veränderten CSV-Einstellungen werden Zuordnungen und Seitenauswahl zurückgesetzt. Keine automatische Buchung.
+
+### 2026-11-18 – Dreimonatsvergleich variabler CSV-Kategorien
+Die lokale Vorschau zeigt je variabler Kategorie die Beträge der drei ausgewählten Bankmonate und den arithmetischen Durchschnitt (in Cent gerundet). Manuelle Kategorienzuordnungen wirken sofort auf den Vergleich. Bei leeren Monaten oder offenen Prüfposten wird ausdrücklich vor der Verwendung des Durchschnitts als Budgetwert gewarnt. Auch ohne Warnung ist die Vollständigkeit der CSV-Datei nicht nachgewiesen. Der Vergleich ist rein lesend, ohne Budgetübernahme oder Buchung; Regressionstests prüfen die Berechnung und Warnung.
