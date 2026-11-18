@@ -299,6 +299,8 @@ assert.match(publicHtml,/src="\.\/csv-preview\.js"/);
 assert.match(publicHtml,/HaushaltsCsvImport\.view\(data\s*,\s*candidate\s*=>/);
 assert.match(publicHtml,/data-action="copy-next-budget"/);
 assert.match(publicHtml,/data-action="copy-next-income"/);
+assert.match(publicHtml,/data-action="copy-next-plan"/);
+assert.match(publicHtml,/if\(act==='copy-next-plan'\)/);
 assert.match(publicHtml,/if\(act==='copy-next-income'\)/);
 assert.match(publicHtml,/Object\.hasOwn\(data\.plannedIncome\|\|\{\},targetMonth\)/);
 assert.match(publicHtml,/if\(act==='copy-next-budget'\)/);
