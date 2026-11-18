@@ -352,3 +352,9 @@
 - In `scripts/offline-import-shell.test.cjs` wurden sechs veraltete Assertions korrigiert: Service-Worker-Cache v9, Zurücksetzen der Reconciliation-Vorschau, monatsbezogener Fixkostenanteil, Preisverlauf in Fälligkeitsprognosen, Preisverlauf im CSV-Abgleich und vollständiger Rollback bei Speicherversagen.
 - Alle `assert.match(html|sw,...)`-Muster dieser Testdatei wurden anschließend gegen die aktuelle Browserdatei und den Service Worker geprüft; **kein Mismatch** mehr. Dies ersetzt weder `node --test` noch einen erfolgreichen CI-Lauf.
 - Backend-Fehlerursache weiterhin offen; neue Workflow-Ergebnisse nach dem Commit abwarten.
+
+## CI-Diagnostik verbessert (2026-11-18)
+- Der Pull-Request-Workflow zu `da649179146ad674a020f090c3ca50677edbf17e` (Run `44353929495`) war weiterhin in Backend und PWA fehlgeschlagen; GitHub-Job-Logs waren nicht abrufbar.
+- Zwei weitere veraltete Assertions in `scripts/check-pwa.cjs` korrigiert (aktuelle Fixkostenüberschrift und Service-Worker-Cache v9). Alle direkten `assert.match/doesNotMatch`-Muster für die Browser-/PWA-Dateien wurden danach erfolgreich gegen den aktuellen Inhalt abgeglichen.
+- Der Workflow schreibt nun Backend-Testergebnisse nach `backend-test.log` und PWA-Shell-/Testausgaben nach `pwa-shell.log` beziehungsweise `pwa-test.log`. Die Dateien werden mit `actions/upload-artifact@v4` auch bei Fehlschlägen als **backend-test-diagnostics** und **pwa-test-diagnostics** hochgeladen. `pipefail` bewahrt den eigentlichen Test-Exitcode.
+- Diagnoseartefakte enthalten Testausgaben und sollten nicht mit echten Geheimnissen oder produktiven Finanzdaten befüllt werden. Die Backend-Ursache ist weiterhin unbekannt; noch kein vollständig erfolgreicher CI-Lauf bestätigt.
