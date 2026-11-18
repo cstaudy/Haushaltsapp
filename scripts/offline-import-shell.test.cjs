@@ -50,3 +50,9 @@ test('Manuell kopierter PDF-Text wird auch bei Parserfehlern nach Prüfung gelee
  assert.match(html,/Weitere '\+\(result\.issues\.length-15\)\+' Prüfhinweise nicht angezeigt/);
  assert.match(html,/Number\.isInteger\(i\.line\)/);
 });
+
+test('PDF-Textvorschau zeigt Monatszeitraum und nicht auswertbare Texte',()=>{
+ const html=fs.readFileSync(path.join(__dirname,'../public-demo/index.html'),'utf8');
+ assert.match(html,/m\.month\+' · '\+m\.from\+' bis '\+m\.to/);
+ assert.match(html,/quality\.unreadable\+' nicht auswertbare Texte/);
+});
