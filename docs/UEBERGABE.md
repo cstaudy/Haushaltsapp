@@ -852,3 +852,6 @@ Die kombinierte Monatsübernahme zeigt vor dem Speichern einen Bestätigungsdial
 
 ### 2026-11-18 – Monatsübernahme als Vorschau in der App
 Die kombinierte Monatsübernahme nutzt nun statt `window.confirm` eine Vorschaukarte unter Mehr → Kategorien. Die Karte trennt „Wird übernommen“ (fehlende positive Einnahmen-/Kategorienplanwerte) und „Bleibt unverändert“ (bereits im Zielmonat vorhandene Werte). Die Aktionen „Übernahme bestätigen“ und „Abbrechen“ sind getrennt. Ohne übernehmbare Werte ist die Bestätigung deaktiviert; beim Bestätigen werden Quell-/Zielwerte erneut gelesen und ausschließlich fehlende Werte gespeichert. Ein Monatswechsel verwirft die Vorschau. Die einzelnen bisherigen Kopieraktionen bleiben bestehen.
+
+### 2026-11-18 – Monatsübernahme für 1 oder 3 Folgemonate
+Unter Mehr → Kategorien ist vor der kombinierten Monatsübernahme ein Zeitraum von einem oder drei Folgemonaten wählbar. Die Vorschau trennt für **jeden** Zielmonat übernommene und erhaltene Werte. Alle Zielmonate beziehen sich unabhängig auf den ausgewählten Ausgangsmonat; bereits bestehende Zielmonatswerte werden nicht überschrieben. Erst die Bestätigung speichert die fehlenden positiven Einnahmen-/Kategorienplanwerte gesammelt. Nach dem Speichern wird der letzte Zielmonat geöffnet. Kein automatischer Dauerauftrag und keine Buchungen.
