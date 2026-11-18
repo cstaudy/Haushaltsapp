@@ -897,3 +897,6 @@ Bei mehr als 100 geeigneten Ausgaben zeigt die Vorschau die Anzahl und Seitenpos
 
 ### 2026-11-18 – Dreimonatsvergleich variabler CSV-Kategorien
 Die lokale Vorschau zeigt je variabler Kategorie die Beträge der drei ausgewählten Bankmonate und den arithmetischen Durchschnitt (in Cent gerundet). Manuelle Kategorienzuordnungen wirken sofort auf den Vergleich. Bei leeren Monaten oder offenen Prüfposten wird ausdrücklich vor der Verwendung des Durchschnitts als Budgetwert gewarnt. Auch ohne Warnung ist die Vollständigkeit der CSV-Datei nicht nachgewiesen. Der Vergleich ist rein lesend, ohne Budgetübernahme oder Buchung; Regressionstests prüfen die Berechnung und Warnung.
+
+### 2026-11-18 – Abdeckung der Kategorie-Durchschnitte transparent machen
+Der Dreimonatsvergleich weist jetzt zusätzlich die über alle betrachteten Monate nicht zugeordneten Ausgaben und die getrennt behandelten möglichen Fixkosten aus. So sind Kategorien-Durchschnitte nicht irrtümlich als vollständige Haushaltsausgaben interpretierbar. Eine leere Eingabe verursacht keine Division durch null. Tests prüfen die gesonderten Summen und den leeren Fall. Alle Werte bleiben vorläufig und rein lokal.
