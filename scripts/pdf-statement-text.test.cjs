@@ -1,4 +1,4 @@
-'use strict';const test=require('node:test'),assert=require('node:assert/strict');const pdf=require('../public-demo/pdf-statement-text.js');const periods=require('../public-demo/statement-periods.js');
+'use strict';const test=require('node:test'),assert=require('node:assert/strict');const pdf=require('../public-demo/pdf-statement-text.js');const periods=require('../public-demo/statement-periods.js');const preview=require('../public-demo/three-month-preview.js');
 test('Bereits extrahierte eindeutige PDF-Textzeilen nach Buchungsdatum gruppieren',()=>{
  const r=pdf.parseExtractedText('31.10.2026 | Gehalt | 2.000,00\n01.11.2026 | Einkauf | -30,00','privat');
  assert.equal(r.rows.length,2);assert.equal(r.accountId,'privat');
@@ -11,3 +11,17 @@ test('Fließtext, unklare Zahlen und falsche Daten werden nicht als Buchung gewe
 test('Grenzen und Eingabeformate werden strikt geprüft',()=>{assert.throws(()=>pdf.parseExtractedText(''));assert.throws(()=>pdf.parseExtractedText('a'.repeat(300001)));assert.throws(()=>pdf.parseExtractedText('x\n'.repeat(3001)));});
 
 test('Bereits extrahierte PDF-Zeilen und CSV in einer Monatsübersicht kombinieren',()=>{const preview=require('../public-demo/three-month-preview.js');const csvFile={name:'okt.csv',bytes:new TextEncoder().encode('Datum;Text;Betrag\n15.10.2026;Bus;-2,00')};const result=preview.summarizeExtracted([csvFile,{name:'nov.pdf',type:'pdf',extractedText:'02.11.2026 | Lohn | 100,00'}],pdf.parseExtractedText);assert.deepEqual(result.months.map(x=>x.month),['2026-10','2026-11']);assert.equal(result.months[1].incomeCents,10000);});
+
+test('PDF-Text ohne gültige Buchung gilt als nicht auswertbar',()=>{
+ const r=preview.summarizeExtracted([{type:'pdf',name:'leer.pdf',extractedText:'Nur Überschrift'}],pdf.parseExtractedText);
+ assert.equal(r.files.length,0);
+ assert.equal(r.months.length,0);
+ assert.equal(r.rejected.length,1);
+ assert.match(r.rejected[0].reason,/Keine eindeutig/);
+});
+test('Ungeprüfter PDF-Textadapter wird nicht akzeptiert',()=>{
+ const r=preview.summarizeExtracted([{type:'pdf',name:'auszug.pdf',extractedText:'Beispiel'}],()=>({type:'pdf',rows:[{date:'2026-11-01',amountCents:100,description:'Test'}]}));
+ assert.equal(r.files.length,0);
+ assert.equal(r.rejected.length,1);
+ assert.match(r.rejected[0].reason,/nicht vertrauenswürdig/);
+});
