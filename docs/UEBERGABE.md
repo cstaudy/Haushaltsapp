@@ -903,3 +903,6 @@ Der Dreimonatsvergleich weist jetzt zusätzlich die über alle betrachteten Mona
 
 ### 2026-11-18 – CSV-Zeilen ohne Monatszuordnung sichtbar
 Die lokale Vorschau zeigt zusätzlich zu den Monatsqualitätsindikatoren, wie viele CSV-Zeilen unklar sind (auch fehlende/ungültige Datumsangaben), außerhalb des Dreimonatsfensters liegen oder vor beziehungsweise am Startsaldo-Stichtag ausgeschlossen wurden. Diese Zeilen dürfen nicht stillschweigend in Monatszahlen verschwinden. Bei unklaren Zeilen wird der Kategorie-Dreimonatsvergleich ausdrücklich als unvollständig markiert. Außerhalb des Fensters liegende Zeilen sind hingegen nicht automatisch ein Fehler. Regressionstests prüfen Zähler und leere Eingabe. Keine automatische Buchung oder Speicherung.
+
+### 2026-11-18 – Unklare CSV-Zeilen nach Datumsqualität aufschlüsseln
+Der Zähler für unklare CSV-Zeilen unterscheidet jetzt Zeilen ohne gültiges Datum und solche mit gültigem Datum, aber weiteren ungültigen Angaben. Dadurch lassen sich Fehler in der Datumsspalte gezielter von anderen CSV-Problemen unterscheiden. Der Kategorienvergleich bleibt bei jeglichen unklaren Zeilen als unsicher gekennzeichnet. Regressionstests decken beide Fälle ab. Keine automatische Buchung oder Speicherung.
