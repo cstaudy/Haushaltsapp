@@ -902,3 +902,13 @@ In `public-demo/index.html` (`3223fef`) steht neben dem bisherigen Export (Versi
 ## 2026-11-18 – Belegfoto ohne Buchung behalten
 
 Neue Aktion in Buchungsdetails (`e91c7a0`): „Buchungsdaten entfernen · Foto behalten“ entfernt eine erfasste Ausgabe aus `data.entries` und den Test-Abgleichzuordnungen, behält das nachweislich vorhandene lokale Bild und legt eine minimale Beschreibung/ID separat unter `haushaltsapp-browser-preview-v1-receipt-archive` ab. So wirkt der Beleg nicht mehr auf Monatszahlen oder Kontostand. Unter „Testdaten sichern“ können solche Belege über „Belege ohne Buchung verwalten“ angezeigt und nach Bestätigung vollständig gelöscht werden. Die Bereinigung verwaister Fotos schützt auch die separaten Archiv-IDs. **Einschränkung:** Diese separat aufbewahrten Fotos und ihre Beschreibungen sind noch nicht Teil des JSON-Exports; Warnhinweis in der UI (`ed53b17`). Keine geräteübergreifende Sicherung, keine iPhone-Safari-Praxistests. Statische Tests (`61273ec`). Nächster Schritt: Archiv in Foto-Backup und Restore aufnehmen sowie konsistente Lösch-/Undo-Semantik und dynamische Tests.
+
+## 2026-11-18 – UX-Neustrukturierung vor weiteren Funktionen (Priorität)
+
+Nutzerfeedback: Belegerfassung, Fotos, Buchungen und Speicher-/Backupaktionen sind über mehrere Oberflächen verstreut. **Neue Funktionen pausieren, bis die Wege verständlich sind.**
+
+Zielnavigation: **Start** (Überblick), **Finanzen** (Buchungen, Konten, Fixkosten, Kategorien), **Belege** (eigener Arbeitsbereich), **Mehr** (Einstellungen, Sicherung, Wiederherstellung, Speicherbereinigung). Bestehende Datenmodelle, Saldenberechnung und Schutz gegen Doppelbuchung beibehalten. Auf Mobilgeräten möglichst wenige gleichrangige Aktionen pro Ansicht.
+
+Belege als ein durchgängiger Ablauf: **Erfassen → Prüfen → Entscheiden** (als Buchung erfassen / nur Foto aufbewahren / verwerfen). Belegübersicht mit klaren Statuswerten **„Nur Beleg“**, **„Mit Buchung“**, **„Foto fehlt“**. Detailansicht bündelt **Foto ansehen/ersetzen**, **Belegdaten bearbeiten**, **Buchung zuordnen/lösen**, **Foto entfernen** und **vollständig löschen**; destruktive Aktionen mit eindeutiger Vorschau ihrer Auswirkungen und Bestätigung. Buchung und Originalfoto bleiben getrennt; nur Buchungen wirken auf Finanzzahlen.
+
+Reihenfolge der Umsetzung: (1) Navigation und einheitliche Benennung, (2) Belegliste mit Status/Detailansicht, (3) konsistente getrennte Lösch-/Bearbeitungsaktionen, (4) Foto-Backup auch für archivierte Belege samt Fehler-Rollback, (5) dynamische Browser-/iPhone-Tests. Die aktuelle UI ist noch **nicht** entsprechend umgebaut; dies ist die verbindliche Struktur für die nächsten Implementierungsschritte.
