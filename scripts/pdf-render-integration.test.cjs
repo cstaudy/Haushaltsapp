@@ -44,7 +44,7 @@ test('Mixed import uses one cross-format grouping and keeps CSV bytes ephemeral'
  const html=fs.readFileSync(path.join(root,'public-demo/index.html'),'utf8');
  assert.match(html,/StatementPeriods\.groupStatements\(\[\.\.\.pdfParsed,\.\.\.csvParsed\]\)/);
  assert.match(html,/csvParsed\.push\(ThreeMonthPreview\.parseFile\(file\)\)/);
- assert.match(html,/const incomplete=csvParsed\.length!==prepared\.length\|\|pdfUnclear>0\|\|csvUnclear>0\|\|combined\.issues\.length>0/);
+ assert.match(html,/const incomplete=unreadablePdfCount>0\|\|csvParsed\.length!==prepared\.length\|\|pdfUnclear>0\|\|csvUnclear>0\|\|combined\.issues\.length>0/);
  assert.match(html,/finally\{clearPrepared\(\);\}/);
 });
 
@@ -61,4 +61,12 @@ test('Mixed CSV/PDF summary is marked incomplete for parser warnings and exclude
  assert.match(html,/const csvUnclear=csvParsed\.reduce/);
  assert.match(html,/Unklare, ausgeschlossene oder nicht lesbare Zeilen/);
  assert.match(html,/Originalauszüge prüfen/);
+});
+
+test('Unreadable PDF in a mixed selection cannot silently produce a complete CSV summary',()=>{
+ const html=fs.readFileSync(path.join(root,'public-demo/index.html'),'utf8');
+ assert.match(html,/let unreadablePdfCount=0/);
+ assert.match(html,/catch\(err\)\{unreadablePdfCount\+\+/);
+ assert.match(html,/PDF-Datei\(en\) konnten nicht ausgewertet werden/);
+ assert.match(html,/unreadablePdfCount>0\|\|csvParsed\.length/);
 });

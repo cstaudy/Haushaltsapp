@@ -1022,3 +1022,8 @@ Run `44423351677`: GitHub Jobs API liefert für `pwa` und `backend` jeweils `ste
 ## 2026-11-19 – Unvollständigkeit in gemischter CSV/PDF-Vorschau korrekt kennzeichnen
 
 Ein fachlicher Fehler wurde behoben: Die gemeinsame Monatsvorschau war bislang nur bei vollständig verworfenen CSV-Dateien als `UNVOLLSTÄNDIG` markiert. Nun kennzeichnet sie auch **unklare PDF-/CSV-Parserzeilen und vom Dublettenabgleich ausgeschlossene Zeilen** als unvollständig, mit separaten Zählern und Hinweis auf Originalauszüge. Regressionstest und bestehende Assertion angepasst. CI weiterhin ohne zugewiesenen Runner (Issue #7), Tests noch nicht tatsächlich ausgeführt; kein Live-Deploy, keine Echtdaten.
+
+
+## 2026-11-19 – Nicht lesbare PDF-Dateien in gemischten Importen berücksichtigen
+
+Wenn PDF.js eine ausgewählte PDF nicht auslesen konnte, wurden diese Dateien bisher nicht in `pdfParsed` aufgenommen. Bei gemischter CSV/PDF-Auswahl konnten deshalb die verbliebenen CSV-Summen ohne ausreichend deutliche Warnung erscheinen. Der Import zählt jetzt fehlgeschlagene PDF-Extraktionen und kennzeichnet die gemeinsame Auswertung als unvollständig; auch bei ausschließlich erfolgreichem CSV-Anteil gibt es eine ausdrückliche Warnung. Statischer Regressionstest ergänzt. CI weiterhin ohne Runner, keine Live-Änderung.

@@ -359,6 +359,7 @@ document.addEventListener('change',async e=>{
  if(files.length>3){output.textContent='Bitte höchstens drei Monatsdateien auswählen.';return;}
  const selectedAccount=document.getElementById('starter-account')?.value||'';
  const prepared=[],pdfParsed=[],csvParsed=[],messages=[];
+ let unreadablePdfCount=0;
  const clearPrepared=()=>prepared.forEach(item=>item.bytes.fill(0));
  for(const file of files){
   const name=String(file.name||'Datei').slice(0,100);
@@ -368,7 +369,7 @@ document.addEventListener('change',async e=>{
    if(request!==starterPreviewRequest||!output.isConnected){bytes.fill(0);clearPrepared();return;}
    const pdf=bytes.length>=5&&bytes[0]===37&&bytes[1]===80&&bytes[2]===68&&bytes[3]===70&&bytes[4]===45;
    if(pdf){
-    if(!/\.pdf$/i.test(name)){bytes.fill(0);messages.push(name+': PDF-Inhalt mit falscher Dateiendung');continue;}
+    if(!/\.pdf$/i.test(name)){bytes.fill(0);unreadablePdfCount++;messages.push(name+': PDF-Inhalt mit falscher Dateiendung');continue;}
     try{
      const module=await import('./pdf-browser-extract.mjs');
      const extracted=await module.extractPdfText(bytes);
@@ -378,7 +379,7 @@ document.addEventListener('change',async e=>{
      messages.push(name+': '+extracted.pages+' PDF-Seite(n) lokal gelesen; '+parsed.rows.length+' eindeutig formatierte Buchungszeilen, '+parsed.issues.length+' unklare Textzeilen.');
      if(!parsed.rows.length)messages.push(name+': Kein eindeutig lesbares Buchungsschema erkannt. '+(extracted.text.trim()?'Text vorhanden, aber Banklayout muss angepasst werden.':'Kein eingebetteter Text; gescannte Seiten benötigen OCR.') );
      if(parsed.issues.length)messages.push(name+': '+parsed.issues.length+' Zeilen nicht zugeordnet – keine automatische Übernahme.');
-    }catch(err){messages.push(name+': PDF-Vorschau nicht möglich – '+String(err.message||err).slice(0,150));}
+    }catch(err){unreadablePdfCount++;messages.push(name+': PDF-Vorschau nicht möglich – '+String(err.message||err).slice(0,150));}
     finally{bytes.fill(0);}
     continue;
    }
@@ -394,6 +395,7 @@ document.addEventListener('change',async e=>{
   if(grouped.issues.length)messages.push('PDF: '+grouped.issues.length+' mehrdeutige, doppelte oder ungültige Zeilen ausgeschlossen – bitte Originalauszüge prüfen.');
   if(!grouped.months.length)messages.push('PDF: Keine eindeutig auswertbaren Buchungen; keine Übernahme.');
  }
+ if(prepared.length&&unreadablePdfCount)messages.push('Achtung: '+unreadablePdfCount+' PDF-Datei(en) konnten nicht ausgewertet werden. CSV-Summen sind keine vollständige gemeinsame Übersicht.');
  if(prepared.length){
   if(pdfParsed.length)messages.push('CSV und PDF werden gemeinsam auf identische Buchungen geprüft. Einzelne CSV- und PDF-Zwischensummen bitte nicht addieren.');
   try{
@@ -462,11 +464,11 @@ document.addEventListener('change',async e=>{
   const combined=StatementPeriods.groupStatements([...pdfParsed,...csvParsed]);
   const pdfUnclear=pdfParsed.reduce((sum,file)=>sum+file.issues.length,0);
   const csvUnclear=csvParsed.reduce((sum,file)=>sum+file.issues.length,0);
-  const incomplete=csvParsed.length!==prepared.length||pdfUnclear>0||csvUnclear>0||combined.issues.length>0;
+  const incomplete=unreadablePdfCount>0||csvParsed.length!==prepared.length||pdfUnclear>0||csvUnclear>0||combined.issues.length>0;
   messages.push('GEMEINSAME CSV/PDF-VORSCHAU · nicht gebucht'+(incomplete?' · UNVOLLSTÄNDIG':'')+':');
   for(const m of combined.months)messages.push(m.month+' · '+m.count+' eindeutige Buchungen · Einnahmen '+eur(m.incomeCents)+' · Ausgaben '+eur(m.expenseCents));
   if(combined.issues.length)messages.push(combined.issues.length+' identische, mehrdeutige oder ungültige Buchungen formatübergreifend ausgeschlossen.');
-  if(incomplete)messages.push('Gemeinsame Summen sind nicht vollständig verifiziert: '+pdfUnclear+' unklare PDF-Zeilen, '+csvUnclear+' unklare CSV-Zeilen, '+combined.issues.length+' ausgeschlossene Dubletten oder ungültige Buchungen'+(csvParsed.length!==prepared.length?', mindestens eine nicht lesbare CSV-Datei':'')+'. Originalauszüge prüfen.');
+  if(incomplete)messages.push('Gemeinsame Summen sind nicht vollständig verifiziert: '+pdfUnclear+' unklare PDF-Zeilen, '+csvUnclear+' unklare CSV-Zeilen, '+combined.issues.length+' ausgeschlossene Dubletten oder ungültige Buchungen'+(csvParsed.length!==prepared.length?', mindestens eine nicht lesbare CSV-Datei':'')+(unreadablePdfCount?', '+unreadablePdfCount+' nicht lesbare PDF-Datei(en)':'')+'. Originalauszüge prüfen.');
   if(!combined.months.length)messages.push('Keine eindeutig auswertbaren Buchungen. Keine Übernahme.');
   const heading=document.createElement('h3');heading.textContent='Gemeinsame CSV/PDF-Monatsvorschau · maßgeblich';output.prepend(heading);
   const summary=document.createElement('section');summary.className='card';
