@@ -12,8 +12,6 @@ function addAmountChange(plan,fromMonth,newAmount){
  if(!validMonth(fromMonth)||!Number.isSafeInteger(newAmount)||newAmount<=0)throw Error('Ungültige Vertragsänderung');
  const history=Array.isArray(plan.amountHistory)?plan.amountHistory:[];
  if(history.some(x=>x.fromMonth===fromMonth))throw Error('Für diesen Monat ist bereits eine Änderung vorhanden');
- const first=history.filter(x=>validMonth(x.fromMonth)).sort((a,b)=>a.fromMonth.localeCompare(b.fromMonth))[0];
- if(first&&fromMonth<first.fromMonth)throw Error('Änderung vor dem ersten dokumentierten Monat nicht erlaubt');
  const original=Number.isSafeInteger(plan.baseAmount)&&plan.baseAmount>0?plan.baseAmount:plan.amount;
  const changes=[...history,{fromMonth,amount:newAmount}].sort((a,b)=>a.fromMonth.localeCompare(b.fromMonth));
  return {...plan,baseAmount:original,amountHistory:changes,amount:changes[changes.length-1].amount};
