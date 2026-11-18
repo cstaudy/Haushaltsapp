@@ -79,7 +79,7 @@ test('Fixkostenvorschläge bleiben lokal, offline und ohne automatische Übernah
  assert.match(html,/RecurringSuggestions\.detect\(observed\)/);
  assert.match(html,/keine automatische Bestätigung/);
  assert.match(sw,/recurring-suggestions\.js/);
- assert.match(sw,/haushaltsplaner-public-demo-v6/);
+ assert.match(sw,/haushaltsplaner-public-demo-v7/);
 });
 
 test('Wiederkehrende Abbuchungen können nur nach ausdrücklicher privater Freigabe gespeichert werden',()=>{
@@ -123,4 +123,14 @@ test('Fixkostenansicht trennt Rücklage, erwartete Abbuchung und Ist',()=>{
  assert.match(html,/Bereits zugeordnete echte Zahlungen/);
  assert.match(html,/FixedSchedule\.expectedInMonth\(x,month\)/);
  assert.match(html,/Abbuchungsprognose ist unvollständig/);
+});
+
+test('CSV-Vertragsabgleich ist lokal und nur als Prüfhinweis eingebunden',()=>{
+ const root=path.join(__dirname,'../public-demo');
+ const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+ const sw=fs.readFileSync(path.join(root,'service-worker.js'),'utf8');
+ assert.match(html,/src="\.\/statement-reconciliation\.js"/);
+ assert.match(sw,/statement-reconciliation\.js/);
+ assert.match(html,/StatementReconciliation\.reconcile\(data\.fixed,observed,selectedAccount,month\)/);
+ assert.match(html,/Nicht gefunden bedeutet nicht, dass die Zahlung ausgeblieben ist/);
 });
