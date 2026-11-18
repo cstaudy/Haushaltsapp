@@ -131,3 +131,7 @@
 ## Schritt 22: Tabellenüberschriften genauso streng prüfen wie Buchungen
 - Auch Spaltenüberschriften werden nur noch übersprungen, wenn sie genau zwei gleiche Trennzeichen verwenden: entweder `|` oder Tabulatoren.
 - Überschriften mit gemischten Trennzeichen werden als Prüfhinweis mit Zeilennummer sichtbar statt stillschweigend ignoriert. Das verhindert eine falsche Entwarnung bei inkonsistent kopierten Tabellen.
+
+## Schritt 23: Weitere eindeutige Umsatz-Tabellenköpfe
+- Die manuelle PDF-Textvorschau erkennt neben `Betrag` auch `Umsatz`, `Umsatz (EUR)` und `Umsatz (€)` als klar bezeichnete Betragsspalte, sofern Buchungsdatum und Buchungstext eindeutig benannt sind.
+- `Valutadatum` wird weiterhin nicht als Buchungsdatum akzeptiert; die zusätzliche Erkennung betrifft nur Tabellenüberschriften und ändert nichts an der fehlenden PDF-Binärextraktion.
