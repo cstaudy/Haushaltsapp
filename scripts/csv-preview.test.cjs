@@ -185,5 +185,5 @@ test('cross-file journal matching blocks known candidates without changing any d
   assert.equal(JSON.stringify(journal), originalJournal);
   assert.equal(csv.reviewAgainstJournal(plan, []).candidates.length, 2);
   assert.throws(() => csv.reviewAgainstJournal(plan, [{fingerprint:123}]), /Journaleintrag/);
-  assert.throws(() => csv.reviewAgainstJournal({...plan,writable:true}, []), /schreibgeschützten/);
+  assert.throws(() => csv.reviewAgainstJournal({...plan,writable:true}, []), /schreibgeschützter Importplan/);
 });
