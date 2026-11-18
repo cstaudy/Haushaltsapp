@@ -392,3 +392,10 @@
 - Ist sie vorhanden, erzeugen zusätzliche Zahlungen im Nachbarmonat keinen fälschlichen Status `ambiguous`. Fehlt die Sollmonatszahlung, bleiben mehrere gleich plausible Kandidaten weiterhin `ambiguous` und werden nicht automatisch ausgewählt.
 - Regressionstest und gezielte Laufzeitprüfung für beide Fälle ergänzt; es werden keine Kontobewegungen verändert.
 - GitHub-Workflow `44375781157` zum vorherigen Commit meldete weiterhin `failure`. Der vollständige CI-Test ist nicht bestätigt.
+
+## Designabgleich mit den zwei Referenzscreenshots (2026-11-18)
+- Referenz A: gemeinsames Desktop-/Tablet-Dashboard mit grünem Einkommensbereich, Monatsübersicht, getrennten Fixkosten für Gemeinsam/Max/Laura, variablen Budgets, Sparpotenzial, Ringdiagramm und Sparzielen.
+- Referenz B: mobile Kontoübersicht mit großem grün-türkisem Guthabenblock, Einnahmen/Ausgaben, zwei Kostenkarten, Verteilungsdiagramm und fünfteiliger Navigation mit mittigem Plus.
+- Erste tatsächliche UI-Anpassung: grün-weiße Farbwelt, weichere Karten, größere Guthaben-Typografie, mobil optimierte fünfteilige Navigation und zentraler Plus-Button. Dieser öffnet derzeit den vorhandenen Finanzbereich, nicht unmittelbar ein neues Buchungsformular. Der PWA-Shell-Check wurde an die neue Navigation angepasst.
+- Noch offen: echtes zweispaltiges mobiles Kostenlayout, gemeinsame Dashboard-Ansicht, Budget-Ringdiagramm, Sparziele und Sparpotenzial-Karten sowie Screenshot-Vergleich in einem echten Browser. Keine Screenshot-Beträge als echte Daten übernehmen; die bisherige lokale Demo bleibt ohne sichere Anmeldung/Synchronisierung.
+- Die visuelle Änderung wurde noch nicht im Browser und nicht durch einen vollständigen erfolgreichen CI-Lauf bestätigt.
