@@ -99,6 +99,11 @@ assert.match(publicHtml,/const RECEIPT_DB=/);
 assert.match(publicHtml,/const receiptImage=\(id,mode,file\)=>/);
 assert.match(publicHtml,/const receiptImageKeys=\(\)=>/);
 assert.match(publicHtml,/id="cleanup-receipts"/);
+assert.match(publicHtml,/id="show-receipt-archive"/);
+assert.match(publicHtml,/data-action="detach-receipt"/);
+assert.match(publicHtml,/if\(act==='delete-archived-receipt'\)/);
+assert.match(publicHtml,/readReceiptArchive\(\)\]\.map/);
+
 assert.match(publicHtml,/id="export-with-photos"/);
 assert.match(publicHtml,/const dataUrlAsBlob=url=>/);
 assert.match(publicHtml,/version:2,exportedAt:/);
