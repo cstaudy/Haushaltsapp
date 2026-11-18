@@ -32,3 +32,11 @@ test('Abgleich erkennt nur echte ISO-Daten und verwirft ungültige Datumsangaben
  const invalid=reconcile([plan],[row('2026-11-xx',-4999)],'a','2026-11');
  assert.equal(invalid.results[0].status,'not-found');
 });
+
+test('Unmögliche ISO-Kalendertage werden nicht durch Date.parse normalisiert',()=>{
+ for(const invalidDate of ['2026-11-00','2026-11-31','2026-02-30','2026-13-05','2026-11-xx']){
+  const r=reconcile([plan],[row(invalidDate,-4999)],'a','2026-11');
+  assert.equal(r.results[0].status,'not-found',invalidDate);
+  assert.equal(r.unmatchedRows,1,invalidDate);
+ }
+});

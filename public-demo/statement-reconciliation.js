@@ -2,6 +2,11 @@
 (function(root,factory){const api=factory(typeof module==='object'&&module.exports?require('./fixed-schedule.js'):root.FixedSchedule);if(typeof module==='object'&&module.exports)module.exports=api;else root.StatementReconciliation=api;})(typeof globalThis!=='undefined'?globalThis:this,function(schedule){
 'use strict';
 function normalize(s){return String(s||'').normalize('NFKC').toLocaleLowerCase('de').replace(/[^\p{L}\p{N}]+/gu,' ').trim().replace(/\s+/g,' ');}
+function validIsoDate(value){
+ if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;
+ const timestamp=Date.parse(value+'T12:00:00Z');
+ return Number.isFinite(timestamp)&&new Date(timestamp).toISOString().slice(0,10)===value;
+}
 function dayDiff(a,b){return Math.round((Date.parse(a+'T12:00:00Z')-Date.parse(b+'T12:00:00Z'))/86400000);}
 function reconcile(plans,rows,accountId,month){
  if(!Array.isArray(plans)||!Array.isArray(rows)||!/^\d{4}-(0[1-9]|1[0-2])$/.test(month))throw Error('Ungültige Abgleichdaten');
@@ -15,7 +20,7 @@ function reconcile(plans,rows,accountId,month){
   if(forecast.known&&forecast.amountCents){
    const label=normalize(plan.label);
    rows.forEach((r,index)=>{
-    if(!r||r.accountId!==accountId||typeof r.date!=='string'||!/^(\d{4})-(\d{2})-(\d{2})$/.test(r.date)||!Number.isSafeInteger(r.amountCents)||r.amountCents>=0)return;
+    if(!r||r.accountId!==accountId||!validIsoDate(r.date)||!Number.isSafeInteger(r.amountCents)||r.amountCents>=0)return;
     const desc=normalize(r.description);
     if(!label||!desc||!(desc.includes(label)||label.includes(desc)))return;
     const delta=dayDiff(r.date,forecast.date);
