@@ -87,3 +87,23 @@ test('Mehrdeutige CSV-Umsatz- und Betragsspalten werden abgelehnt',()=>{
  assert.equal(result.files.length,0);
  assert.equal(result.rejected.length,1);
 });
+
+test('Fremdwährungs-Spalten dürfen nicht als Euro-Monatsumsatz erscheinen',()=>{
+ for(const heading of ['Betrag (USD)','Umsatz (CHF)','Amount (GBP)']){
+  const result=preview.summarize([f('fremd.csv','Datum;Text;'+heading+'\n01.11.2026;Test;100,00')]);
+  assert.equal(result.files.length,0,heading);
+  assert.equal(result.rejected.length,1,heading);
+ }
+});
+test('Euro-Währungskennzeichnungen bleiben erlaubt',()=>{
+ for(const heading of ['Betrag (EUR)','Betrag (€)','Umsatz (EUR)','Umsatz (€)']){
+  const result=preview.summarize([f('euro.csv','Datum;Text;'+heading+'\n01.11.2026;Test;-5,00')]);
+  assert.equal(result.rejected.length,0,heading);
+  assert.equal(result.months[0].expenseCents,500,heading);
+ }
+});
+test('Eine zusätzliche Fremdwährungsspalte verhindert stille Euro-Auswahl',()=>{
+ const result=preview.summarize([f('gemischt.csv','Datum;Text;Betrag;Umsatz (USD)\n01.11.2026;Test;-5,00;-6,00')]);
+ assert.equal(result.files.length,0);
+ assert.equal(result.rejected.length,1);
+});
