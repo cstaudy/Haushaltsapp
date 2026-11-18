@@ -239,3 +239,10 @@
 - **Fixkosten** umfassen vorrangig Wohnen, Abos & Verträge und Finanzen. Wiederkehrende variable Ausgaben sind nicht automatisch Fixkosten. Vierteljährliche/jährliche Verträge benötigen Vertragsdaten oder einen längeren Beobachtungszeitraum.
 - Erst nach ausdrücklicher Bestätigung wird eine Fixkostenposition im privaten Bereich angelegt; eine zusätzliche Haushaltsfreigabe ist separat erforderlich. Buchungen, Vertragsplanung und Monatsanteile dürfen nicht doppelt gezählt werden.
 - **Implementierungsstand:** Die vorhandene Browser-Vorschau gruppiert Buchungen nach Monaten, erkennt aber noch **keine** wiederkehrenden Verträge. Echte PDF-Binärextraktion und Vertragsdokument-Parsing fehlen weiterhin. Der Erkennungs-/Bestätigungsworkflow ist ein nächster Entwicklungsschritt.
+
+## Implementierungsschritt: Wiederkehrende CSV-Abbuchungen als Vorschläge (2026-11-18)
+- `public-demo/recurring-suggestions.js`: lokale, schreibgeschützte Analyse bereits extrahierter Buchungszeilen. Negative Beträge, gleiches Privatkonto und normalisierter Buchungstext werden nach aufeinanderfolgenden Buchungsmonaten gruppiert; mehrere Abbuchungen innerhalb eines Monats führen zu einem Prüfhinweis statt einem sicheren Vorschlag.
+- Vorschläge enthalten beobachtete Monate und Daten, letzten Betrag, Betragsschwankung und Buchungstagfenster; `status: pending`, `requiresConfirmation: true`. Ein Vorschlag ist **kein Vertrag**, keine Buchung und keine Freigabe.
+- `public-demo/index.html` zeigt die Hinweise nur bei ausgewähltem Konto und konfliktfreier CSV-Vorschau; `public-demo/service-worker.js` hält das Modul im Offline-Cache.
+- `scripts/recurring-suggestions.test.cjs` und `scripts/offline-import-shell.test.cjs` sichern Erkennung, Kontentrennung, Mehrfachabbuchungen und Offline-Einbindung ab.
+- **Offen:** echte interaktive Bestätigung/Ablehnung mit kontrollierter Speicherung, Abgleich gegen bestehende Fixkosten, variable Betragsmuster, quartals-/jahresweise Verträge, Zahlungsfenster über Monatswechsel, PDF-Binärextraktion. Die heuristische Erkennung ist bewusst konservativ und kann falsche Vorschläge liefern; echte Vertragsdaten sind maßgeblich.
