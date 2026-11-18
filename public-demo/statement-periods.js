@@ -19,7 +19,7 @@ function groupStatements(files){
       const parsed=date(row&&row.date);
       if(!parsed){issues.push({file:i,row:j,reason:'Ungültiges Buchungsdatum'});return;}
       if(typeof row.amountCents!=='number'||!Number.isSafeInteger(row.amountCents)){issues.push({file:i,row:j,reason:'Ungültiger Betrag'});return;}
-      const month=parsed.slice(0,7),key=[file.accountId||'',parsed,row.amountCents,String(row.description||'').trim()].join('|');
+      const month=parsed.slice(0,7),key=JSON.stringify([String(file.accountId||''),parsed,row.amountCents,String(row.description||'').trim()]);
       const candidate={file:i,row:j,month,date:parsed,amount:row.amountCents,key};
       candidates.push(candidate);
       if(!seen.has(key))seen.set(key,[]);
@@ -30,8 +30,7 @@ function groupStatements(files){
   // ob eine Wiederholung echt oder ein doppelter Export ist. Keine davon stillschweigend zählen.
   candidates.forEach(c=>{
     if(seen.get(c.key).length>1){issues.push({file:c.file,row:c.row,reason:'Mehrdeutige identische Buchung – nicht in Summe enthalten'});return;}
-    if(!months.has(c.month))months.set(c.month,{month:c.month,from:c.date,to:c.date,incomeCents:0,expenseCents:0,count:0});
-    const entry=months.get(c.month);
+    const entry=months.get(c.month)||{month:c.month,from:c.date,to:c.date,incomeCents:0,expenseCents:0,count:0};
     const field=c.amount>=0?'incomeCents':'expenseCents';
     const increment=Math.abs(c.amount);
     if(!Number.isSafeInteger(increment)||!Number.isSafeInteger(entry[field]+increment)){
@@ -39,6 +38,7 @@ function groupStatements(files){
       return;
     }
     entry[field]+=increment;
+    months.set(c.month,entry);
     if(c.date<entry.from)entry.from=c.date;
     if(c.date>entry.to)entry.to=c.date;
     entry.count++;
