@@ -93,6 +93,12 @@ assert.match(publicHtml,/id="scan-file"/);
 assert.match(publicHtml,/const accountMovement=id=>/);
 assert.match(publicHtml,/const exactEntryDuplicate=/);
 assert.match(publicHtml,/const clearReceiptMatches=entryId=>/);
+assert.match(publicHtml,/id="import-demo"/);
+assert.match(publicHtml,/const validBackupData=d=>/);
+assert.match(publicHtml,/payload.format!=='haushaltsapp-demo-backup'/);
+assert.match(publicHtml,/payload.version!==1/);
+assert.match(publicHtml,/localStorage.setItem\(KEY,JSON.stringify\(restored\)\)/);
+
 assert.match(publicHtml,/data-action="delete-item"/);
 assert.match(publicHtml,/if\(act==='delete-item'\)/);
 assert.match(publicHtml,/x.fixedId=null/);
