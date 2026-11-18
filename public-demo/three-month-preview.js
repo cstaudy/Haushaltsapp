@@ -35,6 +35,9 @@ function parseFile(file){
  if(file.bytes.length>=5&&file.bytes[0]===37&&file.bytes[1]===80&&file.bytes[2]===68&&file.bytes[3]===70&&file.bytes[4]===45)throw Error('PDF-Inhalt ist keine CSV-Datei');
  if(file.bytes.some(b=>b===0))throw Error('Binärdatei statt CSV erkannt');
  const content=decode(file.bytes),candidates=[';',',','\t'],matches=[];
+ // Unsichtbare Steuerzeichen (außer TAB und Zeilenenden) dürfen keine
+ // Buchungsfelder verfälschen oder die Vorschau unbemerkt beeinflussen.
+ if(/[\x01-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(content))throw Error('CSV enthält unzulässige Steuerzeichen');
  for(const delimiter of candidates){
   try{const table=csv.parseCsv(content,delimiter),mapping=chooseMapping(table.headers);
    if(mapping)matches.push({table,mapping});
