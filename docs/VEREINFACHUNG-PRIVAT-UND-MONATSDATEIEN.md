@@ -265,3 +265,10 @@
 - Die Monatsplanung verwendet den Monatsanteil für die Vorschau, die tatsächlichen Buchungen bleiben unverändert und werden nicht künstlich erzeugt. Bestehende Fixkosten ohne Rhythmus werden weiterhin als monatlich interpretiert (Rückwärtskompatibilität).
 - `scripts/fixed-schedule.test.cjs` enthält Fälle für Monatsanteile, Jahreswechsel, Monatsenden und abgelaufene Verträge. Offline-Shell und CI-Konfiguration wurden erweitert.
 - **Einschränkung:** Monatsanteile sind vereinfachte Rücklagen, keine periodengenaue Buchführung. Bei tatsächlichen Jahres-/Quartalsabbuchungen können Plananteil und Ist-Zahlung im Abbuchungsmonat voneinander abweichen. Die bestehende Anzeige „Plan und Ist“ muss dafür langfristig um eine getrennte Zahlungsprognose ergänzt werden.
+
+## Implementierungsschritt: Rücklage, Fälligkeit und Ist getrennt anzeigen (2026-11-18)
+- Die Fixkostenübersicht trennt **monatlichen rechnerischen Planungsanteil**, **voraussichtlich in diesem Monat fällige Vertragszahlungen** und **bereits zugeordnete tatsächliche Zahlungen**. Die Prognose löst keine Buchungen aus.
+- `FixedSchedule.expectedInMonth(plan,month)` prüft Vertragsbeginn/-ende und Rhythmus. Eine Jahreszahlung erscheint nur im entsprechenden Fälligkeitsmonat als erwartete Abbuchung, während der Monatsanteil weiterhin in der Planung sichtbar bleibt.
+- Fehlt der Fälligkeitstag, wird die Prognose als **unvollständig** gekennzeichnet, statt eine erfundene Null-Fälligkeit zu behaupten.
+- Neue Tests prüfen Jahres- und Quartalsverträge sowie fehlende Termine. Die Syntax der Inline-Skripte und des neuen Berechnungsmoduls wurde geprüft; vollständige CI-Läufe sind nicht als erfolgreich bestätigt.
+- Noch offen: Bankarbeitstage/Feiertage, genaue Rücklagenführung mit Rundungsresten, historisierte Vertragsänderungen, Soll-Ist-Abgleich pro tatsächlichem Fälligkeitstermin und sichere private Mehrbenutzerrechte.
