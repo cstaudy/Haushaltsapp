@@ -918,3 +918,6 @@ Der Kategorienvergleich nennt jetzt konkrete leere/ungeklärte Bankmonate, wenn 
 
 ### 2026-11-18 – Unklare Zeilen mit gültigem Datum nicht als undatiert behandeln
 Die CSV-Qualitätsanzeige unterscheidet nun korrekt: Unklare Zeilen mit gültigem Datum sind bereits im betroffenen Bankmonat als offene Prüfposten enthalten; nur Zeilen ohne gültiges Datum können keinem Monat zugeordnet werden und lösen die zusätzliche globale Warnung im Kategorienvergleich aus. Überschrift und Hilfetext wurden entsprechend präzisiert, statische Regressionstests aktualisiert. Keine Änderung an Buchungs- oder Speicherlogik.
+
+### 2026-11-18 – Offene CSV-Prüfposten je Bankmonat aufgeschlüsselt
+Die Monatsdatenqualität zeigt bei offenen Prüfposten neben der Gesamtzahl nun gesondert Duplikatverdacht, unklare Zeilen und Umbuchungsverdacht sowie gegebenenfalls sonstige Ausschlüsse. Diese Beträge bleiben wie zuvor aus der vorläufigen Haushaltsauswertung ausgeschlossen. Regressionstests prüfen die Aufschlüsselung und den weiterhin konservativen Qualitätsstatus. Keine automatische Buchung.
