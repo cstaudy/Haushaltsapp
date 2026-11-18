@@ -178,7 +178,7 @@ document.addEventListener('change',async e=>{
    const bytes=new Uint8Array(await file.arrayBuffer());
    const pdf=bytes.length>=5&&bytes[0]===37&&bytes[1]===80&&bytes[2]===68&&bytes[3]===70&&bytes[4]===45;
    if(pdf){messages.push(name+': PDF erkannt; Texterkennung ist noch nicht verfügbar.');continue;}
-   if(!/\\.csv$/i.test(file.name)){messages.push(name+': unbekanntes Dateiformat');continue;}
+   if(!/\.csv$/i.test(file.name)){messages.push(name+': unbekanntes Dateiformat');continue;}
    prepared.push({name,bytes});
   }catch{messages.push(name+': konnte nicht gelesen werden');}
  }
@@ -191,7 +191,7 @@ document.addEventListener('change',async e=>{
    if(result.issues.length)messages.push(result.issues.length+' Zeilen/Hinweise müssen geprüft werden (u. a. mögliche Duplikate).');
   }catch(err){messages.push('CSV-Prüfung: '+String(err.message||'Datei nicht lesbar'));}
  }
- output.textContent=messages.join('\\n');
+ output.textContent=messages.join('\n');
 });
 render();
 </script><script>
