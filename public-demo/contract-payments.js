@@ -65,7 +65,8 @@ function candidates(plan,entries,month,manual={}){
  if(!validMonth(month))throw Error('Ungültiger Monat');
  const expected=schedule.expectedInMonth(history.effectivePlan(plan,month),month);
  if(!expected.known||!expected.date||!expected.amountCents)return [];
- return entries.filter(e=>e&&e.id!=null&&e.type==='expense'&&String(e.fixedId||'')===String(plan.id)&&validDate(e.date)&&e.date.slice(0,7)!==month&&Number.isSafeInteger(e.amount)&&e.amount===expected.amountCents&&Math.abs(daysBetween(e.date,expected.date))<=7&&(!manual[String(e.id)]||manual[String(e.id)].month===month)).map(e=>({id:e.id,date:e.date,amount:e.amount,label:e.label}));
+ const invalid=new Set(assignmentIssues([plan],entries,manual).map(x=>x.entryId));
+ return entries.filter(e=>e&&e.id!=null&&e.type==='expense'&&String(e.fixedId||'')===String(plan.id)&&validDate(e.date)&&e.date.slice(0,7)!==month&&Number.isSafeInteger(e.amount)&&e.amount===expected.amountCents&&Math.abs(daysBetween(e.date,expected.date))<=7&&(!manual[String(e.id)]||invalid.has(String(e.id))||manual[String(e.id)].month===month)).map(e=>({id:e.id,date:e.date,amount:e.amount,label:e.label}));
 }
 return {summary,timeline,candidates,assignmentIssues};
 });
