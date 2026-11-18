@@ -771,3 +771,6 @@ Die CSV-Vorschau bietet jetzt einen ausdrücklich ausgelösten JSON-Download des
 
 ### 2026-11-18 – Mehrfachumsätze konservativ behandeln
 Der Importplan sperrt nun **alle** Vorkommen identischer Konto-/Datum-/Richtung-/Betrag-/Beschreibung-Kombinationen innerhalb einer CSV, nicht nur die zweite und weitere Zeilen. Solche Umsätze können echte getrennte Zahlungen oder Duplikate sein; ohne bankseitige Umsatz-ID ist die Zuordnung nicht sicher. Vor-Startsaldo- und außerhalb-des-Zeitraums-Zeilen bleiben unabhängig davon gesperrt. Regressionstests entsprechend angepasst. Keine automatische Buchung.
+
+### 2026-11-18 – Journalabgleich als schreibgeschützte Grundlage
+`reviewAgainstJournal(plan, journal)` gleicht den nur lesbaren Importplan mit einem explizit übergebenen Array früherer Vergleichsschlüssel ab. Treffer werden als `Bereits im Journal` blockiert; ungültige Journaleinträge und nicht-schreibgeschützte Pläne werden abgewiesen. Die Funktion verändert weder Journal noch Plan noch Haushaltsdaten. **Noch keine Journalpersistenz und kein Schreibimport.** Ein Fingerprint ist keine bankseitige Umsatz-ID und ein Nichttreffer keine Importfreigabe. Regressionstest ergänzt.
