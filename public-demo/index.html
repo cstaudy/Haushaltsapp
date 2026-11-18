@@ -91,11 +91,12 @@ const validBackupData=d=>{
  if(d.accounts.length>100||d.entries.length>10000||d.fixed.length>1000||d.categories.length>300)return false;
  const textOk=x=>typeof x==='string'&&x.trim().length>0&&x.length<=160;
  const cents=x=>Number.isSafeInteger(x)&&x>=0&&x<=100000000000;
+ const balanceCents=x=>Number.isSafeInteger(x)&&Math.abs(x)<=100000000000;
  const uniqueIds=list=>list.every(x=>x&&Number.isSafeInteger(x.id)&&x.id>0)&&new Set(list.map(x=>x.id)).size===list.length;
  if(!uniqueIds(d.accounts)||!uniqueIds(d.entries)||!uniqueIds(d.fixed))return false;
  if(!d.categories.every(textOk)||new Set(d.categories).size!==d.categories.length)return false;
  const accounts=new Set(d.accounts.map(x=>x.id)),fixed=new Set(d.fixed.map(x=>x.id));
- if(!d.accounts.every(x=>textOk(x.name)&&textOk(x.bank)&&cents(x.balance)))return false;
+ if(!d.accounts.every(x=>textOk(x.name)&&textOk(x.bank)&&balanceCents(x.balance)))return false;
  if(!d.fixed.every(x=>textOk(x.label)&&cents(x.amount)&&x.amount>0&&d.categories.includes(x.category)&&['private','shared'].includes(x.scope)))return false;
  if(!d.entries.every(x=>textOk(x.label)&&cents(x.amount)&&x.amount>0&&['income','expense'].includes(x.type)&&textOk(x.category)&&['private','shared'].includes(x.scope)&&(!x.date||validCalendarDate(x.date))&&(!x.accountId||accounts.has(Number(x.accountId)))&&(!x.fixedId||(x.type==='expense'&&fixed.has(Number(x.fixedId))))))return false;
  if(d.reconciliation!==undefined){if(!d.reconciliation||typeof d.reconciliation!=='object'||Array.isArray(d.reconciliation))return false;const linked=Object.values(d.reconciliation);if(new Set(linked.map(Number)).size!==linked.length||!Object.entries(d.reconciliation).every(([key,id])=>demoBankTransactions.some(x=>x.id===key)&&d.entries.some(x=>x.id===Number(id)&&x.type==='expense'&&x.source==='receipt')))return false}
