@@ -134,5 +134,15 @@ test('PDF-Text: explizite EUR-Angaben bleiben auswertbar',()=>{
   const r=pdf.parseExtractedText('Datum | Text | '+heading+'\n01.11.2026 | Einkauf | -10,00');
   assert.equal(r.rows.length,1,heading);
   assert.equal(r.rows[0].amountCents,-1000,heading);
+  assert.equal(r.issues.length,0,heading);
+ }
+});
+
+test('PDF-Text: EUR-Umsatzspalten mit Währungszusatz bleiben fehlerfrei',()=>{
+ for(const heading of ['Umsatz EUR','Umsatz in EUR','Umsatz €','Umsatz in €','Betrag €','Betrag in €']){
+  const r=pdf.parseExtractedText('Buchungstag\tBeschreibung\t'+heading+'\n02.11.2026\tMarkt\t-3,50');
+  assert.equal(r.rows.length,1,heading);
+  assert.equal(r.issues.length,0,heading);
+  assert.equal(r.rows[0].amountCents,-350,heading);
  }
 });

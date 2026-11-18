@@ -963,3 +963,6 @@ Code-Review der lokalen, nicht buchenden CSV-Vorschau: Die bisherige Betragsfunk
 - Regressionstests prüfen die Ablehnung einschließlich der nicht buchenden Monatsvorschau sowie weiterhin zulässige EUR-Beträge.
 - Keine Binär-PDF-Extraktion, kein OCR, keine Änderung von Buchungen/Kontoständen und keine Freigabe für echte Finanzdaten.
 - CI-Stand bei Umsetzung: Run `44409086955` meldet beide Jobs als `failure`, aber die Verbindung liefert keine Jobschritte, Logs oder Artefakte; Ursache und vollständiger Teststatus bleiben ungeklärt.
+
+### 2026-11-18 – EUR-Tabellenköpfe in PDF-Textvorschau
+Nach der Fremdwährungs-Härtung werden eindeutige Euro-Überschriften ohne Klammern (`Betrag EUR`, `Betrag in EUR`, `Umsatz EUR`, `Umsatz in €`) nun auch korrekt als Kopfzeile übersprungen, statt einen irreführenden Prüfhinweis zu erzeugen. Regressionstests prüfen null Prüfhinweise und unveränderte EUR-Beträge. Keine Speicherung oder Buchung; CI und Gerätetest noch offen.

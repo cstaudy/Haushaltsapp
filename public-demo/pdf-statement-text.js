@@ -26,7 +26,8 @@ function parseExtractedText(text,accountId){
    throw Error('PDF-Text enthält eine nicht unterstützte Währungskennzeichnung');
   if(header.length===3&&['datum','buchungsdatum','buchungstag'].includes(header[0])&&
      ['buchungstext','beschreibung','text','verwendungszweck','buchung','empfänger','empfaenger','begünstigter','beguenstigter'].includes(header[1])&&
-     ['betrag','betrag (eur)','betrag (€)','umsatz','umsatz (eur)','umsatz (€)'].includes(header[2]))continue;
+     ['betrag','betrag (eur)','betrag (€)','betrag eur','betrag in eur','betrag €','betrag in €',
+      'umsatz','umsatz (eur)','umsatz (€)','umsatz eur','umsatz in eur','umsatz €','umsatz in €'].includes(header[2]))continue;
   // Nur explizite, tabellarische Textzeilen im Format Datum | Text | Betrag.
   // Freie Fließtexte werden bewusst nicht in Finanzbuchungen umgedeutet.
   // Kopierte Tabellen können entweder senkrechte Striche oder TABs als Spaltentrenner enthalten.
