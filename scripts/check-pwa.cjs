@@ -294,7 +294,11 @@ assert.match(publicHtml,/Dieser Browser bietet TextDetector/);
 assert.match(publicHtml,/PDF-Text wird derzeit nicht automatisch erkannt/);
 assert.doesNotMatch(publicHtml,/pilot-login\.html|\/auth\/login|Bearer /);
 assert.doesNotMatch(publicWorker,/pilot-login\.html/);
-assert.match(publicWorker,/public-demo-v1/);
+assert.match(publicWorker,/public-demo-v2/);
+assert.match(publicHtml,/src="\.\/csv-preview\.js"/);
+assert.match(publicHtml,/HaushaltsCsvImport\.view\(data\)/);
+assert.match(publicWorker,/csv-preview\.js/);
+assert.ok(fs.existsSync(path.join(publicDemoRoot,'csv-preview.js')));
 for(const file of ['index.html','manifest.webmanifest','icon.svg','service-worker.js'])assert.ok(fs.existsSync(path.join(publicDemoRoot,file)));
 for (const [name,source] of [['offline demo',html],['public demo',publicHtml],['pilot login',pilotLogin]]) {
   const scripts=[...source.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)];
