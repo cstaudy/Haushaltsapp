@@ -807,3 +807,6 @@ Eine überlange Beschreibung wird in der Vorschau auf 120 Zeichen begrenzt, ist 
 
 ### 2026-11-18 – Dashboard als nächster Produktschwerpunkt
 Die Startseite zeigt zusätzlich den Monatssaldo (Ist-Einnahmen minus Ist-Ausgaben) mit eindeutiger Abgrenzung zu Kontostand und Prognose. Prioritäten für die nächste UI-Ausbaustufe: (1) verständliche Kennzahlen und Monatsnavigation, (2) Buchungsliste mit Suche/Filter und Kontenzuordnung, (3) Fixkostenstatus und Budget je Kategorie. CSV bleibt vorerst reine lokale Vorschau. Die Demo darf weiterhin nur fiktive Daten enthalten.
+
+### 2026-11-18 – Dashboard-Monatsnavigation
+Die Startseite erhält ein Monatsfeld (`home-month`). Es verwendet dieselbe validierte Monatsauswahl (`selectedMonth`) wie die Finanz- und Fixkostenbereiche. Dadurch wechseln die Ist-/Plan-Kennzahlen und der Monatssaldo zusammen; berechnete Kontostände bleiben unabhängig vom Monatsfilter als aktuelle lokale Vorschau gekennzeichnet. Keine neuen Speicherfelder und keine Bankanbindung.
