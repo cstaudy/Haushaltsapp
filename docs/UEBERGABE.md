@@ -837,3 +837,6 @@ Unter Mehr → Fixkosten zeigt die Demo im ausgewählten Monat Vertragsstatus (a
 
 ### 2026-11-18 – Sechs-Monats-Prognose
 Unter Mehr → Fixkosten werden ab dem ausgewählten Monat sechs Monatszeilen mit geplanten Einnahmen, aktiven Fixkosten, variablen Kategorienbudgets und rechnerischem Rest angezeigt. Vertragsbeginn und -ende gelten monatsgenau. Es gibt bewusst **keine automatische Fortschreibung** von Einnahmen- oder variablen Budgets auf Folgemonate; fehlende Planwerte können den Restbetrag irreführend machen und werden im UI ausdrücklich gekennzeichnet. Keine Kontostandsprognose, keine automatische Bankbuchung.
+
+### 2026-11-18 – Kategorienbudgets bewusst in den Folgemonat kopieren
+Unter Mehr → Kategorien kann die Nutzerin/der Nutzer per Schaltfläche und zusätzlicher Bestätigung alle positiven Budgets des ausgewählten Monats einmalig in den nächsten Kalendermonat übernehmen. Nur Kategorien ohne vorhandenen Budgetwert im Zielmonat werden ergänzt; vorhandene Zielwerte werden niemals überschrieben. Nach dem Kopieren öffnet die Ansicht den Zielmonat. Es gibt keine automatische Fortschreibung und keine Änderung von Buchungen, Fixkosten oder Kontoständen. Die PWA-Shell-Prüfung kontrolliert die Schaltfläche und den Nicht-Überschreiben-Schutz.
