@@ -37,3 +37,10 @@
 - Je Monat eigene Karte mit erkannten Datumsgrenzen, Einnahmen, Ausgaben und Anzahl eindeutiger Buchungen.
 - Ohne bankseitige eindeutige Umsatz-ID werden **alle** identischen Kandidaten als mehrdeutig aus der Vorschau-Summe ausgeschlossen, statt einen Kandidaten willkürlich zu übernehmen. Die Rohdateien werden nicht verändert.
 - PDF-Erkennung bleibt vorhanden, **keine PDF-Textextraktion/OCR implementiert**. Dafür ist ein lokal bereitgestellter, überprüfter PDF-Parser mit Tests für Text-PDFs und gescannte PDFs erforderlich.
+
+## Schritt 4: Kontoauswahl und bestehende Nutzer
+- Die CSV/PDF-Dateiauswahl wird jetzt auch bei vorhandenen Demo-Konten/Buchungen angezeigt; bestehende Daten bleiben unverändert.
+- Eine explizite Kontoauswahl ordnet die **flüchtige Vorschau** einem vorhandenen Konto zu. Die Auswahl speichert weder Dateien noch Umsätze.
+- Die Dublettenprüfung verwendet die Konto-ID, damit gleiche Buchungsdaten auf verschiedenen Konten getrennt betrachtet werden. Ohne Kontoauswahl bleiben gleichlautende Buchungen mehrdeutig.
+- Die Browser-Demo besitzt weiterhin **keine Benutzeranmeldung und keine verlässliche Privatheit bei gemeinsamem Gerät**. Eine sichere echte Kontoinhaberschaft benötigt Backend-/Mobile-Migration.
+- PDF-Dateien werden noch nicht ausgelesen; lokale PDF-Extraktion/OCR und Tests stehen aus.
