@@ -801,3 +801,6 @@ Der Generationenvergleich für asynchrone CSV-/Journal-Dateiauswahl gilt jetzt e
 
 ### 2026-11-18 – Journalprüfung vereinheitlicht
 `reviewAgainstJournal` verwendet jetzt dieselbe strikte `validateJournal`-Prüfung wie die JSON-Wiederherstellungssimulation und weist auch bei direktem Funktionsaufruf doppelte Journalschlüssel zurück. Regressionstest ergänzt. Außerdem wurde die CI-Testzählung für die vier Generationenprüfungen (je Erfolgs- und Fehlerpfad) korrigiert.
+
+### 2026-11-18 – Ungültige CSV-Zeilen nicht in Duplikatfrequenzen aufnehmen
+Eine überlange Beschreibung wird in der Vorschau auf 120 Zeichen begrenzt, ist aber für den Import `Unklar` und gesperrt. Zuvor konnte ihre gekürzte Anzeige bei der abschließenden Frequenzzählung einen tatsächlich gültigen Umsatz mit genau diesen 120 Zeichen fälschlich als Duplikat markieren. `Unklar`-Zeilen werden deshalb aus der Frequenzzählung ausgeschlossen; Regressionstest ergänzt. Keine automatische Buchung.
