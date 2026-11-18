@@ -136,8 +136,9 @@
       item = {...item, date: date || '', label: label.slice(0, 120),
         amount: signed == null ? 0 : Math.abs(signed),
         type: signed === null || signed === 0 ? '' : signed < 0 ? 'expense' : 'income'};
-      if (!date || !label || label.length > 160 || signed === null || signed === 0) {
-        item.reason = 'Datum, Betrag oder Beschreibung ungültig'; return item;
+      if (!date || !label || label.length > 120 || signed === null || signed === 0) {
+        item.reason = label.length > 120 ? 'Beschreibung über 120 Zeichen: kein gekürzter Import zulässig' :
+          'Datum, Betrag oder Beschreibung ungültig'; return item;
       }
       const fingerprint = JSON.stringify([String(account.id), date, item.type, item.amount, normalize(label)]);
       if (seenRows.has(fingerprint)) {
