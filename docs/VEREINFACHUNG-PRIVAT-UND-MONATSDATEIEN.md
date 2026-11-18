@@ -222,3 +222,11 @@
 - **Budget** bedeutet geplante Ausgabenobergrenze pro Zeitraum (z. B. Lebensmittel 500 €/Monat). **Sparziel** bedeutet Zielbetrag und Fortschritt (z. B. Urlaub 2.000 €). Fixkosten sind wiederkehrende Verpflichtungen; variable Ausgaben sind tatsächliche Buchungen. Diese Größen nicht als identische Geldbewegungen mehrfach summieren.
 - Bei Trennung bleiben alle privaten Kategorien, Budgets und Sparziele erhalten. Gemeinsame Ziele werden nachvollziehbar abgeschlossen oder nach ausdrücklicher Vereinbarung neu zugeordnet; keine automatische Eigentumsübertragung oder Löschung.
 - Die Kategorien sind zunächst **fachlich spezifiziert**, noch nicht als fertige Mehrbenutzer-Kategorienverwaltung implementiert.
+
+## Präzisierung: Fixkosten vs. variable Ausgaben (2026-11-18)
+- Die **Fixkosten-Navigation** konzentriert sich auf drei Hauptbereiche: **Wohnen**, **Abos & Verträge** und **Finanzen**. Beispiele: Miete, Abschläge und Nebenkosten; Mobilfunk, Internet, Streaming, Software und Mitgliedschaften; Versicherungen, Kreditraten, Kontogebühren und Finanzierungen.
+- **Variable Ausgaben** bleiben getrennt: Lebensmittel, Drogerie, Tanken, Restaurants, Shopping, Freizeit usw. Dafür sind optional Budgets vorgesehen; ein Budget ist keine tatsächliche Abbuchung.
+- Fachliche Definition: Eine Ausgabe ist eine Fixkostenposition, wenn eine **regelmäßige Zahlungsverpflichtung** besteht, nicht bloß aufgrund ihrer Kategorie. Nutzer können wiederkehrende Positionen entsprechend kennzeichnen oder umklassifizieren.
+- Zahlungsrhythmus: monatlich, vierteljährlich, jährlich (später ggf. weitere Intervalle); Monatsplanungen zeigen einen rechnerischen Monatsanteil, tatsächliche Abbuchungen werden nur am realen Zahlungstermin erfasst. **Keine doppelte Buchung** durch Monatsanteile.
+- Private Fixkosten bleiben privat, bis ihr Haushaltsanteil ausdrücklich freigegeben wird. Für gemeinsame Fixkosten gelten die vereinbarten Aufteilungen (50/50, 100/0 oder individuell); bei Vertragsänderungen werden Anteile neu berechnet.
+- Diese Präzisierung ersetzt den früheren Eindruck, sämtliche Kategorien seien automatisch Fixkosten. Andere Kategorien bleiben für variable Ausgaben und Sparziele verfügbar.
