@@ -21,7 +21,7 @@ const checks=[
  ['CSV and household module tests','node',['--test',
   'scripts/csv-preview.test.cjs','scripts/statement-periods.test.cjs',
   'scripts/three-month-preview.test.cjs','scripts/offline-import-shell.test.cjs',
-  'scripts/pdf-statement-text.test.cjs','scripts/pdf-browser-extract.test.cjs','scripts/pdf-render-integration.test.cjs','scripts/household-sharing.test.cjs',
+  'scripts/pdf-statement-text.test.cjs','scripts/pdf-browser-extract.test.cjs','scripts/pdf-render-integration.test.cjs','scripts/pdf-synthetic-statements.test.cjs','scripts/household-sharing.test.cjs',
   'scripts/recurring-suggestions.test.cjs','scripts/fixed-schedule.test.cjs',
   'scripts/statement-reconciliation.test.cjs','scripts/contract-history.test.cjs',
   'scripts/contract-payments.test.cjs']],
