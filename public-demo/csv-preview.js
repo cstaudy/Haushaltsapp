@@ -288,6 +288,40 @@
     }
     return suggestions.sort((a,b) => a.label.localeCompare(b.label, 'de-AT'));
   }
+  // Schwächere Muster nur als Prüfhinweis: zwei oder drei Monate, auch bei
+  // schwankendem Betrag. Keine automatische Fixkostenzuordnung.
+  function detectIrregularRecurringExpenses(table, data, config) {
+    const review = reviewRows(table, data, config);
+    const confirmed = new Set(detectRecurringExpenses(table,data,config).map(x=>normalize(x.label)));
+    const groups = new Map();
+    for (const item of review.items) {
+      if (item.type !== 'expense' || !['Neu','Planvorschlag'].includes(item.status)) continue;
+      const key = normalize(item.label);
+      if (!groups.has(key)) groups.set(key,[]);
+      groups.get(key).push(item);
+    }
+    const suggestions = [];
+    for (const [key,items] of groups) {
+      if (confirmed.has(key)) continue;
+      const byMonth = new Map();
+      for (const item of items) {
+        const month = item.date.slice(0,7);
+        if (!byMonth.has(month)) byMonth.set(month,[]);
+        byMonth.get(month).push(item);
+      }
+      if (byMonth.size < 2 || [...byMonth.values()].some(rows=>rows.length!==1)) continue;
+      const ordered = [...byMonth.values()].map(rows=>rows[0]).sort((a,b)=>a.date.localeCompare(b.date));
+      const days = ordered.map(x=>Number(x.date.slice(8)));
+      if (Math.max(...days)-Math.min(...days)>4) continue;
+      const amounts = ordered.map(x=>x.amount);
+      const sameAmount = amounts.every(x=>x===amounts[0]);
+      suggestions.push({label:ordered[0].label,months:ordered.map(x=>x.date.slice(0,7)),
+        dates:ordered.map(x=>x.date),amounts,reason:byMonth.size===2?'Nur in zwei Monaten erkannt':
+          sameAmount?'Nicht als eindeutiges Dreimonatsmuster bestätigt':'Beträge unterscheiden sich',
+        status:'Manuell prüfen',createPerformed:false});
+    }
+    return suggestions.sort((a,b)=>a.label.localeCompare(b.label,'de-AT'));
+  }
   // Deterministischer, schreibgeschützter Importplan. Nur eindeutig neue Umsätze
   // sind Kandidaten; kein Persistieren, keine Saldenänderung, keine Freigabe.
   function buildImportPlan(table, data, config) {
@@ -481,6 +515,14 @@
             '</strong><div class="muted">Monatlich · ' + esc(x.dates.join(' · ')) +
             ' · Bitte selbst prüfen</div></div><strong>' + (x.amount / 100).toLocaleString('de-AT', {style:'currency',currency:'EUR'}) +
             '</strong><button type="button" class="btn secondary small" data-csv-confirm-fixed="'+recurring.indexOf(x)+'">Als Fixkosten vorschlagen</button></div>').join('') : '<p class="muted">Noch kein ausreichend eindeutiges monatliches Muster erkannt.</p>');
+        const irregular = detectIrregularRecurringExpenses(state.table,state.data,state);
+        html += '<h4>Unregelmäßige Wiederholungen · nur Prüfhinweise</h4>' +
+          '<p class="muted">Gleiche Beschreibung in mindestens zwei Monaten, höchstens einmal je Monat und ungefähr am gleichen Kalendertag. Schwankende Beträge oder nur zwei Treffer sind kein Nachweis für Fixkosten.</p>' +
+          (irregular.length ? irregular.map(x=>'<div class="transaction-line"><div><strong>'+esc(x.label)+
+            '</strong><div class="muted">'+esc(x.reason)+' · '+esc(x.dates.join(' · '))+
+            ' · Beträge: '+x.amounts.map(a=>(a/100).toLocaleString('de-AT',{style:'currency',currency:'EUR'})).join(' / ')+
+            '</div></div><strong>Prüfen</strong></div>').join('') :
+            '<p class="muted">Keine zusätzlichen unregelmäßigen Muster erkannt.</p>');
         html += '<p class="muted">Zeitraum ' + esc(result.start) + ' bis ' + esc(result.end) + ' · ' +
           Object.entries(result.counts).map(([k, v]) => esc(k) + ': ' + v).join(' · ') +
           '</p><p class="muted">Importplan (nur Vorschlag): ' + plan.candidates.length + ' mögliche neue Umsätze; ' + plan.blocked.length + ' gesperrt / manuell zu prüfen. Kein Schreibimport möglich.</p>' +
@@ -504,7 +546,7 @@
     const slot = root && root.document.getElementById('csv-preview-root');
     if (slot) slot.outerHTML = renderCard();
   }
-  const api = {parseCsv, decodeCsv, parseAmount, parseDate, monthRange, reviewRows, summarizeMonths, suggestExpenseCategory, summarizeExpenseCategories, detectRecurringExpenses, buildImportPlan, reviewAgainstJournal, buildAuditSummary, validateJournal, previewJournalRestore, canExportAudit, exportAuditJson,
+  const api = {parseCsv, decodeCsv, parseAmount, parseDate, monthRange, reviewRows, summarizeMonths, suggestExpenseCategory, summarizeExpenseCategories, detectRecurringExpenses, detectIrregularRecurringExpenses, buildImportPlan, reviewAgainstJournal, buildAuditSummary, validateJournal, previewJournalRestore, canExportAudit, exportAuditJson,
     view(data, onConfirmFixed) { state.data = data; state.onConfirmFixed = typeof onConfirmFixed === 'function' ? onConfirmFixed : null; return renderCard(); }};
   if (root && root.document) {
     root.document.addEventListener('change', async e => {
