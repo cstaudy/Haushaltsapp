@@ -1025,3 +1025,8 @@ Bei gemischter Auswahl werden die auswertbaren CSV-Zeilen und PDF-Zeilen jetzt m
 ## 2026-11-19 – Gemischte CSV/PDF-Ansicht bereinigt
 
 Bei gemischter Auswahl werden konkurrierende CSV-Monatskarten unterdrückt; die gemeinsame CSV/PDF-Monatsvorschau bleibt maßgeblich. Nur auf CSV-Daten basierende Fixkosten-/Vertragsvorschläge werden bei gemischter Auswahl nicht angeboten. Regressionstest ergänzt. GitHub Actions weiterhin ohne bestätigten erfolgreichen Lauf, keine Änderung an Live-App, keine Echtdaten.
+
+
+## 2026-11-19 – CI-Testlücke für PDF-Entwicklung geschlossen
+
+Der GitHub-Workflow `project-quality.yml` installiert jetzt PDF.js und führt denselben vollständigen Render-Build-Check aus wie die Veröffentlichung (`scripts/check-render-build.cjs`), inklusive neuer PDF-Integrationstests und Backend-Tests. Das PDF-Build-Protokoll wird als Diagnoseartefakt vorgesehen. Außerdem veraltete Regex-Testannahme nach Ergänzung von `csvParsed` aktualisiert. **CI-Erfolg nicht behauptet:** letzter vorheriger Lauf fehlgeschlagen, neue Ausführung noch zu prüfen. Keine Änderung an Live-App und keine echten Finanzdaten.

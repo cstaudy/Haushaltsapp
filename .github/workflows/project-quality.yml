@@ -44,6 +44,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Install local PDF.js dependency for integration tests
+        run: npm install --ignore-scripts --no-audit --no-fund --no-package-lock
+      - name: Stage local PDF.js assets and run full Render build checks
+        run: |
+          set -o pipefail
+          node scripts/check-render-build.cjs 2>&1 | tee pdf-build-test.log
       - name: Validate both Render static site publish directories
         run: node scripts/check-render-static.cjs
       - name: Validate PWA shell and CSV JavaScript syntax
@@ -62,4 +68,5 @@ jobs:
           path: |
             pwa-shell.log
             pwa-test.log
+            pdf-build-test.log
           if-no-files-found: warn
