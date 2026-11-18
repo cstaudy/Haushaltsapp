@@ -11,6 +11,12 @@ function parseExtractedText(text,accountId){
  const rows=[],issues=[];
  for(let i=0;i<lines.length;i++){
   const line=lines[i].trim();if(!line)continue;
+  // Nur eine eindeutig erkennbare Spaltenüberschrift überspringen.
+  // Andere Freitexte (auch Kontostände) bleiben sichtbare Prüfhinweise.
+  const header=line.split(/\s*\|\s*|\t/).map(x=>x.trim().toLocaleLowerCase('de'));
+  if(header.length===3&&['datum','buchungsdatum','buchungstag'].includes(header[0])&&
+     ['buchungstext','beschreibung','text','verwendungszweck'].includes(header[1])&&
+     ['betrag','betrag (eur)','betrag (€)'].includes(header[2]))continue;
   // Nur explizite, tabellarische Textzeilen im Format Datum | Text | Betrag.
   // Freie Fließtexte werden bewusst nicht in Finanzbuchungen umgedeutet.
   // Kopierte Tabellen können entweder senkrechte Striche oder TABs als Spaltentrenner enthalten.
