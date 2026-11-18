@@ -18,7 +18,7 @@ function parseExtractedText(text,accountId){
   const header=headerParts.map(x=>x.trim().toLocaleLowerCase('de'));
   if(header.length===3&&['datum','buchungsdatum','buchungstag'].includes(header[0])&&
      ['buchungstext','beschreibung','text','verwendungszweck'].includes(header[1])&&
-     ['betrag','betrag (eur)','betrag (€)'].includes(header[2]))continue;
+     ['betrag','betrag (eur)','betrag (€)','umsatz','umsatz (eur)','umsatz (€)'].includes(header[2]))continue;
   // Nur explizite, tabellarische Textzeilen im Format Datum | Text | Betrag.
   // Freie Fließtexte werden bewusst nicht in Finanzbuchungen umgedeutet.
   // Kopierte Tabellen können entweder senkrechte Striche oder TABs als Spaltentrenner enthalten.
