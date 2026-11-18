@@ -88,3 +88,12 @@ test('Unklare Kontostandsüberschriften werden nicht als Buchungen interpretiert
  assert.equal(result.rows.length,1);
  assert.equal(result.issues.length,1);
 });
+
+test('Vollständig unlesbarer PDF-Text zeigt erste Problemzeile ohne Finanztext',()=>{
+ const result=preview.summarizeExtracted([{type:'pdf',name:'auszug.pdf',extractedText:'31.02.2026 | Privater Zahlungspartner | -5,00\n30.02.2026 | Privat | 10,00'}],pdf.parseExtractedText);
+ assert.equal(result.files.length,0);
+ assert.equal(result.rejected.length,1);
+ assert.match(result.rejected[0].reason,/2 Prüfhinweise/);
+ assert.match(result.rejected[0].reason,/Zeile 1/);
+ assert.doesNotMatch(result.rejected[0].reason,/Privater Zahlungspartner/);
+});
