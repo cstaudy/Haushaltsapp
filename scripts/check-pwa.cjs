@@ -99,6 +99,13 @@ assert.match(publicHtml,/const RECEIPT_DB=/);
 assert.match(publicHtml,/const receiptImage=\(id,mode,file\)=>/);
 assert.match(publicHtml,/const receiptImageKeys=\(\)=>/);
 assert.match(publicHtml,/id="cleanup-receipts"/);
+assert.match(publicHtml,/id="export-with-photos"/);
+assert.match(publicHtml,/const dataUrlAsBlob=url=>/);
+assert.match(publicHtml,/version:2,exportedAt:/);
+assert.match(publicHtml,/photos.push\(\{entryId:entry.id,image:/);
+assert.match(publicHtml,/payload.version===2/);
+assert.match(publicHtml,/for\(const p of photos\)await receiptImage\(p.id,'put',p.blob\)/);
+
 assert.match(publicHtml,/protectedIds=new Set/);
 assert.match(publicHtml,/orphaned=keys.filter/);
 
