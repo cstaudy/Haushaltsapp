@@ -410,3 +410,8 @@
 - Die Startseite zeigt nun für maximal fünf Kategorien mit angelegtem variablem Monatsbudget den Ist-Betrag und den verbleibenden Spielraum beziehungsweise die Budgetüberschreitung. Rot kennzeichnet Überschreitungen, grün verbleibende Budgets.
 - Ohne variable Monatsbudgets wird die Karte nicht angezeigt; keine fiktiven Werte oder automatische Sparversprechen. Nur Buchungen ohne Fixkostenzuordnung fließen in den Vergleich ein.
 - JavaScript-Syntax des aktuellen Inline-Skripts geprüft und PWA-Shell-Assertions ergänzt. Ein vollständiger Browser- und CI-Lauf steht weiterhin aus.
+
+## Einnahmen nach Kontoinhaber in der Demo (2026-11-18)
+- Die Startseite zeigt erfasste Einnahmen des ausgewählten Monats nach Inhaber des zugeordneten Kontos: Person A, Person B, Gemeinsam oder Nicht zugeordnet. Unbekannte Konten werden nicht willkürlich einer Person zugewiesen.
+- Die Zahlen sind reine lokale Ist-Buchungen; es wird weder ein gemeinsamer Haushaltsanspruch noch eine Freigabe daraus abgeleitet. Person A/B bleiben Demo-Platzhalter, nicht Max/Laura-Logins. Private Daten sind in dieser Browser-Demo nicht durch Anmeldung getrennt.
+- PWA-Shell-Assertion ergänzt und Inline-JavaScript auf Syntax geprüft. Vollständige CI und visueller Browsertest stehen aus.
