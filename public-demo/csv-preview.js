@@ -396,7 +396,10 @@
           const plan = buildImportPlan(state.table, state.data, state);
           const result = previewJournalRestore(text, plan);
           state.journalText = text; state.journalResult = result;
-        } catch (err) { state.error = err.message; }
+        } catch (err) {
+          if (requestEpoch !== selectionEpoch) return;
+          state.error = err.message;
+        }
         refresh(); return;
       }
       if (el.id === 'csv-preview-file') {
@@ -415,7 +418,10 @@
           state.bytes = bytes; state.raw = contents;
           state.table = parseCsv(contents, state.delimiter);
           state.mapping = {date:-1,label:-1,amount:-1,debit:-1,credit:-1};
-        } catch (err) { state.error = err.message; state.table = null; state.raw = ''; state.bytes = null; }
+        } catch (err) {
+          if (requestEpoch !== selectionEpoch) return;
+          state.error = err.message; state.table = null; state.raw = ''; state.bytes = null;
+        }
         refresh();
         return;
       }
