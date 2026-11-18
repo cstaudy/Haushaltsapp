@@ -22,3 +22,14 @@ test('Ungültige Anteile und doppelte Vertrags-IDs werden nicht summiert',()=>{
  const r=projectSharedContracts([{id:'a',shareWithHousehold:true,monthlyCents:1000,householdCents:1200,effectiveMonth:'2026-11'},{id:'a',shareWithHousehold:true,monthlyCents:1000,householdCents:1000,effectiveMonth:'2026-11'}],'laura');
  assert.equal(r.shared.length,0);assert.equal(r.issues.length,2);
 });
+
+test('Objekt-IDs dürfen nicht als private Vertragsreferenz geteilt werden',()=>{
+ const r=projectSharedContracts([{id:{secret:'private'},shareWithHousehold:true,monthlyCents:1000,householdCents:500,effectiveMonth:'2026-11'}],'person-a');
+ assert.equal(r.shared.length,0);
+ assert.equal(r.issues.length,1);
+ assert.doesNotMatch(JSON.stringify(r),/private/);
+});
+test('Eigentümer-ID wird ohne Leerzeichen als Haushaltsreferenz geführt',()=>{
+ const r=projectSharedContracts([{id:'internet',shareWithHousehold:true,monthlyCents:1000,householdCents:500,effectiveMonth:'2026-11'}],' person-a ');
+ assert.equal(r.shared[0].sourceOwnerId,'person-a');
+});

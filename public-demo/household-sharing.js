@@ -4,9 +4,12 @@
 function projectSharedContracts(contracts,ownerId){
  if(!Array.isArray(contracts)||typeof ownerId!=='string'||!ownerId.trim())throw Error('Private Vertragsliste und Eigentümer erforderlich');
  const shared=[],issues=[],seen=new Set();
+ const normalizedOwner=ownerId.trim();
  contracts.forEach((contract,index)=>{
   if(!contract||contract.shareWithHousehold!==true)return;
-  const id=String(contract.id||'').trim();
+  // Nur explizite, nichtleere Kennungen akzeptieren; keine Objekte oder
+  // implizit umgewandelten privaten Metadaten als Haushaltsreferenz verwenden.
+  const id=typeof contract.id==='string'||Number.isSafeInteger(contract.id)?String(contract.id).trim():'';
   const cents=contract.monthlyCents;
   const householdCents=contract.householdCents;
   const start=contract.effectiveMonth;
@@ -19,7 +22,7 @@ function projectSharedContracts(contracts,ownerId){
    issues.push({index,reason:'Gültigkeitsmonat fehlt oder ist ungültig'});return;
   }
   // Private metadata and bank transactions must never be copied into the household.
-  shared.push({sourceOwnerId:ownerId,sourceContractId:id,effectiveMonth:start,monthlyCents:householdCents});
+  shared.push({sourceOwnerId:normalizedOwner,sourceContractId:id,effectiveMonth:start,monthlyCents:householdCents});
  });
  return {shared,issues,readOnly:true};
 }
