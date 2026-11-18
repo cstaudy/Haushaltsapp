@@ -798,3 +798,6 @@ CSV- und Journal-Dateileser erhalten eine gemeinsame Auswahlgeneration (`selecti
 
 ### 2026-11-18 – Auch verspätete Lesefehler verwerfen
 Der Generationenvergleich für asynchrone CSV-/Journal-Dateiauswahl gilt jetzt ebenfalls im Fehlerpfad (`catch`). Ein Fehler eines älteren, inzwischen überholten Dateilesers darf weder die neue Vorschau löschen noch eine veraltete Fehlermeldung anzeigen. Regressionstest ergänzt. Keine Persistenz.
+
+### 2026-11-18 – Journalprüfung vereinheitlicht
+`reviewAgainstJournal` verwendet jetzt dieselbe strikte `validateJournal`-Prüfung wie die JSON-Wiederherstellungssimulation und weist auch bei direktem Funktionsaufruf doppelte Journalschlüssel zurück. Regressionstest ergänzt. Außerdem wurde die CI-Testzählung für die vier Generationenprüfungen (je Erfolgs- und Fehlerpfad) korrigiert.
