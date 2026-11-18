@@ -335,6 +335,8 @@ assert.match(csvPreviewSource,/state\.categoryUnassignedOnly=!state\.categoryUna
 assert.match(csvPreviewSource,/visibleCategoryRows\.slice/);
 assert.match(csvPreviewSource,/visibleUnassignedAmount=visibleCategoryRows\.reduce/);
 assert.match(csvPreviewSource,/Offener Betrag:/);
+assert.match(csvPreviewSource,/Alle zuordenbaren Ausgaben haben eine Kategorie/);
+assert.match(csvPreviewSource,/state\.categoryUnassignedOnly && !visibleCategoryRows\.length/);
 assert.match(csvPreviewSource,/visibleCategoryRows\.slice\(state\.categoryPage\*100/);
 assert.match(csvPreviewSource,/state\.categoryPage = 0/);
 assert.match(csvPreviewSource,/state\.categoryOverrides\[number\] = el\.value/);
