@@ -227,10 +227,13 @@
     });
   }
   function assessUnallocatedCsvRows(review) {
-    const unclarified=review.items.filter(item=>item.status==='Unklar').length;
+    const unclear=review.items.filter(item=>item.status==='Unklar');
+    const undated=unclear.filter(item=>!item.date).length;
+    const datedUnclear=unclear.length-undated;
     const outside=review.items.filter(item=>item.status==='Außerhalb Zeitraum').length;
     const beforeOpening=review.items.filter(item=>item.status==='Vor Startsaldo').length;
-    return {unclarified,outside,beforeOpening,hasUnclarified:unclarified>0};
+    return {unclarified:unclear.length,undated,datedUnclear,outside,beforeOpening,
+      hasUnclarified:unclear.length>0};
   }
   // Konservative, rein lokale Kategorien-Hinweise. Nicht zuordenbare Zahlungen
   // bleiben ausdrücklich ungeklärt; ein Händlername ist kein Beweis.
@@ -574,6 +577,7 @@
         const unallocated=assessUnallocatedCsvRows(result);
         html += '<h4>CSV-Zeilen außerhalb der Monatszuordnung</h4><p class="muted">Zeilen ohne gültiges Datum oder mit unklaren Angaben können keinem Bankmonat sicher zugeordnet werden und fehlen deshalb in den Monatssummen.</p>' +
           '<p role="status">Unklare Zeilen: '+unallocated.unclarified+
+          ' (ohne gültiges Datum: '+unallocated.undated+', mit Datum: '+unallocated.datedUnclear+')'+
           ' · Außerhalb des Dreimonatsfensters: '+unallocated.outside+
           ' · Vor oder am Startsaldo-Stichtag: '+unallocated.beforeOpening+'</p>';
         const coverage=assessMonthlyCoverage(monthly);
