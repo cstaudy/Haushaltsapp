@@ -885,3 +885,6 @@ Die schreibgeschützte Dreimonats-CSV-Auswertung nimmt als `Transferverdacht` ma
 
 ### 2026-11-18 – Kontrollabgleich für CSV-Monatsausgaben
 Die lokale CSV-Vorschau zeigt je Bankmonat einen Kontrollabgleich: kategorisierte variable Ausgaben + nicht zugeordnete Ausgaben + mögliche Fixkosten müssen den vorläufigen Haushaltsausgaben aus der Monatsauswertung entsprechen. Transferverdacht und ausgeschlossene Zeilen bleiben außerhalb beider Seiten. Eine Differenz wird ausdrücklich angezeigt statt verdeckt; keine automatische Korrektur oder Buchung. Tests decken exakten Abgleich und absichtlich inkonsistente Werte ab.
+
+### 2026-11-18 – Wiederkehrende interne Überträge nicht als Fixkosten
+Die strenge CSV-Fixkostenmustererkennung berücksichtigt nur Zeilen mit Status `Neu` oder `Planvorschlag`. Insbesondere wiederkehrende Zeilen mit `Transferverdacht` dürfen auch bei drei aufeinanderfolgenden Monaten, identischem Betrag und identischem Buchungstag keinen Fixkostenvorschlag auslösen. Ein Regressionstest mit drei monatlichen Sparüberträgen schützt diese Trennung. Keine automatische Buchung oder Persistierung.
