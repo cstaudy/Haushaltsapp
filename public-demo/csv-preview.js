@@ -303,7 +303,10 @@
     return {months,incomplete,incompleteMonths,unassignedTotal,unassignedMonths,fixedCandidateTotal,rows:names.map(category=>{
       const amounts=categoryMonths.map(x=>x.categories[category] || 0);
       const total=amounts.reduce((sum,amount)=>sum+amount,0);
-      return {category,amounts,total,average:categoryMonths.length ? Math.round(total/categoryMonths.length) : 0};
+      const minimum=amounts.length ? Math.min(...amounts) : 0;
+      const maximum=amounts.length ? Math.max(...amounts) : 0;
+      return {category,amounts,total,minimum,maximum,range:maximum-minimum,
+        average:categoryMonths.length ? Math.round(total/categoryMonths.length) : 0};
     })};
   }
   // Prüft die vollständige Aufteilung ohne Transfer- oder Sperrposten.
@@ -613,7 +616,7 @@
         const trends=summarizeCategoryTrends(categoryMonths,coverage);
         if (unallocated.undated) trends.incomplete=true;
         html += '<h4>Kategorienvergleich · drei Bankmonate</h4>' +
-          '<p class="muted">Monatswerte und rechnerischer Durchschnitt, nur aus vorläufig zugeordneten variablen Ausgaben. Keine automatische Budgetübernahme.'+
+          '<p class="muted">Monatswerte, rechnerischer Durchschnitt und Spannweite (niedrigster bis höchster Monatswert) aus vorläufig zugeordneten variablen Ausgaben. Die Spannweite ist keine Prognose. Keine automatische Budgetübernahme.'+
           (trends.incomplete?' Achtung: Durchschnitt nicht als verlässlichen Budgetwert verwenden.'+
             (trends.incompleteMonths.length?' Leere oder ungeklärte Bankmonate: '+trends.incompleteMonths.map(esc).join(', ')+'.':'')+
             (unallocated.undated?' Zusätzlich '+unallocated.undated+' unklare CSV-Zeile(n) ohne gültiges Datum, die nicht sicher einem Monat zugeordnet werden können.':'')
@@ -624,6 +627,8 @@
           (trends.fixedCandidateTotal?' Mögliche Fixkosten separat: '+(trends.fixedCandidateTotal/100).toLocaleString('de-AT',{style:'currency',currency:'EUR'})+'.':'')+'</p>' +
           trends.rows.map(row=>'<div class="transaction-line"><div><strong>'+esc(row.category)+'</strong><div class="muted">'+
             row.amounts.map((amount,index)=>esc(trends.months[index])+': '+(amount/100).toLocaleString('de-AT',{style:'currency',currency:'EUR'})).join(' · ')+
+            '</div><div class="muted">Spannweite: '+(row.minimum/100).toLocaleString('de-AT',{style:'currency',currency:'EUR'})+
+            ' bis '+(row.maximum/100).toLocaleString('de-AT',{style:'currency',currency:'EUR'})+
             '</div></div><strong>Ø '+(row.average/100).toLocaleString('de-AT',{style:'currency',currency:'EUR'})+'</strong></div>').join('');
         const reconciliation = reconcileExpenseMonths(monthly,categoryMonths);
         html += '<h4>Abgleich · Haushaltsausgaben je Monat</h4>' +
