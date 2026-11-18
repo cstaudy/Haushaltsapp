@@ -11,10 +11,12 @@ test('Drei Dateien werden nach Buchungsdatum statt Dateiname gruppiert',()=>{
 });
 test('Ungültige Daten und Duplikate nicht zählen',()=>{
  const r=groupStatements([{type:'csv',rows:[{date:'31.02.2026',amountCents:100},{date:'01.11.2026',amountCents:100,description:'x'},{date:'01.11.2026',amountCents:100,description:'x'}]}]);
- assert.equal(r.months[0].count,1);assert.equal(r.issues.length,2);
+ assert.equal(r.months.length,0);assert.equal(r.issues.length,3);
 });
 test('Maximal drei Dateien; keine Veränderung der Eingabe',()=>{
  const files=[{type:'csv',rows:[{date:'2026-11-01',amountCents:0}]}];const before=JSON.stringify(files);
  groupStatements(files);assert.equal(JSON.stringify(files),before);
  assert.throws(()=>groupStatements([]));assert.throws(()=>groupStatements([files[0],files[0],files[0],files[0]]));
 });
+
+test('Identische Umsätze über zwei Dateien sind beide prüfpflichtig',()=>{const row={date:'2026-11-02',description:'A',amountCents:-120};const r=groupStatements([{type:'csv',rows:[row]},{type:'csv',rows:[row]}]);assert.equal(r.months.length,0);assert.equal(r.issues.length,2);});
