@@ -47,6 +47,14 @@ function parseFile(file){
  });
  return {type:'csv',accountId:String(file.accountId||''),rows,issues,name:file.name};
 }
+function qualitySummary(result,selectedCount,unreadableCount=0){
+ const accepted=(result.files||[]).reduce((sum,f)=>sum+f.rows,0);
+ const rejected=(result.rejected||[]).length+unreadableCount;
+ const flagged=(result.issues||[]).length;
+ return {selected:selectedCount,readable:(result.files||[]).length,unreadable:rejected,accepted,flagged,
+  complete:rejected===0&&flagged===0&&accepted>0,
+  status:rejected||flagged?'Unvollständige Vorschau – bitte prüfen':accepted?'Keine erkannten Konflikte – Dateivollständigkeit nicht bestätigt':'Keine Buchungen erkannt'};
+}
 function summarizeExtracted(files,extractor){
  if(!Array.isArray(files)||files.length<1||files.length>3)throw Error('Bitte ein bis drei Dateien auswählen');
  if(typeof extractor!=='function')throw Error('Lokale PDF-Textextraktion fehlt');
@@ -68,5 +76,5 @@ function summarize(files){
  const grouped=parsed.length?periods.groupStatements(parsed):{months:[],issues:[]};
  return {months:grouped.months,issues:[...parsed.flatMap(f=>f.issues.map(reason=>({file:f.name,reason}))),...grouped.issues.map(issue=>({...issue,file:parsed[issue.file]?.name||issue.file}))],files:parsed.map(f=>({name:f.name,rows:f.rows.length,accountId:f.accountId})),rejected,readOnly:true};
 }
-return {chooseMapping,parseFile,summarize,summarizeExtracted};
+return {chooseMapping,parseFile,summarize,summarizeExtracted,qualitySummary};
 });
