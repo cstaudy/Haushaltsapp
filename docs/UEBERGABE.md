@@ -1,5 +1,7 @@
 # Projektübergabe – immer aktuell halten
 
+> **IndexedDB-Transaktionsfehler 2026-11-19:** [PHASE1-JOURNAL-TRANSAKTIONSFEHLER-TESTS.md](PHASE1-JOURNAL-TRANSAKTIONSFEHLER-TESTS.md): fünf zusätzliche Mock-Tests für `oncomplete`, `onabort`, `onerror`, synchronen Transaktionsfehler und `QuotaExceededError` (`040abc8`). **5/5 lokal bestanden**. Echter Browser-/Speichermangeltest weiter offen; keine Live-Integration.
+
 > **IndexedDB-Fehlerpfad 2026-11-19:** [PHASE1-JOURNAL-BLOCKED-OPEN-FIX.md](PHASE1-JOURNAL-BLOCKED-OPEN-FIX.md): Journal-Adapter schließt nach `onblocked` verspätet erfolgreich geöffnete Datenbankverbindungen (Commit `0056bafb`). Zwei zusätzliche Tests (`90c67fb6`), insgesamt **8/8 Node-Mock-Tests lokal bestanden**. Echter Browsertest weiterhin durch Navigationssperre offen; keine Live-Integration.
 
 > **Chromium-Browsertest 2026-11-19:** [PHASE1-CHROMIUM-BROWSERTEST-BLOCKIERT.md](PHASE1-CHROMIUM-BROWSERTEST-BLOCKIERT.md): Playwright/Chromium 144 gestartet, aber lokale HTTP- und Datei-Navigation durch `ERR_BLOCKED_BY_ADMINISTRATOR` verhindert. **Browser-Integrationstest NICHT bestanden / nicht ausführbar in dieser Umgebung**. Isolierte Testseiten bleiben für manuelle Prüfung verfügbar. Keine Live-Änderungen.
