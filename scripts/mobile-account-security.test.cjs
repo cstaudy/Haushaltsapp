@@ -80,9 +80,12 @@ test('mobile recovers committed offline mutations before retrying the outbox',()
  assert.match(pending,/if\(typeof id!=='string'\|\|!requested\.has\(id\)\)/);
  assert.match(pending,/await removePending\(owner,id\)/);
  const sync=app.slice(app.indexOf('async function synchronize('),app.indexOf('useEffect(()=>{\n if(!token'));
- assert.ok(sync.indexOf('await reconcileReceipts(userId,api)')<sync.indexOf('await syncPending(userId,api)'));
+ assert.doesNotMatch(sync,/await reconcileReceipts\(userId,api\)/);
+ assert.match(sync,/await syncPending\(userId,api\)/);
  const submit=app.slice(app.indexOf('async function submitOrQueue('),app.indexOf('async function addPersonal('));
- assert.ok(submit.indexOf('await reconcileReceipts(userId,api)')<submit.indexOf('await syncPending(userId,api)'));
+ assert.doesNotMatch(submit,/await reconcileReceipts\(userId,api\)/);
+ assert.match(submit,/await syncPending\(userId,api\)/);
+ assert.match(pending,/await reconcileReceiptsUnlocked\(owner,api\)/);
 });
 
 test('restored mobile session validates the complete snapshot before showing financial data',()=>{
