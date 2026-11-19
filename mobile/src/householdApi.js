@@ -36,6 +36,7 @@ export function createHouseholdApi(baseUrl, getSessionToken) {
     changePassword: (currentPassword, newPassword) => request('POST', '/auth/change-password', { current_password: currentPassword, new_password: newPassword }),
     me: () => request('GET', '/me'),
     getSyncSnapshot: () => request('GET', '/sync/snapshot'),
+    getSyncReceipts: (requestIds) => request('POST', '/sync/receipts', { request_ids: requestIds }),
     createHousehold: (name) => request('POST', '/households', { name }),
     listHouseholds: () => request('GET', '/households'),
     inviteByEmail: (id, email) => request('POST', `/households/${encodeURIComponent(id)}/invitations`, { method: 'email', email }),
