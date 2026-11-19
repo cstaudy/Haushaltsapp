@@ -27,7 +27,7 @@ async function clearAccountSession(){
  setToken(null);setEditing(null);personalPending.current=null;householdPending.current=null;
  setHouseholds([]);selectedRef.current=null;setSelected(null);setEntries([]);setMembers([]);
  setPersonalEntries([]);setUserId(null);setPendingCount(0);setPendingItems([]);
- setSyncIssue(null);blockedConflict.current=null;setConflictReview(null);setGenerated('');setOldPassword('');setNewPassword('');setPassword('');
+ setSyncIssue(null);blockedConflict.current=null;setConflictReview(null);setIncomingInvites([]);setInviteEmail('');setEmail('');setSetupCode('');setGenerated('');setOldPassword('');setNewPassword('');setPassword('');
 }
 async function refreshPending(id=userId){if(!id)return;const items=await listPending(id);setPendingItems(items);setPendingCount(items.length)}
 async function reload(){
