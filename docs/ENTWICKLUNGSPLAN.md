@@ -1,5 +1,7 @@
 # Entwicklungsplan – geschlossener iPhone-Pilot
 
+> **IndexedDB-Fehlerpfad 2026-11-19:** [PHASE1-JOURNAL-BLOCKED-OPEN-FIX.md](PHASE1-JOURNAL-BLOCKED-OPEN-FIX.md): Journal-Adapter schließt nach `onblocked` verspätet erfolgreich geöffnete Datenbankverbindungen (Commit `0056bafb`). Zwei zusätzliche Tests (`90c67fb6`), insgesamt **8/8 Node-Mock-Tests lokal bestanden**. Echter Browsertest weiterhin durch Navigationssperre offen; keine Live-Integration.
+
 > **Chromium-Browsertest 2026-11-19:** [PHASE1-CHROMIUM-BROWSERTEST-BLOCKIERT.md](PHASE1-CHROMIUM-BROWSERTEST-BLOCKIERT.md): Playwright/Chromium 144 gestartet, aber lokale HTTP- und Datei-Navigation durch `ERR_BLOCKED_BY_ADMINISTRATOR` verhindert. **Browser-Integrationstest NICHT bestanden / nicht ausführbar in dieser Umgebung**. Isolierte Testseiten bleiben für manuelle Prüfung verfügbar. Keine Live-Änderungen.
 
 > **IndexedDB-Browserintegration 2026-11-19:** [PHASE1-INDEXEDDB-RECOVERY-BROWSER-INTEGRATION.md](PHASE1-INDEXEDDB-RECOVERY-BROWSER-INTEGRATION.md): neue isolierte Browser-Testseite `public-demo/tests/recovery-indexeddb-integration-manual.html` (`7e5d0b0`) verbindet Lock, Recovery-Koordinator und echte IndexedDB-Teststores mit synthetischen Daten. **Browsertest noch nicht ausgeführt**; keine echte App-Integration, keine Verschlüsselung, kein Deploy. Nächster Schritt: Browser-Reload-/Recovery-Test ausführen und protokollieren.
