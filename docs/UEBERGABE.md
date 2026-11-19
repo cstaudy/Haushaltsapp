@@ -1,6 +1,6 @@
 # Projektübergabe – immer aktuell halten
 
-**Stand:** 2026-11-18. **Branch:** `feature/csv-local-preview-2026-11-18` (Entwicklungsstand, nicht gemergt). **Repository:** `cstaudy/Haushaltsapp`.
+**Stand:** 2026-11-19. **Branch:** `fix/finanzen-variable-budget-plan-2026-11-19` (Release-10-Kandidat, nicht gemergt). **Repository:** `cstaudy/Haushaltsapp`.
 
 ## Auftrag und unveränderliche Produktentscheidungen
 
@@ -972,3 +972,17 @@ Die reine Monatsgruppierung nimmt keine Zeilen ohne gültigen, nichtleeren Buchu
 
 ### 2026-11-18 – CSV-Währungskennzeichnungen angleichen
 Die CSV-Vorschau akzeptiert eindeutige EUR-/€-Spaltenköpfe auch ohne Klammern (z. B. `Betrag in EUR`, `Umsatz €`) und sperrt explizite andere Währungen anhand der Währungsangabe statt einer unvollständigen Ländercode-Liste. Regressionstests für SEK, NOK, PLN, DKK, USD und EUR ergänzt. Keine Umrechnung oder Speicherung; CI weiterhin separat prüfen.
+
+## 2026-11-19 – Release-10-Kandidat: variable Budgets im Finanz-Monatsplan
+
+**Branch:** `fix/finanzen-variable-budget-plan-2026-11-19` (nicht gemergt, nicht live). **Code-Commits:** `9e320d4`, `43fa7e3`, `349e6ae`.
+
+**Geänderte Dateien:** `public-demo/index.html`, `scripts/check-pwa.cjs`, `public-demo/service-worker.js`, diese Übergabe und `docs/ENTWICKLUNGSPLAN.md`.
+
+**Ergebnis:** Der einklappbare Monatsplan unter **Finanzen** zeigt Fixkostenplan und variable Kategorienbudgets als getrennte Soll-Anteile sowie die Summe aller geplanten Ausgaben. Der geplante Überschuss zieht beide Soll-Anteile ab; die Sechsmonatsprognose verwendet dieselbe Hilfsfunktion `plannedExpenseTotal(summary)`. Ist-Einnahmen und -Ausgaben bleiben ausschließlich aus den datierten Buchungen berechnet, geplante Werte verändern weder Buchungen noch Kontostände. Hilfetext erklärt, wo variable Budgets gepflegt werden. Der statische PWA-Test enthält Rechenbeispiele mit fiktiven Centbeträgen. Offline-Shell-Cache auf `v11` erhöht.
+
+**Prüfstatus:** Quelltext und ergänzte Testassertionen auf dem GitHub-Branch gespeichert und auf Übereinstimmung geprüft. **Kein bestätigter Node-/GitHub-Actions-Testlauf**, keine Safari-/iPhone-Abnahme und kein Render-Deployment. Der bekannte CI-Blocker ist in Issue #7 dokumentiert. Die zuvor bestätigte Live-Version wird damit nicht als geändert ausgegeben.
+
+**Risiken/offen:** Variable Budgets sind ein separater Plananteil und keine tatsächlichen Buchungen; Kategorienzuordnungen und die Plan-/Ist-Anzeige müssen mit fiktiven Daten auf einem echten iPhone überprüft werden. Browser-Demo weiter nicht für echte Finanzdaten freigegeben. Ein Render-Zugriff setzt explizite Bestätigung des Workspaces durch den Nutzer voraus.
+
+**Unmittelbar nächster Schritt:** PR reviewen, Node-Tests und CI nach Runner-Verfügbarkeit nachweislich ausführen, Plan mit/frei von variablen Budgets auf iPhone Safari prüfen. Erst danach Merge/Release und gegebenenfalls Render-Deployment nach Workspace-Auswahl.
