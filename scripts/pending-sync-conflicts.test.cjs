@@ -183,10 +183,9 @@ test('new offline enqueue cannot race an in-flight replay',async()=>{
  const gate=new Promise(resolve=>{release=resolve});
  const running=h.syncPending(owner,{addPersonalEntry:async()=>{started();await gate}});
  await entered;
- await assert.rejects(h.enqueuePending(owner,'personal',null,{request_id:uuid(28),amount_cents:200}),/Synchronisierung oder Bearbeitung läuft/);
+ const queued=h.enqueuePending(owner,'personal',null,{request_id:uuid(28),amount_cents:200});
  assert.equal((await h.listPending(owner)).length,1);
- release();await running;
- await h.enqueuePending(owner,'personal',null,{request_id:uuid(28),amount_cents:200});
+ release();await running;await queued;
  assert.deepEqual((await h.listPending(owner)).map(x=>x.id),[uuid(28)]);
 });
 test('staged secure write blocks replay and competing queue edits',async()=>{
@@ -213,4 +212,31 @@ test('snapshot acknowledgement refuses to remove an in-flight mutation',async()=
  await assert.rejects(h.reconcilePending(owner,[{request_id:uuid(30)}],{}),/Synchronisierung oder Bearbeitung läuft/);
  release();await running;
  assert.equal((await h.listPending(owner)).length,0);
+});
+
+test('two concurrent offline writes serialize without overwriting each other',async()=>{
+ const h=harness(),owner='two-writes';
+ let release,started;
+ const entered=new Promise(resolve=>{started=resolve});
+ const gate=new Promise(resolve=>{release=resolve});
+ h.setBlockWrite(async key=>{if(key==='pending_'+uuid(31)){started();await gate}});
+ const first=h.enqueuePending(owner,'personal',null,{request_id:uuid(31),amount_cents:100});
+ await entered;
+ const second=h.enqueuePending(owner,'personal',null,{request_id:uuid(32),amount_cents:200});
+ assert.equal((await h.countPending(owner)),0);
+ release();
+ await Promise.all([first,second]);
+ assert.deepEqual((await h.listPending(owner)).map(x=>x.id),[uuid(31),uuid(32)]);
+});
+test('queued write proceeds after failed replay without losing its request ID',async()=>{
+ const h=harness(),owner='replay-fails';
+ await h.enqueuePending(owner,'personal',null,{request_id:uuid(33),amount_cents:100});
+ let release,started;
+ const entered=new Promise(resolve=>{started=resolve});
+ const gate=new Promise(resolve=>{release=resolve});
+ const replay=h.syncPending(owner,{addPersonalEntry:async()=>{started();await gate;throw new Error('network')}});
+ await entered;
+ const writing=h.enqueuePending(owner,'personal',null,{request_id:uuid(34),amount_cents:200});
+ release();await replay;await writing;
+ assert.deepEqual((await h.listPending(owner)).map(x=>x.id),[uuid(33),uuid(34)]);
 });
