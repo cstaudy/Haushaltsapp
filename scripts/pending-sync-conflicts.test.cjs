@@ -240,3 +240,16 @@ test('queued write proceeds after failed replay without losing its request ID',a
  release();await replay;await writing;
  assert.deepEqual((await h.listPending(owner)).map(x=>x.id),[uuid(33),uuid(34)]);
 });
+
+test('separate receipt recovery never claims success during active replay',async()=>{
+ const h=harness(),owner='receipts-busy';
+ await h.enqueuePending(owner,'personal',null,{request_id:uuid(35),amount_cents:100});
+ let release,started;
+ const entered=new Promise(resolve=>{started=resolve});
+ const gate=new Promise(resolve=>{release=resolve});
+ const replay=h.syncPending(owner,{addPersonalEntry:async()=>{started();await gate}});
+ await entered;
+ await assert.rejects(h.reconcileReceipts(owner,{getSyncReceipts:async()=>({acknowledged:[]})}),/Synchronisierung oder Bearbeitung läuft/);
+ release();await replay;
+ assert.equal((await h.countPending(owner)),0);
+});
