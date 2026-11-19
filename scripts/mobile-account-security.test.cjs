@@ -94,6 +94,10 @@ test('restored mobile session validates the complete snapshot before showing fin
  assert.match(restore,/snapshot\.snapshot_version!==1/);
  assert.match(restore,/snapshot\.households\.some\(h=>!Object\.hasOwn\(byHousehold,h\.id\)\)/);
  assert.match(restore,/await reconcileReceipts\(identity\.id,restoredApi\)/);
+ assert.match(restore,/catch\(e\)\{if\(e\?\.status===401\|\|e\?\.status===403\)throw e/);
+ assert.match(restore,/let receiptIssue=null/);
+ assert.match(restore,/setSyncIssue\(receiptIssue\);setUserId\(identity\.id\);setToken\(saved\)/);
+ assert.ok(restore.indexOf('catch(e){if(e?.status===401||e?.status===403)throw e')<restore.indexOf('await reconcilePending('));
  assert.match(restore,/await reconcilePending\(identity\.id,snapshot\.personal_entries,byHousehold\)/);
  assert.ok(restore.indexOf('await reconcileReceipts(')<restore.indexOf('setToken(saved)'));
  assert.ok(restore.indexOf('setHouseholds(snapshot.households)')<restore.indexOf('setToken(saved)'));
