@@ -226,7 +226,7 @@ assert.match(publicHtml,/const demoBankTransactions=/);
 assert.match(publicHtml,/const compactEntry=x=>/);
 assert.match(publicHtml,/Ausgaben nach Kategorien/);
 assert.match(publicHtml,/categoryTotals=data.categories.map/);
-assert.match(publicHtml,/if\(act==='go-finances'\)/);
+assert.match(publicHtml,/if\(act==='go-finances'\|\|act==='go-private'\)/);
 
 assert.match(publicHtml,/const reconciliationCandidates=bank=>/);
 assert.match(publicHtml,/const reconciliationView=\(\)=>/);
