@@ -24,7 +24,7 @@ function harness(){
  };
  const context={SQLite:{openDatabaseAsync:async()=>db},SecureStore:{getItemAsync:async k=>secrets.get(k)||null,setItemAsync:async(k,v)=>{if(blockWrite)await blockWrite(k);secrets.set(k,v)},deleteItemAsync:async k=>{secrets.delete(k)}},Map,Set,Date,JSON,Error,Promise};
  vm.createContext(context);
- vm.runInContext(source+'\nthis.outbox={enqueuePending,replacePending,listPending,syncPending,reconcileReceipts};',context);
+ vm.runInContext(source+'\nthis.outbox={enqueuePending,replacePending,discardPending,listPending,syncPending,reconcileReceipts};',context);
  return {...context.outbox,rows,secrets,calls,setBlockWrite:fn=>{blockWrite=fn}};
 }
 const uuid=n=>('00000000-0000-4000-8000-'+String(n).padStart(12,'0'));
@@ -90,4 +90,25 @@ test('rebase holds lock while secure payload write is pending and blocks replay'
  release();
  await replacement;
  assert.deepEqual((await h.listPending(owner)).map(item=>item.id),[uuid(13)]);
+});
+
+test('manual discard refuses to delete an in-flight server mutation',async()=>{
+ const h=harness(),owner='discard-race';
+ await h.enqueuePending(owner,'personal_update',null,{request_id:uuid(15),entry_id:'a',changes:{expected_version:1}});
+ let release,started;
+ const entered=new Promise(resolve=>{started=resolve});
+ const gate=new Promise(resolve=>{release=resolve});
+ const running=h.syncPending(owner,{updatePersonalEntry:async()=>{started();await gate}});
+ await entered;
+ await assert.rejects(h.discardPending(owner,uuid(15)),/Synchronisierung oder Bearbeitung läuft/);
+ assert.equal((await h.listPending(owner)).length,1);
+ release();await running;
+ assert.equal((await h.listPending(owner)).length,0);
+});
+test('manual discard holds the lock while secure metadata is being loaded',async()=>{
+ const h=harness(),owner='discard';
+ await h.enqueuePending(owner,'personal_update',null,{request_id:uuid(16),entry_id:'a',changes:{expected_version:1}});
+ await h.discardPending(owner,uuid(16));
+ assert.equal((await h.listPending(owner)).length,0);
+ await assert.rejects(h.discardPending(owner,uuid(16)),/nicht mehr vorhanden/);
 });
