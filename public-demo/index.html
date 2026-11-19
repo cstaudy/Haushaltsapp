@@ -24,7 +24,7 @@
 .home-audit{margin:0;display:grid;gap:0}.home-audit>div{display:flex;justify-content:space-between;align-items:start;gap:12px;padding:10px 0;border-bottom:1px solid #edf1f0}.home-audit dt{font-size:13px;color:#62777a}.home-audit dd{margin:0;font-size:13px;font-weight:700;text-align:right;max-width:60%;overflow-wrap:anywhere}
 .home-category-button{width:100%;display:flex;align-items:center;gap:9px;justify-content:space-between;text-align:left;border:0;background:transparent;padding:5px 0;color:inherit;font:inherit;cursor:pointer}.home-category-button span:first-child{flex:1;font-size:13px}.home-category-button strong{font-size:13px}.home-category-button span:last-child{font-size:20px;color:#247c6b}.home-category-button:focus-visible{outline:3px solid #edaa40;outline-offset:2px}
 </style><nav class="nav" aria-label="Bereiche"><button data-tab="home" class="active"><span class="nav-symbol" aria-hidden="true">⌂</span>Übersicht</button><button data-tab="entries"><span class="nav-symbol" aria-hidden="true">▥</span>Finanzen</button><button data-action="quick-entry" class="nav-add" aria-label="Neue Buchung"><span aria-hidden="true">＋</span><span class="nav-add-label">Buchung</span></button><button data-tab="shared"><span class="nav-symbol" aria-hidden="true">⌂</span>Gemeinsam</button><button data-tab="more"><span class="nav-symbol" aria-hidden="true">☷</span>Mehr</button></nav>
-<script src="./statement-documents.js"></script><script src="./csv-preview.js"></script><script src="./statement-periods.js"></script><script src="./three-month-preview.js"></script><script src="./pdf-statement-text.js"></script><script src="./recurring-suggestions.js"></script><script src="./fixed-schedule.js"></script><script src="./statement-reconciliation.js"></script><script src="./contract-history.js"></script><script src="./contract-payments.js"></script><script src="./fixed-plan-removal.js"></script><script>
+<script src="./statement-documents.js"></script><script src="./csv-preview.js"></script><script src="./statement-periods.js"></script><script src="./three-month-preview.js"></script><script src="./pdf-statement-text.js"></script><script src="./recurring-suggestions.js"></script><script src="./fixed-schedule.js"></script><script src="./statement-reconciliation.js"></script><script src="./contract-history.js"></script><script src="./contract-payments.js"></script><script src="./fixed-plan-removal.js"></script><script src="./atomic-preview-save.js"></script><script>
 'use strict';
 const KEY='haushaltsapp-browser-preview-v1';
 const PREVIOUS_KEY=KEY+'-previous';
@@ -39,7 +39,11 @@ const receiptImageKeys=()=>receiptDb().then(db=>new Promise((resolve,reject)=>{c
 const blobAsDataUrl=blob=>new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);reader.readAsDataURL(blob)});
 const dataUrlAsBlob=url=>{const match=/^data:(image\/(?:jpeg|png|webp|gif|bmp));base64,([A-Za-z0-9+/]+={0,2})$/.exec(url);if(!match||match[2].length>7*1024*1024)throw Error('Ungültiges Bildformat');const raw=atob(match[2]),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);if(bytes.length>5*1024*1024)throw Error('Bild zu groß');return new Blob([bytes],{type:match[1]})};
 const defaults=()=>({accounts:[],entries:[],fixed:[],categories:['Wohnen','Lebensmittel','Haushalt & Drogerie','Mobilität','Gesundheit','Versicherungen','Kommunikation & Internet','Abonnements','Freizeit','Kleidung','Familie & Kinder','Haustiere','Kredite & Raten','Sparen & Rücklagen','Bildung & Beruf','Geschenke & Spenden']});
-let data;try{data=JSON.parse(localStorage.getItem(KEY))||defaults();if(!Array.isArray(data.accounts)||!Array.isArray(data.entries)||!Array.isArray(data.fixed)||!Array.isArray(data.categories))data=defaults()}catch{data=defaults()}
+let data,committedRaw=null,invalidStoredData=false;
+try{committedRaw=localStorage.getItem(KEY);data=committedRaw===null?defaults():JSON.parse(committedRaw);
+if(!data||!Array.isArray(data.accounts)||!Array.isArray(data.entries)||!Array.isArray(data.fixed)||!Array.isArray(data.categories)){invalidStoredData=committedRaw!==null;data=defaults()}}
+catch{invalidStoredData=true;data=defaults()}
+let committedSnapshot=JSON.stringify(data);
 // Startstand plus explizit zugeordnete Buchungen: keine Bank-Synchronisierung.
 // Jede bestätigte Buchung wirkt höchstens einmal auf den berechneten Stand.
 const accountOwner=a=>a.owner||'Gemeinsam';
@@ -147,7 +151,23 @@ const changeSummary=(before,after)=>{
  if(before?.mode!==after.mode)changes.push('Erfassungsmodus geändert');
  return changes.slice(0,5).join(' · ');
 };
-const save=()=>{try{const previous=localStorage.getItem(KEY);let prior=null;try{prior=previous?JSON.parse(previous):null}catch{}const summary=prior?changeSummary(prior,data):'';if(summary)data.changeHistory=[...changeHistory(),{at:new Date().toISOString(),label:summary}].slice(-30);const next=JSON.stringify(data);if(previous!==null&&previous!==next)localStorage.setItem(PREVIOUS_KEY,previous);localStorage.setItem(KEY,next);return true}catch{alert('Speichern im Browser nicht möglich. Bitte Speicherplatz und private Browser-Einstellungen prüfen.');return false}};
+const save=()=>{
+ const nextData={...data};
+ if(invalidStoredData){data=JSON.parse(committedSnapshot);alert('Der bisherige lokale Datenstand ist nicht lesbar. Er wurde nicht überschrieben. Bitte eine gültige Sicherung wiederherstellen oder die Demo bewusst zurücksetzen.');return false;}
+ try{
+  let prior=null;try{prior=committedRaw?JSON.parse(committedRaw):null}catch{}
+  const summary=prior?changeSummary(prior,nextData):'';
+  if(summary)nextData.changeHistory=[...changeHistory(),{at:new Date().toISOString(),label:summary}].slice(-30);
+  const result=AtomicPreviewSave.commit(localStorage,{key:KEY,previousKey:PREVIOUS_KEY,expectedRaw:committedRaw,value:nextData});
+  data=nextData;committedRaw=result.serialized;committedSnapshot=result.serialized;
+  if(!result.backupSaved)alert('Änderung gespeichert. Die zusätzliche Rückgängig-Kopie konnte jedoch nicht aktualisiert werden. Bitte bei Bedarf eine Sicherung exportieren.');
+  return true;
+ }catch(err){
+  data=JSON.parse(committedSnapshot);
+  alert(err?.code==='CONFLICT'?'Daten wurden in einem anderen Tab geändert. Dieser Vorgang wurde nicht gespeichert. Bitte die Seite neu laden und prüfen.':'Speichern fehlgeschlagen. Die Änderung wurde verworfen und der letzte bestätigte Datenstand wiederhergestellt. Bitte Speicherplatz und Browsereinstellungen prüfen.');
+  return false;
+ }
+};
 const changeHistoryView=()=>{const history=[...changeHistory()].reverse();return '<section class="card" id="change-history"><h2>Zuletzt aktualisiert</h2><p class="muted">Die letzten bestätigten Änderungen auf diesem Gerät. Keine automatisch erkannten, unbestätigten Vorschläge. Das Protokoll enthält keine Buchungsnamen oder Beträge und ist kein revisionssicherer Nachweis.</p>'+(history.length?history.map(x=>'<div class="transaction-line"><div><strong>'+esc(x.label)+'</strong><div class="muted">'+esc(receiptTimestamp(x.at))+'</div></div></div>').join(''):'<p class="muted">Noch keine Änderungen protokolliert. Neue Änderungen erscheinen nach dem nächsten Speichern.</p>')+'</section>'};
 const scope=s=>'<span class="chip '+(s==='private'?'private':'')+'">'+(s==='private'?'Nur für mich':'Gemeinsam · Vorschau')+'</span>';
 // Prüfübersicht: Status aus tatsächlich gespeicherten Daten ableiten, nicht aus Vermutungen.
@@ -297,17 +317,19 @@ document.getElementById('import-demo').addEventListener('change',async e=>{
  const restored=payload.data;let photos=[],archive=[];if(payload.version===3){if(!Array.isArray(payload.archive)||payload.archive.length>100||!payload.archive.every(x=>x&&Number.isSafeInteger(x.id)&&x.id>0&&typeof x.label==='string'&&x.label.trim().length>0&&x.label.length<=160&&typeof x.date==='string'&&(!x.date||/^\d{4}-(0[1-9]|1[0-2])-([0-2]\d|3[01])$/.test(x.date)))||new Set(payload.archive.map(x=>x.id)).size!==payload.archive.length||payload.archive.some(x=>restored.entries.some(e=>e.id===x.id))){status.textContent='Import abgelehnt: Belegablage ungültig.';return}archive=payload.archive}let seen=new Set();if(payload.version>=2){try{if(!Array.isArray(payload.photos)||payload.photos.length>100)throw Error('Ungültige Fotoliste');seen=new Set();for(const p of payload.photos){if(!p||!Number.isSafeInteger(p.entryId)||seen.has(p.entryId)||!restored.entries.some(x=>x.id===p.entryId&&x.photoStored)&&!archive.some(x=>x.id===p.entryId))throw Error('Ungültige Fotozuordnung');seen.add(p.entryId);photos.push({id:p.entryId,blob:dataUrlAsBlob(p.image)})}if(restored.entries.some(x=>x.photoStored&&!seen.has(x.id))||archive.some(x=>!seen.has(x.id)))throw Error('Foto fehlt')}catch{status.textContent='Import abgelehnt: Fotos fehlen oder sind ungültig. Bestehende Daten bleiben erhalten.';return}}else if(restored.entries.some(x=>x.photoStored)){status.textContent='Import abgelehnt: Sicherung enthält Fotoverweise, aber keine Fotos. Bitte eine Sicherung mit Belegfotos wählen.';return}
  if(!confirm('ACHTUNG: Alle aktuellen lokalen Demodaten durch '+restored.entries.length+' Buchungen, '+restored.fixed.length+' Fixkostenpläne und '+restored.accounts.length+' Konten aus der Sicherung ersetzen? Vorher aktuelle Daten exportieren.')){status.textContent='Wiederherstellung abgebrochen. Keine Daten verändert.';return}
  const priorPhotos=[];const current=localStorage.getItem(KEY),previous=localStorage.getItem(PREVIOUS_KEY),oldArchive=localStorage.getItem(ARCHIVE_KEY);try{for(const p of photos){const old=await receiptImage(p.id,'get');priorPhotos.push({id:p.id,blob:old});await receiptImage(p.id,'put',p.blob)}if(payload.version===3)localStorage.setItem(ARCHIVE_KEY,JSON.stringify(archive));if(current!==null)localStorage.setItem(PREVIOUS_KEY,current);localStorage.setItem(KEY,JSON.stringify(restored))}catch{let rollbackFailed=false;for(const p of priorPhotos.reverse()){try{await receiptImage(p.id,p.blob?'put':'delete',p.blob)}catch{rollbackFailed=true}}try{if(current===null)localStorage.removeItem(KEY);else localStorage.setItem(KEY,current);if(previous===null)localStorage.removeItem(PREVIOUS_KEY);else localStorage.setItem(PREVIOUS_KEY,previous);if(oldArchive===null)localStorage.removeItem(ARCHIVE_KEY);else localStorage.setItem(ARCHIVE_KEY,oldArchive)}catch{rollbackFailed=true}status.textContent=rollbackFailed?'Import fehlgeschlagen; Rückgängigmachen nicht vollständig möglich. Bitte Daten und Fotos prüfen.':'Import fehlgeschlagen; vorherige Daten und Fotos wiederhergestellt.';return}
- data=restored;editing=null;entryKind='expense';scanOpen=false;scanDraft=null;tab='home';section='entries';selectedMonth=localMonth();render();
+ data=restored;committedRaw=JSON.stringify(restored);committedSnapshot=committedRaw;invalidStoredData=false;editing=null;entryKind='expense';scanOpen=false;scanDraft=null;tab='home';section='entries';selectedMonth=localMonth();render();
  status.textContent='Sicherung erfolgreich wiederhergestellt. Bitte die Einträge prüfen.';
 });
 document.getElementById('show-receipt-archive').addEventListener('click',()=>{const target=document.getElementById('receipt-archive-list'),archive=readReceiptArchive();target.innerHTML=archive.length?archive.map(x=>'<div class="card"><strong>'+esc(x.label)+'</strong><p class="muted">Nur Belegfoto, keine Buchung oder Kontowirkung.</p><button class="btn secondary" data-action="view-archived-receipt" data-id="'+x.id+'">Foto ansehen</button> <button class="btn secondary" data-action="delete-archived-receipt" data-id="'+x.id+'">Vollständig löschen</button></div>').join(''):'Keine separat aufbewahrten Belege.'});
 document.getElementById('cleanup-receipts').addEventListener('click',async()=>{const status=document.getElementById('cleanup-status');let old=null;try{old=JSON.parse(localStorage.getItem(PREVIOUS_KEY)||'null')}catch{}if(old!==null&&!validBackupData(old)){status.textContent='Bereinigung abgebrochen: vorheriger Datenstand ist nicht zuverlässig lesbar.';return}let keys;try{keys=await receiptImageKeys()}catch{status.textContent='Belegspeicher konnte nicht gelesen werden. Keine Fotos gelöscht.';return}const protectedIds=new Set([...data.entries,...(old?.entries||[]),...readReceiptArchive()].map(x=>String(x.id)));const orphaned=keys.filter(id=>!protectedIds.has(String(id)));if(!orphaned.length){status.textContent='Keine unbenutzten Belegfotos gefunden. Alle vorhandenen Bilder gehören zum aktuellen oder vorherigen Datenstand.';return}if(!confirm(orphaned.length+' nicht verwendete(s) lokale(s) Belegfoto(s) endgültig löschen? Diese Bilder sind weder aktuellen Buchungen noch dem Rückgängig-Stand zugeordnet und nicht im JSON-Backup enthalten.')){status.textContent='Bereinigung abgebrochen. Keine Fotos gelöscht.';return}let removed=0;for(const id of orphaned){try{await receiptImage(id,'delete');removed++}catch{status.textContent=removed+' von '+orphaned.length+' Fotos entfernt. Bei weiteren Bildern ist ein Fehler aufgetreten.';return}}status.textContent=removed+' nicht verwendete Belegfotos endgültig entfernt.'});
-document.getElementById('restore-previous').addEventListener('click',()=>{let old;try{old=JSON.parse(localStorage.getItem(PREVIOUS_KEY)||'null')}catch{}if(!validBackupData(old)){alert('Keine gültige vorherige Sicherung auf diesem Gerät gefunden.');return}if(!confirm('Letzte gespeicherte Änderung rückgängig machen? Der aktuelle Datenstand wird dabei durch den vorherigen Stand ersetzt.'))return;const current=localStorage.getItem(KEY);try{localStorage.setItem(KEY,JSON.stringify(old));if(current!==null)localStorage.setItem(PREVIOUS_KEY,current)}catch{alert('Wiederherstellung fehlgeschlagen.');return}data=old;editing=null;scanOpen=false;scanDraft=null;tab='home';render()});
+document.getElementById('restore-previous').addEventListener('click',()=>{let old;try{old=JSON.parse(localStorage.getItem(PREVIOUS_KEY)||'null')}catch{}if(!validBackupData(old)){alert('Keine gültige vorherige Sicherung auf diesem Gerät gefunden.');return}if(!confirm('Letzte gespeicherte Änderung rückgängig machen? Der aktuelle Datenstand wird dabei durch den vorherigen Stand ersetzt.'))return;const oldInvalid=invalidStoredData;data=old;invalidStoredData=false;if(!save()){invalidStoredData=oldInvalid;return}editing=null;scanOpen=false;scanDraft=null;tab='home';render()});
 document.getElementById('reset-demo').addEventListener('click',()=>{
   if(!confirm('Alle lokalen Buchungen, Konten, Fixkosten und Pläne dieser Vorschau löschen und leer beginnen? Gespeicherte Belegfotos und Dokumente bleiben separat erhalten. Vorher bei Bedarf exportieren.'))return;
-  data=defaults();editing=null;entryKind='expense';entryScopeFilter='all';newEntryScope='private';tab='home';
-  localStorage.removeItem(PREVIOUS_KEY);
-  localStorage.setItem(KEY,JSON.stringify(data));render();
+  const oldInvalid=invalidStoredData;data=defaults();invalidStoredData=false;
+  if(!save()){invalidStoredData=oldInvalid;return}
+  editing=null;entryKind='expense';entryScopeFilter='all';newEntryScope='private';tab='home';
+  try{localStorage.removeItem(PREVIOUS_KEY)}catch{alert('Demo zurückgesetzt, aber die alte Rückgängig-Kopie konnte nicht entfernt werden.')}
+  render();
 });
 document.getElementById('export-demo').addEventListener('click',()=>{
   if(!confirm('Lokale Demodaten als unverschlüsselte JSON-Datei exportieren? Bitte ausschließlich erfundene Werte verwenden.'))return;
@@ -413,7 +435,7 @@ document.addEventListener('click',e=>{
   if(!confirm('Privaten Fixkostenplan „'+label+'“ für '+eur(amount)+' monatlich anlegen? Keine Buchungen importieren, keine gemeinsame Freigabe.'))return;
   const plan={id:Date.now()+Math.floor(Math.random()*1000),label,amount,category:chosen,scope:'private',sourceAccountId:selected,dueDay,paymentFrequency:'monthly'};
   data.fixed.push(plan);
-  if(!save()){data.fixed.pop();return;}
+  if(!save())return;
   recurringReview.splice(index,1);button.closest('.transaction-line')?.remove();form.remove();
   alert('Privater Fixkostenplan gespeichert. Keine Kontoabbuchung übernommen.');
  });
