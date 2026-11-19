@@ -1,0 +1,11 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict'),codec=require('../public-demo/backup-v4-documents.js');
+const sample=()=>({id:'abc_123',name:'konto.csv',month:'2026-11',createdAt:'2026-11-19T18:00:00.000Z',size:4,file:new Blob(['a,b\n'],{type:'text/csv'})});
+test('CSV roundtrip preserves file and metadata',async()=>{const x=codec.decode(JSON.parse(JSON.stringify(await codec.encode([sample()]))))[0];assert.equal(x.name,'konto.csv');assert.equal(await x.file.text(),'a,b\n')});
+test('empty archive',async()=>assert.deepEqual(codec.decode(await codec.encode([])),[]));
+test('missing file rejected',async()=>{const x=sample();delete x.file;await assert.rejects(codec.encode([x]),/fehlt/)});
+test('duplicate ids rejected',async()=>{await assert.rejects(codec.encode([sample(),sample()]),/Doppelte/);const x=await codec.encode([sample()]);assert.throws(()=>codec.decode([...x,...x]),/Doppelte/)});
+test('tampered size rejected',async()=>{const x=await codec.encode([sample()]);x[0].size=5;assert.throws(()=>codec.decode(x),/größe|Größe/)});
+test('invalid base64 rejected',async()=>{const x=await codec.encode([sample()]);x[0].base64='%%%%';assert.throws(()=>codec.decode(x),/Dateiinhalt/)});
+test('unsafe filename rejected',async()=>{const x=await codec.encode([sample()]);x[0].name='../konto.csv';assert.throws(()=>codec.decode(x),/Dateiname/)});
+test('unexpected mime rejected',async()=>{const x=await codec.encode([sample()]);x[0].type='text/html';assert.throws(()=>codec.decode(x),/Dokumenttyp/)});
