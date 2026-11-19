@@ -1060,3 +1060,8 @@ Belegaufnahme unterscheidet jetzt sichtbar zwischen neuem Kamerafoto und vorhand
 ## 2026-11-19 – Verbindliche Produktstrategie und Vergleich mit Haushaltsapps
 
 Neue Datei `docs/PRODUKTSTRATEGIE-UND-QUALITAET.md`: Produktvision, Inspirationsquellen YNAB/Actual Budget/Wallet/Goodbudget/Money Manager, P0-Qualität und Belegscanner, P1-Dashboard/Fixkosten/Budgets, P2 gemeinsamer Haushalt, konkrete Abnahmekriterien und 0-€-Kostenregel. Fahrplan verlinkt. **Planungsänderung, keine Funktionsfreigabe**. GitHub Actions weiterhin vor Runnerstart blockiert, lokale Testnachweise offen, Live-App unverändert.
+
+
+## 2026-11-19 – Unsichere Kassenbonbeträge explizit prüfen
+
+Im `public-demo/index.html` verlangt die Beleg-Bestätigungsansicht bei mehrdeutiger Summenerkennung nun eine separate Pflichtbestätigung, dass der Betrag mit dem Originalbeleg verglichen wurde. Zusätzlich prüft der Submit-Handler dieses Feld unabhängig von der Browser-Formvalidierung; ohne Bestätigung wird keine Buchung angelegt. Statischer Regressionstest in `scripts/pdf-render-integration.test.cjs` ergänzt. **Noch nicht durch einen ausgeführten Testlauf verifiziert**, Live-App unverändert.

@@ -96,3 +96,8 @@
 ## Ergänzung 19.11.2026 – Produktvergleich und Qualitätsstrategie
 
 Die verbindlichen Anregungen aus YNAB, Actual Budget, Wallet, Goodbudget und Money Manager, die P0/P1/P2-Prioritäten, der iPhone-Belegablauf, das Dashboard „Was bleibt übrig?“, Test- und Null-Euro-Kostenregeln sind in [PRODUKTSTRATEGIE-UND-QUALITAET.md](PRODUKTSTRATEGIE-UND-QUALITAET.md) dokumentiert. Dieser Fahrplan bleibt die phasenbezogene Umsetzungsliste; der neue Strategieplan ergänzt ihn und ersetzt keine offenen Sicherheits- oder Testnachweise.
+
+
+## 2026-11-19 – Unsichere Kassenbonbeträge explizit prüfen
+
+Im `public-demo/index.html` verlangt die Beleg-Bestätigungsansicht bei mehrdeutiger Summenerkennung nun eine separate Pflichtbestätigung, dass der Betrag mit dem Originalbeleg verglichen wurde. Zusätzlich prüft der Submit-Handler dieses Feld unabhängig von der Browser-Formvalidierung; ohne Bestätigung wird keine Buchung angelegt. Statischer Regressionstest in `scripts/pdf-render-integration.test.cjs` ergänzt. **Noch nicht durch einen ausgeführten Testlauf verifiziert**, Live-App unverändert.

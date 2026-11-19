@@ -84,3 +84,10 @@ test('Receipt capture offers understandable iPhone camera and manual fallback',(
  assert.match(html,/ohne verfügbare Texterkennung den Betrag manuell eingeben/);
  assert.match(html,/id="scan-camera"[^>]*capture="environment"/);
 });
+
+test('Uncertain receipt total requires explicit review before saving',()=>{
+ const html=fs.readFileSync(path.join(root,'public-demo/index.html'),'utf8');
+ assert.match(html,/name="uncertainAmountVerified" value="yes" required/);
+ assert.match(html,/scanDraft\.uncertain&&fd\.get\('uncertainAmountVerified'\)!=='yes'/);
+ assert.match(html,/Der erkannte Betrag ist unsicher/);
+});
