@@ -1037,3 +1037,8 @@ Hinweistext für gemischte CSV/PDF-Vorschau korrigiert: Es wird nicht mehr behau
 ## 2026-11-19 – Verständliche iPhone-Belegaufnahme
 
 Belegaufnahme unterscheidet jetzt sichtbar zwischen neuem Kamerafoto und vorhandenen Bildern aus Mediathek/Dateien. Hinweis erklärt lokale Verarbeitung, notwendige Betragsprüfung und manuelle Eingabe ohne Texterkennung. Statischer Regressionstest ergänzt. GitHub Actions weiterhin vor Testausführung blockiert; keine Veröffentlichung.
+
+
+## 2026-11-19 – Verbindliche Produktstrategie und Vergleich mit Haushaltsapps
+
+Neue Datei `docs/PRODUKTSTRATEGIE-UND-QUALITAET.md`: Produktvision, Inspirationsquellen YNAB/Actual Budget/Wallet/Goodbudget/Money Manager, P0-Qualität und Belegscanner, P1-Dashboard/Fixkosten/Budgets, P2 gemeinsamer Haushalt, konkrete Abnahmekriterien und 0-€-Kostenregel. Fahrplan verlinkt. **Planungsänderung, keine Funktionsfreigabe**. GitHub Actions weiterhin vor Runnerstart blockiert, lokale Testnachweise offen, Live-App unverändert.

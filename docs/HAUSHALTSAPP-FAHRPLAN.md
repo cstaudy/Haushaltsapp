@@ -92,3 +92,7 @@
 **PDF-Test-Build des Entwicklungszweigs** mit lokalem PDF.js, synthetischen mehrseitigen Dateien, Dublettenfällen und Safari-Praxistest. Parallel sicherstellen, dass Kamera, Bild-Upload und OCR nicht regressieren. Danach einheitliche, nicht buchende Importvorschau fertigstellen.
 
 **Bekannte Risiken:** PDF.js auf iPhone noch nicht real geprüft; OCR für gescannte Kontoauszüge fehlt; Beleg-OCR lädt Bibliothek derzeit von CDN; reale Banklayouts und Zwei-Personen-Synchronisierung nicht freigegeben; öffentliche PWA ohne geschützten Login.
+
+## Ergänzung 19.11.2026 – Produktvergleich und Qualitätsstrategie
+
+Die verbindlichen Anregungen aus YNAB, Actual Budget, Wallet, Goodbudget und Money Manager, die P0/P1/P2-Prioritäten, der iPhone-Belegablauf, das Dashboard „Was bleibt übrig?“, Test- und Null-Euro-Kostenregeln sind in [PRODUKTSTRATEGIE-UND-QUALITAET.md](PRODUKTSTRATEGIE-UND-QUALITAET.md) dokumentiert. Dieser Fahrplan bleibt die phasenbezogene Umsetzungsliste; der neue Strategieplan ergänzt ihn und ersetzt keine offenen Sicherheits- oder Testnachweise.
