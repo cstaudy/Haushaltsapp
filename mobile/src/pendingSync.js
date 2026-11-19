@@ -218,6 +218,7 @@ export async function reconcilePending(owner,personalEntries,householdEntriesByI
 }
 
 async function reconcileReceiptsUnlocked(owner,api){
+ await recoverStagedUnlocked(owner);
  // Recover committed writes whose HTTP response was lost (including PATCH and DELETE).
  // Only the authenticated user's committed request IDs are acknowledged by the server.
  const pending=await listPending(owner);
