@@ -57,7 +57,7 @@ function demoUiSave(storage,seed){
  const initial=JSON.stringify(seed),alerts=[];
  const globals={data:JSON.parse(initial),committedRaw:initial,committedSnapshot:initial,invalidStoredData:false,localStorage:storage,KEY,PREVIOUS_KEY,AtomicPreviewSave:require('../public-demo/atomic-preview-save.js'),changeSummary:()=>'',changeHistory:()=>[],alert:message=>alerts.push(message)};
  const names=Object.keys(globals);
- const browser=new Function(...names,html.slice(start,end)+'\\nreturn {save:()=>save(),get:()=>({data,committedRaw,committedSnapshot})};')(...names.map(name=>globals[name]));
+ const browser=new Function(...names,html.slice(start,end)+'\nreturn {save:()=>save(),get:()=>({data,committedRaw,committedSnapshot})};')(...names.map(name=>globals[name]));
  return {browser,alerts,initial};
 }
 test('Browser UI rolls back in-memory changes after failed primary write',()=>{
