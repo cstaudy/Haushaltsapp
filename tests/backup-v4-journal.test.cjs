@@ -23,3 +23,16 @@ test('clear removes journal',async()=>{const x=fakeIDB(),j=create(x);await j.sav
 test('write failure rejects and does not report success',async()=>{const x=fakeIDB(),j=create(x);x.failWrites(true);await assert.rejects(j.save(record()),/QuotaExceededError/);assert.equal(await j.read(),null)});
 test('invalid record rejected before write',async()=>{const x=fakeIDB();await assert.rejects(create(x).save({status:'wrong'}),/Ungültiges/);assert.equal(x.data.size,0)});
 test('missing IndexedDB rejected',()=>assert.throws(()=>create({}),/nicht verfügbar/));
+
+test('blocked database open rejects and closes late success connection',async()=>{
+ let request,closed=0;
+ const indexedDB={open(){request={result:{close(){closed++}},error:null};queueMicrotask(()=>request.onblocked?.());return request}};
+ const journal=create({indexedDB});
+ await assert.rejects(journal.read(),/blockiert/);
+ request.onsuccess();
+ assert.equal(closed,1);
+});
+test('synchronous open exception rejects',async()=>{
+ const journal=create({indexedDB:{open(){throw Error('open denied')}}});
+ await assert.rejects(journal.read(),/open denied/);
+});
