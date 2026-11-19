@@ -90,13 +90,11 @@ async function saveSavingsDeposit(){
  savingsSavingRef.current=true;
  let committed=false;
  try{
-  if(savingsSource==='manual')await addSavingsDeposit(household,savingsSelected,cents,date());
-  else{
-   const today=date(),sourceId=Number(savingsSource);
-   const signature=JSON.stringify([household,sourceId,savingsSelected,cents,today]);
-   if(savingsTransferRef.current?.signature!==signature)savingsTransferRef.current={signature,key:newOperationKey()};
-   await transferToSavingsGoal(household,sourceId,savingsSelected,cents,today,savingsTransferRef.current.key);
-  }
+  const today=date(),sourceId=savingsSource==='manual'?'manual':Number(savingsSource);
+  const signature=JSON.stringify([household,sourceId,savingsSelected,cents,today]);
+  if(savingsTransferRef.current?.signature!==signature)savingsTransferRef.current={signature,key:newOperationKey()};
+  if(sourceId==='manual')await addSavingsDeposit(household,savingsSelected,cents,today,savingsTransferRef.current.key);
+  else await transferToSavingsGoal(household,sourceId,savingsSelected,cents,today,savingsTransferRef.current.key);
   committed=true;
   savingsTransferRef.current=null;
   setSavingsDeposit('');
