@@ -75,21 +75,33 @@ export async function listSavingsDeposits(householdId,goalId){const db=await ens
 
 // Optionaler Transfer aus einem lokal geführten Konto in ein Sparziel.
 // Transaktion stellt sicher, dass Kontostand und Einzahlung nur gemeinsam geändert werden.
-export async function transferToSavingsGoal(householdId,accountId,goalId,amountCents,bookedOn){
- if(!Number.isSafeInteger(amountCents)||amountCents<=0||!validReportDate(bookedOn))throw Error('Übertrag prüfen');
+// Optionaler stabiler Vorgangsschlüssel schützt Wiederholungen nach verlorenem Antwortsignal.
+// Ohne Schlüssel bleibt das alte Verhalten aus Kompatibilitätsgründen erhalten.
+export async function transferToSavingsGoal(householdId,accountId,goalId,amountCents,bookedOn,operationKey=null){
+ if(operationKey!==null&&!validOperationKey(operationKey))throw Error('Ungültiger Vorgangsschlüssel');
+ if(!Number.isSafeInteger(householdId)||householdId<=0||!Number.isSafeInteger(accountId)||accountId<=0||!Number.isSafeInteger(goalId)||goalId<=0||!Number.isSafeInteger(amountCents)||amountCents<=0||!validReportDate(bookedOn))throw Error('Übertrag prüfen');
  const db=await ensureSavingsTables();
- await db.withTransactionAsync(async()=>{
-  const account=await db.getFirstAsync('SELECT id,balance_cents FROM financial_accounts WHERE id=? AND household_id=?',accountId,householdId);
-  const goal=await db.getFirstAsync('SELECT id FROM savings_goals WHERE id=? AND household_id=?',goalId,householdId);
+ if(operationKey)await ensureIdempotencyTable();
+ const signature=bookingSignature([accountId,goalId,amountCents,bookedOn]);
+ let depositId;
+ await db.withExclusiveTransactionAsync(async tx=>{
+  if(operationKey){
+   const existing=await existingOperation(tx,householdId,'savings_transfer',operationKey,signature);
+   if(existing!==null){depositId=existing;return}
+  }
+  const account=await tx.getFirstAsync('SELECT id,balance_cents FROM financial_accounts WHERE id=? AND household_id=?',accountId,householdId);
+  const goal=await tx.getFirstAsync('SELECT id FROM savings_goals WHERE id=? AND household_id=?',goalId,householdId);
   if(!account||!goal)throw Error('Konto oder Sparziel nicht gefunden');
   const nextBalance=checkedBalanceChange(account.balance_cents,amountCents,'out');
   if(nextBalance<0)throw Error('Übertrag würde das Quellkonto ins Minus bringen. Bitte Kontostand prüfen; Überziehung wird hier nicht automatisch erlaubt.');
-  const updated=await db.runAsync('UPDATE financial_accounts SET balance_cents=balance_cents-?,as_of=? WHERE id=? AND household_id=? AND balance_cents>=?',amountCents,bookedOn,accountId,householdId,amountCents);
+  const updated=await tx.runAsync('UPDATE financial_accounts SET balance_cents=balance_cents-?,as_of=? WHERE id=? AND household_id=? AND balance_cents>=?',amountCents,bookedOn,accountId,householdId,amountCents);
   if(updated.changes!==1)throw Error('Kontostand konnte nicht aktualisiert werden');
-  await db.runAsync('INSERT INTO savings_deposits(goal_id,amount_cents,booked_on,source_account_id) VALUES(?,?,?,?)',goalId,amountCents,bookedOn,accountId);
+  const deposit=await tx.runAsync('INSERT INTO savings_deposits(goal_id,amount_cents,booked_on,source_account_id) VALUES(?,?,?,?)',goalId,amountCents,bookedOn,accountId);
+  depositId=deposit.lastInsertRowId;
+  if(operationKey)await recordOperation(tx,householdId,'savings_transfer',operationKey,signature,depositId);
  });
+ return depositId;
 }
-
 
 // Nur vollständige Rücknahme; bei Kontoüberträgen wird der Betrag atomar zurückgebucht.
 export async function reverseSavingsDeposit(householdId,depositId){
