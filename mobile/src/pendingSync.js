@@ -46,6 +46,33 @@ async function db(){
  }).catch(e=>{connection=null;throw e})}
  return connection;
 }
+// A metadata-only staging marker lets the next authenticated session recover a
+// crash between SecureStore payload staging and SQLite insertion.
+const stagingKey=owner=>'pending_staging_'+encodeURIComponent(owner);
+async function recoverStagedUnlocked(owner){
+ const raw=await SecureStore.getItemAsync(stagingKey(owner));
+ if(!raw)return false;
+ let stage;
+ try{stage=JSON.parse(raw)}catch{throw new Error('Offline-Vormerkung beschädigt; bitte prüfen')}
+ if(!stage||stage.owner!==owner||!['personal','personal_update','personal_delete','household','household_update','household_delete'].includes(stage.kind)||typeof stage.id!=='string'||!/^[A-Za-z0-9_-]{16,100}$/.test(stage.id)||!(stage.householdId===null||typeof stage.householdId==='string')||typeof stage.createdAt!=='string')throw new Error('Offline-Vormerkung ungültig; bitte prüfen');
+ const d=await db();
+ const existing=await d.getFirstAsync('SELECT owner,kind,household_id FROM pending WHERE id=?',stage.id);
+ if(existing){
+  if(existing.owner!==owner||existing.kind!==stage.kind||existing.household_id!==stage.householdId)throw new Error('Offline-Vormerkung hat widersprüchliche Metadaten');
+ }else{
+  const secret=await SecureStore.getItemAsync(secretKey(stage.id));
+  if(!secret)throw new Error('Offline-Vormerkung unvollständig; bitte prüfen');
+  await readPayload({id:stage.id,owner,payload:''});
+  await d.runAsync("INSERT INTO pending(id,owner,kind,household_id,payload,created_at) VALUES(?,?,?,?,?,?)",stage.id,owner,stage.kind,stage.householdId,'',stage.createdAt);
+ }
+ await SecureStore.deleteItemAsync(stagingKey(owner));
+ return true;
+}
+export async function recoverStagedPending(owner){
+ if(activeSyncs.has(owner)||activeReplacements.has(owner))throw new Error('Synchronisierung oder Bearbeitung läuft. Bitte danach erneut versuchen.');
+ activeReplacements.add(owner);
+ try{return await recoverStagedUnlocked(owner)}finally{activeReplacements.delete(owner);notifyOwnerIdle(owner)}
+}
 export async function enqueuePending(owner,kind,householdId,payload){
  // The check and reservation must be in the same synchronous turn.
  while(activeSyncs.has(owner)||activeReplacements.has(owner))await waitForOwner(owner);
@@ -55,15 +82,18 @@ export async function enqueuePending(owner,kind,householdId,payload){
  activeReplacements.add(owner);
  pendingWriteWaiters.set(owner,gate);
  try{
+ await recoverStagedUnlocked(owner);
  const d=await db();
  if(!/^[A-Za-z0-9_-]{16,100}$/.test(payload.request_id||''))throw new Error('Ungültige Buchungskennung');
  const existing=await d.getFirstAsync('SELECT owner,kind,household_id FROM pending WHERE id=?',payload.request_id);
  if(existing){if(existing.owner!==owner||existing.kind!==kind||existing.household_id!==(householdId||null))throw new Error('Buchungskennung ist bereits anders zugeordnet');const stored=await readPayload({...existing,id:payload.request_id,payload:''});if(JSON.stringify(stored)!==JSON.stringify(payload))throw new Error('Buchungskennung wurde mit anderen Daten verwendet');return;}
  const key=secretKey(payload.request_id);
+ await SecureStore.setItemAsync(stagingKey(owner),JSON.stringify({owner,id:payload.request_id,kind,householdId:householdId||null,createdAt:new Date().toISOString()}));
  await SecureStore.setItemAsync(key,JSON.stringify(payload));
  try{
   await d.runAsync("INSERT INTO pending(id,owner,kind,household_id,payload,created_at) VALUES(?,?,?,?,?,?)",payload.request_id,owner,kind,householdId||null,'',new Date().toISOString());
- }catch(e){throw e} // An orphaned secure value is safer than deleting data during an ambiguous write.
+  await SecureStore.deleteItemAsync(stagingKey(owner));
+ }catch(e){throw e} // Keep staging metadata for recovery after an ambiguous write.
  }finally{activeReplacements.delete(owner);pendingWriteWaiters.delete(owner);finish();notifyOwnerIdle(owner)}
 }
 // Rebase is a local queue edit, never a server write. Reject it while replay is active.
