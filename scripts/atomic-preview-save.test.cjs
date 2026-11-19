@@ -49,3 +49,32 @@ test('UI and offline shell integrate the protected commit',()=>{
  assert.match(html,/data=JSON\.parse\(committedSnapshot\)/);
  assert.match(worker,/\.\/atomic-preview-save\.js/);
 });
+
+function demoUiSave(storage,seed){
+ const html=fs.readFileSync(path.join(__dirname,'../public-demo/index.html'),'utf8');
+ const start=html.indexOf('const save=()=>{'),end=html.indexOf('const changeHistoryView',start);
+ assert.ok(start>=0&&end>start,'Browser save handler must be present');
+ const initial=JSON.stringify(seed),alerts=[];
+ const globals={data:JSON.parse(initial),committedRaw:initial,committedSnapshot:initial,invalidStoredData:false,localStorage:storage,KEY,PREVIOUS_KEY,AtomicPreviewSave:require('../public-demo/atomic-preview-save.js'),changeSummary:()=>'',changeHistory:()=>[],alert:message=>alerts.push(message)};
+ const names=Object.keys(globals);
+ const browser=new Function(...names,html.slice(start,end)+'\\nreturn {save:()=>save(),get:()=>({data,committedRaw,committedSnapshot})};')(...names.map(name=>globals[name]));
+ return {browser,alerts,initial};
+}
+test('Browser UI rolls back in-memory changes after failed primary write',()=>{
+ const seed={accounts:[],entries:[{id:1,amount:1299}],fixed:[{id:12},{id:112}],categories:[]};
+ const initial=JSON.stringify(seed),storage=fakeStorage({[KEY]:initial},KEY),{browser,alerts}=demoUiSave(storage,seed);
+ browser.get().data.fixed.splice(0,1);
+ assert.equal(browser.save(),false);
+ assert.equal(JSON.stringify(browser.get().data),initial);
+ assert.equal(storage.getItem(KEY),initial);
+ assert.match(alerts[0],/wiederhergestellt/);
+});
+test('Browser UI treats failed undo-copy as saved but warns visibly',()=>{
+ const seed={accounts:[],entries:[{id:1,amount:1299}],fixed:[{id:12},{id:112}],categories:[]};
+ const initial=JSON.stringify(seed),storage=fakeStorage({[KEY]:initial},PREVIOUS_KEY),{browser,alerts}=demoUiSave(storage,seed);
+ browser.get().data.fixed.splice(0,1);
+ assert.equal(browser.save(),true);
+ assert.deepEqual(JSON.parse(storage.getItem(KEY)).fixed.map(p=>p.id),[112]);
+ assert.equal(browser.get().committedRaw,storage.getItem(KEY));
+ assert.match(alerts[0],/Rückgängig-Kopie/);
+});
