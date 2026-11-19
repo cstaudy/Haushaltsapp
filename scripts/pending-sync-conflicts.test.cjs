@@ -253,3 +253,16 @@ test('separate receipt recovery never claims success during active replay',async
  release();await replay;
  assert.equal((await h.countPending(owner)),0);
 });
+
+test('offline write waits for a slow receipt check and is preserved',async()=>{
+ const h=harness(),owner='receipt-write';
+ await h.enqueuePending(owner,'personal',null,{request_id:uuid(36),amount_cents:100});
+ let release,started;
+ const entered=new Promise(resolve=>{started=resolve});
+ const gate=new Promise(resolve=>{release=resolve});
+ const checking=h.reconcileReceipts(owner,{getSyncReceipts:async()=>{started();await gate;return {acknowledged:[uuid(36)]}}});
+ await entered;
+ const queued=h.enqueuePending(owner,'personal',null,{request_id:uuid(37),amount_cents:200});
+ release();await checking;await queued;
+ assert.deepEqual((await h.listPending(owner)).map(x=>x.id),[uuid(37)]);
+});
