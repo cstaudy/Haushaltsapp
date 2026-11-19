@@ -188,7 +188,7 @@ async function handler(req,res){try{
  // A receipt survives a successful deletion and a lost HTTP response.
  if(m==='POST'&&p==='/sync/receipts'){
   const keys=b.request_ids;
-  if(!Array.isArray(keys)||keys.length>100||keys.some(k=>!requestKeyOk(k))||new Set(keys).size!==keys.length)fail(400,'Bis zu 100 eindeutige Anfrageschlüssel erforderlich');
+  if(!Array.isArray(keys)||keys.length>100||keys.some(k=>typeof k!=='string'||!requestKeyOk(k))||new Set(keys).size!==keys.length)fail(400,'Bis zu 100 eindeutige Anfrageschlüssel erforderlich');
   const acknowledged=keys.filter(k=>!!query('SELECT 1 FROM request_dedup WHERE user_id=? AND request_key=?',userId,k));
   return send(res,200,{acknowledged});
  }
