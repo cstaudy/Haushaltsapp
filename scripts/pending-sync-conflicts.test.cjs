@@ -26,7 +26,7 @@ function harness(){
  };
  const context={SQLite:{openDatabaseAsync:async()=>db},SecureStore:{getItemAsync:async k=>secrets.get(k)||null,setItemAsync:async(k,v)=>{if(blockWrite)await blockWrite(k);secrets.set(k,v)},deleteItemAsync:async k=>{secrets.delete(k)}},Map,Set,Date,JSON,Error,Promise};
  vm.createContext(context);
- vm.runInContext(source+'\nthis.outbox={enqueuePending,replacePending,discardPending,listPending,countPending,listSyncConflicts,syncPending,reconcileReceipts};',context);
+ vm.runInContext(source+'\nthis.outbox={enqueuePending,replacePending,discardPending,listPending,countPending,listSyncConflicts,syncPending,reconcilePending,reconcileReceipts};',context);
  return {...context.outbox,syncPending:(owner,api)=>context.outbox.syncPending(owner,{getSyncReceipts:async()=>({acknowledged:[]}),...api}),rows,secrets,conflictRows,calls,setBlockWrite:fn=>{blockWrite=fn}};
 }
 const uuid=n=>('00000000-0000-4000-8000-'+String(n).padStart(12,'0'));
@@ -173,4 +173,44 @@ test('offline metadata count is owner scoped and does not decrypt payloads',asyn
  assert.equal(await h.countPending('owner-B'),1);
  assert.equal(await h.countPending('unknown'),0);
  await assert.rejects(h.listPending('owner-A'),/nicht lesbar/);
+});
+
+test('new offline enqueue cannot race an in-flight replay',async()=>{
+ const h=harness(),owner='enqueue-race';
+ await h.enqueuePending(owner,'personal',null,{request_id:uuid(27),amount_cents:100});
+ let release,started;
+ const entered=new Promise(resolve=>{started=resolve});
+ const gate=new Promise(resolve=>{release=resolve});
+ const running=h.syncPending(owner,{addPersonalEntry:async()=>{started();await gate}});
+ await entered;
+ await assert.rejects(h.enqueuePending(owner,'personal',null,{request_id:uuid(28),amount_cents:200}),/Synchronisierung oder Bearbeitung läuft/);
+ assert.equal((await h.listPending(owner)).length,1);
+ release();await running;
+ await h.enqueuePending(owner,'personal',null,{request_id:uuid(28),amount_cents:200});
+ assert.deepEqual((await h.listPending(owner)).map(x=>x.id),[uuid(28)]);
+});
+test('staged secure write blocks replay and competing queue edits',async()=>{
+ const h=harness(),owner='enqueue-stage';
+ let release,started;
+ const entered=new Promise(resolve=>{started=resolve});
+ const gate=new Promise(resolve=>{release=resolve});
+ h.setBlockWrite(async key=>{if(key==='pending_'+uuid(29)){started();await gate}});
+ const writing=h.enqueuePending(owner,'personal',null,{request_id:uuid(29),amount_cents:100});
+ await entered;
+ await assert.rejects(h.syncPending(owner,{}),/Bearbeitung der Warteschlange läuft/);
+ await assert.rejects(h.discardPending(owner,uuid(29)),/Synchronisierung oder Bearbeitung läuft/);
+ release();await writing;
+ assert.equal((await h.listPending(owner)).length,1);
+});
+test('snapshot acknowledgement refuses to remove an in-flight mutation',async()=>{
+ const h=harness(),owner='snapshot-race';
+ await h.enqueuePending(owner,'personal',null,{request_id:uuid(30),amount_cents:100});
+ let release,started;
+ const entered=new Promise(resolve=>{started=resolve});
+ const gate=new Promise(resolve=>{release=resolve});
+ const running=h.syncPending(owner,{addPersonalEntry:async()=>{started();await gate}});
+ await entered;
+ await assert.rejects(h.reconcilePending(owner,[{request_id:uuid(30)}],{}),/Synchronisierung oder Bearbeitung läuft/);
+ release();await running;
+ assert.equal((await h.listPending(owner)).length,0);
 });
