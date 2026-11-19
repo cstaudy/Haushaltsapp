@@ -16,7 +16,7 @@ const [incomingInvites,setIncomingInvites]=useState([]);
 const [sharedCompareMode,setSharedCompareMode]=useState('equal');
 const [rangeStart,setRangeStart]=useState('2026-11-01'),[rangeEnd,setRangeEnd]=useState('2026-11-30'),[activeRange,setActiveRange]=useState({start:'2026-11-01',end:'2026-11-30'});
 const [editing,setEditing]=useState(null),[editAmount,setEditAmount]=useState(''),[editDate,setEditDate]=useState(''),[editMerchant,setEditMerchant]=useState(''),[editCategory,setEditCategory]=useState('');
-const personalPending=useRef(null),householdPending=useRef(null),syncLock=useRef(false),selectedRef=useRef(null);
+const personalPending=useRef(null),householdPending=useRef(null),syncLock=useRef(false),selectedRef=useRef(null),blockedConflict=useRef(null);
 const api=useMemo(()=>createHouseholdApi(BASE_URL,async()=>token),[token]);
 useEffect(()=>{if(!draft)return;setEntryAmount(draft.amount||'');setEntryName(draft.merchant||'');setEntryCategory(draft.category||'');setEntryPrivate(false);onDraftConsumed()},[draft]);
 useEffect(()=>{let mounted=true;(async()=>{try{const saved=await SecureStore.getItemAsync(SESSION_KEY);if(!saved)return;const restoredApi=createHouseholdApi(BASE_URL,async()=>saved);const identity=await restoredApi.me();const [list,privateEntries]=await Promise.all([restoredApi.listHouseholds(),restoredApi.listPersonalEntries()]);if(mounted){setToken(saved);setUserId(identity.id);const pending=await listPending(identity.id);setPendingItems(pending);setPendingCount(pending.length);setHouseholds(list);setPersonalEntries(privateEntries)}}catch(e){if(e?.status===401)await SecureStore.deleteItemAsync(SESSION_KEY).catch(()=>{});if(mounted&&e?.message&&e.status!==401)Alert.alert('Sitzung nicht wiederhergestellt','Bitte Verbindung prüfen oder erneut anmelden.')}finally{if(mounted)setRestoring(false)}})();return()=>{mounted=false}},[]);
@@ -26,7 +26,7 @@ async function clearAccountSession(){
  setToken(null);setEditing(null);personalPending.current=null;householdPending.current=null;
  setHouseholds([]);selectedRef.current=null;setSelected(null);setEntries([]);setMembers([]);
  setPersonalEntries([]);setUserId(null);setPendingCount(0);setPendingItems([]);
- setSyncIssue(null);setGenerated('');setOldPassword('');setNewPassword('');setPassword('');
+ setSyncIssue(null);blockedConflict.current=null;setGenerated('');setOldPassword('');setNewPassword('');setPassword('');
 }
 async function refreshPending(id=userId){if(!id)return;const items=await listPending(id);setPendingItems(items);setPendingCount(items.length)}
 async function reload(){
@@ -50,12 +50,16 @@ async function reload(){
 }
 async function synchronize(silent=false){
  if(!userId||syncLock.current)return;
+ // A 409 is a manual conflict, not a transient connection failure.
+ // Do not automatically replay it whenever the app returns to foreground.
+ if(silent&&blockedConflict.current===userId)return;
  syncLock.current=true;setSyncBusy(true);
  try{
   const result=await syncPending(userId,api);
+  blockedConflict.current=result.error?.status===409?userId:null;
   setSyncIssue(result.error);
-  await reload();
-  // reload() already refreshed the selected household from the same authorized snapshot.
+  // A 401 or 403 must not be hidden by a subsequent unauthorized refresh.
+  if(result.error?.status!==401&&result.error?.status!==403)await reload();
   if(!silent){
    if(result.error)Alert.alert('Synchronisierung unvollständig',result.sent+' übertragen, '+result.remaining+' offen. '+(result.error.status===401?'Bitte erneut anmelden.':result.error.status===403?'Zugriff auf den Haushalt prüfen.':result.error.status===409?'Buchungskonflikt prüfen. Änderungen nicht automatisch verwerfen.':result.error.status?'Serverfehler prüfen.':'Verbindung prüfen und später erneut versuchen.'));
    else Alert.alert('Synchronisierung',result.sent?result.sent+' vorgemerkte Buchung(en) übertragen.':'Keine vorgemerkten Buchungen.');
@@ -78,6 +82,7 @@ async function submitOrQueue(kind,hid,payload){
  // A concurrent foreground replay must not race a direct POST.
  const result=await syncPending(userId,api);
  await refreshPending();
+ blockedConflict.current=result.error?.status===409?userId:null;
  setSyncIssue(result.error);
  const stillQueued=(await listPending(userId)).some(item=>item.id===payload.request_id);
  if(stillQueued){
