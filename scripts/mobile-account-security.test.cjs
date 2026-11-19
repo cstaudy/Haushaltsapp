@@ -40,3 +40,15 @@ test('mobile does not silently retry version conflicts on foreground',()=>{
  assert.match(app,/blockedConflict\.current=null/);
  assert.match(app,/Buchungskonflikt prüfen\. Änderungen nicht automatisch verwerfen/);
 });
+
+test('conflict review compares current authorized server data without overwriting',()=>{
+ assert.match(app,/async function inspectConflict\(item\)/);
+ assert.match(app,/const snapshot=await api\.getSyncSnapshot\(\)/);
+ assert.match(app,/setConflictReview\(\{requestId:item\.id,kind:item\.kind,current,local:item\.payload\}\)/);
+ assert.match(app,/Mit aktuellem Serverstand vergleichen/);
+ assert.match(app,/Prüfung schließen – Auftrag behalten/);
+ assert.match(app,/Kein Zugriff auf diesen Haushalt\. Der Auftrag bleibt erhalten/);
+ assert.match(app,/Buchung verwerfen\?/);
+ assert.match(app,/await removePending\(userId,item\.id\)/);
+ assert.doesNotMatch(app,/async function inspectConflict\(item\)[\s\S]*?async function discardConflict\(item\)[\s\S]*?async function submitOrQueue[\s\S]*?api\.updateHouseholdEntry/);
+});
