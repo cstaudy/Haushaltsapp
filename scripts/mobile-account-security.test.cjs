@@ -50,7 +50,7 @@ test('conflict review compares current authorized server data without overwritin
  assert.match(app,/Prüfung schließen – Auftrag behalten/);
  assert.match(app,/Kein Zugriff auf diesen Haushalt\. Der Auftrag bleibt erhalten/);
  assert.match(app,/Buchung verwerfen\?/);
- assert.match(app,/await removePending\(userId,item\.id\)/);
+ assert.match(app,/await discardPending\(userId,item\.id\)/);
  assert.doesNotMatch(app,/async function inspectConflict\(item\)[\s\S]*?async function discardConflict\(item\)[\s\S]*?async function submitOrQueue[\s\S]*?api\.updateHouseholdEntry/);
 });
 
