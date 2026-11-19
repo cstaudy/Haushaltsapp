@@ -21,6 +21,7 @@ async function readPayload(row){
 async function db(){
  if(!connection){connection=SQLite.openDatabaseAsync('haushaltsapp_pending_dev.db').then(async d=>{
   await d.execAsync('CREATE TABLE IF NOT EXISTS pending(id TEXT PRIMARY KEY, owner TEXT NOT NULL, kind TEXT NOT NULL, household_id TEXT, payload TEXT NOT NULL, created_at TEXT NOT NULL)');
+  await d.execAsync('CREATE TABLE IF NOT EXISTS pending_conflicts(request_id TEXT PRIMARY KEY, owner TEXT NOT NULL, kind TEXT NOT NULL)');
   return d;
  }).catch(e=>{connection=null;throw e})}
  return connection;
@@ -56,12 +57,18 @@ export async function replacePending(owner,oldId,kind,householdId,payload){
   if(await d.getFirstAsync('SELECT id FROM pending WHERE id=?',payload.request_id))throw new Error('Neue Buchungskennung bereits vergeben');
   await d.runAsync('INSERT INTO pending(id,owner,kind,household_id,payload,created_at) VALUES(?,?,?,?,?,?)',payload.request_id,owner,kind,householdId||null,'',new Date(new Date(original.created_at).getTime()-1).toISOString());
   await d.runAsync('DELETE FROM pending WHERE owner=? AND id=?',owner,oldId);
+  await d.runAsync('DELETE FROM pending_conflicts WHERE owner=? AND request_id=?',owner,oldId);
  });
  await SecureStore.deleteItemAsync(secretKey(oldId)).catch(()=>{});
  }finally{activeReplacements.delete(owner)}
 }
 export async function listPending(owner){const d=await db();const rows=await d.getAllAsync('SELECT * FROM pending WHERE owner=? ORDER BY created_at,id',owner);return Promise.all(rows.map(async r=>({...r,payload:await readPayload(r)})))}
-export async function removePending(owner,id){const d=await db();const result=await d.runAsync('DELETE FROM pending WHERE owner=? AND id=?',owner,id);if(result.changes)await SecureStore.deleteItemAsync(secretKey(id)).catch(()=>{});}
+export async function removePending(owner,id){const d=await db();const result=await d.runAsync('DELETE FROM pending WHERE owner=? AND id=?',owner,id);await d.runAsync('DELETE FROM pending_conflicts WHERE owner=? AND request_id=?',owner,id);if(result.changes)await SecureStore.deleteItemAsync(secretKey(id)).catch(()=>{});}
+export async function listSyncConflicts(owner){
+ const d=await db();
+ const rows=await d.getAllAsync('SELECT request_id,kind FROM pending_conflicts WHERE owner=?',owner);
+ return rows.map(row=>({status:409,request_id:row.request_id,kind:row.kind,message:'Buchungskonflikt – bitte prüfen'}));
+}
 // Manual discard is destructive: refuse it while any replay or rebase may be using the same row.
 // Reserve the per-account lock synchronously, before awaiting SQLite or SecureStore.
 export async function discardPending(owner,id){
@@ -82,12 +89,17 @@ export async function syncPending(owner,api){
   // Receipt recovery and replay share the same owner lock; neither can race a manual discard.
   await reconcileReceiptsUnlocked(owner,api);
   const pending=await listPending(owner);let sent=0;
-  const conflicts=[];
+  const conflicts=await listSyncConflicts(owner);
+  const knownConflicts=new Set(conflicts.map(issue=>issue.request_id));
   const blockedEntries=new Set();
+  for(const item of pending){if(knownConflicts.has(item.id)&&item.payload.entry_id){
+   const prefix=item.kind.startsWith('personal')?'personal:':'household:'+(item.household_id||'')+':';
+   blockedEntries.add(prefix+item.payload.entry_id);
+  }}
   for(const item of pending){
    const target=item.kind.startsWith('personal')?'personal:':'household:'+(item.household_id||'')+':';
    const entryKey=item.payload.entry_id?target+item.payload.entry_id:null;
-   if(entryKey&&blockedEntries.has(entryKey))continue;
+   if(knownConflicts.has(item.id)||(entryKey&&blockedEntries.has(entryKey)))continue;
    try{
     if(item.kind==='personal')await api.addPersonalEntry(item.payload);
     else if(item.kind==='household')await api.addHouseholdEntry(item.household_id,item.payload);
@@ -99,6 +111,8 @@ export async function syncPending(owner,api){
    }catch(error){
     const issue={status:error.status||null,request_id:item.id,kind:item.kind,message:error.message||'Übertragung fehlgeschlagen'};
     if(error.status===409){
+     await (await db()).runAsync('INSERT OR IGNORE INTO pending_conflicts(request_id,owner,kind) VALUES(?,?,?)',item.id,owner,item.kind);
+     knownConflicts.add(item.id);
      conflicts.push(issue);
      if(entryKey)blockedEntries.add(entryKey);
      // A stale version must not prevent unrelated entries from synchronizing.
