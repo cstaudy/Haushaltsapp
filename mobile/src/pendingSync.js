@@ -32,7 +32,11 @@ async function readPayload(row){
   secret=row.payload;
  }
  if(!secret)throw new Error('Geschützte Buchung nicht lesbar; Warteschlange nicht verändert');
- return JSON.parse(secret);
+ let payload;
+ try{payload=JSON.parse(secret)}catch{throw new Error('Geschützte Buchung beschädigt; Warteschlange nicht verändert')}
+ // Never send a secure payload under a different SQLite request ID.
+ if(!payload||typeof payload!=='object'||Array.isArray(payload)||payload.request_id!==row.id)throw new Error('Buchungskennung im geschützten Speicher stimmt nicht überein; Warteschlange nicht verändert');
+ return payload;
 }
 async function db(){
  if(!connection){connection=SQLite.openDatabaseAsync('haushaltsapp_pending_dev.db').then(async d=>{
