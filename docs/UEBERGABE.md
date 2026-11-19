@@ -1072,3 +1072,8 @@ Im `public-demo/index.html` verlangt die Beleg-Bestätigungsansicht bei mehrdeut
 ## 2026-11-19 – Monatsrest in der Dashboard-Reihenfolge nach oben gerückt
 
 Die bereits implementierte Karte „Was bleibt übrig?“ wird nun **vor** den detaillierten Fixkosten-/Variabel-Karten ausgegeben, damit die entscheidende Zahl auf dem iPhone nicht erst nach der Ausgabenverteilung erscheint. Ein statischer Test sichert die Reihenfolge. Weiterhin keine Live-Veröffentlichung; vollständiger Browser-/iPhone-Test offen.
+
+
+## 2026-11-19 – Freigabeblockade erkannt und repariert
+
+Vor einem Render-Deploy wurde ein **echter JavaScript-Syntaxfehler** im neu angeordneten Dashboard gefunden (`insightsHtml`/`savingsGoalsPanel`-Verkettung). Die Stelle wurde repariert und das eingebettete Hauptskript per JavaScript-Parser erfolgreich geprüft. Der große PR #6 bleibt zusätzlich **nicht mergebar** (`mergeable_state=dirty`); keine ungeprüfte Live-Freigabe. Für eine schnelle Testversion sind kleine, konfliktfreie PRs auf Basis von `main` vorzuziehen.
