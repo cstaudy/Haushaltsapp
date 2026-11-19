@@ -1,6 +1,6 @@
 # Entwicklungsplan – geschlossener iPhone-Pilot
 
-**Aktualisiert:** 2026-11-16. Dieser Plan ist gemeinsam mit [UEBERGABE.md](UEBERGABE.md) **nach jeder technischen Änderung** fortzuschreiben.
+**Aktualisiert:** 2026-11-19. Dieser Plan ist gemeinsam mit [UEBERGABE.md](UEBERGABE.md) **nach jeder technischen Änderung** fortzuschreiben.
 
 ## Priorität P0 – Sicherheit und nachvollziehbare Tests
 
@@ -990,3 +990,15 @@ Code-Review der lokalen, nicht buchenden CSV-Vorschau: Die bisherige Betragsfunk
 - Regressionstests prüfen die Ablehnung einschließlich der nicht buchenden Monatsvorschau sowie weiterhin zulässige EUR-Beträge.
 - Keine Binär-PDF-Extraktion, kein OCR, keine Änderung von Buchungen/Kontoständen und keine Freigabe für echte Finanzdaten.
 - CI-Stand bei Umsetzung: Run `44409086955` meldet beide Jobs als `failure`, aber die Verbindung liefert keine Jobschritte, Logs oder Artefakte; Ursache und vollständiger Teststatus bleiben ungeklärt.
+
+## 2026-11-19 – Release-10-Kandidat: Finanzplan enthält variable Budgets
+
+- [x] Separate variable Kategorienbudgets in die geplanten Monatsausgaben der Finanzansicht aufnehmen, ohne Buchungen oder Kontostände zu verändern (`9e320d4`).
+- [x] Planüberschuss und Sechsmonatsprognose über denselben gemeinsamen Summenhelfer berechnen (`9e320d4`).
+- [x] Statische Rechen-Regression mit rein erfundenen Centbeträgen ergänzen; Offline-Cache-Version aktualisieren (`43fa7e3`, `349e6ae`).
+- [x] Übergabe und Entwicklungsplan fortschreiben.
+- [ ] Tatsächliche Node-/PWA-Tests und GitHub-Actions-Status belegen; CI-Issue #7 bleibt offen.
+- [ ] Monatsplan und Prognose mit und ohne variable Budgets in iPhone Safari prüfen; keine echten Finanzdaten verwenden.
+- [ ] Nach Testfreigabe Pull Request mergen und sichere Veröffentlichung im bestätigten Render-Workspace prüfen. **Stand jetzt: nicht live.**
+
+**Produktgrenze:** Geplante Fixkostenanteile und variable Budgets sind keine Geldbewegungen; Ist-Werte kommen nur aus gebuchten Einträgen. Private Zwei-Personen-Synchronisierung, sichere Backups und reale Geräteabnahme bleiben eigenständige offene Themen.
