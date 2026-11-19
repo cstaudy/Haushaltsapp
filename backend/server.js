@@ -21,6 +21,8 @@ CREATE INDEX IF NOT EXISTS idx_invites_token ON invitations(token_hash);`);
 for(const table of ['personal_entries','household_entries']){
  if(!db.prepare(`PRAGMA table_info(${table})`).all().some(column=>column.name==='version'))
   db.exec(`ALTER TABLE ${table} ADD COLUMN version INTEGER NOT NULL DEFAULT 1`);
+ if(!db.prepare(`PRAGMA table_info(${table})`).all().some(column=>column.name==='creation_request_id'))
+  db.exec(`ALTER TABLE ${table} ADD COLUMN creation_request_id TEXT`);
 }
 const uid=()=>crypto.randomUUID();
 const token=()=>crypto.randomBytes(32).toString('base64url');
@@ -185,8 +187,8 @@ async function handler(req,res){try{
  // Do not include invitations, other members' personal data, or hidden shared-entry metadata.
  if(m==='GET'&&p==='/sync/snapshot'){
   const households=all('SELECT h.id,h.name,m.role FROM households h JOIN members m ON m.household_id=h.id WHERE m.user_id=? ORDER BY h.id',userId);
-  const personal_entries=all('SELECT e.id,e.amount_cents,e.booked_on,e.version,e.merchant,e.category,d.request_key request_id FROM personal_entries e LEFT JOIN request_dedup d ON d.entry_id=e.id AND d.user_id=e.owner_id WHERE e.owner_id=? ORDER BY e.booked_on DESC',userId);
-  const shared_entries=households.map(h=>({household_id:h.id,entries:all('SELECT e.*,d.request_key request_id FROM household_entries e LEFT JOIN request_dedup d ON d.entry_id=e.id AND d.user_id=e.author_id WHERE e.household_id=? ORDER BY e.booked_on DESC',h.id).map(e=>entryDTO(e,userId))}));
+  const personal_entries=all('SELECT e.id,e.amount_cents,e.booked_on,e.version,e.merchant,e.category,e.creation_request_id request_id FROM personal_entries e WHERE e.owner_id=? ORDER BY e.booked_on DESC',userId);
+  const shared_entries=households.map(h=>({household_id:h.id,entries:all('SELECT e.*,e.creation_request_id request_id FROM household_entries e WHERE e.household_id=? ORDER BY e.booked_on DESC',h.id).map(e=>entryDTO(e,userId))}));
   return send(res,200,{snapshot_version:1,personal_entries,households,shared_entries});
  }
 
@@ -237,8 +239,8 @@ async function handler(req,res){try{
  match=p.match(/^\/households\/([^/]+)\/leave$/);
  if(m==='POST'&&match){const hid=match[1],role=membership(hid,userId).role;if(role==='owner')fail(409,'Eigentümer muss Haushalt erst übertragen oder auflösen');run('DELETE FROM members WHERE household_id=? AND user_id=?',hid,userId);return send(res,200,{left:true})}
  if(m==='POST'&&p==='/personal-entries'){
-  if(!amountOk(b.amount_cents)||!dateOk(b.booked_on)||!optionalText(b.merchant,120)||!optionalText(b.category,80)||!requestKeyOk(b.request_id))fail(400,'Ungültiger Betrag, Datum, Text oder Anfrageschlüssel');const payload=[b.amount_cents,b.booked_on,b.merchant||null,b.category||null];const result=createOnce(userId,b.request_id,'personal',payload,()=>{const id=uid();run('INSERT INTO personal_entries(id,owner_id,amount_cents,booked_on,merchant,category) VALUES(?,?,?,?,?,?)',id,userId,...payload);return {id}});return send(res,result.duplicate?200:201,result)}
- if(m==='GET'&&p==='/personal-entries')return send(res,200,all('SELECT e.id,e.amount_cents,e.booked_on,e.version,e.merchant,e.category,d.request_key request_id FROM personal_entries e LEFT JOIN request_dedup d ON d.entry_id=e.id AND d.user_id=e.owner_id WHERE e.owner_id=? ORDER BY e.booked_on DESC',userId));
+  if(!amountOk(b.amount_cents)||!dateOk(b.booked_on)||!optionalText(b.merchant,120)||!optionalText(b.category,80)||!requestKeyOk(b.request_id))fail(400,'Ungültiger Betrag, Datum, Text oder Anfrageschlüssel');const payload=[b.amount_cents,b.booked_on,b.merchant||null,b.category||null];const result=createOnce(userId,b.request_id,'personal',payload,()=>{const id=uid();run('INSERT INTO personal_entries(id,owner_id,amount_cents,booked_on,merchant,category,creation_request_id) VALUES(?,?,?,?,?,?,?)',id,userId,...payload,b.request_id||null);return {id}});return send(res,result.duplicate?200:201,result)}
+ if(m==='GET'&&p==='/personal-entries')return send(res,200,all('SELECT e.id,e.amount_cents,e.booked_on,e.version,e.merchant,e.category,e.creation_request_id request_id FROM personal_entries e WHERE e.owner_id=? ORDER BY e.booked_on DESC',userId));
  match=p.match(/^\/personal-entries\/([^/]+)$/);
  if(m==='PATCH'&&match){
   if(!requestKeyOk(b.request_id))fail(400,'Ungültiger Anfrageschlüssel');
@@ -320,8 +322,8 @@ async function handler(req,res){try{
 
  match=p.match(/^\/households\/([^/]+)\/entries$/);
  if(match){const hid=match[1];membership(hid,userId);
-  if(m==='POST'){if(!amountOk(b.amount_cents)||!dateOk(b.booked_on)||!['shared','private_shared_funds'].includes(b.visibility)||!optionalText(b.merchant,120)||!optionalText(b.category,80)||!optionalText(b.notes,1000)||!requestKeyOk(b.request_id))fail(400,'Ungültiger Betrag, Datum, Text, Sichtbarkeit oder Anfrageschlüssel');const payload=[b.visibility,b.amount_cents,b.booked_on,b.merchant||null,b.category||null,b.notes||null];const result=createOnce(userId,b.request_id,'household:'+hid,payload,()=>{const id=uid();run('INSERT INTO household_entries(id,household_id,author_id,visibility,amount_cents,booked_on,merchant,category,notes) VALUES(?,?,?,?,?,?,?,?,?)',id,hid,userId,...payload);return {id}});return send(res,result.duplicate?200:201,result)}
-  if(m==='GET')return send(res,200,all('SELECT e.*,d.request_key request_id FROM household_entries e LEFT JOIN request_dedup d ON d.entry_id=e.id AND d.user_id=e.author_id WHERE e.household_id=? ORDER BY e.booked_on DESC',hid).map(e=>entryDTO(e,userId)));
+  if(m==='POST'){if(!amountOk(b.amount_cents)||!dateOk(b.booked_on)||!['shared','private_shared_funds'].includes(b.visibility)||!optionalText(b.merchant,120)||!optionalText(b.category,80)||!optionalText(b.notes,1000)||!requestKeyOk(b.request_id))fail(400,'Ungültiger Betrag, Datum, Text, Sichtbarkeit oder Anfrageschlüssel');const payload=[b.visibility,b.amount_cents,b.booked_on,b.merchant||null,b.category||null,b.notes||null];const result=createOnce(userId,b.request_id,'household:'+hid,payload,()=>{const id=uid();run('INSERT INTO household_entries(id,household_id,author_id,visibility,amount_cents,booked_on,merchant,category,notes,creation_request_id) VALUES(?,?,?,?,?,?,?,?,?,?)',id,hid,userId,...payload,b.request_id||null);return {id}});return send(res,result.duplicate?200:201,result)}
+  if(m==='GET')return send(res,200,all('SELECT e.*,e.creation_request_id request_id FROM household_entries e WHERE e.household_id=? ORDER BY e.booked_on DESC',hid).map(e=>entryDTO(e,userId)));
  }
  fail(404,'Endpunkt nicht gefunden');
  }catch(e){send(res,e.status||500,{error:e.status?e.message:'Interner Serverfehler'})}}
