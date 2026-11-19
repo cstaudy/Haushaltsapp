@@ -1,0 +1,57 @@
+'use strict';
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const vm=require('node:vm');
+const path=require('node:path');
+const source=fs.readFileSync(path.join(__dirname,'../mobile/src/pendingSync.js'),'utf8')
+ .replace("import * as SQLite from 'expo-sqlite';",'')
+ .replace("import * as SecureStore from 'expo-secure-store';",'')
+ .replace(/export async function /g,'async function ');
+function harness(){
+ const rows=new Map(),secrets=new Map(),calls=[];
+ const db={
+  execAsync:async()=>{},
+  getFirstAsync:async(sql,id)=>rows.get(id)||null,
+  getAllAsync:async(sql,owner)=>[...rows.values()].filter(r=>r.owner===owner).sort((a,b)=>a.created_at.localeCompare(b.created_at)||a.id.localeCompare(b.id)),
+  runAsync:async(sql,...args)=>{
+   if(sql.startsWith('INSERT INTO pending')){const [id,owner,kind,household_id,payload,created_at]=args;rows.set(id,{id,owner,kind,household_id,payload,created_at});return {changes:1}}
+   if(sql.startsWith('DELETE FROM pending')){const [owner,id]=args;const match=rows.get(id);if(match&&match.owner===owner){rows.delete(id);return {changes:1}}return {changes:0}}
+   throw Error('unexpected SQL: '+sql);
+  }
+ };
+ const context={SQLite:{openDatabaseAsync:async()=>db},SecureStore:{getItemAsync:async k=>secrets.get(k)||null,setItemAsync:async(k,v)=>{secrets.set(k,v)},deleteItemAsync:async k=>{secrets.delete(k)}},Map,Set,Date,JSON,Error,Promise};
+ vm.createContext(context);
+ vm.runInContext(source+'\nthis.outbox={enqueuePending,listPending,syncPending,reconcileReceipts};',context);
+ return {...context.outbox,rows,secrets,calls};
+}
+const uuid=n=>('00000000-0000-4000-8000-'+String(n).padStart(12,'0'));
+test('409 on one entry does not block unrelated writes but blocks dependent writes',async()=>{
+ const h=harness(),owner='user1';
+ await h.enqueuePending(owner,'personal_update',null,{request_id:uuid(1),entry_id:'a',changes:{expected_version:1,amount_cents:300}});
+ await h.enqueuePending(owner,'personal_update',null,{request_id:uuid(2),entry_id:'a',changes:{expected_version:2,amount_cents:400}});
+ await h.enqueuePending(owner,'personal_update',null,{request_id:uuid(3),entry_id:'b',changes:{expected_version:1,amount_cents:500}});
+ const attempted=[];
+ const api={updatePersonalEntry:async(id)=>{attempted.push(id);if(id==='a')throw Object.assign(new Error('stale'),{status:409})}};
+ const result=await h.syncPending(owner,api);
+ assert.deepEqual(attempted,['a','b']);
+ assert.equal(result.sent,1);assert.equal(result.remaining,2);
+ assert.equal(result.conflicts.length,1);assert.equal(result.error.status,409);
+ assert.deepEqual((await h.listPending(owner)).map(x=>x.id),[uuid(1),uuid(2)]);
+});
+test('network errors stop replay and preserve all unconfirmed writes',async()=>{
+ const h=harness(),owner='user2';
+ await h.enqueuePending(owner,'personal_update',null,{request_id:uuid(4),entry_id:'a',changes:{expected_version:1}});
+ await h.enqueuePending(owner,'personal_update',null,{request_id:uuid(5),entry_id:'b',changes:{expected_version:1}});
+ let calls=0;
+ const result=await h.syncPending(owner,{updatePersonalEntry:async()=>{calls++;throw new Error('offline')}});
+ assert.equal(calls,1);assert.equal(result.sent,0);assert.equal(result.remaining,2);
+ assert.equal(result.error.status,null);assert.equal((await h.listPending(owner)).length,2);
+});
+test('receipts clear only authenticated confirmed request IDs',async()=>{
+ const h=harness(),owner='user3';
+ await h.enqueuePending(owner,'personal',null,{request_id:uuid(6),amount_cents:100});
+ await h.enqueuePending(owner,'personal',null,{request_id:uuid(7),amount_cents:200});
+ const count=await h.reconcileReceipts(owner,{getSyncReceipts:async()=>({acknowledged:[uuid(6)]})});
+ assert.equal(count,1);assert.deepEqual((await h.listPending(owner)).map(x=>x.id),[uuid(7)]);
+});
