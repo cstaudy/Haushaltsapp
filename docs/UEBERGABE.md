@@ -1057,3 +1057,8 @@ Im `public-demo/index.html` verlangt die Beleg-Bestätigungsansicht bei mehrdeut
 ## 2026-11-19 – Dashboard: Rest nach offenen Fixkosten
 
 `public-demo/index.html` zeigt nun „Was bleibt übrig?“ als **erfasste Einnahmen minus erfasste Ausgaben minus noch offene geplante Fixkosten** (`monthSummary.fixedOpen`). Der Ist-Monatssaldo bleibt separat sichtbar; Hinweis: kein Kontostand, keine Garantie über verfügbares Geld, fehlende Buchungen/Planungen nicht berücksichtigt. Bereits bezahlte und zugeordnete Fixkosten werden nicht nochmals als offene Planung abgezogen. Statischer Regressionstest ergänzt. **Testausführung und iPhone-Abnahme offen**, keine Live-Änderung.
+
+
+## 2026-11-19 – Ausführbare Rechenfälle für den Monatsrest
+
+`scripts/pdf-render-integration.test.cjs` enthält sechs neue synthetische VM-Tests der **originalen** `monthSummary`-Funktion aus der PWA: teilweise/vollständig bezahlte Fixkosten, Überzahlung, Monat ohne Einnahmen, als Einnahme erfasste Rückerstattung und Abgrenzung anderer Monate. Die Tests prüfen den Rest nach offenen Fixkosten in Integer-Cent und ersetzen keine vollständigen Browser-/iPhone-Tests. **Testlauf noch nicht nachgewiesen**, Live-App unverändert. Achtung: Eine Rückerstattung wird nur dann als Einnahme berücksichtigt, wenn sie tatsächlich als solche erfasst ist; automatische Rückerstattungszuordnung ist nicht implementiert.

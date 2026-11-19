@@ -130,3 +130,32 @@ test('Dashboard distinguishes actual monthly saldo from unpaid fixed-cost reserv
  assert.match(html,/Kein Kontostand und keine Garantie/);
  assert.match(html,/Noch offene Fixkostenplanung/);
 });
+
+// Test the actual monthly calculation from the PWA, not a duplicate formula.
+test('Monthly remainder: paid fixed costs, refunds, missing income and negative months',()=>{
+ const vm=require('node:vm');
+ const html=fs.readFileSync(path.join(root,'public-demo/index.html'),'utf8');
+ const start=html.indexOf('const monthSummary=month=>');
+ const end=html.indexOf(';\nconst householdIncomePreview=',start);
+ assert.ok(start>=0&&end>start,'monthSummary source found');
+ const source=html.slice(start,end+1);
+ const month='2026-11';
+ const cases=[
+  {name:'partly paid rent is not deducted twice',entries:[{type:'income',amount:250000,date:'2026-11-01'},{type:'expense',amount:40000,date:'2026-11-03',fixedId:1},{type:'expense',amount:20000,date:'2026-11-04'}],fixed:[{id:1,amount:70000}],expected:160000},
+  {name:'fully paid rent is not deducted twice',entries:[{type:'income',amount:200000,date:'2026-11-01'},{type:'expense',amount:70000,date:'2026-11-03',fixedId:1}],fixed:[{id:1,amount:70000}],expected:130000},
+  {name:'overpaid fixed cost does not create negative reserve',entries:[{type:'income',amount:200000,date:'2026-11-01'},{type:'expense',amount:75000,date:'2026-11-03',fixedId:1}],fixed:[{id:1,amount:70000}],expected:125000},
+  {name:'no income yields negative remainder',entries:[{type:'expense',amount:20000,date:'2026-11-03'}],fixed:[{id:1,amount:70000}],expected:-90000},
+  {name:'refund recorded as income increases actual saldo',entries:[{type:'income',amount:150000,date:'2026-11-01'},{type:'expense',amount:30000,date:'2026-11-03'},{type:'income',amount:5000,date:'2026-11-04'}],fixed:[{id:1,amount:70000}],expected:55000},
+  {name:'different month entries excluded',entries:[{type:'income',amount:200000,date:'2026-10-01'},{type:'income',amount:100000,date:'2026-11-01'}],fixed:[{id:1,amount:70000}],expected:30000}
+ ];
+ for(const item of cases){
+  const data={entries:item.entries,fixed:item.fixed,plannedIncome:{},variableBudgets:{}};
+  const entriesInMonth=m=>data.entries.filter(x=>x.date?.slice(0,7)===m);
+  const activeFixed=()=>data.fixed;
+  const fixedMonthlyAmount=x=>x.amount;
+  const fixedActual=(id,m)=>entriesInMonth(m).filter(x=>x.type==='expense'&&Number(x.fixedId)===Number(id)).reduce((n,x)=>n+x.amount,0);
+  const sandbox={data,entriesInMonth,activeFixed,fixedMonthlyAmount,fixedActual,variableBudgetTotal:()=>0};
+  const summary=vm.runInNewContext(source+'\nmonthSummary',sandbox,{timeout:1000})(month);
+  assert.equal(summary.income-summary.expenses-summary.fixedOpen,item.expected,item.name);
+ }
+});
