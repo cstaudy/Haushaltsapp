@@ -1,5 +1,7 @@
 # Projektübergabe – immer aktuell halten
 
+> **Planungsupdate 2026-11-19:** Der phasenübergreifende [Masterplan und die übertragbare Projektübergabe](MASTERPLAN-UND-UEBERGABE-2026-11-19.md) sind auf Branch `docs/phase1-sicherung-uebergabe-2026-11-19` ergänzt. **Nächste Aufgabe:** Bestandsaufnahme `public-demo/` (Export, Import, IndexedDB, Belegfotos, Navigation), dann zentrale Backup-Bedienung mit vollständigem Backup als Standard. Keine Live-Änderung, keine bestätigte vollständige Wiederherstellung, keine echten Finanzdaten. Die bisherigen technischen Notizen unten bleiben erhalten.
+
 **Stand:** 2026-11-19. **Branch:** `fix/finanzen-variable-budget-plan-2026-11-19` (Release-10-Kandidat, nicht gemergt). **Repository:** `cstaudy/Haushaltsapp`.
 
 ## Auftrag und unveränderliche Produktentscheidungen
