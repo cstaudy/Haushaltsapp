@@ -80,7 +80,7 @@ test('mobile recovers committed offline mutations before retrying the outbox',()
  assert.match(api,/getSyncReceipts:.*'\/sync\/receipts'/);
  assert.match(pending,/export async function reconcileReceipts\(owner,api\)/);
  assert.match(pending,/await api\.getSyncReceipts\(batch\.map\(item=>item\.id\)\)/);
- assert.match(pending,/if\(typeof id!=='string'\|\|!requested\.has\(id\)\)/);
+ assert.match(pending,/if\(typeof id!=='string'\|\|!requested\.has\(id\)\|\|seen\.has\(id\)\)/);
  assert.match(pending,/await removePending\(owner,id\)/);
  const sync=app.slice(app.indexOf('async function synchronize('),app.indexOf('useEffect(()=>{\n if(!token'));
  assert.doesNotMatch(sync,/await reconcileReceipts\(userId,api\)/);
