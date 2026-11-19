@@ -6,6 +6,8 @@ let connection;
 const activeSyncs=new Map();
 const activeReplacements=new Set();
 const pendingWriteWaiters=new Map();
+const ownerIdleWaiters=new Map();
+function notifyOwnerIdle(owner){const waiters=ownerIdleWaiters.get(owner);if(waiters){ownerIdleWaiters.delete(owner);for(const wake of waiters)wake()}}
 // Queue new writes behind an in-flight replay or local edit instead of losing the user's action.
 // Manual discard and rebase remain explicit and reject while the queue is busy.
 async function waitForOwner(owner){
@@ -14,8 +16,8 @@ async function waitForOwner(owner){
   if(running){await running.catch(()=>{});continue}
   const waiter=pendingWriteWaiters.get(owner);
   if(waiter){await waiter;continue}
-  // A local edit started before this waiter was registered; retry on the next turn.
-  await Promise.resolve();
+  // Wait for the current local edit to release its lock; never spin on microtasks.
+  await new Promise(resolve=>{const waiters=ownerIdleWaiters.get(owner)||[];waiters.push(resolve);ownerIdleWaiters.set(owner,waiters)});
  }
 }
 
@@ -58,7 +60,7 @@ export async function enqueuePending(owner,kind,householdId,payload){
  try{
   await d.runAsync("INSERT INTO pending(id,owner,kind,household_id,payload,created_at) VALUES(?,?,?,?,?,?)",payload.request_id,owner,kind,householdId||null,'',new Date().toISOString());
  }catch(e){throw e} // An orphaned secure value is safer than deleting data during an ambiguous write.
- }finally{activeReplacements.delete(owner);pendingWriteWaiters.delete(owner);finish()}
+ }finally{activeReplacements.delete(owner);pendingWriteWaiters.delete(owner);finish();notifyOwnerIdle(owner)}
 }
 // Rebase is a local queue edit, never a server write. Reject it while replay is active.
 // The new secure payload is written before the metadata swap. A crash before the
@@ -83,7 +85,7 @@ export async function replacePending(owner,oldId,kind,householdId,payload){
   await d.runAsync('DELETE FROM pending_conflicts WHERE owner=? AND request_id=?',owner,oldId);
  });
  await SecureStore.deleteItemAsync(secretKey(oldId)).catch(()=>{});
- }finally{activeReplacements.delete(owner)}
+ }finally{activeReplacements.delete(owner);notifyOwnerIdle(owner)}
 }
 export async function listPending(owner){const d=await db();const rows=await d.getAllAsync('SELECT * FROM pending WHERE owner=? ORDER BY created_at,id',owner);return Promise.all(rows.map(async r=>({...r,payload:await readPayload(r)})))}
 export async function removePending(owner,id){const d=await db();const result=await d.runAsync('DELETE FROM pending WHERE owner=? AND id=?',owner,id);await d.runAsync('DELETE FROM pending_conflicts WHERE owner=? AND request_id=?',owner,id);if(result.changes)await SecureStore.deleteItemAsync(secretKey(id)).catch(()=>{});}
