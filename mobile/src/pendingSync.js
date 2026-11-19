@@ -35,6 +35,27 @@ export async function enqueuePending(owner,kind,householdId,payload){
   await d.runAsync("INSERT INTO pending(id,owner,kind,household_id,payload,created_at) VALUES(?,?,?,?,?,?)",payload.request_id,owner,kind,householdId||null,'',new Date().toISOString());
  }catch(e){throw e} // An orphaned secure value is safer than deleting data during an ambiguous write.
 }
+// Rebase is a local queue edit, never a server write. Reject it while replay is active.
+// The new secure payload is written before the metadata swap. A crash before the
+// transaction leaves the old request intact; a crash after it leaves only the new one.
+export async function replacePending(owner,oldId,kind,householdId,payload){
+ if(activeSyncs.has(owner))throw new Error('Synchronisierung läuft. Bitte danach erneut versuchen.');
+ const d=await db();
+ if(!/^[A-Za-z0-9_-]{16,100}$/.test(payload.request_id||'')||payload.request_id===oldId)throw new Error('Ungültige neue Buchungskennung');
+ const original=await d.getFirstAsync('SELECT * FROM pending WHERE id=? AND owner=?',oldId,owner);
+ if(!original||original.kind!==kind||original.household_id!==(householdId||null))throw new Error('Ursprünglicher Auftrag nicht mehr vorhanden');
+ if(await d.getFirstAsync('SELECT id FROM pending WHERE id=?',payload.request_id))throw new Error('Neue Buchungskennung bereits vergeben');
+ await SecureStore.setItemAsync(secretKey(payload.request_id),JSON.stringify(payload));
+ // All pending metadata changes are atomic, including across app restarts.
+ await d.withTransactionAsync(async()=>{
+  const existing=await d.getFirstAsync('SELECT id,kind,household_id FROM pending WHERE id=? AND owner=?',oldId,owner);
+  if(!existing||existing.kind!==kind||existing.household_id!==(householdId||null))throw new Error('Auftrag wurde zwischenzeitlich verändert');
+  if(await d.getFirstAsync('SELECT id FROM pending WHERE id=?',payload.request_id))throw new Error('Neue Buchungskennung bereits vergeben');
+  await d.runAsync('INSERT INTO pending(id,owner,kind,household_id,payload,created_at) VALUES(?,?,?,?,?,?)',payload.request_id,owner,kind,householdId||null,'',original.created_at);
+  await d.runAsync('DELETE FROM pending WHERE id=? AND owner=?',oldId,owner);
+ });
+ await SecureStore.deleteItemAsync(secretKey(oldId)).catch(()=>{});
+}
 export async function listPending(owner){const d=await db();const rows=await d.getAllAsync('SELECT * FROM pending WHERE owner=? ORDER BY created_at,id',owner);return Promise.all(rows.map(async r=>({...r,payload:await readPayload(r)})))}
 export async function removePending(owner,id){const d=await db();const result=await d.runAsync('DELETE FROM pending WHERE owner=? AND id=?',owner,id);if(result.changes)await SecureStore.deleteItemAsync(secretKey(id)).catch(()=>{});}
 export async function syncPending(owner,api){
