@@ -25,7 +25,7 @@ function harness(){
  const context={SQLite:{openDatabaseAsync:async()=>db},SecureStore:{getItemAsync:async k=>secrets.get(k)||null,setItemAsync:async(k,v)=>{if(blockWrite)await blockWrite(k);secrets.set(k,v)},deleteItemAsync:async k=>{secrets.delete(k)}},Map,Set,Date,JSON,Error,Promise};
  vm.createContext(context);
  vm.runInContext(source+'\nthis.outbox={enqueuePending,replacePending,discardPending,listPending,syncPending,reconcileReceipts};',context);
- return {...context.outbox,rows,secrets,calls,setBlockWrite:fn=>{blockWrite=fn}};
+ return {...context.outbox,syncPending:(owner,api)=>context.outbox.syncPending(owner,{getSyncReceipts:async()=>({acknowledged:[]}),...api}),rows,secrets,calls,setBlockWrite:fn=>{blockWrite=fn}};
 }
 const uuid=n=>('00000000-0000-4000-8000-'+String(n).padStart(12,'0'));
 test('409 on one entry does not block unrelated writes but blocks dependent writes',async()=>{
@@ -111,4 +111,27 @@ test('manual discard holds the lock while secure metadata is being loaded',async
  await h.discardPending(owner,uuid(16));
  assert.equal((await h.listPending(owner)).length,0);
  await assert.rejects(h.discardPending(owner,uuid(16)),/nicht mehr vorhanden/);
+});
+
+test('receipt recovery is serialized with replay and never resends acknowledged writes',async()=>{
+ const h=harness(),owner='receipt-replay';
+ await h.enqueuePending(owner,'personal',null,{request_id:uuid(17),amount_cents:100});
+ await h.enqueuePending(owner,'personal',null,{request_id:uuid(18),amount_cents:200});
+ let release,started;
+ const entered=new Promise(resolve=>{started=resolve});
+ const gate=new Promise(resolve=>{release=resolve});
+ const calls=[];
+ const api={
+  getSyncReceipts:async ids=>{started();await gate;return {acknowledged:[uuid(17)]}},
+  addPersonalEntry:async p=>{calls.push(p.request_id)}
+ };
+ const running=h.syncPending(owner,api);
+ await entered;
+ await assert.rejects(h.discardPending(owner,uuid(18)),/Synchronisierung oder Bearbeitung läuft/);
+ await assert.rejects(h.replacePending(owner,uuid(18),'personal',null,{request_id:uuid(19),amount_cents:300}),/Synchronisierung oder Bearbeitung läuft/);
+ release();
+ const result=await running;
+ assert.equal(result.sent,1);
+ assert.deepEqual(calls,[uuid(18)]);
+ assert.equal((await h.listPending(owner)).length,0);
 });
