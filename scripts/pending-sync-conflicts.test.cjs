@@ -360,3 +360,23 @@ test('duplicate receipt ID cannot partially acknowledge a pending batch',async()
  assert.match(result.error.message,/Unbekannte Synchronisierungsbestätigung/);
  assert.equal(await h.countPending(owner),1);
 });
+
+test('restart recovery restores a staged secure payload before receipt checks',async()=>{
+ const h=harness(),owner='restart-recovery',id=uuid(50);
+ h.secrets.set('pending_staging_'+encodeURIComponent(owner),JSON.stringify({owner,id,kind:'personal',householdId:null,createdAt:'2026-11-19T09:00:00.000Z'}));
+ h.secrets.set('pending_'+id,JSON.stringify({request_id:id,amount_cents:100}));
+ const result=await h.syncPending(owner,{getSyncReceipts:async ids=>({acknowledged:ids}),addPersonalEntry:async()=>{throw Error('already confirmed')}});
+ assert.equal(result.sent,0);
+ assert.equal(result.remaining,0);
+ assert.equal(h.secrets.has('pending_staging_'+encodeURIComponent(owner)),false);
+ assert.equal(await h.countPending(owner),0);
+});
+test('incomplete crash staging remains visible and blocks unsafe replay',async()=>{
+ const h=harness(),owner='incomplete-recovery',id=uuid(51);
+ h.secrets.set('pending_staging_'+encodeURIComponent(owner),JSON.stringify({owner,id,kind:'personal',householdId:null,createdAt:'2026-11-19T09:00:00.000Z'}));
+ let writes=0;
+ const result=await h.syncPending(owner,{addPersonalEntry:async()=>{writes++}});
+ assert.match(result.error.message,/unvollständig/);
+ assert.equal(writes,0);
+ assert.equal(h.secrets.has('pending_staging_'+encodeURIComponent(owner)),true);
+});
