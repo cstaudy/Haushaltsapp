@@ -19,8 +19,8 @@ const checks=[
 ];
 for(const [label,cmd,args] of checks){
  console.log('\n=== '+label+' ===');
- const result=spawnSync(cmd,args,{cwd:label==='Backend integration tests'?path.join(root,'backend'):root,stdio:'inherit',shell:process.platform==='win32'});
- if(result.error){console.error(label+': '+result.error.message);process.exit(1);}
+ const result=spawnSync(cmd,args,{cwd:label==='Backend integration tests'?path.join(root,'backend'):root,stdio:'inherit',shell:process.platform==='win32',timeout:120000,killSignal:'SIGKILL'});
+ if(result.error){console.error(label+': '+result.error.message+' (time limit: 120s)');process.exit(1);}
  if(result.status!==0){console.error(label+': FAILED ('+result.status+')');process.exit(result.status||1);}
 }
 console.log('\nAll Render build checks passed.');
