@@ -986,3 +986,19 @@ Die CSV-Vorschau akzeptiert eindeutige EUR-/€-Spaltenköpfe auch ohne Klammern
 **Risiken/offen:** Variable Budgets sind ein separater Plananteil und keine tatsächlichen Buchungen; Kategorienzuordnungen und die Plan-/Ist-Anzeige müssen mit fiktiven Daten auf einem echten iPhone überprüft werden. Browser-Demo weiter nicht für echte Finanzdaten freigegeben. Ein Render-Zugriff setzt explizite Bestätigung des Workspaces durch den Nutzer voraus.
 
 **Unmittelbar nächster Schritt:** PR reviewen, Node-Tests und CI nach Runner-Verfügbarkeit nachweislich ausführen, Plan mit/frei von variablen Budgets auf iPhone Safari prüfen. Erst danach Merge/Release und gegebenenfalls Render-Deployment nach Workspace-Auswahl.
+
+## 2026-11-19 – Navigationsbereinigung und getrennte lokale Buchungsansichten
+
+- **Render ist die Veröffentlichungsplattform**, GitHub speichert Quellcode. Service `haushaltsplaner-vorschau`, Auto-Deploy von `main`. Live-Status stets pro letztem Render-Deploy prüfen.
+- CSV-Testdateien lesen, optional lokal unter Belege speichern und Bank-/Belegabgleich sind jetzt im Reiter **Belege** gebündelt; die CSV-Vorschau wurde aus **Mehr → Konten** entfernt. Belegspeicher bleibt IndexedDB nur auf diesem Gerät, nicht verschlüsselt, keine echten Bankdaten.
+- Startseite zeigt **Meine Finanzen** und **Gemeinsamer Haushalt · Vorschau** separat anhand der `scope`-Kennzeichnung der Buchungen. Fehlende Kennzeichnung gilt für die Anzeige als privat. Keine tatsächliche Zwei-Personen-Synchronisation und keine Zugriffstrennung.
+- Finanzen → Buchungsliste hat einen Filter Alle / Privat / Gemeinsam. **Wichtig:** Filter betrifft nur die Liste, nicht Plan, Kontostände, Prognose oder sonstige Summen; diese bleiben global, bis ein echtes Berechtigungs-/Haushaltsmodell implementiert ist.
+- Bestehende Buchungs- und Kontodaten wurden nicht migriert oder gelöscht. Offline-Shell-Version `v14`.
+- Neue Quelltextregressionen in `scripts/finance-navigation.test.cjs`. Render-Buildstatus nach jedem Commit kontrollieren; Live-Veröffentlichung nicht vor Bestätigung behaupten.
+
+### Nächste Architekturphase – ausdrücklich noch nicht umgesetzt
+
+1. Privates Benutzerprofil und getrennte Haushaltsmitgliedschaft mit `user_id`, `household_id` und rollenbasierter Berechtigung modellieren. Private Datensätze nur für Eigentümer lesbar, gemeinsame nur für bestätigte Mitglieder; serverseitig durchsetzen.
+2. Identitätsbasierte, widerrufbare Einladung zweiter Person; keine Freigabe über bloßes `scope:'shared'`. Sichere Anmeldung, sichere Übertragung, Backups, Datenexport und Konfliktauflösung für zwei Geräte planen.
+3. Für Konten, Fixkosten, Kategorienbudgets, Sparziele, Belege und Buchungen einheitliche Zuordnung und konsistente Summen definieren. Private Beträge niemals in gemeinsamen Summen oder Dokumentansichten offenlegen.
+4. Echte Bankunterlagen erst nach Datenschutz-/Speicherprüfung und Tests zulassen. Bis dahin ausschließlich fiktive Testdaten.
