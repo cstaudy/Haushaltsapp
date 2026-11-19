@@ -32,6 +32,8 @@ export function createHouseholdApi(baseUrl, getSessionToken) {
     register: (email, password, setupCode) => request('POST', '/auth/register', { email, password, setup_code: setupCode }),
     login: (email, password) => request('POST', '/auth/login', { email, password }),
     logout: () => request('POST', '/auth/logout'),
+    logoutAllDevices: () => request('POST', '/auth/logout-all'),
+    changePassword: (currentPassword, newPassword) => request('POST', '/auth/change-password', { current_password: currentPassword, new_password: newPassword }),
     me: () => request('GET', '/me'),
     createHousehold: (name) => request('POST', '/households', { name }),
     listHouseholds: () => request('GET', '/households'),
