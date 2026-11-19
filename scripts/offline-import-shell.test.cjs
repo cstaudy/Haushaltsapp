@@ -20,11 +20,11 @@ test('Manuell kopierter PDF-Text ist als Offline-Modul eingebunden',()=>{
  assert.match(sw,/pdf-statement-text\.js/);
 });
 
-test('PDF-Textvorschau ist sowohl beim leeren Start als auch mit Demodaten sichtbar',()=>{
+test('PDF-Textvorschau ist im Belegbereich zugänglich',()=>{
  const fs=require('node:fs'),path=require('node:path');
  const html=fs.readFileSync(path.join(__dirname,'../public-demo/index.html'),'utf8');
  const matches=html.match(/id="starter-pdf-check"/g)||[];
- assert.equal(matches.length,2);
+ assert.equal(matches.length,1);
  assert.match(html,/PDF-Dateien werden noch nicht automatisch ausgelesen/);
 });
 
@@ -36,9 +36,9 @@ test('Datenqualität zeigt gezählte und ausgeschlossene Buchungen statt undefin
  assert.match(html,/quality\.excluded\+' ausgeschlossene Buchungen/);
 });
 
-test('Manueller PDF-Text kann in beiden Startansichten vollständig gelöscht werden',()=>{
+test('Manueller PDF-Text kann in der Belegvorschau vollständig gelöscht werden',()=>{
  const html=fs.readFileSync(path.join(__dirname,'../public-demo/index.html'),'utf8');
- assert.equal((html.match(/id="starter-pdf-clear"/g)||[]).length,2);
+ assert.equal((html.match(/id="starter-pdf-clear"/g)||[]).length,1);
  assert.match(html,/if\(input\)input\.value='';/);
  assert.match(html,/\+\+starterPreviewRequest;/);
  assert.match(html,/Manuell kopierter Text und Vorschau gelöscht/);
