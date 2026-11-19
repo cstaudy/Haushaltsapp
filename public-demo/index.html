@@ -46,7 +46,7 @@ const accountOwner=a=>a.owner||'Gemeinsam';
 const ownerOptions=selected=>['Person A','Person B','Gemeinsam'].map(x=>'<option value="'+x+'" '+(selected===x?'selected':'')+'>'+x+'</option>').join('');
 const accountMovement=id=>data.entries.filter(x=>Number(x.accountId)===Number(id)).reduce((sum,x)=>sum+(x.type==='income'?x.amount:-x.amount),0)+(data.transfers||[]).reduce((sum,t)=>sum+(Number(t.toId)===Number(id)?t.amount:0)-(Number(t.fromId)===Number(id)?t.amount:0),0);
 const projectedBalance=account=>account.balance+accountMovement(account.id);
-const receiptBookingCandidates=(amount,date,scope='private')=>data.entries.filter(x=>x.type==='expense'&&x.amount===amount&&date&&x.date===date&&(scope==='shared'?x.scope==='shared':x.scope!=='shared')).slice(0,8);
+const receiptBookingCandidates=(amount,date)=>data.entries.filter(x=>x.type==='expense'&&x.amount===amount&&date&&x.date===date&&x.scope!=='shared').slice(0,8);
 const exactEntryDuplicate=(candidate,exceptId)=>data.entries.some(x=>x.id!==exceptId&&x.type===candidate.type&&x.amount===candidate.amount&&x.date&&candidate.date&&x.date===candidate.date&&String(x.accountId||'')===String(candidate.accountId||'')&&x.label.trim().toLocaleLowerCase('de-AT')===candidate.label.trim().toLocaleLowerCase('de-AT'));
 // Vorsichtige Dublettenprüfung: gleicher Betrag und Tag sind nur ein Hinweis,
 // nicht automatisch dieselbe Zahlung. Bereits gebuchte Ausgaben bleiben unverändert.
