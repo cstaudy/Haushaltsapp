@@ -126,6 +126,7 @@ test('offline start exposes only account-scoped queue count and no cached househ
  assert.match(app,/setOfflineQueueCount\(await countPending\(lastOwner\)\)/);
  assert.match(app,/keine Buchungsdetails oder Haushaltsdaten ohne erneute Serverprüfung/);
  assert.match(app,/await SecureStore\.deleteItemAsync\(LAST_VERIFIED_OWNER_KEY\)/);
+ assert.match(app,/if\(e\?\.status===401\|\|e\?\.status===403\)\{await SecureStore\.deleteItemAsync\(SESSION_KEY\)/);
  assert.doesNotMatch(app,/setHouseholds\(.*cached/i);
 });
 test('conflict markers are restored on restart and queue refresh',()=>{
@@ -133,6 +134,7 @@ test('conflict markers are restored on restart and queue refresh',()=>{
  assert.match(pending,/CREATE TABLE IF NOT EXISTS pending_conflicts/);
  assert.match(pending,/export async function listSyncConflicts\(owner\)/);
  assert.match(pending,/knownConflicts\.has\(item\.id\)/);
- assert.match(app,/setSyncConflicts\(await listSyncConflicts\(identity\.id\)\)/);
+ assert.match(app,/const restoredConflicts=await listSyncConflicts\(identity\.id\)/);
+ assert.match(app,/setSyncConflicts\(restoredConflicts\)/);
  assert.match(app,/const conflicts=await listSyncConflicts\(id\)/);
 });
