@@ -41,8 +41,9 @@ async function db(){
  return connection;
 }
 export async function enqueuePending(owner,kind,householdId,payload){
- await waitForOwner(owner);
- // Reserve synchronously after the last await; competing writes will wait for our gate.
+ // The check and reservation must be in the same synchronous turn.
+ while(activeSyncs.has(owner)||activeReplacements.has(owner))await waitForOwner(owner);
+ // No await between the final check and reservation.
  let finish;
  const gate=new Promise(resolve=>{finish=resolve});
  activeReplacements.add(owner);
