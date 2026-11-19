@@ -122,7 +122,7 @@ assert.match(publicHtml,/So funktioniert die App/);
 assert.match(publicHtml,/dashboard-month-picker/);
 assert.match(publicHtml,/@media\(max-width:390px\)\{\.dashboard-columns\{grid-template-columns:minmax\(0,1fr\)\}/);
 assert.match(publicHtml,/@media\(max-width:340px\)\{\.dashboard-top\{grid-template-columns:minmax\(0,1fr\)\}/);
-assert.match(publicWorker,/haushaltsplaner-public-demo-v11/);
+assert.match(publicWorker,/haushaltsplaner-public-demo-v12/);
 assert.match(publicHtml,/const householdIncomePreview=month=>/);
 assert.match(publicHtml,/Einnahmen nach Kontoinhaber/);
 assert.match(publicHtml,/Nicht zugeordnet/);
@@ -195,12 +195,16 @@ assert.equal(200000-plannedExpenseTotalForTest({plannedExpenses:120000,variableP
 assert.match(publicHtml,/const monthSummary=month=>[^\n]+variablePlanned:variableBudgetTotal\(month\)/,'Variable budgets must come from the selected month');
 assert.match(publicHtml,/Ist '\+eur\(income-expenses\)/,'Actual surplus must continue to use only booked income and expenses');
 assert.equal(200000-plannedExpenseTotalForTest({plannedExpenses:120000,variablePlanned:30000}),50000,'Plan surplus reflects variable budgets');
-assert.match(publicHtml,/Ausgaben gesamt: Plan '\+eur\(plannedExpenseTotal\(summary\)\)/);
-assert.match(publicHtml,/Überschuss: Plan '\+eur\(plannedIncome-plannedExpenseTotal\(summary\)\)/);
+assert.match(publicHtml,/Ausgaben · Plan/);
+assert.match(publicHtml,/Überschuss · Plan/);
 assert.match(publicHtml,/remaining=summary\.plannedIncome-plannedExpenseTotal\(summary\)/);
 assert.match(publicHtml,/id="fixed-month"/);
 assert.match(publicHtml,/Ohne Datum · nicht in Monatssummen/);
-assert.match(publicHtml,/Variable Budgets werden unter Mehr → Kategorien/);
+assert.match(publicHtml,/Variable Budgets: Mehr → Kategorien/);
+assert.match(publicHtml,/statement-documents\.js/);
+assert.match(publicHtml,/StatementDocuments\.view\(statementDocs\)/);
+assert.match(publicHtml,/finance-plan-grid/);
+assert.match(publicHtml,/finance-plan-breakdown/);
 
 assert.match(publicHtml,/source:'receipt',photoStored,receiptImportedAt:photoStored\?new Date\(\)\.toISOString\(\):null,\.\.\.\(fixedId\?/);
 assert.match(publicHtml,/Fixkostenpläne können nur Ausgaben zugeordnet werden/);
