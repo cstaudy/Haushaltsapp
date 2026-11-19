@@ -196,13 +196,15 @@ async function reconcileReceiptsUnlocked(owner,api){
   const batch=pending.slice(offset,offset+100);
   const receipt=await api.getSyncReceipts(batch.map(item=>item.id));
   if(!receipt||!Array.isArray(receipt.acknowledged))throw new Error('Ungültige Synchronisierungsbestätigung');
+  // Validate the entire response before removing anything. A malformed later ID
+  // must not partially acknowledge a batch or hide an unconfirmed write.
   const requested=new Set(batch.map(item=>item.id));
+  const seen=new Set();
   for(const id of receipt.acknowledged){
-   if(typeof id!=='string'||!requested.has(id))throw new Error('Unbekannte Synchronisierungsbestätigung');
-   await removePending(owner,id);
-   acknowledged++;
-   requested.delete(id);
+   if(typeof id!=='string'||!requested.has(id)||seen.has(id))throw new Error('Unbekannte Synchronisierungsbestätigung');
+   seen.add(id);
   }
+  for(const id of seen){await removePending(owner,id);acknowledged++}
  }
  return acknowledged;
 }
