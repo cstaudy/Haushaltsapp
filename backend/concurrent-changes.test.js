@@ -1,0 +1,50 @@
+'use strict';
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const os=require('node:os');
+const path=require('node:path');
+process.env.DB_PATH=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'haushalt-concurrent-')),'data.sqlite');
+const {server}=require('./server');
+test('two devices: stale edits and deletes never overwrite newer versions; retries are idempotent',async()=>{
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ const base='http://127.0.0.1:'+server.address().port;
+ async function call(method,url,token,data){
+  const response=await fetch(base+url,{method,headers:{'content-type':'application/json',...(token?{authorization:'Bearer '+token}:{})},...(data?{body:JSON.stringify(data)}:{})});
+  return {status:response.status,data:await response.json()};
+ }
+ const id=()=>require('node:crypto').randomUUID();
+ try{
+  const email='device-owner@example.test',password='very-long-password-123';
+  assert.equal((await call('POST','/auth/register',null,{email,password})).status,201);
+  const deviceA=(await call('POST','/auth/login',null,{email,password})).data.token;
+  const deviceB=(await call('POST','/auth/login',null,{email,password})).data.token;
+  const hid=(await call('POST','/households',deviceA,{name:'Two devices'})).data.id;
+  for(const [kind,url,listing] of [['personal','/personal-entries','/personal-entries'],['shared',`/households/${hid}/entries`,`/households/${hid}/entries`]]){
+   const create={request_id:id(),amount_cents:1000,booked_on:'2026-11-19',merchant:'Original',...(kind==='shared'?{visibility:'shared'}:{})};
+   const made=await call('POST',url,deviceA,create);
+   assert.equal(made.status,201,kind);
+   const entryId=made.data.id;
+   const endpoint=url+'/'+entryId;
+   const editA={request_id:id(),expected_version:1,amount_cents:2000};
+   const changed=await call('PATCH',endpoint,deviceA,editA);
+   assert.equal(changed.status,200);assert.equal(changed.data.version,2);
+   assert.equal((await call('PATCH',endpoint,deviceA,editA)).status,200,'same request must be safe to retry');
+   const stale={request_id:id(),expected_version:1,amount_cents:9000};
+   assert.equal((await call('PATCH',endpoint,deviceB,stale)).status,409,'stale edit rejected');
+   const staleDelete={request_id:id(),expected_version:1};
+   assert.equal((await call('POST',endpoint+'/delete',deviceB,staleDelete)).status,409,'stale delete rejected');
+   let entries=(await call('GET',listing,deviceB)).data;
+   assert.equal(entries.find(e=>e.id===entryId).amount_cents,2000,'newer value preserved');
+   const rebased={request_id:id(),expected_version:2,amount_cents:3000};
+   assert.equal((await call('PATCH',endpoint,deviceB,rebased)).status,200,'explicitly rebased change accepted');
+   assert.equal((await call('PATCH',endpoint,deviceB,rebased)).status,200,'rebase retry is idempotent');
+   const deletion={request_id:id(),expected_version:3};
+   assert.equal((await call('POST',endpoint+'/delete',deviceA,deletion)).status,200);
+   assert.equal((await call('POST',endpoint+'/delete',deviceA,deletion)).status,200,'lost delete response safe to retry');
+   assert.equal((await call('PATCH',endpoint,deviceB,{request_id:id(),expected_version:3,amount_cents:7000})).status,404);
+   entries=(await call('GET',listing,deviceB)).data;
+   assert.equal(entries.some(e=>e.id===entryId),false,'deleted entry never reappears');
+  }
+ }finally{await new Promise(resolve=>server.close(resolve))}
+});
