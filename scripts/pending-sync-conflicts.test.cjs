@@ -283,3 +283,33 @@ test('waiting write proceeds after a failed secure-store staging attempt',async(
  await next;
  assert.deepEqual((await h.listPending(owner)).map(item=>item.id),[uuid(39)]);
 });
+
+test('receipt outage returns a structured error and does not replay uncertain writes',async()=>{
+ const h=harness(),owner='receipt-outage';
+ await h.enqueuePending(owner,'personal',null,{request_id:uuid(40),amount_cents:100});
+ let writes=0;
+ const result=await h.syncPending(owner,{
+  getSyncReceipts:async()=>{throw Object.assign(new Error('receipt service offline'),{status:503})},
+  addPersonalEntry:async()=>{writes++}
+ });
+ assert.equal(result.sent,0);
+ assert.equal(result.remaining,1);
+ assert.equal(result.error.status,503);
+ assert.equal(result.error.kind,'receipts');
+ assert.equal(writes,0);
+ assert.deepEqual((await h.listPending(owner)).map(x=>x.id),[uuid(40)]);
+});
+test('invalid receipt IDs stop replay before any unconfirmed mutation',async()=>{
+ const h=harness(),owner='receipt-invalid';
+ await h.enqueuePending(owner,'personal',null,{request_id:uuid(41),amount_cents:100});
+ let writes=0;
+ const result=await h.syncPending(owner,{
+  getSyncReceipts:async()=>({acknowledged:[uuid(42)]}),
+  addPersonalEntry:async()=>{writes++}
+ });
+ assert.equal(result.sent,0);
+ assert.equal(result.remaining,1);
+ assert.match(result.error.message,/Unbekannte Synchronisierungsbestätigung/);
+ assert.equal(writes,0);
+ assert.equal((await h.countPending(owner)),1);
+});
