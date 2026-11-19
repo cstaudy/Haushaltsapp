@@ -11,3 +11,8 @@ test('tampered document is rejected',async()=>{const p=await pack.create(fixture
 test('duplicate photo IDs rejected',async()=>{const p=await pack.create(fixture());p.photos[1].entryId=1;assert.throws(()=>pack.inspect(p,{documentCodec:codec,validateData:valid}),/Fotozuordnung/)});
 test('unknown version rejected',async()=>{const p=await pack.create(fixture());p.version=5;assert.throws(()=>pack.inspect(p,{documentCodec:codec,validateData:valid}),/Backupformat/)});
 test('caller validation is mandatory',async()=>{const p=await pack.create(fixture());assert.throws(()=>pack.inspect(p,{documentCodec:codec}),/nicht validiert/)});
+
+test('missing archived photo aborts export',async()=>{const f=fixture();f.photos.shift();await assert.rejects(pack.create(f),/fehlt|Fotozuordnung/)});
+test('unknown photo ID rejected',async()=>{const p=await pack.create(fixture());p.photos[0].entryId=999;assert.throws(()=>pack.inspect(p,{documentCodec:codec,validateData:valid}),/Fotozuordnung/)});
+test('photo length mismatch rejected',async()=>{const p=await pack.create(fixture());p.photos[0].size++;assert.throws(()=>pack.inspect(p,{documentCodec:codec,validateData:valid}),/Fotogröße/)});
+test('missing documents field rejected',async()=>{const p=await pack.create(fixture());delete p.documents;assert.throws(()=>pack.inspect(p,{documentCodec:codec,validateData:valid}),/Backupformat/)});
