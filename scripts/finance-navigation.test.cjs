@@ -3,3 +3,13 @@ test('Private and shared booking views are filters, not separate account balance
 test('CSV preview and bank reconciliation are grouped under receipts',()=>{const start=s.indexOf("if(tab==='receipts'){const archived="),end=s.indexOf("if(tab==='more')",start);assert.ok(start>=0&&end>start);const receipts=s.slice(start,end);assert.match(receipts,/csvStatementPanel\(\)/);assert.match(receipts,/Bank & Belege abgleichen/);const accounts=s.slice(s.indexOf("if(page==='accounts')"),s.indexOf("if(page==='entries')"));assert.doesNotMatch(accounts,/HaushaltsCsvImport\.view/);});
 
 test('Profile and sharing navigation does not claim live login or sync',()=>{assert.match(s,/data-section="identity"/);assert.match(s,/if\(page==='identity'\)/);assert.match(s,/keine Anmeldung und keine Synchronisierung/);assert.match(s,/bestehenden lokalen Buchungen werden nicht automatisch hochgeladen/);});
+
+test('Home presents two distinct concise finance areas and shared tab shows only shared entries',()=>{
+ assert.match(s,/class="area-card" data-action="go-private"/);
+ assert.match(s,/class="area-card shared-area" data-tab="shared"/);
+ assert.match(s,/if\(tab==='shared'\)/);
+ assert.match(s,/entriesInMonth\(selectedMonth\)\.filter\(x=>x\.scope==='shared'\)/);
+ assert.match(s,/data-tab="shared"><span class="nav-symbol"/);
+ assert.match(s,/data-tab="receipts">Belege & Dokumente/);
+ assert.match(s,/Private Buchungen bleiben privat/);
+});
