@@ -1,0 +1,37 @@
+# Zwei-iPhone-Pilot: sichere Vorbereitung und Abnahme
+
+Stand: 2026-11-19. **Nicht produktionsreif. Nur künstliche Testbuchungen.**
+Die öffentliche Render-Vorschau ist eine statische Browser-App; sie ist **kein** synchronisierender API-Dienst.
+
+## Vor dem ersten externen Test (Freigabegates)
+
+- [ ] Zustimmung zu etwaigen Kosten für einen **eigenen** Backend-Web-Service und dauerhafte Speicherung einholen; keine fremde Datenbank wiederverwenden.
+- [ ] Dauerhaftes, gesichertes Datenvolume und regelmäßige, überprüfte Backups bereitstellen; nach Neustart müssen Konten, Buchungen und Anfragebestätigungen bestehen bleiben.
+- [ ] HTTPS mit gültigem Zertifikat und sichere Secrets-Konfiguration bereitstellen; keine Setup-Codes, Passwörter oder Token in GitHub, Screenshots oder Logs.
+- [ ] Zwei ausdrücklich freigegebene Test-E-Mail-Adressen, je einen unterschiedlichen geheimen Einrichtungscode und einen exakten HTTPS-Web-Origin konfigurieren.
+- [ ] Entwicklungsserver nur bei bestätigter dauerhafter Speicherung und hinter einem HTTPS-Proxy ins Netz binden: `DEV_HOST=0.0.0.0`, `PILOT_ALLOWED_EMAILS` (zwei Adressen), `PILOT_SETUP_CODES` (zwei getrennte Secrets), `PILOT_BEHIND_HTTPS_PROXY=1`, `PILOT_DURABLE_STORAGE_CONFIRMED=1`, `PILOT_WEB_ORIGIN` (exakter HTTPS-Origin), `DB_PATH` (absoluter Pfad auf persistentem Volume).
+- [ ] Mobile App mit `EXPO_PUBLIC_API_URL=https://...` und `EXPO_PUBLIC_REQUIRE_HTTPS=1` bauen; die URL ist öffentlich, **kein Secret**.
+- [ ] Zwei getrennte Testkonten auf zwei iPhones anmelden; niemals echte Finanzdaten importieren oder automatisch freigeben.
+
+## Abnahmetests mit zwei echten Geräten
+
+1. **Privatheit:** A legt private Buchung an. B darf sie weder in Listen noch in Snapshots, Einladungen oder Bestätigungsabfragen sehen.
+2. **Einladung:** A lädt B an die ausdrücklich adressierte Test-E-Mail ein. B nimmt an. Gemeinsame Testbuchung wird auf beiden Geräten angezeigt.
+3. **Geschützte gemeinsame Buchung:** A erstellt `private_shared_funds`. B sieht nur erlaubten Betrag/Datum/Version, niemals Geschäft, Kategorie oder Notizen.
+4. **Offline-Erstellung:** Gerät A offline, Buchung vormerken, App beenden, erneut starten, online gehen. Genau eine Buchung erscheint; Warteschlange wird nach Bestätigung geleert.
+5. **Verlorene Antwort:** Nach serverseitig bestätigter Erstellung, Änderung oder Löschung Antwort unterbrechen; nach App-Neustart muss die Bestätigungsabfrage den offenen Auftrag ohne erneute Mutation entfernen.
+6. **Gleichzeitige Änderungen:** A und B laden Version 1. A speichert Version 2. B versucht Version 1: HTTP 409; B muss Serverstand vergleichen und ausdrücklich neu vormerken. Keine automatische Überschreibung.
+7. **Gleichzeitiges Löschen:** A löscht Version 2; B versucht alte Änderung oder Löschung. Server verweigert sie; kein Wiederauftauchen.
+8. **Mitgliedschaft entziehen:** A entfernt B. B darf keine gemeinsamen Daten mehr abrufen oder ändern. Die App muss eine vorher ausgewählte gemeinsame Buchung ausblenden.
+9. **Sitzungswiderruf:** Passwortwechsel bzw. alle Geräte abmelden; alte Token müssen abgewiesen werden. Lokale vorgemerkte Aufträge dürfen nicht ungefragt unter einem anderen Konto gesendet werden.
+10. **Neustart/Backup:** Backend neu starten; dann Testbuchungen, Berechtigungen und Anfragebestätigungen prüfen. Testwiederherstellung aus Backup dokumentieren.
+11. **Fehlende Verbindung:** Bei Timeout bleibt der Auftrag im geschützten lokalen Speicher. Es darf keine Erfolgsmeldung ohne Bestätigung erscheinen.
+12. **Rollen und Einladungen:** Unberechtigte Konten dürfen weder Mitglieder entfernen noch Einladungen erstellen oder fremde Haushalte auflisten.
+
+## Protokoll je Testfall
+
+Datum/Uhrzeit, Testfallnummer, Gerät A/B, App-Build, Backend-Commit, erwartetes/erhaltenes Ergebnis, HTTP-Status, Ergebnis nach Neustart, bestanden/nicht bestanden. **Keine** Passwörter, Einrichtungscodes, Session-Token oder Finanzinhalte protokollieren.
+
+## Aktuelle Grenzen
+
+Der Pilot ist nicht freigegeben, bevor persistente Speicherung, Backups, TLS, sichere Anmeldung, Datenschutzprüfung und reale iPhone-Tests nachgewiesen sind. Der Entwicklungsserver hat noch keine vollständige Produktionshärtung. Diese Checkliste richtet **keine** Infrastruktur ein und ersetzt keine Sicherheitsabnahme.
