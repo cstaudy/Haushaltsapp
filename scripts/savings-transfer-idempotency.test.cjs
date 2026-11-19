@@ -84,3 +84,31 @@ test('Expo savings UI supplies stable keys and prevents double taps',()=>{
  assert.match(app,/savingsTransferRef\.current\.key\)/);
  assert.match(app,/savingsTransferRef\.current=null/);
 });
+
+test('manual savings deposit uses an exclusive transaction and a stable retry key',async()=>{
+ reset();
+ const begin=source.indexOf('export async function addSavingsDeposit(');
+ const end=source.indexOf('export async function listSavingsDeposits(',begin);
+ assert.ok(begin>=0&&end>begin);
+ const code=source.slice(begin,end).replace('export async function','async function');
+ const manual=new Function('ensureSavingsTables','ensureIdempotencyTable','validOperationKey','validReportDate','bookingSignature','existingOperation','recordOperation',code+'\\nreturn addSavingsDeposit;'.replace('\\n','\n'))(
+  async()=>db,async()=>db,validKey,date=>/^\\d{4}-\\d{2}-\\d{2}$/.test(date),signature,
+  async(_,hid,type,key,sig)=>{const old=operationKeys.get(hid+':'+type+':'+key);if(old&&old.signature!==sig)throw Error('Vorgangsschlüssel wurde für andere Daten verwendet');return old?.id??null},
+  async(_,hid,type,key,sig,id)=>{operationKeys.set(hid+':'+type+':'+key,{signature:sig,id})}
+ );
+ const args=[9,12,2500,'2026-11-19','manual_savings_001'];
+ const id=await manual(...args);
+ assert.equal(await manual(...args),id);
+ assert.equal(deposits.length,1);
+ assert.equal(account.balance_cents,70000);
+ await assert.rejects(()=>manual(9,12,2600,'2026-11-19','manual_savings_001'),/andere Daten/);
+ failInsert=true;
+ await assert.rejects(()=>manual(9,12,500,'2026-11-19','manual_savings_002'),/Simulated disk error/);
+ assert.equal(deposits.length,1);
+ assert.equal(operationKeys.has('9:savings_manual:manual_savings_002'),false);
+});
+test('Expo savings UI passes operation keys to manual and account transfers',()=>{
+ const app=fs.readFileSync(path.join(__dirname,'../mobile/App.js'),'utf8');
+ assert.match(app,/addSavingsDeposit\\(household,savingsSelected,cents,today,savingsTransferRef\\.current\\.key\\)/);
+ assert.match(app,/transferToSavingsGoal\\(household,sourceId,savingsSelected,cents,today,savingsTransferRef\\.current\\.key\\)/);
+});
