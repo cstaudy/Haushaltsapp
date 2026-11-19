@@ -320,7 +320,9 @@ test('corrupted protected payload is never replayed or silently deleted',async()
  h.secrets.set('pending_'+uuid(43),'{bad-json');
  await assert.rejects(h.listPending(owner),/beschädigt/);
  let writes=0;
- await assert.rejects(h.syncPending(owner,{addPersonalEntry:async()=>{writes++}}),/beschädigt/);
+ const result=await h.syncPending(owner,{addPersonalEntry:async()=>{writes++}});
+ assert.match(result.error.message,/beschädigt/);
+ assert.equal(result.remaining,1);
  assert.equal(writes,0);
  assert.equal(await h.countPending(owner),1);
 });
