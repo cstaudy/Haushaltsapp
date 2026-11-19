@@ -1,5 +1,7 @@
 # Entwicklungsplan – geschlossener iPhone-Pilot
 
+> **Mehrtab-Integration 2026-11-19:** [PHASE1-MEHR-TABS-INTEGRATIONSTEST.md](PHASE1-MEHR-TABS-INTEGRATIONSTEST.md): isolierte Zwei-Tab-Browser-Testseite `public-demo/tests/recovery-lock-multitab-manual.html` und vier synthetische Lock/Recovery-Integrationstests `tests/backup-v4-lock-recovery-integration.test.cjs` committed. **Neue Tests und echter Browsertest noch nicht ausgeführt.** Kein Deploy, keine UI-Integration. Nächster Schritt: Integrationstests lokal ausführen, zwei echte Tabs testen und Browser-Journal/Recovery gemeinsam prüfen.
+
 > **Mehrtab-Sperre 2026-11-19:** [PHASE1-WEB-LOCKS-TEST.md](PHASE1-WEB-LOCKS-TEST.md): `public-demo/backup-v4-lock.js` und 7 Node-Tests (**7/7 lokal bestanden**), Commits `b656c28c`/`c74b7dcd`. Web Locks verweigern parallele Restore-Aufrufe; bei fehlender API wird sicher abgebrochen. **Noch keine Browser-Mehrtab-Tests oder UI-Integration**, kein Deploy. Nächster Schritt: zwei echte Tabs und Zusammenspiel mit Journal/Recovery testen.
 
 > **Journal-Tests 2026-11-19:** [PHASE1-JOURNAL-TESTLAUF-UND-BROWSERTEST.md](PHASE1-JOURNAL-TESTLAUF-UND-BROWSERTEST.md): **6/6 lokale Node-Tests bestanden** mit simuliertem IndexedDB. Isolierte manuelle Browser-Testseite `public-demo/tests/recovery-journal-manual.html` auf Branch committed (`f21c641`), Testdatenbank getrennt. **Echter Browser-Reload-/iPhone-Test noch offen**; keine Live-Integration oder Verschlüsselung. Nächster Schritt: manuellen Browsertest ausführen und Mehrtab-Sperre prüfen.
