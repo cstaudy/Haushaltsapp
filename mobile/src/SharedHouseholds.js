@@ -30,11 +30,15 @@ useEffect(()=>{let mounted=true;(async()=>{try{const saved=await SecureStore.get
   byHousehold[group.household_id]=group.entries;
  }
  if(snapshot.households.some(h=>!Object.hasOwn(byHousehold,h.id)))throw new Error('Unvollständiger Haushalts-Snapshot');
- // Reconcile after a restart before foreground replay. Never expose another account's cached entries.
- await reconcileReceipts(identity.id,restoredApi);
+ // The authorized snapshot establishes identity and access. A temporary receipt
+ // outage must not turn a valid session into a failed login or erase queued writes.
+ let receiptIssue=null;
+ try{await reconcileReceipts(identity.id,restoredApi)}
+ catch(e){if(e?.status===401||e?.status===403)throw e;receiptIssue={status:e?.status||null,message:'Serverbestätigungen konnten nicht geprüft werden. Offene Buchungen bleiben gespeichert.'}}
+ // Snapshot acknowledgements are independent of receipt availability.
  await reconcilePending(identity.id,snapshot.personal_entries,byHousehold);
  const pending=await listPending(identity.id);
- if(mounted){setHouseholds(snapshot.households);setPersonalEntries(snapshot.personal_entries);setPendingItems(pending);setPendingCount(pending.length);setUserId(identity.id);setToken(saved)}}catch(e){if(e?.status===401)await SecureStore.deleteItemAsync(SESSION_KEY).catch(()=>{});if(mounted&&e?.message&&e.status!==401)Alert.alert('Sitzung nicht wiederhergestellt','Bitte Verbindung prüfen oder erneut anmelden.')}finally{if(mounted)setRestoring(false)}})();return()=>{mounted=false}},[]);
+ if(mounted){setHouseholds(snapshot.households);setPersonalEntries(snapshot.personal_entries);setPendingItems(pending);setPendingCount(pending.length);setSyncIssue(receiptIssue);setUserId(identity.id);setToken(saved)}}catch(e){if(e?.status===401)await SecureStore.deleteItemAsync(SESSION_KEY).catch(()=>{});if(mounted&&e?.message&&e.status!==401)Alert.alert('Sitzung nicht wiederhergestellt','Bitte Verbindung prüfen oder erneut anmelden.')}finally{if(mounted)setRestoring(false)}})();return()=>{mounted=false}},[]);
 async function perform(action){try{await action()}catch(e){Alert.alert('Verbindung oder Eingabe',e.message)}}
 async function clearAccountSession(){
  await SecureStore.deleteItemAsync(SESSION_KEY);
