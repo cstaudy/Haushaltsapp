@@ -1,5 +1,7 @@
 # Projektübergabe – immer aktuell halten
 
+> **Restore-Entwicklung 2026-11-19:** [PHASE1-RESTORE-KOORDINATOR.md](PHASE1-RESTORE-KOORDINATOR.md): isolierter Koordinator `public-demo/backup-v4-restore.js` plus 8 lokale synthetische Tests (**8/8 bestanden**), Commits `c0c3eb2f` und `ad7eb06`. Vollständige Vorprüfung, Snapshots vor Schreibzugriff, Rollback-Versuch mit expliziter Fehlermeldung bei unvollständiger Rücksetzung. **Keine** Browser-Adapter/UI-Integration; Crash-Recovery und Verschlüsselung fehlen. Kein Deploy. Nächster Schritt: persistentes Recovery-Konzept und isolierte Browser-Adaptertests.
+
 > **v4-Testlauf 2026-11-19:** [PHASE1-V4-TESTLAUF-20-FAELLE.md](PHASE1-V4-TESTLAUF-20-FAELLE.md): 20/20 lokale Node-Tests mit rekonstruierten Kopien der GitHub-Dateien erfolgreich; 4 neue Pakettests im Branch committed (`cff7a463`). Kein GitHub-CI-/iPhone-Test und kein Bytevergleich. Sicherheitslücken: fehlende authentifizierte Integrität/Verschlüsselung, unvollständige Schema-Prüfung und noch keine sichere Schreib-Restore-Logik. **Nächster Schritt:** isolierter Restore-Plan und Fehler-/Rollback-Tests. Kein Deploy.
 
 > **Implementierung 2026-11-19:** [PHASE1-BACKUP-V4-IMPLEMENTIERUNG.md](PHASE1-BACKUP-V4-IMPLEMENTIERUNG.md): Isoliertes v4-Paket für Haushaltsdaten, Belegfotos und CSV/TXT-Dokumente sowie 8 neue Testfälle committed (`7f3b3ffc`, `886e36eb`). **Neue Tests noch nicht ausgeführt**, keine UI-Anbindung, keine Restore-Schreiblogik, keine Verschlüsselung, kein Deploy. Als Nächstes: Tests ausführen, Validator härten, Restore sicher planen.
