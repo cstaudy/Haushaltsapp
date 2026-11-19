@@ -138,3 +138,12 @@ test('conflict markers are restored on restart and queue refresh',()=>{
  assert.match(app,/setSyncConflicts\(restoredConflicts\)/);
  assert.match(app,/const conflicts=await listSyncConflicts\(id\)/);
 });
+
+test('interrupted offline staging shows a safe recovery warning without disclosing amounts',()=>{
+ const app=fs.readFileSync(path.join(__dirname,'../mobile/src/SharedHouseholds.js'),'utf8');
+ assert.match(app,/setRecoveryIssue\(result\.error\?\.kind==='receipts'/);
+ assert.match(app,/Wiederherstellung prüfen:/);
+ assert.match(app,/Bitte keine App-Daten löschen oder die App neu installieren/);
+ assert.match(app,/try\{await refreshPending\(\)\}catch\(e\)\{setRecoveryIssue/);
+ assert.doesNotMatch(app,/Wiederherstellung prüfen: \{JSON\.stringify/);
+});
