@@ -27,6 +27,9 @@ async function db(){
  return connection;
 }
 export async function enqueuePending(owner,kind,householdId,payload){
+ if(activeSyncs.has(owner)||activeReplacements.has(owner))throw new Error('Synchronisierung oder Bearbeitung läuft. Bitte danach erneut versuchen.');
+ activeReplacements.add(owner);
+ try{
  const d=await db();
  if(!/^[A-Za-z0-9_-]{16,100}$/.test(payload.request_id||''))throw new Error('Ungültige Buchungskennung');
  const existing=await d.getFirstAsync('SELECT owner,kind,household_id FROM pending WHERE id=?',payload.request_id);
@@ -36,6 +39,7 @@ export async function enqueuePending(owner,kind,householdId,payload){
  try{
   await d.runAsync("INSERT INTO pending(id,owner,kind,household_id,payload,created_at) VALUES(?,?,?,?,?,?)",payload.request_id,owner,kind,householdId||null,'',new Date().toISOString());
  }catch(e){throw e} // An orphaned secure value is safer than deleting data during an ambiguous write.
+ }finally{activeReplacements.delete(owner)}
 }
 // Rebase is a local queue edit, never a server write. Reject it while replay is active.
 // The new secure payload is written before the metadata swap. A crash before the
@@ -133,6 +137,9 @@ export async function syncPending(owner,api){
 }
 
 export async function reconcilePending(owner,personalEntries,householdEntriesById){
+ if(activeSyncs.has(owner)||activeReplacements.has(owner))throw new Error('Synchronisierung oder Bearbeitung läuft. Bitte danach erneut versuchen.');
+ activeReplacements.add(owner);
+ try{
  // Only acknowledge server entries carrying the same request_id.
  // Never infer a match from amount/date/merchant; those can legitimately repeat.
  const queued=await listPending(owner);
@@ -147,6 +154,7 @@ export async function reconcilePending(owner,personalEntries,householdEntriesByI
   }
  }
  return acknowledged;
+ }finally{activeReplacements.delete(owner)}
 }
 
 async function reconcileReceiptsUnlocked(owner,api){
