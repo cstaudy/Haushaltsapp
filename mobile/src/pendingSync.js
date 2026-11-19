@@ -89,7 +89,7 @@ export async function enqueuePending(owner,kind,householdId,payload){
  if(existing){if(existing.owner!==owner||existing.kind!==kind||existing.household_id!==(householdId||null))throw new Error('Buchungskennung ist bereits anders zugeordnet');const stored=await readPayload({...existing,id:payload.request_id,payload:''});if(JSON.stringify(stored)!==JSON.stringify(payload))throw new Error('Buchungskennung wurde mit anderen Daten verwendet');return;}
  const key=secretKey(payload.request_id);
  await SecureStore.setItemAsync(stagingKey(owner),JSON.stringify({owner,id:payload.request_id,kind,householdId:householdId||null,createdAt:new Date().toISOString()}));
- await SecureStore.setItemAsync(key,JSON.stringify(payload));
+ try{await SecureStore.setItemAsync(key,JSON.stringify(payload))}catch(e){await SecureStore.deleteItemAsync(stagingKey(owner)).catch(()=>{});throw e}
  try{
   await d.runAsync("INSERT INTO pending(id,owner,kind,household_id,payload,created_at) VALUES(?,?,?,?,?,?)",payload.request_id,owner,kind,householdId||null,'',new Date().toISOString());
   await SecureStore.deleteItemAsync(stagingKey(owner));
