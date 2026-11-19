@@ -14,7 +14,7 @@ function harness(){
  const db={
   execAsync:async()=>{},
   withTransactionAsync:async fn=>fn(),
-  getFirstAsync:async(sql,id)=>rows.get(id)||null,
+  getFirstAsync:async(sql,id)=>sql.startsWith('SELECT COUNT(*)')?{total:[...rows.values()].filter(r=>r.owner===id).length}:rows.get(id)||null,
   getAllAsync:async(sql,owner)=>sql.includes('FROM pending_conflicts')?[...conflictRows.values()].filter(r=>r.owner===owner):[...rows.values()].filter(r=>r.owner===owner).sort((a,b)=>a.created_at.localeCompare(b.created_at)||a.id.localeCompare(b.id)),
   runAsync:async(sql,...args)=>{
    if(sql.startsWith('INSERT OR IGNORE INTO pending_conflicts')){const [request_id,owner,kind]=args;conflictRows.set(request_id,{request_id,owner,kind});return {changes:1}}
@@ -26,7 +26,7 @@ function harness(){
  };
  const context={SQLite:{openDatabaseAsync:async()=>db},SecureStore:{getItemAsync:async k=>secrets.get(k)||null,setItemAsync:async(k,v)=>{if(blockWrite)await blockWrite(k);secrets.set(k,v)},deleteItemAsync:async k=>{secrets.delete(k)}},Map,Set,Date,JSON,Error,Promise};
  vm.createContext(context);
- vm.runInContext(source+'\nthis.outbox={enqueuePending,replacePending,discardPending,listPending,listSyncConflicts,syncPending,reconcileReceipts};',context);
+ vm.runInContext(source+'\nthis.outbox={enqueuePending,replacePending,discardPending,listPending,countPending,listSyncConflicts,syncPending,reconcileReceipts};',context);
  return {...context.outbox,syncPending:(owner,api)=>context.outbox.syncPending(owner,{getSyncReceipts:async()=>({acknowledged:[]}),...api}),rows,secrets,conflictRows,calls,setBlockWrite:fn=>{blockWrite=fn}};
 }
 const uuid=n=>('00000000-0000-4000-8000-'+String(n).padStart(12,'0'));
@@ -162,4 +162,15 @@ test('rebase removes the old persisted conflict marker',async()=>{
  await h.syncPending(owner,{updatePersonalEntry:async()=>{throw Object.assign(new Error('stale'),{status:409})}});
  await h.replacePending(owner,uuid(23),'personal_update',null,{request_id:uuid(24),entry_id:'a',changes:{expected_version:2}});
  assert.equal((await h.listSyncConflicts(owner)).length,0);
+});
+
+test('offline metadata count is owner scoped and does not decrypt payloads',async()=>{
+ const h=harness();
+ await h.enqueuePending('owner-A','personal',null,{request_id:uuid(25),amount_cents:111});
+ await h.enqueuePending('owner-B','personal',null,{request_id:uuid(26),amount_cents:222});
+ h.secrets.delete('pending_'+uuid(25));
+ assert.equal(await h.countPending('owner-A'),1);
+ assert.equal(await h.countPending('owner-B'),1);
+ assert.equal(await h.countPending('unknown'),0);
+ await assert.rejects(h.listPending('owner-A'),/nicht lesbar/);
 });
