@@ -42,7 +42,12 @@ export async function syncPending(owner,api){
  if(activeSyncs.has(owner))return activeSyncs.get(owner);
  const task=(async()=>{
   const pending=await listPending(owner);let sent=0;
+  const conflicts=[];
+  const blockedEntries=new Set();
   for(const item of pending){
+   const target=item.kind.startsWith('personal')?'personal:':'household:'+(item.household_id||'')+':';
+   const entryKey=item.payload.entry_id?target+item.payload.entry_id:null;
+   if(entryKey&&blockedEntries.has(entryKey))continue;
    try{
     if(item.kind==='personal')await api.addPersonalEntry(item.payload);
     else if(item.kind==='household')await api.addHouseholdEntry(item.household_id,item.payload);
@@ -52,16 +57,20 @@ export async function syncPending(owner,api){
     else if(item.kind==='household_delete')await api.queueDeleteHouseholdEntry(item.household_id,item.payload.entry_id,{expected_version:item.payload.expected_version,request_id:item.id});
     else throw new Error('Unbekannter Warteschlangentyp');
    }catch(error){
-    return {sent,remaining:pending.length-sent,error:{
-     status:error.status||null,
-     request_id:item.id,
-     kind:item.kind,
-     message:error.message||'Übertragung fehlgeschlagen'
-    }};
+    const issue={status:error.status||null,request_id:item.id,kind:item.kind,message:error.message||'Übertragung fehlgeschlagen'};
+    if(error.status===409){
+     conflicts.push(issue);
+     if(entryKey)blockedEntries.add(entryKey);
+     // A stale version must not prevent unrelated entries from synchronizing.
+     // Later operations on this same entry stay queued in original order.
+     continue;
+    }
+    // Authentication, permission and network errors halt replay to avoid unsafe assumptions.
+    return {sent,remaining:pending.length-sent,conflicts,error:issue};
    }
    await removePending(owner,item.id);sent++;
   }
-  return {sent,remaining:0,error:null};
+  return {sent,remaining:pending.length-sent,conflicts,error:conflicts[0]||null};
  })();
  activeSyncs.set(owner,task);
  try{return await task}finally{activeSyncs.delete(owner)}
