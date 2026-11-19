@@ -1,0 +1,51 @@
+'use strict';
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const os=require('node:os');
+const path=require('node:path');
+process.env.DB_PATH=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'haushalt-snapshot-')),'snapshot.sqlite');
+const {server}=require('./server');
+test('sync snapshot includes only own personal data and authorized redacted household entries',async()=>{
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ const base='http://127.0.0.1:'+server.address().port;
+ const call=async(method,url,data,token)=>{
+  const response=await fetch(base+url,{method,headers:{'content-type':'application/json',...(token?{authorization:'Bearer '+token}:{})},...(data?{body:JSON.stringify(data)}:{})});
+  return {status:response.status,data:await response.json()};
+ };
+ try{
+  const pw='test-password-strong-123';
+  for(const email of ['one@example.test','two@example.test','stranger@example.test'])assert.equal((await call('POST','/auth/register',{email,password:pw})).status,201);
+  const one=(await call('POST','/auth/login',{email:'one@example.test',password:pw})).data.token;
+  const two=(await call('POST','/auth/login',{email:'two@example.test',password:pw})).data.token;
+  const stranger=(await call('POST','/auth/login',{email:'stranger@example.test',password:pw})).data.token;
+  assert.equal((await call('GET','/sync/snapshot')).status,401);
+  const hid=(await call('POST','/households',{name:'Shared'},one)).data.id;
+  const personal={amount_cents:4000,booked_on:'2026-11-15',merchant:'PERSONAL SECRET'};
+  assert.equal((await call('POST','/personal-entries',personal,one)).status,201);
+  assert.equal((await call('POST','/personal-entries',{amount_cents:8000,booked_on:'2026-11-16',merchant:'PARTNER SECRET'},two)).status,201);
+  const hidden={amount_cents:1200,booked_on:'2026-11-15',merchant:'PRIVATE MERCHANT',category:'PRIVATE CATEGORY',notes:'PRIVATE NOTE',visibility:'private_shared_funds'};
+  assert.equal((await call('POST',`/households/${hid}/entries`,hidden,one)).status,201);
+  const before=await call('GET','/sync/snapshot',null,two);
+  assert.equal(before.status,200);assert.deepEqual(before.data.households,[]);
+  assert.deepEqual(before.data.shared_entries,[]);
+  assert.equal(before.data.personal_entries.length,1);
+  const inv=(await call('POST',`/households/${hid}/invitations`,{method:'email',email:'two@example.test'},one)).data;
+  assert.equal((await call('POST','/invitations/accept',{token:inv.development_token},two)).status,200);
+  const joined=await call('GET','/sync/snapshot',null,two);
+  assert.equal(joined.status,200);assert.equal(joined.data.snapshot_version,1);
+  assert.equal(joined.data.households.length,1);
+  assert.equal(joined.data.shared_entries[0].entries.length,1);
+  const redacted=joined.data.shared_entries[0].entries[0];
+  assert.equal(redacted.amount_cents,1200);
+  for(const key of ['merchant','category','notes','author_id','visibility'])assert.equal(Object.hasOwn(redacted,key),false,key);
+  assert.doesNotMatch(JSON.stringify(joined.data),/PERSONAL SECRET|PRIVATE MERCHANT|PRIVATE CATEGORY|PRIVATE NOTE/);
+  const outsider=await call('GET','/sync/snapshot',null,stranger);
+  assert.deepEqual(outsider.data.households,[]);assert.deepEqual(outsider.data.personal_entries,[]);assert.deepEqual(outsider.data.shared_entries,[]);
+  const partnerId=(await call('GET','/me',null,two)).data.id;
+  assert.equal((await call('DELETE',`/households/${hid}/members/${partnerId}`,null,one)).status,200);
+  const removed=await call('GET','/sync/snapshot',null,two);
+  assert.deepEqual(removed.data.households,[]);assert.deepEqual(removed.data.shared_entries,[]);
+  assert.equal(removed.data.personal_entries.length,1);
+ }finally{await new Promise(resolve=>server.close(resolve))}
+});
