@@ -6,8 +6,9 @@
  'use strict';
  // The authoritative snapshot is written LAST; a failed backup copy is advisory.
  // Archive is staged first and restored if the authoritative write fails.
- function commit(storage,{key,previousKey,archiveKey,restored,archive,replaceArchive}){
+ function commit(storage,{key,previousKey,archiveKey,restored,archive,replaceArchive,expectedRaw}){
   const oldMain=storage.getItem(key);
+  if(oldMain!==expectedRaw)throw new Error('CONFLICT');
   const oldArchive=replaceArchive?storage.getItem(archiveKey):null;
   const next=JSON.stringify(restored);
   let archiveChanged=false;
