@@ -69,7 +69,28 @@ export async function deleteJointBudget(householdId,category){await getJointPlan
 async function ensureSavingsTables(){const db=await getDb();await db.execAsync("CREATE TABLE IF NOT EXISTS savings_goals(id INTEGER PRIMARY KEY,household_id INTEGER NOT NULL,name TEXT NOT NULL,target_cents INTEGER NOT NULL DEFAULT 0,opening_cents INTEGER NOT NULL DEFAULT 0,monthly_plan_cents INTEGER NOT NULL DEFAULT 0,created_on TEXT NOT NULL);CREATE TABLE IF NOT EXISTS savings_deposits(id INTEGER PRIMARY KEY,goal_id INTEGER NOT NULL,amount_cents INTEGER NOT NULL,booked_on TEXT NOT NULL,FOREIGN KEY(goal_id) REFERENCES savings_goals(id))");const cols=await db.getAllAsync("PRAGMA table_info(savings_deposits)");if(!cols.some(x=>x.name==='source_account_id'))await db.execAsync("ALTER TABLE savings_deposits ADD COLUMN source_account_id INTEGER");return db}
 export async function listSavingsGoals(householdId){const db=await ensureSavingsTables();return db.getAllAsync("SELECT g.*,COALESCE((SELECT SUM(d.amount_cents) FROM savings_deposits d WHERE d.goal_id=g.id),0) deposited_cents FROM savings_goals g WHERE g.household_id=? ORDER BY g.id DESC",householdId)}
 export async function createSavingsGoal(householdId,name,targetCents,openingCents,monthlyPlanCents){if(!name?.trim()||name.trim().length>100||![targetCents,openingCents,monthlyPlanCents].every(n=>Number.isSafeInteger(n)&&n>=0))throw Error('Sparziel prüfen');const db=await ensureSavingsTables();return db.runAsync("INSERT INTO savings_goals(household_id,name,target_cents,opening_cents,monthly_plan_cents,created_on) VALUES(?,?,?,?,?,date('now'))",householdId,name.trim(),targetCents,openingCents,monthlyPlanCents)}
-export async function addSavingsDeposit(householdId,goalId,amountCents,bookedOn){if(!Number.isSafeInteger(amountCents)||amountCents<=0||!validReportDate(bookedOn))throw Error('Einzahlung prüfen');const db=await ensureSavingsTables();const goal=await db.getFirstAsync('SELECT id FROM savings_goals WHERE id=? AND household_id=?',goalId,householdId);if(!goal)throw Error('Sparziel nicht gefunden');return db.runAsync('INSERT INTO savings_deposits(goal_id,amount_cents,booked_on) VALUES(?,?,?)',goalId,amountCents,bookedOn)}
+// Auch manuelle Sparzieleinzahlungen können mit einem stabilen Vorgangsschlüssel wiederholt werden.
+// Schlüssel und Einzahlung werden in derselben SQLite-Transaktion gespeichert.
+export async function addSavingsDeposit(householdId,goalId,amountCents,bookedOn,operationKey=null){
+ if(operationKey!==null&&!validOperationKey(operationKey))throw Error('Ungültiger Vorgangsschlüssel');
+ if(!Number.isSafeInteger(householdId)||householdId<=0||!Number.isSafeInteger(goalId)||goalId<=0||!Number.isSafeInteger(amountCents)||amountCents<=0||!validReportDate(bookedOn))throw Error('Einzahlung prüfen');
+ const db=await ensureSavingsTables();
+ if(operationKey)await ensureIdempotencyTable();
+ const signature=bookingSignature([goalId,amountCents,bookedOn]);
+ let depositId;
+ await db.withExclusiveTransactionAsync(async tx=>{
+  if(operationKey){
+   const existing=await existingOperation(tx,householdId,'savings_manual',operationKey,signature);
+   if(existing!==null){depositId=existing;return}
+  }
+  const goal=await tx.getFirstAsync('SELECT id FROM savings_goals WHERE id=? AND household_id=?',goalId,householdId);
+  if(!goal)throw Error('Sparziel nicht gefunden');
+  const deposit=await tx.runAsync('INSERT INTO savings_deposits(goal_id,amount_cents,booked_on) VALUES(?,?,?)',goalId,amountCents,bookedOn);
+  depositId=deposit.lastInsertRowId;
+  if(operationKey)await recordOperation(tx,householdId,'savings_manual',operationKey,signature,depositId);
+ });
+ return depositId;
+}
 export async function listSavingsDeposits(householdId,goalId){const db=await ensureSavingsTables();return db.getAllAsync('SELECT d.* FROM savings_deposits d JOIN savings_goals g ON g.id=d.goal_id WHERE g.household_id=? AND g.id=? ORDER BY d.booked_on DESC,d.id DESC',householdId,goalId)}
 
 
