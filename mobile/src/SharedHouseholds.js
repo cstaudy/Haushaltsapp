@@ -42,7 +42,8 @@ useEffect(()=>{let mounted=true;(async()=>{try{const saved=await SecureStore.get
  const pending=await listPending(identity.id);
  // Save only the validated owner ID, never household data or decrypted entries.
  await SecureStore.setItemAsync(LAST_VERIFIED_OWNER_KEY,String(identity.id));
- if(mounted){setHouseholds(snapshot.households);setPersonalEntries(snapshot.personal_entries);setPendingItems(pending);setPendingCount(pending.length);setSyncConflicts(await listSyncConflicts(identity.id));setSyncIssue(receiptIssue);setUserId(identity.id);setToken(saved)}}catch(e){if(e?.status===401)await SecureStore.deleteItemAsync(SESSION_KEY).catch(()=>{});
+ const restoredConflicts=await listSyncConflicts(identity.id);
+ if(mounted){setHouseholds(snapshot.households);setPersonalEntries(snapshot.personal_entries);setPendingItems(pending);setPendingCount(pending.length);setSyncConflicts(restoredConflicts);setSyncIssue(receiptIssue);setUserId(identity.id);setToken(saved)}}catch(e){if(e?.status===401||e?.status===403){await SecureStore.deleteItemAsync(SESSION_KEY).catch(()=>{});await SecureStore.deleteItemAsync(LAST_VERIFIED_OWNER_KEY).catch(()=>{});}
  // When offline, show only an owner-scoped count. No cached household names,
  // financial amounts, private entries or unverified permissions are displayed.
  if(mounted&&e?.status!==401&&e?.status!==403){
