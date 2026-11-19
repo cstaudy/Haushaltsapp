@@ -66,7 +66,27 @@ export async function deleteJointBudget(householdId,category){await getJointPlan
 
 
 // Sparziele: ausschließlich eingezahlte Beträge; keine Depotbewertung oder Konsumausgabe.
-async function ensureSavingsTables(){const db=await getDb();await db.execAsync("CREATE TABLE IF NOT EXISTS savings_goals(id INTEGER PRIMARY KEY,household_id INTEGER NOT NULL,name TEXT NOT NULL,target_cents INTEGER NOT NULL DEFAULT 0,opening_cents INTEGER NOT NULL DEFAULT 0,monthly_plan_cents INTEGER NOT NULL DEFAULT 0,created_on TEXT NOT NULL);CREATE TABLE IF NOT EXISTS savings_deposits(id INTEGER PRIMARY KEY,goal_id INTEGER NOT NULL,amount_cents INTEGER NOT NULL,booked_on TEXT NOT NULL,FOREIGN KEY(goal_id) REFERENCES savings_goals(id))");const cols=await db.getAllAsync("PRAGMA table_info(savings_deposits)");if(!cols.some(x=>x.name==='source_account_id'))await db.execAsync("ALTER TABLE savings_deposits ADD COLUMN source_account_id INTEGER");return db}
+let savingsSchemaPromise=null;
+async function ensureSavingsTables(){
+ if(savingsSchemaPromise)return savingsSchemaPromise;
+ const pending=(async()=>{
+  const db=await getDb();
+  await db.execAsync("CREATE TABLE IF NOT EXISTS savings_goals(id INTEGER PRIMARY KEY,household_id INTEGER NOT NULL,name TEXT NOT NULL,target_cents INTEGER NOT NULL DEFAULT 0,opening_cents INTEGER NOT NULL DEFAULT 0,monthly_plan_cents INTEGER NOT NULL DEFAULT 0,created_on TEXT NOT NULL);CREATE TABLE IF NOT EXISTS savings_deposits(id INTEGER PRIMARY KEY,goal_id INTEGER NOT NULL,amount_cents INTEGER NOT NULL,booked_on TEXT NOT NULL,FOREIGN KEY(goal_id) REFERENCES savings_goals(id))");
+  const cols=await db.getAllAsync("PRAGMA table_info(savings_deposits)");
+  if(!cols.some(x=>x.name==='source_account_id')){
+   await db.execAsync("ALTER TABLE savings_deposits ADD COLUMN source_account_id INTEGER");
+  }
+  // Migration erst als erfolgreich betrachten, wenn das erforderliche Feld existiert.
+  const verified=await db.getAllAsync("PRAGMA table_info(savings_deposits)");
+  if(!verified.some(x=>x.name==='source_account_id'))throw Error('Sparziel-Migration unvollständig');
+  return db;
+ })();
+ savingsSchemaPromise=pending;
+ try{return await pending}catch(error){
+  if(savingsSchemaPromise===pending)savingsSchemaPromise=null;
+  throw error;
+ }
+}
 export async function listSavingsGoals(householdId){const db=await ensureSavingsTables();return db.getAllAsync("SELECT g.*,COALESCE((SELECT SUM(d.amount_cents) FROM savings_deposits d WHERE d.goal_id=g.id),0) deposited_cents FROM savings_goals g WHERE g.household_id=? ORDER BY g.id DESC",householdId)}
 export async function createSavingsGoal(householdId,name,targetCents,openingCents,monthlyPlanCents){if(!name?.trim()||name.trim().length>100||![targetCents,openingCents,monthlyPlanCents].every(n=>Number.isSafeInteger(n)&&n>=0))throw Error('Sparziel prüfen');const db=await ensureSavingsTables();return db.runAsync("INSERT INTO savings_goals(household_id,name,target_cents,opening_cents,monthly_plan_cents,created_on) VALUES(?,?,?,?,?,date('now'))",householdId,name.trim(),targetCents,openingCents,monthlyPlanCents)}
 // Auch manuelle Sparzieleinzahlungen können mit einem stabilen Vorgangsschlüssel wiederholt werden.
