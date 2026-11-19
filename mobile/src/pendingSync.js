@@ -64,6 +64,8 @@ export async function replacePending(owner,oldId,kind,householdId,payload){
 }
 export async function listPending(owner){const d=await db();const rows=await d.getAllAsync('SELECT * FROM pending WHERE owner=? ORDER BY created_at,id',owner);return Promise.all(rows.map(async r=>({...r,payload:await readPayload(r)})))}
 export async function removePending(owner,id){const d=await db();const result=await d.runAsync('DELETE FROM pending WHERE owner=? AND id=?',owner,id);await d.runAsync('DELETE FROM pending_conflicts WHERE owner=? AND request_id=?',owner,id);if(result.changes)await SecureStore.deleteItemAsync(secretKey(id)).catch(()=>{});}
+// Metadata only: safe to display an offline count without decrypting financial payloads.
+export async function countPending(owner){const d=await db();const row=await d.getFirstAsync('SELECT COUNT(*) AS total FROM pending WHERE owner=?',owner);return row?.total||0;}
 export async function listSyncConflicts(owner){
  const d=await db();
  const rows=await d.getAllAsync('SELECT request_id,kind FROM pending_conflicts WHERE owner=?',owner);
