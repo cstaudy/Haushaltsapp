@@ -20,7 +20,20 @@ const [editing,setEditing]=useState(null),[editAmount,setEditAmount]=useState(''
 const personalPending=useRef(null),householdPending=useRef(null),syncLock=useRef(false),selectedRef=useRef(null),blockedConflict=useRef(null);
 const api=useMemo(()=>createHouseholdApi(BASE_URL,async()=>token),[token]);
 useEffect(()=>{if(!draft)return;setEntryAmount(draft.amount||'');setEntryName(draft.merchant||'');setEntryCategory(draft.category||'');setEntryPrivate(false);onDraftConsumed()},[draft]);
-useEffect(()=>{let mounted=true;(async()=>{try{const saved=await SecureStore.getItemAsync(SESSION_KEY);if(!saved)return;const restoredApi=createHouseholdApi(BASE_URL,async()=>saved);const identity=await restoredApi.me();const [list,privateEntries]=await Promise.all([restoredApi.listHouseholds(),restoredApi.listPersonalEntries()]);if(mounted){setToken(saved);setUserId(identity.id);const pending=await listPending(identity.id);setPendingItems(pending);setPendingCount(pending.length);setHouseholds(list);setPersonalEntries(privateEntries)}}catch(e){if(e?.status===401)await SecureStore.deleteItemAsync(SESSION_KEY).catch(()=>{});if(mounted&&e?.message&&e.status!==401)Alert.alert('Sitzung nicht wiederhergestellt','Bitte Verbindung prüfen oder erneut anmelden.')}finally{if(mounted)setRestoring(false)}})();return()=>{mounted=false}},[]);
+useEffect(()=>{let mounted=true;(async()=>{try{const saved=await SecureStore.getItemAsync(SESSION_KEY);if(!saved)return;const restoredApi=createHouseholdApi(BASE_URL,async()=>saved);const identity=await restoredApi.me();const snapshot=await restoredApi.getSyncSnapshot();
+ if(snapshot.snapshot_version!==1||!Array.isArray(snapshot.households)||!Array.isArray(snapshot.personal_entries)||!Array.isArray(snapshot.shared_entries))throw new Error('Unbekanntes Synchronisierungsformat');
+ const allowed=new Set(snapshot.households.map(h=>h.id));
+ const byHousehold=Object.create(null);
+ for(const group of snapshot.shared_entries){
+  if(!allowed.has(group.household_id)||!Array.isArray(group.entries)||Object.hasOwn(byHousehold,group.household_id))throw new Error('Ungültige Haushaltsdaten vom Server');
+  byHousehold[group.household_id]=group.entries;
+ }
+ if(snapshot.households.some(h=>!Object.hasOwn(byHousehold,h.id)))throw new Error('Unvollständiger Haushalts-Snapshot');
+ // Reconcile after a restart before foreground replay. Never expose another account's cached entries.
+ await reconcileReceipts(identity.id,restoredApi);
+ await reconcilePending(identity.id,snapshot.personal_entries,byHousehold);
+ const pending=await listPending(identity.id);
+ if(mounted){setHouseholds(snapshot.households);setPersonalEntries(snapshot.personal_entries);setPendingItems(pending);setPendingCount(pending.length);setUserId(identity.id);setToken(saved)}}catch(e){if(e?.status===401)await SecureStore.deleteItemAsync(SESSION_KEY).catch(()=>{});if(mounted&&e?.message&&e.status!==401)Alert.alert('Sitzung nicht wiederhergestellt','Bitte Verbindung prüfen oder erneut anmelden.')}finally{if(mounted)setRestoring(false)}})();return()=>{mounted=false}},[]);
 async function perform(action){try{await action()}catch(e){Alert.alert('Verbindung oder Eingabe',e.message)}}
 async function clearAccountSession(){
  await SecureStore.deleteItemAsync(SESSION_KEY);
