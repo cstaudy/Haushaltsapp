@@ -5,6 +5,20 @@ import * as SecureStore from 'expo-secure-store';
 let connection;
 const activeSyncs=new Map();
 const activeReplacements=new Set();
+const pendingWriteWaiters=new Map();
+// Queue new writes behind an in-flight replay or local edit instead of losing the user's action.
+// Manual discard and rebase remain explicit and reject while the queue is busy.
+async function waitForOwner(owner){
+ while(activeSyncs.has(owner)||activeReplacements.has(owner)){
+  const running=activeSyncs.get(owner);
+  if(running){await running.catch(()=>{});continue}
+  const waiter=pendingWriteWaiters.get(owner);
+  if(waiter){await waiter;continue}
+  // A local edit started before this waiter was registered; retry on the next turn.
+  await Promise.resolve();
+ }
+}
+
 const secretKey=id=>'pending_'+id; // Preserve the full request ID; no key collisions from normalization.
 async function readPayload(row){
  const key=secretKey(row.id);
@@ -27,8 +41,12 @@ async function db(){
  return connection;
 }
 export async function enqueuePending(owner,kind,householdId,payload){
- if(activeSyncs.has(owner)||activeReplacements.has(owner))throw new Error('Synchronisierung oder Bearbeitung läuft. Bitte danach erneut versuchen.');
+ await waitForOwner(owner);
+ // Reserve synchronously after the last await; competing writes will wait for our gate.
+ let finish;
+ const gate=new Promise(resolve=>{finish=resolve});
  activeReplacements.add(owner);
+ pendingWriteWaiters.set(owner,gate);
  try{
  const d=await db();
  if(!/^[A-Za-z0-9_-]{16,100}$/.test(payload.request_id||''))throw new Error('Ungültige Buchungskennung');
@@ -39,7 +57,7 @@ export async function enqueuePending(owner,kind,householdId,payload){
  try{
   await d.runAsync("INSERT INTO pending(id,owner,kind,household_id,payload,created_at) VALUES(?,?,?,?,?,?)",payload.request_id,owner,kind,householdId||null,'',new Date().toISOString());
  }catch(e){throw e} // An orphaned secure value is safer than deleting data during an ambiguous write.
- }finally{activeReplacements.delete(owner)}
+ }finally{activeReplacements.delete(owner);pendingWriteWaiters.delete(owner);finish()}
 }
 // Rebase is a local queue edit, never a server write. Reject it while replay is active.
 // The new secure payload is written before the metadata swap. A crash before the
