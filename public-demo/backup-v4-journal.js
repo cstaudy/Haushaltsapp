@@ -6,11 +6,13 @@
  function create({indexedDB,dbName=DB}={}){
   if(!indexedDB||typeof indexedDB.open!=='function')throw Error('IndexedDB nicht verfügbar');
   function open(){return new Promise((resolve,reject)=>{
-   let req;try{req=indexedDB.open(dbName,1)}catch(e){reject(e);return}
-   req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(STORE))req.result.createObjectStore(STORE)};
-   req.onsuccess=()=>resolve(req.result);
-   req.onerror=()=>reject(req.error||Error('Journal-Datenbank nicht verfügbar'));
-   req.onblocked=()=>reject(Error('Journal-Datenbank durch anderen Tab blockiert'));
+   let req,settled=false;
+   const fail=error=>{if(settled)return;settled=true;reject(error)};
+   try{req=indexedDB.open(dbName,1)}catch(e){fail(e);return}
+   req.onupgradeneeded=()=>{try{if(!req.result.objectStoreNames.contains(STORE))req.result.createObjectStore(STORE)}catch(e){fail(e)}};
+   req.onsuccess=()=>{if(settled){req.result.close();return}settled=true;resolve(req.result)};
+   req.onerror=()=>fail(req.error||Error('Journal-Datenbank nicht verfügbar'));
+   req.onblocked=()=>fail(Error('Journal-Datenbank durch anderen Tab blockiert'));
   })}
   async function transaction(mode,run){
    const db=await open();
