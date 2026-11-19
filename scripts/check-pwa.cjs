@@ -186,7 +186,7 @@ assert.match(publicHtml,/const entriesInMonth=month=>/);
 assert.match(publicHtml,/id="finance-month"/);
 assert.match(publicHtml,/id="fixed-month"/);
 assert.match(publicHtml,/Ohne Datum · nicht in Monatssummen/);
-assert.match(publicHtml,/Fixkostenpläne zählen hier nicht als Zahlung/);
+assert.match(publicHtml,/Der Ausgabenplan umfasst bisher nur Fixkosten/);
 
 assert.match(publicHtml,/source:'receipt',photoStored,receiptImportedAt:photoStored\?new Date\(\)\.toISOString\(\):null,\.\.\.\(fixedId\?/);
 assert.match(publicHtml,/Fixkostenpläne können nur Ausgaben zugeordnet werden/);
