@@ -63,7 +63,8 @@ test('explicit conflict rebase rechecks version and stages replacement before re
  assert.match(code,/current\.version!==review\.current\.version/);
  assert.match(code,/expected_version:current\.version/);
  assert.match(code,/request_id:Crypto\.randomUUID\(\)/);
- assert.ok(code.indexOf('await enqueuePending(')<code.indexOf('await removePending('));
+ assert.match(code,/await replacePending\(userId,original\.id,original\.kind,original\.household_id,next\)/);
+ assert.doesNotMatch(code,/await enqueuePending\(/);
  assert.doesNotMatch(code,/await api\.update(?:Personal|Household)Entry/);
  assert.match(code,/blockedConflict\.current=null/);
  assert.match(app,/Eigene Änderung bewusst neu vormerken/);
