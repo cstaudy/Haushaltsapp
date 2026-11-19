@@ -51,7 +51,7 @@ export async function replacePending(owner,oldId,kind,householdId,payload){
   const existing=await d.getFirstAsync('SELECT id,kind,household_id FROM pending WHERE id=? AND owner=?',oldId,owner);
   if(!existing||existing.kind!==kind||existing.household_id!==(householdId||null))throw new Error('Auftrag wurde zwischenzeitlich verändert');
   if(await d.getFirstAsync('SELECT id FROM pending WHERE id=?',payload.request_id))throw new Error('Neue Buchungskennung bereits vergeben');
-  await d.runAsync('INSERT INTO pending(id,owner,kind,household_id,payload,created_at) VALUES(?,?,?,?,?,?)',payload.request_id,owner,kind,householdId||null,'',original.created_at);
+  await d.runAsync('INSERT INTO pending(id,owner,kind,household_id,payload,created_at) VALUES(?,?,?,?,?,?)',payload.request_id,owner,kind,householdId||null,'',new Date(new Date(original.created_at).getTime()-1).toISOString());
   await d.runAsync('DELETE FROM pending WHERE owner=? AND id=?',owner,oldId);
  });
  await SecureStore.deleteItemAsync(secretKey(oldId)).catch(()=>{});
