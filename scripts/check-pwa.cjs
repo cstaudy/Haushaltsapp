@@ -137,7 +137,7 @@ assert.match(publicHtml,/data-gallery-image/);
 assert.match(publicHtml,/const populateGallery=async/);
 assert.match(publicHtml,/clearGallery\(\)/);
 assert.match(publicHtml,/if\(act==='edit-archived-receipt'\)/);
-assert.match(publicHtml,/archive.push\(\{id,label:entry.label,date:entry.date\|\|''\}\)/);
+assert.match(publicHtml,/archive.push\(\{id,label:entry.label,date:entry.date\|\|'',importedAt:entry.receiptImportedAt\|\|null\}\)/);
 
 
 assert.match(publicHtml,/data-action="detach-receipt"/);
