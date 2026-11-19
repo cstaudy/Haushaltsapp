@@ -114,7 +114,12 @@ export async function syncPending(owner,api){
  if(activeReplacements.has(owner))throw new Error('Bearbeitung der Warteschlange läuft. Bitte erneut synchronisieren.');
  const task=(async()=>{
   // Receipt recovery and replay share the same owner lock; neither can race a manual discard.
-  await reconcileReceiptsUnlocked(owner,api);
+  try{await reconcileReceiptsUnlocked(owner,api)}catch(error){
+   // A failed receipt check means we cannot safely decide which requests to replay.
+   // Keep every remaining request intact and return a visible, structured failure.
+   const remaining=await countPending(owner);
+   return {sent:0,remaining,conflicts:await listSyncConflicts(owner),error:{status:error?.status||null,message:error?.message||'Bestätigungen nicht erreichbar',kind:'receipts',request_id:null}};
+  }
   const pending=await listPending(owner);let sent=0;
   const conflicts=await listSyncConflicts(owner);
   const knownConflicts=new Set(conflicts.map(issue=>issue.request_id));
