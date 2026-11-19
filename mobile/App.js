@@ -35,6 +35,7 @@ const [entryReceipt,setEntryReceipt]=useState(null);
 const [balanceAdjustments,setBalanceAdjustments]=useState([]);
 const [transferFrom,setTransferFrom]=useState('none'),[transferTo,setTransferTo]=useState('none'),[transferAmount,setTransferAmount]=useState(''),[transferNote,setTransferNote]=useState(''),[accountTransfers,setAccountTransfers]=useState([]);
 const accountBookingKeyRef=useRef(null),transferKeyRef=useRef(null),transferSavingRef=useRef(false);
+const savingsTransferRef=useRef(null),savingsSavingRef=useRef(false);
 const [entryAccount,setEntryAccount]=useState('none'),[accountBookingLinks,setAccountBookingLinks]=useState([]);
 const [bookingJournal,setBookingJournal]=useState([]);
 const [documentPreview,setDocumentPreview]=useState(null),[storedDocuments,setStoredDocuments]=useState([]),[receiptExpenses,setReceiptExpenses]=useState([]),[documentEntry,setDocumentEntry]=useState('none');
@@ -82,7 +83,28 @@ async function changeDetail(v){try{await setDetailLevel(household,v);setDetail(v
 const income=report?.totals.find(t=>t.kind==='income')?.cents||0,expense=report?.totals.find(t=>t.kind==='expense')?.cents||0;
 const currentTab=subPages.includes(page)?'more':page;
 async function saveSavingsGoal(){const parseOptional=s=>s.trim()?parseCents(s):0;if(!savingsName.trim())return Alert.alert('Sparziel','Bitte einen Namen eingeben.');if([savingsTarget,savingsOpening,savingsMonthly].some(s=>s.trim()&&!parseCents(s)))return Alert.alert('Sparziel','Bitte gültige positive Eurobeträge verwenden.');try{await createSavingsGoal(household,savingsName,parseOptional(savingsTarget),parseOptional(savingsOpening),parseOptional(savingsMonthly));setSavingsName('');setSavingsTarget('');setSavingsOpening('');setSavingsMonthly('');await refresh()}catch(e){Alert.alert('Sparziel',e.message)}}
-async function saveSavingsDeposit(){const cents=parseCents(savingsDeposit);if(!savingsSelected||!cents)return Alert.alert('Einzahlung','Bitte ein Sparziel und einen positiven Betrag wählen.');try{if(savingsSource==='manual')await addSavingsDeposit(household,savingsSelected,cents,date());else await transferToSavingsGoal(household,Number(savingsSource),savingsSelected,cents,date());setSavingsDeposit('');await refresh();Alert.alert('Gespeichert',savingsSource==='manual'?'Einzahlung erfasst – ohne Kontostandsänderung.':'Übertrag erfasst – Quellkonto wurde vermindert, Sparziel erhöht. Keine Haushaltsausgabe.')}catch(e){Alert.alert('Einzahlung',e.message)}}
+async function saveSavingsDeposit(){
+ if(savingsSavingRef.current)return;
+ const cents=parseCents(savingsDeposit);
+ if(!savingsSelected||!cents)return Alert.alert('Einzahlung','Bitte ein Sparziel und einen positiven Betrag wählen.');
+ savingsSavingRef.current=true;
+ let committed=false;
+ try{
+  if(savingsSource==='manual')await addSavingsDeposit(household,savingsSelected,cents,date());
+  else{
+   const today=date(),sourceId=Number(savingsSource);
+   const signature=JSON.stringify([household,sourceId,savingsSelected,cents,today]);
+   if(savingsTransferRef.current?.signature!==signature)savingsTransferRef.current={signature,key:newOperationKey()};
+   await transferToSavingsGoal(household,sourceId,savingsSelected,cents,today,savingsTransferRef.current.key);
+  }
+  committed=true;
+  savingsTransferRef.current=null;
+  setSavingsDeposit('');
+  await refresh();
+  Alert.alert('Gespeichert',savingsSource==='manual'?'Einzahlung erfasst – ohne Kontostandsänderung.':'Übertrag erfasst – Quellkonto wurde vermindert, Sparziel erhöht. Keine Haushaltsausgabe.');
+ }catch(e){Alert.alert(committed?'Einzahlung gespeichert – Anzeige nicht aktualisiert':'Einzahlung',e.message)}
+ finally{savingsSavingRef.current=false}
+}
 function confirmSavingsReversal(item){Alert.alert('Einzahlung zurücknehmen',eur(item.amount_cents)+' vom '+item.booked_on+' für '+item.goal_name+' zurücknehmen? '+(item.source_account_id!=null?'Der Betrag wird dem damaligen Quellkonto wieder gutgeschrieben.':'Es wird kein Konto verändert.'),[{text:'Abbrechen',style:'cancel'},{text:'Zurücknehmen',style:'destructive',onPress:async()=>{try{await reverseSavingsDeposit(household,item.id);await refresh()}catch(e){Alert.alert('Rücknahme',e.message)}}}])}
 async function startDemo(){try{const demoId=await ensureDemoHousehold();const db=await getDb();setHouseholds(await db.getAllAsync('SELECT * FROM households ORDER BY id'));setHousehold(demoId);navigate('overview');Alert.alert('Demo bereit','Du bist jetzt im lokalen Beispielhaushalt. Alle Beträge sind erfunden. Du kannst oben jederzeit wieder deinen eigenen Haushalt auswählen.')}catch(e){Alert.alert('Demo konnte nicht gestartet werden',e.message)}}
 function navigate(next){setPage(next)}
