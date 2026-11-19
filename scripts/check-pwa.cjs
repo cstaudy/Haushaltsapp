@@ -118,7 +118,7 @@ assert.match(publicHtml,/Zielbetrag \(€\)<input name="target"/);
 assert.match(publicHtml,/targetCents:target,savedCents:saved/);
 assert.match(publicHtml,/remove-savings-goal/);
 assert.match(publicHtml,/savingsGoalsPanel\(\)/);
-assert.match(publicHtml,/Konto anlegen<\/button><\/section>'\+savingsGoalsPanel\(\)/);
+assert.match(publicHtml,/So funktioniert die App/);
 assert.match(publicHtml,/dashboard-month-picker/);
 assert.match(publicHtml,/@media\(max-width:390px\)\{\.dashboard-columns\{grid-template-columns:minmax\(0,1fr\)\}/);
 assert.match(publicHtml,/@media\(max-width:340px\)\{\.dashboard-top\{grid-template-columns:minmax\(0,1fr\)\}/);
