@@ -3,7 +3,7 @@ import * as SecureStore from 'expo-secure-store';
 import * as Crypto from 'expo-crypto';
 import {View,Text,TextInput,Pressable,Alert,StyleSheet,AppState} from 'react-native';
 import {createHouseholdApi} from './householdApi';
-import {enqueuePending,replacePending,discardPending,listPending,syncPending,reconcilePending,reconcileReceipts} from './pendingSync';
+import {enqueuePending,replacePending,discardPending,listPending,listSyncConflicts,syncPending,reconcilePending,reconcileReceipts} from './pendingSync';
 const BASE_URL=process.env.EXPO_PUBLIC_API_URL||'http://127.0.0.1:8787';
 const SESSION_KEY='haushaltsapp_dev_session_v1';
 const S=StyleSheet.create({input:{borderWidth:1,borderColor:'#ddd',borderRadius:10,padding:12,marginVertical:5},button:{backgroundColor:'#176b51',padding:13,borderRadius:10,marginVertical:6},buttonText:{color:'#fff',fontWeight:'700',textAlign:'center'},card:{padding:13,backgroundColor:'#f4f6f5',borderRadius:10,marginVertical:6},note:{color:'#667',fontSize:13,lineHeight:19},title:{fontSize:18,fontWeight:'700',marginTop:12}});
@@ -38,7 +38,7 @@ useEffect(()=>{let mounted=true;(async()=>{try{const saved=await SecureStore.get
  // Snapshot acknowledgements are independent of receipt availability.
  await reconcilePending(identity.id,snapshot.personal_entries,byHousehold);
  const pending=await listPending(identity.id);
- if(mounted){setHouseholds(snapshot.households);setPersonalEntries(snapshot.personal_entries);setPendingItems(pending);setPendingCount(pending.length);setSyncIssue(receiptIssue);setUserId(identity.id);setToken(saved)}}catch(e){if(e?.status===401)await SecureStore.deleteItemAsync(SESSION_KEY).catch(()=>{});if(mounted&&e?.message&&e.status!==401)Alert.alert('Sitzung nicht wiederhergestellt','Bitte Verbindung prüfen oder erneut anmelden.')}finally{if(mounted)setRestoring(false)}})();return()=>{mounted=false}},[]);
+ if(mounted){setHouseholds(snapshot.households);setPersonalEntries(snapshot.personal_entries);setPendingItems(pending);setPendingCount(pending.length);setSyncConflicts(await listSyncConflicts(identity.id));setSyncIssue(receiptIssue);setUserId(identity.id);setToken(saved)}}catch(e){if(e?.status===401)await SecureStore.deleteItemAsync(SESSION_KEY).catch(()=>{});if(mounted&&e?.message&&e.status!==401)Alert.alert('Sitzung nicht wiederhergestellt','Bitte Verbindung prüfen oder erneut anmelden.')}finally{if(mounted)setRestoring(false)}})();return()=>{mounted=false}},[]);
 async function perform(action){try{await action()}catch(e){Alert.alert('Verbindung oder Eingabe',e.message)}}
 async function clearAccountSession(){
  await SecureStore.deleteItemAsync(SESSION_KEY);
@@ -47,7 +47,7 @@ async function clearAccountSession(){
  setPersonalEntries([]);setUserId(null);setPendingCount(0);setPendingItems([]);
  setSyncIssue(null);setSyncConflicts([]);blockedConflict.current=null;setConflictReview(null);setIncomingInvites([]);setInviteEmail('');setEmail('');setSetupCode('');setGenerated('');setOldPassword('');setNewPassword('');setPassword('');
 }
-async function refreshPending(id=userId){if(!id)return;const items=await listPending(id);setPendingItems(items);setPendingCount(items.length)}
+async function refreshPending(id=userId){if(!id)return;const items=await listPending(id);const conflicts=await listSyncConflicts(id);setPendingItems(items);setPendingCount(items.length);setSyncConflicts(conflicts)}
 async function reload(){
  // Fetch all authorized lists in one server-side permission-checked snapshot.
  // Never merge a removed household with cached entries from a prior membership.
