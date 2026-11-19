@@ -22,3 +22,13 @@ test('mobile client exposes protected endpoints without writing passwords to loc
  assert.doesNotMatch(app,/SecureStore\.setItemAsync\([^\n]*(?:oldPassword|newPassword)/);
  assert.match(app,/Offline ausstehende Buchungen bleiben lokal gespeichert/);
 });
+
+test('mobile refresh uses authorized snapshot and clears revoked household data',()=>{
+ assert.match(app,/const snapshot=await api\.getSyncSnapshot\(\)/);
+ assert.match(app,/snapshot\.snapshot_version!==1/);
+ assert.match(app,/if\(selectedRef\.current&&!allowed\.has\(selectedRef\.current\)\)/);
+ assert.match(app,/selectedRef\.current=null;setSelected\(null\);setEntries\(\[\]\);setMembers\(\[\]\)/);
+ assert.match(app,/reconcilePending\(userId,snapshot\.personal_entries,byHousehold\)/);
+ assert.match(api,/getSyncSnapshot:.*'\/sync\/snapshot'/);
+ assert.doesNotMatch(app,/async function reload\(\)\{\s*const \[householdList,privateList\]/);
+});
