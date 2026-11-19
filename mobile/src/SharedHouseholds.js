@@ -3,7 +3,7 @@ import * as SecureStore from 'expo-secure-store';
 import * as Crypto from 'expo-crypto';
 import {View,Text,TextInput,Pressable,Alert,StyleSheet,AppState} from 'react-native';
 import {createHouseholdApi} from './householdApi';
-import {enqueuePending,listPending,removePending,syncPending,reconcilePending,reconcileReceipts} from './pendingSync';
+import {enqueuePending,replacePending,listPending,removePending,syncPending,reconcilePending,reconcileReceipts} from './pendingSync';
 const BASE_URL=process.env.EXPO_PUBLIC_API_URL||'http://127.0.0.1:8787';
 const SESSION_KEY='haushaltsapp_dev_session_v1';
 const S=StyleSheet.create({input:{borderWidth:1,borderColor:'#ddd',borderRadius:10,padding:12,marginVertical:5},button:{backgroundColor:'#176b51',padding:13,borderRadius:10,marginVertical:6},buttonText:{color:'#fff',fontWeight:'700',textAlign:'center'},card:{padding:13,backgroundColor:'#f4f6f5',borderRadius:10,marginVertical:6},note:{color:'#667',fontSize:13,lineHeight:19},title:{fontSize:18,fontWeight:'700',marginTop:12}});
@@ -118,10 +118,9 @@ async function applyReviewedConflict(){
  // Another person's restricted entry may only receive amount/date corrections.
  if(!personal&&!Object.hasOwn(current,'merchant')&&Object.keys(changes).some(key=>!['amount_cents','booked_on','expected_version'].includes(key)))throw new Error('Private Details dürfen nicht übernommen werden');
  const next={request_id:Crypto.randomUUID(),entry_id:original.payload.entry_id,changes};
- // Stage the replacement durably before removing the old conflicting operation.
- // Never transmit an old request_id with a new payload: deduplication would reject it.
- await enqueuePending(userId,original.kind,original.household_id,next);
- await removePending(userId,original.id);
+ // Replace queue metadata atomically; do not risk duplicate queued edits after a crash.
+ // A fresh request ID is mandatory because the server deduplicates committed requests.
+ await replacePending(userId,original.id,original.kind,original.household_id,next);
  blockedConflict.current=null;
  setConflictReview(null);setSyncConflicts(items=>items.filter(issue=>issue.request_id!==original.id));
  await refreshPending();
