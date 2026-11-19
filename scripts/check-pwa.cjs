@@ -101,7 +101,7 @@ assert.match(publicHtml,/const receiptImageKeys=\(\)=>/);
 assert.match(publicHtml,/id="cleanup-receipts"/);
 assert.match(publicHtml,/id="show-receipt-archive"/);
 assert.match(publicHtml,/data-tab="receipts"/);
-assert.match(publicHtml,/data-action="go-finances" class="nav-add" aria-label="Buchung erfassen"/);
+assert.match(publicHtml,/data-action="quick-entry" class="nav-add" aria-label="Neue Buchung"/);
 assert.match(publicHtml,/const dashboardOverview=month=>/);
 assert.match(publicHtml,/So funktioniert die App/);
 assert.match(publicHtml,/if\(tab==='entries'&&!editing\)/);
