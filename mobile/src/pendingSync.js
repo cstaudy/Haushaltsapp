@@ -62,6 +62,18 @@ export async function replacePending(owner,oldId,kind,householdId,payload){
 }
 export async function listPending(owner){const d=await db();const rows=await d.getAllAsync('SELECT * FROM pending WHERE owner=? ORDER BY created_at,id',owner);return Promise.all(rows.map(async r=>({...r,payload:await readPayload(r)})))}
 export async function removePending(owner,id){const d=await db();const result=await d.runAsync('DELETE FROM pending WHERE owner=? AND id=?',owner,id);if(result.changes)await SecureStore.deleteItemAsync(secretKey(id)).catch(()=>{});}
+// Manual discard is destructive: refuse it while any replay or rebase may be using the same row.
+// Reserve the per-account lock synchronously, before awaiting SQLite or SecureStore.
+export async function discardPending(owner,id){
+ if(activeSyncs.has(owner)||activeReplacements.has(owner))throw new Error('Synchronisierung oder Bearbeitung läuft. Bitte danach erneut versuchen.');
+ activeReplacements.add(owner);
+ try{
+  const d=await db();
+  const existing=await d.getFirstAsync('SELECT id FROM pending WHERE id=? AND owner=?',id,owner);
+  if(!existing)throw new Error('Der offene Auftrag ist nicht mehr vorhanden');
+  await removePending(owner,id);
+ }finally{activeReplacements.delete(owner)}
+}
 export async function syncPending(owner,api){
  // Share an in-flight promise for the same account to avoid concurrent replay.
  if(activeSyncs.has(owner))return activeSyncs.get(owner);
