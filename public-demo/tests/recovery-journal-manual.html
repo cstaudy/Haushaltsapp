@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Recovery-Journal – isolierter Browsertest</title><style>body{font:16px system-ui;max-width:680px;margin:2rem auto;padding:0 1rem;line-height:1.5}button{padding:.7rem;margin:.3rem}pre{white-space:pre-wrap;background:#eee;padding:1rem}</style></head>
+<body><h1>Recovery-Journal – isolierter Browsertest</h1><p>Nur synthetische Testdaten. Eigene IndexedDB: <code>haushaltsapp-recovery-manual-test-v1</code>. Keine Verbindung zu Haushaltsdaten oder laufender App.</p>
+<button id="write">Test-Journal speichern</button><button id="read">Journal lesen</button><button id="clear">Journal löschen</button><button id="reload">Seite neu laden</button>
+<pre id="result" role="status">Bereit. Zuerst speichern, dann neu laden und erneut lesen.</pre>
+<script src="../backup-v4-journal.js"></script>
+<script>
+'use strict';
+const output=document.getElementById('result');
+const journal=BackupV4Journal.create({indexedDB,dbName:'haushaltsapp-recovery-manual-test-v1'});
+const show=x=>output.textContent=typeof x==='string'?x:JSON.stringify(x,null,2);
+const run=fn=>async()=>{try{await fn()}catch(e){show('FEHLER: '+e.message)}};
+document.getElementById('write').onclick=run(async()=>{await journal.save({version:1,status:'pending',snapshots:{photos:['synthetic-photo'],documents:['synthetic-csv'],household:{data:{test:true},archive:[]}}});show('Test-Journal gespeichert. Jetzt Seite neu laden und lesen.')});
+document.getElementById('read').onclick=run(async()=>show(await journal.read()));
+document.getElementById('clear').onclick=run(async()=>{await journal.clear();show('Journal gelöscht.')});
+document.getElementById('reload').onclick=()=>location.reload();
+</script></body></html>
