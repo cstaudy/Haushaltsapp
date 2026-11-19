@@ -3,7 +3,7 @@ import * as SecureStore from 'expo-secure-store';
 import * as Crypto from 'expo-crypto';
 import {View,Text,TextInput,Pressable,Alert,StyleSheet,AppState} from 'react-native';
 import {createHouseholdApi} from './householdApi';
-import {enqueuePending,listPending,removePending,syncPending,reconcilePending} from './pendingSync';
+import {enqueuePending,listPending,removePending,syncPending,reconcilePending,reconcileReceipts} from './pendingSync';
 const BASE_URL=process.env.EXPO_PUBLIC_API_URL||'http://127.0.0.1:8787';
 const SESSION_KEY='haushaltsapp_dev_session_v1';
 const S=StyleSheet.create({input:{borderWidth:1,borderColor:'#ddd',borderRadius:10,padding:12,marginVertical:5},button:{backgroundColor:'#176b51',padding:13,borderRadius:10,marginVertical:6},buttonText:{color:'#fff',fontWeight:'700',textAlign:'center'},card:{padding:13,backgroundColor:'#f4f6f5',borderRadius:10,marginVertical:6},note:{color:'#667',fontSize:13,lineHeight:19},title:{fontSize:18,fontWeight:'700',marginTop:12}});
@@ -56,6 +56,7 @@ async function synchronize(silent=false){
  if(silent&&blockedConflict.current===userId)return;
  syncLock.current=true;setSyncBusy(true);
  try{
+  await reconcileReceipts(userId,api);
   const result=await syncPending(userId,api);
   blockedConflict.current=result.error?.status===409?userId:null;
   setSyncIssue(result.error);
@@ -126,6 +127,7 @@ async function submitOrQueue(kind,hid,payload){
  await refreshPending();
  // All writes go through the serialized outbox, including the first attempt.
  // A concurrent foreground replay must not race a direct POST.
+ await reconcileReceipts(userId,api);
  const result=await syncPending(userId,api);
  await refreshPending();
  blockedConflict.current=result.error?.status===409?userId:null;
