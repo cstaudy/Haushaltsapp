@@ -122,7 +122,7 @@ assert.match(publicHtml,/Dein Monatsüberblick/);
 assert.match(publicHtml,/dashboard-month-picker/);
 assert.match(publicHtml,/@media\(max-width:390px\)\{\.dashboard-columns\{grid-template-columns:minmax\(0,1fr\)\}/);
 assert.match(publicHtml,/@media\(max-width:340px\)\{\.dashboard-top\{grid-template-columns:minmax\(0,1fr\)\}/);
-assert.match(publicWorker,/haushaltsplaner-public-demo-v15/);
+assert.match(publicWorker,/haushaltsplaner-public-demo-v16/);
 assert.match(publicHtml,/const householdIncomePreview=month=>/);
 assert.match(publicHtml,/Einnahmen nach Kontoinhaber/);
 assert.match(publicHtml,/Nicht zugeordnet/);
