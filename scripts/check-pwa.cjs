@@ -193,7 +193,7 @@ assert.equal(plannedExpenseTotalForTest({plannedExpenses:120000,variablePlanned:
 assert.equal(plannedExpenseTotalForTest({plannedExpenses:0,variablePlanned:30000}),30000,'A month with only variable budgets still has planned expenses');
 assert.equal(200000-plannedExpenseTotalForTest({plannedExpenses:120000,variablePlanned:30000}),50000,'The monthly planned surplus subtracts all planned costs');
 assert.match(publicHtml,/const monthSummary=month=>[^\n]+variablePlanned:variableBudgetTotal\(month\)/,'Variable budgets must come from the selected month');
-assert.match(publicHtml,/Ist '\+eur\(income-expenses\)/,'Actual surplus must continue to use only booked income and expenses');
+assert.match(publicHtml,/Überschuss · Ist<\/small><strong>'\+eur\(income-expenses\)/,'Actual surplus must continue to use only booked income and expenses');
 assert.equal(200000-plannedExpenseTotalForTest({plannedExpenses:120000,variablePlanned:30000}),50000,'Plan surplus reflects variable budgets');
 assert.match(publicHtml,/Ausgaben · Plan/);
 assert.match(publicHtml,/Überschuss · Plan/);
