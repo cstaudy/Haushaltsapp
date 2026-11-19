@@ -29,6 +29,9 @@ test('mobile refresh uses authorized snapshot and clears revoked household data'
  assert.match(app,/if\(selectedRef\.current&&!allowed\.has\(selectedRef\.current\)\)/);
  assert.match(app,/selectedRef\.current=null;setSelected\(null\);setEntries\(\[\]\);setMembers\(\[\]\)/);
  assert.match(app,/reconcilePending\(userId,snapshot\.personal_entries,byHousehold\)/);
+ assert.match(app,/setConflictReview\(review=>review\?\.householdId&&!allowed\.has\(review\.householdId\)\?null:review\)/);
+ const reload=app.slice(app.indexOf('async function reload()'),app.indexOf('async function synchronize('));
+ assert.match(reload,/Object\.hasOwn\(byHousehold,group\.household_id\)/);
  assert.match(api,/getSyncSnapshot:.*'\/sync\/snapshot'/);
  assert.doesNotMatch(app,/async function reload\(\)\{\s*const \[householdList,privateList\]/);
 });
@@ -45,7 +48,7 @@ test('mobile does not silently retry version conflicts on foreground',()=>{
 test('conflict review compares current authorized server data without overwriting',()=>{
  assert.match(app,/async function inspectConflict\(item\)/);
  assert.match(app,/const snapshot=await api\.getSyncSnapshot\(\)/);
- assert.match(app,/setConflictReview\(\{requestId:item\.id,kind:item\.kind,current,local:item\.payload\}\)/);
+ assert.match(app,/setConflictReview\(\{requestId:item\.id,kind:item\.kind,householdId:item\.household_id\|\|null,current,local:item\.payload\}\)/);
  assert.match(app,/Mit aktuellem Serverstand vergleichen/);
  assert.match(app,/Prüfung schließen – Auftrag behalten/);
  assert.match(app,/Kein Zugriff auf diesen Haushalt\. Der Auftrag bleibt erhalten/);
