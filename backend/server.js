@@ -181,6 +181,15 @@ async function handler(req,res){try{
   if(!requireString(b.name,100))fail(400,'Haushaltsname fehlt');const id=uid();db.exec('BEGIN IMMEDIATE');try{if(pilotEmails&&query('SELECT 1 FROM households LIMIT 1'))fail(409,'Im privaten Test ist nur ein gemeinsamer Haushalt erlaubt');run('INSERT INTO households VALUES(?,?,?)',id,b.name.trim(),userId);run('INSERT INTO members VALUES(?,?,?)',id,userId,'owner');db.exec('COMMIT')}catch(e){db.exec('ROLLBACK');throw e}return send(res,201,{id,name:b.name.trim()});
  }
  if(m==='GET'&&p==='/households')return send(res,200,all('SELECT h.id,h.name,m.role FROM households h JOIN members m ON m.household_id=h.id WHERE m.user_id=?',userId));
+ // Authenticated read-only snapshot for explicit two-device pilot refresh.
+ // Do not include invitations, other members' personal data, or hidden shared-entry metadata.
+ if(m==='GET'&&p==='/sync/snapshot'){
+  const households=all('SELECT h.id,h.name,m.role FROM households h JOIN members m ON m.household_id=h.id WHERE m.user_id=? ORDER BY h.id',userId);
+  const personal_entries=all('SELECT e.id,e.amount_cents,e.booked_on,e.version,e.merchant,e.category,d.request_key request_id FROM personal_entries e LEFT JOIN request_dedup d ON d.entry_id=e.id AND d.user_id=e.owner_id WHERE e.owner_id=? ORDER BY e.booked_on DESC',userId);
+  const shared_entries=households.map(h=>({household_id:h.id,entries:all('SELECT e.*,d.request_key request_id FROM household_entries e LEFT JOIN request_dedup d ON d.entry_id=e.id AND d.user_id=e.author_id WHERE e.household_id=? ORDER BY e.booked_on DESC',h.id).map(e=>entryDTO(e,userId))}));
+  return send(res,200,{snapshot_version:1,personal_entries,households,shared_entries});
+ }
+
  let match=p.match(/^\/households\/([^/]+)\/invitations$/);
  if(m==='POST'&&match){const hid=match[1];admin(hid,userId);throttle('invite:'+userId,10,3600000);const method=b.method;if(!['email','code'].includes(method))fail(400,'method muss email oder code sein');const target=method==='email'?email(b.email):null;if(method==='email'&&(!/^\S+@\S+\.\S+$/.test(target)||target.length>254))fail(400,'Gültige E-Mail erforderlich');if(pilotEmails&&(method!=='email'||!pilotAllowed(target)))fail(403,'Nur persönliche Einladungen an die beiden Testkonten erlaubt');const t=token(),id=uid(),ttl=method==='email'?48*3600*1000:15*60*1000,expires=Date.now()+ttl;run('INSERT INTO invitations(id,household_id,invited_by,intended_email,token_hash,expires_at) VALUES(?,?,?,?,?,?)',id,hid,userId,target,digest(t),expires);return send(res,201,pilotEmails?{id,expires_at:new Date(expires).toISOString(),notice:'Einladung erscheint im angemeldeten Posteingang der eingeladenen Person.'}:{id,expires_at:new Date(expires).toISOString(),development_token:t,notice:'Nur Entwicklungsmodus: Token nicht produktiv in API-Antworten ausgeben. E-Mail-Versand fehlt.'})}
  if(m==='GET'&&p==='/invitations/inbox'){
