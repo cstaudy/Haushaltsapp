@@ -46,7 +46,7 @@ useEffect(()=>{let mounted=true;(async()=>{try{const saved=await SecureStore.get
  // When offline, show only an owner-scoped count. No cached household names,
  // financial amounts, private entries or unverified permissions are displayed.
  if(mounted&&e?.status!==401&&e?.status!==403){
-  try{const lastOwner=await SecureStore.getItemAsync(LAST_VERIFIED_OWNER_KEY);if(lastOwner&&/^\\d+$/.test(lastOwner))setOfflineQueueCount(await countPending(Number(lastOwner)))}catch(_){}
+  try{const lastOwner=await SecureStore.getItemAsync(LAST_VERIFIED_OWNER_KEY);if(lastOwner&&lastOwner.length<=128)setOfflineQueueCount(await countPending(lastOwner))}catch(_){}
  }
  if(mounted&&e?.message&&e.status!==401&&e.status!==403)Alert.alert('Sitzung nicht wiederhergestellt','Bitte Verbindung prüfen oder erneut anmelden.')}finally{if(mounted)setRestoring(false)}})();return()=>{mounted=false}},[]);
 async function perform(action){try{await action()}catch(e){Alert.alert('Verbindung oder Eingabe',e.message)}}
