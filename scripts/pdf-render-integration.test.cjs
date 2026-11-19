@@ -159,3 +159,10 @@ test('Monthly remainder: paid fixed costs, refunds, missing income and negative 
   assert.equal(summary.income-summary.expenses-summary.fixedOpen,item.expected,item.name);
  }
 });
+
+test('Remainder card appears before secondary dashboard detail',()=>{
+ const html=fs.readFileSync(path.join(root,'public-demo/index.html'),'utf8');
+ const dashboard=html.slice(html.indexOf('const dashboardOverview='),html.indexOf("let tab='home'"));
+ assert.ok(dashboard.indexOf('Was bleibt übrig?')>=0);
+ assert.ok(dashboard.indexOf('Was bleibt übrig?')<dashboard.indexOf('Fixkosten</h2>'),'monthly remainder must be visible before detailed breakdown');
+});

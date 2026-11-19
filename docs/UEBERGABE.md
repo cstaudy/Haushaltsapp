@@ -1067,3 +1067,8 @@ Im `public-demo/index.html` verlangt die Beleg-Bestätigungsansicht bei mehrdeut
 ## 2026-11-19 – Unabhängige isolierte Ausführung der Berechnungsfunktionen
 
 **Tatsächlich ausgeführt:** Die aktuellen Funktionen `extractReceipt` und `monthSummary` wurden direkt aus `public-demo/index.html` des Entwicklungszweigs geladen und in einer isolierten JavaScript-Ausführungsumgebung mit künstlichen Daten aufgerufen (nicht über GitHub Actions). Ergebnisse: **6/6 Belegfälle** (Supermarktsumme, Kartenzahlung, konkurrierende Summen, unbeschriftete Beträge, Wechselgeld, fehlender Betrag) und **6/6 Monatsfälle** (teilweise/vollständig bezahlte Fixkosten, Überzahlung, keine Einnahmen, Rückerstattung als Einnahme, anderer Monat) lieferten die erwarteten Ergebnisse. Bei der Monatsprüfung wurden dieselben erwarteten Centbeträge wie im Repository-Test verwendet. **Einschränkung:** kein `node --test` des gesamten Repository-Testfiles, kein Browser-/PWA-/iPhone-Test, kein Render-Build, keine CI-Freigabe; keine Produktivfreigabe. Nächster Schritt: vollständigen Node-Testlauf und anschließend Safari/iPhone-Tests ermöglichen.
+
+
+## 2026-11-19 – Monatsrest in der Dashboard-Reihenfolge nach oben gerückt
+
+Die bereits implementierte Karte „Was bleibt übrig?“ wird nun **vor** den detaillierten Fixkosten-/Variabel-Karten ausgegeben, damit die entscheidende Zahl auf dem iPhone nicht erst nach der Ausgabenverteilung erscheint. Ein statischer Test sichert die Reihenfolge. Weiterhin keine Live-Veröffentlichung; vollständiger Browser-/iPhone-Test offen.
