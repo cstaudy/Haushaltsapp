@@ -122,3 +122,11 @@ test('Receipt totals: realistic examples distinguish safe and ambiguous sums',()
   assert.equal(result.uncertain,item.uncertain,item.name);
  }
 });
+
+test('Dashboard distinguishes actual monthly saldo from unpaid fixed-cost reserve',()=>{
+ const html=fs.readFileSync(path.join(root,'public-demo/index.html'),'utf8');
+ assert.match(html,/openFixed=summary\.fixedOpen,afterOpenFixed=remaining-openFixed/);
+ assert.match(html,/Was bleibt übrig\?/);
+ assert.match(html,/Kein Kontostand und keine Garantie/);
+ assert.match(html,/Noch offene Fixkostenplanung/);
+});

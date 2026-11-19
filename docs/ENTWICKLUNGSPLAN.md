@@ -1070,3 +1070,8 @@ Im `public-demo/index.html` verlangt die Beleg-Bestätigungsansicht bei mehrdeut
 ## 2026-11-19 – Dynamische Beleg-Beispieltests ergänzt
 
 `scripts/pdf-render-integration.test.cjs` enthält nun einen ausführbaren Test der tatsächlich in `public-demo/index.html` definierten Beleg-Summenerkennung über isolierte VM-Auswertung. Künstliche Fälle: eindeutige Supermarktsumme, Kartenzahlung, konkurrierende Summen, fehlende Gesamtkennzeichnung, Wechselgeld und fehlender Betrag. Diese Fälle dienen als Regressionstest für die ausdrückliche Freigabe unsicherer OCR-Ergebnisse. **Noch nicht im Projekt-Testlauf ausgeführt**; bei Fehlern Heuristik korrigieren statt Testannahmen zu ignorieren. Kein Render-Deploy.
+
+
+## 2026-11-19 – Dashboard: Rest nach offenen Fixkosten
+
+`public-demo/index.html` zeigt nun „Was bleibt übrig?“ als **erfasste Einnahmen minus erfasste Ausgaben minus noch offene geplante Fixkosten** (`monthSummary.fixedOpen`). Der Ist-Monatssaldo bleibt separat sichtbar; Hinweis: kein Kontostand, keine Garantie über verfügbares Geld, fehlende Buchungen/Planungen nicht berücksichtigt. Bereits bezahlte und zugeordnete Fixkosten werden nicht nochmals als offene Planung abgezogen. Statischer Regressionstest ergänzt. **Testausführung und iPhone-Abnahme offen**, keine Live-Änderung.
