@@ -10,6 +10,7 @@ const source=fs.readFileSync(path.join(__dirname,'../mobile/src/pendingSync.js')
  .replace(/export async function /g,'async function ');
 function harness(){
  const rows=new Map(),secrets=new Map(),calls=[];
+ let blockWrite=null;
  const db={
   execAsync:async()=>{},
   withTransactionAsync:async fn=>fn(),
@@ -21,10 +22,10 @@ function harness(){
    throw Error('unexpected SQL: '+sql);
   }
  };
- const context={SQLite:{openDatabaseAsync:async()=>db},SecureStore:{getItemAsync:async k=>secrets.get(k)||null,setItemAsync:async(k,v)=>{secrets.set(k,v)},deleteItemAsync:async k=>{secrets.delete(k)}},Map,Set,Date,JSON,Error,Promise};
+ const context={SQLite:{openDatabaseAsync:async()=>db},SecureStore:{getItemAsync:async k=>secrets.get(k)||null,setItemAsync:async(k,v)=>{if(blockWrite)await blockWrite(k);secrets.set(k,v)},deleteItemAsync:async k=>{secrets.delete(k)}},Map,Set,Date,JSON,Error,Promise};
  vm.createContext(context);
  vm.runInContext(source+'\nthis.outbox={enqueuePending,replacePending,listPending,syncPending,reconcileReceipts};',context);
- return {...context.outbox,rows,secrets,calls};
+ return {...context.outbox,rows,secrets,calls,setBlockWrite:fn=>{blockWrite=fn}};
 }
 const uuid=n=>('00000000-0000-4000-8000-'+String(n).padStart(12,'0'));
 test('409 on one entry does not block unrelated writes but blocks dependent writes',async()=>{
@@ -71,4 +72,22 @@ test('failed secure staging retains original queued change',async()=>{
  await h.enqueuePending(owner,'personal_update',null,{request_id:uuid(11),entry_id:'a',changes:{expected_version:1}});
  await assert.rejects(h.replacePending(owner,uuid(11),'personal_update',null,{request_id:uuid(11),entry_id:'a',changes:{expected_version:2}}));
  assert.deepEqual((await h.listPending(owner)).map(item=>item.id),[uuid(11)]);
+});
+
+test('rebase holds lock while secure payload write is pending and blocks replay',async()=>{
+ const h=harness(),owner='racing';
+ await h.enqueuePending(owner,'personal_update',null,{request_id:uuid(12),entry_id:'a',changes:{expected_version:1}});
+ let release,started;
+ const begun=new Promise(resolve=>{started=resolve});
+ const gate=new Promise(resolve=>{release=resolve});
+ h.setBlockWrite(async key=>{if(key==='pending_'+uuid(13)){started();await gate}});
+ const replacement=h.replacePending(owner,uuid(12),'personal_update',null,{request_id:uuid(13),entry_id:'a',changes:{expected_version:2}});
+ await begun;
+ let calls=0;
+ await assert.rejects(h.syncPending(owner,{updatePersonalEntry:async()=>{calls++}}),/Bearbeitung der Warteschlange läuft/);
+ await assert.rejects(h.replacePending(owner,uuid(12),'personal_update',null,{request_id:uuid(14),entry_id:'a',changes:{expected_version:2}}),/Synchronisierung oder Bearbeitung läuft/);
+ assert.equal(calls,0);
+ release();
+ await replacement;
+ assert.deepEqual((await h.listPending(owner)).map(item=>item.id),[uuid(13)]);
 });
