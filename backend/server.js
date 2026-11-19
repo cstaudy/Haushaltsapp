@@ -151,6 +151,23 @@ async function handler(req,res){try{
  }
  const userId=auth(req);
  if(m==='POST'&&p==='/auth/logout'){const t=req.headers.authorization.slice(7);run('DELETE FROM sessions WHERE token_hash=?',digest(t));return send(res,200,{ok:true})}
+ if(m==='POST'&&p==='/auth/logout-all'){
+  const result=run('DELETE FROM sessions WHERE user_id=?',userId);
+  return send(res,200,{ok:true,revoked_sessions:result.changes});
+ }
+ if(m==='POST'&&p==='/auth/change-password'){
+  throttle('change-password:'+userId,5,3600000);
+  if(typeof b.current_password!=='string'||typeof b.new_password!=='string'||b.new_password.length<12||b.new_password.length>256||b.current_password===b.new_password)fail(400,'Aktuelles und neues, anderes Passwort (mindestens 12 Zeichen) erforderlich');
+  const account=query('SELECT password_hash FROM users WHERE id=?',userId);
+  if(!account||!checkPassword(b.current_password,account.password_hash))fail(403,'Aktuelles Passwort ungültig');
+  db.exec('BEGIN IMMEDIATE');
+  try{
+   run('UPDATE users SET password_hash=? WHERE id=?',hashPassword(b.new_password),userId);
+   run('DELETE FROM sessions WHERE user_id=?',userId);
+   db.exec('COMMIT');
+  }catch(e){db.exec('ROLLBACK');throw e}
+  return send(res,200,{ok:true,login_required:true});
+ }
  if(m==='GET'&&p==='/me'){const u=query('SELECT id,email FROM users WHERE id=?',userId);return send(res,200,u)}
  if(m==='POST'&&p==='/households'){
   if(!requireString(b.name,100))fail(400,'Haushaltsname fehlt');const id=uid();db.exec('BEGIN IMMEDIATE');try{if(pilotEmails&&query('SELECT 1 FROM households LIMIT 1'))fail(409,'Im privaten Test ist nur ein gemeinsamer Haushalt erlaubt');run('INSERT INTO households VALUES(?,?,?)',id,b.name.trim(),userId);run('INSERT INTO members VALUES(?,?,?)',id,userId,'owner');db.exec('COMMIT')}catch(e){db.exec('ROLLBACK');throw e}return send(res,201,{id,name:b.name.trim()});
