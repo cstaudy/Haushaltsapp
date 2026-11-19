@@ -266,3 +266,18 @@ test('offline write waits for a slow receipt check and is preserved',async()=>{
  release();await checking;await queued;
  assert.deepEqual((await h.listPending(owner)).map(x=>x.id),[uuid(37)]);
 });
+
+test('waiting write proceeds after a failed secure-store staging attempt',async()=>{
+ const h=harness(),owner='failed-stage-wait';
+ let release,started;
+ const entered=new Promise(resolve=>{started=resolve});
+ const gate=new Promise(resolve=>{release=resolve});
+ h.setBlockWrite(async key=>{if(key==='pending_'+uuid(38)){started();await gate;throw new Error('secure store unavailable')}});
+ const failed=h.enqueuePending(owner,'personal',null,{request_id:uuid(38),amount_cents:100});
+ await entered;
+ const next=h.enqueuePending(owner,'personal',null,{request_id:uuid(39),amount_cents:200});
+ release();
+ await assert.rejects(failed,/secure store unavailable/);
+ await next;
+ assert.deepEqual((await h.listPending(owner)).map(item=>item.id),[uuid(39)]);
+});
