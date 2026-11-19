@@ -37,6 +37,10 @@ Die öffentliche Render-Vorschau ist eine statische Browser-App; sie ist **kein*
 17. **Kontowechsel:** Abmelden, danach offline starten. Weder Offline-Zähler noch Haushaltsdetails des vorherigen Kontos dürfen angezeigt werden.
 18. **Bestätigungsfehler:** Bei gültigem Snapshot und vorübergehendem Ausfall von `/sync/receipts` darf die Anmeldung bestehen bleiben. Bei 401/403 dagegen keine unbestätigten Haushaltsdaten anzeigen.
 
+19. **Paralleles Vormerken:** Während eine Buchung noch synchronisiert wird, eine weitere Buchung erfassen. Die neue Buchung muss nach der laufenden Aktion lokal gespeichert werden; es darf keine stille Verwerfung oder doppelte Übertragung geben.
+20. **Speicherfehler während Vormerken:** Einen Fehler beim Schreiben in den geschützten Gerätespeicher simulieren. Die fehlgeschlagene Buchung muss als Fehler sichtbar bleiben; ein nachfolgender Auftrag darf nicht dauerhaft an einer gesperrten Warteschlange hängen.
+21. **Langsame Serverbestätigungen:** Während der Prüfung von Synchronisierungsbestätigungen einen weiteren Auftrag vormerken. Die bestätigten alten Aufträge werden entfernt, der neue bleibt erhalten.
+
 Diese Tests sind **noch nicht auf realen iPhones abgenommen**. Die lokale Offline-Ansicht zeigt bewusst nur Warteschlangen-Metadaten, keine vollständig offline nutzbare Haushaltsbuchführung.
 
 ## Protokoll je Testfall
