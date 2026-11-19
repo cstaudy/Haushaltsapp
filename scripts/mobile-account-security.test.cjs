@@ -118,3 +118,21 @@ test('failed queue operation is identified and no other account inbox is retaine
  assert.match(clear,/setEmail\(''\)/);
  assert.match(clear,/setSetupCode\(''\)/);
 });
+
+test('offline start exposes only account-scoped queue count and no cached household data',()=>{
+ assert.match(app,/const LAST_VERIFIED_OWNER_KEY=/);
+ assert.match(app,/await SecureStore\.setItemAsync\(LAST_VERIFIED_OWNER_KEY,String\(identity\.id\)\)/);
+ assert.match(app,/await SecureStore\.setItemAsync\(LAST_VERIFIED_OWNER_KEY,String\(r\.user\.id\)\)/);
+ assert.match(app,/setOfflineQueueCount\(await countPending\(lastOwner\)\)/);
+ assert.match(app,/keine Buchungsdetails oder Haushaltsdaten ohne erneute Serverprüfung/);
+ assert.match(app,/await SecureStore\.deleteItemAsync\(LAST_VERIFIED_OWNER_KEY\)/);
+ assert.doesNotMatch(app,/setHouseholds\(.*cached/i);
+});
+test('conflict markers are restored on restart and queue refresh',()=>{
+ const pending=fs.readFileSync(path.join(__dirname,'../mobile/src/pendingSync.js'),'utf8');
+ assert.match(pending,/CREATE TABLE IF NOT EXISTS pending_conflicts/);
+ assert.match(pending,/export async function listSyncConflicts\(owner\)/);
+ assert.match(pending,/knownConflicts\.has\(item\.id\)/);
+ assert.match(app,/setSyncConflicts\(await listSyncConflicts\(identity\.id\)\)/);
+ assert.match(app,/const conflicts=await listSyncConflicts\(id\)/);
+});
