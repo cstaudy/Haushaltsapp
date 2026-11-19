@@ -84,7 +84,7 @@ for(const [,code] of ocrTestHtml.matchAll(/<script>([\s\S]*?)<\/script>/g))new v
 const publicWorker=publicRead('service-worker.js');
 const publicManifest=JSON.parse(publicRead('manifest.webmanifest'));
 assert.equal(publicManifest.display,'standalone');
-assert.match(publicHtml,/erfundenen Beispieldaten/);
+assert.match(publicHtml,/erfundene oder anonymisierte Dokumente/);
 assert.match(publicHtml,/data-tab="home"[^>]*>.*Übersicht/);
 assert.match(publicHtml,/data-tab="entries"[^>]*>.*Finanzen/);
 assert.match(publicHtml,/data-tab="more"[^>]*>.*Mehr/);
