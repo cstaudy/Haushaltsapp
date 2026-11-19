@@ -1,5 +1,7 @@
 # Entwicklungsplan – geschlossener iPhone-Pilot
 
+> **v4-Testlauf 2026-11-19:** [PHASE1-V4-TESTLAUF-20-FAELLE.md](PHASE1-V4-TESTLAUF-20-FAELLE.md): 20/20 lokale Node-Tests mit rekonstruierten Kopien der GitHub-Dateien erfolgreich; 4 neue Pakettests im Branch committed (`cff7a463`). Kein GitHub-CI-/iPhone-Test und kein Bytevergleich. Sicherheitslücken: fehlende authentifizierte Integrität/Verschlüsselung, unvollständige Schema-Prüfung und noch keine sichere Schreib-Restore-Logik. **Nächster Schritt:** isolierter Restore-Plan und Fehler-/Rollback-Tests. Kein Deploy.
+
 > **Implementierung 2026-11-19:** [PHASE1-BACKUP-V4-IMPLEMENTIERUNG.md](PHASE1-BACKUP-V4-IMPLEMENTIERUNG.md): Isoliertes v4-Paket für Haushaltsdaten, Belegfotos und CSV/TXT-Dokumente sowie 8 neue Testfälle committed (`7f3b3ffc`, `886e36eb`). **Neue Tests noch nicht ausgeführt**, keine UI-Anbindung, keine Restore-Schreiblogik, keine Verschlüsselung, kein Deploy. Als Nächstes: Tests ausführen, Validator härten, Restore sicher planen.
 
 > **Testnachweis 2026-11-19:** [PHASE1-TESTNACHWEIS-DOKUMENT-CODEC.md](PHASE1-TESTNACHWEIS-DOKUMENT-CODEC.md): Die aus GitHub gelesenen Codec-/Testdateien wurden lokal unter Node.js 22.16.0 ausgeführt: **8 bestanden, 0 fehlgeschlagen**. Kein GitHub-CI-, Browser- oder Gerätetest; noch keine UI-Integration oder vollständige Sicherung. Nächster Schritt: isolierte v4-Paketlogik für Haushaltsdaten + Fotos + Dokumente, anschließend Roundtrip-Tests.
