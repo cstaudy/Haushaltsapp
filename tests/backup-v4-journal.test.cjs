@@ -1,0 +1,25 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict');
+const {create}=require('../public-demo/backup-v4-journal.js');
+// A minimal asynchronous IndexedDB contract fake; not a real browser test.
+function fakeIDB(){
+ const data=new Map();let fail=false;
+ const indexedDB={open(){const req={result:null,error:null};queueMicrotask(()=>{
+  const db={objectStoreNames:{contains:()=>true},createObjectStore(){},close(){},transaction(_store,mode){
+   const tx={error:null,oncomplete:null,onerror:null,onabort:null,abort(){this.error=Error('aborted');queueMicrotask(()=>this.onabort?.())},objectStore(){return {
+    get(k){return request(()=>data.get(k))},put(v,k){return request(()=>{if(fail)throw Error('QuotaExceededError');data.set(k,structuredClone(v));return k})},delete(k){return request(()=>{data.delete(k)})}
+   }}};
+   function request(fn){const r={result:null,error:null,onsuccess:null,onerror:null};queueMicrotask(()=>{try{r.result=fn();r.onsuccess?.();queueMicrotask(()=>tx.oncomplete?.())}catch(e){r.error=e;tx.error=e;r.onerror?.();queueMicrotask(()=>tx.onerror?.())}});return r}
+   return tx
+  }};
+  req.result=db;req.onsuccess?.()
+ });return req}};
+ return {indexedDB,failWrites:v=>{fail=v},data};
+}
+const record=()=>({version:1,status:'pending',snapshots:{photos:[],documents:[],household:{data:{},archive:[]}}});
+test('read empty journal',async()=>{const x=fakeIDB();assert.equal(await create(x).read(),null)});
+test('save and read after creating a second adapter',async()=>{const x=fakeIDB();await create(x).save(record());assert.deepEqual(await create(x).read(),record())});
+test('clear removes journal',async()=>{const x=fakeIDB(),j=create(x);await j.save(record());await j.clear();assert.equal(await j.read(),null)});
+test('write failure rejects and does not report success',async()=>{const x=fakeIDB(),j=create(x);x.failWrites(true);await assert.rejects(j.save(record()),/QuotaExceededError/);assert.equal(await j.read(),null)});
+test('invalid record rejected before write',async()=>{const x=fakeIDB();await assert.rejects(create(x).save({status:'wrong'}),/Ungültiges/);assert.equal(x.data.size,0)});
+test('missing IndexedDB rejected',()=>assert.throws(()=>create({}),/nicht verfügbar/));
