@@ -333,3 +333,30 @@ test('mismatched protected request ID cannot be replayed as another operation',a
  await assert.rejects(h.listPending(owner),/stimmt nicht überein/);
  assert.equal(await h.countPending(owner),1);
 });
+
+test('receipt response with a valid ID followed by an unknown ID removes neither',async()=>{
+ const h=harness(),owner='receipt-atomic-validate';
+ await h.enqueuePending(owner,'personal',null,{request_id:uuid(46),amount_cents:100});
+ await h.enqueuePending(owner,'personal',null,{request_id:uuid(47),amount_cents:200});
+ let writes=0;
+ const result=await h.syncPending(owner,{
+  getSyncReceipts:async()=>({acknowledged:[uuid(46),uuid(48)]}),
+  addPersonalEntry:async()=>{writes++}
+ });
+ assert.equal(result.sent,0);
+ assert.equal(result.remaining,2);
+ assert.match(result.error.message,/Unbekannte Synchronisierungsbestätigung/);
+ assert.equal(writes,0);
+ assert.deepEqual((await h.listPending(owner)).map(x=>x.id),[uuid(46),uuid(47)]);
+});
+test('duplicate receipt ID cannot partially acknowledge a pending batch',async()=>{
+ const h=harness(),owner='receipt-duplicate';
+ await h.enqueuePending(owner,'personal',null,{request_id:uuid(49),amount_cents:100});
+ const result=await h.syncPending(owner,{
+  getSyncReceipts:async()=>({acknowledged:[uuid(49),uuid(49)]}),
+  addPersonalEntry:async()=>{throw new Error('must not replay')}
+ });
+ assert.equal(result.remaining,1);
+ assert.match(result.error.message,/Unbekannte Synchronisierungsbestätigung/);
+ assert.equal(await h.countPending(owner),1);
+});
