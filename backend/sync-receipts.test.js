@@ -29,6 +29,15 @@ test('receipts survive lost responses and deletes, remain private, and reject ma
   assert.equal(own.status,200);assert.deepEqual(own.data.acknowledged,[createKey,updateKey,deleteKey]);
   const other=await call('POST','/sync/receipts',b,{request_ids:keys});
   assert.equal(other.status,200);assert.deepEqual(other.data.acknowledged,[]);
+  const hid=(await call('POST','/households',a,{name:'Receipts household'})).data.id;
+  const sharedCreate=key(),sharedEdit=key(),sharedDelete=key();
+  const shared=await call('POST',`/households/${hid}/entries`,a,{request_id:sharedCreate,visibility:'shared',amount_cents:500,booked_on:'2026-11-19'});
+  assert.equal(shared.status,201);
+  const entry=`/households/${hid}/entries/${shared.data.id}`;
+  assert.equal((await call('PATCH',entry,a,{request_id:sharedEdit,expected_version:1,amount_cents:800})).status,200);
+  assert.equal((await call('POST',entry+'/delete',a,{request_id:sharedDelete,expected_version:2})).status,200);
+  assert.deepEqual((await call('POST','/sync/receipts',a,{request_ids:[sharedCreate,sharedEdit,sharedDelete]})).data.acknowledged,[sharedCreate,sharedEdit,sharedDelete]);
+  assert.deepEqual((await call('POST','/sync/receipts',b,{request_ids:[sharedCreate,sharedEdit,sharedDelete]})).data.acknowledged,[]);
   for(const bad of [[createKey,createKey],[null],[undefined],['bad'],Array(101).fill(unknownKey),{},'bad']){
    assert.equal((await call('POST','/sync/receipts',a,{request_ids:bad})).status,400);
   }
