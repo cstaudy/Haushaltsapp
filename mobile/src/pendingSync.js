@@ -54,6 +54,8 @@ export async function syncPending(owner,api){
    }catch(error){
     return {sent,remaining:pending.length-sent,error:{
      status:error.status||null,
+     request_id:item.id,
+     kind:item.kind,
      message:error.message||'Übertragung fehlgeschlagen'
     }};
    }
