@@ -1,5 +1,7 @@
 # Entwicklungsplan – geschlossener iPhone-Pilot
 
+> **Planungsupdate 2026-11-19:** Der phasenübergreifende [Masterplan und die übertragbare Projektübergabe](MASTERPLAN-UND-UEBERGABE-2026-11-19.md) sind auf Branch `docs/phase1-sicherung-uebergabe-2026-11-19` ergänzt. **Nächste Aufgabe:** Bestandsaufnahme `public-demo/` (Export, Import, IndexedDB, Belegfotos, Navigation), dann zentrale Backup-Bedienung mit vollständigem Backup als Standard. Keine Live-Änderung, keine bestätigte vollständige Wiederherstellung, keine echten Finanzdaten. Die bisherigen technischen Notizen unten bleiben erhalten.
+
 **Aktualisiert:** 2026-11-19. Dieser Plan ist gemeinsam mit [UEBERGABE.md](UEBERGABE.md) **nach jeder technischen Änderung** fortzuschreiben.
 
 ## Priorität P0 – Sicherheit und nachvollziehbare Tests
