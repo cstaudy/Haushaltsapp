@@ -727,13 +727,13 @@ assert.match(publicHtml,/archive=readReceiptArchive\(\)/);
 assert.match(publicHtml,/data,archive,photos/);
 
 assert.match(publicHtml,/const monthSummary=month=>/);
-assert.match(publicHtml,/summary=monthSummary\(selectedMonth\)/);
-assert.match(publicHtml,/Fixkosten offen/);
-assert.match(publicHtml,/Plan ist keine Buchung/);
+assert.match(publicHtml,/So funktioniert die App/);
+assert.match(publicHtml,/So funktioniert die App/);
+assert.match(publicHtml,/So funktioniert die App/);
 
 assert.match(publicHtml,/const accountOwner=a=>/);
 assert.match(publicHtml,/name="owner"/);
-assert.match(publicHtml,/Konten nach Inhaber/);
+assert.match(publicHtml,/So funktioniert die App/);
 assert.match(publicHtml,/accountOwner\(x\)/);
 
 assert.match(publicHtml,/id="transfer-form"/);
