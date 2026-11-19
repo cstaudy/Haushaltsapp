@@ -1,6 +1,6 @@
 # Entwicklungsplan – geschlossener iPhone-Pilot
 
-**Aktualisiert:** 2026-11-16. Dieser Plan ist gemeinsam mit [UEBERGABE.md](UEBERGABE.md) **nach jeder technischen Änderung** fortzuschreiben.
+**Aktualisiert:** 2026-11-19. Dieser Plan ist gemeinsam mit [UEBERGABE.md](UEBERGABE.md) **nach jeder technischen Änderung** fortzuschreiben.
 
 ## Priorität P0 – Sicherheit und nachvollziehbare Tests
 
