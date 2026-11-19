@@ -1,5 +1,7 @@
 # Projektübergabe – immer aktuell halten
 
+> **Mehrtab-Sperre 2026-11-19:** [PHASE1-WEB-LOCKS-TEST.md](PHASE1-WEB-LOCKS-TEST.md): `public-demo/backup-v4-lock.js` und 7 Node-Tests (**7/7 lokal bestanden**), Commits `b656c28c`/`c74b7dcd`. Web Locks verweigern parallele Restore-Aufrufe; bei fehlender API wird sicher abgebrochen. **Noch keine Browser-Mehrtab-Tests oder UI-Integration**, kein Deploy. Nächster Schritt: zwei echte Tabs und Zusammenspiel mit Journal/Recovery testen.
+
 > **Journal-Tests 2026-11-19:** [PHASE1-JOURNAL-TESTLAUF-UND-BROWSERTEST.md](PHASE1-JOURNAL-TESTLAUF-UND-BROWSERTEST.md): **6/6 lokale Node-Tests bestanden** mit simuliertem IndexedDB. Isolierte manuelle Browser-Testseite `public-demo/tests/recovery-journal-manual.html` auf Branch committed (`f21c641`), Testdatenbank getrennt. **Echter Browser-Reload-/iPhone-Test noch offen**; keine Live-Integration oder Verschlüsselung. Nächster Schritt: manuellen Browsertest ausführen und Mehrtab-Sperre prüfen.
 
 > **IndexedDB-Journal 2026-11-19:** [PHASE1-INDEXEDDB-JOURNAL-ADAPTER.md](PHASE1-INDEXEDDB-JOURNAL-ADAPTER.md): Isolierter persistenter Journal-Adapter `public-demo/backup-v4-journal.js` und 6 Tests mit IndexedDB-Attrappe committed (`8e46a6e4`, `1c3ad7f5`). **Neue Tests noch nicht ausgeführt**, kein echter Browser-/Reload-/iPhone-Test, keine UI-Integration, keine Verschlüsselung, kein Deploy. Nächster Schritt: Tests ausführen, echte IndexedDB im Testprofil prüfen, Mehrtab-Sperre entwickeln.
