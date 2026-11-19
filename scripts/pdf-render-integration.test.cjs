@@ -91,3 +91,34 @@ test('Uncertain receipt total requires explicit review before saving',()=>{
  assert.match(html,/scanDraft\.uncertain&&fd\.get\('uncertainAmountVerified'\)!=='yes'/);
  assert.match(html,/Der erkannte Betrag ist unsicher/);
 });
+
+test('Receipt totals: realistic examples distinguish safe and ambiguous sums',()=>{
+ const vm=require('node:vm');
+ const html=fs.readFileSync(path.join(root,'public-demo/index.html'),'utf8');
+ const begin=html.indexOf('const extractReceipt=text=>');
+ const end=html.indexOf(";\ndocument.addEventListener('click'",begin);
+ assert.ok(begin>=0&&end>begin,'receipt extractor source found');
+ const source=html.slice(begin,end+1);
+ const parseMoney=value=>{
+  const normalized=String(value).replace(/\s/g,'').replace(/\.(?=\d{3},)/g,'').replace(',','.');
+  if(!/^\d+(?:\.\d{2})$/.test(normalized))return null;
+  return Math.round(Number(normalized)*100);
+ };
+ const sandbox={parseMoney,suggestReceiptCategory:()=>({category:'Lebensmittel',reason:'Test',uncertain:false}),data:{categories:['Lebensmittel']}};
+ const extract=vm.runInNewContext(source+'\nextractReceipt',sandbox,{timeout:1000});
+ const cases=[
+  {name:'single supermarket total',text:'TESTMARKT\nMilch 2,50\nBrot 1,80\nGESAMT 4,30\nMwSt 0,39',amount:430,uncertain:false},
+  {name:'card payment is not a second total',text:'TESTMARKT\nSUMME 14,20\nKARTENZAHLUNG 14,20',amount:1420,uncertain:false},
+  {name:'competing totals',text:'TESTMARKT\nGESAMT 14,20\nZU ZAHLEN 12,20',uncertain:true},
+  {name:'no labelled total',text:'TESTMARKT\nBrot 2,50\nMilch 1,20',uncertain:true},
+  {name:'change not used as total',text:'TESTMARKT\nSUMME 7,80\nGEGEBEN 10,00\nWECHSELGELD 2,20',amount:780,uncertain:false},
+  {name:'no valid amount',text:'TESTMARKT\nVielen Dank',none:true}
+ ];
+ for(const item of cases){
+  const result=extract(item.text);
+  if(item.none){assert.equal(result,null,item.name);continue}
+  assert.ok(result,item.name);
+  if(item.amount!==undefined)assert.equal(result.amount,item.amount,item.name);
+  assert.equal(result.uncertain,item.uncertain,item.name);
+ }
+});

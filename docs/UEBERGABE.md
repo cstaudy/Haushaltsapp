@@ -1047,3 +1047,8 @@ Neue Datei `docs/PRODUKTSTRATEGIE-UND-QUALITAET.md`: Produktvision, Inspirations
 ## 2026-11-19 – Unsichere Kassenbonbeträge explizit prüfen
 
 Im `public-demo/index.html` verlangt die Beleg-Bestätigungsansicht bei mehrdeutiger Summenerkennung nun eine separate Pflichtbestätigung, dass der Betrag mit dem Originalbeleg verglichen wurde. Zusätzlich prüft der Submit-Handler dieses Feld unabhängig von der Browser-Formvalidierung; ohne Bestätigung wird keine Buchung angelegt. Statischer Regressionstest in `scripts/pdf-render-integration.test.cjs` ergänzt. **Noch nicht durch einen ausgeführten Testlauf verifiziert**, Live-App unverändert.
+
+
+## 2026-11-19 – Dynamische Beleg-Beispieltests ergänzt
+
+`scripts/pdf-render-integration.test.cjs` enthält nun einen ausführbaren Test der tatsächlich in `public-demo/index.html` definierten Beleg-Summenerkennung über isolierte VM-Auswertung. Künstliche Fälle: eindeutige Supermarktsumme, Kartenzahlung, konkurrierende Summen, fehlende Gesamtkennzeichnung, Wechselgeld und fehlender Betrag. Diese Fälle dienen als Regressionstest für die ausdrückliche Freigabe unsicherer OCR-Ergebnisse. **Noch nicht im Projekt-Testlauf ausgeführt**; bei Fehlern Heuristik korrigieren statt Testannahmen zu ignorieren. Kein Render-Deploy.
