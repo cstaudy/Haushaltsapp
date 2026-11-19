@@ -188,7 +188,7 @@ assert.match(publicHtml,/id="fixed-month"/);
 assert.match(publicHtml,/Ohne Datum · nicht in Monatssummen/);
 assert.match(publicHtml,/Fixkostenpläne zählen hier nicht als Zahlung/);
 
-assert.match(publicHtml,/source:'receipt',photoStored,\.\.\.\(fixedId\?/);
+assert.match(publicHtml,/source:'receipt',photoStored,receiptImportedAt:photoStored\?new Date\(\)\.toISOString\(\):null,\.\.\.\(fixedId\?/);
 assert.match(publicHtml,/Fixkostenpläne können nur Ausgaben zugeordnet werden/);
 assert.match(publicHtml,/d.getMonth\(\)\+1/);
 
