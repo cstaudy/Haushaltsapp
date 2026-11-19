@@ -9,14 +9,16 @@ const source=fs.readFileSync(path.join(__dirname,'../mobile/src/pendingSync.js')
  .replace("import * as SecureStore from 'expo-secure-store';",'')
  .replace(/export async function /g,'async function ');
 function harness(){
- const rows=new Map(),secrets=new Map(),calls=[];
+ const rows=new Map(),secrets=new Map(),conflictRows=new Map(),calls=[];
  let blockWrite=null;
  const db={
   execAsync:async()=>{},
   withTransactionAsync:async fn=>fn(),
   getFirstAsync:async(sql,id)=>rows.get(id)||null,
-  getAllAsync:async(sql,owner)=>[...rows.values()].filter(r=>r.owner===owner).sort((a,b)=>a.created_at.localeCompare(b.created_at)||a.id.localeCompare(b.id)),
+  getAllAsync:async(sql,owner)=>sql.includes('FROM pending_conflicts')?[...conflictRows.values()].filter(r=>r.owner===owner):[...rows.values()].filter(r=>r.owner===owner).sort((a,b)=>a.created_at.localeCompare(b.created_at)||a.id.localeCompare(b.id)),
   runAsync:async(sql,...args)=>{
+   if(sql.startsWith('INSERT OR IGNORE INTO pending_conflicts')){const [request_id,owner,kind]=args;conflictRows.set(request_id,{request_id,owner,kind});return {changes:1}}
+   if(sql.startsWith('DELETE FROM pending_conflicts')){const [owner,id]=args;const match=conflictRows.get(id);if(match&&match.owner===owner){conflictRows.delete(id);return {changes:1}}return {changes:0}}
    if(sql.startsWith('INSERT INTO pending')){const [id,owner,kind,household_id,payload,created_at]=args;rows.set(id,{id,owner,kind,household_id,payload,created_at});return {changes:1}}
    if(sql.startsWith('DELETE FROM pending')){const [owner,id]=args;const match=rows.get(id);if(match&&match.owner===owner){rows.delete(id);return {changes:1}}return {changes:0}}
    throw Error('unexpected SQL: '+sql);
@@ -24,8 +26,8 @@ function harness(){
  };
  const context={SQLite:{openDatabaseAsync:async()=>db},SecureStore:{getItemAsync:async k=>secrets.get(k)||null,setItemAsync:async(k,v)=>{if(blockWrite)await blockWrite(k);secrets.set(k,v)},deleteItemAsync:async k=>{secrets.delete(k)}},Map,Set,Date,JSON,Error,Promise};
  vm.createContext(context);
- vm.runInContext(source+'\nthis.outbox={enqueuePending,replacePending,discardPending,listPending,syncPending,reconcileReceipts};',context);
- return {...context.outbox,syncPending:(owner,api)=>context.outbox.syncPending(owner,{getSyncReceipts:async()=>({acknowledged:[]}),...api}),rows,secrets,calls,setBlockWrite:fn=>{blockWrite=fn}};
+ vm.runInContext(source+'\nthis.outbox={enqueuePending,replacePending,discardPending,listPending,listSyncConflicts,syncPending,reconcileReceipts};',context);
+ return {...context.outbox,syncPending:(owner,api)=>context.outbox.syncPending(owner,{getSyncReceipts:async()=>({acknowledged:[]}),...api}),rows,secrets,conflictRows,calls,setBlockWrite:fn=>{blockWrite=fn}};
 }
 const uuid=n=>('00000000-0000-4000-8000-'+String(n).padStart(12,'0'));
 test('409 on one entry does not block unrelated writes but blocks dependent writes',async()=>{
@@ -134,4 +136,30 @@ test('receipt recovery is serialized with replay and never resends acknowledged 
  assert.equal(result.sent,1);
  assert.deepEqual(calls,[uuid(18)]);
  assert.equal((await h.listPending(owner)).length,0);
+});
+
+test('409 conflict survives a new replay and blocks only dependent writes',async()=>{
+ const h=harness(),owner='persist';
+ await h.enqueuePending(owner,'personal_update',null,{request_id:uuid(20),entry_id:'a',changes:{expected_version:1}});
+ let calls=0;
+ await h.syncPending(owner,{updatePersonalEntry:async()=>{calls++;throw Object.assign(new Error('stale'),{status:409})}});
+ assert.equal(calls,1);
+ assert.equal((await h.listSyncConflicts(owner)).length,1);
+ await h.enqueuePending(owner,'personal_update',null,{request_id:uuid(21),entry_id:'a',changes:{expected_version:2}});
+ await h.enqueuePending(owner,'personal_update',null,{request_id:uuid(22),entry_id:'b',changes:{expected_version:1}});
+ const sent=[];
+ const result=await h.syncPending(owner,{updatePersonalEntry:async id=>{sent.push(id)}});
+ assert.deepEqual(sent,['b']);
+ assert.equal(result.error.status,409);
+ assert.equal(result.sent,1);
+ assert.deepEqual((await h.listPending(owner)).map(item=>item.id),[uuid(20),uuid(21)]);
+ await h.discardPending(owner,uuid(20));
+ assert.equal((await h.listSyncConflicts(owner)).length,0);
+});
+test('rebase removes the old persisted conflict marker',async()=>{
+ const h=harness(),owner='rebase-marker';
+ await h.enqueuePending(owner,'personal_update',null,{request_id:uuid(23),entry_id:'a',changes:{expected_version:1}});
+ await h.syncPending(owner,{updatePersonalEntry:async()=>{throw Object.assign(new Error('stale'),{status:409})}});
+ await h.replacePending(owner,uuid(23),'personal_update',null,{request_id:uuid(24),entry_id:'a',changes:{expected_version:2}});
+ assert.equal((await h.listSyncConflicts(owner)).length,0);
 });
