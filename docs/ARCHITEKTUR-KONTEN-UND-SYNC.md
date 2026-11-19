@@ -35,3 +35,11 @@ Stand: 2026-11-19. Dieses Dokument beschreibt **geplante** Produktionsarchitektu
 ## Nicht tun
 
 Keine Passwörter in `localStorage`, keine öffentliche offene Registrierung, keine Nutzung der projektfremden Datenbank, kein automatisches Teilen historischer Daten, keine Produktiv-Freigabe allein auf Basis eines erfolgreichen statischen Render-Builds.
+
+## Implementierungsschritt: Sitzungsverwaltung (2026-11-19)
+
+- Entwicklungsbackend: `POST /auth/logout-all` widerruft alle Sessions eines angemeldeten Benutzers, inklusive der anfragenden Sitzung.
+- Entwicklungsbackend: `POST /auth/change-password` prüft das bisherige Passwort, verlangt ein anderes Passwort mit mindestens zwölf Zeichen, aktualisiert den Passwort-Hash transaktional und widerruft alle Sessions. Danach ist erneute Anmeldung nötig.
+- Mobile Entwicklungs-API enthält Methoden für beide Aktionen. Ein fertiger sichtbarer Konto-Einstellungsbildschirm und ein produktiv betriebenes Backend sind **noch nicht** vorhanden.
+- `backend/session-security.test.js` prüft falsche Passwörter, schwache neue Passwörter, parallele Sessions, Passwortwechsel und geräteübergreifenden Widerruf. In die Backend-Test-Suite aufgenommen.
+- Diese Funktionen laufen **nicht** auf der statischen Render-Website; der Render-Build testet nur die Backend-Implementierung.
