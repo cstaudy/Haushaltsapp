@@ -1,5 +1,7 @@
 # Projektübergabe – immer aktuell halten
 
+> **Prüfung 2026-11-19 – dokumentierte Backup-Lücke:** [PHASE1-BACKUP-VOLLSTAENDIGKEITSMATRIX.md](PHASE1-BACKUP-VOLLSTAENDIGKEITSMATRIX.md) belegt separate IndexedDB `haushaltsapp-demo-statement-docs-v1` für CSV/TXT-Kontoauszüge; JSON-Backup v1/v3 exportiert diese **nicht**, Restore importiert sie nicht. Nächster technischer Schritt: versioniertes vollständiges Backup inklusive Dokumenten (v4), sichere Wiederherstellung, synthetische Tests. Nur Code gelesen, **kein Test/Deploy**, keine Live-Daten verändert.
+
 > **Bestandsaufnahme 2026-11-19:** [PHASE1-BESTANDSAUFNAHME-2026-11-19.md](PHASE1-BESTANDSAUFNAHME-2026-11-19.md) dokumentiert Quellcode-Befunde: Haushaltsdaten in localStorage, Belegfotos in IndexedDB, JSON-v1-Export ohne Fotos, JSON-v3-Fotoexport mit Archiv, Restore mit Rückfrage und nicht-atomarem Rollback. **Offen:** Dokumentenmodul, vollständige Datenmatrix, Verschlüsselung, synthetischer Roundtrip und zweites Gerät. Keine Tests/Deploys in diesem Schritt.
 
 > **Planungsupdate 2026-11-19:** Der phasenübergreifende [Masterplan und die übertragbare Projektübergabe](MASTERPLAN-UND-UEBERGABE-2026-11-19.md) sind auf Branch `docs/phase1-sicherung-uebergabe-2026-11-19` ergänzt. **Nächste Aufgabe:** Bestandsaufnahme `public-demo/` (Export, Import, IndexedDB, Belegfotos, Navigation), dann zentrale Backup-Bedienung mit vollständigem Backup als Standard. Keine Live-Änderung, keine bestätigte vollständige Wiederherstellung, keine echten Finanzdaten. Die bisherigen technischen Notizen unten bleiben erhalten.
