@@ -30,13 +30,22 @@ async function clearAccountSession(){
 }
 async function refreshPending(id=userId){if(!id)return;const items=await listPending(id);setPendingItems(items);setPendingCount(items.length)}
 async function reload(){
- const [householdList,privateList]=await Promise.all([api.listHouseholds(),api.listPersonalEntries()]);
- const byHousehold={};
- // Only reconcile household entries after a successful, authorized server read.
- for(const h of householdList)byHousehold[h.id]=await api.listHouseholdEntries(h.id);
- if(userId)await reconcilePending(userId,privateList,byHousehold);
- setHouseholds(householdList);setPersonalEntries(privateList);
- if(selectedRef.current&&byHousehold[selectedRef.current])setEntries(byHousehold[selectedRef.current]);
+ // Fetch all authorized lists in one server-side permission-checked snapshot.
+ // Never merge a removed household with cached entries from a prior membership.
+ const snapshot=await api.getSyncSnapshot();
+ if(snapshot.snapshot_version!==1||!Array.isArray(snapshot.households)||!Array.isArray(snapshot.personal_entries)||!Array.isArray(snapshot.shared_entries))throw new Error('Unbekanntes Synchronisierungsformat');
+ const allowed=new Set(snapshot.households.map(h=>h.id));
+ const byHousehold=Object.create(null);
+ for(const group of snapshot.shared_entries){
+  if(!allowed.has(group.household_id)||!Array.isArray(group.entries))throw new Error('Ungültige Haushaltsdaten vom Server');
+  byHousehold[group.household_id]=group.entries;
+ }
+ if(snapshot.households.some(h=>!Object.hasOwn(byHousehold,h.id)))throw new Error('Unvollständiger Haushalts-Snapshot');
+ if(userId)await reconcilePending(userId,snapshot.personal_entries,byHousehold);
+ setHouseholds(snapshot.households);setPersonalEntries(snapshot.personal_entries);
+ if(selectedRef.current&&!allowed.has(selectedRef.current)){
+  selectedRef.current=null;setSelected(null);setEntries([]);setMembers([]);
+ }else if(selectedRef.current)setEntries(byHousehold[selectedRef.current]);
  await refreshPending();
 }
 async function synchronize(silent=false){
@@ -46,7 +55,7 @@ async function synchronize(silent=false){
   const result=await syncPending(userId,api);
   setSyncIssue(result.error);
   await reload();
-  if(selectedRef.current)await loadEntries(selectedRef.current);
+  // reload() already refreshed the selected household from the same authorized snapshot.
   if(!silent){
    if(result.error)Alert.alert('Synchronisierung unvollständig',result.sent+' übertragen, '+result.remaining+' offen. '+(result.error.status===401?'Bitte erneut anmelden.':result.error.status===403?'Zugriff auf den Haushalt prüfen.':result.error.status===409?'Buchungskonflikt prüfen. Änderungen nicht automatisch verwerfen.':result.error.status?'Serverfehler prüfen.':'Verbindung prüfen und später erneut versuchen.'));
    else Alert.alert('Synchronisierung',result.sent?result.sent+' vorgemerkte Buchung(en) übertragen.':'Keine vorgemerkten Buchungen.');
