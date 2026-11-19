@@ -81,3 +81,23 @@ export async function reconcilePending(owner,personalEntries,householdEntriesByI
  }
  return acknowledged;
 }
+
+export async function reconcileReceipts(owner,api){
+ // Recover committed writes whose HTTP response was lost (including PATCH and DELETE).
+ // Only the authenticated user's committed request IDs are acknowledged by the server.
+ const pending=await listPending(owner);
+ let acknowledged=0;
+ for(let offset=0;offset<pending.length;offset+=100){
+  const batch=pending.slice(offset,offset+100);
+  const receipt=await api.getSyncReceipts(batch.map(item=>item.id));
+  if(!receipt||!Array.isArray(receipt.acknowledged))throw new Error('Ungültige Synchronisierungsbestätigung');
+  const requested=new Set(batch.map(item=>item.id));
+  for(const id of receipt.acknowledged){
+   if(typeof id!=='string'||!requested.has(id))throw new Error('Unbekannte Synchronisierungsbestätigung');
+   await removePending(owner,id);
+   acknowledged++;
+   requested.delete(id);
+  }
+ }
+ return acknowledged;
+}
