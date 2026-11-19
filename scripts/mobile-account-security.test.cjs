@@ -69,3 +69,16 @@ test('explicit conflict rebase rechecks version and stages replacement before re
  assert.match(app,/Änderung neu vormerken\?/);
  assert.match(code,/Private Details dürfen nicht übernommen werden/);
 });
+
+test('mobile recovers committed offline mutations before retrying the outbox',()=>{
+ const pending=fs.readFileSync(path.join(__dirname,'../mobile/src/pendingSync.js'),'utf8');
+ assert.match(api,/getSyncReceipts:.*'\/sync\/receipts'/);
+ assert.match(pending,/export async function reconcileReceipts\(owner,api\)/);
+ assert.match(pending,/await api\.getSyncReceipts\(batch\.map\(item=>item\.id\)\)/);
+ assert.match(pending,/if\(typeof id!=='string'\|\|!requested\.has\(id\)\)/);
+ assert.match(pending,/await removePending\(owner,id\)/);
+ const sync=app.slice(app.indexOf('async function synchronize('),app.indexOf('useEffect(()=>{\n if(!token'));
+ assert.ok(sync.indexOf('await reconcileReceipts(userId,api)')<sync.indexOf('await syncPending(userId,api)'));
+ const submit=app.slice(app.indexOf('async function submitOrQueue('),app.indexOf('async function addPersonal('));
+ assert.ok(submit.indexOf('await reconcileReceipts(userId,api)')<submit.indexOf('await syncPending(userId,api)'));
+});
