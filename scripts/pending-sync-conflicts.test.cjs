@@ -12,6 +12,7 @@ function harness(){
  const rows=new Map(),secrets=new Map(),calls=[];
  const db={
   execAsync:async()=>{},
+  withTransactionAsync:async fn=>fn(),
   getFirstAsync:async(sql,id)=>rows.get(id)||null,
   getAllAsync:async(sql,owner)=>[...rows.values()].filter(r=>r.owner===owner).sort((a,b)=>a.created_at.localeCompare(b.created_at)||a.id.localeCompare(b.id)),
   runAsync:async(sql,...args)=>{
@@ -22,7 +23,7 @@ function harness(){
  };
  const context={SQLite:{openDatabaseAsync:async()=>db},SecureStore:{getItemAsync:async k=>secrets.get(k)||null,setItemAsync:async(k,v)=>{secrets.set(k,v)},deleteItemAsync:async k=>{secrets.delete(k)}},Map,Set,Date,JSON,Error,Promise};
  vm.createContext(context);
- vm.runInContext(source+'\nthis.outbox={enqueuePending,listPending,syncPending,reconcileReceipts};',context);
+ vm.runInContext(source+'\nthis.outbox={enqueuePending,replacePending,listPending,syncPending,reconcileReceipts};',context);
  return {...context.outbox,rows,secrets,calls};
 }
 const uuid=n=>('00000000-0000-4000-8000-'+String(n).padStart(12,'0'));
@@ -54,4 +55,20 @@ test('receipts clear only authenticated confirmed request IDs',async()=>{
  await h.enqueuePending(owner,'personal',null,{request_id:uuid(7),amount_cents:200});
  const count=await h.reconcileReceipts(owner,{getSyncReceipts:async()=>({acknowledged:[uuid(6)]})});
  assert.equal(count,1);assert.deepEqual((await h.listPending(owner)).map(x=>x.id),[uuid(7)]);
+});
+
+test('explicit rebase atomically replaces old request and preserves queue position',async()=>{
+ const h=harness(),owner='rebasing';
+ await h.enqueuePending(owner,'personal_update',null,{request_id:uuid(8),entry_id:'a',changes:{expected_version:1}});
+ await h.enqueuePending(owner,'personal_update',null,{request_id:uuid(9),entry_id:'b',changes:{expected_version:1}});
+ await h.replacePending(owner,uuid(8),'personal_update',null,{request_id:uuid(10),entry_id:'a',changes:{expected_version:2}});
+ assert.deepEqual((await h.listPending(owner)).map(item=>item.id),[uuid(10),uuid(9)]);
+ assert.equal(h.rows.has(uuid(8)),false);
+ assert.equal(h.secrets.has('pending_'+uuid(8)),false);
+});
+test('failed secure staging retains original queued change',async()=>{
+ const h=harness(),owner='failure';
+ await h.enqueuePending(owner,'personal_update',null,{request_id:uuid(11),entry_id:'a',changes:{expected_version:1}});
+ await assert.rejects(h.replacePending(owner,uuid(11),'personal_update',null,{request_id:uuid(11),entry_id:'a',changes:{expected_version:2}}));
+ assert.deepEqual((await h.listPending(owner)).map(item=>item.id),[uuid(11)]);
 });
