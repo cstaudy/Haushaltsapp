@@ -40,3 +40,19 @@ test('network exposure refuses missing email allowlist',()=>{
  assert.notEqual(r.status,0);
  assert.match(r.stderr,/PILOT_ALLOWED_EMAILS/);
 });
+
+test('remote pilot refuses unconfirmed durable storage',()=>{
+ const r=boot({DEV_HOST:'0.0.0.0',PILOT_ALLOWED_EMAILS:emails,PILOT_SETUP_CODES:codes,PILOT_BEHIND_HTTPS_PROXY:'1',PILOT_WEB_ORIGIN:'https://example.test',PILOT_DURABLE_STORAGE_CONFIRMED:'0'});
+ assert.notEqual(r.status,0);
+ assert.match(r.stderr,/PILOT_DURABLE_STORAGE_CONFIRMED/);
+});
+test('remote pilot refuses missing exact browser origin',()=>{
+ const r=boot({DEV_HOST:'0.0.0.0',PILOT_ALLOWED_EMAILS:emails,PILOT_SETUP_CODES:codes,PILOT_BEHIND_HTTPS_PROXY:'1',PILOT_DURABLE_STORAGE_CONFIRMED:'1',PILOT_WEB_ORIGIN:''});
+ assert.notEqual(r.status,0);
+ assert.match(r.stderr,/PILOT_WEB_ORIGIN/);
+});
+test('remote pilot accepts explicit durable storage and HTTPS origin configuration',()=>{
+ const r=boot({DEV_HOST:'0.0.0.0',PILOT_ALLOWED_EMAILS:emails,PILOT_SETUP_CODES:codes,PILOT_BEHIND_HTTPS_PROXY:'1',PILOT_DURABLE_STORAGE_CONFIRMED:'1',PILOT_WEB_ORIGIN:'https://example.test'});
+ assert.equal(r.status,0,r.stderr);
+ assert.match(r.stdout,/START_OK/);
+});
