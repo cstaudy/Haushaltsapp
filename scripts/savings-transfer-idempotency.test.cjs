@@ -76,3 +76,11 @@ test('invalid operation key is rejected before touching the database',async()=>{
  reset();await assert.rejects(()=>transfer(9,1,12,1299,'2026-11-19','short'),/Vorgangsschlüssel/);
  assert.equal(transactionCalls,0);
 });
+
+test('Expo savings UI supplies stable keys and prevents double taps',()=>{
+ const app=fs.readFileSync(path.join(__dirname,'../mobile/App.js'),'utf8');
+ assert.match(app,/savingsSavingRef\.current=true/);
+ assert.match(app,/if\(savingsSavingRef\.current\)return/);
+ assert.match(app,/savingsTransferRef\.current\.key\)/);
+ assert.match(app,/savingsTransferRef\.current=null/);
+});
