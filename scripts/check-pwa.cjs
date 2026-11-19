@@ -103,7 +103,7 @@ assert.match(publicHtml,/id="show-receipt-archive"/);
 assert.match(publicHtml,/data-tab="receipts"/);
 assert.match(publicHtml,/data-action="quick-entry" class="nav-add" aria-label="Neue Buchung"/);
 assert.match(publicHtml,/const dashboardOverview=month=>/);
-assert.match(publicHtml,/So funktioniert die App/);
+assert.match(publicHtml,/Deine Bereiche/);
 assert.match(publicHtml,/if\(tab==='entries'&&!editing\)/);
 assert.match(publicHtml,/dashboard-donut/);
 assert.match(publicHtml,/const budgetInsights=Object.entries/);
@@ -118,7 +118,7 @@ assert.match(publicHtml,/Zielbetrag \(€\)<input name="target"/);
 assert.match(publicHtml,/targetCents:target,savedCents:saved/);
 assert.match(publicHtml,/remove-savings-goal/);
 assert.match(publicHtml,/savingsGoalsPanel\(\)/);
-assert.match(publicHtml,/So funktioniert die App/);
+assert.match(publicHtml,/Deine Bereiche/);
 assert.match(publicHtml,/dashboard-month-picker/);
 assert.match(publicHtml,/@media\(max-width:390px\)\{\.dashboard-columns\{grid-template-columns:minmax\(0,1fr\)\}/);
 assert.match(publicHtml,/@media\(max-width:340px\)\{\.dashboard-top\{grid-template-columns:minmax\(0,1fr\)\}/);
@@ -745,13 +745,13 @@ assert.match(publicHtml,/archive=readReceiptArchive\(\)/);
 assert.match(publicHtml,/data,archive,photos/);
 
 assert.match(publicHtml,/const monthSummary=month=>/);
-assert.match(publicHtml,/So funktioniert die App/);
-assert.match(publicHtml,/So funktioniert die App/);
-assert.match(publicHtml,/So funktioniert die App/);
+assert.match(publicHtml,/Deine Bereiche/);
+assert.match(publicHtml,/Deine Bereiche/);
+assert.match(publicHtml,/Deine Bereiche/);
 
 assert.match(publicHtml,/const accountOwner=a=>/);
 assert.match(publicHtml,/name="owner"/);
-assert.match(publicHtml,/So funktioniert die App/);
+assert.match(publicHtml,/Deine Bereiche/);
 assert.match(publicHtml,/accountOwner\(x\)/);
 
 assert.match(publicHtml,/id="transfer-form"/);
