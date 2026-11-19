@@ -82,3 +82,26 @@ test('mobile recovers committed offline mutations before retrying the outbox',()
  const submit=app.slice(app.indexOf('async function submitOrQueue('),app.indexOf('async function addPersonal('));
  assert.ok(submit.indexOf('await reconcileReceipts(userId,api)')<submit.indexOf('await syncPending(userId,api)'));
 });
+
+test('restored mobile session validates the complete snapshot before showing financial data',()=>{
+ const restore=app.slice(app.indexOf('useEffect(()=>{let mounted=true;'),app.indexOf('async function perform(action)'));
+ assert.match(restore,/const snapshot=await restoredApi\.getSyncSnapshot\(\)/);
+ assert.match(restore,/snapshot\.snapshot_version!==1/);
+ assert.match(restore,/snapshot\.households\.some\(h=>!Object\.hasOwn\(byHousehold,h\.id\)\)/);
+ assert.match(restore,/await reconcileReceipts\(identity\.id,restoredApi\)/);
+ assert.match(restore,/await reconcilePending\(identity\.id,snapshot\.personal_entries,byHousehold\)/);
+ assert.ok(restore.indexOf('await reconcileReceipts(')<restore.indexOf('setToken(saved)'));
+ assert.ok(restore.indexOf('setHouseholds(snapshot.households)')<restore.indexOf('setToken(saved)'));
+ assert.doesNotMatch(restore,/restoredApi\.listPersonalEntries\(\)/);
+});
+test('failed queue operation is identified and no other account inbox is retained on logout',()=>{
+ const pending=fs.readFileSync(path.join(__dirname,'../mobile/src/pendingSync.js'),'utf8');
+ assert.match(pending,/request_id:item\.id/);
+ assert.match(pending,/kind:item\.kind/);
+ assert.match(app,/syncIssue\?\.request_id===item\.id/);
+ const clear=app.slice(app.indexOf('async function clearAccountSession()'),app.indexOf('async function refreshPending('));
+ assert.match(clear,/setIncomingInvites\(\[\]\)/);
+ assert.match(clear,/setInviteEmail\(''\)/);
+ assert.match(clear,/setEmail\(''\)/);
+ assert.match(clear,/setSetupCode\(''\)/);
+});
