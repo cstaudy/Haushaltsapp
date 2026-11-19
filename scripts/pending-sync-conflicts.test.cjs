@@ -313,3 +313,21 @@ test('invalid receipt IDs stop replay before any unconfirmed mutation',async()=>
  assert.equal(writes,0);
  assert.equal((await h.countPending(owner)),1);
 });
+
+test('corrupted protected payload is never replayed or silently deleted',async()=>{
+ const h=harness(),owner='corrupt-payload';
+ await h.enqueuePending(owner,'personal',null,{request_id:uuid(43),amount_cents:100});
+ h.secrets.set('pending_'+uuid(43),'{bad-json');
+ await assert.rejects(h.listPending(owner),/beschädigt/);
+ let writes=0;
+ await assert.rejects(h.syncPending(owner,{addPersonalEntry:async()=>{writes++}}),/beschädigt/);
+ assert.equal(writes,0);
+ assert.equal(await h.countPending(owner),1);
+});
+test('mismatched protected request ID cannot be replayed as another operation',async()=>{
+ const h=harness(),owner='mismatched-payload';
+ await h.enqueuePending(owner,'personal',null,{request_id:uuid(44),amount_cents:100});
+ h.secrets.set('pending_'+uuid(44),JSON.stringify({request_id:uuid(45),amount_cents:999}));
+ await assert.rejects(h.listPending(owner),/stimmt nicht überein/);
+ assert.equal(await h.countPending(owner),1);
+});
