@@ -79,6 +79,8 @@ export async function syncPending(owner,api){
  if(activeSyncs.has(owner))return activeSyncs.get(owner);
  if(activeReplacements.has(owner))throw new Error('Bearbeitung der Warteschlange läuft. Bitte erneut synchronisieren.');
  const task=(async()=>{
+  // Receipt recovery and replay share the same owner lock; neither can race a manual discard.
+  await reconcileReceiptsUnlocked(owner,api);
   const pending=await listPending(owner);let sent=0;
   const conflicts=[];
   const blockedEntries=new Set();
@@ -131,7 +133,7 @@ export async function reconcilePending(owner,personalEntries,householdEntriesByI
  return acknowledged;
 }
 
-export async function reconcileReceipts(owner,api){
+async function reconcileReceiptsUnlocked(owner,api){
  // Recover committed writes whose HTTP response was lost (including PATCH and DELETE).
  // Only the authenticated user's committed request IDs are acknowledged by the server.
  const pending=await listPending(owner);
@@ -149,4 +151,14 @@ export async function reconcileReceipts(owner,api){
   }
  }
  return acknowledged;
+}
+
+// Explicit receipt recovery (e.g. session restore) uses the same per-account lock.
+// It must never remove an item while replay, manual discard or rebase is in flight.
+export async function reconcileReceipts(owner,api){
+ if(activeSyncs.has(owner))return activeSyncs.get(owner).then(()=>0);
+ if(activeReplacements.has(owner))throw new Error('Bearbeitung der Warteschlange läuft. Bitte erneut versuchen.');
+ const task=reconcileReceiptsUnlocked(owner,api);
+ activeSyncs.set(owner,task);
+ try{return await task}finally{activeSyncs.delete(owner)}
 }
