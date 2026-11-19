@@ -34,7 +34,8 @@ test('mobile refresh uses authorized snapshot and clears revoked household data'
 });
 
 test('mobile does not silently retry version conflicts on foreground',()=>{
- assert.match(app,/if\(silent&&blockedConflict\.current===userId\)return/);
+ assert.doesNotMatch(app,/if\(silent&&blockedConflict\.current===userId\)return/);
+ assert.match(app,/setSyncConflicts\(result\.conflicts\|\|\[\]\)/);
  assert.match(app,/blockedConflict\.current=result\.error\?\.status===409\?userId:null/);
  assert.match(app,/if\(result\.error\?\.status!==401&&result\.error\?\.status!==403\)await reload\(\)/);
  assert.match(app,/blockedConflict\.current=null/);
@@ -99,6 +100,7 @@ test('failed queue operation is identified and no other account inbox is retaine
  assert.match(pending,/request_id:item\.id/);
  assert.match(pending,/kind:item\.kind/);
  assert.match(app,/syncIssue\?\.request_id===item\.id/);
+ assert.match(app,/syncConflicts\.find\(issue=>issue\.request_id===item\.id\)/);
  const clear=app.slice(app.indexOf('async function clearAccountSession()'),app.indexOf('async function refreshPending('));
  assert.match(clear,/setIncomingInvites\(\[\]\)/);
  assert.match(clear,/setInviteEmail\(''\)/);
