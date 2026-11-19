@@ -9,7 +9,7 @@
     raw: '', bytes: null, table: null, error: '', delimiter: ';', encoding: 'utf-8', mode: 'amount',
     mapping: {date: -1, label: -1, amount: -1, debit: -1, credit: -1},
     accountId: '', month: localMonth(), openingDate: '', data: null,
-    journalText: '', journalResult: null, categoryOverrides: {}, categoryPage: 0, categoryUnassignedOnly: false, onConfirmFixed: null
+    journalText: '', journalResult: null, selectedFile: null, categoryOverrides: {}, categoryPage: 0, categoryUnassignedOnly: false, onConfirmFixed: null
   };
 
   let selectionEpoch = 0;
@@ -570,7 +570,7 @@
   }
   function renderCard() {
     let html = '<section id="csv-preview-root" class="card"><h3>CSV-Kontoauszug lokal prüfen</h3>' +
-      '<p class="muted">Nur Vorschau mit erfundenen Testdaten. Keine Bankverbindung, keine Überweisung, kein Upload und keine automatische Buchung. Ein Kontoauszug wird nicht gespeichert. Maximal 1 MB / 3000 Zeilen.</p>' +
+      '<p class="muted">Nur Vorschau mit erfundenen Testdaten. Keine Bankverbindung, keine Überweisung, kein Upload und keine automatische Buchung. Ein Kontoauszug wird nur nach ausdrücklicher Bestätigung lokal unter Belege gespeichert. Keine echten Bankdaten verwenden. Maximal 1 MB / 3000 Zeilen.</p>' +
       '<label>CSV-Datei auswählen<input id="csv-preview-file" type="file" accept=".csv,text/csv,text/plain"></label>' +
       '<label>Trennzeichen<select id="csv-preview-delimiter">' +
       [[';', 'Semikolon (;)'], [',', 'Komma (,)'], ['\t', 'Tabulator']].map(p => '<option value="' + esc(p[0]) + '"' + (state.delimiter === p[0] ? ' selected' : '') + '>' + p[1] + '</option>').join('') +
@@ -581,6 +581,7 @@
       '<label>Endmonat des Dreimonatszeitraums<input id="csv-preview-month" type="month" value="' + esc(state.month) + '"></label>' +
       '<label>Startsaldo-Stichtag (optional; Tag des bereits enthaltenen Kontostands)<input id="csv-preview-opening-date" type="date" value="' + esc(state.openingDate) + '"></label>';
     if (state.table) {
+      html += '<div class="card"><p class="muted">Datei erfolgreich als CSV gelesen. Optional kannst du dieses Testdokument auf diesem Gerät unter Belege ablegen. Keine automatische Buchung oder Übernahme in die Finanzzahlen.</p><button type="button" class="btn secondary small" id="csv-preview-save-statement" '+(!state.selectedFile?'disabled':'')+'>In Belege speichern</button></div>';
       html += '<label>Importjournal als JSON prüfen (nur Simulation, maximal 1 MB)<input id="csv-preview-journal-file" type="file" accept=".json,application/json"></label>';
       if (state.journalResult) {
         const j = state.journalResult;
@@ -788,7 +789,7 @@
         const file = el.files && el.files[0]; el.value = '';
         if (!file) return;
         state.error = ''; state.table = null; state.raw = ''; state.bytes = null; state.categoryOverrides = {}; state.categoryPage = 0; state.categoryUnassignedOnly = false;
-        state.journalText = ''; state.journalResult = null;
+        state.journalText = ''; state.journalResult = null; state.selectedFile = null;
         if (file.size <= 0 || file.size > MAX_BYTES || !/\.(csv|txt)$/i.test(file.name)) {
           state.error = 'Nur CSV-/Textdateien bis 1 MB wählen.'; refresh(); return;
         }
@@ -798,10 +799,11 @@
           const contents = decodeCsv(bytes, state.encoding);
           state.bytes = bytes; state.raw = contents;
           state.table = parseCsv(contents, state.delimiter);
+          state.selectedFile = file;
           state.mapping = {date:-1,label:-1,amount:-1,debit:-1,credit:-1};
         } catch (err) {
           if (requestEpoch !== selectionEpoch) return;
-          state.error = err.message; state.table = null; state.raw = ''; state.bytes = null;
+          state.error = err.message; state.table = null; state.raw = ''; state.bytes = null; state.selectedFile = null;
         }
         refresh();
         return;
@@ -837,7 +839,11 @@
       }
       refresh();
     });
-    root.document.addEventListener('click', e => {
+    root.document.addEventListener('click', async e => {
+      if(e.target.id==='csv-preview-save-statement'){
+        if(!state.table||!state.selectedFile||!root.StatementDocuments)return;
+        try{await root.StatementDocuments.save(state.selectedFile,state.month);state.error='Test-Kontoauszug lokal unter Belege gespeichert.';if(typeof root.dispatchEvent==='function')root.dispatchEvent(new Event('statement-documents-updated'))}catch(err){state.error='Speichern fehlgeschlagen: '+err.message}refresh();return;
+      }
       const filterButton=e.target.closest('[data-csv-category-filter]');
       if (filterButton) {
         state.categoryUnassignedOnly=!state.categoryUnassignedOnly;
@@ -881,7 +887,7 @@
       }
       if (e.target.id !== 'csv-preview-clear') return;
       ++selectionEpoch;
-      state.raw = ''; state.bytes = null; state.table = null; state.error = ''; state.categoryOverrides = {}; state.categoryPage = 0; state.categoryUnassignedOnly = false;
+      state.raw = ''; state.bytes = null; state.table = null; state.selectedFile = null; state.error = ''; state.categoryOverrides = {}; state.categoryPage = 0; state.categoryUnassignedOnly = false;
       state.journalText = ''; state.journalResult = null;
       state.mapping = {date:-1,label:-1,amount:-1,debit:-1,credit:-1};
       refresh();
