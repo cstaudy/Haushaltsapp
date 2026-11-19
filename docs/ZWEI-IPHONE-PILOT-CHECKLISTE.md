@@ -28,6 +28,17 @@ Die öffentliche Render-Vorschau ist eine statische Browser-App; sie ist **kein*
 11. **Fehlende Verbindung:** Bei Timeout bleibt der Auftrag im geschützten lokalen Speicher. Es darf keine Erfolgsmeldung ohne Bestätigung erscheinen.
 12. **Rollen und Einladungen:** Unberechtigte Konten dürfen weder Mitglieder entfernen noch Einladungen erstellen oder fremde Haushalte auflisten.
 
+## Zusätzliche Abnahme: Neustart, Konflikte und Datenschutz
+
+13. **Konflikt nach Neustart:** A und B ändern dieselbe Buchung. B erhält 409, beendet die App vollständig und startet neu. Die Konfliktmarkierung muss erhalten bleiben; kein automatischer erneuter PATCH auf die veraltete Version.
+14. **Unabhängige Offline-Aufträge:** Nach dem Konflikt von B darf eine Änderung an einer *anderen* Buchung übertragen werden. Spätere Änderungen an derselben konfliktbehafteten Buchung bleiben gesperrt.
+15. **Bewusste Konfliktlösung:** B prüft den aktuellen autorisierten Serverstand und merkt die eigene Änderung mit neuer Anfragekennung vor oder verwirft sie nach ausdrücklicher Bestätigung. Nach der Entscheidung verschwindet die alte Konfliktmarkierung.
+16. **Offline-Start ohne Server:** Nach vorherigem gültigem Online-Login und mit ausstehenden Aufträgen die Verbindung trennen, App vollständig schließen und starten. Nur die Anzahl lokal vorgemerkter Aufträge des zuletzt verifizierten Kontos darf sichtbar sein; **keine** Haushaltsnamen, Beträge, private Buchungen oder veraltete Mitgliederrechte. Ohne erneute Online-Prüfung keine automatische Übertragung.
+17. **Kontowechsel:** Abmelden, danach offline starten. Weder Offline-Zähler noch Haushaltsdetails des vorherigen Kontos dürfen angezeigt werden.
+18. **Bestätigungsfehler:** Bei gültigem Snapshot und vorübergehendem Ausfall von `/sync/receipts` darf die Anmeldung bestehen bleiben. Bei 401/403 dagegen keine unbestätigten Haushaltsdaten anzeigen.
+
+Diese Tests sind **noch nicht auf realen iPhones abgenommen**. Die lokale Offline-Ansicht zeigt bewusst nur Warteschlangen-Metadaten, keine vollständig offline nutzbare Haushaltsbuchführung.
+
 ## Protokoll je Testfall
 
 Datum/Uhrzeit, Testfallnummer, Gerät A/B, App-Build, Backend-Commit, erwartetes/erhaltenes Ergebnis, HTTP-Status, Ergebnis nach Neustart, bestanden/nicht bestanden. **Keine** Passwörter, Einrichtungscodes, Session-Token oder Finanzinhalte protokollieren.
