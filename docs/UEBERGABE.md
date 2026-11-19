@@ -1,5 +1,7 @@
 # Projektübergabe – immer aktuell halten
 
+> **IndexedDB-Browserintegration 2026-11-19:** [PHASE1-INDEXEDDB-RECOVERY-BROWSER-INTEGRATION.md](PHASE1-INDEXEDDB-RECOVERY-BROWSER-INTEGRATION.md): neue isolierte Browser-Testseite `public-demo/tests/recovery-indexeddb-integration-manual.html` (`7e5d0b0`) verbindet Lock, Recovery-Koordinator und echte IndexedDB-Teststores mit synthetischen Daten. **Browsertest noch nicht ausgeführt**; keine echte App-Integration, keine Verschlüsselung, kein Deploy. Nächster Schritt: Browser-Reload-/Recovery-Test ausführen und protokollieren.
+
 > **Lock/Recovery-Testlauf 2026-11-19:** [PHASE1-LOCK-RECOVERY-TESTLAUF-4-FAELLE.md](PHASE1-LOCK-RECOVERY-TESTLAUF-4-FAELLE.md): vier kombinierte Integrationstests unter Node.js 22.16.0 **4/4 lokal bestanden** (simulierte Stores und Web Locks). Echte Zwei-Tab-/IndexedDB-/iPhone-Tests weiterhin offen. Kein Deploy oder Eingriff in App-Daten.
 
 > **Mehrtab-Integration 2026-11-19:** [PHASE1-MEHR-TABS-INTEGRATIONSTEST.md](PHASE1-MEHR-TABS-INTEGRATIONSTEST.md): isolierte Zwei-Tab-Browser-Testseite `public-demo/tests/recovery-lock-multitab-manual.html` und vier synthetische Lock/Recovery-Integrationstests `tests/backup-v4-lock-recovery-integration.test.cjs` committed. **Neue Tests und echter Browsertest noch nicht ausgeführt.** Kein Deploy, keine UI-Integration. Nächster Schritt: Integrationstests lokal ausführen, zwei echte Tabs testen und Browser-Journal/Recovery gemeinsam prüfen.
