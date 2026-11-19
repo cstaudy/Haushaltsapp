@@ -4,6 +4,7 @@ import * as SQLite from 'expo-sqlite';
 import * as SecureStore from 'expo-secure-store';
 let connection;
 const activeSyncs=new Map();
+const activeReplacements=new Set();
 const secretKey=id=>'pending_'+id; // Preserve the full request ID; no key collisions from normalization.
 async function readPayload(row){
  const key=secretKey(row.id);
@@ -39,7 +40,9 @@ export async function enqueuePending(owner,kind,householdId,payload){
 // The new secure payload is written before the metadata swap. A crash before the
 // transaction leaves the old request intact; a crash after it leaves only the new one.
 export async function replacePending(owner,oldId,kind,householdId,payload){
- if(activeSyncs.has(owner))throw new Error('Synchronisierung läuft. Bitte danach erneut versuchen.');
+ if(activeSyncs.has(owner)||activeReplacements.has(owner))throw new Error('Synchronisierung oder Bearbeitung läuft. Bitte danach erneut versuchen.');
+ activeReplacements.add(owner);
+ try{
  const d=await db();
  if(!/^[A-Za-z0-9_-]{16,100}$/.test(payload.request_id||'')||payload.request_id===oldId)throw new Error('Ungültige neue Buchungskennung');
  const original=await d.getFirstAsync('SELECT * FROM pending WHERE id=? AND owner=?',oldId,owner);
@@ -55,12 +58,14 @@ export async function replacePending(owner,oldId,kind,householdId,payload){
   await d.runAsync('DELETE FROM pending WHERE owner=? AND id=?',owner,oldId);
  });
  await SecureStore.deleteItemAsync(secretKey(oldId)).catch(()=>{});
+ }finally{activeReplacements.delete(owner)}
 }
 export async function listPending(owner){const d=await db();const rows=await d.getAllAsync('SELECT * FROM pending WHERE owner=? ORDER BY created_at,id',owner);return Promise.all(rows.map(async r=>({...r,payload:await readPayload(r)})))}
 export async function removePending(owner,id){const d=await db();const result=await d.runAsync('DELETE FROM pending WHERE owner=? AND id=?',owner,id);if(result.changes)await SecureStore.deleteItemAsync(secretKey(id)).catch(()=>{});}
 export async function syncPending(owner,api){
  // Share an in-flight promise for the same account to avoid concurrent replay.
  if(activeSyncs.has(owner))return activeSyncs.get(owner);
+ if(activeReplacements.has(owner))throw new Error('Bearbeitung der Warteschlange läuft. Bitte erneut synchronisieren.');
  const task=(async()=>{
   const pending=await listPending(owner);let sent=0;
   const conflicts=[];
