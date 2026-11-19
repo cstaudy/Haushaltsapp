@@ -52,3 +52,20 @@ test('conflict review compares current authorized server data without overwritin
  assert.match(app,/await removePending\(userId,item\.id\)/);
  assert.doesNotMatch(app,/async function inspectConflict\(item\)[\s\S]*?async function discardConflict\(item\)[\s\S]*?async function submitOrQueue[\s\S]*?api\.updateHouseholdEntry/);
 });
+
+test('explicit conflict rebase rechecks version and stages replacement before removing old request',()=>{
+ const begin=app.indexOf('async function applyReviewedConflict()');
+ const end=app.indexOf('async function discardConflict(item)',begin);
+ assert.ok(begin>=0&&end>begin);
+ const code=app.slice(begin,end);
+ assert.match(code,/const snapshot=await api\.getSyncSnapshot\(\)/);
+ assert.match(code,/current\.version!==review\.current\.version/);
+ assert.match(code,/expected_version:current\.version/);
+ assert.match(code,/request_id:Crypto\.randomUUID\(\)/);
+ assert.ok(code.indexOf('await enqueuePending(')<code.indexOf('await removePending('));
+ assert.doesNotMatch(code,/await api\.update(?:Personal|Household)Entry/);
+ assert.match(code,/blockedConflict\.current=null/);
+ assert.match(app,/Eigene Änderung bewusst neu vormerken/);
+ assert.match(app,/Änderung neu vormerken\?/);
+ assert.match(code,/Private Details dürfen nicht übernommen werden/);
+});
