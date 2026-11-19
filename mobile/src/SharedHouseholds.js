@@ -56,12 +56,14 @@ async function reload(){
  const allowed=new Set(snapshot.households.map(h=>h.id));
  const byHousehold=Object.create(null);
  for(const group of snapshot.shared_entries){
-  if(!allowed.has(group.household_id)||!Array.isArray(group.entries))throw new Error('Ungültige Haushaltsdaten vom Server');
+  if(!allowed.has(group.household_id)||!Array.isArray(group.entries)||Object.hasOwn(byHousehold,group.household_id))throw new Error('Ungültige Haushaltsdaten vom Server');
   byHousehold[group.household_id]=group.entries;
  }
  if(snapshot.households.some(h=>!Object.hasOwn(byHousehold,h.id)))throw new Error('Unvollständiger Haushalts-Snapshot');
  if(userId)await reconcilePending(userId,snapshot.personal_entries,byHousehold);
  setHouseholds(snapshot.households);setPersonalEntries(snapshot.personal_entries);
+ // A review of another household must also disappear immediately when membership is revoked.
+ setConflictReview(review=>review?.householdId&&!allowed.has(review.householdId)?null:review);
  if(selectedRef.current&&!allowed.has(selectedRef.current)){
   selectedRef.current=null;setSelected(null);setEntries([]);setMembers([]);setConflictReview(null);
  }else if(selectedRef.current)setEntries(byHousehold[selectedRef.current]);
@@ -103,7 +105,7 @@ async function inspectConflict(item){
  if(!personal&&!group)throw new Error('Kein Zugriff auf diesen Haushalt. Der Auftrag bleibt erhalten.');
  const entryId=item.payload.entry_id;
  const current=(personal?snapshot.personal_entries:group.entries).find(e=>e.id===entryId)||null;
- setConflictReview({requestId:item.id,kind:item.kind,current,local:item.payload});
+ setConflictReview({requestId:item.id,kind:item.kind,householdId:item.household_id||null,current,local:item.payload});
 }
 async function applyReviewedConflict(){
  const review=conflictReview;
