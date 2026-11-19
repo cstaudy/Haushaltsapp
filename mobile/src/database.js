@@ -106,17 +106,17 @@ export async function transferToSavingsGoal(householdId,accountId,goalId,amountC
 // Nur vollständige Rücknahme; bei Kontoüberträgen wird der Betrag atomar zurückgebucht.
 export async function reverseSavingsDeposit(householdId,depositId){
  const db=await ensureSavingsTables();
- await db.withTransactionAsync(async()=>{
-  const d=await db.getFirstAsync('SELECT d.id,d.amount_cents,d.source_account_id FROM savings_deposits d JOIN savings_goals g ON g.id=d.goal_id WHERE d.id=? AND g.household_id=?',depositId,householdId);
+ await db.withExclusiveTransactionAsync(async tx=>{
+  const d=await tx.getFirstAsync('SELECT d.id,d.amount_cents,d.source_account_id FROM savings_deposits d JOIN savings_goals g ON g.id=d.goal_id WHERE d.id=? AND g.household_id=?',depositId,householdId);
   if(!d)throw Error('Einzahlung nicht gefunden');
   if(d.source_account_id!=null){
-   const account=await db.getFirstAsync('SELECT id FROM financial_accounts WHERE id=? AND household_id=?',d.source_account_id,householdId);
+   const account=await tx.getFirstAsync('SELECT id FROM financial_accounts WHERE id=? AND household_id=?',d.source_account_id,householdId);
    if(!account)throw Error('Quellkonto fehlt; Rücknahme nicht möglich');
-   const balance=await db.getFirstAsync('SELECT balance_cents FROM financial_accounts WHERE id=? AND household_id=?',d.source_account_id,householdId);
+   const balance=await tx.getFirstAsync('SELECT balance_cents FROM financial_accounts WHERE id=? AND household_id=?',d.source_account_id,householdId);
    checkedBalanceChange(balance.balance_cents,d.amount_cents,'in');
-   await db.runAsync('UPDATE financial_accounts SET balance_cents=balance_cents+? WHERE id=? AND household_id=?',d.amount_cents,d.source_account_id,householdId);
+   await tx.runAsync('UPDATE financial_accounts SET balance_cents=balance_cents+? WHERE id=? AND household_id=?',d.amount_cents,d.source_account_id,householdId);
   }
-  const result=await db.runAsync('DELETE FROM savings_deposits WHERE id=?',depositId);
+  const result=await tx.runAsync('DELETE FROM savings_deposits WHERE id=?',depositId);
   if(result.changes!==1)throw Error('Einzahlung konnte nicht zurückgenommen werden');
  });
 }
