@@ -32,3 +32,11 @@ test('mobile refresh uses authorized snapshot and clears revoked household data'
  assert.match(api,/getSyncSnapshot:.*'\/sync\/snapshot'/);
  assert.doesNotMatch(app,/async function reload\(\)\{\s*const \[householdList,privateList\]/);
 });
+
+test('mobile does not silently retry version conflicts on foreground',()=>{
+ assert.match(app,/if\(silent&&blockedConflict\.current===userId\)return/);
+ assert.match(app,/blockedConflict\.current=result\.error\?\.status===409\?userId:null/);
+ assert.match(app,/if\(result\.error\?\.status!==401&&result\.error\?\.status!==403\)await reload\(\)/);
+ assert.match(app,/blockedConflict\.current=null/);
+ assert.match(app,/Buchungskonflikt prüfen\. Änderungen nicht automatisch verwerfen/);
+});
