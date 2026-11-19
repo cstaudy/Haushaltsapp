@@ -201,8 +201,7 @@ async function reconcileReceiptsUnlocked(owner,api){
 // Explicit receipt recovery (e.g. session restore) uses the same per-account lock.
 // It must never remove an item while replay, manual discard or rebase is in flight.
 export async function reconcileReceipts(owner,api){
- if(activeSyncs.has(owner))return activeSyncs.get(owner).then(()=>0);
- if(activeReplacements.has(owner))throw new Error('Bearbeitung der Warteschlange läuft. Bitte erneut versuchen.');
+ if(activeSyncs.has(owner)||activeReplacements.has(owner))throw new Error('Synchronisierung oder Bearbeitung läuft. Bitte danach erneut versuchen.');
  const task=reconcileReceiptsUnlocked(owner,api);
  activeSyncs.set(owner,task);
  try{return await task}finally{activeSyncs.delete(owner)}
