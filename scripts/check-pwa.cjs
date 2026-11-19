@@ -174,7 +174,7 @@ assert.match(publicHtml,/localStorage.setItem\(KEY,JSON.stringify\(restored\)\)/
 
 assert.match(publicHtml,/data-action="delete-item"/);
 assert.match(publicHtml,/if\(act==='delete-item'\)/);
-assert.match(publicHtml,/x.fixedId=null/);
+assert.match(publicHtml,/FixedPlanRemoval\.remove\(data,id\)/);
 assert.match(publicHtml,/x.accountId=null/);
 assert.match(publicHtml,/clearReceiptMatches\(id\)/);
 
