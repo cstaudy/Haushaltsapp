@@ -56,6 +56,14 @@ const bindHost=process.env.DEV_HOST||'127.0.0.1';
 const loopbackHosts=new Set(['127.0.0.1','localhost','::1']);
 if(!loopbackHosts.has(bindHost)&&!pilotEmails)throw Error('Refusing network exposure without PILOT_ALLOWED_EMAILS (exactly two addresses)');
 if(!loopbackHosts.has(bindHost)&&process.env.PILOT_BEHIND_HTTPS_PROXY!=='1')throw Error('Refusing network exposure without explicit HTTPS reverse-proxy acknowledgement (PILOT_BEHIND_HTTPS_PROXY=1)');
+// An ephemeral filesystem silently loses user accounts, invitations and shared entries on restart.
+// Refuse remote pilots unless the operator explicitly confirms a durable DB_PATH and backups.
+if(!loopbackHosts.has(bindHost)){
+ if(!process.env.DB_PATH||!path.isAbsolute(process.env.DB_PATH)||process.env.PILOT_DURABLE_STORAGE_CONFIRMED!=='1')
+  throw Error('Remote pilot requires an absolute DB_PATH and PILOT_DURABLE_STORAGE_CONFIRMED=1 (persistent disk and backup plan)');
+ if(!pilotWebOrigin)throw Error('Remote browser pilot requires PILOT_WEB_ORIGIN (exact HTTPS origin)');
+}
+
 
 
 const hashPassword=p=>{const salt=crypto.randomBytes(16);return `${salt.toString('hex')}:${crypto.scryptSync(p,salt,64).toString('hex')}`};
