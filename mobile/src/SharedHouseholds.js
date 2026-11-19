@@ -69,7 +69,7 @@ async function synchronize(silent=false){
  // Never automatically rebase or discard a stale operation.
  syncLock.current=true;setSyncBusy(true);
  try{
-  await reconcileReceipts(userId,api);
+  // Receipt recovery is part of syncPending's account-locked replay.
   const result=await syncPending(userId,api);
   blockedConflict.current=result.error?.status===409?userId:null;
   setSyncConflicts(result.conflicts||[]);
@@ -141,7 +141,6 @@ async function submitOrQueue(kind,hid,payload){
  await refreshPending();
  // All writes go through the serialized outbox, including the first attempt.
  // A concurrent foreground replay must not race a direct POST.
- await reconcileReceipts(userId,api);
  const result=await syncPending(userId,api);
  await refreshPending();
  blockedConflict.current=result.error?.status===409?userId:null;
