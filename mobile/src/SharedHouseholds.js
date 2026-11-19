@@ -3,7 +3,7 @@ import * as SecureStore from 'expo-secure-store';
 import * as Crypto from 'expo-crypto';
 import {View,Text,TextInput,Pressable,Alert,StyleSheet,AppState} from 'react-native';
 import {createHouseholdApi} from './householdApi';
-import {enqueuePending,replacePending,listPending,removePending,syncPending,reconcilePending,reconcileReceipts} from './pendingSync';
+import {enqueuePending,replacePending,discardPending,listPending,syncPending,reconcilePending,reconcileReceipts} from './pendingSync';
 const BASE_URL=process.env.EXPO_PUBLIC_API_URL||'http://127.0.0.1:8787';
 const SESSION_KEY='haushaltsapp_dev_session_v1';
 const S=StyleSheet.create({input:{borderWidth:1,borderColor:'#ddd',borderRadius:10,padding:12,marginVertical:5},button:{backgroundColor:'#176b51',padding:13,borderRadius:10,marginVertical:6},buttonText:{color:'#fff',fontWeight:'700',textAlign:'center'},card:{padding:13,backgroundColor:'#f4f6f5',borderRadius:10,marginVertical:6},note:{color:'#667',fontSize:13,lineHeight:19},title:{fontSize:18,fontWeight:'700',marginTop:12}});
@@ -127,8 +127,9 @@ async function applyReviewedConflict(){
  Alert.alert('Änderung neu vorgemerkt','Die neue Version wurde lokal gespeichert. Mit „Jetzt synchronisieren“ kannst du sie übertragen; bei erneuter Änderung wird sie wieder als Konflikt behandelt.');
 }
 async function discardConflict(item){
- // A destructive local-only action requires confirmation in the UI.
- await removePending(userId,item.id);
+ // A destructive local-only action requires confirmation and must not race replay.
+ if(syncLock.current)throw new Error('Synchronisierung läuft. Bitte danach erneut versuchen.');
+ await discardPending(userId,item.id);
  blockedConflict.current=null;
  setConflictReview(null);setSyncConflicts(items=>items.filter(issue=>issue.request_id!==item.id));
  await refreshPending();
