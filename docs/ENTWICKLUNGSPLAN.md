@@ -1,5 +1,7 @@
 # Entwicklungsplan – geschlossener iPhone-Pilot
 
+> **Chromium-Browsertest 2026-11-19:** [PHASE1-CHROMIUM-BROWSERTEST-BLOCKIERT.md](PHASE1-CHROMIUM-BROWSERTEST-BLOCKIERT.md): Playwright/Chromium 144 gestartet, aber lokale HTTP- und Datei-Navigation durch `ERR_BLOCKED_BY_ADMINISTRATOR` verhindert. **Browser-Integrationstest NICHT bestanden / nicht ausführbar in dieser Umgebung**. Isolierte Testseiten bleiben für manuelle Prüfung verfügbar. Keine Live-Änderungen.
+
 > **IndexedDB-Browserintegration 2026-11-19:** [PHASE1-INDEXEDDB-RECOVERY-BROWSER-INTEGRATION.md](PHASE1-INDEXEDDB-RECOVERY-BROWSER-INTEGRATION.md): neue isolierte Browser-Testseite `public-demo/tests/recovery-indexeddb-integration-manual.html` (`7e5d0b0`) verbindet Lock, Recovery-Koordinator und echte IndexedDB-Teststores mit synthetischen Daten. **Browsertest noch nicht ausgeführt**; keine echte App-Integration, keine Verschlüsselung, kein Deploy. Nächster Schritt: Browser-Reload-/Recovery-Test ausführen und protokollieren.
 
 > **Lock/Recovery-Testlauf 2026-11-19:** [PHASE1-LOCK-RECOVERY-TESTLAUF-4-FAELLE.md](PHASE1-LOCK-RECOVERY-TESTLAUF-4-FAELLE.md): vier kombinierte Integrationstests unter Node.js 22.16.0 **4/4 lokal bestanden** (simulierte Stores und Web Locks). Echte Zwei-Tab-/IndexedDB-/iPhone-Tests weiterhin offen. Kein Deploy oder Eingriff in App-Daten.
