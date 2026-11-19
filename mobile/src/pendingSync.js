@@ -52,7 +52,7 @@ export async function replacePending(owner,oldId,kind,householdId,payload){
   if(!existing||existing.kind!==kind||existing.household_id!==(householdId||null))throw new Error('Auftrag wurde zwischenzeitlich verändert');
   if(await d.getFirstAsync('SELECT id FROM pending WHERE id=?',payload.request_id))throw new Error('Neue Buchungskennung bereits vergeben');
   await d.runAsync('INSERT INTO pending(id,owner,kind,household_id,payload,created_at) VALUES(?,?,?,?,?,?)',payload.request_id,owner,kind,householdId||null,'',original.created_at);
-  await d.runAsync('DELETE FROM pending WHERE id=? AND owner=?',oldId,owner);
+  await d.runAsync('DELETE FROM pending WHERE owner=? AND id=?',owner,oldId);
  });
  await SecureStore.deleteItemAsync(secretKey(oldId)).catch(()=>{});
 }
