@@ -183,6 +183,15 @@ async function handler(req,res){try{
   if(!requireString(b.name,100))fail(400,'Haushaltsname fehlt');const id=uid();db.exec('BEGIN IMMEDIATE');try{if(pilotEmails&&query('SELECT 1 FROM households LIMIT 1'))fail(409,'Im privaten Test ist nur ein gemeinsamer Haushalt erlaubt');run('INSERT INTO households VALUES(?,?,?)',id,b.name.trim(),userId);run('INSERT INTO members VALUES(?,?,?)',id,userId,'owner');db.exec('COMMIT')}catch(e){db.exec('ROLLBACK');throw e}return send(res,201,{id,name:b.name.trim()});
  }
  if(m==='GET'&&p==='/households')return send(res,200,all('SELECT h.id,h.name,m.role FROM households h JOIN members m ON m.household_id=h.id WHERE m.user_id=?',userId));
+ // Read-only acknowledgement of already committed idempotent mutations.
+ // This is not an entry lookup: only request IDs created by the authenticated account are visible.
+ // A receipt survives a successful deletion and a lost HTTP response.
+ if(m==='POST'&&p==='/sync/receipts'){
+  const keys=b.request_ids;
+  if(!Array.isArray(keys)||keys.length>100||keys.some(k=>!requestKeyOk(k))||new Set(keys).size!==keys.length)fail(400,'Bis zu 100 eindeutige Anfrageschlüssel erforderlich');
+  const acknowledged=keys.filter(k=>!!query('SELECT 1 FROM request_dedup WHERE user_id=? AND request_key=?',userId,k));
+  return send(res,200,{acknowledged});
+ }
  // Authenticated read-only snapshot for explicit two-device pilot refresh.
  // Do not include invitations, other members' personal data, or hidden shared-entry metadata.
  if(m==='GET'&&p==='/sync/snapshot'){
