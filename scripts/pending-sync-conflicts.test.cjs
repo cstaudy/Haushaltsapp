@@ -1,5 +1,7 @@
 'use strict';
-const {test}=require('node:test');
+const {test:nodeTest}=require('node:test');
+// Each concurrency test has a deadline: unresolved gates must fail, not hang CI.
+const test=(name,fn)=>nodeTest(name,{timeout:5000},fn);
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
