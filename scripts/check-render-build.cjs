@@ -11,7 +11,7 @@ const checks=[
  ['CSV and household module tests','node',['--test',
   'scripts/csv-preview.test.cjs','scripts/statement-periods.test.cjs',
   'scripts/three-month-preview.test.cjs','scripts/offline-import-shell.test.cjs',
-  'scripts/pdf-statement-text.test.cjs','scripts/compact-finance-month.test.cjs','scripts/separate-entry-points.test.cjs','scripts/receipt-detail-view.test.cjs','scripts/receipt-gallery-filters.test.cjs','scripts/receipt-booking-matches.test.cjs','scripts/receipt-timestamps.test.cjs','scripts/clean-start.test.cjs','scripts/finance-navigation.test.cjs','scripts/dashboard-remainder.test.cjs','scripts/household-sharing.test.cjs',
+  'scripts/pdf-statement-text.test.cjs','scripts/compact-finance-month.test.cjs','scripts/separate-entry-points.test.cjs','scripts/receipt-detail-view.test.cjs','scripts/receipt-gallery-filters.test.cjs','scripts/receipt-booking-matches.test.cjs','scripts/receipt-timestamps.test.cjs','scripts/clean-start.test.cjs','scripts/finance-navigation.test.cjs','scripts/dashboard-remainder.test.cjs','scripts/household-sharing.test.cjs','scripts/mobile-account-security.test.cjs',
   'scripts/recurring-suggestions.test.cjs','scripts/fixed-schedule.test.cjs',
   'scripts/statement-reconciliation.test.cjs','scripts/contract-history.test.cjs',
   'scripts/contract-payments.test.cjs']],
