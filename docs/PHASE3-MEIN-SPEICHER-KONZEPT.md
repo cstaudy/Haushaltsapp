@@ -114,3 +114,9 @@ Die Änderung wurde über GitHub in den Draft-Branch geschrieben; vollständige 
 Die beiden aktiven Dateinamen-Erzeugungen in `mobile/App.js` verwenden nun `Crypto.getRandomBytes(16)` (128 Bit) statt `Math.random()`. Die 32-stellige hexadezimale Kennung entspricht dem vorhandenen `receiptLocalName`-Format und reduziert das Risiko einer Kollision zwischen gleichzeitigen oder wiederholten Importen erheblich. **Das ist kein atomarer No-Clobber-Schreibvorgang**: Zwischen Existenzprüfung und Kopiervorgang bleibt theoretisch eine Race Condition; ein staging-/journalbasierter Commit ist weiter nötig.
 
 Ein zuvor falsch formulierter Hash-Provider-Test wurde korrigiert: Die Prüffunktion setzt ausdrücklich einen vertrauenswürdigen SHA-256-Provider voraus und kann böswillig inkonsistente Provider nicht selbst authentifizieren. Der neue Test prüft stattdessen die Ablehnung eines ungültigen Digest-Formats. Repository-Tests und Geräteprüfung weiterhin ausstehend.
+
+## Schutz vor Löschen gemeinsam referenzierter Dateien
+
+Die vorhandene `removeLocalDocument`-Aktion in `mobile/App.js` prüft vor dem Entfernen die Zugehörigkeit des Eintrags zum ausgewählten Haushalt und den unveränderten relativen Dateipfad. Nach dem Entfernen der Datenbankreferenz wird die Datei nur gelöscht, wenn `local_documents` keine weiteren Verweise auf denselben Dateinamen enthält. Das schützt insbesondere gegen versehentlich mehrfach referenzierte Dateien und gegen eine veraltete Auswahl im UI.
+
+**Restgrenze:** Das Entfernen der Datenbankreferenz und der Dateilöschvorgang sind nicht atomar. Eine konkurrierende neue Referenz zwischen Prüfung und Löschen ist weiterhin möglich; deshalb ist dies noch keine vollständige crash-/race-sichere Speichertransaktion. Der End-to-End-Testlauf steht weiterhin aus.
