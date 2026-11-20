@@ -1,5 +1,7 @@
 # Entwicklungsplan – geschlossener iPhone-Pilot
 
+> **Speicherinventar 20.11.2026:** [PHASE1-SPEICHER-INVENTAR-UND-RECOVERY-GRENZEN.md](PHASE1-SPEICHER-INVENTAR-UND-RECOVERY-GRENZEN.md) (Commit `66918085`): Drei relevante `localStorage`-Schlüssel, Foto-IndexedDB mit numerischen IDs/Blobs, separate Dokument-IndexedDB mit `file`, Journal-IndexedDB inventarisiert. V2 muss alle Schlüssel einschließlich nicht vorhandener Werte und sämtliche Binärdatensätze absichern. **Nur Inventar/Design, keine Implementierung oder Browserfreigabe.**
+
 > **Binär-Snapshot-Vertrag 20.11.2026:** [PHASE1-BINAER-SNAPSHOT-SPEICHERVERTRAG.md](PHASE1-BINAER-SNAPSHOT-SPEICHERVERTRAG.md) (Commit `fc54d863`): V2-Architekturentwurf mit Staging, Manifest, Prüfsummen, Wiederanlauf und Freigabekriterien. Befund: Dokument-Codec liefert `Blob`, V1-Journal lehnt `Blob` bewusst ab. **Nur Entwurf; kein Code/Browser-Test für V2, keine Freigabe.**
 
 > **Journal-Testlauf 20.11.2026:** Alle **15/15** Journal-Mock-Tests lokal unter Node.js v22.16.0 bestanden (einschließlich Binärdaten-Ablehnung). [PHASE1-JOURNAL-BINAERDATEN-SCHUTZ.md](PHASE1-JOURNAL-BINAERDATEN-SCHUTZ.md). Browserpersistenz, echte Foto-/Dokument-Recovery und Live-Integration weiterhin offen.
