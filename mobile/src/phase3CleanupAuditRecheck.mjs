@@ -11,6 +11,7 @@ export function isCleanupAuditStillCurrent({beforeEntry,afterInventory,beforeDec
     beforeEntry.household_id<=0||afterInventory.householdId!==beforeEntry.household_id||
     typeof beforeEntry.relative_path!=='string'||
     !hasValidCleanupFileMetadata(beforeEntry.relative_path,beforeEntry.sha256,beforeEntry.mime_type)||
+    !beforeEntry.relative_path.startsWith(String(beforeEntry.household_id)+'_')||
     beforeEntry.snapshot_complete!==1||
     beforeDecision.path!==beforeEntry.relative_path||
     typeof beforeDecision.reason!=='string'||beforeDecision.reason.length===0||
