@@ -1,5 +1,7 @@
 # Entwicklungsplan – geschlossener iPhone-Pilot
 
+> **Restore-Fehler-Sperre 20.11.2026:** [PHASE1-RESTORE-FEHLER-STARTPRUEFUNG.md](PHASE1-RESTORE-FEHLER-STARTPRUEFUNG.md): Jeder fehlgeschlagene V2-Restore sperrt weitere Restores bis zur erneut erfolgreichen Start-Recovery (`0bb83dc3`), Integrationstest angepasst (`4ab590d3`). **Nicht ausgeführt**, Browser-Startup-Gate und echte IndexedDB-Abnahme offen.
+
 > **Strikte Dokumentmetadaten 20.11.2026:** [PHASE1-STRICT-DOKUMENTMETADATEN-V2.md](PHASE1-STRICT-DOKUMENTMETADATEN-V2.md): V2-Recovery verlangt nun verpflichtend gehashte Dokumentmetadaten (`5ff35745`, `022cc832`); drei Manifesttests ergänzt (`f8c0a8f5`) und Kompositionsprüfung erweitert (`49bd0a63`). **Tests noch nicht ausgeführt.** Browser-/CI-/iPhone-Abnahme offen.
 
 > **Recovery-Parallelität/Journal-Validierung 20.11.2026:** [PHASE1-RECOVERY-PARALLELITAET-JOURNAL-VALIDIERUNG.md](PHASE1-RECOVERY-PARALLELITAET-JOURNAL-VALIDIERUNG.md): parallele Restore-/Recovery-Aufrufe innerhalb der V2-Komposition blockiert (`6aa4c94c`, `9bed8d73`), Journal weist Sparse Arrays, zusätzliche Array-Felder und Getter zurück (`1ff3527b`). Sieben Tests ergänzt (`702fe16a`, `770320d4`), **noch nicht ausgeführt**. Browserintegration und CI-Abnahme offen.
