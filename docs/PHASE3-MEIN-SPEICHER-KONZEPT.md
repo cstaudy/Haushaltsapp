@@ -336,3 +336,9 @@ Vier neue Node-Tests sind in `backend/phase2-check.cjs` registriert. **Tatsächl
 Die gemeinsam genutzte Funktion `hasValidCleanupFileMetadata` prüft nun zusätzlich das **vollständige** lokale Dateinamensformat `<householdId>_<timestamp>_<random>.(pdf|jpg|png)` und weist Pfadtraversierung, Verzeichnispfade und ungültige Namensbestandteile zurück. Die schreibgeschützte Journalprüfung ermittelt fehlerhafte Dateilisten-Einträge einmal vor der Klassifikation aller Aufträge und behandelt betroffene Aufträge konservativ als `manual_review`. Ein weiterer Regressionstest deckt Pfadtraversierung und ungültige Namen ab.
 
 **Lokal tatsächlich ausgeführt:** vier gezielte Node-Tests einer manuell übertragenen Kopie der Metadatenfunktion, alle bestanden. Das ist **kein** vollständiger Testlauf des Repository-Quellstands und kein Smartphone-Test. Automatische Quarantäne und Löschung bleiben deaktiviert.
+
+## Korrektur und tatsächlich ausgeführter gezielter Node-Test
+
+Bei der Prüfung der neu eingeführten Dateinamenvalidierung wurde eine doppelte Backslash-Maskierung im regulären Ausdruck entdeckt und korrigiert: Vorher wären selbst gültige Dateinamen abgelehnt worden. Der Ausdruck erkennt jetzt wieder das vorgesehene Muster `<householdId>_<timestamp>_<random>.(pdf|jpg|png)`.
+
+**Tatsächlich lokal ausgeführt:** `node --test /tmp/phase3-check/phase3CleanupFileMetadata.test.mjs` gegen eine manuell aus dem GitHub-Quellstand übertragene Kopie der Hilfsfunktion und der fünf Tests; Ergebnis: **5 bestanden, 0 fehlgeschlagen**. Dies ist kein Test des vollständigen Repository-Checkouts, kein SQLite-Integrationstest und kein Smartphone-Test. Der reguläre Ausdruck wurde in GitHub korrigiert, die automatische Löschung bleibt deaktiviert.
