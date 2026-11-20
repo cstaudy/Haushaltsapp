@@ -336,3 +336,9 @@ Die Inventur basiert auf eingesehenen Quelldateien `backend/server.js`, `backend
 - `backend/concurrent-changes.test.js` erwartet nach erfolgreichem Legacy-DELETE bei unverändert deaktiviertem Schutzmodus für einen identischen zweiten direkten DELETE HTTP 404. Damit ist die fehlende Idempotenz des Altpfads als Kompatibilitätsrisiko explizit dokumentiert.
 - Der neue versionsgeschützte `POST .../delete` akzeptiert dagegen die identische Wiederholung anhand seiner `request_id` und quittiert sie dauerhaft. Alte Clients dürfen nicht ohne Weiteres als gleich sicher eingestuft werden.
 - **Backend-Integrationstest noch nicht ausgeführt**; keine Änderung der produktiven Löschkonfiguration. PR bleibt Draft, kein Merge/Deployment/Kosten.
+
+## 48. Legacy-DELETE-Wiederholung innerhalb des deaktivierten Schutzmodus (20.11.2026)
+
+- Der in Abschnitt 47 ergänzte Test war zunächst falsch positioniert: Der zweite direkte DELETE-Aufruf wurde erst **nach** der Wiederherstellung der vorherigen `PHASE2_REQUIRE_VERSIONED_DELETES`-Einstellung ausgeführt. Wenn der Testprozess zuvor `1` gesetzt hatte, wäre deshalb HTTP 409 statt des erwarteten HTTP 404 möglich gewesen.
+- Korrigiert: Erster DELETE (HTTP 200) und identischer zweiter DELETE (HTTP 404) erfolgen nun innerhalb desselben `try`-Blocks mit explizit `PHASE2_REQUIRE_VERSIONED_DELETES='0'`; erst danach stellt `finally` die Ausgangseinstellung wieder her.
+- Backend-Integrationstests weiterhin **nicht ausgeführt**. PR #38 bleibt Draft; kein Merge, Deployment, Produktivzugriff oder Kosten.
