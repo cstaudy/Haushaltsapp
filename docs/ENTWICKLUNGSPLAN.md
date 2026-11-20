@@ -1,5 +1,7 @@
 # Entwicklungsplan – geschlossener iPhone-Pilot
 
+> **Journal-Envelope 20.11.2026:** [PHASE1-JOURNAL-ENVELOPE-GETTER-SCHUTZ.md](PHASE1-JOURNAL-ENVELOPE-GETTER-SCHUTZ.md): Äußere Journal- und Snapshot-Felder werden ohne Getter-Aufruf geprüft (`1a451488`); vier neue Tests (`a79dd6e9`) **noch nicht ausgeführt**. Letzter bestätigter lokaler Stand 36/36, vollständige CI-/Browser-Abnahme offen.
+
 > **Journal-V2-Schutz 20.11.2026:** [PHASE1-JOURNAL-VERSTECKTE-FELDER-36-TESTS.md](PHASE1-JOURNAL-VERSTECKTE-FELDER-36-TESTS.md): Nicht aufzählbare und symbolische Felder sowie Array-Getter werden abgewiesen (`dd9ffb6e`, Tests `319bdb62`). **36/36 lokale Node-Tests bestanden**; vollständiger Checkout/CI/Browser-Abnahme offen.
 
 > **Recovery-Ergebnis-Gate 20.11.2026:** [PHASE1-RECOVERY-ERGEBNIS-GATE-32-TESTS.md](PHASE1-RECOVERY-ERGEBNIS-GATE-32-TESTS.md): Ungültige Recovery-Ergebnisse sperren den App-Start; bei Tests entdeckten Promise-Fehler behoben (`7736c105`). **32/32 lokale Node-Tests bestanden**; vollständige GitHub-CI-/Browser-/iPhone-Abnahme offen.
