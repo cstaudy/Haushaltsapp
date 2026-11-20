@@ -168,7 +168,9 @@ async function inspectLocalStorage(){
   if(!household)throw Error('Bitte zuerst einen Haushalt auswählen');
   const folder=FileSystem.documentDirectory+'receipts/';
   const info=await FileSystem.getInfoAsync(folder);
-  const filenames=info.exists?await FileSystem.readDirectoryAsync(folder):[];
+  // A file at the expected directory path is not a readable directory.
+  // Preserve the diagnostic warning instead of failing before the audit starts.
+  const filenames=info.exists&&info.isDirectory?await FileSystem.readDirectoryAsync(folder):[];
   const documents=await listLocalDocuments(household);
   const audit=auditLocalReceiptInventory({householdId:household,filenames,documents});
   const retention=await listLocalDocumentRetention(household);
