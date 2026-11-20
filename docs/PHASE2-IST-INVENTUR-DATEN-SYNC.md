@@ -306,3 +306,9 @@ Die Inventur basiert auf eingesehenen Quelldateien `backend/server.js`, `backend
 
 - `backend/concurrent-changes.test.js` prüft nach erfolgreichem versionsgeschützten Löschen und identischer Wiederholung zusätzlich dieselbe `request_id` mit abweichender `expected_version: 2`: erwartet HTTP 409. Das deckt die `deleteOnce`-Payload-Hash-Sperre für persönliche und gemeinsame Buchungen ab.
 - Der Branch-Quellcode wurde geprüft, aber der neue Backend-Test wurde **noch nicht ausgeführt**. Die Freigabe bleibt vom isolierten vollständigen Backend-Testlauf abhängig. Kein Merge, Deployment, produktiver Eingriff oder kostenpflichtiges Upgrade.
+
+## 43. Direkte Syntaxprüfung sämtlicher Backend-Dateien auf dem PR-Branch (20.11.2026)
+
+- Alle **11 Backend-JavaScript-Dateien** (Server und zehn `node --test`-Dateien gemäß `backend/package.json`) wurden direkt vom Branch `plan/phase2-zentrale-speicherung-2026-11-20` geladen und mit dem JavaScript-Parser (`new Function(source)`) geprüft: **11/11 ohne Syntaxfehler**.
+- Dies ist eine echte Quelltext-Syntaxprüfung, **keine Ausführung der Tests** und keine Validierung der HTTP-/SQLite-Funktionalität. Die Backend-Integrationstests sind weiterhin offen; das lokale Testsystem hat keinen vollständigen privaten Checkout.
+- PR bleibt Draft; kein Merge, Deployment, Produktivzugriff oder kostenpflichtiges Upgrade.
