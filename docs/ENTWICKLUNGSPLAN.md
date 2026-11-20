@@ -1,5 +1,7 @@
 # Entwicklungsplan – geschlossener iPhone-Pilot
 
+**Phase-1-Fortsetzung – Journal-Browsertest (20.11.2026):** Neue isolierte Testseite `public-demo/tests/backup-v4-journal-manual.html` und drei statische Prüfungen in `tests/backup-v4-journal-browser-page.test.cjs`. Echte IndexedDB soll über Speichern, Reload, Readback, doppeltes `save()` mit `ConstraintError`, Schutz des Originals und Löschen/Wiederverwendung geprüft werden. Die JavaScript-Syntax und die wesentlichen statischen Bedingungen wurden vorab kontrolliert. **Kein realer Browser- oder vollständiger CI-Testlauf bestätigt.** Siehe [PHASE1-JOURNAL-BROWSERTEST.md](PHASE1-JOURNAL-BROWSERTEST.md).
+
 **Phase-1-Fortsetzung – Journal-Überschreibschutz (20.11.2026):** Im bestehenden isolierten Prüfzweig wurde ein konkretes Recovery-Risiko behoben: `public-demo/backup-v4-journal.js` speichert das offene `pending`-Journal jetzt mit IndexedDB `add()` statt `put()`. Dadurch kann ein zweiter Save den für die Rücksetzung benötigten Snapshot nicht mehr überschreiben. Das Journal-Testdouble wurde angepasst, zwei Regressionstests ergänzt. Siehe [PHASE1-JOURNAL-UEBERSCHREIBSCHUTZ.md](PHASE1-JOURNAL-UEBERSCHREIBSCHUTZ.md). **Die neuen Tests sind noch nicht in einem vollständigen Node-/Browserlauf bestätigt.** Keine Änderung an `main`/Render, Phase 1 offen.
 
 
