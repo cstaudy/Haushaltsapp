@@ -414,3 +414,9 @@ Abgedeckt: unverändertes Original, Quarantänekopie, zwischen Inventuren versch
 Die fünf Szenarien der `phase3CleanupSqliteFixture.test.mjs` wurden am 21. November 2026 mit **Node.js v22.16.0** und `node --test /tmp/haushalt-sqlite/phase3CleanupSqliteFixture.test.mjs` lokal ausgeführt. **Ergebnis: 5 bestanden, 0 fehlgeschlagen** (TAP). `node:sqlite` meldete dabei lediglich den Hinweis, dass die Schnittstelle in Node 22 experimentell ist. Ausgeführt wurden manuell übertragene Kopien der GitHub-Testdatei und ihrer reinen Modulabhängigkeiten, keine GitHub Actions.
 
 Die fünf tatsächlich geprüften Szenarien: unveränderte Originaldatei, neue aktive Dokumentreferenz, veränderte Aufbewahrungsmetadaten, haushaltsübergreifender Journalpfad und behaupteter `purged`-Status. Der Test verwendet eine echte SQLite-In-Memory-Datenbank, jedoch **nicht** die produktiven Expo-SQLite-Zugriffsfunktionen und kein Smartphone-Dateisystem. Keine Datei wurde verschoben oder gelöscht.
+
+## Produktions-SQL und SQLite-Test verwenden dieselben Abfragen
+
+Die drei schreibgeschützten SQL-Abfragen für Journal, Aufbewahrungsdaten und aktive Dokumentverweise sind in `mobile/src/phase3CleanupAuditQueries.mjs` zentralisiert. Sowohl `readLocalCleanupAuditInventory` in `mobile/src/database.js` als auch die In-Memory-SQLite-Fixture importieren `CLEANUP_AUDIT_SELECT`. Dadurch kann die Fixture nicht mehr versehentlich mit einer abweichenden `SELECT *`-Abfrage erfolgreich sein, während Expo SQLite andere Spalten liest.
+
+**Status:** Die Änderung wurde eingecheckt, die fünf SQLite-Tests wurden nach dieser Umstellung **noch nicht erneut ausgeführt**. Die frühere Ausführung mit fünf bestandenen Tests bezog sich auf die vorherige SQL-Fixture. Die Expo-SQLite-Transaktionsimplementierung und ein Smartphone-Test bleiben offen. Keine Löschung oder Quarantänebewegung aktiviert.
