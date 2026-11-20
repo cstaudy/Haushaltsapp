@@ -8,12 +8,13 @@
  function canonicalMetadata(item){
   if(!Object.prototype.hasOwnProperty.call(item,'metadata'))return null; // legacy isolated tests
   const m=item.metadata;
-  if(!m||Object.getPrototypeOf(m)!==Object.prototype||Object.keys(m).sort().join(',')!=='createdAt,id,month,name,size'||m.id!==item.id||typeof m.name!=='string'||m.name.length>120||!/^[^\/\u0000-\u001f]+[.](csv|txt)$/i.test(m.name)||typeof m.month!=='string'||m.month!==''&&!/^\d{4}-(0[1-9]|1[0-2])$/.test(m.month)||typeof m.createdAt!=='string'||!/^\d{4}-\d\d-\d\dT/.test(m.createdAt)||!Number.isFinite(Date.parse(m.createdAt))||m.size!==item.blob.size)throw Error('Ungültige Dokumentmetadaten');
+  if(!m||Object.getPrototypeOf(m)!==Object.prototype||Object.keys(m).sort().join(',')!=='createdAt,id,month,name,size'||m.id!==item.id||typeof m.name!=='string'||m.name.length>120||!/^[^\\\/\u0000-\u001f]+[.](csv|txt)$/i.test(m.name)||typeof m.month!=='string'||m.month!==''&&!/^\d{4}-(0[1-9]|1[0-2])$/.test(m.month)||typeof m.createdAt!=='string'||!/^\d{4}-\d\d-\d\dT/.test(m.createdAt)||!Number.isFinite(Date.parse(m.createdAt))||m.size!==item.blob.size)throw Error('Ungültige Dokumentmetadaten');
   return JSON.stringify([m.id,m.name,m.size,m.month,m.createdAt]);
  }
  const idOk=(id,kind)=>kind==='photos'?Number.isSafeInteger(id)&&id>0:typeof id==='string'&&/^[a-zA-Z0-9_-]{1,128}$/.test(id);
- function create({crypto}={}){
+ function create({crypto,requireDocumentMetadata=false}={}){
   if(!crypto||!crypto.subtle||typeof crypto.subtle.digest!=='function')throw Error('SHA-256 nicht verfügbar');
+  if(typeof requireDocumentMetadata!=='boolean')throw Error('Ungültige Manifest-Konfiguration');
   async function build(groups){
    if(!groups||typeof groups!=='object'||Array.isArray(groups))throw Error('Ungültige Dateigruppen');
    const manifest={version:VERSION,algorithm:'SHA-256',files:[]},seen=new Set();let grand=0;
@@ -33,6 +34,7 @@
      if(buffer.byteLength!==item.blob.size)throw Error('Datei während Prüfung verändert');
      const sha256=hex(await crypto.subtle.digest('SHA-256',buffer));
      const meta=kind==='documents'?canonicalMetadata(item):null;
+     if(kind==='documents'&&requireDocumentMetadata&&meta===null)throw Error('Dokumentmetadaten fehlen');
      const metadataSha256=meta===null?null:hex(await crypto.subtle.digest('SHA-256',encoder.encode(meta)));
      manifest.files.push({kind,id:item.id,type,size:buffer.byteLength,sha256,...(kind==='documents'?{metadataSha256}:{})});
     }
