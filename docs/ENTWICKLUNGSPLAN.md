@@ -1,5 +1,7 @@
 # Entwicklungsplan – geschlossener iPhone-Pilot
 
+> **Größerer Phase-1-Block 20.11.2026:** [PHASE1-BINAER-STAGING-V2.md](PHASE1-BINAER-STAGING-V2.md): Binär-Staging-Koordinator mit SHA-256-Leseprüfung, separater atomarer IndexedDB-Store und acht synthetische Tests implementiert. **Neue Tests noch nicht ausgeführt, kein Browser-/Crashnachweis, keine App-Integration oder Freigabe.** Nächste Pakete: Testlauf, Journal-V2-Recovery, vollständige Browseradapter, Freigabeprüfung.
+
 > **Binärmanifest-Testlauf 20.11.2026:** [PHASE1-BINAER-MANIFEST-V2-IMPLEMENTIERUNG.md](PHASE1-BINAER-MANIFEST-V2-IMPLEMENTIERUNG.md): **11/11** Node.js-Tests lokal bestanden, einschließlich strenger Prüfung unbekannter Felder und SHA-256-Format (`65490b48`, `3509a54f`). Kein CI/Browsertest, kein Staging/Restore und keine Freigabe.
 
 > **Binärmanifest V2 20.11.2026:** [PHASE1-BINAER-MANIFEST-V2-IMPLEMENTIERUNG.md](PHASE1-BINAER-MANIFEST-V2-IMPLEMENTIERUNG.md): isoliertes SHA-256-Manifestmodul (`16d00272`) und neun Node-Tests (`83da9c69`) angelegt. **Tests noch nicht ausgeführt; kein Staging, kein Restore, keine Freigabe.**
