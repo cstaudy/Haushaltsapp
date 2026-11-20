@@ -240,8 +240,11 @@ export async function saveExpenseWithReceipt({householdId,merchantId,amountCents
  if(!receipt?.name?.trim()||!receipt?.relativePath?.trim()||!['application/pdf','image/jpeg','image/png'].includes(receipt.mimeType))throw Error('Beleg ungültig');
  if(!/^[a-f0-9]{64}$/.test(receipt.sha256??''))throw Error('Beleg-Prüfsumme fehlt oder ist ungültig');
  const db=await ensureDocumentsTable();
+ await ensureLocalCleanupJournal(db);
  let entryId;
  await db.withExclusiveTransactionAsync(async tx=>{
+  const pending=await tx.getFirstAsync('SELECT id FROM local_cleanup_journal WHERE relative_path=? LIMIT 1',receipt.relativePath);
+  if(pending)throw Error('Beleg ist für Bereinigung vorgemerkt');
   const result=await tx.runAsync("INSERT INTO entries(household_id,kind,merchant_id,amount_cents,booked_on,description) VALUES(?,'expense',?,?,?,?)",householdId,merchantId||null,amountCents,date,description||'');
   entryId=result.lastInsertRowId;
   for(const a of allocations)await tx.runAsync('INSERT INTO allocations(entry_id,category_id,amount_cents) VALUES(?,?,?)',entryId,a.categoryId,a.amountCents);
