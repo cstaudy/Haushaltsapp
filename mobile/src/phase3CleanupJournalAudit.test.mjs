@@ -6,7 +6,7 @@ const item=()=>({household_id:1,relative_path:path,removed_at:'2026-10-01 00:00:
 const run=(changes={})=>audit({householdId:1,journal:[item()],retention:[item()],documents:[],originalNames:[path],quarantineNames:[],...changes});
 test('planned original is retained',()=>assert.deepEqual(run(),[{path,action:'keep_original',reason:'move_not_started'}]));
 test('interrupted move keeps quarantined copy',()=>assert.equal(run({originalNames:[],quarantineNames:[path]})[0].action,'keep_quarantine'));
-test('active reference in quarantine requires review',()=>assert.equal(run({originalNames:[],quarantineNames:[path],documents:[{relative_path:path}]})[0].reason,'active_reference_needs_verified_restore'));
+test('active reference in quarantine requires review',()=>assert.equal(run({originalNames:[],quarantineNames:[path],documents:[{household_id:1,relative_path:path}]})[0].reason,'active_reference_needs_verified_restore'));
 test('changed retention blocks recovery',()=>assert.equal(run({retention:[{...item(),sha256:'b'.repeat(64)}]})[0].reason,'changed_retention'));
 test('duplicate original or quarantine inventory blocks recovery',()=>{
  assert.equal(run({originalNames:[path,path]})[0].reason,'ambiguous_inventory');
@@ -25,4 +25,11 @@ test('malformed retention row blocks all recovery decisions',()=>{
 });
 test('malformed journal row fails closed',()=>{
  assert.throws(()=>run({journal:[item(),{}]}),/Unvollständiges Bereinigungsjournal/);
+});
+test('unknown household on active reference fails closed',()=>{
+ assert.equal(run({documents:[{relative_path:path}]})[0].reason,'incomplete_references');
+});
+test('invalid filesystem inventory item fails closed',()=>{
+ assert.equal(run({originalNames:[path,null]})[0].reason,'incomplete_file_inventory');
+ assert.equal(run({quarantineNames:[{}]})[0].reason,'incomplete_file_inventory');
 });
