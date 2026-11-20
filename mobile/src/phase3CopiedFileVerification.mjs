@@ -9,8 +9,11 @@ export async function verifyCopiedLocalFile({sourceUri,destinationUri,mimeType,r
   throw Error('Ungültige Dateikopierprüfung');
  const original=await readBytes(sourceUri);
  if(!(original instanceof Uint8Array))throw Error('Quelldatei nicht lesbar');
- const sourceHash=await hashSha256(Uint8Array.from(original));
- const source=await verifyLocalFileBytes({bytes:original,mimeType,expectedSha256:sourceHash,hashSha256});
+ // One immutable snapshot for the initial digest and signature verification.
+ // The source may change while an asynchronous digest is being computed.
+ const snapshot=Uint8Array.from(original);
+ const sourceHash=await hashSha256(Uint8Array.from(snapshot));
+ const source=await verifyLocalFileBytes({bytes:snapshot,mimeType,expectedSha256:sourceHash,hashSha256});
  const copied=await readBytes(destinationUri);
  const result=await verifyLocalFileBytes({bytes:copied,mimeType,expectedSha256:source.sha256,hashSha256});
  if(source.size_bytes!==result.size_bytes)throw Error('Dateikopie stimmt nicht mit Quelle überein');
