@@ -146,3 +146,9 @@ Die Speicherprüfung klassifiziert nun zusätzlich zu fehlenden und unreferenzie
 Die lesende Prüfung unter „Mein Speicher“ zeigt nun getrennt die Anzahl referenzierter Dokumentdatensätze mit gültig formatierter Prüfsumme und alter/ungültiger Datensätze ohne solche Metadaten. Diese Zählung prüft **nicht** die Dateibytes erneut; das erfolgt erst beim Öffnen. Zusätzliche Unit-Tests für die Metadatenzählung sind registriert, aber nicht ausgeführt.
 
 **Offen:** Datenbank- und Dateisystem-Commit sind nicht gemeinsam atomar; die Migration ist noch nicht auf Geräten geprüft. Ein Hash in derselben lokalen SQLite-Datenbank ist kein Schutz gegen gleichzeitige Manipulation von Datei und Datenbank.
+
+## Löschschutz und lokaler Testlauf (20.11.2026)
+
+Die Dokumententfernung ist bis zur Implementierung einer absturz- und nebenläufigkeitssicheren Dateibereinigung auf **Datenbankreferenz entfernen, Datei behalten** begrenzt. Die UI macht diese Semantik vor der Bestätigung und nach dem Entfernen transparent. Das vermeidet eine ungeschützte Dateilöschung nach einer nicht-atomaren SQLite-Prüfung, kann aber lokal Speicher belegen; die lesende Speicherprüfung zeigt die dadurch entstehenden unreferenzierten Dateien.
+
+Die sieben Unit-Tests von `phase3LocalReceiptAudit.test.mjs` wurden **lokal mit Node.js** auf einer isolierten Kopie des aktuellen Audit-Moduls ausgeführt: **7 bestanden, 0 fehlgeschlagen**. Dies ist kein vollständiger Projekt-Testlauf, keine Expo-Ausführung und kein Test der SQLite-Migration. GitHub Actions wurden nicht gestartet.
