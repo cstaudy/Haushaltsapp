@@ -28,8 +28,8 @@
     if(!ready)throw Error('Recovery-V2-Startprüfung fehlt');
     if(active)throw Error('Recovery-V2-Vorgang bereits aktiv');
     active=true;
-    try{return Promise.resolve(coordinator.restore(options)).finally(()=>{active=false})}
-    catch(error){active=false;throw error}
+    try{return Promise.resolve(coordinator.restore(options)).catch(error=>{ready=false;throw error}).finally(()=>{active=false})}
+    catch(error){ready=false;active=false;throw error}
    }
   });
  }
