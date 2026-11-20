@@ -13,8 +13,14 @@
    if(!v||typeof v!=='object'||typeof Blob!=='undefined'&&v instanceof Blob||ArrayBuffer.isView(v)||v instanceof ArrayBuffer||typeof SharedArrayBuffer!=='undefined'&&v instanceof SharedArrayBuffer||Object.getPrototypeOf(v)!==Object.prototype&&!Array.isArray(v))throw Error('V2-Journal enthält nicht unterstützte Daten');
    if(visiting.has(v))throw Error('V2-Journal enthält Zyklen');
    visiting.add(v);
+   if(Reflect.ownKeys(v).length!==(Array.isArray(v)?Object.keys(v).length+1:Object.keys(v).length))throw Error('V2-Journal enthält versteckte Felder');
    if(Array.isArray(v)){
-    for(let i=0;i<v.length;i++){if(!Object.prototype.hasOwnProperty.call(v,i))throw Error('V2-Journal enthält Array-Lücken');walk(v[i])}
+    for(let i=0;i<v.length;i++){
+     const descriptor=Object.getOwnPropertyDescriptor(v,String(i));
+     if(!descriptor)throw Error('V2-Journal enthält Array-Lücken');
+     if(!Object.prototype.hasOwnProperty.call(descriptor,'value'))throw Error('V2-Journal enthält Zugriffsfunktionen');
+     walk(descriptor.value);
+    }
     if(Object.keys(v).length!==v.length)throw Error('V2-Journal enthält zusätzliche Array-Felder');
    }else{
     for(const k of Object.keys(v)){
