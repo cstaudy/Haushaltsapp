@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {auditCleanupJournal as audit} from './phase3CleanupJournalAudit.mjs';
+import {auditCleanupJournal as audit,auditCleanupInventory} from './phase3CleanupJournalAudit.mjs';
 const path='1_1000_abcdef.pdf';
 const item=()=>({household_id:1,relative_path:path,removed_at:'2026-10-01 00:00:00',sha256:'a'.repeat(64),document_name:'Bon',mime_type:'application/pdf',document_type:'receipt',entry_id:null,snapshot_complete:1,state:'planned'});
 const run=(changes={})=>audit({householdId:1,journal:[item()],retention:[item()],documents:[],originalNames:[path],quarantineNames:[],...changes});
@@ -42,4 +42,14 @@ test('changed document metadata blocks recovery even if timestamp and hash match
 });
 test('cross-household retention collision blocks recovery',()=>{
  assert.equal(run({retention:[item(),{...item(),household_id:2} ]})[0].reason,'changed_retention');
+});
+test('database inventory adapter requires read-only proof and both file listings',()=>{
+ const inventory={householdId:1,journal:[item()],retention:[item()],documents:[],read_only:true};
+ assert.deepEqual(auditCleanupInventory(inventory,{originalNames:[path],quarantineNames:[]}),[{path,action:'keep_original',reason:'move_not_started'}]);
+ assert.throws(()=>auditCleanupInventory({...inventory,read_only:false},{originalNames:[path],quarantineNames:[]}),/Ungültige Datenbankinventur/);
+ assert.throws(()=>auditCleanupInventory(inventory,{originalNames:[path]}),/Unvollständige Bereinigungsinventur/);
+});
+test('inventory adapter retains cross-household reference protection',()=>{
+ const inventory={householdId:1,journal:[item()],retention:[item()],documents:[{household_id:2,relative_path:path}],read_only:true};
+ assert.equal(auditCleanupInventory(inventory,{originalNames:[path],quarantineNames:[]})[0].reason,'active_reference');
 });
