@@ -12,4 +12,11 @@ test('spoofed PDF signature is rejected',async()=>assert.rejects(()=>verify({...
 test('unreadable source is rejected',async()=>assert.rejects(()=>verify({...args,readBytes:async()=>null}),/Quelldatei/));
 test('identical paths are rejected',async()=>assert.rejects(()=>verify({...args,destinationUri:sourceUri}),/Dateikopierprüfung/));
 test('non-file URI is rejected',async()=>assert.rejects(()=>verify({...args,sourceUri:'https://example.org/a'}),/Dateikopierprüfung/));
-test('source mutation during hash cannot change snapshot verification',async()=>{const mutable=Uint8Array.from(pdf);await assert.rejects(()=>verify({...args,readBytes:async uri=>uri===sourceUri?mutable:pdf,hashSha256:async b=>{mutable.fill(0);return sha(b)}}),/Dateisignatur|Prüfsumme/)});
+test('source mutation during hash cannot change snapshot verification',async()=>{const mutable=Uint8Array.from(pdf);const result=await verify({...args,readBytes:async uri=>uri===sourceUri?mutable:pdf,hashSha256:async b=>{mutable.fill(0);return sha(b)}});assert.equal(result.sha256,sha(pdf))});
+
+test('rejects source hash provider tampering with its own input',async()=>{
+ await assert.rejects(()=>verify({...args,hashSha256:async b=>{b[0]=0;return sha(b)}}),/Prüfsumme/);
+});
+test('rejects truncated destination with valid PDF header',async()=>{
+ await assert.rejects(()=>verify({...args,readBytes:async uri=>uri===sourceUri?pdf:pdf.slice(0,5)}),/Prüfsumme/);
+});
