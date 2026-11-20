@@ -3,6 +3,7 @@
 import * as SQLite from 'expo-sqlite';
 import * as SecureStore from 'expo-secure-store';
 import {planPendingConflicts} from './phase2ConflictPlanner.mjs';
+import {assertSafeManualRebase} from './phase2ManualRebaseGuard.mjs';
 let connection;
 const activeSyncs=new Map();
 const activeReplacements=new Set();
@@ -105,6 +106,9 @@ export async function replacePending(owner,oldId,kind,householdId,payload){
  activeReplacements.add(owner);
  try{
  const d=await db();
+ // Check dependent operations while holding the same owner lock as replay and enqueue.
+ // UI-only validation is not sufficient: the queue may change while fetching a snapshot.
+ assertSafeManualRebase(await listPending(owner),oldId);
  if(!/^[A-Za-z0-9_-]{16,100}$/.test(payload.request_id||'')||payload.request_id===oldId)throw new Error('Ungültige neue Buchungskennung');
  const original=await d.getFirstAsync('SELECT * FROM pending WHERE id=? AND owner=?',oldId,owner);
  if(!original||original.kind!==kind||original.household_id!==(householdId||null))throw new Error('Ursprünglicher Auftrag nicht mehr vorhanden');
