@@ -24,6 +24,7 @@ export function isCleanupAuditStillCurrent({beforeEntry,afterInventory,beforeDec
     afterEntry.household_id!==beforeEntry.household_id||
     !sameRetentionSnapshot(afterEntry,beforeEntry)||
     afterEntry.state!==beforeEntry.state||
+    afterEntry.created_at!==beforeEntry.created_at||
     afterEntry.snapshot_complete!==beforeEntry.snapshot_complete)return false;
  const decisions=afterDecisions.filter(row=>row?.path===beforeEntry.relative_path);
  return decisions.length===1&&decisions[0].action===beforeDecision.action&&
