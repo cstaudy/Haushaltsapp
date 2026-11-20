@@ -230,3 +230,11 @@ Vor einer Aktivierung fehlen weiterhin insbesondere: Koordination mit sämtliche
 Die folgenden Datenbank-Schreibpfade prüfen nun innerhalb einer exklusiven SQLite-Transaktion auf einen vorhandenen Bereinigungsauftrag für denselben relativen Dateipfad: `addLocalDocument`, `saveExpenseWithReceipt`, `saveAccountLinkedBooking` und `restoreLocalDocument`. Die Prüfung berücksichtigt Journalaufträge unabhängig vom Haushalt, damit gemeinsam referenzierte Dateipfade nicht parallel verwendet werden. `addLocalDocument` wurde dazu von einer einzelnen `runAsync`-Operation auf eine exklusive Transaktion umgestellt. Für `restoreLocalDocument` wird die Journal-Tabelle vor dem Transaktionsbeginn bereitgestellt.
 
 **Einschränkung:** Die Sperren koordinieren derzeit nur SQLite-Schreiboperationen; Dateikopien und Dateibewegungen außerhalb der Datenbank sind dadurch noch nicht serialisiert. Die geplante Bereinigung wird noch nicht automatisch gestartet, die physische Löschung bleibt ausgeschaltet. Die neuen Datenbankpfade benötigen weiterhin lokale SQLite-Integrationstests und einen späteren Gerätetest.
+
+## Statuswechsel des Bereinigungsjournals: Fail-Closed-Vertrag
+
+`mobile/src/phase3CleanupJournalPolicy.mjs` stellt eine rein funktionale Statusprüfung bereit. Der Wechsel `planned → quarantined` ist nur erlaubt, wenn die Originaldatei fehlt, die Quarantänedatei vorhanden ist, keine aktive Dokumentreferenz besteht und die Aufbewahrungsdaten unverändert sind. Fehlende Eingaben, doppelte oder fehlende Dateikopien, geänderte Metadaten und aktive Verweise sperren den Wechsel. **Der Wechsel `quarantined → purged` ist absichtlich nicht autorisiert.** Die Funktion verändert weder SQLite noch das Dateisystem; die Integration in tatsächliche Quarantänebewegungen steht noch aus.
+
+Sieben Tests der reinen Statuslogik wurden lokal mit Node ausgeführt (7 bestanden, 0 fehlgeschlagen). Sie sind außerdem in `backend/phase2-check.cjs` registriert. Zusätzlich prüft `planLocalCleanup` nun auf vorhandene Bereinigungsaufträge für denselben relativen Dateipfad **haushaltsübergreifend**, nicht nur innerhalb des ausgewählten Haushalts.
+
+Die automatische Löschung bleibt deaktiviert; eine belastbare End-to-End-Prüfung mit realem SQLite und Dateisystem sowie der Gerätetest fehlen noch.
