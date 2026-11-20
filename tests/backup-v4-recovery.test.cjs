@@ -24,3 +24,19 @@ test('pending journal blocks new restore',async()=>{const x=fixture();x.record={
 test('recover interrupted write using persisted snapshots',async()=>{const x=fixture();x.record={version:1,status:'pending',snapshots:old()};x.state.photos=['interrupted'];x.state.household={data:{partial:true},archive:[]};assert.deepEqual(await recover(x),{recovered:true});assert.deepEqual(x.state,old());assert.equal(x.record,null)});
 test('recover without journal is no-op',async()=>{const x=fixture();assert.deepEqual(await recover(x),{recovered:false});assert.deepEqual(x.state,old())});
 test('invalid journal blocks recovery without changes',async()=>{const x=fixture();x.record={version:999,status:'pending'};await assert.rejects(recover(x),/Unbekanntes/);assert.deepEqual(x.state,old());assert.notEqual(x.record,null)});
+
+test('incomplete recovery snapshots fail closed before any writes',async()=>{
+ const x=fixture();
+ x.record={version:1,status:'pending',snapshots:{photos:['old-p'],documents:['old-d'],household:{data:{old:true}}}};
+ await assert.rejects(recover(x),/Unbekanntes Recovery-Journal/);
+ assert.deepEqual(x.state,old());
+ assert.equal(x.events.some(e=>e.startsWith('replace:')),false);
+ assert.notEqual(x.record,null);
+});
+test('malformed photo snapshot fails closed without partial rollback',async()=>{
+ const x=fixture();
+ x.record={version:1,status:'pending',snapshots:{photos:{invalid:true},documents:['old-d'],household:{data:{old:true},archive:[]}}};
+ await assert.rejects(recover(x),/Unbekanntes Recovery-Journal/);
+ assert.equal(x.events.some(e=>e.startsWith('replace:')),false);
+ assert.notEqual(x.record,null);
+});
