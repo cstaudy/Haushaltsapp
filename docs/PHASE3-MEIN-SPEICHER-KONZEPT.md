@@ -342,3 +342,9 @@ Die gemeinsam genutzte Funktion `hasValidCleanupFileMetadata` prüft nun zusätz
 Bei der Prüfung der neu eingeführten Dateinamenvalidierung wurde eine doppelte Backslash-Maskierung im regulären Ausdruck entdeckt und korrigiert: Vorher wären selbst gültige Dateinamen abgelehnt worden. Der Ausdruck erkennt jetzt wieder das vorgesehene Muster `<householdId>_<timestamp>_<random>.(pdf|jpg|png)`.
 
 **Tatsächlich lokal ausgeführt:** `node --test /tmp/phase3-check/phase3CleanupFileMetadata.test.mjs` gegen eine manuell aus dem GitHub-Quellstand übertragene Kopie der Hilfsfunktion und der fünf Tests; Ergebnis: **5 bestanden, 0 fehlgeschlagen**. Dies ist kein Test des vollständigen Repository-Checkouts, kein SQLite-Integrationstest und kein Smartphone-Test. Der reguläre Ausdruck wurde in GitHub korrigiert, die automatische Löschung bleibt deaktiviert.
+
+## Zusätzliche Absicherung des Journalstatus `purged`
+
+Die Audit-Grenze behandelt **jeden** `purged`-Journaleintrag konservativ als `manual_review / purge_not_independently_verified`, auch wenn ein aktiver Dokumentverweis oder eine Original-/Quarantänekopie existiert. Dadurch kann ein widersprüchlicher Löschstatus nicht mehr als `keep_original` erscheinen. Zwei zusätzliche Regressionstests decken aktive Referenzen und vorhandene Quarantänekopien ab.
+
+**In dieser Arbeitssitzung tatsächlich ausgeführt:** `node --test /tmp/phase3-verification/phase3CleanupFileMetadata.test.mjs` mit einer manuell aus dem aktuellen GitHub-Quelltext übertragenen Kopie der Funktion und ihrer fünf Tests: **5 bestanden, 0 fehlgeschlagen**. Die beiden neuen Audit-Tests, der vollständige Offline-Runner, SQLite-Integration und Expo-Smartphone-Tests wurden **nicht** ausgeführt. Die automatische Löschung bleibt deaktiviert.
