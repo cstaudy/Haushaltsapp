@@ -23,3 +23,7 @@ test('blocks unsafe path and invalid clock',()=>{
  assert.equal(run({path:'../outside'}).authorized,false);
  assert.equal(run({now:NaN}).reason,'invalid_inventory');
 });
+
+test('blocks ambiguous duplicate file inventory',()=>{
+ assert.deepEqual(run({filenames:[path,path]}),{authorized:false,reason:'ambiguous_file_inventory'});
+});
