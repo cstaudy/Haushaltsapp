@@ -190,7 +190,9 @@ async function inspectLocalStorage(){
      cleanupSummary='Originalverzeichnis fehlt – manuelle Prüfung nötig';
     }else{
      const decisions=auditCleanupInventory(cleanupInventory,{originalNames:filenames,quarantineNames});
-     const localDecisions=decisions.filter(item=>typeof item.path==='string'&&item.path.startsWith(String(household)+'_'));
+     // The audit already scopes its results by journal household_id; do not filter
+     // by path prefix here, or invalid paths would disappear from the warning count.
+     const localDecisions=decisions;
      const review=localDecisions.filter(item=>item.action==='manual_review').length;
      const retained=localDecisions.filter(item=>item.action==='keep_original'||item.action==='keep_quarantine').length;
      const completed=localDecisions.filter(item=>item.action==='complete').length;
