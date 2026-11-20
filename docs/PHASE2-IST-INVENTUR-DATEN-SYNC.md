@@ -173,3 +173,10 @@ Die Inventur basiert auf eingesehenen Quelldateien `backend/server.js`, `backend
 - `reconcileReceiptsUnlocked` persistiert die Abhängigkeitskonflikte **vor** dem Entfernen serverbestätigter Aufträge in `pending_conflicts`; dadurch bleiben sie über App-Neustarts erhalten.
 - Drei synthetische Node-Testfälle in `phase2ReplayDependencies.test.mjs`; der Phase-2-CI-Workflow enthält die neue Testdatei. Wegen der bekannten GitHub-Actions-Billing-Sperre sind die Tests noch nicht ausgeführt.
 - Keine automatische Neu-Versionierung, keine Änderung am Backend, kein Merge/Deploy.
+
+## 23. Ungültige Vorgängerversion sperrt Folgeänderungen (20.11.2026)
+
+- Gefundener Fehler in `phase2ConflictPlanner.mjs`: Eine Änderung mit bekannter `entry_id`, aber ungültiger `expected_version`, wurde vor Aufnahme in `earlierByEntry` als `blocked` markiert. Spätere Änderungen derselben Buchung konnten deshalb fälschlich als `eligible` erscheinen.
+- Der Planner merkt sich nun gültig erkennbare Zielbuchungen **vor** der Versionsvalidierung; eine spätere Mutation erhält `earlier_pending_change`.
+- Neuer synthetischer Regressionstest in `phase2ConflictPlanner.test.mjs` deckt ungültige Vorgängerversion, abhängige Folgeänderung und unabhängige Buchung ab.
+- Keine automatische Übertragung durch den Planner. Vollständige Tests weiterhin ausstehend; GitHub Actions ist wegen der bekannten Abrechnungssperre nicht startfähig. Kein Merge/Deploy.
