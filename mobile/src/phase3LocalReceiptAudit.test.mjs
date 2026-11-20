@@ -20,3 +20,16 @@ test('a referenced file absent from an empty directory is reported missing',()=>
  const result=audit({householdId:1,filenames:[],documents:[{household_id:1,relative_path:a}]});
  assert.deepEqual(result.missing,[a]);assert.deepEqual(result.unreferenced,[]);
 });
+
+test('reports malformed and cross-household references separately',()=>{
+ const result=audit({householdId:1,filenames:[a],documents:[
+  {id:10,household_id:1,relative_path:'../escape.pdf'},
+  {id:11,household_id:1,relative_path:other},
+  {id:12,household_id:1,relative_path:a},
+  {id:13,household_id:2,relative_path:'../../ignore'}
+ ]});
+ assert.deepEqual(result.invalid_references,[{id:10,path:'../escape.pdf'}]);
+ assert.deepEqual(result.foreign_references,[{id:11,path:other}]);
+ assert.equal(result.referenced_files,1);
+ assert.ok(Object.isFrozen(result.invalid_references[0]));
+});
