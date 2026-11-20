@@ -1,0 +1,69 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {DatabaseSync} from 'node:sqlite';
+import {auditCleanupInventory} from './phase3CleanupJournalAudit.mjs';
+import {isCleanupAuditStillCurrent} from './phase3CleanupAuditRecheck.mjs';
+
+// Node SQLite fixture, not Expo SQLite: exercise real SQL rows, then the
+// production read-only audit and post-hash decision contracts.
+const path='1_1000_abcdef.pdf';
+function fixture(){
+ const db=new DatabaseSync(':memory:');
+ db.exec(`CREATE TABLE local_cleanup_journal(
+  id INTEGER PRIMARY KEY,household_id INTEGER,relative_path TEXT,removed_at TEXT,
+  sha256 TEXT,document_name TEXT,mime_type TEXT,document_type TEXT,entry_id INTEGER,
+  snapshot_complete INTEGER,state TEXT,created_at TEXT);
+ CREATE TABLE local_document_retention(
+  id INTEGER PRIMARY KEY,household_id INTEGER,relative_path TEXT,removed_at TEXT,
+  document_name TEXT,mime_type TEXT,document_type TEXT,entry_id INTEGER,sha256 TEXT);
+ CREATE TABLE local_documents(id INTEGER PRIMARY KEY,household_id INTEGER,relative_path TEXT);`);
+ const values=[1,path,'2026-10-01 00:00:00','a'.repeat(64),'Bon','application/pdf','receipt',null];
+ db.prepare('INSERT INTO local_cleanup_journal(household_id,relative_path,removed_at,sha256,document_name,mime_type,document_type,entry_id,snapshot_complete,state) VALUES(?,?,?,?,?,?,?,?,1,\'planned\')').run(...values);
+ db.prepare('INSERT INTO local_document_retention(household_id,relative_path,removed_at,sha256,document_name,mime_type,document_type,entry_id) VALUES(?,?,?,?,?,?,?,?)').run(...values);
+ return db;
+}
+function read(db){
+ return {read_only:true,householdId:1,
+  journal:db.prepare('SELECT * FROM local_cleanup_journal ORDER BY id').all(),
+  retention:db.prepare('SELECT household_id,relative_path,removed_at,document_name,mime_type,document_type,entry_id,sha256 FROM local_document_retention ORDER BY id').all(),
+  documents:db.prepare('SELECT household_id,relative_path FROM local_documents ORDER BY id').all()};
+}
+function check(db,mutate,originalNames=[path],quarantineNames=[]){
+ const before=read(db),beforeDecision=auditCleanupInventory(before,{originalNames:[path],quarantineNames:[]})[0];
+ mutate(db);
+ const after=read(db);
+ const afterDecisions=auditCleanupInventory(after,{originalNames,quarantineNames});
+ return {beforeDecision,afterDecisions,verified:isCleanupAuditStillCurrent({
+  beforeEntry:before.journal[0],afterInventory:after,beforeDecision,afterDecisions})};
+}
+test('SQLite fixture unchanged original remains read-only verifiable',()=>{
+ const db=fixture();try{assert.equal(check(db,()=>{}).verified,true)}finally{db.close()}
+});
+test('SQLite active document reference invalidates earlier decision',()=>{
+ const db=fixture();try{
+  const result=check(db,d=>d.prepare('INSERT INTO local_documents(household_id,relative_path) VALUES(?,?)').run(1,path));
+  assert.equal(result.verified,false);
+  assert.equal(result.afterDecisions[0].reason,'active_reference');
+ }finally{db.close()}
+});
+test('SQLite retention mutation invalidates earlier decision',()=>{
+ const db=fixture();try{
+  const result=check(db,d=>d.prepare('UPDATE local_document_retention SET document_name=?').run('Changed'));
+  assert.equal(result.verified,false);
+  assert.equal(result.afterDecisions[0].reason,'changed_retention');
+ }finally{db.close()}
+});
+test('SQLite cross-household journal collision invalidates earlier decision',()=>{
+ const db=fixture();try{
+  const result=check(db,d=>d.prepare('INSERT INTO local_cleanup_journal(household_id,relative_path) VALUES(?,?)').run(2,path));
+  assert.equal(result.verified,false);
+  assert.equal(result.afterDecisions[0].reason,'duplicate_journal');
+ }finally{db.close()}
+});
+test('SQLite purged state is never accepted as a verified file',()=>{
+ const db=fixture();try{
+  const result=check(db,d=>d.prepare('UPDATE local_cleanup_journal SET state=?').run('purged'),[],[]);
+  assert.equal(result.verified,false);
+  assert.equal(result.afterDecisions[0].reason,'purge_not_independently_verified');
+ }finally{db.close()}
+});
