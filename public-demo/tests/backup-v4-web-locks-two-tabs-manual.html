@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phase 1 – Web Locks Zwei-Tab-Test</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;max-width:780px;margin:2rem auto;padding:0 1rem}button{padding:.7rem;margin:.35rem;min-height:44px}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:1rem;background:#eee;color:#171717}</style>
+</head><body>
+<h1>Phase 1 – Exklusivsperre über zwei Tabs</h1>
+<p><strong>Nur Entwicklertest.</strong> Dieser Test verwendet ausschließlich die Web Locks API und den eigenen Test-Sperrnamen <code>haushaltsapp-phase1-web-locks-two-tabs-v1</code>. Keine App-Datenbank und keine produktive Restore-Funktion werden geöffnet.</p>
+<p>Öffne diese Seite in zwei Tabs derselben Browser-Origin. In Tab A „Sperre halten“ klicken; währenddessen in Tab B „Konflikt prüfen“ klicken. Danach in Tab A „Freigeben“ und in Tab B „Freie Sperre prüfen“ wählen.</p>
+<div><button id="hold">Tab A: Sperre halten</button><button id="conflict">Tab B: Konflikt prüfen</button><button id="release">Tab A: Freigeben</button><button id="free">Tab B: Freie Sperre prüfen</button></div>
+<pre id="result" role="status" aria-live="polite">Bereit. localhost und Testprofil verwenden.</pre>
+<script src="../backup-v4-lock.js"></script>
+<script>
+'use strict';
+const LOCK_NAME='haushaltsapp-phase1-web-locks-two-tabs-v1';
+const output=document.getElementById('result');
+let releaseHold=null,holding=null;
+function lock(){return BackupV4Lock.create({locks:navigator.locks,name:LOCK_NAME})}
+function show(label,error){output.textContent=(error?'FEHLER: ':'PASS: ')+label+(error?'\n'+(error.message||String(error)):'')}
+document.getElementById('hold').onclick=async()=>{
+ if(holding){show('Sperre wird bereits gehalten',Error('Zuerst freigeben'));return}
+ try{
+  let entered;
+  const acquired=new Promise(resolve=>{entered=resolve});
+  const waiting=new Promise(resolve=>{releaseHold=resolve});
+  holding=lock().run(async()=>{entered();await waiting});
+  // Do not mark success until the Web Locks callback has actually started.
+  await Promise.race([acquired,holding.then(()=>{throw Error('Sperre nicht erworben')})]);
+  show('Tab A hält exklusive Testsperre. Jetzt Konflikt in Tab B prüfen.');
+ }catch(e){holding=null;releaseHold=null;show('Sperre halten',e)}
+};
+document.getElementById('conflict').onclick=async()=>{
+ try{
+  let executed=false;
+  await lock().run(async()=>{executed=true});
+  throw Error('Konflikt nicht erkannt: Operation wurde ausgeführt');
+ }catch(e){
+  if(/durch anderen Tab gesperrt/.test(e.message))show('Tab B wurde bei belegter Sperre korrekt abgewiesen.');
+  else show('Konflikt prüfen',e);
+ }
+};
+document.getElementById('release').onclick=async()=>{
+ if(!releaseHold||!holding){show('Freigabe',Error('Keine gehaltene Sperre'));return}
+ try{
+  releaseHold();
+  await holding;
+  show('Tab A hat die Testsperre freigegeben.');
+ }catch(e){show('Freigabe',e)}
+ finally{releaseHold=null;holding=null}
+};
+document.getElementById('free').onclick=async()=>{
+ try{
+  let executed=false;
+  await lock().run(async()=>{executed=true});
+  if(!executed)throw Error('Freie Operation nicht ausgeführt');
+  show('Tab B konnte die freie Testsperre exklusiv erwerben.');
+ }catch(e){show('Freie Sperre prüfen',e)}
+};
+</script></body></html>
