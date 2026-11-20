@@ -16,10 +16,21 @@
   };
   const lock=modules.lock.create({locks});
   const coordinator=modules.recovery.create({staging,journal,adapters,documentBridge,lock:fn=>lock.run(fn)});
-  let ready=false;
+  let ready=false,active=false;
   return Object.freeze({
-   async recover(){ready=false;const result=await coordinator.recover();ready=true;return result},
-   restore(options){if(!ready)throw Error('Recovery-V2-Startprüfung fehlt');return coordinator.restore(options)}
+   async recover(){
+    if(active)throw Error('Recovery-V2-Vorgang bereits aktiv');
+    active=true;ready=false;
+    try{const result=await coordinator.recover();ready=true;return result}
+    finally{active=false}
+   },
+   async restore(options){
+    if(!ready)throw Error('Recovery-V2-Startprüfung fehlt');
+    if(active)throw Error('Recovery-V2-Vorgang bereits aktiv');
+    active=true;
+    try{return await coordinator.restore(options)}
+    finally{active=false}
+   }
   });
  }
  return Object.freeze({create});
