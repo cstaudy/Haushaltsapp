@@ -40,3 +40,15 @@ SQLite-Integrationstests, bestätigter iPhone-Build, geräteübergreifende Synch
 ## Sicherheit
 
 Keine echten Bank- oder Finanzdaten für Tests verwenden. Keine Passwörter, Tokens oder Umgebungsdateien mit Geheimnissen committen.
+
+## Lokale Tests ohne GitHub Actions
+
+Voraussetzung: **Node.js 22 oder neuer** und ein lokaler Checkout des Repository-Branches. Im Verzeichnis `mobile/`:
+
+```bash
+npm run test:cleanup  # Vier Node-Suiten: Audit, Recheck, SQLite und asynchroner Inventurleser
+npm run test:all      # Vollständiger bestehender Backend-/Mobile-Testläufer
+```
+
+Die Testläufe sind lokal und starten keine GitHub Actions. `test:cleanup` verwendet `node:sqlite` und **keine** Expo-SQLite-Gerätelaufzeit. Ein erfolgreicher Node-Testlauf ist deshalb noch keine Smartphone-Freigabe. Die automatische Löschung lokaler Dokumente nach 30 Tagen ist weiterhin deaktiviert.
+
