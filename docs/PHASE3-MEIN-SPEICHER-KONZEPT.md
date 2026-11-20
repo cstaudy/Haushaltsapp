@@ -564,3 +564,9 @@ Befehl:
 Der Offline-Testläufer `backend/phase2-check.cjs` bezeichnet seinen Abschluss jetzt als **lokalen Projektcheck (Phase 2–4)** und unterscheidet einen erfolgreichen Node-Testlauf ausdrücklich von ausstehenden Geräte-/Sicherheitstests und produktiver Freigabe. Der zuvor eingeführte Befehl `npm run test:all` im Verzeichnis `mobile/` bleibt unverändert.
 
 Die vier vorhandenen lokalen Audit-/SQLite-Testsuiten wurden erneut mit `node --test` ausgeführt: **52/52 bestanden**. Es handelt sich weiterhin um teilweise manuell synchronisierte Arbeitskopien, **nicht** um einen vollständigen Testlauf des aktuellen Repository-Checkouts. Die neue Abschlussmeldung des Projekt-Testläufers selbst wurde noch nicht über `npm run test:all` ausgeführt. Keine GitHub Actions, kein Merge, keine automatische Löschung.
+
+## Smartphone-Diagnose: ungültiger Originalordner (21. November 2026)
+
+In `mobile/App.js` prüft die schreibgeschützte Speicherdiagnose jetzt vor `FileSystem.readDirectoryAsync(folder)`, ob `FileSystem.getInfoAsync(folder)` tatsächlich ein **Verzeichnis** meldet. Ein existierender Nicht-Ordner-Pfad löst dadurch nicht mehr schon beim ersten Verzeichnislesen einen Fehler aus; die spätere Prüfung kann den Zustand als `Originalverzeichnis fehlt – manuelle Prüfung nötig` behandeln. Keine Dateien werden angefasst oder gelöscht.
+
+**Teststatus:** Diese konkrete Expo-Dateisystem-Änderung ist eingecheckt, aber noch nicht auf einem Smartphone ausgeführt. Die bisherigen lokalen Node-Tests ersetzen keine Expo-Geräteprüfung. GitHub Actions, Merge und automatische Löschung bleiben deaktiviert.
