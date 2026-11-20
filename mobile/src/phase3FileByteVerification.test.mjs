@@ -18,3 +18,14 @@ test('rejects oversized file',async()=>assert.rejects(()=>verify(opts(new Uint8A
 test('rejects absent hashing implementation',async()=>assert.rejects(()=>verify({...opts(pdf,'application/pdf'),hashSha256:undefined}),/Dateiprüfung/));
 test('rejects malformed digest returned by provider',async()=>assert.rejects(()=>verify({...opts(pdf,'application/pdf'),hashSha256:async()=> 'invalid'}),/Prüfsumme/));
 test('copies bytes before invoking hash provider',async()=>{let received;await verify({...opts(pdf,'application/pdf'),hashSha256:async b=>{received=b;return sha(b)}});assert.notEqual(received,pdf)});
+
+test('hashing operates on copied bytes even if source is changed by provider',async()=>{
+ const source=Uint8Array.from(pdf),expected=sha(source);
+ const r=await verify({bytes:source,mimeType:'application/pdf',expectedSha256:expected,hashSha256:async b=>{source.fill(0);return sha(b)}});
+ assert.equal(r.verified,true);
+ assert.equal(source[0],0);
+});
+test('rejects mutated hash input when provider returns altered digest',async()=>{
+ const source=Uint8Array.from(pdf);
+ await assert.rejects(()=>verify({...opts(source,'application/pdf'),hashSha256:async b=>{b[0]=0;return sha(b)}}),/Prüfsumme/);
+});
