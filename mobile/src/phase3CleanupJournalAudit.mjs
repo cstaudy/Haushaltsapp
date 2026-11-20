@@ -1,0 +1,35 @@
+import {sameRetentionSnapshot} from './phase3RetentionSnapshot.mjs';
+import {decideCleanupRecovery} from './phase3CleanupRecovery.mjs';
+
+// Read-only inspection of persisted cleanup intents. Never moves or deletes files.
+// The journal stores only a subset of retention metadata: compare its persisted fields
+// explicitly; a full snapshot cannot be reconstructed from the journal.
+export function auditCleanupJournal({householdId,journal,retention,documents,originalNames,quarantineNames}={}){
+ if(!Number.isSafeInteger(householdId)||householdId<=0||!Array.isArray(journal)||!Array.isArray(retention)||
+    !Array.isArray(documents)||!Array.isArray(originalNames)||!Array.isArray(quarantineNames))
+  throw Error('Unvollständige Bereinigungsinventur');
+ const result=[];
+ const seen=new Set();
+ const unknownReferences=documents.some(d=>!d||typeof d.relative_path!=='string');
+ for(const item of journal){
+  if(item?.household_id!==householdId)continue;
+  const path=item.relative_path;
+  if(typeof path!=='string'||!/^([1-9]\d*)_\d+_[a-z0-9]{6,40}\.(?:pdf|jpg|png)$/.test(path)||!path.startsWith(householdId+'_')){
+   result.push(Object.freeze({path:path??null,action:'manual_review',reason:'invalid_path'}));continue;
+  }
+  if(seen.has(path)){result.push(Object.freeze({path,action:'manual_review',reason:'duplicate_journal'}));continue;}
+  seen.add(path);
+  if(unknownReferences){result.push(Object.freeze({path,action:'manual_review',reason:'incomplete_references'}));continue;}
+  const matching=retention.filter(row=>row?.relative_path===path&&row?.household_id===householdId);
+  const retentionUnchanged=matching.length===1&&matching[0].removed_at===item.removed_at&&matching[0].sha256===item.sha256;
+  const originalCount=originalNames.filter(name=>name===path).length;
+  const quarantineCount=quarantineNames.filter(name=>name===path).length;
+  if(originalCount>1||quarantineCount>1){result.push(Object.freeze({path,action:'manual_review',reason:'ambiguous_inventory'}));continue;}
+  const decision=decideCleanupRecovery({
+   state:item.state,originalExists:originalCount===1,quarantineExists:quarantineCount===1,
+   hasActiveReference:documents.some(row=>row.relative_path===path),retentionUnchanged
+  });
+  result.push(Object.freeze({path,...decision}));
+ }
+ return Object.freeze(result);
+}
