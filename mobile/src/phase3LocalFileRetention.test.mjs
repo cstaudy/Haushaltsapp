@@ -11,3 +11,19 @@ test('blocks unsafe filenames and foreign households',()=>{const r=run({retentio
 test('blocks missing files and untrusted or future timestamps',()=>{assert.equal(run({filenames:[]}).blocked[0].reason,'missing');assert.equal(run({retention:[row('2027-01-01 00:00:00')]}).blocked[0].reason,'invalid_date');assert.equal(run({retention:[row('garbage')]}).blocked[0].reason,'invalid_date')});
 test('rejects invalid inputs',()=>assert.throws(()=>run({now:NaN}),/Ungültige/));
 test('retention policy remains 30 days',()=>assert.equal(RETENTION_DAYS,30));
+
+test('rejects impossible calendar dates rather than normalizing them',()=>{
+ const r=run({retention:[row('2026-02-30 12:00:00')]});
+ assert.equal(r.eligible.length,0);
+ assert.equal(r.blocked[0].reason,'invalid_date');
+});
+test('duplicate retention records cannot produce duplicate cleanup candidates',()=>{
+ const r=run({retention:[row('2026-10-20 12:00:00'),row('2026-10-20 12:00:00')]});
+ assert.deepEqual(r.eligible,[name]);
+ assert.equal(r.blocked[0].reason,'duplicate_retention');
+});
+test('cross-household references block cleanup candidates',()=>{
+ const r=run({documents:[{household_id:2,relative_path:name}]});
+ assert.equal(r.eligible.length,0);
+ assert.equal(r.blocked[0].reason,'referenced');
+});
