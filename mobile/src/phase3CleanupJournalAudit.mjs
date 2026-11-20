@@ -35,6 +35,15 @@ export function auditCleanupJournal({householdId,journal,retention,documents,ori
   if(item.snapshot_complete!==1){
    result.push(Object.freeze({path,action:'manual_review',reason:'incomplete_snapshot'}));continue;
   }
+  // Names and database snapshots do not prove the bytes are intact. Even for
+  // read-only recovery classification, malformed hashes or MIME/extension
+  // mismatches must never look like a routine, verified file.
+  const mimeByExtension={pdf:'application/pdf',jpg:'image/jpeg',png:'image/png'};
+  const extension=path.slice(path.lastIndexOf('.')+1);
+  if(typeof item.sha256!=='string'||!/^[a-f0-9]{64}$/.test(item.sha256)||
+     item.mime_type!==mimeByExtension[extension]){
+   result.push(Object.freeze({path,action:'manual_review',reason:'invalid_file_metadata'}));continue;
+  }
   const matching=retention.filter(row=>row?.relative_path===path);
   // A path must never be considered safe when another household also retains it.
   const retentionUnchanged=matching.length===1&&matching[0].household_id===householdId&&sameRetentionSnapshot(matching[0],item);
