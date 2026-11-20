@@ -134,7 +134,7 @@ async function inspectLocalStorage(){
   const documents=await listLocalDocuments(household);
   const audit=auditLocalReceiptInventory({householdId:household,filenames,documents});
   Alert.alert('Speicherprüfung (nur lesen)',
-   'Dateien: '+audit.files_found+'\\nIn der Datenbank referenziert: '+audit.referenced_files+'\\nOhne Datenbankeintrag: '+audit.unreferenced.length+'\\nReferenz ohne Datei: '+audit.missing.length+'\\n\\nEs wurde nichts verändert.');
+   'Dateien: '+audit.files_found+'\\nIn der Datenbank referenziert: '+audit.referenced_files+'\\nOhne Datenbankeintrag: '+audit.unreferenced.length+'\\nReferenz ohne Datei: '+audit.missing.length+'\\nUngültige Dateipfade: '+audit.invalid_references.length+'\\nHaushaltsfremde Dateipfade: '+audit.foreign_references.length+'\\n\\nEs wurde nichts verändert.');
  }catch(e){Alert.alert('Speicherprüfung',e.message)}
 }
 async function inspectOrphanReceipts(){
