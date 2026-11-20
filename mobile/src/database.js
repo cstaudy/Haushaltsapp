@@ -157,8 +157,10 @@ export async function getRetainedDocumentForRestore(householdId,relativePath){
  await ensureLocalDocumentRetentionTable(db);
  return db.getFirstAsync('SELECT household_id,relative_path,removed_at,document_name,mime_type,document_type,entry_id,sha256 FROM local_document_retention WHERE household_id=? AND relative_path=?',householdId,relativePath);
 }
-export async function restoreLocalDocument(householdId,relativePath,expectedSnapshot){
+export async function restoreLocalDocument(householdId,relativePath,expectedSnapshot,verifiedSha256){
  if(!Number.isSafeInteger(householdId)||householdId<=0||typeof relativePath!=='string'||!/^([1-9]\d*)_\d+_[a-z0-9]{6,40}\.(?:pdf|jpg|png)$/.test(relativePath)||!relativePath.startsWith(householdId+'_'))throw Error('Ungültiger Wiederherstellungspfad');
+ if(typeof verifiedSha256!=='string'||!/^[a-f0-9]{64}$/.test(verifiedSha256))throw Error('Geprüfte Dokument-Prüfsumme fehlt');
+ if(expectedSnapshot?.sha256!==null&&expectedSnapshot?.sha256!==verifiedSha256)throw Error('Prüfsumme stimmt nicht mit dem Dokument überein');
  const db=await ensureDocumentsTable();
  await ensureLocalDocumentRetentionTable(db);
  let restored=false;
@@ -172,7 +174,7 @@ export async function restoreLocalDocument(householdId,relativePath,expectedSnap
   if(existing)throw Error('Datei ist bereits einem Dokument zugeordnet');
   let entryId=old.entry_id;
   if(entryId!==null){const entry=await tx.getFirstAsync('SELECT id FROM entries WHERE id=? AND household_id=?',entryId,householdId);if(!entry)entryId=null}
-  await tx.runAsync("INSERT INTO local_documents(household_id,name,mime_type,document_type,relative_path,created_on,entry_id,sha256) VALUES(?,?,?,?,?,date('now'),?,?)",householdId,old.document_name,old.mime_type,old.document_type,relativePath,entryId,old.sha256);
+  await tx.runAsync("INSERT INTO local_documents(household_id,name,mime_type,document_type,relative_path,created_on,entry_id,sha256) VALUES(?,?,?,?,?,date('now'),?,?)",householdId,old.document_name,old.mime_type,old.document_type,relativePath,entryId,verifiedSha256);
   await tx.runAsync('DELETE FROM local_document_retention WHERE household_id=? AND relative_path=?',householdId,relativePath);
   restored=true;
  });
