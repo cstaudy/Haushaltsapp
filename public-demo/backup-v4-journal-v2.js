@@ -36,7 +36,8 @@
     const finish=e=>{if(settled)return;settled=true;db.close();if(e)reject(e);else resolve(value)};
     try{
      t=db.transaction(STORE,mode);req=run(t.objectStore(STORE),t);
-     req.onsuccess=()=>{value=req.result};
+     const priorSuccess=req.onsuccess;
+     req.onsuccess=function(event){if(priorSuccess)priorSuccess.call(req,event);value=req.result};
      req.onerror=()=>{};
      t.oncomplete=()=>finish();
      t.onerror=()=>finish(t.error||req.error||Error('V2-Journal-Transaktion fehlgeschlagen'));
