@@ -13,7 +13,7 @@ import {evaluateLocalFileRetention} from './src/phase3LocalFileRetention.mjs';
 import {receiptLocalName,validateReceiptSize,safeReceiptName} from './src/receiptFiles';
 import {StatusBar} from 'expo-status-bar';
 import SharedHouseholds from './src/SharedHouseholds';
-import {getDb,initDatabase,migrateV02,saveExpense,saveIncome,upsertBudget,getPeriodReport,getExpenseComparison,getDetailLevel,setDetailLevel,listFinancialAccounts,addFinancialAccount,listRecurringCosts,addRecurringCost,listLoans,addLoan,updateFinancialAccount,updateRecurringCost,updateLoan,listCategories,addCategory,renameCategory,listEnabledModules,setModuleEnabled,ensureLoanDetails,saveLoanDetails,getJointPlan,saveJointContributions,saveJointBudget,deleteJointBudget,listSavingsGoals,createSavingsGoal,addSavingsDeposit,transferToSavingsGoal,reverseSavingsDeposit,listAllSavingsDeposits,listLocalDocuments,listAllLocalDocumentPaths,listLocalDocumentRetention,addLocalDocument,deleteLocalDocument,listReceiptExpenses,saveExpenseWithReceipt,listBookingJournal,voidBooking,saveAccountLinkedBooking,listAccountBookingLinks,voidAccountLinkedBooking,transferBetweenAccounts,listAccountTransfers,reverseAccountTransfer,listBalanceAdjustments,ensureDemoHousehold} from './src/database';
+import {getDb,initDatabase,migrateV02,saveExpense,saveIncome,upsertBudget,getPeriodReport,getExpenseComparison,getDetailLevel,setDetailLevel,listFinancialAccounts,addFinancialAccount,listRecurringCosts,addRecurringCost,listLoans,addLoan,updateFinancialAccount,updateRecurringCost,updateLoan,listCategories,addCategory,renameCategory,listEnabledModules,setModuleEnabled,ensureLoanDetails,saveLoanDetails,getJointPlan,saveJointContributions,saveJointBudget,deleteJointBudget,listSavingsGoals,createSavingsGoal,addSavingsDeposit,transferToSavingsGoal,reverseSavingsDeposit,listAllSavingsDeposits,listLocalDocuments,listAllLocalDocumentPaths,listLocalDocumentRetention,restoreLocalDocument,addLocalDocument,deleteLocalDocument,listReceiptExpenses,saveExpenseWithReceipt,listBookingJournal,voidBooking,saveAccountLinkedBooking,listAccountBookingLinks,voidAccountLinkedBooking,transferBetweenAccounts,listAccountTransfers,reverseAccountTransfer,listBalanceAdjustments,ensureDemoHousehold} from './src/database';
 const eur=c=>(c/100).toLocaleString('de-AT',{style:'currency',currency:'EUR'});
 const date=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const parseCents=s=>{const v=String(s||'').trim().replace(',','.');if(!/^\d+(\.\d{1,2})?$/.test(v))return 0;const [euros,decimals='']=v.split('.');const result=Number(euros)*100+Number(decimals.padEnd(2,'0'));return Number.isSafeInteger(result)&&result>0?result:0};
@@ -125,6 +125,30 @@ async function importDocument(){
   if(copyAttempted&&!committed)try{await FileSystem.deleteAsync(destination,{idempotent:true})}catch(_cleanupError){}
   Alert.alert(committed?'Gespeichert – Anzeige nicht aktualisiert':'Dokument speichern',e.message);
  }finally{documentImportBusyRef.current=false}
+}
+async function showRemovedDocuments(){
+ try{
+  if(!household)throw Error('Bitte zuerst einen Haushalt auswählen');
+  const rows=await listLocalDocumentRetention(household);
+  const recoverable=rows.filter(x=>x.document_name&&safeReceiptName(x.relative_path)&&x.relative_path.startsWith(household+'_'));
+  if(!recoverable.length)return Alert.alert('Wiederherstellung','Keine wiederherstellbaren Dokumente vorhanden.');
+  const item=recoverable[0];
+  Alert.alert('Dokument wiederherstellen','„'+item.document_name+'“ wieder in die Dokumentliste aufnehmen?'+(recoverable.length>1?' Weitere entfernte Dokumente: '+(recoverable.length-1)+'.':''),
+   [{text:'Abbrechen',style:'cancel'},{text:'Wiederherstellen',onPress:async()=>{
+    try{
+     const uri=FileSystem.documentDirectory+'receipts/'+item.relative_path;
+     const info=await FileSystem.getInfoAsync(uri);
+     if(!info.exists)throw Error('Datei ist nicht mehr vorhanden');
+     validateReceiptSize(info.size);
+     const bytes=await new ExpoFile(uri).bytes();
+     const digest=Array.from(new Uint8Array(await Crypto.digest(Crypto.CryptoDigestAlgorithm.SHA256,bytes)),v=>v.toString(16).padStart(2,'0')).join('');
+     await verifyLocalFileBytes({bytes,mimeType:item.mime_type,expectedSha256:item.sha256||digest,hashSha256:async input=>Array.from(new Uint8Array(await Crypto.digest(Crypto.CryptoDigestAlgorithm.SHA256,input)),v=>v.toString(16).padStart(2,'0')).join('')});
+     await restoreLocalDocument(household,item.relative_path);
+     await refresh();
+     Alert.alert('Wiederhergestellt','Das Dokument ist wieder in deiner Liste.');
+    }catch(e){Alert.alert('Wiederherstellung',e.message)}
+   }}]);
+ }catch(e){Alert.alert('Wiederherstellung',e.message)}
 }
 async function inspectLocalStorage(){
  try{
