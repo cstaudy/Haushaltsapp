@@ -146,6 +146,24 @@ export async function listLocalDocumentRetention(householdId){
  await ensureLocalDocumentRetentionTable(db);
  return db.getAllAsync('SELECT household_id,relative_path,removed_at,document_name,mime_type,document_type,entry_id,sha256 FROM local_document_retention WHERE household_id=? ORDER BY removed_at',householdId);
 }
+export async function restoreLocalDocument(householdId,relativePath){
+ if(!Number.isSafeInteger(householdId)||householdId<=0||typeof relativePath!=='string'||!/^([1-9]\\d*)_\\d+_[a-z0-9]{6,40}\\.(?:pdf|jpg|png)$/.test(relativePath)||!relativePath.startsWith(householdId+'_'))throw Error('Ungültiger Wiederherstellungspfad');
+ const db=await ensureDocumentsTable();
+ await ensureLocalDocumentRetentionTable(db);
+ let restored=false;
+ await db.withExclusiveTransactionAsync(async tx=>{
+  const old=await tx.getFirstAsync('SELECT * FROM local_document_retention WHERE household_id=? AND relative_path=?',householdId,relativePath);
+  if(!old||!old.document_name||!['application/pdf','image/jpeg','image/png'].includes(old.mime_type)||!['receipt','invoice','insurance','other'].includes(old.document_type))throw Error('Keine wiederherstellbaren Dokumentdaten vorhanden');
+  const existing=await tx.getFirstAsync('SELECT id FROM local_documents WHERE relative_path=?',relativePath);
+  if(existing)throw Error('Datei ist bereits einem Dokument zugeordnet');
+  let entryId=old.entry_id;
+  if(entryId!==null){const entry=await tx.getFirstAsync('SELECT id FROM entries WHERE id=? AND household_id=?',entryId,householdId);if(!entry)entryId=null}
+  await tx.runAsync("INSERT INTO local_documents(household_id,name,mime_type,document_type,relative_path,created_on,entry_id,sha256) VALUES(?,?,?,?,?,date('now'),?,?)",householdId,old.document_name,old.mime_type,old.document_type,relativePath,entryId,old.sha256);
+  await tx.runAsync('DELETE FROM local_document_retention WHERE household_id=? AND relative_path=?',householdId,relativePath);
+  restored=true;
+ });
+ return restored;
+}
 export async function listReceiptExpenses(householdId){const db=await getDb();return db.getAllAsync("SELECT id,booked_on,amount_cents,description FROM entries WHERE household_id=? AND kind='expense' ORDER BY booked_on DESC,id DESC LIMIT 40",householdId)}
 
 
