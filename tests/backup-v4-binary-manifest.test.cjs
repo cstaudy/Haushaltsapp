@@ -26,3 +26,30 @@ test('unexpected file field and malformed digest rejected',async()=>{
  const invalid=await codec.build(g);invalid.files[0].sha256='bad';
  await assert.rejects(codec.verify(invalid,g),/Ungültiges Manifest/);
 });
+
+const doc=()=>({id:'doc_1',blob:new Blob(['abc'],{type:'text/csv'}),metadata:{id:'doc_1',name:'konto.csv',size:3,month:'2026-11',createdAt:'2026-11-20T05:00:00.000Z'}});
+test('document metadata SHA-256 is included and verified',async()=>{
+ const g={photos:[],documents:[doc()]},m=await codec.build(g);
+ assert.match(m.files[0].metadataSha256,/^[a-f0-9]{64}$/);
+ assert.equal(await codec.verify(m,g),true);
+});
+test('tampered document month is detected',async()=>{
+ const g={photos:[],documents:[doc()]},m=await codec.build(g);
+ const changed=doc();changed.metadata.month='2026-10';
+ await assert.rejects(codec.verify(m,{photos:[],documents:[changed]}),/Manifest stimmt/);
+});
+test('tampered document filename is detected',async()=>{
+ const g={photos:[],documents:[doc()]},m=await codec.build(g);
+ const changed=doc();changed.metadata.name='anders.csv';
+ await assert.rejects(codec.verify(m,{photos:[],documents:[changed]}),/Manifest stimmt/);
+});
+test('removed document metadata is detected',async()=>{
+ const g={photos:[],documents:[doc()]},m=await codec.build(g);
+ await assert.rejects(codec.verify(m,{photos:[],documents:[{id:'doc_1',blob:doc().blob}]}),/Manifest stimmt/);
+});
+test('invalid metadata and malformed metadata digest are rejected',async()=>{
+ const changed=doc();changed.metadata.size=4;
+ await assert.rejects(codec.build({photos:[],documents:[changed]}),/Dokumentmetadaten/);
+ const g={photos:[],documents:[doc()]},m=await codec.build(g);m.files[0].metadataSha256='bad';
+ await assert.rejects(codec.verify(m,g),/Ungültiges Manifest/);
+});
