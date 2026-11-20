@@ -249,3 +249,10 @@ Die Inventur basiert auf eingesehenen Quelldateien `backend/server.js`, `backend
 - Backend-Vertragstest erweitert: Eine vom Server mit 403 abgelehnte Änderung privater Händlerdetails darf anschließend über `/sync/receipts` **keine** Erfolgsbestätigung für die verweigerte Request-ID liefern.
 - Backend-Integrationstests weiterhin **nicht ausgeführt**; keine Behauptung eines Backend-Passes. GitHub Actions wegen Account-Billing blockiert.
 - Kein Merge, Deployment oder Zugriff auf produktive Finanzdaten.
+
+## 34. Sicherheitsbefund: ältere direkte DELETE-Routen (20.11.2026)
+
+- Codeprüfung in `backend/server.js`: `DELETE /personal-entries/:id` und `DELETE /households/:hid/entries/:id` löschen derzeit ohne `expected_version` und ohne idempotenten `request_id`. Parallel dazu gibt es für Phase 2 versionsgeprüfte `POST .../delete`-Routen.
+- `mobile/src/householdApi.js` bietet noch beide Varianten an (`deletePersonalEntry` / `deleteHouseholdEntry` als direktes DELETE sowie `queueDeletePersonalEntry` / `queueDeleteHouseholdEntry` als POST mit Version). `pendingSync.js` verwendet für den Offline-Replay bereits die versionsgeschützte POST-Variante.
+- **Offenes Risiko vor Freigabe:** Ein älterer Client könnte die neue Optimistic-Lock-Sicherung durch die direkten DELETE-Routen umgehen. Eine harte Sperre würde bestehende Backend-Legacy-Tests und möglicherweise Alt-Clients brechen. Deshalb keine stillschweigende Änderung des API-Vertrags ohne Migrationsentscheidung. Vor Phase-2-Merge: Aufruferinventur, kompatiblen Migrationspfad und Regressionstest festlegen.
+- Erneuter lokaler Lauf der sechs reinen Phase-2-Vertragstestdateien: **25/25 bestanden**. Kein Backend-Integrationstest durchgeführt. Kein Merge oder Deployment.
