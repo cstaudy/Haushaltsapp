@@ -1,5 +1,7 @@
 # Entwicklungsplan – geschlossener iPhone-Pilot
 
+> **Recovery-V2-Härtung 20.11.2026:** [PHASE1-RECOVERY-V2-HAERTUNG-ABNAHME.md](PHASE1-RECOVERY-V2-HAERTUNG-ABNAHME.md): Staging-Readback vor produktiven Schreibzugriffen (`50730806`), drei zusätzliche Tests (`6b29aa0c`), nun 12 Recovery-V2-Tests **angelegt, nicht ausgeführt**. CI-Statusabfrage ergab keine Statusmeldungen; kein nachgewiesener CI-Erfolg. Blocker: Staging-Orphans, V2-Journal, echte Adapter, Browser-/iPhone-Abnahme.
+
 > **Recovery V2 20.11.2026:** [PHASE1-RECOVERY-V2-INTEGRATION.md](PHASE1-RECOVERY-V2-INTEGRATION.md): isolierter Koordinator mit Staging, Journal und Rollback (`86b7da2e`, `40965fcb`), neun neue synthetische Tests (`a18f238f`, `4b084164`). **Tests nicht ausgeführt; kein V2-Journal-Adapter, keine echten Haushalts-/Dokumentenadapter, kein Browsernachweis und keine Freigabe.**
 
 > **Testautomatisierung 20.11.2026:** [PHASE1-STAGING-TESTAUTOMATISIERUNG.md](PHASE1-STAGING-TESTAUTOMATISIERUNG.md): sieben neue IndexedDB-Mock-Tests (`05daf11d`) und GitHub-Actions-Workflow für Node-22-Tests (`d5625555`). **Neue Tests nicht ausgeführt, CI-Ergebnis nicht bestätigt; echte Browser-/Crash-Tests und Recovery-V2-Integration offen.**
