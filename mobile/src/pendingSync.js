@@ -24,10 +24,11 @@ async function waitForOwner(owner){
 }
 
 const secretKey=id=>'pending_'+id; // Preserve the full request ID; no key collisions from normalization.
-async function readPayload(row){
+async function readPayload(row,{readOnly=false}={}){
  const key=secretKey(row.id);
  let secret=await SecureStore.getItemAsync(key);
  if(!secret&&row.payload){
+  if(readOnly)throw new Error('Ältere Offline-Buchung muss zuerst sicher übernommen werden; keine Prüfung möglich');
   // Upgrade legacy development entries: secure write first, then erase plaintext.
   await SecureStore.setItemAsync(key,row.payload);
   await (await db()).runAsync("UPDATE pending SET payload='' WHERE id=? AND owner=? AND payload<>''",row.id,row.owner);
@@ -126,7 +127,7 @@ export async function replacePending(owner,oldId,kind,householdId,payload){
  await SecureStore.deleteItemAsync(secretKey(oldId)).catch(()=>{});
  }finally{activeReplacements.delete(owner);notifyOwnerIdle(owner)}
 }
-export async function listPending(owner){const d=await db();const rows=await d.getAllAsync('SELECT * FROM pending WHERE owner=? ORDER BY created_at,id',owner);return Promise.all(rows.map(async r=>({...r,payload:await readPayload(r)})))}
+export async function listPending(owner,{readOnly=false}={}){const d=await db();const rows=await d.getAllAsync('SELECT * FROM pending WHERE owner=? ORDER BY created_at,id',owner);return Promise.all(rows.map(async r=>({...r,payload:await readPayload(r,{readOnly})})))}
 export async function removePending(owner,id){const d=await db();const result=await d.runAsync('DELETE FROM pending WHERE owner=? AND id=?',owner,id);await d.runAsync('DELETE FROM pending_conflicts WHERE owner=? AND request_id=?',owner,id);if(result.changes)await SecureStore.deleteItemAsync(secretKey(id)).catch(()=>{});}
 // Metadata only: safe to display an offline count without decrypting financial payloads.
 // Phase 2: atomic, read-only conflict review of the current outbox.
@@ -140,7 +141,7 @@ export async function reviewPendingConflicts(owner,snapshot){
   // A read-only review must not recover staging markers or alter SQLite/SecureStore.
   // An incomplete staged write means the visible queue may be incomplete: fail closed.
   if(await SecureStore.getItemAsync(stagingKey(owner)))throw new Error('Offline-Vormerkung muss zuerst wiederhergestellt werden; keine Prüfung möglich');
-  const pending=await listPending(owner);
+  const pending=await listPending(owner,{readOnly:true});
   const review=planPendingConflicts(snapshot,pending);
   // Do not expose decrypted payloads or personal transaction details to the UI.
   return {mode:review.mode,decisions:review.decisions,ready:review.ready,conflicts:review.conflicts,blocked:review.blocked,pending:pending.length};
