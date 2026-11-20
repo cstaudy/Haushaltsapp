@@ -3,10 +3,16 @@
 // Durable here means IndexedDB transaction.oncomplete, not disk fsync.
 (function(root,factory){const api=factory();if(typeof module!=='undefined'&&module.exports)module.exports=api;if(root)root.BackupV4JournalV2=api;})(typeof window!=='undefined'?window:null,function(){
  const DB='haushaltsapp-demo-restore-journal-v2',STORE='journal',KEY='active',ID=/^[A-Za-z0-9_-]{1,128}$/,MAX=2*1024*1024;
+ function plainFields(o,expected){
+  if(!o||Object.getPrototypeOf(o)!==Object.prototype||Reflect.ownKeys(o).sort().join(',')!==expected.slice().sort().join(','))throw Error('Ungültiges V2-Journal');
+  for(const key of expected){const d=Object.getOwnPropertyDescriptor(o,key);if(!d||!Object.prototype.hasOwnProperty.call(d,'value')||!d.enumerable)throw Error('Ungültiges V2-Journal')}
+ }
  function valid(r){
-  if(!r||Object.getPrototypeOf(r)!==Object.prototype||Object.keys(r).sort().join(',')!=='id,snapshots,status,version'||r.version!==2||!['pending','cleanup'].includes(r.status)||typeof r.id!=='string'||!ID.test(r.id))throw Error('Ungültiges V2-Journal');
+  plainFields(r,['id','snapshots','status','version']);
+  if(r.version!==2||!['pending','cleanup'].includes(r.status)||typeof r.id!=='string'||!ID.test(r.id))throw Error('Ungültiges V2-Journal');
   const s=r.snapshots;
-  if(!s||Object.getPrototypeOf(s)!==Object.prototype||Object.keys(s).sort().join(',')!=='documents,household,photos'||s.photos!=='staged'||s.documents!=='staged')throw Error('Ungültiges V2-Journal');
+  plainFields(s,['documents','household','photos']);
+  if(s.photos!=='staged'||s.documents!=='staged')throw Error('Ungültiges V2-Journal');
   const visiting=new WeakSet();
   function walk(v){
    if(v===null||typeof v==='string'||typeof v==='boolean'||typeof v==='number'&&Number.isFinite(v))return;
