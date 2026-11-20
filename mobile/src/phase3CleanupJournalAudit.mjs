@@ -1,3 +1,4 @@
+import {hasValidCleanupFileMetadata} from './phase3CleanupFileMetadata.mjs';
 import {decideCleanupRecovery} from './phase3CleanupRecovery.mjs';
 import {sameRetentionSnapshot} from './phase3RetentionSnapshot.mjs';
 
@@ -42,10 +43,7 @@ export function auditCleanupJournal({householdId,journal,retention,documents,ori
   // Names and database snapshots do not prove the bytes are intact. Even for
   // read-only recovery classification, malformed hashes or MIME/extension
   // mismatches must never look like a routine, verified file.
-  const mimeByExtension={pdf:'application/pdf',jpg:'image/jpeg',png:'image/png'};
-  const extension=path.slice(path.lastIndexOf('.')+1);
-  if(typeof item.sha256!=='string'||!/^[a-f0-9]{64}$/.test(item.sha256)||
-     item.mime_type!==mimeByExtension[extension]){
+  if(!hasValidCleanupFileMetadata(path,item.sha256,item.mime_type)){
    result.push(Object.freeze({path,action:'manual_review',reason:'invalid_file_metadata'}));continue;
   }
   const matching=retention.filter(row=>row?.relative_path===path);
