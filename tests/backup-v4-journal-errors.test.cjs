@@ -4,7 +4,7 @@ const {create}=require('../public-demo/backup-v4-journal.js');
 const record=()=>({version:1,status:'pending',snapshots:{photos:[],documents:[],household:{data:{},archive:[]}}});
 function controlled(){
  let tx,req,closed=0,throws=false;
- const db={close(){closed++},transaction(){if(throws)throw Error('transaction denied');tx={error:null,oncomplete:null,onerror:null,onabort:null,abort(){this.error=Error('aborted');queueMicrotask(()=>this.onabort?.())},objectStore(){return {put(){return request()},get(){return request()},delete(){return request()}}}};return tx}};
+ const db={close(){closed++},transaction(){if(throws)throw Error('transaction denied');tx={error:null,oncomplete:null,onerror:null,onabort:null,abort(){this.error=Error('aborted');queueMicrotask(()=>this.onabort?.())},objectStore(){return {add(){return request()},get(){return request()},delete(){return request()}}}};return tx}};
  function request(){req={result:undefined,error:null,onsuccess:null,onerror:null};return req}
  const indexedDB={open(){const openReq={result:db};queueMicrotask(()=>openReq.onsuccess?.());return openReq}};
  return {indexedDB,get tx(){return tx},get req(){return req},get closed(){return closed},denyTransaction(){throws=true}};
