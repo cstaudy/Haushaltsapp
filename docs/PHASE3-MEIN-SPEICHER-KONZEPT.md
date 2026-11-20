@@ -190,3 +190,9 @@ Die automatische Löschung ist weiterhin nicht aktiviert. Der transaktionale Lö
 Vor der Datei- und Hashprüfung liest die App den aktuellen Retention-Datensatz erneut und gleicht Entfernungszeitpunkt, SHA-256 und MIME-Typ mit der Auswahl ab. `restoreLocalDocument()` verlangt nun zusätzlich den zuvor geprüften Entfernungszeitpunkt und die SHA-256-Prüfsumme und prüft beide innerhalb der exklusiven SQLite-Transaktion erneut. Dadurch wird die Wiederherstellung abgebrochen, wenn der Datensatz zwischen Dateiprüfung und Datenbanktransaktion neu angelegt oder verändert wurde. Die Dateiprüfung selbst bleibt eine Dateisystemoperation außerhalb der SQLite-Transaktion; ein gleichzeitiger Austausch des Dateiinhalts ist dadurch **noch nicht** vollständig ausgeschlossen.
 
 Die Änderung ist nicht durch einen vollständigen lokalen Testlauf oder Gerätetest bestätigt. Automatische Dateilöschung bleibt deaktiviert.
+
+## Vollständiger Metadaten-Snapshot für Wiederherstellung
+
+Die Wiederherstellung vergleicht nun vor der Dateiprüfung und erneut innerhalb der SQLite-Transaktion alle relevanten Retention-Felder: Haushalt, relativer Pfad, Entfernungszeitpunkt, SHA-256, MIME-Typ, Dokumentname, Dokumentart und verknüpfte Buchung. Ein gemeinsames, rein funktionales Vergleichsmodul vermeidet abweichende Prüflogik zwischen Oberfläche und Datenbank. Vier neue Offline-Testfälle decken identische Snapshots, Änderungen aller Felder, fehlende Felder und Dokumente ohne gespeicherte SHA-256-Prüfsumme ab. Die Tests sind im Offline-Check registriert, wurden aber nicht per GitHub Actions ausgeführt.
+
+**Weiterhin offen:** Atomare Dateisystem-/Datenbankoperationen und sichere automatische Dateilöschung nach 30 Tagen. Die bisherige Berechnung bleibt rein lesend.
