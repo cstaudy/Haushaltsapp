@@ -18,4 +18,4 @@ jobs:
         with:
           node-version: '22'
       - name: Read-only snapshot, offline conflicts and manual rebase contracts
-        run: node --test mobile/src/readOnlySyncPreview.test.mjs mobile/src/phase2ConflictPlanner.test.mjs mobile/src/phase2ManualRebaseGuard.test.mjs
+        run: node --test mobile/src/readOnlySyncPreview.test.mjs mobile/src/phase2ConflictPlanner.test.mjs mobile/src/phase2ManualRebaseGuard.test.mjs mobile/src/phase2ReplayDependencies.test.mjs
