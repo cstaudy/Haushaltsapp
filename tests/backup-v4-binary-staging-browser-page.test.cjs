@@ -13,16 +13,16 @@ test('manual staging browser check uses a separate test database',()=>{
 });
 test('manual page loads actual staging modules and script is syntactically valid',()=>{
  for(const name of ['backup-v4-binary-manifest.js','backup-v4-binary-staging-store.js','backup-v4-binary-staging.js']){
-  assert.match(html,new RegExp('src="../'+name.replaceAll('.','\\.')+'"'));
+  assert.ok(html.includes('src="../'+name+'"'),'Missing script '+name);
  }
- const inline=[...html.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/g)].map(m=>m[1]).filter(s=>s.trim());
+ const inline=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]).filter(s=>s.trim());
  assert.equal(inline.length,1);
  assert.doesNotThrow(()=>new vm.Script(inline[0],{filename:'manual-browser-test.js'}));
 });
 test('read, reload, corruption and cleanup controls are present',()=>{
  for(const id of ['stage','reload','read','corrupt','clean','result']){
-  assert.match(html,new RegExp('id="'+id+'"'));
-  assert.match(html,new RegExp('getElementById\\(\''+id+'\'\\)'));
+  assert.ok(html.includes('id="'+id+'"'));
+  assert.ok(html.includes("getElementById('"+id+"')"));
  }
  assert.match(html,/requireDocumentMetadata:true/);
  assert.match(html,/await coordinator\.stage/);
