@@ -324,3 +324,9 @@ Die Inventur basiert auf eingesehenen Quelldateien `backend/server.js`, `backend
 - **Präzisierung zu Abschnitt 44:** `deviceA` und `deviceB` sind zwei getrennte Sessions **desselben** Benutzerkontos. Die ursprüngliche Abfrage unter der anderen Session war deshalb keine Cross-Account-Abfrage und nicht automatisch ein falsch-positiver Test. Die damalige Begründung war unzutreffend.
 - `backend/concurrent-changes.test.js` führt den veralteten Löschauftrag wieder unter `deviceB` aus und prüft dessen fehlende Quittung unter `deviceB`. Nach dem erfolgreichen versionsgeschützten Löschen unter `deviceA` werden die beiden Request-IDs explizit sowohl mit `deviceA` als auch mit `deviceB` abgefragt: Nur der erfolgreiche Löschauftrag darf bestätigt werden.
 - **Noch nicht ausgeführt:** Der vollständige Backend-Integrationstest. Änderungen bleiben auf Draft-PR #38. Keine produktiven Aktionen, keine Kosten.
+
+## 46. Erstellungsquittung überlebt Legacy-Löschung und Gerätewechsel (20.11.2026)
+
+- `backend/concurrent-changes.test.js` bewahrt für die zusätzlich angelegte Kompatibilitätsbuchung die `legacyCreateKey` auf. Nach dem erfolgreichen alten direkten DELETE im deaktivierten Schutzmodus fragt `deviceB` über `POST /sync/receipts` die ursprüngliche Erstellungsquittung ab und erwartet weiterhin genau diesen Schlüssel.
+- Das prüft, dass die unveränderliche Quittung des erfolgreich abgeschlossenen Erstellungsauftrags trotz späterer Löschung bestehen bleibt. Der Fall wird für persönliche und gemeinsame Buchungen ausgeführt.
+- **Backend-Test noch nicht ausgeführt.** Kein Merge, Deployment, Produktivzugriff oder Kosten.
