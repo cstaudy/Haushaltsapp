@@ -14,7 +14,8 @@ export function auditCleanupJournal({householdId,journal,retention,documents,ori
    throw Error('Unvollständiges Bereinigungsjournal');
   journalCounts.set(item.relative_path,(journalCounts.get(item.relative_path)||0)+1);
  }
- const unknownReferences=documents.some(d=>!d||typeof d.relative_path!=='string');
+ const unknownReferences=documents.some(d=>!d||typeof d.relative_path!=='string'||
+  !Number.isSafeInteger(d.household_id)||d.household_id<=0);
  const unknownRetention=retention.some(row=>!row||typeof row.relative_path!=='string'||!Number.isSafeInteger(row.household_id)||row.household_id<=0);
  for(const item of journal){
   if(item?.household_id!==householdId)continue;
@@ -27,6 +28,10 @@ export function auditCleanupJournal({householdId,journal,retention,documents,ori
   if(unknownReferences){result.push(Object.freeze({path,action:'manual_review',reason:'incomplete_references'}));continue;}
   const matching=retention.filter(row=>row?.relative_path===path&&row?.household_id===householdId);
   const retentionUnchanged=matching.length===1&&matching[0].removed_at===item.removed_at&&matching[0].sha256===item.sha256;
+  // The inventory must consist only of names, never ambiguous metadata objects.
+  if(originalNames.some(name=>typeof name!=='string')||quarantineNames.some(name=>typeof name!=='string')){
+   result.push(Object.freeze({path,action:'manual_review',reason:'incomplete_file_inventory'}));continue;
+  }
   const originalCount=originalNames.filter(name=>name===path).length;
   const quarantineCount=quarantineNames.filter(name=>name===path).length;
   if(originalCount>1||quarantineCount>1){result.push(Object.freeze({path,action:'manual_review',reason:'ambiguous_inventory'}));continue;}
