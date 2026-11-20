@@ -1,5 +1,7 @@
 # Entwicklungsplan – geschlossener iPhone-Pilot
 
+> **Recovery-Dokumentenbrücke 20.11.2026:** [PHASE1-RECOVERY-DOKUMENTENBRUECKE.md](PHASE1-RECOVERY-DOKUMENTENBRUECKE.md): Native Dokument-Snapshots werden vor Staging konvertiert und beim Rollback mit Metadaten rekonstruiert (`f5af1075`, `6ebb2584`); drei Integrationstests angelegt (`565921c7`), **noch nicht ausgeführt**. Die Bridge muss für echte Browserintegration verpflichtend sein; IndexedDB-Adapter, CI-/Browser-/iPhone-Nachweise offen.
+
 > **Metadatenintegrität 20.11.2026:** [PHASE1-DOKUMENT-METADATEN-INTEGRITAET.md](PHASE1-DOKUMENT-METADATEN-INTEGRITAET.md): SHA-256 der kanonischen Dokumentmetadaten im V2-Manifest (`00d8b4ac`, `22922590`), fünf neue Manipulationstests (`706fe760`), **nicht ausgeführt**. Für produktive Recovery fehlen Pflichtmetadaten, echte Adapter, CI-/Browsernachweis und Authentifizierung/Verschlüsselung.
 
 > **Dokumentmetadaten V2 20.11.2026:** [PHASE1-DOKUMENT-METADATENBRUECKE-V2.md](PHASE1-DOKUMENT-METADATENBRUECKE-V2.md): native `{file}`-Dokumente zu `{blob,metadata}` konvertierbar (`5e2ce50a`), Metadaten im Staging erhalten (`4f7af5f6`), sechs neue Tests angelegt (`0cb8fc95`), **nicht ausgeführt**. **Abnahmeblocker:** Metadaten nicht im SHA-256-Manifest, noch keine Recovery-/Browserintegration.
