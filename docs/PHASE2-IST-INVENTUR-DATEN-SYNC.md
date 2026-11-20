@@ -277,3 +277,9 @@ Die Inventur basiert auf eingesehenen Quelldateien `backend/server.js`, `backend
 - Die sechs reinen mobilen Phase-2-Testdateien wurden im isolierten lokalen Node-22-Container tatsächlich erneut ausgeführt: **25 Tests, 25 bestanden, 0 fehlgeschlagen**. Verifiziertes Chat-Artefakt: `phase2-tests-2026-11-20-verified.txt`.
 - Die Backend-Integrationstests konnten lokal weiterhin **nicht** ausgeführt werden, weil der private GitHub-Quellcode nicht als vollständiger lokaler Checkout vorliegt und der Container keinen GitHub-Netzzugriff hat. Der ergänzte Backend-Test ist deshalb noch nicht bestätigt.
 - Kein Merge, Deployment, Änderung der Render-Umgebung oder kostenpflichtiges Upgrade.
+
+## 38. Rückwärtskompatibilität bei deaktivierter Strict-DELETE-Sperre (20.11.2026)
+
+- `backend/concurrent-changes.test.js` erstellt für beide Buchungsarten eine zusätzliche synthetische Buchung und prüft bei `PHASE2_REQUIRE_VERSIONED_DELETES=0`, dass das alte direkte DELETE weiterhin HTTP 200 liefert. Die ursprüngliche Konfliktbuchung muss dabei mit `version: 3` erhalten bleiben.
+- Im selben Test werden anschließend bei `PHASE2_REQUIRE_VERSIONED_DELETES=1` die alten DELETE-Routen blockiert und die versionsgeschützten POST-/delete-Routen einschließlich Wiederholung akzeptiert. Die Umgebungsvariable wird jeweils wiederhergestellt.
+- **Backend-Test noch nicht ausgeführt**. Freigabe weiterhin gesperrt bis vollständigem Backend-Lauf und Prüfung der Alt-Clients. Keine Aktivierung in Render, kein Merge oder Deployment.
