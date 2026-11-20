@@ -84,3 +84,9 @@ Aktueller Dateikatalog: **27** vorbereitete Tests (frühere Zwischenstände mit 
 Die Byteprüfung arbeitet nun für **Dateisignatur und Hash** mit derselben defensiven Kopie, statt die Signatur auf einem potenziell veränderlichen Quellpuffer zu lesen. Zwei zusätzliche Regressionstests prüfen die Quellpuffer-Mutation und einen manipulierten Hash-Eingabepuffer.
 
 Am 20.11.2026 wurden **fünf isolierte lokale Testfälle** mit Node v22.16.0 gegen eine manuell übertragene Fassung der Byteprüfungsfunktion ausgeführt: 5/5 bestanden (PDF/PNG/JPEG, MIME-Abweichung, SHA-Abweichung, Größenlimit, defensive Kopie). **Dies ist kein Test des vollständigen GitHub-Checkouts**, und die zwei neuen Repository-Regressionstests sind noch nicht als ausgeführt bestätigt. Der vollständige Offline-Starter sowie die App-/Gerätetests bleiben offen. GitHub Actions wurden nicht gestartet.
+
+## Kopierprüfung: Quellpuffer-Race geschlossen
+
+`phase3CopiedFileVerification.mjs` erstellt vor der ersten asynchronen SHA-256-Berechnung eine defensive Kopie der Quelldaten. Sowohl der erste Digest als auch die Signaturprüfung arbeiten mit dieser Momentaufnahme. Die spätere Zielkopie muss exakt dieselbe SHA-256-Prüfsumme und Dateigröße haben. Zwei zusätzliche Regressionstests prüfen Manipulation des Hash-Eingabepuffers und eine gekürzte Zieldatei; der bestehende Mutationstest wurde an das korrigierte Verhalten angepasst. **Die Repository-Tests sind noch nicht ausgeführt.**
+
+Grenzen: Die mobile App muss zusätzlich mit echten iOS-/Android-Dateien geprüft werden. Zwischen Datei-Commit und SQLite-Commit besteht noch keine echte atomare Transaktion; das Modul ersetzt weder Datei-Parser noch Malware-Prüfung. Die Dokumentintegration ist noch nicht gleichbedeutend mit der vollständigen Phase-3-Freigabe.
