@@ -229,3 +229,9 @@ Die Inventur basiert auf eingesehenen Quelldateien `backend/server.js`, `backend
 - Eine fremde Änderung privater Händlerdaten durch ein Mitglied muss HTTP 403 liefern. Die Update-Quittung bleibt für das Mitglied unsichtbar und ist nur für den ausführenden Eigentümer abrufbar.
 - Die zusätzlichen Assertions wurden gegen die vorhandenen Backend-PATCH-Routen geprüft, aber **nicht ausgeführt**: Der komplette private Backend-Checkout steht in der lokalen Testumgebung derzeit nicht zur Verfügung. Die zuvor lokal bestandenen 25 reinen Phase-2-Vertragstests bleiben davon unberührt.
 - Kein Merge, kein Deployment, keine produktiven Daten und keine Kosten.
+
+## 31. Entzogene Haushaltsmitgliedschaft: keine Änderung mit gecachter Buchungs-ID (20.11.2026)
+
+- `backend/phase2-snapshot-contract.test.js` prüft nach Entfernung eines Mitglieds nun zusätzlich: ein PATCH auf eine zuvor bekannte private Haushaltsbuchungs-ID wird mit HTTP 403 verweigert, die erneute Snapshot-Abfrage enthält keine Haushaltsbuchungen, und der Eigentümer sieht weiterhin den unveränderten Betrag.
+- Die Backend-Tests sind vorbereitet, **aber noch nicht ausgeführt**. Lokaler Node.js-22-Lauf der sechs reinen mobilen Phase-2-Testdateien zuletzt 25/25 bestanden; dies ist keine Backend-Freigabe.
+- Kein Merge, Deployment, kostenpflichtiges Upgrade oder Zugriff auf produktive Finanzdaten.
