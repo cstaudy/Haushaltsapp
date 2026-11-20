@@ -1,3 +1,4 @@
+import {sameRetentionSnapshot} from './phase3RetentionSnapshot.mjs';
 import {checkedBalanceChange} from './moneyRules';
 import * as SQLite from 'expo-sqlite';
 let dbPromise;
@@ -163,7 +164,7 @@ export async function restoreLocalDocument(householdId,relativePath,expectedSnap
  let restored=false;
  await db.withExclusiveTransactionAsync(async tx=>{
   const old=await tx.getFirstAsync('SELECT * FROM local_document_retention WHERE household_id=? AND relative_path=?',householdId,relativePath);
-  if(!expectedSnapshot||typeof expectedSnapshot!=='object'||!old||['removed_at','sha256','mime_type','document_name','document_type','entry_id'].some(key=>old[key]!==expectedSnapshot[key]))throw Error('Dokumentdaten wurden zwischen Prüfung und Wiederherstellung geändert');
+  if(!sameRetentionSnapshot(old,expectedSnapshot))throw Error('Dokumentdaten wurden zwischen Prüfung und Wiederherstellung geändert');
   if(!old||!old.document_name||!['application/pdf','image/jpeg','image/png'].includes(old.mime_type)||!['receipt','invoice','insurance','other'].includes(old.document_type))throw Error('Keine wiederherstellbaren Dokumentdaten vorhanden');
   if(old.sha256!==null&&!/^[a-f0-9]{64}$/.test(old.sha256))throw Error('Ungültige gespeicherte Prüfsumme');
   if(old.document_name.length>255)throw Error('Dokumentname zu lang');
