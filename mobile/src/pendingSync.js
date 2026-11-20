@@ -196,10 +196,8 @@ export async function syncPending(owner,api){
   // the same entry must not replay automatically after an earlier write changes
   // its server version (even when that earlier write succeeded in this run).
   const seenMutations=new Set();
-  for(const item of pending){if(knownConflicts.has(item.id)&&item.payload.entry_id){
-   const prefix=item.kind.startsWith('personal')?'personal:':'household:'+(item.household_id||'')+':';
-   blockedEntries.add(prefix+item.payload.entry_id);
-  }}
+  // Never pre-block an entry because a LATER queued mutation is in conflict.
+  // Only a conflict already encountered in queue order may block successors.
   for(const item of pending){
    const target=item.kind.startsWith('personal')?'personal:':'household:'+(item.household_id||'')+':';
    const entryKey=item.payload.entry_id?target+item.payload.entry_id:null;
@@ -212,7 +210,13 @@ export async function syncPending(owner,api){
     }
     seenMutations.add(entryKey);
    }
-   if(knownConflicts.has(item.id)||(entryKey&&blockedEntries.has(entryKey)))continue;
+   if(knownConflicts.has(item.id)){
+    // The conflicting request itself cannot replay; subsequent changes to
+    // this entry must also wait. Earlier requests remain eligible.
+    if(entryKey)blockedEntries.add(entryKey);
+    continue;
+   }
+   if(entryKey&&blockedEntries.has(entryKey))continue;
    try{
     if(item.kind==='personal')await api.addPersonalEntry(item.payload);
     else if(item.kind==='household')await api.addHouseholdEntry(item.household_id,item.payload);
