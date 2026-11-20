@@ -12,7 +12,18 @@
    if(v===null||typeof v==='string'||typeof v==='boolean'||typeof v==='number'&&Number.isFinite(v))return;
    if(!v||typeof v!=='object'||typeof Blob!=='undefined'&&v instanceof Blob||ArrayBuffer.isView(v)||v instanceof ArrayBuffer||typeof SharedArrayBuffer!=='undefined'&&v instanceof SharedArrayBuffer||Object.getPrototypeOf(v)!==Object.prototype&&!Array.isArray(v))throw Error('V2-Journal enthält nicht unterstützte Daten');
    if(visiting.has(v))throw Error('V2-Journal enthält Zyklen');
-   visiting.add(v);for(const k of Object.keys(v))walk(v[k]);visiting.delete(v);
+   visiting.add(v);
+   if(Array.isArray(v)){
+    for(let i=0;i<v.length;i++){if(!Object.prototype.hasOwnProperty.call(v,i))throw Error('V2-Journal enthält Array-Lücken');walk(v[i])}
+    if(Object.keys(v).length!==v.length)throw Error('V2-Journal enthält zusätzliche Array-Felder');
+   }else{
+    for(const k of Object.keys(v)){
+     const descriptor=Object.getOwnPropertyDescriptor(v,k);
+     if(!descriptor||!Object.prototype.hasOwnProperty.call(descriptor,'value'))throw Error('V2-Journal enthält Zugriffsfunktionen');
+     walk(descriptor.value);
+    }
+   }
+   visiting.delete(v);
   }
   walk(s.household);
   let json;try{json=JSON.stringify(r)}catch(_){throw Error('V2-Journal nicht serialisierbar')}
