@@ -606,3 +606,9 @@ In `mobile/App.js` werden nun zusätzlich `Noch in Aufbewahrung` und `Gesperrte 
 In `mobile/src/phase3LocalFileRetention.mjs` werden Aufbewahrungseinträge je Pfad vor der Fristberechnung gezählt. Sobald für einen Pfad mehr als ein Eintrag im ausgewählten Haushalt existiert, erhalten **alle** zugehörigen Einträge den Sperrgrund `duplicate_retention`; kein erster Eintrag bleibt mehr fälschlich in `eligible` oder `waiting`. Das gilt unabhängig von der zeitlichen Reihenfolge der Einträge. Der bisherige Test, der einen `eligible`-Eintrag trotz Duplikat erwartete, wurde auf das sichere Verhalten korrigiert und ein zusätzlicher Regressionstest für beide Reihenfolgen ergänzt.
 
 **Status:** Code und Tests eingecheckt. Der vollständige Testlauf aus dem aktuellen Repository-Checkout sowie ein Expo-Smartphone-Test sind weiterhin offen. Automatische Löschung deaktiviert; keine GitHub Actions, kein Merge.
+
+## Haushaltsübergreifende Pfadkollisionen bei der Aufbewahrung
+
+Die Duplikatzählung in `mobile/src/phase3LocalFileRetention.mjs` umfasst nun **alle Haushalte** statt nur den aktuell ausgewählten Haushalt. Existiert derselbe `relative_path` auch in einem fremden Haushalt, wird der lokale Eintrag mit `duplicate_retention` gesperrt; die fremde Zeile erscheint nicht als lokaler Aufräumfall. Andere Pfade fremder Haushalte blockieren lokale Dateien nicht. Zwei Regressionstests decken beide Reihenfolgen der Kollision und den unabhängigen Fremdpfad ab.
+
+**Prüfung:** Drei gezielte lokale Node-Tests gegen eine manuell übertragene Kopie der aktuellen Berechnungsfunktion bestanden (3/3). Dies ist **kein** vollständiger Testlauf aus einem aktuellen Repository-Checkout und kein Smartphone-Test. Die automatische Löschung bleibt deaktiviert; keine GitHub Actions, kein Merge.
