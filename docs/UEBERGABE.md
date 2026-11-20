@@ -1,5 +1,7 @@
 # Projektübergabe – immer aktuell halten
 
+> **Journal-Binärdaten 20.11.2026:** [PHASE1-JOURNAL-BINAERDATEN-SCHUTZ.md](PHASE1-JOURNAL-BINAERDATEN-SCHUTZ.md): `backup-v4-journal.js` lehnt `Blob`, `ArrayBuffer`, TypedArrays und nicht unterstützte Objekte vor JSON-Größenschätzung ab (`635f5867`). Vier neue Tests (`f52bbb39`) **noch nicht ausgeführt**. Echte Foto-/Dokument-Recovery weiterhin nicht freigegeben; kein Deploy.
+
 > **Journal-Testlauf 20.11.2026:** Alle **11/11** Journal-Mock-Tests lokal unter Node.js bestanden, einschließlich fehlender Snapshot-Schlüssel, Größenüberschreitung und zyklischer Daten. Siehe [PHASE1-JOURNAL-VOLLSTAENDIGKEIT-GROESSE.md](PHASE1-JOURNAL-VOLLSTAENDIGKEIT-GROESSE.md). **Echte Blob-/ArrayBuffer-Größen, Browserpersistenz und Live-Integration offen.**
 
 > **Journal-Vollständigkeit 2026-11-20:** [PHASE1-JOURNAL-VOLLSTAENDIGKEIT-GROESSE.md](PHASE1-JOURNAL-VOLLSTAENDIGKEIT-GROESSE.md): `save()` lehnt unvollständige Snapshot-Sätze ab (`b8b5995`), drei neue Tests für fehlende Schlüssel, Übergröße und Zyklen (`4c66636`). **Neue Tests noch nicht ausgeführt.** Blob-/Binärgrößen und echte Browserpersistenz weiterhin ungeprüft. Kein Deploy.
