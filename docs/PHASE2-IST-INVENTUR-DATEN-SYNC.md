@@ -235,3 +235,10 @@ Die Inventur basiert auf eingesehenen Quelldateien `backend/server.js`, `backend
 - `backend/phase2-snapshot-contract.test.js` prüft nach Entfernung eines Mitglieds nun zusätzlich: ein PATCH auf eine zuvor bekannte private Haushaltsbuchungs-ID wird mit HTTP 403 verweigert, die erneute Snapshot-Abfrage enthält keine Haushaltsbuchungen, und der Eigentümer sieht weiterhin den unveränderten Betrag.
 - Die Backend-Tests sind vorbereitet, **aber noch nicht ausgeführt**. Lokaler Node.js-22-Lauf der sechs reinen mobilen Phase-2-Testdateien zuletzt 25/25 bestanden; dies ist keine Backend-Freigabe.
 - Kein Merge, Deployment, kostenpflichtiges Upgrade oder Zugriff auf produktive Finanzdaten.
+
+## 32. Fremd-Haushalt und Receipt-Enumeration (20.11.2026)
+
+- Backend-Vertragstest prüft zusätzlich, dass fremde Haushaltskonten eine bekannte private Buchungs-ID weder per PATCH verändern noch per Delete-Auftrag löschen können (jeweils HTTP 403). Eigentümerbetrag und Version bleiben danach unverändert.
+- Ein bekannter Update-Request-Key verrät fremden Konten über `/sync/receipts` keinen Erfolg: `acknowledged` bleibt leer.
+- Backend-Testfälle sind ergänzt, aber **nicht ausgeführt**. Die zuvor bestandenen 25 reinen Phase-2-Node-Vertragstests sind keine Backend-Freigabe.
+- Kein Merge, Deployment oder Zugriff auf produktive Finanzdaten.
