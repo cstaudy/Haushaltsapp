@@ -498,3 +498,9 @@ Zwei neue Tests in `phase3CleanupSqliteFixture.test.mjs` prüfen, dass der produ
 Die neue Datei `mobile/src/phase3CleanupAuditRead.test.mjs` testet die **produktive** Hilfsfunktion `readCleanupAuditRows` und die gemeinsamen SELECT-Abfragen separat von der umfangreichen Bereinigungs-Fixture. Fünf Fälle decken SQLite-`query_only`, Abbruch nach jedem ungültigen SELECT-Ergebnis und ungültige Eingaben ab. `backend/phase2-check.cjs` führt diese Suite künftig im regulären lokalen Node-Testlauf mit aus.
 
 Am 21. November 2026 wurde die Suite auf lokal übertragenen, mit dem GitHub-Inhalt abgeglichenen Dateien unter **Node.js v22.16.0** mit `node --test /tmp/haushalt-readcheck/phase3CleanupAuditRead.test.mjs` ausgeführt: **5 bestanden, 0 fehlgeschlagen**. Der vollständige Repository-Testlauf wurde dabei nicht ausgeführt. Dies ist kein echter Expo-SQLite- oder Smartphone-Test. Automatische Löschung bleibt deaktiviert.
+
+## Ungültige SQLite-Zeilen vor der Audit-Klassifikation abweisen
+
+`readCleanupAuditRows` verlangt nun nicht nur Array-Ergebnisse für Journal, Aufbewahrung und Dokumente, sondern auch gültige Zeilenobjekte mit positiver sicherer Integer-`household_id` und nicht leerem String-`relative_path`. Erst nach diesen Prüfungen erhält das Inventur-Objekt `read_only:true`. Fremde Haushalts-IDs bleiben ausdrücklich erhalten, um Kollisionen weiterhin zu erkennen. Die eigenständige Lesertestsuite enthält zwei zusätzliche Fälle: ungültige Zeilen in jeder der drei Tabellen und unveränderte haushaltsübergreifende Belege.
+
+**Status:** Die zwei neuen Tests wurden in diesem Schritt noch nicht ausgeführt; die zuletzt ausgeführten fünf Tests der eigenständigen Suite beziehen sich auf den vorherigen Stand. Es wurden keine GitHub Actions gestartet. Expo-SQLite, vollständiger Repository-Testlauf und Smartphone bleiben offen; automatische Löschung bleibt deaktiviert.
