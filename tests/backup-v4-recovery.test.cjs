@@ -42,7 +42,14 @@ test('malformed photo snapshot fails closed without partial rollback',async()=>{
 });
 
 test('failed rollback retains journal and later retry restores all snapshots',async()=>{
- const x=fixture({failWrite:'household',failRollback:'photos'});
+ const x=fixture({failWrite:'household'});
+ const originalReplace=x.adapters.photos.replace;
+ let photoCalls=0;
+ x.adapters.photos.replace=async value=>{
+  photoCalls++;
+  if(photoCalls===2)throw Error('one-time rollback failure');
+  return originalReplace(value);
+ };
  await assert.rejects(run(x),/Rücksetzung unvollständig/);
  assert.notEqual(x.record,null);
  await assert.rejects(run(x),/Offenes Recovery-Journal/);
