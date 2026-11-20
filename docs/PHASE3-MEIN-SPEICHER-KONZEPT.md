@@ -184,3 +184,9 @@ Die Wiederherstellungsfunktion in „Mein Speicher“ erlaubt jetzt das Durchbl�
 Beim Entfernen eines Dokuments prüft die SQLite-Transaktion nun, ob nach dem Löschen des Eintrags noch irgendein aktiver Dokumentverweis auf denselben Dateipfad existiert. Nur wenn **kein** Verweis mehr existiert, wird die 30-Tage-Aufbewahrung für die Datei angelegt bzw. zurückgesetzt. Eine weiterhin verwendete Datei darf keine beginnende Löschfrist erhalten. Die rein lesende Aufbewahrungsvorschau sperrt außerdem sämtliche Kandidaten, sobald ein Dokumentdatensatz ohne auswertbaren `relative_path` in der übergebenen Referenzinventur vorkommt. Ein neuer Test deckt diesen Fail-Closed-Fall ab.
 
 Die automatische Löschung ist weiterhin nicht aktiviert. Der transaktionale Löschpfad und die neuen Tests sind noch nicht durch einen vollständigen lokalen oder Geräte-Testlauf validiert.
+
+## Wiederherstellung bei konkurrierenden Änderungen
+
+Vor der Datei- und Hashprüfung liest die App den aktuellen Retention-Datensatz erneut und gleicht Entfernungszeitpunkt, SHA-256 und MIME-Typ mit der Auswahl ab. `restoreLocalDocument()` verlangt nun zusätzlich den zuvor geprüften Entfernungszeitpunkt und die SHA-256-Prüfsumme und prüft beide innerhalb der exklusiven SQLite-Transaktion erneut. Dadurch wird die Wiederherstellung abgebrochen, wenn der Datensatz zwischen Dateiprüfung und Datenbanktransaktion neu angelegt oder verändert wurde. Die Dateiprüfung selbst bleibt eine Dateisystemoperation außerhalb der SQLite-Transaktion; ein gleichzeitiger Austausch des Dateiinhalts ist dadurch **noch nicht** vollständig ausgeschlossen.
+
+Die Änderung ist nicht durch einen vollständigen lokalen Testlauf oder Gerätetest bestätigt. Automatische Dateilöschung bleibt deaktiviert.
