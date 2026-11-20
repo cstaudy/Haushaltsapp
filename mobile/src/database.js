@@ -117,7 +117,23 @@ export async function listAllSavingsDeposits(householdId){const db=await ensureS
 // Dokument-Metadaten; Dateiinhalte werden im privaten App-Dateiverzeichnis gespeichert.
 async function ensureDocumentsTable(){const db=await getDb();await db.execAsync("CREATE TABLE IF NOT EXISTS local_documents(id INTEGER PRIMARY KEY,household_id INTEGER NOT NULL,name TEXT NOT NULL,mime_type TEXT NOT NULL,document_type TEXT NOT NULL,relative_path TEXT NOT NULL,created_on TEXT NOT NULL,entry_id INTEGER)");const columns=await db.getAllAsync('PRAGMA table_info(local_documents)');if(!columns.some(column=>column.name==='sha256'))await db.execAsync('ALTER TABLE local_documents ADD COLUMN sha256 TEXT');return db}
 export async function listLocalDocuments(householdId){const db=await ensureDocumentsTable();return db.getAllAsync('SELECT * FROM local_documents WHERE household_id=? ORDER BY id DESC',householdId)}
-export async function addLocalDocument(householdId,name,mimeType,documentType,relativePath,entryId=null,sha256=null){if(!name?.trim()||!relativePath?.trim()||!['application/pdf','image/jpeg','image/png'].includes(mimeType))throw Error('Dokument ungültig');const db=await ensureDocumentsTable();if(entryId!=null){const entry=await db.getFirstAsync('SELECT id FROM entries WHERE id=? AND household_id=?',entryId,householdId);if(!entry)throw Error('Buchung nicht gefunden')}if(sha256!==null&&!/^[a-f0-9]{64}$/.test(sha256))throw Error('Ungültige Dokument-Prüfsumme');return db.runAsync("INSERT INTO local_documents(household_id,name,mime_type,document_type,relative_path,created_on,entry_id,sha256) VALUES(?,?,?,?,?,date('now'),?,?)",householdId,name.trim(),mimeType,documentType,relativePath,entryId,sha256)}
+export async function addLocalDocument(householdId,name,mimeType,documentType,relativePath,entryId=null,sha256=null){
+ if(!Number.isSafeInteger(householdId)||householdId<=0||!name?.trim()||!relativePath?.trim()||!['application/pdf','image/jpeg','image/png'].includes(mimeType))throw Error('Dokument ungültig');
+ if(sha256!==null&&!/^[a-f0-9]{64}$/.test(sha256))throw Error('Ungültige Dokument-Prüfsumme');
+ const db=await ensureDocumentsTable();
+ await ensureLocalCleanupJournal(db);
+ let result;
+ await db.withExclusiveTransactionAsync(async tx=>{
+  const pending=await tx.getFirstAsync('SELECT id FROM local_cleanup_journal WHERE relative_path=? LIMIT 1',relativePath);
+  if(pending)throw Error('Datei ist für Bereinigung vorgemerkt');
+  if(entryId!=null){
+   const entry=await tx.getFirstAsync('SELECT id FROM entries WHERE id=? AND household_id=?',entryId,householdId);
+   if(!entry)throw Error('Buchung nicht gefunden');
+  }
+  result=await tx.runAsync("INSERT INTO local_documents(household_id,name,mime_type,document_type,relative_path,created_on,entry_id,sha256) VALUES(?,?,?,?,?,date('now'),?,?)",householdId,name.trim(),mimeType,documentType,relativePath,entryId,sha256);
+ });
+ return result;
+}
 async function ensureLocalDocumentRetentionTable(db){
  await db.execAsync("CREATE TABLE IF NOT EXISTS local_document_retention(id INTEGER PRIMARY KEY,household_id INTEGER NOT NULL,relative_path TEXT NOT NULL,removed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,UNIQUE(household_id,relative_path))");
  const columns=await db.getAllAsync('PRAGMA table_info(local_document_retention)');
