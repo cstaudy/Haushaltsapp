@@ -47,6 +47,7 @@ test('two devices: stale edits and deletes never overwrite newer versions; retri
     assert.equal((await call('DELETE',endpoint,deviceA)).status,409,'unversioned legacy DELETE must be rejected');
     entries=(await call('GET',listing,deviceB)).data;
     assert.equal(entries.find(e=>e.id===entryId).amount_cents,3000,'rejected legacy DELETE must preserve data');
+    assert.equal(entries.find(e=>e.id===entryId).version,3,'rejected legacy DELETE must preserve version');
     const deletion={request_id:id(),expected_version:3};
     assert.equal((await call('POST',endpoint+'/delete',deviceA,deletion)).status,200,'versioned delete works with strict mode enabled');
     assert.equal((await call('POST',endpoint+'/delete',deviceA,deletion)).status,200,'lost delete response safe to retry in strict mode');
