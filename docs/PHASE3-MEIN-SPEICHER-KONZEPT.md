@@ -570,3 +570,9 @@ Die vier vorhandenen lokalen Audit-/SQLite-Testsuiten wurden erneut mit `node --
 In `mobile/App.js` prüft die schreibgeschützte Speicherdiagnose jetzt vor `FileSystem.readDirectoryAsync(folder)`, ob `FileSystem.getInfoAsync(folder)` tatsächlich ein **Verzeichnis** meldet. Ein existierender Nicht-Ordner-Pfad löst dadurch nicht mehr schon beim ersten Verzeichnislesen einen Fehler aus; die spätere Prüfung kann den Zustand als `Originalverzeichnis fehlt – manuelle Prüfung nötig` behandeln. Keine Dateien werden angefasst oder gelöscht.
 
 **Teststatus:** Diese konkrete Expo-Dateisystem-Änderung ist eingecheckt, aber noch nicht auf einem Smartphone ausgeführt. Die bisherigen lokalen Node-Tests ersetzen keine Expo-Geräteprüfung. GitHub Actions, Merge und automatische Löschung bleiben deaktiviert.
+
+## Originalordner-Warnung auch ohne Journalaufträge (21. November 2026)
+
+Die schreibgeschützte Speicherdiagnose in `mobile/App.js` kennzeichnet nun explizit **fehlenden Originalordner** beziehungsweise **Originalpfad ist kein Ordner** direkt in der angezeigten Bestandsübersicht. Das gilt auch, wenn kein lokaler Bereinigungsauftrag existiert. Der aus Sicherheitsgründen verwendete leere `filenames`-Array darf nicht als Beweis für einen tatsächlich leeren Ordner erscheinen. Die übrigen Bestandszahlen bleiben Diagnosewerte, keine Freigabe für Löschung.
+
+**Status:** Änderung eingecheckt, aber noch nicht mit Expo auf einem Smartphone geprüft. Kein GitHub-Actions-Lauf, kein Merge, keine automatische Löschung.
