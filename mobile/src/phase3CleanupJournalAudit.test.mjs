@@ -40,3 +40,6 @@ test('changed document metadata blocks recovery even if timestamp and hash match
  assert.equal(run({retention:[{...item(),document_name:'Changed'}]})[0].reason,'changed_retention');
  assert.equal(run({retention:[{...item(),entry_id:42}]})[0].reason,'changed_retention');
 });
+test('cross-household retention collision blocks recovery',()=>{
+ assert.equal(run({retention:[item(),{...item(),household_id:2} ]})[0].reason,'changed_retention');
+});
