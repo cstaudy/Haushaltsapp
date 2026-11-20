@@ -70,21 +70,21 @@ Freigabegate:
 - Neu: `mobile/src/phase3HouseholdMapping.mjs` als reiner, read-only Planer mit ausdrücklicher lokaler INTEGER-ID und autorisierter Server-TEXT-ID. Verhindert sowohl lokale als auch serverseitige Doppelzuordnung pro Konto, lehnt fremde Owner-Mappings ab und führt niemals eine Namenszuordnung aus.
 - Neu: `mobile/src/phase3HouseholdMapping.test.mjs` mit zehn Node-Vertragstests. Die aktuelle Implementierung wurde mit **10/10 direkten Quellcode-Verhaltensprüfungen** im isolierten JavaScript-Laufzeitkontext geprüft; das ist **kein** ausgeführter Node-Testlauf.
 - Bestehendes Phase-2-Staging `mobile/src/stageReadOnlySnapshot.js` zusätzlich innerhalb der exklusiven SQLite-Transaktion gegen zweite lokale Zuordnung derselben Server-ID abgesichert. **Expo-/SQLite-Gerätetest ausstehend**.
-- Der Offline-Teststarter umfasst nun **10 Backend- und 12 mobile Testdateien**. Backend-Integration und regulärer neuer Node-Testlauf sind noch offen.
+- Der Offline-Teststarter umfasst nun **10 Backend- und 13 mobile Testdateien**. Backend-Integration und regulärer neuer Node-Testlauf sind noch offen.
 
 ## Umsetzungspaket 3.2 – zentraler Kontenvertrag (20.11.2026)
 
 - Neu: `mobile/src/phase3CentralAccounts.mjs` mit strengem, read-only `schema_version: 1`-Vertrag für Konto-ID, Haushalt-ID, Name, Cent-Kontostand, Stichtag und Version. Unbekannte Zusatzfelder (insbesondere vertrauliche Bankdetails) werden nicht stillschweigend übernommen.
 - `planCentralAccountUpdate` verlangt eine explizite `request_id`, `expected_version` und Owner-/Admin-Rechte des Haushalts; Mitglieder dürfen keine Änderung planen. Ergebnis enthält nur erlaubte Feldnamen und IDs, keine sensiblen Kontodetails. Server muss Rechte und Version später unabhängig innerhalb seiner Transaktion prüfen.
 - Neu: `mobile/src/phase3CentralAccounts.test.mjs` mit 14 Node-Vertragstests. **11/11 direkte Verhaltensprüfungen** des Branch-Quellcodes bestanden; regulärer Node-Testlauf noch offen.
-- Offline-Starter enthält jetzt **10 Backend- und 8 mobile Testdateien**. Kein Backend-Endpunkt, keine Datenmigration, keine echte Kontoübertragung, kein Merge oder Deployment.
+- Offline-Starter enthält jetzt **10 Backend- und 13 mobile Testdateien**. Kein Backend-Endpunkt, keine Datenmigration, keine echte Kontoübertragung, kein Merge oder Deployment.
 
 ## Umsetzungspaket 3.3 – Monatsbudgets und Cent-Auswertung (20.11.2026)
 
 - Neu: `mobile/src/phase3MonthlyBudgets.mjs` als reines, schreibgeschütztes Monatsbudget-Vertragsmodul. Striktes `YYYY-MM`-Format, positive Budgetversionen, sichere ganzzahlige Cent-Werte und eindeutige Kombination `household_id/category_id/period`.
 - `planMonthlyBudgetUpdate` prüft `request_id`, `expected_version` und Owner-/Admin-Berechtigung. `summarizeMonthlyBudget` summiert nur zugehörige Kategorien/Monate, verweigert fremde Haushaltszuordnungen, doppelte Allokations-IDs und sichere Integer-Überläufe; negative Restwerte werden als Überziehung gekennzeichnet.
 - Neu: `mobile/src/phase3MonthlyBudgets.test.mjs` mit **16 Testfällen**. **16/16 direkte Verhaltensprüfungen** der aktuellen Modulimplementierung bestanden; der reguläre Node-Testlauf bleibt offen.
-- Offline-Teststarter umfasst nun **10 Backend- und 9 mobile Testdateien**. Keine zentrale Budgettabelle, keine Migration, kein Server-Deployment oder Zugriff auf echte Finanzdaten.
+- Offline-Teststarter umfasst nun **10 Backend- und 13 mobile Testdateien**. Keine zentrale Budgettabelle, keine Migration, kein Server-Deployment oder Zugriff auf echte Finanzdaten.
 
 ## Umsetzungspaket 3.4 – Belegmetadaten und sichere Löschvorschau (20.11.2026)
 
@@ -108,7 +108,7 @@ Freigabegate:
 - Jeder belegte Zielbestand wird als `destination_not_empty_<type>`-Blocker ausgewiesen. Das Modul verweigert automatisches Mischen/Überschreiben selbst dann, wenn IDs oder Namen ähnlich erscheinen.
 - Neu: `mobile/src/phase3MigrationDestination.test.mjs` mit 14 Node-Vertragstests. **14/14 direkte Verhaltensprüfungen** bestanden. Der reguläre Node-Lauf bleibt offen.
 - Das Ergebnis hat immer `can_apply:false` und fordert verifiziertes Backup und Restore-Test. Es ist keine automatische Konfliktauflösung, kein Restore-Test und keine schreibende Migration.
-- Offline-Starter: **10 Backend- und 12 mobile Testdateien**.
+- Offline-Starter: **10 Backend- und 13 mobile Testdateien**.
 
 ## Zusatzprüfung 3.6 – lokaler Dateikatalog „Mein Speicher“ (20.11.2026)
 
@@ -116,3 +116,34 @@ Freigabegate:
 - UTC-Zeitstempel werden nun einschließlich tatsächlichem Kalendertag und höchstens drei Millisekunden-Nachkommastellen geprüft. Ungültige Datumsangaben werden konservativ abgewiesen.
 - `mobile/src/phase3LocalStorageCatalog.test.mjs` enthält jetzt 16 synthetische Testfälle (vorher 13); **16/16 dieses isolierten Moduls lokal mit Node.js 22 bestanden**. Der vollständige 10-Backend-/13-Mobile-Teststarter und Gerätetests bleiben unbestätigt.
 - `backend/phase2-check.cjs` enthält den Katalogtest nun im gemeinsamen Offline-Testlauf. Kein Merge, keine Migration, kein Deployment, keine Kosten.
+
+## Technischer Nachtrag – PR #36, Actions-Kontingent und Phase-3-Gates (20.11.2026)
+
+### A. Merge-/Branch-Abgleich
+
+- PR #36 ist inzwischen **gemergt** (Merge-Commit `d379fd45795a1406caee0e7f393f555b304070cd`, 20.11.2026 18:25:33 UTC). Frühere Aussagen „Draft/nicht gemergt“ in älteren PR-Beschreibungen sind historisch und nicht mehr aktuell.
+- PR #38 bleibt **offen/Draft**. Seine Änderungen betreffen unter anderem `backend/server.js`, `mobile/src/pendingSync.js`, `mobile/src/SharedHouseholds.js` und neue Vertragsmodule. PR #36 änderte `mobile/src/database.js`, `mobile/App.js`, die Browser-Demo und Render-Build-Tests. **Keine Überschneidung der geänderten Dateipfade in den zwei PR-Diffs**; das ersetzt weder Merge-Base-Prüfung noch einen vollständigen Integrationstest gegen den aktuellen `main`-Stand.
+- Vor Freigabe: `git fetch origin && git merge-base --is-ancestor d379fd45795a1406caee0e7f393f555b304070cd HEAD` auf dem PR-38-Branch prüfen. Falls Exitcode 1: aktuellen `main` in einem isolierten Arbeitsbranch integrieren und vollständige Tests wiederholen. **Nicht automatisch rebasen/mergen**, solange der Integrationsstand ungeprüft ist.
+
+### B. Actions-Maximum und alternative Prüfung
+
+- Laut Betreiber wurde das **GitHub-Actions-Maximum/Kontingent erreicht**. Auf dem jüngsten geprüften PR-38-Commit `a96bf038601a4464793f111d8bfba53aedeaaea1` melden vier Workflows `failure`: Backend-Tests, Phase-2-Mobile-Contracts, Project quality checks, Mobile-Expo-Check. Ein Workflow-Ergebnis `failure` belegt **ohne ausführbare Job-Schritte und Logs** keinen fehlerhaften Testcode. Die Kontingentursache ist Betreiberangabe; sie wurde hier nicht aus einer GitHub-Abrechnungsseite unabhängig verifiziert.
+- Bis zur Kontingentfreigabe **keine Actions-Reruns oder neuen manuellen Dispatches**. Lokaler, kostenfreier Einstieg: `node backend/phase2-check.cjs` auf einem vollständigen Checkout mit Node 22+. Das ist kein Ersatz für native Expo-/Render-/Zwei-Geräte-Tests.
+- Zusätzlich `node --test mobile/src/phase3LocalStorageCatalog.test.mjs` und `node --check` für alle geänderten JS-/MJS-Dateien ausführen; Ergebnisse mit Commit-SHA und Exitcode protokollieren. Neue Tests nicht als bestanden markieren, bevor sie ausgeführt wurden.
+
+### C. Phase-3-Berechtigungsprüfung und Sicherheitsgrenze
+
+- `buildLocalStorageCatalog` filtert die Metadaten auf Haushalt und Eigentümer. `filterCatalogByAuthorizedEntries` ist eine **optionale zweite Sichtbarkeitsprüfung** für verknüpfte Buchungen; ohne explizite erlaubte Buchungs-IDs werden verknüpfte Dateien ausgeblendet. Diese Hilfsfunktion ist **noch nicht in eine echte Datenabfrage/UI integriert** und kann durch einen Aufrufer umgangen werden, der sie nicht verwendet.
+- Freigabe-Gate: server-/datenbankseitige ACL für jede verknüpfte Buchung; aktuelle Rollen und Widerruf; Fremd-Haushalt/Owner; abgelaufene Sitzung; TOCTOU bei Rechteentzug; keine Pfad- oder Hash-Leaks; Dateisystem-Existenz und Hash tatsächlich verifizieren. Der Katalogvertrag allein liefert keine dieser Garantien.
+- Fünf neue synthetische Katalogtests ergänzen die bisherigen 16 auf **21**. Ihr tatsächlicher Node-Lauf ist noch offen.
+
+### D. Verbleibende technische Prüfabschnitte
+
+1. **Build/Parsing:** Node-22-Syntaxcheck, mobile Expo-Bundle, Browser-Demo und Render-Build mit integriertem PR-36-Stand.
+2. **Datenintegrität:** SQLite-Schema-/Migrationstests aus PR #36 mit Phase-2-Staging und Outbox zusammen prüfen; atomare Transaktionen, Wiederanlauf und Idempotenz.
+3. **Sicherheit:** Haushalts-/Owner-ACL, Buchungsberechtigungen, Rechteentzug, private Snapshots, Session-Ablauf und negative Testfälle.
+4. **Offline-Sync:** Konflikte, 409, Antwortverlust, doppelte Request-IDs, konkurrierende Änderungen und manuelles Rebase auf zwei Geräten.
+5. **Speicher/Backup:** echte Datei-Bytes, MIME-Signaturen, SHA-256, sichere lokale Pfade, Export, Restore und Löschsemantik auf iOS und Android.
+6. **Betrieb:** CI-Kontingent/Billing im GitHub-Dashboard klären, dann CI erneut ausführen; getrennte Render- und Produktionsfreigabe.
+
+**Freigabestatus:** keine Phase-2-/Phase-3-Produktionsfreigabe, keine Migration echter Daten, kein Merge von PR #38.
