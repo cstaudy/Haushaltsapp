@@ -12,6 +12,7 @@ import {auditLocalReceiptInventory} from './src/phase3LocalReceiptAudit.mjs';
 import {evaluateLocalFileRetention} from './src/phase3LocalFileRetention.mjs';
 import {sameRetentionSnapshot} from './src/phase3RetentionSnapshot.mjs';
 import {auditCleanupInventory} from './src/phase3CleanupJournalAudit.mjs';
+import {isCleanupAuditStillCurrent} from './src/phase3CleanupAuditRecheck.mjs';
 import {receiptLocalName,validateReceiptSize,safeReceiptName} from './src/receiptFiles';
 import {StatusBar} from 'expo-status-bar';
 import SharedHouseholds from './src/SharedHouseholds';
@@ -233,10 +234,8 @@ async function inspectLocalStorage(){
         originalNames:await FileSystem.readDirectoryAsync(folder),
         quarantineNames:await FileSystem.readDirectoryAsync(quarantineFolder)
        });
-       const freshEntry=fresh.journal.find(row=>row.household_id===household&&row.relative_path===decision.path);
-       if(!freshEntry||!sameRetentionSnapshot(freshEntry,entry)||freshEntry.state!==entry.state||
-          freshEntry.snapshot_complete!==entry.snapshot_complete||
-          !freshDecisions.some(row=>row.path===decision.path&&row.action===decision.action))
+       if(!isCleanupAuditStillCurrent({beforeEntry:entry,afterInventory:fresh,
+        beforeDecision:decision,afterDecisions:freshDecisions}))
         throw Error('Bereinigungsdaten wurden während der Prüfung verändert');
        verifiedFiles++;
       }catch(_verificationError){unverifiedFiles++;}
