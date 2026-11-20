@@ -102,3 +102,10 @@ Die Inventur basiert auf eingesehenen Quelldateien `backend/server.js`, `backend
 - Der Bericht wird beim Reload, Synchronisieren oder Abmelden verworfen und ist ausdrücklich eine Momentaufnahme, keine Freigabe für automatische Übertragung.
 - Die Entwicklungsoberfläche ist **nicht** auf die produktive App ausgerollt. Der Phase-2-PR bleibt Draft.
 - **Tests weiterhin offen**: vollständiger CI-/Node-/Mobiltest folgt nach Abschluss der Entwicklungsbausteine; bestehende GitHub-Actions-Fehler sind noch nicht geklärt.
+
+## 13. Abhängige Offline-Änderungen und verständliche Konfliktgründe (20.11.2026)
+
+- `mobile/src/phase2ConflictPlanner.mjs`: Nach der ersten vorgemerkten Änderung/Löschung eines Eintrags werden weitere Aufträge für denselben persönlichen bzw. haushaltsbezogenen Eintrag mit `earlier_pending_change` gesperrt. Damit wird eine zweite Operation nicht auf Basis eines Serverstands als unbedenklich eingestuft, der durch die erste Operation veraltet sein kann.
+- `mobile/src/phase2ConflictPlanner.test.mjs`: synthetischer Test für Reihenfolge und abhängige Update/Delete-Aufträge ergänzt.
+- `mobile/src/SharedHouseholds.js`: Status und Gründe des Phase-2-Prüfberichts sind nun verständlich auf Deutsch beschriftet; weiterhin nur Auftragskennung, Grund und gegebenenfalls Versionsnummer, keine Finanzdetails.
+- **Keine automatische Konfliktlösung oder Schreibfreigabe.** Tests werden gemäß Nutzerwunsch gesammelt nach Abschluss der Implementierungsarbeiten durchgeführt; noch keine Bestätigung über erfolgreichen Testlauf.
