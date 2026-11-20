@@ -5,9 +5,23 @@ export function auditLocalReceiptInventory({householdId,filenames,documents}={})
  const prefix=String(householdId)+'_';
  const existing=new Set(filenames.filter(n=>typeof n==='string'&&safe.test(n)&&n.startsWith(prefix)));
  const referenced=new Set();
+ const invalidReferences=[];
+ const foreignReferences=[];
  for(const d of documents){
   if(d?.household_id!==householdId)continue;
-  if(typeof d.relative_path==='string'&&safe.test(d.relative_path)&&d.relative_path.startsWith(prefix))referenced.add(d.relative_path);
+  const name=d.relative_path;
+  if(typeof name!=='string'||!safe.test(name)){invalidReferences.push({id:d.id??null,path:name??null});continue}
+  if(!name.startsWith(prefix)){foreignReferences.push({id:d.id??null,path:name});continue}
+  referenced.add(name);
  }
- return Object.freeze({household_id:householdId,files_found:existing.size,referenced_files:referenced.size,unreferenced:Object.freeze([...existing].filter(n=>!referenced.has(n))),missing:Object.freeze([...referenced].filter(n=>!existing.has(n))),read_only:true});
+ return Object.freeze({
+  household_id:householdId,
+  files_found:existing.size,
+  referenced_files:referenced.size,
+  unreferenced:Object.freeze([...existing].filter(n=>!referenced.has(n))),
+  missing:Object.freeze([...referenced].filter(n=>!existing.has(n))),
+  invalid_references:Object.freeze(invalidReferences.map(x=>Object.freeze(x))),
+  foreign_references:Object.freeze(foreignReferences.map(x=>Object.freeze(x))),
+  read_only:true
+ });
 }
