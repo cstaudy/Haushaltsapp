@@ -366,3 +366,9 @@ Fünf Regressionstests in `phase3CleanupAuditRecheck.test.mjs` sind im Offline-R
 Die Nachprüfung fordert jetzt zusätzlich, dass die ursprüngliche Entscheidung exakt denselben Dateipfad wie der Journaleintrag betrifft und dass ihre Aktion `keep_original` oder `keep_quarantine` lautet. `manual_review`, `complete` und andere Aktionen können damit auch bei formal passenden neuen Inventurdaten nicht als erfolgreiche Dateiprüfung gezählt werden.
 
 **Tatsächlich ausgeführt:** `node --test /tmp/phase3-current/phase3CleanupAuditRecheck.test.mjs` mit manuell übertragenen Kopien der aktuellen Prüffunktion, des Snapshot-Helfers und der sieben zugehörigen Tests: **7 bestanden, 0 fehlgeschlagen**. Das ersetzt weder den vollständigen Repository-Testlauf noch SQLite-/Expo-Integrationstests. Keine Datei wurde verschoben oder gelöscht.
+
+## Haushaltsspezifische Nachprüfung und ausgeführte Regressionstests
+
+Die schreibgeschützte Nachprüfung `isCleanupAuditStillCurrent` bindet die frische Inventur jetzt explizit an die positive `household_id` des zuvor geprüften Journaleintrags. Eine fehlende, ungültige oder abweichende `afterInventory.householdId` verhindert einen positiven Prüfbericht. Zwei Regressionstests decken eine fremde/fehlende Haushalts-ID und ungültige ursprüngliche IDs ab.
+
+**Tatsächlich lokal ausgeführt:** `node --test /tmp/phase3-recheck/phase3CleanupAuditRecheck.test.mjs` mit manuell übertragenen Kopien der aktuellen Hilfsfunktion, des Snapshot-Vergleichs und aller neun Tests: **9 bestanden, 0 fehlgeschlagen**. Kein vollständiger Repository-Testlauf, kein SQLite- oder Smartphone-Test. Die Diagnose kann keine Race Conditions nach der letzten Prüfung ausschließen und autorisiert weiterhin keine Dateioperation.
