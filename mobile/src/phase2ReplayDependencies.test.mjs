@@ -23,3 +23,12 @@ test('same entry in distinct households is independent, but same household remai
  const queue=[op('one','household_update','entry','house-a'),op('two','household_delete','entry','house-b'),op('three','household_update','entry','house-a')];
  assert.deepEqual(dependentMutationIds(queue),['three']);
 });
+
+test('receipt dependency recovery rejects malformed mutation targets instead of silently skipping them',()=>{
+ for(const bad of [
+  op('bad','personal_update',''),
+  {...op('bad','personal_delete','entry'),id:''},
+  op('bad','household_update','entry',null),
+  null
+ ])assert.throws(()=>dependentMutationIds([op('first','personal_update','entry'),bad]),/ungültige/);
+});
