@@ -122,7 +122,7 @@ assert.match(publicHtml,/Dein Monatsüberblick/);
 assert.match(publicHtml,/dashboard-month-picker/);
 assert.match(publicHtml,/@media\(max-width:390px\)\{\.dashboard-columns\{grid-template-columns:minmax\(0,1fr\)\}/);
 assert.match(publicHtml,/@media\(max-width:340px\)\{\.dashboard-top\{grid-template-columns:minmax\(0,1fr\)\}/);
-assert.match(publicWorker,/haushaltsplaner-public-demo-v15/);
+assert.match(publicWorker,/haushaltsplaner-public-demo-v17/);
 assert.match(publicHtml,/const householdIncomePreview=month=>/);
 assert.match(publicHtml,/Einnahmen nach Kontoinhaber/);
 assert.match(publicHtml,/Nicht zugeordnet/);
@@ -164,13 +164,13 @@ assert.match(publicHtml,/data-action="view-receipt"/);
 assert.match(publicHtml,/await receiptImage\(id,'delete'\)/);
 
 assert.match(publicHtml,/const PREVIOUS_KEY=KEY\+'-previous'/);
-assert.match(publicHtml,/localStorage.setItem\(PREVIOUS_KEY,previous\)/);
+assert.match(publicHtml,/AtomicPreviewSave\.commit\(localStorage/);
 assert.match(publicHtml,/validBackupData\(old\)/);
 
 assert.match(publicHtml,/const validBackupData=d=>/);
 assert.match(publicHtml,/payload.format!=='haushaltsapp-demo-backup'/);
 assert.match(publicHtml,/!\[1,2,3\]\.includes\(payload.version\)/);
-assert.match(publicHtml,/localStorage.setItem\(KEY,JSON.stringify\(restored\)\)/);
+assert.match(publicHtml,/DemoBackupCommit\.commit\(localStorage/);
 
 assert.match(publicHtml,/data-action="delete-item"/);
 assert.match(publicHtml,/if\(act==='delete-item'\)/);
