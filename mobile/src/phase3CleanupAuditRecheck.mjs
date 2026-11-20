@@ -14,6 +14,8 @@ export function isCleanupAuditStillCurrent({beforeEntry,afterInventory,beforeDec
     !beforeEntry.relative_path.startsWith(String(beforeEntry.household_id)+'_')||
     beforeEntry.snapshot_complete!==1||
     !Number.isSafeInteger(beforeEntry.id)||beforeEntry.id<=0||
+    typeof beforeEntry.created_at!=='string'||
+    !/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(beforeEntry.created_at)||
     beforeDecision.path!==beforeEntry.relative_path||
     typeof beforeDecision.reason!=='string'||beforeDecision.reason.length===0||
     beforeDecision.action!=='keep_original'&&beforeDecision.action!=='keep_quarantine')return false;
