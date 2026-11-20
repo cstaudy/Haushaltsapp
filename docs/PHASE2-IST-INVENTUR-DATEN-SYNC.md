@@ -59,3 +59,12 @@ Die Inventur basiert auf eingesehenen Quelldateien `backend/server.js`, `backend
 - Prüft mit vier synthetischen Accounts und zwei getrennten Haushalten: Authentifizierung, Snapshot-Isolation, Reduktion privater Felder, Versions-/ID-Stabilität bei wiederholtem GET, benutzerspezifische Sync-Receipts und sofortigen Rechteentzug.
 - Nutzt ausschließlich temporäre SQLite-Testdaten; kein Produktionsserver oder echter Benutzerzugang.
 - **Status: implementiert, aber noch nicht ausgeführt/verifiziert.** Der isolierte Phase-1-Render-Dienst testet einen anderen Branch; kein neues Deployment und keine Änderung an Render-Produktionsressourcen erfolgt.
+
+## 8. Read-only-Snapshot-Vorschau (20.11.2026)
+
+- Neu: `mobile/src/readOnlySyncPreview.mjs` (dependency-freie reine Funktionen `validateReadOnlySnapshot` und `buildReadOnlySyncPreview`).
+- Erwartet `snapshot_version: 1`, validiert Haushalts-IDs, Rollen, persönliche und gemeinsame Einträge, verbietet doppelte IDs und fremde Haushaltsgruppen und erkennt die reduzierte Sicht auf `private_shared_funds`.
+- Ein lokaler SQLite-Haushalt mit Integer-ID wird **nur durch explizite Übergabe** einer autorisierten Backend-Text-ID einer Vorschau zugeordnet. Namen werden nie zum Matchen verwendet.
+- Die Rückgabe ist ausschließlich eine Vorschau; keine SQLite-Schreiboperation, kein Upload, keine automatische Migration und keine UI-Aktivierung.
+- Neu: `mobile/src/readOnlySyncPreview.test.mjs`, vorbereitete synthetische Tests für Datenisolation, Schema-Fehler und Nichtmutation. Später ausführbar mit `node --test mobile/src/readOnlySyncPreview.test.mjs` (Node >= 22).
+- **Teststatus: noch nicht ausgeführt.** Bereits gemeldete GitHub-Actions-Fehler bleiben offen; vollständiger Testdurchlauf folgt nach weiteren Phase-2-Bausteinen.
