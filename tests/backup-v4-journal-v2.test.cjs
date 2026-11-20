@@ -49,3 +49,24 @@ test('non-enumerable array properties are rejected',()=>{
  r.snapshots.household.items=a;
  assert.throws(()=>valid(r),/versteckte Felder/);
 });
+
+test('journal envelope getter is rejected without executing',()=>{
+ const r=record();let invoked=false;
+ Object.defineProperty(r,'status',{enumerable:true,get(){invoked=true;throw Error('getter executed')}});
+ assert.throws(()=>valid(r),/Ungültiges V2-Journal/);
+ assert.equal(invoked,false);
+});
+test('snapshot envelope getter is rejected without executing',()=>{
+ const r=record();let invoked=false;
+ Object.defineProperty(r.snapshots,'photos',{enumerable:true,get(){invoked=true;throw Error('getter executed')}});
+ assert.throws(()=>valid(r),/Ungültiges V2-Journal/);
+ assert.equal(invoked,false);
+});
+test('journal envelope symbol field is rejected',()=>{
+ const r=record();r[Symbol('secret')]=1;
+ assert.throws(()=>valid(r),/Ungültiges V2-Journal/);
+});
+test('snapshot envelope non-enumerable fields are rejected',()=>{
+ const r=record();Object.defineProperty(r.snapshots,'hidden',{value:1,enumerable:false});
+ assert.throws(()=>valid(r),/Ungültiges V2-Journal/);
+});
