@@ -137,3 +137,10 @@ Die Inventur basiert auf eingesehenen Quelldateien `backend/server.js`, `backend
 - `readPayload` und `listPending` unterstützen die Option `{readOnly:true}`. Im Read-only-Modus wird bei einer noch nicht migrierten Klartext-Zeile mit Fehler abgebrochen, statt sie zu migrieren. Der reguläre Synchronisierungs- und Wiederherstellungsweg bleibt unverändert.
 - **Hinweis:** Das Öffnen einer bestehenden SQLite-Datenbank und das Lesen aus SecureStore sind weiterhin nötig; die Phase-2-Prüfung führt selbst keine absichtlichen Datenmigrationen, Bestätigungen oder Buchungsänderungen aus.
 - Vollständige Tests und mobile Laufzeitprüfung stehen aus. Kein Merge/Deploy.
+
+## 18. CI-Triage und Gültigkeit des Konfliktberichts (20.11.2026)
+
+- GitHub Actions für Commit `0e834131ca0639f5e45013e447ac4f667a45f772`: Backend-Tests, Project quality checks, Mobile-Expo-Check und neuer Phase-2-mobile-contracts-Workflow meldeten `failure`. **Ursache nicht festgestellt**: der GitHub-Logs-Endpunkt meldete für geprüfte Jobs `404 BlobNotFound`; Schrittdetails waren nicht verfügbar. Kein Testlauf darf als erfolgreich dargestellt werden.
+- Neuer Workflow `.github/workflows/phase2-mobile-contracts.yml` führt die drei Node-Vertragstests im Pull Request aus; bestehende Test-Erwartungen wurden auf abhängige Offline-Operationen angepasst.
+- `mobile/src/SharedHouseholds.js`: `refreshPending` schließt nun den Phase-2-Prüfbericht, weil jede Aktualisierung der Offline-Warteschlange einen vorherigen Bericht veralten lassen kann.
+- Noch zu prüfen: CI-Protokolle über GitHub-Weboberfläche oder erneute Actions-Ausführung, lokale Node-22-Vertragstests, Expo-Bundle, reale Gerätefälle und Fehlerbehebung. Kein Merge oder Deploy.
