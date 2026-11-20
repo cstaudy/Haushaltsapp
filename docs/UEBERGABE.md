@@ -1,5 +1,7 @@
 # Projektübergabe – immer aktuell halten
 
+**Phase 1 – Testdaten-Sperre und CI-Status (20.11.2026):** Crash-Recovery-Browserseite schützt jetzt auch Vorbereitung und Bereinigung mit demselben Web Lock wie Recovery. **6/6 statische Tests** im separaten JS-Harness bestanden. GitHub Actions für `e4164ed` weiterhin fehlgeschlagen (isolierte Tests und Qualitätsprüfungen); Jobdaten ohne Schritte/Logs, Ursache unbekannt. Echter Browser-/IndexedDB-/Node-22-Nachweis weiterhin offen. [Details](PHASE1-CRASH-RECOVERY-WEB-LOCKS.md).
+
 **Phase-1-Fortsetzung – Web-Locks-/Recovery-Integration (20.11.2026):** Bestehende Integrationstests auf den direkten `lock`-Parameter von `restore()`/`recover()` umgestellt. Zwei neue Fälle prüfen fehlende Journal-/Inspektionszugriffe bei gesperrtem zweiten Tab sowie Recovery nach Freigabe. **6/6 im separaten JavaScript-Harness bestanden** (simulierte Web Locks, kein echter Browser-/Node-22-/CI-Nachweis). [Bericht](PHASE1-WEB-LOCK-RECOVERY-INTEGRATIONSTESTS.md). Phase 1 offen, `main`/Render unverändert.
 
 **Phase-1-Fortsetzung – Web Locks im Crash-Recovery-Browsertest (20.11.2026):** Die isolierte Browserseite lädt jetzt den Web-Locks-Adapter und übergibt eine eigene Testsperre sowohl an die erfolgreiche Recovery als auch an den Fehler-/Retry-Pfad. Fünf statische Prüfungen im separaten JavaScript-Harness bestanden (5/5). **Echte Browser-/IndexedDB-/Zwei-Tab-Abnahme und Node-22-/CI-Lauf offen.** [Bericht](PHASE1-CRASH-RECOVERY-WEB-LOCKS.md). Keine produktive Integration, Phase 1 offen.
