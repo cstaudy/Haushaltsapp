@@ -64,3 +64,11 @@ Der Nutzer darf nur eigene bzw. ausdrücklich für seinen Haushalt freigegebene 
 Der neue schreibgeschützte Einstiegspunkt `buildAuthorizedLocalStorageCatalog(records,{householdId,ownerId,authorizedEntryIds})` verbindet die Eigentümer-/Haushaltsfilterung und die Buchungsfreigabe. Ohne explizite Liste freigegebener Buchungs-IDs schlägt die Anfrage fehl; nach einem Rechteentzug werden verknüpfte Dateien aus der neu berechneten Ansicht ausgeschlossen. Drei zusätzliche synthetische Tests ergänzen den Katalog auf **24 Testfälle**. **Die neuen Tests wurden noch nicht ausgeführt.**
 
 Wichtig: Auch dieser Einstiegspunkt ist nur ein Vertrag über übergebene Metadaten. Für die reale App muss die autorisierte Buchungsliste aus einer aktuellen, authentifizierten Datenbankabfrage stammen; die Oberfläche darf weder die ungefilterten Rohdaten noch eine veraltete Ansicht zwischenspeichern. Eine sichere lokale Dateiablage, Datei-Existenz-/Hashprüfung, tatsächliche Vorschau, Backup-/Restore-Implementierung und iOS-/Android-Integration sind weiterhin offen. **Phase 3 ist deshalb nicht abgeschlossen.**
+
+## Backup-Importvorschau (zusätzlicher Phase-3-Baustein)
+
+`mobile/src/phase3BackupImportPreview.mjs` prüft ein minimales **synthetisches** Backup-Manifest mit `schema_version: 1`, Owner-ID, Haushalts-IDs, Datensatztypen und SHA-256-Feldern. Die Prüfung verweigert fremde Haushalte, doppelte Datensätze, unbekannte Felder und bereits belegte Ziel-IDs. Die Ausgabe enthält nur aggregierte Zählungen und Konfliktgründe. **Kein Import und keine Wiederherstellung**: `can_restore` ist unveränderlich `false`.
+
+Elf Node-Testfälle sind in `phase3BackupImportPreview.test.mjs` vorbereitet und im Offline-Starter registriert; **Ausführung ausstehend**. Das Modul prüft weder echte Backup-Dateibytes noch kryptografische Prüfsummen, Signaturen, Verschlüsselung oder die Herkunft des Manifests. Die `sha256`-Werte sind hier nur syntaktisch validierte Metadaten. Eine echte Wiederherstellung ist ohne vollständige Formatdefinition, vertrauenswürdige Byteprüfung, Backup-Schlüsselverwaltung, Rollback und Gerätetest nicht freigegeben.
+
+Aktueller Dateikatalog: **27** vorbereitete Tests (frühere Zwischenstände mit 24 sind historisch). Das neue Backup-Modul ergänzt **11** weitere Tests. Alle neuen Tests sind erst nach tatsächlichem Lauf als bestanden zu dokumentieren.
