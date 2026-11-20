@@ -137,7 +137,9 @@ export async function reviewPendingConflicts(owner,snapshot){
  if(activeSyncs.has(owner)||activeReplacements.has(owner))throw new Error('Synchronisierung oder Bearbeitung läuft. Bitte danach erneut versuchen.');
  activeReplacements.add(owner);
  try{
-  await recoverStagedUnlocked(owner);
+  // A read-only review must not recover staging markers or alter SQLite/SecureStore.
+  // An incomplete staged write means the visible queue may be incomplete: fail closed.
+  if(await SecureStore.getItemAsync(stagingKey(owner)))throw new Error('Offline-Vormerkung muss zuerst wiederhergestellt werden; keine Prüfung möglich');
   const pending=await listPending(owner);
   const review=planPendingConflicts(snapshot,pending);
   // Do not expose decrypted payloads or personal transaction details to the UI.
