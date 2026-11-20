@@ -513,3 +513,9 @@ Ausgeführt:
 `node --test /tmp/haushalt-sqlite/phase3CleanupSqliteFixture.test.mjs /tmp/haushalt-integration/phase3CleanupAuditIntegration.test.mjs /tmp/phase3-check-live/phase3CleanupAuditRecheck.test.mjs /tmp/haushalt-readcheck/phase3CleanupAuditRead.test.mjs`
 
 **Grenze:** Die vier lokalen Testdateien sind teilweise manuell synchronisierte Arbeitskopien. Die ältere SQLite-Fixture enthält daher **nicht** alle inzwischen in GitHub eingecheckten neuen Async-Reader-Fälle. Diese 45 Tests sind **kein vollständiger Testlauf des aktuellen Repository-Stands**, keine GitHub Actions und keine Expo-/Smartphone-Validierung. Es wurde keine Datei automatisch gelöscht.
+
+## SQLite-Zeilenprüfung jetzt vor jeder Folgeabfrage
+
+Die asynchrone Produktionsfunktion `readCleanupAuditRows` verwendet `checkedRows` unmittelbar nach **jedem** SELECT. Fehlerhafte Journalzeilen verhindern somit das Lesen von Aufbewahrung und Dokumenten; fehlerhafte Aufbewahrungszeilen verhindern das Lesen der Dokumente. Die separate Testsuite enthält zwei zusätzliche Abbruchtests.
+
+Ein **isolierter** lokaler Node-Test mit einer abgeglichenen Kopie des geänderten Lesehelfers prüfte die beiden neuen Abbruchfälle und den gültigen Dreifach-Leseweg: **3/3 bestanden, 0 fehlgeschlagen**. Für diesen isolierten Test wurden vereinfachte SELECT-Konstanten und ein Mock-Adapter verwendet; er ist ausdrücklich **kein vollständiger Lauf der eingecheckten Testdateien**. GitHub Actions, Expo-SQLite und Smartphone wurden nicht ausgeführt; automatische Löschung bleibt deaktiviert.
