@@ -480,3 +480,9 @@ Zwei zusätzliche Node-SQLite-Fixture-Tests prüfen die **asynchrone Expo-kompat
 Am 21. November 2026 wurde der aus GitHub übertragene Produktionshelfer `readCleanupAuditRows` mit den gemeinsamen SQL-Abfragen lokal unter Node.js v22.16.0 geprüft. Ein isolierter Testadapter verbindet `getAllAsync` mit einer echten `node:sqlite`-In-Memory-Datenbank. Der erste Versuch scheiterte an fehlenden `id`-Spalten in zwei **lokalen Testtabellen**; nach Angleichung an das Produktionsschema bestanden **3/3 isolierte Tests**: vollständiger asynchroner Leseweg, Ablehnung ungültiger Rückgaben und Weitergabe eines Fehlers beim zweiten `SELECT` ohne Teilerfolg. Der zusätzliche Fehlerfall wurde auch in die Repository-SQLite-Fixture eingecheckt.
 
 **Wichtig:** Die drei lokal ausgeführten Tests sind eine verkleinerte Adapter-Fixture und **nicht** der komplette neu eingecheckte Repository-Testlauf. Die tatsächliche Expo-SQLite-Laufzeit, das Smartphone-Dateisystem und automatische Löschungen wurden nicht getestet beziehungsweise bleiben deaktiviert.
+
+## Asynchrone Inventur: Abbruch unmittelbar nach ungültigem SELECT-Ergebnis
+
+`readCleanupAuditRows` prüft nun **jedes** `getAllAsync`-Ergebnis unmittelbar auf ein Array. Liefert die Journalabfrage einen ungültigen Wert, werden weder Aufbewahrung noch Dokumente gelesen; bei ungültiger Aufbewahrung werden keine Dokumente mehr gelesen. Ein Fehlertext benennt die jeweilige Stufe. Drei neue Tests in der SQLite-Fixture prüfen jeweils die Anzahl und Reihenfolge der Aufrufe.
+
+Eine separate lokale Node-Fixture des abgeglichenen Lesehelfers wurde mit vier Fällen ausgeführt: **4 bestanden, 0 fehlgeschlagen** (drei Abbruchstufen und gültige leere Inventur). Die drei **neu eingecheckten Repository-Tests selbst wurden noch nicht im vollständigen Projekt ausgeführt**. Der isolierte Lauf verwendet einen einfachen asynchronen Adapter und keine Expo-SQLite-Laufzeit. Automatische Löschung bleibt deaktiviert.
