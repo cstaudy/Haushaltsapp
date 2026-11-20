@@ -528,3 +528,9 @@ Befehl:
 `node --test /tmp/haushalt-readcheck/phase3CleanupAuditRead.test.mjs /tmp/haushalt-sqlite/phase3CleanupSqliteFixture.test.mjs /tmp/haushalt-integration/phase3CleanupAuditIntegration.test.mjs /tmp/phase3-check-live/phase3CleanupAuditRecheck.test.mjs`
 
 **Einschränkung:** Die älteren drei Testsuiten sind teilweise manuell synchronisierte lokale Arbeitskopien; der komplette Repository-Testlauf `backend/phase2-check.cjs` wurde nicht ausgeführt. Die vollständige aktuelle GitHub-SQLite-Fixture enthält zusätzliche Fälle, die nicht alle in dieser lokalen Kopie enthalten sind. Keine GitHub Actions, kein Smartphone-Test, keine automatische Löschung.
+
+## Async-SQLite-Leseweg bis zur tatsächlichen Auditentscheidung verbunden
+
+Zwei neue Tests in `mobile/src/phase3CleanupSqliteFixture.test.mjs` rufen `readCleanupAuditRows` über einen asynchronen `getAllAsync`-Adapter mit **echten SQLite-Datensätzen** auf und übergeben das Ergebnis anschließend direkt an `auditCleanupInventory`. Der erste Fall erwartet für einen unveränderten geplanten Vorgang `keep_original/move_not_started` und unverändertes `total_changes()`; der zweite prüft einen aktiven Dokumentverweis eines **anderen Haushalts** und erwartet `keep_original/active_reference`. Damit wird die Verbindung von Produktionsleser und Auditlogik geprüft, nicht nur der SQL-Text.
+
+**Ausführungsstatus:** Beide neuen Repository-Tests sind eingecheckt, aber noch nicht ausgeführt. Der zuvor dokumentierte lokale 47/47-Testlauf bezieht sich auf ältere, teilweise manuell synchronisierte Testdateien. Ein vollständiger Lauf des aktuellen Repository-Stands sowie Expo-/Smartphone-Tests bleiben offen. Keine GitHub Actions, kein Merge, keine automatische Löschung.
