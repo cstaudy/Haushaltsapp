@@ -144,6 +144,9 @@ export async function planLocalCleanup(householdId,relativePath,expectedSnapshot
  await db.withExclusiveTransactionAsync(async tx=>{
   const retention=await tx.getFirstAsync('SELECT household_id,relative_path,removed_at,document_name,mime_type,document_type,entry_id,sha256 FROM local_document_retention WHERE household_id=? AND relative_path=?',householdId,relativePath);
   if(!sameRetentionSnapshot(retention,expectedSnapshot))throw Error('Aufbewahrungsdaten wurden verändert');
+  const timestamp=typeof retention.removed_at==='string'&&/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(retention.removed_at)?Date.parse(retention.removed_at.replace(' ','T')+'Z'):NaN;
+  if(!Number.isFinite(timestamp)||new Date(timestamp).toISOString().slice(0,19).replace('T',' ')!==retention.removed_at||timestamp>Date.now()-30*86400000)
+   throw Error('30-Tage-Aufbewahrung noch nicht sicher abgelaufen');
   const reference=await tx.getFirstAsync('SELECT id FROM local_documents WHERE relative_path=? LIMIT 1',relativePath);
   if(reference)throw Error('Datei wird weiterhin verwendet');
   const existing=await tx.getFirstAsync('SELECT id FROM local_cleanup_journal WHERE household_id=? AND relative_path=?',householdId,relativePath);
