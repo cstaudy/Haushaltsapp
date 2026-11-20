@@ -16,11 +16,10 @@
   };
   const lock=modules.lock.create({locks});
   const coordinator=modules.recovery.create({staging,journal,adapters,documentBridge,lock:fn=>lock.run(fn)});
+  let ready=false;
   return Object.freeze({
-   // Call recover() on application startup BEFORE allowing any data mutation.
-   recover:()=>coordinator.recover(),
-   // restore() is only safe after startup recovery has completed successfully.
-   restore:options=>coordinator.restore(options)
+   async recover(){ready=false;const result=await coordinator.recover();ready=true;return result},
+   restore(options){if(!ready)throw Error('Recovery-V2-Startprüfung fehlt');return coordinator.restore(options)}
   });
  }
  return Object.freeze({create});
