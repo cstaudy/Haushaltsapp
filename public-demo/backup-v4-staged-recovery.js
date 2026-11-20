@@ -4,8 +4,8 @@
  const KEYS=['photos','documents','household'],ID=/^[A-Za-z0-9_-]{1,128}$/;
  const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
  function create({staging,journal,adapters,lock}={}){
-  if(!staging||['stage','load','clear'].some(k=>typeof staging[k]!=='function')||!journal||['read','save','clear'].some(k=>typeof journal[k]!=='function')||!adapters||KEYS.some(k=>!adapters[k]||['snapshot','replace'].some(m=>typeof adapters[k][m]!=='function'))||typeof lock!=='function')throw Error('Recovery-V2-Konfiguration unvollständig');
-  function valid(r){return r&&r.version===2&&r.status==='pending'&&typeof r.id==='string'&&ID.test(r.id)&&r.snapshots&&KEYS.every(k=>own(r.snapshots,k))}
+  if(!staging||['stage','load','clear'].some(k=>typeof staging[k]!=='function')||!journal||['read','save','transition','clear'].some(k=>typeof journal[k]!=='function')||!adapters||KEYS.some(k=>!adapters[k]||['snapshot','replace'].some(m=>typeof adapters[k][m]!=='function'))||typeof lock!=='function')throw Error('Recovery-V2-Konfiguration unvollständig');
+  function valid(r){return r&&r.version===2&&['pending','cleanup'].includes(r.status)&&typeof r.id==='string'&&ID.test(r.id)&&r.snapshots&&KEYS.every(k=>own(r.snapshots,k))}
   async function rollback(r){
    // Do not touch any production store if binary recovery bytes are missing or corrupt.
    const binary=await staging.load(r.id);
@@ -15,14 +15,16 @@
     catch(error){errors.push({store:key,error})}
    }
    if(errors.length){const error=Error('Recovery-V2-Rücksetzung unvollständig; Journal bleibt erhalten');error.rollbackErrors=errors;throw error}
-   await journal.clear(); // Do not delete staged bytes until the journal is cleared.
+   await journal.transition(r.id,'cleanup');
    await staging.clear(r.id);
+   await journal.clear();
    return {recovered:true};
   }
   async function recover(){return lock(async()=>{
    const r=await journal.read();
    if(r==null)return {recovered:false};
    if(!valid(r))throw Error('Unbekanntes Recovery-V2-Journal');
+   if(r.status==='cleanup'){await staging.clear(r.id);await journal.clear();return {recovered:false,cleaned:true}}
    return rollback(r);
   })}
   async function restore({id,payload,inspect}={}){return lock(async()=>{
@@ -48,13 +50,14 @@
    }
    try{
     for(const key of KEYS)await adapters[key].replace(target[key]);
-    await journal.clear();
+    await journal.transition(id,'cleanup');
     await staging.clear(id);
+    await journal.clear();
     return {restored:true};
    }catch(error){
     // If journal.clear() succeeded but staging.clear() failed, rollback is unsafe.
     const pending=await journal.read();
-    if(pending==null)throw error;
+    if(pending==null||pending.status==='cleanup')throw error;
     try{await rollback(r)}catch(recoveryError){recoveryError.cause=error;throw recoveryError}
     const failure=Error('Restore-V2 fehlgeschlagen; vorheriger Stand zurückgesetzt');failure.cause=error;throw failure;
    }
