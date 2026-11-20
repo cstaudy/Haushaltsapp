@@ -85,3 +85,12 @@ Die Inventur basiert auf eingesehenen Quelldateien `backend/server.js`, `backend
 - Gibt nur einen Prüfplan zurück (`eligible`, `conflict`, `blocked`, `receipt_required`). Keine Datenbankänderung, kein Replay, kein automatisches Rebase.
 - Neu: `mobile/src/phase2ConflictPlanner.test.mjs` mit synthetischen Testfällen; vollständiger Testlauf wie vereinbart später.
 - **Offen:** Konflikt-UI, sichere Anbindung an die echte Outbox und Snapshot-Aktualisierung, Geräte- und CI-Verifikation, produktive Synchronisierung.
+
+## 11. Read-only-Prüfung der echten Offline-Warteschlange (20.11.2026)
+
+- `mobile/src/pendingSync.js` importiert den reinen Phase-2-Konfliktplaner und exportiert neu `reviewPendingConflicts(owner,snapshot)`.
+- Reserviert vor dem ersten `await` die bestehende kontobezogene Bearbeitungssperre; verweigert parallele Replays, Rebase- oder Discard-Vorgänge.
+- Rekonstruiert zunächst eventuell unterbrochene sichere Staging-Vormerkungen, liest dann die tatsächlich wartenden Aufträge aus SecureStore/SQLite und prüft sie gegen den übergebenen autorisierten Snapshot.
+- Gibt nur `mode`, `decisions` (Auftragskennung, Status, Grund, Versionen) sowie `ready`, `conflicts`, `blocked`, `pending` zurück. Keine entschlüsselten Beträge, Händler, Notizen oder Belege im Ergebnis.
+- Löst die Sperre auch bei Fehlern; keine automatische Übertragung, keine Löschung, kein Rebase. Noch nicht in der UI aktiviert.
+- **Tests ausstehend** gemäß vereinbarter Reihenfolge: erst Phase-2-Bausteine fertigstellen, danach vollständige Testmatrix und Fehlerbehebung. Die bereits fehlgeschlagenen GitHub-Actions-Runs gelten weiterhin als nicht bestanden.
