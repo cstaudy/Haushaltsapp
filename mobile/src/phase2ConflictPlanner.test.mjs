@@ -24,3 +24,11 @@ test('creation requires receipt confirmation; malformed and duplicate requests f
  assert.throws(()=>planPendingConflicts(s,[{...request(1,'personal_update','personal-a',3),payload:{request_id:'different'}}]),/Ungültiger/);
  assert.throws(()=>planPendingConflicts({...s,snapshot_version:99},[]),/Synchronisierungsformat/);
 });
+
+test('dependent changes on the same entry are blocked in queue order',()=>{
+ const s=snapshot();
+ const queue=[request(10,'personal_update','personal-a',3),request(11,'personal_delete','personal-a',3),request(12,'household_update','shared-a',2),request(13,'household_delete','shared-a',2),request(14,'personal_update','personal-a',3)];
+ const result=planPendingConflicts(s,queue);
+ assert.deepEqual(result.decisions.map(d=>d.status),['eligible','blocked','eligible','blocked','blocked']);
+ assert.deepEqual(result.decisions.filter(d=>d.reason==='earlier_pending_change').length,3);
+});
