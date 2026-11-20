@@ -242,3 +242,10 @@ Die Inventur basiert auf eingesehenen Quelldateien `backend/server.js`, `backend
 - Ein bekannter Update-Request-Key verrät fremden Konten über `/sync/receipts` keinen Erfolg: `acknowledged` bleibt leer.
 - Backend-Testfälle sind ergänzt, aber **nicht ausgeführt**. Die zuvor bestandenen 25 reinen Phase-2-Node-Vertragstests sind keine Backend-Freigabe.
 - Kein Merge, Deployment oder Zugriff auf produktive Finanzdaten.
+
+## 33. Wiederholter lokaler Vertragstest und verweigerte Änderungsquittung (20.11.2026)
+
+- Die sechs vorhandenen Phase-2-Vertragstestdateien wurden erneut gemeinsam lokal unter Node.js 22.16.0 ausgeführt: **25/25 bestanden, 0 fehlgeschlagen**. Lokales Protokoll: `phase2-contracts-verified-2026-11-20.txt` (Chat-Artefakt).
+- Backend-Vertragstest erweitert: Eine vom Server mit 403 abgelehnte Änderung privater Händlerdetails darf anschließend über `/sync/receipts` **keine** Erfolgsbestätigung für die verweigerte Request-ID liefern.
+- Backend-Integrationstests weiterhin **nicht ausgeführt**; keine Behauptung eines Backend-Passes. GitHub Actions wegen Account-Billing blockiert.
+- Kein Merge, Deployment oder Zugriff auf produktive Finanzdaten.
