@@ -1,5 +1,7 @@
 # Entwicklungsplan – geschlossener iPhone-Pilot
 
+> **Binärmanifest-Testlauf 20.11.2026:** [PHASE1-BINAER-MANIFEST-V2-IMPLEMENTIERUNG.md](PHASE1-BINAER-MANIFEST-V2-IMPLEMENTIERUNG.md): **11/11** Node.js-Tests lokal bestanden, einschließlich strenger Prüfung unbekannter Felder und SHA-256-Format (`65490b48`, `3509a54f`). Kein CI/Browsertest, kein Staging/Restore und keine Freigabe.
+
 > **Binärmanifest V2 20.11.2026:** [PHASE1-BINAER-MANIFEST-V2-IMPLEMENTIERUNG.md](PHASE1-BINAER-MANIFEST-V2-IMPLEMENTIERUNG.md): isoliertes SHA-256-Manifestmodul (`16d00272`) und neun Node-Tests (`83da9c69`) angelegt. **Tests noch nicht ausgeführt; kein Staging, kein Restore, keine Freigabe.**
 
 > **Speicherinventar 20.11.2026:** [PHASE1-SPEICHER-INVENTAR-UND-RECOVERY-GRENZEN.md](PHASE1-SPEICHER-INVENTAR-UND-RECOVERY-GRENZEN.md) (Commit `66918085`): Drei relevante `localStorage`-Schlüssel, Foto-IndexedDB mit numerischen IDs/Blobs, separate Dokument-IndexedDB mit `file`, Journal-IndexedDB inventarisiert. V2 muss alle Schlüssel einschließlich nicht vorhandener Werte und sämtliche Binärdatensätze absichern. **Nur Inventar/Design, keine Implementierung oder Browserfreigabe.**
