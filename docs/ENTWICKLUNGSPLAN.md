@@ -1,5 +1,7 @@
 # Entwicklungsplan – geschlossener iPhone-Pilot
 
+> **Dokumentmetadaten V2 20.11.2026:** [PHASE1-DOKUMENT-METADATENBRUECKE-V2.md](PHASE1-DOKUMENT-METADATENBRUECKE-V2.md): native `{file}`-Dokumente zu `{blob,metadata}` konvertierbar (`5e2ce50a`), Metadaten im Staging erhalten (`4f7af5f6`), sechs neue Tests angelegt (`0cb8fc95`), **nicht ausgeführt**. **Abnahmeblocker:** Metadaten nicht im SHA-256-Manifest, noch keine Recovery-/Browserintegration.
+
 > **Haushaltsadapter 20.11.2026:** [PHASE1-HAUSHALTSADAPTER-UND-INTEGRATIONSGRENZEN.md](PHASE1-HAUSHALTSADAPTER-UND-INTEGRATIONSGRENZEN.md): Drei echte `localStorage`-Schlüssel einschließlich fehlender Werte abgesichert (`b1f09d71`), sieben synthetische Tests angelegt (`5aa6231d`). **Tests nicht ausgeführt, CI-Status leer.** Kritisch: Dokumentmetadaten fehlen noch im V2-Binär-Staging; echte Foto-/Dokumentadapter, Browser-/iPhone-Abnahme und Verschlüsselung offen.
 
 > **Journal V2 / Cleanup 20.11.2026:** [PHASE1-JOURNAL-V2-CLEANUP.md](PHASE1-JOURNAL-V2-CLEANUP.md): separate persistente V2-IndexedDB, Zustände `pending`/`cleanup`, idempotentes Staging-Aufräumen und Recovery-Anpassung (`4137d681`, `fe7a4887`, `a4496606`, `1f3c469d`, `cbb61870`). Neun neue Journal-Schematests und Recovery-Cleanup-Test angelegt, **noch nicht ausgeführt**. Echte IndexedDB-/Browser-/iPhone-Tests und Adapter weiterhin offen.
