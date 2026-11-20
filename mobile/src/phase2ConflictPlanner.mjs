@@ -11,7 +11,7 @@ export function planPendingConflicts(snapshot,pending){
  if(!Array.isArray(pending))throw new Error('Ungültige Offline-Warteschlange');
  const households=new Map(snapshot.shared_entries.map(g=>[g.household_id,new Map(g.entries.map(e=>[e.id,e]))]));
  const personal=new Map(snapshot.personal_entries.map(e=>[e.id,e]));
- const seen=new Set(),decisions=[];
+ const seen=new Set(),decisions=[],earlierByEntry=new Set();
  for(const item of pending){
   if(!isObject(item)||!isId(item.id)||seen.has(item.id)||!kinds.has(item.kind)||!isObject(item.payload)||item.payload.request_id!==item.id)throw new Error('Ungültiger oder doppelter Offline-Auftrag');
   seen.add(item.id);
@@ -31,6 +31,13 @@ export function planPendingConflicts(snapshot,pending){
   if(typeof target!=='string'||!target||!Number.isSafeInteger(expected)||expected<1){
    decisions.push({request_id:item.id,status:'blocked',reason:'invalid_target_or_version'});continue;
   }
+  // A second local mutation on the same entry cannot be judged independently:
+  // the first queued mutation may change the server version or delete the entry.
+  const entryKey=(shared?'household:'+householdId+':':'personal:')+target;
+  if(earlierByEntry.has(entryKey)){
+   decisions.push({request_id:item.id,status:'blocked',reason:'earlier_pending_change'});continue;
+  }
+  earlierByEntry.add(entryKey);
   const remote=entries.get(target);
   if(!remote){
    decisions.push({request_id:item.id,status:'conflict',reason:'entry_missing_or_deleted'});continue;
