@@ -165,3 +165,11 @@ Die Inventur basiert auf eingesehenen Quelldateien `backend/server.js`, `backend
 - Eine **spätere** Update-/Delete-Operation derselben Buchung wird als lokaler 409-Konflikt in `pending_conflicts` gespeichert und nicht automatisch übertragen – auch wenn die erste Operation bereits erfolgreich war. Die spätere Operation bleibt zur expliziten manuellen Klärung erhalten; unabhängig betroffene Buchungen werden weiter bearbeitet.
 - Die Markierung ist persistent, damit die zweite Änderung beim nächsten App-Start nicht automatisch nachgeholt wird, nur weil die erste inzwischen aus der Warteschlange entfernt wurde.
 - Der Schutz betrifft bestehende Buchungen; neue Create-Aufträge bleiben an die serverseitige Receipt-/Idempotenzprüfung gebunden. **Noch nicht durch automatisierte Tests oder Gerätetest bestätigt** (GitHub-Actions-Jobs werden wegen Billing-Sperre nicht gestartet).
+
+## 22. Abhängigkeiten vor Receipt-Recovery sichern (20.11.2026)
+
+- Gefundene Lücke: `reconcileReceiptsUnlocked` entfernte bestätigte frühere Update-/Delete-Aufträge, bevor `syncPending` die ursprüngliche Warteschlangenreihenfolge prüfen konnte. Eine später vorgemerkte Mutation derselben Buchung konnte dadurch ihre Abhängigkeit verlieren.
+- Neue reine Funktion `phase2ReplayDependencies.mjs` ermittelt spätere Update-/Delete-Aufträge pro persönlicher Buchung bzw. Haushalt/Buchung.
+- `reconcileReceiptsUnlocked` persistiert die Abhängigkeitskonflikte **vor** dem Entfernen serverbestätigter Aufträge in `pending_conflicts`; dadurch bleiben sie über App-Neustarts erhalten.
+- Drei synthetische Node-Testfälle in `phase2ReplayDependencies.test.mjs`; der Phase-2-CI-Workflow enthält die neue Testdatei. Wegen der bekannten GitHub-Actions-Billing-Sperre sind die Tests noch nicht ausgeführt.
+- Keine automatische Neu-Versionierung, keine Änderung am Backend, kein Merge/Deploy.
