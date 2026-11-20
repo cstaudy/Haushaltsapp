@@ -1,5 +1,7 @@
 # Entwicklungsplan – geschlossener iPhone-Pilot
 
+**Phase 1 – Render-Testlauf grün (20.11.2026):** Isolierte Testinstanz `haushaltsplaner-phase1-test` erfolgreich deployed (`dep-dc020gf40ujc73f6fnqg`, `live`). **222/222 Backup-/Recovery-Tests und 15/15 Backend-Tests bestanden**; alle Render-Build-Prüfungen grün, Node 26.13.1. Vorherige drei Fehler durch veralteten IndexedDB-Mock `put` statt `add` behoben. Echter Browser-/IndexedDB-/Safari-Restore noch nicht abgenommen; kein Merge nach `main`. [Render-Bericht](PHASE1-RENDER-BACKUP-TESTS.md).
+
 **Phase 1 – Render-Browserfixture-Vorprüfung (20.11.2026):** Vier isolierte Testseiten mit externen und Inline-Skripten werden jetzt über `scripts/check-phase1-browser-fixtures.cjs` im Render-Build vorgeprüft. **4/4 statische Seitenprüfungen** im JS-Harness bestanden; kein echter Browser-/Render-Test. Render-Vorschau auf `main` bleibt `live` (Deploy `dep-dbvd148qsg7c73efdc8g`); kein neuer Deploy. [Details](PHASE1-RENDER-BACKUP-TESTS.md).
 
 **Phase 1 – Render als Testweg (20.11.2026):** Nutzer bestätigt iPhone-Backup-Export nach iCloud Drive. Render-Workspace `My Workspace` bestätigt; `haushaltsplaner-vorschau` veröffentlicht `main`. Isolierte Phase-1-Tests in `scripts/check-render-build.cjs` auf dem Entwicklungsbranch ergänzt, aber **noch kein Render-Testlauf/Deploy**. Vor Merge fehlen Restore-/IndexedDB-/Zwei-Tab-Abnahmen mit synthetischen Daten. GitHub Actions nicht maßgebliches Freigabekriterium. [Testplan](PHASE1-RENDER-BACKUP-TESTS.md).
