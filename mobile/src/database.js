@@ -147,7 +147,7 @@ export async function listLocalDocumentRetention(householdId){
  return db.getAllAsync('SELECT household_id,relative_path,removed_at,document_name,mime_type,document_type,entry_id,sha256 FROM local_document_retention WHERE household_id=? ORDER BY removed_at',householdId);
 }
 export async function restoreLocalDocument(householdId,relativePath){
- if(!Number.isSafeInteger(householdId)||householdId<=0||typeof relativePath!=='string'||!/^([1-9]\\d*)_\\d+_[a-z0-9]{6,40}\\.(?:pdf|jpg|png)$/.test(relativePath)||!relativePath.startsWith(householdId+'_'))throw Error('Ungültiger Wiederherstellungspfad');
+ if(!Number.isSafeInteger(householdId)||householdId<=0||typeof relativePath!=='string'||!/^([1-9]\d*)_\d+_[a-z0-9]{6,40}\.(?:pdf|jpg|png)$/.test(relativePath)||!relativePath.startsWith(householdId+'_'))throw Error('Ungültiger Wiederherstellungspfad');
  const db=await ensureDocumentsTable();
  await ensureLocalDocumentRetentionTable(db);
  let restored=false;
