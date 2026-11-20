@@ -37,9 +37,12 @@ export function filterCatalogByAuthorizedEntries(catalog,authorizedEntryIds){
   if(!Number.isSafeInteger(entryId)||entryId<=0||allowed.has(entryId))throw Error('Ungültige Buchungsfreigabe');
   allowed.add(entryId);
  }
- const result=[];
+ const result=[],seen=new Set();
  for(const item of catalog){
   if(!item||typeof item!=='object'||Array.isArray(item)||typeof item.id!=='string'||!ID.test(item.id)||!Object.hasOwn(item,'linkedEntryId'))throw Error('Ungültiger Katalogeintrag');
+  if(seen.has(item.id))throw Error('Doppelte Katalog-ID');
+  seen.add(item.id);
+  if(!TYPES.has(item.type)||typeof item.name!=='string'||!item.name.trim()||item.name.length>160||/[\\x00-\\x1f]/.test(item.name)||!Number.isSafeInteger(item.sizeBytes)||item.sizeBytes<0||item.sizeBytes>15*1024*1024||typeof item.sha256!=='string'||!SHA.test(item.sha256)||!validTimestamp(item.createdAt)||typeof item.available!=='boolean')throw Error('Ungültige Katalogmetadaten');
   if(item.linkedEntryId!==null&&(!Number.isSafeInteger(item.linkedEntryId)||item.linkedEntryId<=0))throw Error('Ungültige Buchungsreferenz');
   if(item.linkedEntryId===null||allowed.has(item.linkedEntryId)){
    result.push(Object.freeze({id:item.id,type:item.type,name:item.name,sizeBytes:item.sizeBytes,sha256:item.sha256,createdAt:item.createdAt,available:item.available,linkedEntryId:item.linkedEntryId}));
