@@ -39,6 +39,18 @@ test('two devices: stale edits and deletes never overwrite newer versions; retri
    const rebased={request_id:id(),expected_version:2,amount_cents:3000};
    assert.equal((await call('PATCH',endpoint,deviceB,rebased)).status,200,'explicitly rebased change accepted');
    assert.equal((await call('PATCH',endpoint,deviceB,rebased)).status,200,'rebase retry is idempotent');
+   // Optional Phase-2 strict mode rejects both legacy direct DELETE routes.
+   // Versioned POST /delete remains available in the same mode.
+   const previousStrict=process.env.PHASE2_REQUIRE_VERSIONED_DELETES;
+   process.env.PHASE2_REQUIRE_VERSIONED_DELETES='1';
+   try{
+    assert.equal((await call('DELETE',endpoint,deviceA)).status,409,'unversioned legacy DELETE must be rejected');
+    entries=(await call('GET',listing,deviceB)).data;
+    assert.equal(entries.find(e=>e.id===entryId).amount_cents,3000,'rejected legacy DELETE must preserve data');
+   }finally{
+    if(previousStrict===undefined)delete process.env.PHASE2_REQUIRE_VERSIONED_DELETES;
+    else process.env.PHASE2_REQUIRE_VERSIONED_DELETES=previousStrict;
+   }
    const deletion={request_id:id(),expected_version:3};
    assert.equal((await call('POST',endpoint+'/delete',deviceA,deletion)).status,200);
    assert.equal((await call('POST',endpoint+'/delete',deviceA,deletion)).status,200,'lost delete response safe to retry');
