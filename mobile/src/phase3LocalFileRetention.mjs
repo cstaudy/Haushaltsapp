@@ -12,7 +12,8 @@ export function evaluateLocalFileRetention({householdId,filenames,documents,rete
  // Count every row first: a later duplicate must invalidate the first candidate too.
  const counts=new Map();
  for(const item of retention){
-  if(item?.household_id!==householdId||typeof item.relative_path!=='string')continue;
+  // A retention record from another household using the same path is a collision too.
+  if(typeof item?.relative_path!=='string')continue;
   counts.set(item.relative_path,(counts.get(item.relative_path)||0)+1);
  }
  const eligible=[],waiting=[],blocked=[];
