@@ -222,3 +222,10 @@ Die Inventur basiert auf eingesehenen Quelldateien `backend/server.js`, `backend
 - `dependentMutationIds` verwirft fehlerhafte Änderungsziele oder fehlende Haushaltszuordnung nicht mehr stillschweigend. Solche Aufträge brechen die Wiederherstellung konservativ mit einem Fehler ab, statt Abhängigkeiten zu übersehen.
 - Neuer Regressionstest für ungültiges Ziel, fehlende Auftragskennung, fehlende Haushaltskennung und Null-Zeile. **Erneuter lokaler Gesamt-Testlauf: 25/25 bestanden, 0 fehlgeschlagen.**
 - Die lokale Testkopie umfasst die sechs reinen Module und Tests; sie ersetzt keine Integrationstests von Expo SecureStore/SQLite, HTTP oder Backend. GitHub Actions bleibt wegen der Billing-Sperre blockiert. Kein Merge, Deploy oder kostenpflichtiges Upgrade.
+
+## 30. Backend-Datenschutzregression nach privaten Änderungen (20.11.2026)
+
+- Der bestehende Backend-Vertragstest `backend/phase2-snapshot-contract.test.js` prüft jetzt zusätzlich, dass nach einem Update durch den Eigentümer nur der neue Betrag und die Version einer privaten Haushaltsbuchung beim Mitglied sichtbar werden. Händler und weitere private Metadaten bleiben verborgen.
+- Eine fremde Änderung privater Händlerdaten durch ein Mitglied muss HTTP 403 liefern. Die Update-Quittung bleibt für das Mitglied unsichtbar und ist nur für den ausführenden Eigentümer abrufbar.
+- Die zusätzlichen Assertions wurden gegen die vorhandenen Backend-PATCH-Routen geprüft, aber **nicht ausgeführt**: Der komplette private Backend-Checkout steht in der lokalen Testumgebung derzeit nicht zur Verfügung. Die zuvor lokal bestandenen 25 reinen Phase-2-Vertragstests bleiben davon unberührt.
+- Kein Merge, kein Deployment, keine produktiven Daten und keine Kosten.
