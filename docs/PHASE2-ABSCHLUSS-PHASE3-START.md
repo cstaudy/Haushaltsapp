@@ -25,7 +25,7 @@ Ein Einstiegspunkt vom Repository-Stammverzeichnis:
 node backend/phase2-check.cjs
 ```
 
-Voraussetzung: vollständiger Checkout dieses Branches und Node.js 22+. Keine npm-Installation für den Backend-Testlauf erforderlich. Der Starter ruft **zehn Backend-Testdateien** und **elf reine mobile Node-Vertragstestdateien (einschließlich Phase-3-Mapping, Konten, Monatsbudgets, Belegmetadaten und Migrations-Dry-Run)** getrennt auf. Die Backend-Tests setzen ihre eigenen temporären `DB_PATH`-Werte; der Starter entfernt ein geerbtes `DB_PATH` und einige Pilot-Konfigurationsvariablen. **Keine** Verbindung zu Render oder einer produktiven Datenbank, keine GitHub-Actions-Minuten.
+Voraussetzung: vollständiger Checkout dieses Branches und Node.js 22+. Keine npm-Installation für den Backend-Testlauf erforderlich. Der Starter ruft **zehn Backend-Testdateien** und **zwölf reine mobile Node-Vertragstestdateien (einschließlich Phase-3-Mapping, Konten, Monatsbudgets, Belegmetadaten, Migrations-Dry-Run und Zielbestandsprüfung)** getrennt auf. Die Backend-Tests setzen ihre eigenen temporären `DB_PATH`-Werte; der Starter entfernt ein geerbtes `DB_PATH` und einige Pilot-Konfigurationsvariablen. **Keine** Verbindung zu Render oder einer produktiven Datenbank, keine GitHub-Actions-Minuten.
 
 Freigabegate:
 1. **Backend HTTP/SQLite:** alle zehn Dateien lokal tatsächlich ausgeführt, Exitcode 0, Testprotokoll gesichert.
@@ -70,7 +70,7 @@ Freigabegate:
 - Neu: `mobile/src/phase3HouseholdMapping.mjs` als reiner, read-only Planer mit ausdrücklicher lokaler INTEGER-ID und autorisierter Server-TEXT-ID. Verhindert sowohl lokale als auch serverseitige Doppelzuordnung pro Konto, lehnt fremde Owner-Mappings ab und führt niemals eine Namenszuordnung aus.
 - Neu: `mobile/src/phase3HouseholdMapping.test.mjs` mit zehn Node-Vertragstests. Die aktuelle Implementierung wurde mit **10/10 direkten Quellcode-Verhaltensprüfungen** im isolierten JavaScript-Laufzeitkontext geprüft; das ist **kein** ausgeführter Node-Testlauf.
 - Bestehendes Phase-2-Staging `mobile/src/stageReadOnlySnapshot.js` zusätzlich innerhalb der exklusiven SQLite-Transaktion gegen zweite lokale Zuordnung derselben Server-ID abgesichert. **Expo-/SQLite-Gerätetest ausstehend**.
-- Der Offline-Teststarter umfasst nun **10 Backend- und 11 mobile Testdateien**. Backend-Integration und regulärer neuer Node-Testlauf sind noch offen.
+- Der Offline-Teststarter umfasst nun **10 Backend- und 12 mobile Testdateien**. Backend-Integration und regulärer neuer Node-Testlauf sind noch offen.
 
 ## Umsetzungspaket 3.2 – zentraler Kontenvertrag (20.11.2026)
 
@@ -101,3 +101,11 @@ Freigabegate:
 - `can_apply:false`, `requires_backup:true` und `requires_explicit_approval:true` sind immer gesetzt. Das ist **keine** freigegebene Migration; Backup-Verifikation, Restore-Test, transaktionale Zielprüfung, serverseitige Rechteprüfung und Rollback fehlen noch.
 - Neu: `mobile/src/phase3MigrationDryRun.test.mjs` mit **16 Testfällen**. **16/16 direkte Verhaltensprüfungen** bestanden; der reguläre Node-Testlauf bleibt offen.
 - Offline-Teststarter enthält nun **10 Backend- und 11 mobile Testdateien**. Alle fünf vorbereitenden Phase-3-Vertragsbereiche 3.1–3.5 sind als isolierte Bausteine angelegt; **kein** zentraler Phase-3-Sync oder produktiver Rollout implementiert.
+
+## Zusatzprüfung 3.5 – belegte Zielbestände (20.11.2026)
+
+- Neu: `mobile/src/phase3MigrationDestination.mjs` prüft vor einer späteren Migration die getrennten Inventuren von lokalen und entfernten Buchungen, Konten, Budgets und Belegen. Fremde Haushalte, doppelte Zuordnungen, doppelte Datensatzkennungen und fehlende Remote-Versionen werden abgewiesen.
+- Jeder belegte Zielbestand wird als `destination_not_empty_<type>`-Blocker ausgewiesen. Das Modul verweigert automatisches Mischen/Überschreiben selbst dann, wenn IDs oder Namen ähnlich erscheinen.
+- Neu: `mobile/src/phase3MigrationDestination.test.mjs` mit 14 Node-Vertragstests. **14/14 direkte Verhaltensprüfungen** bestanden. Der reguläre Node-Lauf bleibt offen.
+- Das Ergebnis hat immer `can_apply:false` und fordert verifiziertes Backup und Restore-Test. Es ist keine automatische Konfliktauflösung, kein Restore-Test und keine schreibende Migration.
+- Offline-Starter: **10 Backend- und 12 mobile Testdateien**.
