@@ -504,3 +504,12 @@ Am 21. November 2026 wurde die Suite auf lokal übertragenen, mit dem GitHub-Inh
 `readCleanupAuditRows` verlangt nun nicht nur Array-Ergebnisse für Journal, Aufbewahrung und Dokumente, sondern auch gültige Zeilenobjekte mit positiver sicherer Integer-`household_id` und nicht leerem String-`relative_path`. Erst nach diesen Prüfungen erhält das Inventur-Objekt `read_only:true`. Fremde Haushalts-IDs bleiben ausdrücklich erhalten, um Kollisionen weiterhin zu erkennen. Die eigenständige Lesertestsuite enthält zwei zusätzliche Fälle: ungültige Zeilen in jeder der drei Tabellen und unveränderte haushaltsübergreifende Belege.
 
 **Status:** Die zwei neuen Tests wurden in diesem Schritt noch nicht ausgeführt; die zuletzt ausgeführten fünf Tests der eigenständigen Suite beziehen sich auf den vorherigen Stand. Es wurden keine GitHub Actions gestartet. Expo-SQLite, vollständiger Repository-Testlauf und Smartphone bleiben offen; automatische Löschung bleibt deaktiviert.
+
+## Lokaler Regressionstest: 45 bestanden (21. November 2026)
+
+Die zuletzt hinzugefügten zwei Zeilenvalidierungsfälle wurden mit den fünf bestehenden Tests der eigenständigen `phase3CleanupAuditRead.test.mjs` lokal unter Node.js v22.16.0 ausgeführt: **7/7 bestanden**. Zusätzlich wurden diese sieben Tests zusammen mit den drei älteren, lokal vorliegenden Audit-/Recheck-/SQLite-Fixture-Suiten ausgeführt: **45/45 bestanden, 0 fehlgeschlagen**.
+
+Ausgeführt:
+`node --test /tmp/haushalt-sqlite/phase3CleanupSqliteFixture.test.mjs /tmp/haushalt-integration/phase3CleanupAuditIntegration.test.mjs /tmp/phase3-check-live/phase3CleanupAuditRecheck.test.mjs /tmp/haushalt-readcheck/phase3CleanupAuditRead.test.mjs`
+
+**Grenze:** Die vier lokalen Testdateien sind teilweise manuell synchronisierte Arbeitskopien. Die ältere SQLite-Fixture enthält daher **nicht** alle inzwischen in GitHub eingecheckten neuen Async-Reader-Fälle. Diese 45 Tests sind **kein vollständiger Testlauf des aktuellen Repository-Stands**, keine GitHub Actions und keine Expo-/Smartphone-Validierung. Es wurde keine Datei automatisch gelöscht.
