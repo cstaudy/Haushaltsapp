@@ -190,10 +190,11 @@ async function inspectLocalStorage(){
      cleanupSummary='Originalverzeichnis fehlt – manuelle Prüfung nötig';
     }else{
      const decisions=auditCleanupInventory(cleanupInventory,{originalNames:filenames,quarantineNames});
-     const review=decisions.filter(item=>item.action==='manual_review').length;
-     const retained=decisions.filter(item=>item.action==='keep_original'||item.action==='keep_quarantine').length;
-     const completed=decisions.filter(item=>item.action==='complete').length;
-     cleanupSummary='Journalaufträge: '+decisions.length+'; manuell zu prüfen: '+review+'; Dateien behalten: '+retained+'; als abgeschlossen markiert: '+completed;
+     const localDecisions=decisions.filter(item=>typeof item.path==='string'&&item.path.startsWith(String(household)+'_'));
+     const review=localDecisions.filter(item=>item.action==='manual_review').length;
+     const retained=localDecisions.filter(item=>item.action==='keep_original'||item.action==='keep_quarantine').length;
+     const completed=localDecisions.filter(item=>item.action==='complete').length;
+     cleanupSummary='Journalaufträge: '+localDecisions.length+'; manuell zu prüfen: '+review+'; Dateien behalten: '+retained+'; als abgeschlossen markiert: '+completed;
     }
    }
   }
