@@ -1,3 +1,4 @@
+import {hasValidCleanupFileMetadata} from './phase3CleanupFileMetadata.mjs';
 import {verifiedRestoreHash} from './phase3VerifiedRestoreHash.mjs';
 import {sameRetentionSnapshot} from './phase3RetentionSnapshot.mjs';
 import {checkedBalanceChange} from './moneyRules';
@@ -181,6 +182,8 @@ export async function planLocalCleanup(householdId,relativePath,expectedSnapshot
  await db.withExclusiveTransactionAsync(async tx=>{
   const retention=await tx.getFirstAsync('SELECT household_id,relative_path,removed_at,document_name,mime_type,document_type,entry_id,sha256 FROM local_document_retention WHERE household_id=? AND relative_path=?',householdId,relativePath);
   if(!sameRetentionSnapshot(retention,expectedSnapshot))throw Error('Aufbewahrungsdaten wurden verändert');
+  if(!hasValidCleanupFileMetadata(relativePath,retention.sha256,retention.mime_type))
+   throw Error('Ungültige Prüfsumme oder Dateityp für Bereinigung');
   // A path collision across households must be rejected at planning time,
   // not only discovered later by the read-only recovery audit.
   const pathOwners=await tx.getAllAsync('SELECT household_id FROM local_document_retention WHERE relative_path=?',relativePath);
