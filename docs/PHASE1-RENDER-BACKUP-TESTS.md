@@ -28,3 +28,17 @@ Die neue Datei `scripts/check-phase1-browser-fixtures.cjs` prüft rein lesend al
 Die vier Seiten wurden mit den aktuellen GitHub-Dateiinhalten in einem separaten JavaScript-Harness geprüft: **4/4 Seiten bestanden**; externe Skripte je Seite 1/3/4/1, jeweils ein Inline-Skript. Dies war eine statische Prüfung mit simulierten Dateizugriffen, **kein echter Render-Build, kein Node-22-Lauf und kein Browser-Test**.
 
 Render-Status: Dienst `haushaltsplaner-vorschau` bleibt auf `main`, Auto-Deploy aktiv. Letzter abgefragter Deploy `dep-dbvd148qsg7c73efdc8g` ist `live` auf Commit `790796a77fe82fd6a6bfd53ce78a1241463229a0` (19.11.2026). Kein neuer Deploy ausgelöst. Eine separate Render-Testinstanz ist weiterhin nötig, bevor der Entwicklungsbranch ohne Auswirkung auf die Live-Vorschau getestet werden kann.
+
+## Separate Render-Testinstanz erstellt (20.11.2026)
+
+Auf ausdrückliche Nutzerfreigabe wurde im bestätigten Workspace `My Workspace` die **separate statische Test-Site** `haushaltsplaner-phase1-test` angelegt:
+
+- Service-ID: `srv-dc01tnks728c73c987i0`
+- URL: https://haushaltsplaner-phase1-test.onrender.com
+- Dashboard: https://dashboard.render.com/static/srv-dc01tnks728c73c987i0
+- Repo: `cstaudy/Haushaltsapp`, Branch: `test/phase1-binary-staging-browser-check-2026-11-20`
+- Build: `npm install --ignore-scripts --no-audit --no-fund --no-package-lock && node scripts/check-render-build.cjs`
+- Publish: `public-demo`; Auto-Deploy **deaktiviert**.
+- Initial-Deploy: `dep-dc01tnss728c73c987ug`, bei erster Prüfung `build_in_progress`, Commit `e49b6f30f4209a64fcb15740364205967bff697f`.
+
+Der bestehende `main`-Dienst `haushaltsplaner-vorschau` wurde nicht verändert. Ein laufender Build ist **noch kein bestandener Test**. Render meldet für die neue Site `buildPlan: starter`; etwaige Kosten sind im Render-Dashboard zu prüfen. Tests ausschließlich mit synthetischen Daten.
