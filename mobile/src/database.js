@@ -288,7 +288,7 @@ export async function saveAccountLinkedBooking({householdId,accountId,kind,amoun
  if(kind==='expense'&&(!Number.isSafeInteger(categoryId)||categoryId<=0))throw Error('Bitte eine gültige Kategorie wählen');
  if(receipt&&(!receipt.name?.trim()||!receipt.relativePath?.trim()||!['application/pdf','image/jpeg','image/png'].includes(receipt.mimeType)))throw Error('Beleg ungültig');
  if(receipt&&!/^[a-f0-9]{64}$/.test(receipt.sha256??''))throw Error('Beleg-Prüfsumme fehlt oder ist ungültig');
- const db=await ensureAccountBookingTable();let entryId;
+ const db=await ensureAccountBookingTable();await ensureLocalCleanupJournal(db);let entryId;
  const signature=bookingSignature([accountId,kind,amountCents,date,description||'',merchantId||null,categoryId||null,receipt?.relativePath||null]);
  await db.withExclusiveTransactionAsync(async(tx)=>{
   if(operationKey){const existing=await existingOperation(tx,householdId,'account_booking',operationKey,signature);if(existing!==null){entryId=existing;return}}
@@ -299,6 +299,10 @@ export async function saveAccountLinkedBooking({householdId,accountId,kind,amoun
   const entry=await tx.runAsync("INSERT INTO entries(household_id,kind,merchant_id,amount_cents,booked_on,description) VALUES(?,?,?,?,?,?)",householdId,kind,kind==='expense'?(merchantId||null):null,amountCents,date,description||'');
   entryId=entry.lastInsertRowId;
   if(kind==='expense')await tx.runAsync('INSERT INTO allocations(entry_id,category_id,amount_cents) VALUES(?,?,?)',entryId,categoryId,amountCents);
+  if(receipt){
+   const pending=await tx.getFirstAsync('SELECT id FROM local_cleanup_journal WHERE relative_path=? LIMIT 1',receipt.relativePath);
+   if(pending)throw Error('Beleg ist für Bereinigung vorgemerkt');
+  }
   if(receipt)await tx.runAsync("INSERT INTO local_documents(household_id,name,mime_type,document_type,relative_path,created_on,entry_id,sha256) VALUES(?,?,?,?,?,date('now'),?,?)",householdId,receipt.name.trim(),receipt.mimeType,'receipt',receipt.relativePath,entryId,receipt.sha256);
   await tx.runAsync('INSERT INTO account_booking_links(entry_id,household_id,account_id,delta_cents) VALUES(?,?,?,?)',entryId,householdId,accountId,delta);
   const update=await tx.runAsync('UPDATE financial_accounts SET balance_cents=?,as_of=? WHERE id=? AND household_id=?',next,date,accountId,householdId);
