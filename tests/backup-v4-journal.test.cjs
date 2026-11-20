@@ -7,7 +7,7 @@ function fakeIDB(){
  const indexedDB={open(){const req={result:null,error:null};queueMicrotask(()=>{
   const db={objectStoreNames:{contains:()=>true},createObjectStore(){},close(){},transaction(_store,mode){
    const tx={error:null,oncomplete:null,onerror:null,onabort:null,abort(){this.error=Error('aborted');queueMicrotask(()=>this.onabort?.())},objectStore(){return {
-    get(k){return request(()=>data.get(k))},put(v,k){return request(()=>{if(fail)throw Error('QuotaExceededError');data.set(k,structuredClone(v));return k})},delete(k){return request(()=>{data.delete(k)})}
+    get(k){return request(()=>data.get(k))},add(v,k){return request(()=>{if(fail)throw Error('QuotaExceededError');if(data.has(k))throw Error('ConstraintError');data.set(k,structuredClone(v));return k})},delete(k){return request(()=>{data.delete(k)})}
    }}};
    function request(fn){const r={result:null,error:null,onsuccess:null,onerror:null};queueMicrotask(()=>{try{r.result=fn();r.onsuccess?.();queueMicrotask(()=>tx.oncomplete?.())}catch(e){r.error=e;tx.error=e;r.onerror?.();queueMicrotask(()=>tx.onerror?.())}});return r}
    return tx
@@ -77,4 +77,22 @@ test('shared non-cyclic references remain accepted',async()=>{
  r.snapshots.photos=[shared];r.snapshots.documents=[shared];
  await create(x).save(r);
  assert.deepEqual(await create(x).read(),r);
+});
+
+test('pending journal cannot be overwritten by a second save',async()=>{
+ const x=fakeIDB(),first=record(),second=record();
+ first.snapshots.household.data={original:'must survive'};
+ second.snapshots.household.data={replacement:'must fail'};
+ const j=create(x);
+ await j.save(first);
+ await assert.rejects(j.save(second),/ConstraintError/);
+ assert.deepEqual(await j.read(),first);
+});
+test('journal can be saved again only after explicit clear',async()=>{
+ const x=fakeIDB(),j=create(x);
+ await j.save(record());
+ await assert.rejects(j.save(record()),/ConstraintError/);
+ await j.clear();
+ await j.save(record());
+ assert.deepEqual(await j.read(),record());
 });
