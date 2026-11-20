@@ -14,3 +14,12 @@ test('creation and malformed targets do not create false dependencies',()=>{
  assert.deepEqual(dependentMutationIds([op('a','personal','same'),op('b','personal_update','same'),op('c','personal_update','other')]),[]);
  assert.throws(()=>dependentMutationIds(null),/ungültig/);
 });
+
+test('three successive mutations preserve every later dependency in queue order',()=>{
+ const queue=[op('one','personal_update','entry'),op('two','personal_update','entry'),op('three','personal_delete','entry'),op('other','personal_update','different')];
+ assert.deepEqual(dependentMutationIds(queue),['two','three']);
+});
+test('same entry in distinct households is independent, but same household remains blocked',()=>{
+ const queue=[op('one','household_update','entry','house-a'),op('two','household_delete','entry','house-b'),op('three','household_update','entry','house-a')];
+ assert.deepEqual(dependentMutationIds(queue),['three']);
+});
