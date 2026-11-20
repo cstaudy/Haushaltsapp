@@ -588,3 +588,9 @@ Die read-only Speicherprüfung meldet bei fehlendem oder nicht als Verzeichnis l
 `mobile/src/phase3StorageDirectoryStatus.mjs` kapselt die schreibgeschützte Auswertung des Originalordners. Nur `exists===true` **und** `isDirectory===true` erlauben die Darstellung numerischer Dateizahlen; fehlende oder unvollständige Metadaten führen zur Warnung `nicht prüfbar`. `mobile/App.js` verwendet die Funktion jetzt sowohl für die Dateianzahl als auch für die 30-Tage-Vorschau, statt bei einem unzugänglichen Ordner eine scheinbar bestätigte Null anzuzeigen.
 
 Die neue Testsuite `phase3StorageDirectoryStatus.test.mjs` deckt vier Fälle ab und wurde lokal mit Node.js ausgeführt: **4/4 bestanden**. Sie ist in `npm run test:cleanup` und im Offline-Gesamttest `backend/phase2-check.cjs` registriert. **Nicht ausgeführt:** vollständiger aktueller Repository-Testlauf, Expo-/Smartphone-Test. Keine GitHub Actions, kein Merge, keine automatische Löschung.
+
+## Dateibestandsabhängige Zähler bei unzugänglichem Originalordner
+
+`mobile/App.js` stellt nun auch die Zahlen `Ohne Datenbankeintrag` und `Referenz ohne Datei` bei fehlendem oder ungültigem Originalordner als `nicht prüfbar` dar. Beide Kennzahlen hängen von einer vollständigen Original-Dateiliste ab; eine leere Ersatzliste darf weder einen tatsächlichen Fehlbestand noch einen verwaisten Dateibestand behaupten. Bereits geschützt waren `Dateien` und `30-Tage-Frist erreicht`.
+
+Die vier Tests der aktuellen `phase3StorageDirectoryStatus`-Logik wurden lokal mit Node.js ausgeführt: **4/4 bestanden**. Diese Prüfung umfasst nicht den vollständigen Expo-UI-Code; die Änderung der Anzeige und der aktuelle vollständige Repository-Testlauf sind noch nicht auf einem Smartphone beziehungsweise in einem vollständigen Checkout ausgeführt worden. Keine automatische Löschung, keine GitHub Actions, kein Merge.
