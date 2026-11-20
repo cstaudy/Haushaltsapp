@@ -55,3 +55,18 @@ test('combined catalog gate never leaks linked files on revoked access',()=>{
  const opts={householdId:7,ownerId:'owner_1',authorizedEntryIds:[]};
  assert.deepEqual(buildAuthorizedLocalStorageCatalog([base],opts),[]);
 });
+
+test('booking gate rejects duplicated catalog IDs',()=>{
+ const records=catalog([base]);
+ assert.throws(()=>filterCatalogByAuthorizedEntries([records[0],records[0]],[3]),/Doppelte Katalog-ID/);
+});
+test('booking gate rejects malformed metadata even for hidden records',()=>{
+ const records=catalog([base]);
+ assert.throws(()=>filterCatalogByAuthorizedEntries([{...records[0],name:undefined}],[]),/Katalogmetadaten/);
+ assert.throws(()=>filterCatalogByAuthorizedEntries([{...records[0],sha256:'invalid'}],[]),/Katalogmetadaten/);
+});
+test('booking gate rejects missing availability and invalid dates',()=>{
+ const records=catalog([base]);
+ assert.throws(()=>filterCatalogByAuthorizedEntries([{...records[0],available:undefined}],[3]),/Katalogmetadaten/);
+ assert.throws(()=>filterCatalogByAuthorizedEntries([{...records[0],createdAt:'2026-02-30T00:00:00Z'}],[3]),/Katalogmetadaten/);
+});
