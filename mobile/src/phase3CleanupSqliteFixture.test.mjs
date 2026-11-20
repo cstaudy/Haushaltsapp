@@ -68,3 +68,18 @@ test('SQLite purged state is never accepted as a verified file',()=>{
   assert.equal(result.afterDecisions[0].reason,'purge_not_independently_verified');
  }finally{db.close()}
 });
+
+test('SQLite legacy incomplete snapshot fails closed',()=>{
+ const db=fixture();try{
+  const result=check(db,d=>d.prepare('UPDATE local_cleanup_journal SET snapshot_complete=0').run());
+  assert.equal(result.verified,false);
+  assert.equal(result.afterDecisions[0].reason,'incomplete_snapshot');
+ }finally{db.close()}
+});
+test('SQLite conflicting retention owner fails closed',()=>{
+ const db=fixture();try{
+  const result=check(db,d=>d.prepare('INSERT INTO local_document_retention(household_id,relative_path) VALUES(?,?)').run(2,path));
+  assert.equal(result.verified,false);
+  assert.equal(result.afterDecisions[0].reason,'changed_retention');
+ }finally{db.close()}
+});
