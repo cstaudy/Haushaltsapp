@@ -438,3 +438,9 @@ Drei weitere Tests in `phase3CleanupSqliteFixture.test.mjs` kontrollieren, dass 
 Am 21. November 2026 wurde die erweiterte `phase3CleanupSqliteFixture.test.mjs` lokal mit Node.js **v22.16.0** und `node --test /tmp/haushalt-sqlite/phase3CleanupSqliteFixture.test.mjs` ausgeführt: **10 Tests bestanden, 0 fehlgeschlagen**. Die drei neu hinzugekommenen Fälle (unverändernde SELECT-Abfragen, nachträglich geänderter Journal-Hash, fremder aktiver Dokumentverweis) wurden ebenfalls bestanden. Node meldete nur die Experimentalwarnung für `node:sqlite`.
 
 **Testumfang:** lokal übertragene Modulkopien, SQLite-In-Memory-Fixture und die gemeinsamen Produktions-SELECT-Abfragen; keine Expo-SQLite-Transaktionsausführung, kein Dateisystem-/Smartphone-Test, keine GitHub Actions. Der positive Test darf keine automatische physische Löschung oder Quarantänebewegung aktivieren.
+
+## Journaleintrag-Identität nach der Dateiprüfung
+
+`isCleanupAuditStillCurrent` verlangt jetzt eine positive sichere Integer-`id` im ursprünglichen Journaleintrag und dieselbe `id` in der nachträglichen Inventur. Dadurch reicht es nicht, dass ein während des Hashens ausgetauschter Journaleintrag denselben Pfad, dieselben Metadaten, denselben Zustand und dieselbe Begründung hat. Die direkten und zusammengesetzten Test-Fixtures enthalten nun die tatsächlich von SQLite gelesene `id`; drei neue Regressionstests decken ungültige IDs und Austausch mit unveränderten Metadaten ab, einschließlich einer SQL-Änderung der Primärschlüssel-ID in der In-Memory-Fixture.
+
+**Status:** Die neuen Tests wurden in diesem Schritt **noch nicht ausgeführt**. Die letzte tatsächlich ausgeführte SQLite-Testgruppe umfasste zehn bestandene Fälle vor dieser Änderung. Es wurden keine GitHub Actions gestartet und keine Dateien verschoben oder gelöscht; Expo-SQLite und Smartphone bleiben ungetestet.
