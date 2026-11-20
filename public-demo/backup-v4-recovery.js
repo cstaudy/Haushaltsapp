@@ -4,7 +4,7 @@
  const KEYS=['photos','documents','household'];let busy=false;
  const hasOwn=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
  function check(adapters,journal){if(!adapters||KEYS.some(k=>!adapters[k]||typeof adapters[k].snapshot!=='function'||typeof adapters[k].replace!=='function')||!journal||['read','save','clear'].some(k=>typeof journal[k]!=='function'))throw Error('Recovery-Konfiguration unvollständig')}
- function validRecord(r){return r&&r.version===1&&r.status==='pending'&&r.snapshots&&KEYS.every(k=>hasOwn(r.snapshots,k))}
+ function validRecord(r){return r&&Object.getPrototypeOf(r)===Object.prototype&&r.version===1&&r.status==='pending'&&r.snapshots&&Object.getPrototypeOf(r.snapshots)===Object.prototype&&KEYS.every(k=>hasOwn(r.snapshots,k)&&r.snapshots[k]!==undefined)&&Array.isArray(r.snapshots.photos)&&Array.isArray(r.snapshots.documents)&&r.snapshots.household&&Object.getPrototypeOf(r.snapshots.household)===Object.prototype&&hasOwn(r.snapshots.household,'data')&&hasOwn(r.snapshots.household,'archive')&&r.snapshots.household.data!==undefined&&Array.isArray(r.snapshots.household.archive)}
  async function locked(fn){if(busy)throw Error('Recovery-Vorgang läuft bereits');busy=true;try{return await fn()}finally{busy=false}}
  async function rollback(record,adapters,journal){
   const errors=[];
