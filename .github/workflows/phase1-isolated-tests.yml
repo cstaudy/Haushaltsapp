@@ -17,5 +17,27 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Record isolated test environment
+        shell: bash
+        run: |
+          mkdir -p phase1-test-results
+          {
+            echo "commit=${GITHUB_SHA}"
+            echo "node=$(node --version)"
+            echo "npm=$(npm --version)"
+            echo "test_files:"
+            find tests -maxdepth 1 -type f -name 'backup-v4-*.test.cjs' -print | sort
+          } | tee phase1-test-results/environment.txt
       - name: Run isolated backup and recovery tests
-        run: node --test tests/backup-v4-*.test.cjs
+        shell: bash
+        run: |
+          set -o pipefail
+          node --test --test-reporter=spec tests/backup-v4-*.test.cjs 2>&1 | tee phase1-test-results/node-test.log
+      - name: Upload isolated test diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase1-isolated-test-diagnostics
+          path: phase1-test-results/
+          if-no-files-found: warn
+          retention-days: 14
