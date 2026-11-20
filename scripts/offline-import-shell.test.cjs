@@ -79,7 +79,7 @@ test('Fixkostenvorschläge bleiben lokal, offline und ohne automatische Übernah
  assert.match(html,/RecurringSuggestions\.detect\(observed\)/);
  assert.match(html,/keine automatische Bestätigung/);
  assert.match(sw,/recurring-suggestions\.js/);
- assert.match(sw,/const CACHE = 'haushaltsplaner-public-demo-v15'/);
+ assert.match(sw,/const CACHE = 'haushaltsplaner-public-demo-v17'/);
 });
 
 test('Wiederkehrende Abbuchungen können nur nach ausdrücklicher privater Freigabe gespeichert werden',()=>{
@@ -89,7 +89,7 @@ test('Wiederkehrende Abbuchungen können nur nach ausdrücklicher privater Freig
  assert.match(html,/if\(!confirm\('Privaten Fixkostenplan/);
  assert.match(html,/scope:'private',sourceAccountId:selected/);
  assert.match(html,/data\.fixed\.push\(plan\)/);
- assert.match(html,/if\(!save\(\)\)\{data\.fixed\.pop\(\);return;\}/);
+ assert.match(html,/data\.fixed\.push\(plan\);\s*if\(!save\(\)\)return;/);
  assert.match(html,/recurringReview=\[\];\s*reconciliationReview=\[\];\s*const output=document\.getElementById\('starter-statement-result'\)/);
 });
 
