@@ -238,3 +238,11 @@ Die folgenden Datenbank-Schreibpfade prüfen nun innerhalb einer exklusiven SQLi
 Sieben Tests der reinen Statuslogik wurden lokal mit Node ausgeführt (7 bestanden, 0 fehlgeschlagen). Sie sind außerdem in `backend/phase2-check.cjs` registriert. Zusätzlich prüft `planLocalCleanup` nun auf vorhandene Bereinigungsaufträge für denselben relativen Dateipfad **haushaltsübergreifend**, nicht nur innerhalb des ausgewählten Haushalts.
 
 Die automatische Löschung bleibt deaktiviert; eine belastbare End-to-End-Prüfung mit realem SQLite und Dateisystem sowie der Gerätetest fehlen noch.
+
+## Journal-Inventur nach einem Absturz
+
+`mobile/src/phase3CleanupJournalAudit.mjs` verknüpft als reine, schreibgeschützte Funktion die gespeicherten Bereinigungsaufträge mit dem aktuellen Retention-Inventar, sämtlichen aktiven Dokumentreferenzen und den Dateilisten der Original- und Quarantäneverzeichnisse. Das Ergebnis enthält pro Auftrag eine konservative Wiederanlaufentscheidung. Fehlende oder doppelte Dateieinträge, doppelte Journalzeilen, unvollständige Referenzen, veränderte Retention-Metadaten und unbekannte Status führen zur manuellen Prüfung. Der Journal-Snapshot umfasst nur die gespeicherten Felder `removed_at` und `sha256`; eine vollständige Übereinstimmung aller Retention-Metadaten kann er noch nicht beweisen.
+
+Wichtig: `phase3CleanupRecovery.mjs` verlangt bei einer inzwischen wieder aktiv referenzierten Datei in Quarantäne jetzt ausdrücklich eine **geprüfte manuelle Wiederherstellung**, statt eine ungeprüfte Rückverschiebung vorzuschlagen. Der zugehörige Vertragstest wurde aktualisiert. Zehn weitere Tests für die Journal-Inventur wurden angelegt und in `backend/phase2-check.cjs` eingetragen, aber noch nicht ausgeführt.
+
+Noch nicht vorhanden: Quarantäne-Dateibewegungen, ein persistenter vollständiger Retention-Snapshot, eine sichere automatische Wiederanlauf-Orchestrierung und die physische Löschung. Die automatische Bereinigung bleibt ausgeschaltet.
