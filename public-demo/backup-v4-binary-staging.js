@@ -39,7 +39,8 @@
    await load(id);
    await store.remove(id);
   }
-  return Object.freeze({stage,load,clear});
+  async function discard(id){checkId(id);await store.remove(id)} // Idempotent cleanup only after journal status=cleanup.
+  return Object.freeze({stage,load,clear,discard});
  }
  return Object.freeze({create});
 });
