@@ -1,5 +1,7 @@
 # Projektübergabe – immer aktuell halten
 
+> **Strikte Dokumentmetadaten 20.11.2026:** [PHASE1-STRICT-DOKUMENTMETADATEN-V2.md](PHASE1-STRICT-DOKUMENTMETADATEN-V2.md): V2-Recovery verlangt nun verpflichtend gehashte Dokumentmetadaten (`5ff35745`, `022cc832`); drei Manifesttests ergänzt (`f8c0a8f5`) und Kompositionsprüfung erweitert (`49bd0a63`). **Tests noch nicht ausgeführt.** Browser-/CI-/iPhone-Abnahme offen.
+
 > **Recovery-Parallelität/Journal-Validierung 20.11.2026:** [PHASE1-RECOVERY-PARALLELITAET-JOURNAL-VALIDIERUNG.md](PHASE1-RECOVERY-PARALLELITAET-JOURNAL-VALIDIERUNG.md): parallele Restore-/Recovery-Aufrufe innerhalb der V2-Komposition blockiert (`6aa4c94c`, `9bed8d73`), Journal weist Sparse Arrays, zusätzliche Array-Felder und Getter zurück (`1ff3527b`). Sieben Tests ergänzt (`702fe16a`, `770320d4`), **noch nicht ausgeführt**. Browserintegration und CI-Abnahme offen.
 
 > **Recovery-V2-Komposition 20.11.2026:** [PHASE1-RECOVERY-V2-KOMPOSITION.md](PHASE1-RECOVERY-V2-KOMPOSITION.md): Alle isolierten Adapter/Journal/Staging/Locks über einen expliziten Einstiegspunkt verbunden (`bc8c94b0`), Restore bis nach erfolgreicher Start-Recovery gesperrt (`76d34d98`), vier neue Tests (`6bc03320`) angelegt, **nicht ausgeführt**. Noch kein `index.html`-Startup-Gate für alle bestehenden Schreiboperationen; CI-/Browser-/iPhone-Nachweise offen.
