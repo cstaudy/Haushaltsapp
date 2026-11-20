@@ -102,6 +102,11 @@ test('read-only sync contract isolates two households, redacts private details, 
   });
   assert.equal(updated.status,200);
   assert.equal(updated.body.version,2);
+  // A non-author member cannot modify hidden details, even if they know the ID.
+  const deniedPrivateEdit=await call('PATCH',`/households/${householdA}/entries/${privateEntryId}`,member,{
+   request_id:id(),expected_version:2,merchant:'LEAK ATTEMPT'
+  });
+  assert.equal(deniedPrivateEdit.status,403);
   const afterUpdate=await call('GET','/sync/snapshot',member);
   assert.equal(afterUpdate.status,200);
   const memberPrivate=afterUpdate.body.shared_entries[0].entries.find(e=>e.id===privateEntryId);
