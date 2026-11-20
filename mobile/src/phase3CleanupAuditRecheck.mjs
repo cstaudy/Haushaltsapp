@@ -13,6 +13,7 @@ export function isCleanupAuditStillCurrent({beforeEntry,afterInventory,beforeDec
     !hasValidCleanupFileMetadata(beforeEntry.relative_path,beforeEntry.sha256,beforeEntry.mime_type)||
     beforeEntry.snapshot_complete!==1||
     beforeDecision.path!==beforeEntry.relative_path||
+    typeof beforeDecision.reason!=='string'||beforeDecision.reason.length===0||
     beforeDecision.action!=='keep_original'&&beforeDecision.action!=='keep_quarantine')return false;
  const matches=rows.filter(row=>row?.relative_path===beforeEntry.relative_path);
  if(matches.length!==1)return false;
