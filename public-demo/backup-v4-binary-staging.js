@@ -17,7 +17,7 @@
     if(!item||!item.blob||typeof item.blob.arrayBuffer!=='function')throw Error('Ungültige Datei');
     const bytes=await item.blob.arrayBuffer();
     if(bytes.byteLength!==item.blob.size)throw Error('Datei während Staging verändert');
-    copies[kind].push({id:item.id,blob:new Blob([bytes],{type:item.blob.type})});
+    copies[kind].push({id:item.id,blob:new Blob([bytes],{type:item.blob.type}),...(kind==='documents'&&item.metadata?{metadata:structuredClone(item.metadata)}:{})});
    }
    const manifest=await manifestCodec.build(copies);
    const record={version:2,id,manifest,groups:copies};
