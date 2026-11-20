@@ -318,3 +318,9 @@ Die Inventur basiert auf eingesehenen Quelldateien `backend/server.js`, `backend
 - Bei der direkten Prüfung von `backend/concurrent-changes.test.js` fiel auf: Der abgelehnte `staleStrictDelete`-Auftrag wurde zuvor unter `deviceB` ausgeführt, seine fehlende Quittung aber unter `deviceA` geprüft. Weil `/sync/receipts` grundsätzlich auf das authentifizierte Konto beschränkt ist, wäre diese Prüfung auch bei einer irrtümlich für `deviceB` gespeicherten Quittung grün geblieben.
 - Korrigiert: Der abgelehnte Löschauftrag wird unter `deviceA` ausgeführt, und sowohl die unmittelbare als auch die kombinierte Receipt-Abfrage erfolgen ebenfalls unter `deviceA`. Die Testaussage prüft damit die tatsächliche Abwesenheit einer Quittung beim auftraggebenden Konto.
 - **Wichtig:** Die Korrektur ist auf dem Branch gespeichert, aber der Backend-Integrationstest wurde noch nicht ausgeführt. PR bleibt Draft; kein Merge, Deployment oder Kosten.
+
+## 45. Korrektur der Geräte-/Konten-Unterscheidung im Receipt-Test (20.11.2026)
+
+- **Präzisierung zu Abschnitt 44:** `deviceA` und `deviceB` sind zwei getrennte Sessions **desselben** Benutzerkontos. Die ursprüngliche Abfrage unter der anderen Session war deshalb keine Cross-Account-Abfrage und nicht automatisch ein falsch-positiver Test. Die damalige Begründung war unzutreffend.
+- `backend/concurrent-changes.test.js` führt den veralteten Löschauftrag wieder unter `deviceB` aus und prüft dessen fehlende Quittung unter `deviceB`. Nach dem erfolgreichen versionsgeschützten Löschen unter `deviceA` werden die beiden Request-IDs explizit sowohl mit `deviceA` als auch mit `deviceB` abgefragt: Nur der erfolgreiche Löschauftrag darf bestätigt werden.
+- **Noch nicht ausgeführt:** Der vollständige Backend-Integrationstest. Änderungen bleiben auf Draft-PR #38. Keine produktiven Aktionen, keine Kosten.
