@@ -1,5 +1,7 @@
 # Projektübergabe – immer aktuell halten
 
+**Phase-1-Fortsetzung – Journal-Überschreibschutz (20.11.2026):** Im bestehenden isolierten Prüfzweig wurde ein konkretes Recovery-Risiko behoben: `public-demo/backup-v4-journal.js` speichert das offene `pending`-Journal jetzt mit IndexedDB `add()` statt `put()`. Dadurch kann ein zweiter Save den für die Rücksetzung benötigten Snapshot nicht mehr überschreiben. Das Journal-Testdouble wurde angepasst, zwei Regressionstests ergänzt. Siehe [PHASE1-JOURNAL-UEBERSCHREIBSCHUTZ.md](PHASE1-JOURNAL-UEBERSCHREIBSCHUTZ.md). **Die neuen Tests sind noch nicht in einem vollständigen Node-/Browserlauf bestätigt.** Keine Änderung an `main`/Render, Phase 1 offen.
+
 
 **GitHub-CI-Nachtrag (20.11.2026):** Auf PR #37 meldeten **Phase 1 isolated backup tests** (Run `44696395203`) sowie **Project quality checks** (Run `44696395164`) jeweils `failure`. Die einzelnen Jobs liefern `steps: null`; die Log-Abrufe ergeben 404 `BlobNotFound`. Ein konkreter Test- oder Codefehler ist damit **nicht** nachgewiesen; ein grüner CI-Status ebenso wenig. Die reale Browser- und iPhone-Abnahme bleibt offen.
 
