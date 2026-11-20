@@ -330,3 +330,9 @@ Die Inventur basiert auf eingesehenen Quelldateien `backend/server.js`, `backend
 - `backend/concurrent-changes.test.js` bewahrt für die zusätzlich angelegte Kompatibilitätsbuchung die `legacyCreateKey` auf. Nach dem erfolgreichen alten direkten DELETE im deaktivierten Schutzmodus fragt `deviceB` über `POST /sync/receipts` die ursprüngliche Erstellungsquittung ab und erwartet weiterhin genau diesen Schlüssel.
 - Das prüft, dass die unveränderliche Quittung des erfolgreich abgeschlossenen Erstellungsauftrags trotz späterer Löschung bestehen bleibt. Der Fall wird für persönliche und gemeinsame Buchungen ausgeführt.
 - **Backend-Test noch nicht ausgeführt.** Kein Merge, Deployment, Produktivzugriff oder Kosten.
+
+## 47. Alte DELETE-Routen: Wiederholung ist nicht idempotent (20.11.2026)
+
+- `backend/concurrent-changes.test.js` erwartet nach erfolgreichem Legacy-DELETE bei unverändert deaktiviertem Schutzmodus für einen identischen zweiten direkten DELETE HTTP 404. Damit ist die fehlende Idempotenz des Altpfads als Kompatibilitätsrisiko explizit dokumentiert.
+- Der neue versionsgeschützte `POST .../delete` akzeptiert dagegen die identische Wiederholung anhand seiner `request_id` und quittiert sie dauerhaft. Alte Clients dürfen nicht ohne Weiteres als gleich sicher eingestuft werden.
+- **Backend-Integrationstest noch nicht ausgeführt**; keine Änderung der produktiven Löschkonfiguration. PR bleibt Draft, kein Merge/Deployment/Kosten.
