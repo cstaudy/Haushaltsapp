@@ -3,17 +3,19 @@
 <title>Phase 1 – Unterbrochene Wiederherstellung prüfen</title>
 <style>body{font:16px/1.55 system-ui,sans-serif;max-width:800px;margin:2rem auto;padding:0 1rem}button{padding:.7rem;margin:.35rem;min-height:44px}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:1rem;background:#eee;color:#171717}</style>
 </head><body><h1>Phase 1 – Simulierter Restore-Abbruch</h1>
-<p><strong>Nur Entwicklertest.</strong> Ausschließlich erfundene Werte in den Testdatenbanken <code>haushaltsapp-phase1-crash-state-v1</code> und <code>haushaltsapp-phase1-crash-journal-v1</code>. Die Live-App, ihre Datenbanken und Dateien werden nicht geöffnet.</p>
+<p><strong>Nur Entwicklertest.</strong> Ausschließlich erfundene Werte in den Testdatenbanken <code>haushaltsapp-phase1-crash-state-v1</code> und <code>haushaltsapp-phase1-crash-journal-v1</code>. Die Live-App, ihre Datenbanken und Dateien werden nicht geöffnet. Recovery benötigt die Web Locks API und verwendet ausschließlich die eigene Testsperre <code>haushaltsapp-phase1-crash-recovery-lock-v1</code>.</p>
 <p>Reihenfolge: (1) Unterbrechung vorbereiten, (2) Seite neu laden, (3) erfolgreiche Recovery prüfen ODER (4) Fehler/Retry prüfen, (5) Testdaten zurücksetzen. Für Schritt 4 nach Schritt 3 zuerst erneut Schritt 1 ausführen.</p>
 <div><button id="prepare">1. Unterbrechung simulieren</button><button id="reload">2. Seite neu laden</button><button id="recover">3. Start-Sperre und Recovery prüfen</button><button id="failure">4. Fehlgeschlagene Rücksetzung prüfen</button><button id="cleanup">5. Testdaten löschen</button></div>
 <pre id="result" role="status" aria-live="polite">Bereit. Nur mit localhost und separatem Testprofil verwenden.</pre>
 <script src="../backup-v4-journal.js"></script>
 <script src="../backup-v4-recovery.js"></script>
+<script src="../backup-v4-lock.js"></script>
 <script src="../backup-v4-startup-gate.js"></script>
 <script>
 'use strict';
 const STATE_DB='haushaltsapp-phase1-crash-state-v1';
 const JOURNAL_DB='haushaltsapp-phase1-crash-journal-v1';
+const LOCK_NAME='haushaltsapp-phase1-crash-recovery-lock-v1';
 const STATE_STORE='test-state';
 const KEYS=['photos','documents','household'];
 const ORIGINAL={photos:['photo-original'],documents:['document-original'],household:{data:{value:'original'},archive:[]}};
@@ -51,6 +53,7 @@ function adapters(){return Object.fromEntries(KEYS.map(key=>[key,{
  replace:async value=>{await stateTx('readwrite',key,clone(value))}
 }]))}
 function journal(){return BackupV4Journal.create({indexedDB,dbName:JOURNAL_DB})}
+function recoveryLock(){return BackupV4Lock.create({locks:navigator.locks,name:LOCK_NAME})}
 async function run(label,action){
  if(busy)return;busy=true;buttons.forEach(b=>{b.disabled=true});
  try{status.textContent='PASS: '+label+'\n'+await action()}
@@ -72,7 +75,7 @@ document.getElementById('reload').onclick=()=>location.reload();
 document.getElementById('recover').onclick=()=>run('Start-Gate und Rücksetzung',async()=>{
  const j=journal();
  if(await j.read()===null)throw Error('Kein Testjournal: zuerst Unterbrechung vorbereiten');
- const gate=BackupV4StartupGate.create({recover:()=>BackupV4Recovery.recover({adapters:adapters(),journal:j})});
+ const gate=BackupV4StartupGate.create({recover:()=>BackupV4Recovery.recover({adapters:adapters(),journal:j,lock:recoveryLock()})});
  let blocked=false;
  try{gate.assertReady()}catch(e){blocked=/gesperrt/.test(e.message)}
  if(!blocked)throw Error('Start-Sperre hat vor Recovery nicht blockiert');
@@ -90,7 +93,7 @@ document.getElementById('failure').onclick=()=>run('Recovery-Fehler hält Start 
  const failing=adapters();
  const replace=failing.photos.replace;
  failing.photos.replace=async value=>{failures++;if(failures===1)throw Error('synthetic write failure');return replace(value)};
- const gate=BackupV4StartupGate.create({recover:()=>BackupV4Recovery.recover({adapters:failing,journal:j})});
+ const gate=BackupV4StartupGate.create({recover:()=>BackupV4Recovery.recover({adapters:failing,journal:j,lock:recoveryLock()})});
  await (async()=>{
   try{await gate.start()}catch(e){
    if(!/Rücksetzung unvollständig/.test(e.message))throw e;
