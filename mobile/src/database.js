@@ -125,13 +125,14 @@ export async function saveExpenseWithReceipt({householdId,merchantId,amountCents
  if(!Number.isSafeInteger(amountCents)||amountCents<=0||!validReportDate(date))throw Error('Ausgabenbetrag oder Datum ungültig');
  if(!allocations?.length||allocations.some(a=>!Number.isSafeInteger(a.amountCents)||a.amountCents<=0||!Number.isSafeInteger(a.categoryId)||a.categoryId<=0)||!Number.isSafeInteger(allocations.reduce((sum,a)=>sum+a.amountCents,0))||allocations.reduce((sum,a)=>sum+a.amountCents,0)!==amountCents)throw Error('Kategorien müssen dem Gesamtbetrag entsprechen');
  if(!receipt?.name?.trim()||!receipt?.relativePath?.trim()||!['application/pdf','image/jpeg','image/png'].includes(receipt.mimeType))throw Error('Beleg ungültig');
+ if(!/^[a-f0-9]{64}$/.test(receipt.sha256??''))throw Error('Beleg-Prüfsumme fehlt oder ist ungültig');
  const db=await ensureDocumentsTable();
  let entryId;
  await db.withExclusiveTransactionAsync(async tx=>{
   const result=await tx.runAsync("INSERT INTO entries(household_id,kind,merchant_id,amount_cents,booked_on,description) VALUES(?,'expense',?,?,?,?)",householdId,merchantId||null,amountCents,date,description||'');
   entryId=result.lastInsertRowId;
   for(const a of allocations)await tx.runAsync('INSERT INTO allocations(entry_id,category_id,amount_cents) VALUES(?,?,?)',entryId,a.categoryId,a.amountCents);
-  await tx.runAsync("INSERT INTO local_documents(household_id,name,mime_type,document_type,relative_path,created_on,entry_id) VALUES(?,?,?,?,?,date('now'),?)",householdId,receipt.name.trim(),receipt.mimeType,'receipt',receipt.relativePath,entryId);
+  await tx.runAsync("INSERT INTO local_documents(household_id,name,mime_type,document_type,relative_path,created_on,entry_id,sha256) VALUES(?,?,?,?,?,date('now'),?,?)",householdId,receipt.name.trim(),receipt.mimeType,'receipt',receipt.relativePath,entryId,receipt.sha256);
  });
  return entryId;
 }
@@ -170,6 +171,7 @@ export async function saveAccountLinkedBooking({householdId,accountId,kind,amoun
  if(!Number.isSafeInteger(householdId)||householdId<=0||!Number.isSafeInteger(accountId)||accountId<=0||!['income','expense'].includes(kind)||!Number.isSafeInteger(amountCents)||amountCents<=0||!validReportDate(date))throw Error('Buchungsdaten ungültig');
  if(kind==='expense'&&(!Number.isSafeInteger(categoryId)||categoryId<=0))throw Error('Bitte eine gültige Kategorie wählen');
  if(receipt&&(!receipt.name?.trim()||!receipt.relativePath?.trim()||!['application/pdf','image/jpeg','image/png'].includes(receipt.mimeType)))throw Error('Beleg ungültig');
+ if(receipt&&!/^[a-f0-9]{64}$/.test(receipt.sha256??''))throw Error('Beleg-Prüfsumme fehlt oder ist ungültig');
  const db=await ensureAccountBookingTable();let entryId;
  const signature=bookingSignature([accountId,kind,amountCents,date,description||'',merchantId||null,categoryId||null,receipt?.relativePath||null]);
  await db.withExclusiveTransactionAsync(async(tx)=>{
@@ -181,7 +183,7 @@ export async function saveAccountLinkedBooking({householdId,accountId,kind,amoun
   const entry=await tx.runAsync("INSERT INTO entries(household_id,kind,merchant_id,amount_cents,booked_on,description) VALUES(?,?,?,?,?,?)",householdId,kind,kind==='expense'?(merchantId||null):null,amountCents,date,description||'');
   entryId=entry.lastInsertRowId;
   if(kind==='expense')await tx.runAsync('INSERT INTO allocations(entry_id,category_id,amount_cents) VALUES(?,?,?)',entryId,categoryId,amountCents);
-  if(receipt)await tx.runAsync("INSERT INTO local_documents(household_id,name,mime_type,document_type,relative_path,created_on,entry_id) VALUES(?,?,?,?,?,date('now'),?)",householdId,receipt.name.trim(),receipt.mimeType,'receipt',receipt.relativePath,entryId);
+  if(receipt)await tx.runAsync("INSERT INTO local_documents(household_id,name,mime_type,document_type,relative_path,created_on,entry_id,sha256) VALUES(?,?,?,?,?,date('now'),?,?)",householdId,receipt.name.trim(),receipt.mimeType,'receipt',receipt.relativePath,entryId,receipt.sha256);
   await tx.runAsync('INSERT INTO account_booking_links(entry_id,household_id,account_id,delta_cents) VALUES(?,?,?,?)',entryId,householdId,accountId,delta);
   const update=await tx.runAsync('UPDATE financial_accounts SET balance_cents=?,as_of=? WHERE id=? AND household_id=?',next,date,accountId,householdId);
   if(update.changes!==1)throw Error('Kontostand konnte nicht aktualisiert werden');
