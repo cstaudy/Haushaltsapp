@@ -142,7 +142,20 @@ async function inspectOrphanReceipts(){
  await inspectLocalStorage();
 }
 async function openLocalDocument(item){try{if(!safeReceiptName(item.relative_path))throw Error('Ungültiger Dateipfad');const uri=FileSystem.documentDirectory+'receipts/'+item.relative_path;if(!(await FileSystem.getInfoAsync(uri)).exists)throw Error('Datei ist nicht mehr vorhanden');if(item.mime_type==='application/pdf'){await Sharing.shareAsync(uri,{mimeType:item.mime_type})}else{setDocumentPreview({uri,name:item.name})}}catch(e){Alert.alert('Dokument öffnen',e.message)}}
-async function removeLocalDocument(item){try{if(!safeReceiptName(item.relative_path))throw Error('Ungültiger Dateipfad');await deleteLocalDocument(household,item.id);await FileSystem.deleteAsync(FileSystem.documentDirectory+'receipts/'+item.relative_path,{idempotent:true});await refresh()}catch(e){Alert.alert('Dokument entfernen',e.message)}}
+async function removeLocalDocument(item){
+ try{
+  if(!household||!Number.isSafeInteger(item?.id)||!safeReceiptName(item.relative_path)||!item.relative_path.startsWith(String(household)+'_'))throw Error('Ungültige Dokumentreferenz');
+  const db=await getDb();
+  // Validate the document still belongs to this household before touching its file.
+  const stored=await db.getFirstAsync('SELECT id,relative_path FROM local_documents WHERE id=? AND household_id=?',item.id,household);
+  if(!stored||stored.relative_path!==item.relative_path)throw Error('Dokument wurde bereits verändert');
+  await deleteLocalDocument(household,item.id);
+  // Never delete a file that another document row still references.
+  const remaining=await db.getFirstAsync('SELECT COUNT(*) AS total FROM local_documents WHERE relative_path=?',item.relative_path);
+  if(remaining?.total===0)await FileSystem.deleteAsync(FileSystem.documentDirectory+'receipts/'+item.relative_path,{idempotent:true});
+  await refresh();
+ }catch(e){Alert.alert('Dokument entfernen',e.message)}
+}
 function confirmDocumentRemoval(item){Alert.alert('Dokument entfernen','„'+item.name+'“ dauerhaft aus der App entfernen? Die zugeordnete Buchung bleibt bestehen.',[{text:'Abbrechen',style:'cancel'},{text:'Entfernen',style:'destructive',onPress:()=>removeLocalDocument(item)}])}
 async function saveLoan(){const remaining=parseCents(loanRemaining),payment=parseCents(loanPayment);const term=loanTerm.trim()?Number(loanTerm):null,interest=loanInterest.trim()?Number(loanInterest.replace(',','.')):null,start=loanStart.trim()||null;if(term!==null&&(!Number.isInteger(term)||term<1||term>600))return Alert.alert('Laufzeit','Bitte 1 bis 600 Monate eingeben.');if(interest!==null&&(!Number.isFinite(interest)||interest<0||interest>100))return Alert.alert('Zinssatz','Bitte gültigen Jahreszinssatz eingeben.');if(start!==null&&!/^\d{4}-\d{2}-\d{2}$/.test(start))return Alert.alert('Startdatum','Bitte JJJJ-MM-TT eingeben.');try{let loanId=editingLoan;if(editingLoan)await updateLoan(household,editingLoan,loanName,remaining,payment,Number(loanDay),date());else {const result=await addLoan(household,loanName,remaining,payment,Number(loanDay),date());loanId=result.lastInsertRowId}await saveLoanDetails(household,loanId,term,interest,start);cancelEditLoan();await refresh()}catch(e){Alert.alert('Kredit',e.message)}}
 async function saveJointAmounts(){const a=myJointAmount.trim().replace(',','.'),b=partnerJointAmount.trim().replace(',','.');if(!/^\d+(\.\d{1,2})?$/.test(a)||!/^\d+(\.\d{1,2})?$/.test(b))return Alert.alert('Beiträge','Bitte gültige Beträge ab 0 eingeben.');try{await saveJointContributions(household,Math.round(Number(a)*100),Math.round(Number(b)*100));await refresh()}catch(e){Alert.alert('Gemeinsame Planung',e.message)}}
