@@ -34,3 +34,11 @@ test('failed recovery leaves journal and gate blocked until retry succeeds',()=>
  assert.match(html,/const outcome=await gate\.start\(\)/);
  assert.match(html,/Retry hat Daten nicht wiederhergestellt/);
 });
+
+test('crash recovery browser page holds isolated Web Lock for both recovery paths',()=>{
+ assert.match(html,/src="\.\.\/backup-v4-lock\.js"/);
+ assert.match(html,/haushaltsapp-phase1-crash-recovery-lock-v1/);
+ assert.match(html,/function recoveryLock\(\)\{return BackupV4Lock\.create\(\{locks:navigator\.locks,name:LOCK_NAME\}\)\}/);
+ assert.match(html,/BackupV4Recovery\.recover\(\{adapters:adapters\(\),journal:j,lock:recoveryLock\(\)\}\)/);
+ assert.match(html,/BackupV4Recovery\.recover\(\{adapters:failing,journal:j,lock:recoveryLock\(\)\}\)/);
+});
