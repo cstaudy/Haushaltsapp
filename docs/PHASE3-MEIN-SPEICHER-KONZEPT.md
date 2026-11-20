@@ -274,3 +274,9 @@ Ein lokaler SQLite-In-Memory-Test mit Python `sqlite3` hat die Journal-Schema-Er
 Außerdem wurden die aktuelle Audit-Logik und ihre 18 Testfälle als lokale Node.js-Testkopie ausgeführt: **18 bestanden, 0 fehlgeschlagen**. Die Ausführung betraf die Audit-Tests, **nicht** die gesamte Offline-Testsuite und nicht die Smartphone-App. Zusätzlich verhindert die Audit-Logik nun, dass eine Aufbewahrungszeile eines anderen Haushalts mit demselben Dateipfad unbemerkt bleibt; ein neuer Regressionstest deckt dies ab.
 
 Die echte Dateisystem-Quarantäne, App-Integration und automatische Löschung bleiben ausgeschaltet.
+
+## SQLite-Inventur für schreibgeschützte Wiederanlaufprüfung
+
+`readLocalCleanupAuditInventory(householdId)` in `mobile/src/database.js` liest jetzt Journal, Aufbewahrungszeilen und aktive Dokumentverweise **in einer exklusiven SQLite-Transaktion**. Die Abfrage berücksichtigt Referenzen und Aufbewahrungsdaten aller Haushalte, damit gemeinsam genutzte Pfade nicht übersehen werden. Es werden keine Dateien verändert. `auditCleanupInventory` in `phase3CleanupJournalAudit.mjs` verbindet diese Datenbankinventur mit den getrennt zu erhebenden Original- und Quarantäne-Dateilisten; fehlende Listen führen zum Abbruch statt zu einer leeren Inventur. Zwei Regressionstests prüfen den Adapter und die haushaltsübergreifende Referenzsperre.
+
+**Noch offen:** echte Erfassung der Dateilisten in der Expo-App, Prüfung der Dateiinhalte/Hashes vor Quarantäne, Koordination mit konkurrierenden Dateischreibvorgängen, Absturz-Wiederanlauf und vollständige Integrationstests. Die automatische physische Löschung bleibt deaktiviert. Keine GitHub Actions oder produktiven Migrationen.
