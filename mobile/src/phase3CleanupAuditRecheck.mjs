@@ -7,7 +7,9 @@ export function isCleanupAuditStillCurrent({beforeEntry,afterInventory,beforeDec
     !beforeDecision||!Array.isArray(afterDecisions))return false;
  const rows=afterInventory.journal;
  if(!Array.isArray(rows)||!Number.isSafeInteger(beforeEntry.household_id)||
-    typeof beforeEntry.relative_path!=='string')return false;
+    typeof beforeEntry.relative_path!=='string'||
+    beforeDecision.path!==beforeEntry.relative_path||
+    beforeDecision.action!=='keep_original'&&beforeDecision.action!=='keep_quarantine')return false;
  const matches=rows.filter(row=>row?.relative_path===beforeEntry.relative_path);
  if(matches.length!==1)return false;
  const afterEntry=matches[0];
