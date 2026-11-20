@@ -11,6 +11,7 @@ import {verifyLocalFileBytes} from './src/phase3FileByteVerification.mjs';
 import {auditLocalReceiptInventory} from './src/phase3LocalReceiptAudit.mjs';
 import {evaluateLocalFileRetention} from './src/phase3LocalFileRetention.mjs';
 import {sameRetentionSnapshot} from './src/phase3RetentionSnapshot.mjs';
+import {storageDirectoryStatus,storageCountLabel} from './src/phase3StorageDirectoryStatus.mjs';
 import {auditCleanupInventory} from './src/phase3CleanupJournalAudit.mjs';
 import {isCleanupAuditStillCurrent} from './src/phase3CleanupAuditRecheck.mjs';
 import {receiptLocalName,validateReceiptSize,safeReceiptName} from './src/receiptFiles';
@@ -170,9 +171,9 @@ async function inspectLocalStorage(){
   const info=await FileSystem.getInfoAsync(folder);
   // A file at the expected directory path is not a readable directory.
   // Preserve the diagnostic warning instead of failing before the audit starts.
-  const filenames=info.exists&&info.isDirectory?await FileSystem.readDirectoryAsync(folder):[];
-  const folderWarning=!info.exists?'Originalordner fehlt – Dateibestand nicht verifizierbar':
-   !info.isDirectory?'Originalpfad ist kein Ordner – Dateibestand nicht verifizierbar':null;
+  const directoryStatus=storageDirectoryStatus(info);
+  const filenames=directoryStatus.readable?await FileSystem.readDirectoryAsync(folder):[];
+  const folderWarning=directoryStatus.warning;
   const documents=await listLocalDocuments(household);
   const audit=auditLocalReceiptInventory({householdId:household,filenames,documents});
   const retention=await listLocalDocumentRetention(household);
@@ -249,7 +250,7 @@ async function inspectLocalStorage(){
    }
   }
   Alert.alert('Speicherprüfung (nur lesen)',
-   (folderWarning?'WARNUNG: '+folderWarning+'\\n':'')+'Dateien: '+audit.files_found+'\\nIn der Datenbank referenziert: '+audit.referenced_files+'\\nOhne Datenbankeintrag: '+audit.unreferenced.length+'\\nReferenz ohne Datei: '+audit.missing.length+'\\nMit SHA-256: '+audit.hashed_documents+'\\nOhne SHA-256: '+audit.unhashed_documents+'\\nUngültige Dateipfade: '+audit.invalid_references.length+'\\nHaushaltsfremde Dateipfade: '+audit.foreign_references.length+'\\n30-Tage-Frist erreicht (nur Vorschau): '+(folderWarning?'nicht prüfbar (Originalordner unzugänglich)':retentionReport.eligible.length)+'\\nNoch in Aufbewahrung: '+retentionReport.waiting.length+'\\nGesperrte Aufräumfälle: '+retentionReport.blocked.length+'\\nJournalprüfung: '+cleanupSummary+'\\n\\nEs wurde nichts verändert. Automatisches Löschen ist noch nicht aktiviert.');
+   (folderWarning?'WARNUNG: '+folderWarning+'\\n':'')+'Dateien: '+storageCountLabel(audit.files_found,directoryStatus)+'\\nIn der Datenbank referenziert: '+audit.referenced_files+'\\nOhne Datenbankeintrag: '+audit.unreferenced.length+'\\nReferenz ohne Datei: '+audit.missing.length+'\\nMit SHA-256: '+audit.hashed_documents+'\\nOhne SHA-256: '+audit.unhashed_documents+'\\nUngültige Dateipfade: '+audit.invalid_references.length+'\\nHaushaltsfremde Dateipfade: '+audit.foreign_references.length+'\\n30-Tage-Frist erreicht (nur Vorschau): '+storageCountLabel(retentionReport.eligible.length,directoryStatus)+'\\nNoch in Aufbewahrung: '+retentionReport.waiting.length+'\\nGesperrte Aufräumfälle: '+retentionReport.blocked.length+'\\nJournalprüfung: '+cleanupSummary+'\\n\\nEs wurde nichts verändert. Automatisches Löschen ist noch nicht aktiviert.');
  }catch(e){Alert.alert('Speicherprüfung',e.message)}
 }
 async function inspectOrphanReceipts(){
