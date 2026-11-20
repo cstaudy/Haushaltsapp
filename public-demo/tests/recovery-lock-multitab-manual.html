@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mehrtab-Sperre – isolierter Browsertest</title><style>body{font:16px system-ui;max-width:720px;margin:2rem auto;padding:0 1rem;line-height:1.5}button{padding:.7rem;margin:.3rem}pre{white-space:pre-wrap;background:#eee;padding:1rem}</style></head>
+<body><h1>Mehrtab-Sperre – isolierter Browsertest</h1><p>Diese Seite verwendet ausschließlich den Test-Sperrnamen <code>haushaltsapp-demo-v4-recovery-manual-test</code>. Keine Verbindung zu echten App-Daten.</p>
+<p>Öffne dieselbe Seite in <strong>zwei Tabs derselben Browser-Origin</strong>. In Tab A „Sperre halten“ anklicken, dann in Tab B „Sperre versuchen“. Tab B muss abgewiesen werden. Danach in Tab A freigeben und in Tab B erneut versuchen.</p>
+<button id="hold">Sperre halten (Tab A)</button><button id="release">Sperre freigeben (Tab A)</button><button id="try">Sperre versuchen (Tab B)</button>
+<pre id="result" role="status">Bereit.</pre>
+<script src="../backup-v4-lock.js"></script><script>
+'use strict';
+const output=document.getElementById('result');
+const show=x=>output.textContent=x;
+let release=null,holding=false;
+const lock=BackupV4Lock.create({locks:navigator.locks,name:'haushaltsapp-demo-v4-recovery-manual-test'});
+document.getElementById('hold').onclick=async()=>{
+ if(holding){show('Sperre wird bereits gehalten');return}
+ holding=true;
+ try{await lock.run(async()=>{show('Sperre aktiv. In anderem Tab testen.');await new Promise(resolve=>{release=resolve})});show('Sperre freigegeben.')}
+ catch(e){show('FEHLER: '+e.message)}finally{holding=false;release=null}
+};
+document.getElementById('release').onclick=()=>{if(release)release();else show('In diesem Tab keine aktive Sperre.')};
+document.getElementById('try').onclick=async()=>{try{await lock.run(async()=>show('ERFOLG: Sperre erhalten.'));}catch(e){show('ABGEWIESEN: '+e.message)}};
+</script></body></html>

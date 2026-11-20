@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Recovery Integration – isolierter Browsertest</title><style>body{font:16px system-ui;max-width:760px;margin:2rem auto;padding:0 1rem;line-height:1.5}button{padding:.65rem;margin:.25rem}pre{white-space:pre-wrap;background:#eee;padding:1rem}</style></head>
+<body><h1>Recovery Integration – isolierter Browsertest</h1><p>Nur erfundene Daten in eigener Test-IndexedDB. Keine Anbindung an die Haushalts-App. Testfolge: <strong>Initialisieren → Abbruch simulieren → Seite neu laden → Recovery ausführen → Zustand prüfen</strong>.</p>
+<button id="init">1. Testdaten initialisieren</button><button id="interrupt">2. Abbruch simulieren</button><button id="reload">3. Neu laden</button><button id="recover">4. Recovery ausführen</button><button id="check">Zustand prüfen</button><button id="reset">Testdaten löschen</button>
+<pre id="result" role="status">Bereit.</pre>
+<script src="../backup-v4-lock.js"></script><script src="../backup-v4-recovery.js"></script><script src="../backup-v4-journal.js"></script><script>
+'use strict';
+const DB='haushaltsapp-recovery-integration-test-v1',JOURNAL_DB='haushaltsapp-recovery-integration-journal-v1',STORES=['photos','documents','household'];
+const out=document.getElementById('result'),show=v=>out.textContent=typeof v==='string'?v:JSON.stringify(v,null,2);
+function openDb(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>{for(const name of STORES)if(!r.result.objectStoreNames.contains(name))r.result.createObjectStore(name)};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onblocked=()=>reject(Error('Testdatenbank blockiert'))})}
+async function access(name,mode,action){const db=await openDb();return new Promise((resolve,reject)=>{let tx,req,result,done=false;const finish=(e,v)=>{if(done)return;done=true;db.close();e?reject(e):resolve(v)};try{tx=db.transaction(name,mode);req=action(tx.objectStore(name));req.onsuccess=()=>{result=req.result};tx.oncomplete=()=>finish(null,result);tx.onerror=()=>finish(tx.error||Error('Transaktion fehlgeschlagen'));tx.onabort=()=>finish(tx.error||Error('Transaktion abgebrochen'))}catch(e){finish(e)}})}
+const adapters=Object.fromEntries(STORES.map(name=>[name,{snapshot:async()=>access(name,'readonly',s=>s.get('value')),replace:async value=>access(name,'readwrite',s=>s.put(value,'value'))}]));
+const journal=BackupV4Journal.create({indexedDB,dbName:JOURNAL_DB});
+const lock=BackupV4Lock.create({locks:navigator.locks,name:'haushaltsapp-recovery-integration-test-lock-v1'});
+const original={photos:['synthetic-old-photo'],documents:['synthetic-old-document'],household:{data:{synthetic:'old'},archive:[]}};
+async function state(){return Object.fromEntries(await Promise.all(STORES.map(async k=>[k,await adapters[k].snapshot()])))}
+function run(fn){return async()=>{try{await lock.run(fn)}catch(e){show('FEHLER: '+e.message)}}}
+document.getElementById('init').onclick=run(async()=>{if(await journal.read()!=null)throw Error('Offenes Journal: zuerst Recovery ausführen');for(const k of STORES)await adapters[k].replace(original[k]);show({status:'initialisiert',state:await state()})});
+document.getElementById('interrupt').onclick=run(async()=>{if(await journal.read()!=null)throw Error('Offenes Journal: zuerst Recovery ausführen');const snapshots=await state();if(STORES.some(k=>snapshots[k]===undefined))throw Error('Zuerst initialisieren');await journal.save({version:1,status:'pending',snapshots});await adapters.photos.replace(['synthetic-partial-write']);show({status:'Abbruch simuliert; Journal bleibt bestehen',state:await state()})});
+document.getElementById('reload').onclick=()=>location.reload();
+document.getElementById('recover').onclick=run(async()=>show({result:await BackupV4Recovery.recover({adapters,journal}),state:await state()}));
+document.getElementById('check').onclick=run(async()=>show({journal:await journal.read(),state:await state()}));
+document.getElementById('reset').onclick=run(async()=>{if(await journal.read()!=null)throw Error('Offenes Journal: zuerst Recovery ausführen');for(const k of STORES)await access(k,'readwrite',s=>s.delete('value'));show('Teststores geleert. Journal ist leer.')});
+</script></body></html>

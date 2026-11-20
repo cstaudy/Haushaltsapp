@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phase 1 – Unterbrochene Wiederherstellung prüfen</title>
+<style>body{font:16px/1.55 system-ui,sans-serif;max-width:800px;margin:2rem auto;padding:0 1rem}button{padding:.7rem;margin:.35rem;min-height:44px}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:1rem;background:#eee;color:#171717}</style>
+</head><body><h1>Phase 1 – Simulierter Restore-Abbruch</h1>
+<p><strong>Nur Entwicklertest.</strong> Ausschließlich erfundene Werte in den Testdatenbanken <code>haushaltsapp-phase1-crash-state-v1</code> und <code>haushaltsapp-phase1-crash-journal-v1</code>. Die Live-App, ihre Datenbanken und Dateien werden nicht geöffnet. Vorbereitung, Recovery und Bereinigung benötigen die Web Locks API und verwenden ausschließlich die eigene Testsperre <code>haushaltsapp-phase1-crash-recovery-lock-v1</code>.</p>
+<p>Reihenfolge: (1) Unterbrechung vorbereiten, (2) Seite neu laden, (3) erfolgreiche Recovery prüfen ODER (4) Fehler/Retry prüfen, (5) Testdaten zurücksetzen. Für Schritt 4 nach Schritt 3 zuerst erneut Schritt 1 ausführen.</p>
+<div><button id="prepare">1. Unterbrechung simulieren</button><button id="reload">2. Seite neu laden</button><button id="recover">3. Start-Sperre und Recovery prüfen</button><button id="failure">4. Fehlgeschlagene Rücksetzung prüfen</button><button id="cleanup">5. Testdaten löschen</button></div>
+<pre id="result" role="status" aria-live="polite">Bereit. Nur mit localhost und separatem Testprofil verwenden.</pre>
+<script src="../backup-v4-journal.js"></script>
+<script src="../backup-v4-recovery.js"></script>
+<script src="../backup-v4-lock.js"></script>
+<script src="../backup-v4-startup-gate.js"></script>
+<script>
+'use strict';
+const STATE_DB='haushaltsapp-phase1-crash-state-v1';
+const JOURNAL_DB='haushaltsapp-phase1-crash-journal-v1';
+const LOCK_NAME='haushaltsapp-phase1-crash-recovery-lock-v1';
+const STATE_STORE='test-state';
+const KEYS=['photos','documents','household'];
+const ORIGINAL={photos:['photo-original'],documents:['document-original'],household:{data:{value:'original'},archive:[]}};
+const PARTIAL=['photo-partial-after-crash'];
+const status=document.getElementById('result');
+const buttons=[...document.querySelectorAll('button')];
+let busy=false;
+function clone(x){return structuredClone(x)}
+function equal(a,b){return JSON.stringify(a)===JSON.stringify(b)}
+function openState(){return new Promise((resolve,reject)=>{
+ const req=indexedDB.open(STATE_DB,1);
+ req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(STATE_STORE))req.result.createObjectStore(STATE_STORE)};
+ req.onerror=()=>reject(req.error||Error('Test-State-DB konnte nicht geöffnet werden'));
+ req.onblocked=()=>reject(Error('Test-State-DB blockiert'));
+ req.onsuccess=()=>resolve(req.result);
+})}
+async function stateTx(mode,key,value){
+ const db=await openState();
+ return new Promise((resolve,reject)=>{
+  let tx,request,out,done=false;
+  const finish=(error)=>{if(done)return;done=true;db.close();error?reject(error):resolve(out)};
+  try{
+   tx=db.transaction(STATE_STORE,mode);
+   const store=tx.objectStore(STATE_STORE);
+   request=mode==='readonly'?store.get(key):store.put(value,key);
+   request.onsuccess=()=>{out=request.result};
+   tx.oncomplete=()=>finish();
+   tx.onerror=()=>finish(tx.error||request.error||Error('Test-State-Transaktion fehlgeschlagen'));
+   tx.onabort=()=>finish(tx.error||Error('Test-State-Transaktion abgebrochen'));
+  }catch(e){if(tx)try{tx.abort()}catch(_){}finish(e)}
+ });
+}
+function adapters(){return Object.fromEntries(KEYS.map(key=>[key,{
+ snapshot:async()=>clone(await stateTx('readonly',key)),
+ replace:async value=>{await stateTx('readwrite',key,clone(value))}
+}]))}
+function journal(){return BackupV4Journal.create({indexedDB,dbName:JOURNAL_DB})}
+function recoveryLock(){return BackupV4Lock.create({locks:navigator.locks,name:LOCK_NAME})}
+async function run(label,action){
+ if(busy)return;busy=true;buttons.forEach(b=>{b.disabled=true});
+ try{status.textContent='PASS: '+label+'\n'+await action()}
+ catch(e){status.textContent='FEHLER: '+label+'\n'+(e?.message||String(e))}
+ finally{busy=false;buttons.forEach(b=>{b.disabled=false})}
+}
+document.getElementById('prepare').onclick=()=>run('Simulierter Abbruch vorbereitet',()=>recoveryLock().run(async()=>{
+ const j=journal();
+ if(await j.read()!==null)throw Error('Offenes Testjournal: zuerst Recovery oder Bereinigung');
+ for(const key of KEYS)await stateTx('readwrite',key,clone(ORIGINAL[key]));
+ const snapshots={};
+ for(const key of KEYS)snapshots[key]=await adapters()[key].snapshot();
+ await j.save({version:1,status:'pending',snapshots});
+ await stateTx('readwrite','photos',PARTIAL);
+ if(equal(await stateTx('readonly','photos'),ORIGINAL.photos))throw Error('Teiländerung nicht geschrieben');
+ return 'Original-Snapshots im Journal; nur Foto-Testwert verändert. Jetzt Seite neu laden, ohne Cleanup.';
+}));
+document.getElementById('reload').onclick=()=>location.reload();
+document.getElementById('recover').onclick=()=>run('Start-Gate und Rücksetzung',async()=>{
+ const j=journal();
+ if(await j.read()===null)throw Error('Kein Testjournal: zuerst Unterbrechung vorbereiten');
+ const gate=BackupV4StartupGate.create({recover:()=>BackupV4Recovery.recover({adapters:adapters(),journal:j,lock:recoveryLock()})});
+ let blocked=false;
+ try{gate.assertReady()}catch(e){blocked=/gesperrt/.test(e.message)}
+ if(!blocked)throw Error('Start-Sperre hat vor Recovery nicht blockiert');
+ const outcome=await gate.start();
+ if(outcome?.recovery?.recovered!==true)throw Error('Recovery wurde nicht bestätigt');
+ gate.assertReady();
+ for(const key of KEYS)if(!equal(await stateTx('readonly',key),ORIGINAL[key]))throw Error('Rücksetzung unvollständig: '+key);
+ if(await j.read()!==null)throw Error('Journal nach erfolgreicher Rücksetzung nicht gelöscht');
+ return 'Vorher gesperrt; Recovery stellte alle drei Testbereiche wieder her, danach Start freigegeben.';
+});
+document.getElementById('failure').onclick=()=>run('Recovery-Fehler hält Start gesperrt',async()=>{
+ const j=journal();
+ if(await j.read()===null)throw Error('Kein Testjournal: erst Unterbrechung vorbereiten');
+ let failures=0;
+ const failing=adapters();
+ const replace=failing.photos.replace;
+ failing.photos.replace=async value=>{failures++;if(failures===1)throw Error('synthetic write failure');return replace(value)};
+ const gate=BackupV4StartupGate.create({recover:()=>BackupV4Recovery.recover({adapters:failing,journal:j,lock:recoveryLock()})});
+ await (async()=>{
+  try{await gate.start()}catch(e){
+   if(!/Rücksetzung unvollständig/.test(e.message))throw e;
+   return;
+  }
+  throw Error('Fehlgeschlagene Rücksetzung wurde nicht abgelehnt');
+ })();
+ if(gate.status().state!=='blocked')throw Error('Start-Gate nicht blockiert');
+ let denied=false;try{gate.assertReady()}catch(e){denied=/gesperrt/.test(e.message)}
+ if(!denied)throw Error('Start trotz fehlgeschlagener Rücksetzung freigegeben');
+ if(await j.read()===null)throw Error('Journal trotz fehlgeschlagener Rücksetzung gelöscht');
+ const outcome=await gate.start();
+ if(outcome?.recovery?.recovered!==true)throw Error('Recovery-Retry nicht bestätigt');
+ gate.assertReady();
+ for(const key of KEYS)if(!equal(await stateTx('readonly',key),ORIGINAL[key]))throw Error('Retry hat Daten nicht wiederhergestellt: '+key);
+ if(await j.read()!==null)throw Error('Journal nach erfolgreichem Retry nicht gelöscht');
+ return 'Fehler erkannt, Journal erhalten, Start gesperrt; Retry stellt alle Testdaten wieder her.';
+});
+document.getElementById('cleanup').onclick=()=>run('Isolierte Testdaten gelöscht',()=>recoveryLock().run(async()=>{
+ await journal().clear();
+ for(const key of KEYS)await stateTx('readwrite',key,null);
+ if(await journal().read()!==null)throw Error('Testjournal nicht leer');
+ return 'Nur isolierte Testschlüssel entfernt. Keine App-Daten betroffen.';
+}));
+</script></body></html>

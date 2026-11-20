@@ -3,7 +3,10 @@
 // All tests use repository fixtures; never upload private household data.
 const {spawnSync}=require('node:child_process');
 const path=require('node:path');
+const fs=require('node:fs');
 const root=path.resolve(__dirname,'..');
+const backupTests=fs.readdirSync(path.join(root,'tests')).filter(name=>/^backup-v4-.*\.test\.cjs$/.test(name)).sort().map(name=>'tests/'+name);
+if(!backupTests.length){console.error('Phase 1 backup tests missing');process.exit(1);}
 const checks=[
  ['Render static assets','node',['scripts/check-render-static.cjs']],
  ['PWA JavaScript syntax','node',['--check','public-demo/csv-preview.js']],
@@ -15,6 +18,8 @@ const checks=[
   'scripts/recurring-suggestions.test.cjs','scripts/fixed-schedule.test.cjs','scripts/fixed-plan-removal.test.cjs',
   'scripts/statement-reconciliation.test.cjs','scripts/contract-history.test.cjs',
   'scripts/contract-payments.test.cjs']],
+ ['Phase 1 browser fixture preflight','node',['scripts/check-phase1-browser-fixtures.cjs']],
+ ['Phase 1 isolated backup and recovery tests','node',['--test',...backupTests]],
  ['Backend integration tests','npm',['test']]
 ];
 for(const [label,cmd,args] of checks){

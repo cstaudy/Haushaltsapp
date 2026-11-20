@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phase 1 – Recovery-Journal mit echter IndexedDB</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem}button{padding:.7rem;margin:.35rem;min-height:44px}pre{padding:1rem;background:#eee;color:#222;white-space:pre-wrap;overflow-wrap:anywhere}</style>
+</head><body>
+<h1>Phase 1 – Journal-Transaktionen</h1>
+<p><strong>Nur Entwicklertest.</strong> Verwendet ausschließlich die separate Datenbank <code>haushaltsapp-phase1-journal-browser-test-v1</code> und fiktive Daten. Keine Verbindung zu Haushalts-, Foto- oder Dokumentdatenbanken der App.</p>
+<p>Reihenfolge: Speichern → Seite neu laden → Journal prüfen → Überschreibversuch abweisen → Löschen → Wiederverwendung prüfen.</p>
+<div><button id="save">1. Journal speichern</button><button id="reload">2. Seite neu laden</button><button id="read">3. Journal prüfen</button><button id="duplicate">4. Überschreiben abweisen</button><button id="clear">5. Journal löschen</button><button id="reuse">6. Nach Löschung erneut speichern</button></div>
+<pre id="result" role="status" aria-live="polite">Bereit. Testprofil und localhost empfohlen.</pre>
+<script src="../backup-v4-journal.js"></script>
+<script>
+'use strict';
+const TEST_DB='haushaltsapp-phase1-journal-browser-test-v1';
+const EXPECTED={version:1,status:'pending',snapshots:{photos:['synthetic-photo-before'],documents:['synthetic-document-before'],household:{data:{synthetic:true,value:'before'},archive:[]}}};
+const result=document.getElementById('result');
+const controls=[...document.querySelectorAll('button')];
+let busy=false;
+function journal(){return BackupV4Journal.create({indexedDB:globalThis.indexedDB,dbName:TEST_DB})}
+function same(a,b){return JSON.stringify(a)===JSON.stringify(b)}
+async function execute(label,fn){
+ if(busy)return;busy=true;controls.forEach(b=>{b.disabled=true});
+ try{const detail=await fn();result.textContent='PASS: '+label+'\n'+detail}
+ catch(e){result.textContent='FEHLER: '+label+'\n'+(e?.name||'Error')+': '+(e?.message||e)}
+ finally{busy=false;controls.forEach(b=>{b.disabled=false})}
+}
+document.getElementById('save').onclick=()=>execute('Journal gespeichert',async()=>{
+ await journal().save(EXPECTED);
+ if(!same(await journal().read(),EXPECTED))throw Error('Readback weicht ab');
+ return 'Schreibtransaktion abgeschlossen; fiktive Snapshots stimmen.';
+});
+document.getElementById('reload').onclick=()=>location.reload();
+document.getElementById('read').onclick=()=>execute('Persistenz nach Neustart',async()=>{
+ if(!same(await journal().read(),EXPECTED))throw Error('Journal fehlt oder wurde verändert');
+ return 'Daten über neue IndexedDB-Verbindung erneut gelesen.';
+});
+document.getElementById('duplicate').onclick=()=>execute('Duplicate-Key-Schutz',async()=>{
+ const j=journal(),original=await j.read();
+ if(!same(original,EXPECTED))throw Error('Original fehlt: erst Speichern/Prüfen');
+ const other=structuredClone(EXPECTED);other.snapshots.household.data.value='OVERWRITE-ATTEMPT';
+ let rejected=false;
+ try{await j.save(other)}catch(e){rejected=e?.name==='ConstraintError'}
+ if(!rejected)throw Error('Zweiter Save nicht mit ConstraintError abgewiesen');
+ if(!same(await j.read(),EXPECTED))throw Error('Originaljournal wurde überschrieben');
+ return 'ConstraintError erkannt; ursprüngliche Snapshots unverändert.';
+});
+document.getElementById('clear').onclick=()=>execute('Journal gelöscht',async()=>{
+ const j=journal();await j.clear();
+ if(await j.read()!==null)throw Error('Journal noch vorhanden');
+ return 'Nur pending-Schlüssel in separater Testdatenbank entfernt.';
+});
+document.getElementById('reuse').onclick=()=>execute('Wiederverwendung nach Clear',async()=>{
+ const j=journal();if(await j.read()!==null)throw Error('Journal nicht leer: zuerst löschen');
+ await j.save(EXPECTED);
+ if(!same(await j.read(),EXPECTED))throw Error('Wiederverwendung fehlgeschlagen');
+ await j.clear();
+ if(await j.read()!==null)throw Error('Bereinigung fehlgeschlagen');
+ return 'Neuer Save nach Clear erfolgreich; Testdatensatz erneut gelöscht.';
+});
+</script></body></html>
