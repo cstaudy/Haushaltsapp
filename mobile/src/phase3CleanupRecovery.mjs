@@ -7,7 +7,7 @@ export function decideCleanupRecovery({state,originalExists,quarantineExists,has
  if(originalExists&&quarantineExists)
   return Object.freeze({action:'manual_review',reason:'duplicate_copies'});
  if(hasActiveReference){
-  if(quarantineExists&&!originalExists)return Object.freeze({action:'restore_from_quarantine',reason:'active_reference'});
+  if(quarantineExists&&!originalExists)return Object.freeze({action:'manual_review',reason:'active_reference_needs_verified_restore'});
   if(originalExists&&!quarantineExists)return Object.freeze({action:'keep_original',reason:'active_reference'});
   return Object.freeze({action:'manual_review',reason:'missing_active_file'});
  }
