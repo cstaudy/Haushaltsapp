@@ -25,11 +25,11 @@ Ein Einstiegspunkt vom Repository-Stammverzeichnis:
 node backend/phase2-check.cjs
 ```
 
-Voraussetzung: vollständiger Checkout dieses Branches und Node.js 22+. Keine npm-Installation für den Backend-Testlauf erforderlich. Der Starter ruft **zehn Backend-Testdateien** und **dreizehn reine mobile Node-Vertragstestdateien (einschließlich Phase-3-Mapping, Konten, Monatsbudgets, Belegmetadaten, Migrations-Dry-Run, Zielbestandsprüfung und lokalem Dateikatalog)** getrennt auf. Die Backend-Tests setzen ihre eigenen temporären `DB_PATH`-Werte; der Starter entfernt ein geerbtes `DB_PATH` und einige Pilot-Konfigurationsvariablen. **Keine** Verbindung zu Render oder einer produktiven Datenbank, keine GitHub-Actions-Minuten.
+Voraussetzung: vollständiger Checkout dieses Branches und Node.js 22+. Keine npm-Installation für den Backend-Testlauf erforderlich. Der Starter ruft **zehn Backend-Testdateien** und **vierzehn reine mobile Node-Vertragstestdateien (einschließlich Phase-3-Mapping, Konten, Monatsbudgets, Belegmetadaten, Migrations-Dry-Run, Zielbestandsprüfung und lokalem Dateikatalog)** getrennt auf. Die Backend-Tests setzen ihre eigenen temporären `DB_PATH`-Werte; der Starter entfernt ein geerbtes `DB_PATH` und einige Pilot-Konfigurationsvariablen. **Keine** Verbindung zu Render oder einer produktiven Datenbank, keine GitHub-Actions-Minuten.
 
 Freigabegate:
 1. **Backend HTTP/SQLite:** alle zehn Dateien lokal tatsächlich ausgeführt, Exitcode 0, Testprotokoll gesichert.
-2. **Mobile Vertragslogik:** alle dreizehn Dateien tatsächlich ausgeführt, Exitcode 0; frühere 25/25 sind ein separater historischer Nachweis.
+2. **Mobile Vertragslogik:** alle vierzehn Dateien tatsächlich ausgeführt, Exitcode 0; frühere 25/25 sind ein separater historischer Nachweis.
 3. **Gerätetest:** zwei Geräte bzw. Sessions, Kontentrennung, Berechtigungsentzug, Offline-Wiederanlauf, Quittungen nach verlorenem HTTP-Response und manuelle Konfliktauflösung.
 4. **Sicherheits-/Betriebsfreigabe:** keine echten Finanzdaten, bis HTTPS, Kontenfreigabe, Backup-/Restore- und Löschkonzept sowie Altkundenstrategie ausdrücklich abgenommen sind.
 
@@ -70,21 +70,21 @@ Freigabegate:
 - Neu: `mobile/src/phase3HouseholdMapping.mjs` als reiner, read-only Planer mit ausdrücklicher lokaler INTEGER-ID und autorisierter Server-TEXT-ID. Verhindert sowohl lokale als auch serverseitige Doppelzuordnung pro Konto, lehnt fremde Owner-Mappings ab und führt niemals eine Namenszuordnung aus.
 - Neu: `mobile/src/phase3HouseholdMapping.test.mjs` mit zehn Node-Vertragstests. Die aktuelle Implementierung wurde mit **10/10 direkten Quellcode-Verhaltensprüfungen** im isolierten JavaScript-Laufzeitkontext geprüft; das ist **kein** ausgeführter Node-Testlauf.
 - Bestehendes Phase-2-Staging `mobile/src/stageReadOnlySnapshot.js` zusätzlich innerhalb der exklusiven SQLite-Transaktion gegen zweite lokale Zuordnung derselben Server-ID abgesichert. **Expo-/SQLite-Gerätetest ausstehend**.
-- Der Offline-Teststarter umfasst nun **10 Backend- und 13 mobile Testdateien**. Backend-Integration und regulärer neuer Node-Testlauf sind noch offen.
+- Der Offline-Teststarter umfasst nun **10 Backend- und 14 mobile Testdateien**. Backend-Integration und regulärer neuer Node-Testlauf sind noch offen.
 
 ## Umsetzungspaket 3.2 – zentraler Kontenvertrag (20.11.2026)
 
 - Neu: `mobile/src/phase3CentralAccounts.mjs` mit strengem, read-only `schema_version: 1`-Vertrag für Konto-ID, Haushalt-ID, Name, Cent-Kontostand, Stichtag und Version. Unbekannte Zusatzfelder (insbesondere vertrauliche Bankdetails) werden nicht stillschweigend übernommen.
 - `planCentralAccountUpdate` verlangt eine explizite `request_id`, `expected_version` und Owner-/Admin-Rechte des Haushalts; Mitglieder dürfen keine Änderung planen. Ergebnis enthält nur erlaubte Feldnamen und IDs, keine sensiblen Kontodetails. Server muss Rechte und Version später unabhängig innerhalb seiner Transaktion prüfen.
 - Neu: `mobile/src/phase3CentralAccounts.test.mjs` mit 14 Node-Vertragstests. **11/11 direkte Verhaltensprüfungen** des Branch-Quellcodes bestanden; regulärer Node-Testlauf noch offen.
-- Offline-Starter enthält jetzt **10 Backend- und 13 mobile Testdateien**. Kein Backend-Endpunkt, keine Datenmigration, keine echte Kontoübertragung, kein Merge oder Deployment.
+- Offline-Starter enthält jetzt **10 Backend- und 14 mobile Testdateien**. Kein Backend-Endpunkt, keine Datenmigration, keine echte Kontoübertragung, kein Merge oder Deployment.
 
 ## Umsetzungspaket 3.3 – Monatsbudgets und Cent-Auswertung (20.11.2026)
 
 - Neu: `mobile/src/phase3MonthlyBudgets.mjs` als reines, schreibgeschütztes Monatsbudget-Vertragsmodul. Striktes `YYYY-MM`-Format, positive Budgetversionen, sichere ganzzahlige Cent-Werte und eindeutige Kombination `household_id/category_id/period`.
 - `planMonthlyBudgetUpdate` prüft `request_id`, `expected_version` und Owner-/Admin-Berechtigung. `summarizeMonthlyBudget` summiert nur zugehörige Kategorien/Monate, verweigert fremde Haushaltszuordnungen, doppelte Allokations-IDs und sichere Integer-Überläufe; negative Restwerte werden als Überziehung gekennzeichnet.
 - Neu: `mobile/src/phase3MonthlyBudgets.test.mjs` mit **16 Testfällen**. **16/16 direkte Verhaltensprüfungen** der aktuellen Modulimplementierung bestanden; der reguläre Node-Testlauf bleibt offen.
-- Offline-Teststarter umfasst nun **10 Backend- und 13 mobile Testdateien**. Keine zentrale Budgettabelle, keine Migration, kein Server-Deployment oder Zugriff auf echte Finanzdaten.
+- Offline-Teststarter umfasst nun **10 Backend- und 14 mobile Testdateien**. Keine zentrale Budgettabelle, keine Migration, kein Server-Deployment oder Zugriff auf echte Finanzdaten.
 
 ## Umsetzungspaket 3.4 – Belegmetadaten und sichere Löschvorschau (20.11.2026)
 
@@ -108,7 +108,7 @@ Freigabegate:
 - Jeder belegte Zielbestand wird als `destination_not_empty_<type>`-Blocker ausgewiesen. Das Modul verweigert automatisches Mischen/Überschreiben selbst dann, wenn IDs oder Namen ähnlich erscheinen.
 - Neu: `mobile/src/phase3MigrationDestination.test.mjs` mit 14 Node-Vertragstests. **14/14 direkte Verhaltensprüfungen** bestanden. Der reguläre Node-Lauf bleibt offen.
 - Das Ergebnis hat immer `can_apply:false` und fordert verifiziertes Backup und Restore-Test. Es ist keine automatische Konfliktauflösung, kein Restore-Test und keine schreibende Migration.
-- Offline-Starter: **10 Backend- und 13 mobile Testdateien**.
+- Offline-Starter: **10 Backend- und 14 mobile Testdateien**.
 
 ## Zusatzprüfung 3.6 – lokaler Dateikatalog „Mein Speicher“ (20.11.2026)
 
@@ -147,3 +147,7 @@ Freigabegate:
 6. **Betrieb:** CI-Kontingent/Billing im GitHub-Dashboard klären, dann CI erneut ausführen; getrennte Render- und Produktionsfreigabe.
 
 **Freigabestatus:** keine Phase-2-/Phase-3-Produktionsfreigabe, keine Migration echter Daten, kein Merge von PR #38.
+
+## Phase-4-Übergabe
+
+Phase 4 ist als **schreibgeschütztes Evidenz-/Freigabegate** vorbereitet; Details und die elf offenen technischen Nachweise stehen in `docs/PHASE4-TECHNISCHES-FREIGABEGATE.md`. Die zusätzliche Phase-4-Testdatei ist im Offline-Starter registriert. **Phase 4 ist noch nicht abgenommen oder produktiv umgesetzt.**
