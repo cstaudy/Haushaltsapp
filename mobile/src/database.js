@@ -165,7 +165,7 @@ export async function planLocalCleanup(householdId,relativePath,expectedSnapshot
    throw Error('30-Tage-Aufbewahrung noch nicht sicher abgelaufen');
   const reference=await tx.getFirstAsync('SELECT id FROM local_documents WHERE relative_path=? LIMIT 1',relativePath);
   if(reference)throw Error('Datei wird weiterhin verwendet');
-  const existing=await tx.getFirstAsync('SELECT id FROM local_cleanup_journal WHERE household_id=? AND relative_path=?',householdId,relativePath);
+  const existing=await tx.getFirstAsync('SELECT id FROM local_cleanup_journal WHERE relative_path=? LIMIT 1',relativePath);
   if(existing)throw Error('Bereinigung ist bereits vorgemerkt');
   await tx.runAsync("INSERT INTO local_cleanup_journal(household_id,relative_path,removed_at,sha256,state) VALUES(?,?,?,?,'planned')",householdId,relativePath,retention.removed_at,retention.sha256);
  });
