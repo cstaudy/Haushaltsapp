@@ -1,0 +1,54 @@
+# Phase 2 – Quellcode-Inventur und erste Architekturentscheidung
+
+Stand: 20.11.2026. Quellcode geprüft auf Branch `plan/phase2-zentrale-speicherung-2026-11-20`. **Nur Analyse; keine produktiven Änderungen.**
+
+## 1. Drei derzeit getrennte Datenwelten
+
+| Bereich | Ist-Speicher | Daten und Identitäten | Grenzen |
+| --- | --- | --- | --- |
+| Browser-PWA `public-demo/index.html` | `localStorage` für App-Zustand und Belegarchiv; `IndexedDB` für Bilddateien | Konten, Buchungen, Fixkosten, Kategorien, Einstellungen und Belege | Keine zentrale Synchronisierung oder gesicherte Identität zum Backend. |
+| Expo-App `mobile/src/database.js` | Lokales `expo-sqlite` in `haushaltsplaner.db`; Belegdateien im App-Dateisystem | Haushalte mit **INTEGER**-IDs, Konten, Buchungen, Zuordnungen, Budgets, Ziele, lokale Dokumente | Keine automatische Gleichsetzung mit Backend-Haushalten; bestehende Daten dürfen nicht implizit migriert oder überschrieben werden. |
+| Entwicklungsbackend `backend/server.js` | Node `node:sqlite`, Standarddatei `backend/dev.sqlite` oder `DB_PATH` | Benutzer, Sessions, Haushalte und Mitglieder, Einladungen, persönliche und gemeinsame Buchungen, Deduplizierung | **Entwicklungsbackend**, kein freigegebener Produktionsdienst, kein zentrales Beleg-/Konten-/Budgetmodell. |
+
+## 2. Bereits implementierte Sync-Bausteine (nicht neu erfinden)
+
+- `backend/server.js`: `POST /personal-entries` und `POST /households/:id/entries` mit `request_id` und Deduplizierung; `PATCH` mit `expected_version`; wiederholbare Löschendpunkte; `POST /sync/receipts` für bestätigte Mutationen und `GET /sync/snapshot` für persönlichen und berechtigten gemeinsamen Stand.
+- `backend/server.js`: `membership()`, `admin()` und `entryDTO()` für Haushaltsrechte und Reduktion privater Details (`private_shared_funds`). Diese Schutzgrenzen dürfen beim Sync nicht umgangen werden.
+- `mobile/src/householdApi.js`: API-Client für Authentifizierung, Snapshot, Acknowledgements, Buchungen und Mitgliedschaft.
+- `mobile/src/pendingSync.js`: persistente Offline-Outbox `haushaltsapp_pending_dev.db`, Kontozuordnung, `request_id`, Wiederanlauf nach Crash, Konfliktliste und serialisierter Replay; neue Payloads im OS-geschützten SecureStore, nicht in unverschlüsseltem Queue-Text.
+- `mobile/README.md` weist ausdrücklich auf fehlende vollständige Zwei-Wege-Synchronisation und fehlende produktive Cloud-Sync-Freigabe hin.
+
+## 3. Konkrete Integrationslücken
+
+1. **ID-Domänen:** Lokale Haushalte sind Integer-IDs, Backend-Haushalte Text-IDs. Es braucht eine explizite, pro Nutzer validierte Zuordnung. Niemals anhand von Namen oder zufälliger Zahlenähnlichkeit zusammenführen.
+2. **Modellumfang:** Backend kennt derzeit persönliche/gemeinsame Buchungen; lokale App kennt zusätzlich Konten, Splits/Allokationen, Budgets, Sparziele, Darlehen und Belege. Browser-Demo hat weitere lokale Felder. Der bestehende Snapshot bildet keine vollständige App-Sicherung ab.
+3. **Sync-Semantik:** Bestehende Outbox und Versionen sind eine gute Grundlage, aber kein allgemeines Änderungsjournal/Pull-Cursor für alle Entitäten. Konflikte und Lösch-Tombstones müssen für neue Entitätstypen separat spezifiziert werden.
+4. **Dateien:** `mobile/src/receiptFiles.js` validiert PDF/JPG/PNG bis 15 MiB; lokale Dokument-Metadaten liegen in `local_documents`. Es gibt noch keinen freigegebenen zentralen verschlüsselten Blob-Speicher mit serverseitiger Berechtigung.
+5. **Sicherheit/Betrieb:** `backend/README.md` warnt vor öffentlichem Einsatz ohne HTTPS-Terminator, Produktionshärtung, verifiziertes Backup-/Löschkonzept und sichere Konfiguration. Die vorhandene Render-Site ist statisch, kein produktiv autorisierter Sync-Server.
+6. **Backup-Integrationsgrenze:** Die produktive Demo `public-demo/index.html` akzeptiert derzeit `haushaltsapp-demo-backup` mit Version 1–3. Die neuen `backup-v4-*.js` sind isolierte Bausteine und Testseiten, nicht automatisch der produktive Importpfad. Die erfolgreiche Phase-1-Testabnahme ist keine bestätigte V4-Integration oder Wiederherstellung echter Dateien.
+
+## 4. Datenmapping – erster Entwurf
+
+| Entität | Browser | Expo SQLite | Backend | Entscheidung vor Umsetzung |
+| --- | --- | --- | --- | --- |
+| Haushalt | lokaler Zustand | `households.id INTEGER` | `households.id TEXT` | getrennte lokale/remote IDs mit expliziter Zuordnung |
+| Buchung | `entries` | `entries`, `allocations` | `personal_entries`, `household_entries` | privater/gemeinsamer Scope, Zuordnungen, stabile Mutation-IDs |
+| Konto | `accounts` | `financial_accounts` | fehlt | serverseitige Autorisierung und Kontensaldo-Ableitung |
+| Budget | lokal | `budgets` | fehlt | eindeutiger Scope und Monats-/Versionsschlüssel |
+| Beleg | Archiv/IndexedDB | `local_documents` und Dateien | fehlt | Datei-ID, Prüfsumme, Blob-Speicher, Freigabe und Löschregeln |
+| Sync-Auftrag | keiner | `pending` / `pending_conflicts` | `request_dedup` | bestehenden Idempotenzvertrag erweitern statt ersetzen |
+
+## 5. Empfohlene erste Implementierungsgrenze
+
+**Zuerst ein isolierter, read-only Sync-Vertrag für vorhandene persönliche und gemeinsame Buchungen.** Kein direkter Import lokaler Browser-/SQLite-Finanzdaten in einen Server. Als erste Arbeit: Contract-Tests für Snapshot-Shape, Haushaltstrennung, Maskierung, Versionen und ID-Zuordnung; danach explizites Mapping und Opt-in-Synchronisierung mit synthetischen Daten.
+
+### Vorher zu entscheiden
+
+- Welcher Client zuerst synchronisiert wird (empfohlen: bestehende Expo-Entwicklungsansicht, da API/Outbox bereits vorhanden).
+- Ob Backend-SQLite für den **isolierten Prototyp** beibehalten wird oder ein neues DB-Ziel separat genehmigt wird. **Keine** Änderung an CFS-Zockt-Postgres.
+- Aufbewahrungsdauer, Gerätewechsel und Verschlüsselung für zentrale Belege und Backups.
+- Explizite Freigabe vor Netzbetrieb mit echten Konten oder persönlichen Daten.
+
+## 6. Verifikation
+
+Die Inventur basiert auf eingesehenen Quelldateien `backend/server.js`, `backend/README.md`, `mobile/src/database.js`, `mobile/src/householdApi.js`, `mobile/src/pendingSync.js`, `mobile/src/receiptFiles.js`, `mobile/README.md`, `public-demo/index.html` und `public-demo/household-sharing.js`. Keine neuen Tests ausgeführt und keine Live-Änderung durchgeführt.
