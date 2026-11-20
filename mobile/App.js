@@ -10,6 +10,7 @@ import {verifyCopiedLocalFile} from './src/phase3CopiedFileVerification.mjs';
 import {verifyLocalFileBytes} from './src/phase3FileByteVerification.mjs';
 import {auditLocalReceiptInventory} from './src/phase3LocalReceiptAudit.mjs';
 import {evaluateLocalFileRetention} from './src/phase3LocalFileRetention.mjs';
+import {sameRetentionSnapshot} from './src/phase3RetentionSnapshot.mjs';
 import {receiptLocalName,validateReceiptSize,safeReceiptName} from './src/receiptFiles';
 import {StatusBar} from 'expo-status-bar';
 import SharedHouseholds from './src/SharedHouseholds';
@@ -137,7 +138,7 @@ async function showRemovedDocuments(){
    try{
     if(household!==selectedHousehold)throw Error('Haushalt wurde gewechselt; bitte erneut auswählen');
     const current=await getRetainedDocumentForRestore(selectedHousehold,item.relative_path);
-    if(!current||['removed_at','sha256','mime_type','document_name','document_type','entry_id'].some(key=>current[key]!==item[key]))throw Error('Dokumentdaten wurden verändert; bitte erneut auswählen');
+    if(!sameRetentionSnapshot(current,item))throw Error('Dokumentdaten wurden verändert; bitte erneut auswählen');
     item=current;
     const uri=FileSystem.documentDirectory+'receipts/'+item.relative_path;
     const info=await FileSystem.getInfoAsync(uri);
