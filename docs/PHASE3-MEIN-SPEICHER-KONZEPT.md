@@ -426,3 +426,9 @@ Die drei schreibgeschützten SQL-Abfragen für Journal, Aufbewahrungsdaten und a
 Nach der Umstellung der SQLite-Fixture auf die exakt gleichen `CLEANUP_AUDIT_SELECT`-Abfragen wie die Expo-App wurden die ursprünglichen fünf Fälle lokal mit Node.js v22.16.0 erneut ausgeführt: **5 bestanden, 0 fehlgeschlagen**. Danach wurden zwei echte SQLite-Fälle ergänzt: ein unvollständiger Legacy-Journalsnapshot (`snapshot_complete=0`) und ein zweiter Aufbewahrungseintrag desselben Pfads für einen fremden Haushalt. Der erweiterte Testlauf `node --test /tmp/haushalt-sqlite/phase3CleanupSqliteFixture.test.mjs` ergab **7 bestanden, 0 fehlgeschlagen**.
 
 Ausführung auf lokal übertragenen Kopien der GitHub-Module mit einer SQLite-In-Memory-Datenbank. **Kein** vollständiger Repo-Test, keine produktive Expo-SQLite-Transaktion, kein Smartphone-Test und keine GitHub Actions. Physische Löschung und Quarantänebewegungen bleiben deaktiviert.
+
+## SQLite-Fixture: Lesefreiheit und nachträgliche Konflikte
+
+Drei weitere Tests in `phase3CleanupSqliteFixture.test.mjs` kontrollieren, dass die drei Inventur-`SELECT`-Abfragen keine Datenbankänderung auslösen (`total_changes()` und identische wiederholte Ergebnisse), dass ein nachträglich geänderter Journal-Hash die Nachprüfung ungültig macht und dass ein aktiver Dokumentverweis aus einem anderen Haushalt den bisherigen Bereinigungsentscheid entwertet.
+
+**Ausführungsstatus:** Die SQLite-Fixture enthält jetzt zehn Fälle. Die sieben vorherigen Fälle wurden zuletzt tatsächlich bestanden; die drei neuen Fälle wurden noch **nicht ausgeführt**. Die `total_changes()`-Kontrolle gilt ausschließlich für die SELECT-Abfragen in der Node-Fixture und beweist **nicht**, dass Expo-SQLite-Schemainitialisierung keine DDL ausführt. Smartphone-Test, Expo-SQLite-Integration und automatisches Löschen bleiben weiterhin ausstehend beziehungsweise deaktiviert.
