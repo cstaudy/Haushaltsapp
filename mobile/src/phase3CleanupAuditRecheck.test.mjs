@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {isCleanupAuditStillCurrent as current} from './phase3CleanupAuditRecheck.mjs';
-const entry={household_id:1,relative_path:'1_1000_abcdef.pdf',removed_at:'2026-10-01 00:00:00',
+const entry={id:1,household_id:1,relative_path:'1_1000_abcdef.pdf',removed_at:'2026-10-01 00:00:00',
  sha256:'a'.repeat(64),mime_type:'application/pdf',document_name:'Bon',
  document_type:'receipt',entry_id:null,state:'planned',snapshot_complete:1};
 const decision={path:entry.relative_path,action:'keep_original',reason:'move_not_started'};
@@ -78,4 +78,10 @@ test('household prefix must be exact, not a partial number',()=>{
   beforeDecision:{...decision,path:foreign.relative_path},
   afterInventory:{read_only:true,householdId:1,journal:[foreign]},
   afterDecisions:[{...decision,path:foreign.relative_path}]}),false);
+});
+
+test('replacement journal row with identical metadata fails identity check',()=>{
+ assert.equal(check({afterInventory:{read_only:true,householdId:1,
+  journal:[{...entry,id:2}]}}),false);
+ assert.equal(check({beforeEntry:{...entry,id:null}}),false);
 });
