@@ -258,3 +258,11 @@ Diese Änderungen sind in PR #38 eingecheckt. Ein tatsächlicher lokaler Node-Te
 Die schreibgeschützte Wiederanlauf-Inventur verlangt nun bei **jeder aktiven Dokumentreferenz** einen gültigen positiven ganzzahligen `household_id` und einen String-`relative_path`. Fehlende Haushaltszuordnungen sind keine verlässliche Evidenz dafür, dass ein Pfad ungenutzt ist. Auch die Verzeichnisinventare müssen ausschließlich aus Dateinamen-Strings bestehen; null- oder objektförmige Einträge führen zu `manual_review` mit `incomplete_file_inventory`. Zwei zusätzliche Regressionstests wurden eingecheckt und ein bestehender Test auf vollständige Referenzdaten angepasst. Die Tests wurden noch nicht lokal ausgeführt.
 
 Die Dateioperationen und die automatische 30-Tage-Löschung bleiben deaktiviert. Diese Prüfung ist ausschließlich eine Vorbereitung für den späteren Wiederanlauf.
+
+## Vollständiger Retention-Snapshot im Cleanup-Journal
+
+Das SQLite-Journal enthält jetzt zusätzlich `document_name`, `mime_type`, `document_type`, `entry_id` und `snapshot_complete`. Neue `planned`-Aufträge speichern diese Metadaten gemeinsam mit Haushalt, Pfad, Entfernungszeitpunkt und SHA-256 in einer exklusiven Transaktion. Die Schema-Erweiterung fügt fehlende Spalten bei bestehenden lokalen Installationen hinzu; ältere Journalzeilen erhalten `snapshot_complete=0` und werden **nicht** automatisch als unverändert anerkannt.
+
+`auditCleanupJournal` fordert `snapshot_complete=1` und verwendet `sameRetentionSnapshot` für den vollständigen Vergleich aller acht Retention-Felder. Änderungen an Dokumentname, Dateityp oder Buchungszuordnung sperren damit ebenso wie Zeitstempel- oder Hashänderungen den Wiederanlauf. Zwei neue Tests decken alte unvollständige Journalzeilen und Metadatenabweichungen ab. Die neuen Tests und die SQLite-Migration sind noch nicht lokal ausgeführt; keine GitHub Actions wurden gestartet.
+
+Automatische Quarantäne-Dateibewegungen und physische Löschung bleiben deaktiviert.
