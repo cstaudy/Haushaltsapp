@@ -1,0 +1,26 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {isCleanupAuditStillCurrent as current} from './phase3CleanupAuditRecheck.mjs';
+const entry={household_id:1,relative_path:'1_1000_abcdef.pdf',removed_at:'2026-10-01 00:00:00',
+ sha256:'a'.repeat(64),mime_type:'application/pdf',document_name:'Bon',
+ document_type:'receipt',entry_id:null,state:'planned',snapshot_complete:1};
+const decision={path:entry.relative_path,action:'keep_original',reason:'move_not_started'};
+const check=(changes={})=>current({beforeEntry:entry,afterInventory:{read_only:true,journal:[{...entry}]},
+ beforeDecision:decision,afterDecisions:[{...decision}],...changes});
+test('unchanged journal snapshot and decision pass diagnostic recheck',()=>assert.equal(check(),true));
+test('duplicate journal paths across households fail closed',()=>{
+ assert.equal(check({afterInventory:{read_only:true,journal:[entry,{...entry,household_id:2}]}}),false);
+});
+test('state and metadata changes fail closed',()=>{
+ for(const changed of [{state:'quarantined'},{sha256:'b'.repeat(64)},{snapshot_complete:0},{document_name:'Changed'}])
+  assert.equal(check({afterInventory:{read_only:true,journal:[{...entry,...changed}]}}),false);
+});
+test('recovery reason change fails even when action stays unchanged',()=>{
+ assert.equal(check({afterDecisions:[{...decision,reason:'active_reference'}]}),false);
+});
+test('missing evidence and duplicate decisions fail closed',()=>{
+ assert.equal(check({afterDecisions:[]}),false);
+ assert.equal(check({afterDecisions:[decision,decision]}),false);
+ assert.equal(check({afterInventory:{read_only:false,journal:[entry]}}),false);
+ assert.equal(check({afterInventory:{read_only:true,journal:[]}}),false);
+});
