@@ -11,3 +11,12 @@ test('ignores invalid filenames and other households',()=>{
  assert.equal(result.files_found,0);assert.deepEqual(result.missing,[]);
 });
 test('rejects invalid inputs',()=>assert.throws(()=>audit({householdId:0,filenames:[],documents:[]}),/Ungültige/));
+
+test('duplicate file names are counted once',()=>{
+ const result=audit({householdId:1,filenames:[a,a,b],documents:[{household_id:1,relative_path:a},{household_id:1,relative_path:a}]});
+ assert.equal(result.files_found,2);assert.equal(result.referenced_files,1);assert.deepEqual(result.unreferenced,[b]);
+});
+test('a referenced file absent from an empty directory is reported missing',()=>{
+ const result=audit({householdId:1,filenames:[],documents:[{household_id:1,relative_path:a}]});
+ assert.deepEqual(result.missing,[a]);assert.deepEqual(result.unreferenced,[]);
+});
