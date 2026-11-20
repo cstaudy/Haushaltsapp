@@ -61,3 +61,13 @@ test('malformed SHA-256 requires manual review even when retention agrees',()=>{
 test('MIME and extension mismatch requires manual review',()=>{
  assert.equal(run({journal:[{...item(),mime_type:'image/png'}],retention:[{...item(),mime_type:'image/png'}]})[0].reason,'invalid_file_metadata');
 });
+
+test('purged journal and absent file cannot prove a successful deletion',()=>{
+ const purged={...item(),state:'purged'};
+ assert.deepEqual(run({journal:[purged],retention:[purged],originalNames:[],quarantineNames:[]}),
+  [{path,action:'manual_review',reason:'purge_not_independently_verified'}]);
+});
+test('purged journal with surviving file still requires review',()=>{
+ const purged={...item(),state:'purged'};
+ assert.equal(run({journal:[purged],retention:[purged]})[0].action,'manual_review');
+});
