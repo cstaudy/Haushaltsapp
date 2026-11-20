@@ -1,8 +1,8 @@
 import {decideCleanupRecovery} from './phase3CleanupRecovery.mjs';
+import {sameRetentionSnapshot} from './phase3RetentionSnapshot.mjs';
 
 // Read-only inspection of persisted cleanup intents. Never moves or deletes files.
-// The journal stores only a subset of retention metadata: compare its persisted fields
-// explicitly; a full snapshot cannot be reconstructed from the journal.
+// Legacy journal entries without a complete snapshot always require manual review.
 export function auditCleanupJournal({householdId,journal,retention,documents,originalNames,quarantineNames}={}){
  if(!Number.isSafeInteger(householdId)||householdId<=0||!Array.isArray(journal)||!Array.isArray(retention)||
     !Array.isArray(documents)||!Array.isArray(originalNames)||!Array.isArray(quarantineNames))
@@ -26,8 +26,11 @@ export function auditCleanupJournal({householdId,journal,retention,documents,ori
   if(journalCounts.get(path)!==1){result.push(Object.freeze({path,action:'manual_review',reason:'duplicate_journal'}));continue;}
   if(unknownRetention){result.push(Object.freeze({path,action:'manual_review',reason:'incomplete_retention'}));continue;}
   if(unknownReferences){result.push(Object.freeze({path,action:'manual_review',reason:'incomplete_references'}));continue;}
+  if(item.snapshot_complete!==1){
+   result.push(Object.freeze({path,action:'manual_review',reason:'incomplete_snapshot'}));continue;
+  }
   const matching=retention.filter(row=>row?.relative_path===path&&row?.household_id===householdId);
-  const retentionUnchanged=matching.length===1&&matching[0].removed_at===item.removed_at&&matching[0].sha256===item.sha256;
+  const retentionUnchanged=matching.length===1&&sameRetentionSnapshot(matching[0],item);
   // The inventory must consist only of names, never ambiguous metadata objects.
   if(originalNames.some(name=>typeof name!=='string')||quarantineNames.some(name=>typeof name!=='string')){
    result.push(Object.freeze({path,action:'manual_review',reason:'incomplete_file_inventory'}));continue;
