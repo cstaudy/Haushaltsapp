@@ -1,0 +1,26 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {planPendingConflicts} from './phase2ConflictPlanner.mjs';
+
+const snapshot=()=>({snapshot_version:1,households:[{id:'house-a',name:'A',role:'owner'}],personal_entries:[{id:'personal-a',amount_cents:100,booked_on:'2026-11-20',version:3}],shared_entries:[{household_id:'house-a',entries:[{id:'shared-a',amount_cents:200,booked_on:'2026-11-20',version:2,visibility:'shared',author_id:'user-a'},{id:'hidden-a',amount_cents:300,booked_on:'2026-11-20',version:1}]}]});
+const request=(n,kind,entryId,expected,householdId='house-a')=>{
+ const id='request_identifier_'+String(n).padStart(5,'0');
+ return {id,kind,household_id:kind.startsWith('household')?householdId:null,payload:{request_id:id,entry_id:entryId,...(kind.endsWith('_delete')?{expected_version:expected}:{changes:{expected_version:expected,amount_cents:400}})}};
+};
+test('plans stale updates and deletes as conflicts, never rebases automatically',()=>{
+ const s=snapshot(),before=structuredClone(s);
+ const queue=[request(1,'personal_update','personal-a',2),request(2,'personal_delete','personal-a',3),request(3,'household_update','shared-a',1),request(4,'household_delete','shared-a',2),request(5,'household_update','hidden-a',1),request(6,'household_update','deleted-a',1),request(7,'household_update','shared-a',2,'house-b')];
+ const result=planPendingConflicts(s,queue);
+ assert.deepEqual(result.decisions.map(x=>x.status),['conflict','eligible','conflict','eligible','blocked','conflict','blocked']);
+ assert.equal(result.conflicts,3);assert.equal(result.ready,2);assert.equal(result.blocked,2);
+ assert.equal(result.decisions[0].remote_version,3);
+ assert.deepEqual(s,before);
+});
+test('creation requires receipt confirmation; malformed and duplicate requests fail closed',()=>{
+ const s=snapshot();
+ const id='request_identifier_00009';
+ assert.equal(planPendingConflicts(s,[{id,kind:'personal',household_id:null,payload:{request_id:id,amount_cents:100,booked_on:'2026-11-20'}}]).decisions[0].status,'receipt_required');
+ assert.throws(()=>planPendingConflicts(s,[request(1,'personal_update','personal-a',3),request(1,'personal_update','personal-a',3)]),/doppelter/);
+ assert.throws(()=>planPendingConflicts(s,[{...request(1,'personal_update','personal-a',3),payload:{request_id:'different'}}]),/Ungültiger/);
+ assert.throws(()=>planPendingConflicts({...s,snapshot_version:99},[]),/Synchronisierungsformat/);
+});
