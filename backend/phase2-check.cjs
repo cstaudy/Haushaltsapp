@@ -30,5 +30,5 @@ for(const [label,cwd,files] of [
  else if(result.status!==0){console.error(label+': FEHLGESCHLAGEN (Exit '+result.status+')');failed=true}
  else console.log(label+': BESTANDEN');
 }
-console.log('\nPhase 2: '+(failed?'NICHT FREIGABEREIF':'lokale Node-Testgruppen bestanden; Geräte-/Sicherheitstests noch offen'));
+console.log('\nLokaler Projektcheck (Phase 2–4): '+(failed?'NICHT BESTANDEN':'Node-Testgruppen bestanden; Geräte-/Sicherheitstests und produktive Freigabe weiterhin offen'));
 process.exitCode=failed?1:0;
