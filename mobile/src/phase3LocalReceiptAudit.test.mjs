@@ -33,3 +33,15 @@ test('reports malformed and cross-household references separately',()=>{
  assert.equal(result.referenced_files,1);
  assert.ok(Object.isFrozen(result.invalid_references[0]));
 });
+
+test('counts documents with trusted-format hashes separately from legacy rows',()=>{
+ const result=audit({householdId:1,filenames:[a,b],documents:[
+  {household_id:1,relative_path:a,sha256:'a'.repeat(64)},
+  {household_id:1,relative_path:b,sha256:null},
+  {household_id:1,relative_path:b,sha256:'not-a-digest'},
+  {household_id:2,relative_path:other,sha256:'b'.repeat(64)}
+ ]});
+ assert.equal(result.hashed_documents,1);
+ assert.equal(result.unhashed_documents,2);
+ assert.equal(result.referenced_files,2);
+});
