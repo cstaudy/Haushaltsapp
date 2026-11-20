@@ -144,3 +144,10 @@ Die Inventur basiert auf eingesehenen Quelldateien `backend/server.js`, `backend
 - Neuer Workflow `.github/workflows/phase2-mobile-contracts.yml` führt die drei Node-Vertragstests im Pull Request aus; bestehende Test-Erwartungen wurden auf abhängige Offline-Operationen angepasst.
 - `mobile/src/SharedHouseholds.js`: `refreshPending` schließt nun den Phase-2-Prüfbericht, weil jede Aktualisierung der Offline-Warteschlange einen vorherigen Bericht veralten lassen kann.
 - Noch zu prüfen: CI-Protokolle über GitHub-Weboberfläche oder erneute Actions-Ausführung, lokale Node-22-Vertragstests, Expo-Bundle, reale Gerätefälle und Fehlerbehebung. Kein Merge oder Deploy.
+
+## 19. Fail-closed-Validierung vor manuellem Rebase (20.11.2026)
+
+- `phase2ManualRebaseGuard.mjs` validiert nun **die gesamte** Warteschlange, bevor ein einzelner Auftrag neu vorgemerkt werden darf: bekannte Typen, eindeutige IDs, passende `payload.request_id`, Haushaltszuordnung und `entry_id` bei Änderungen/Löschungen.
+- Unvollständige oder doppelte Aufträge führen zum sicheren Abbruch, statt beim Abhängigkeitsvergleich unbemerkt ignoriert zu werden.
+- `phase2ManualRebaseGuard.test.mjs` verwendet vollständige synthetische Aufträge und prüft zusätzliche Fehlerszenarien.
+- Noch keine erfolgreiche CI-Bestätigung. Der neue Workflow sowie Backend, Expo und Projekt-Qualitätschecks meldeten zuletzt `failure`, Logs derzeit über GitHub-Connector nicht lesbar (`BlobNotFound`). Kein Merge/Deploy.
