@@ -96,3 +96,21 @@ test('journal can be saved again only after explicit clear',async()=>{
  await j.save(record());
  assert.deepEqual(await j.read(),record());
 });
+
+test('journal rejects missing household archive before opening database',async()=>{
+ const indexedDB={open(){throw Error('database must not be opened')}};
+ const r=record();delete r.snapshots.household.archive;
+ await assert.rejects(create({indexedDB}).save(r),/Ungültiges Journal/);
+});
+test('journal rejects non-array photo and document snapshots before database open',async()=>{
+ const indexedDB={open(){throw Error('database must not be opened')}};
+ for(const key of ['photos','documents']){
+  const r=record();r.snapshots[key]={wrong:true};
+  await assert.rejects(create({indexedDB}).save(r),/Ungültiges Journal/);
+ }
+});
+test('journal rejects missing household data before database open',async()=>{
+ const indexedDB={open(){throw Error('database must not be opened')}};
+ const r=record();delete r.snapshots.household.data;
+ await assert.rejects(create({indexedDB}).save(r),/Ungültiges Journal/);
+});
