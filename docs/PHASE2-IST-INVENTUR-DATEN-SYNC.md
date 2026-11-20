@@ -180,3 +180,10 @@ Die Inventur basiert auf eingesehenen Quelldateien `backend/server.js`, `backend
 - Der Planner merkt sich nun gültig erkennbare Zielbuchungen **vor** der Versionsvalidierung; eine spätere Mutation erhält `earlier_pending_change`.
 - Neuer synthetischer Regressionstest in `phase2ConflictPlanner.test.mjs` deckt ungültige Vorgängerversion, abhängige Folgeänderung und unabhängige Buchung ab.
 - Keine automatische Übertragung durch den Planner. Vollständige Tests weiterhin ausstehend; GitHub Actions ist wegen der bekannten Abrechnungssperre nicht startfähig. Kein Merge/Deploy.
+
+## 24. Zusätzliche Replay-Abhängigkeitstests (20.11.2026)
+
+- `phase2ReplayDependencies.test.mjs` ergänzt um einen Fall mit drei aufeinanderfolgenden Mutationen derselben persönlichen Buchung (beide Nachfolger bleiben abhängig).
+- Ein weiterer Fall prüft die Isolation gleicher Buchungs-IDs in unterschiedlichen Haushalten, während die Folgeänderung im selben Haushalt erkannt wird.
+- Es handelt sich um vorbereitete Node-Vertragstests, **nicht um ausgeführte oder bestandene Tests**. GitHub Actions kann aufgrund der Billing-/Spending-Limit-Sperre derzeit keine Jobs starten.
+- Kein Merge, kein Deploy, keine Kostenfreigabe.
