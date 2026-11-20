@@ -80,6 +80,9 @@ test('two devices: stale edits and deletes never overwrite newer versions; retri
     });
     assert.equal(receipts.status,200);
     assert.deepEqual(receipts.data.acknowledged,[deletion.request_id],'only committed strict-mode delete has a receipt');
+    const secondSessionReceipts=await call('POST','/sync/receipts',deviceB,{request_ids:[staleStrictDelete.request_id,deletion.request_id]});
+    assert.equal(secondSessionReceipts.status,200);
+    assert.deepEqual(secondSessionReceipts.data.acknowledged,[deletion.request_id],'both sessions of same account see only committed delete receipt');
    }finally{
     if(previousStrict===undefined)delete process.env.PHASE2_REQUIRE_VERSIONED_DELETES;
     else process.env.PHASE2_REQUIRE_VERSIONED_DELETES=previousStrict;
