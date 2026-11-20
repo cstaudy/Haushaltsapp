@@ -549,3 +549,12 @@ Befehl:
 Zwei weitere Tests in `phase3CleanupSqliteFixture.test.mjs` prüfen die vollständige Kette `readCleanupAuditRows → auditCleanupInventory → isCleanupAuditStillCurrent` bei konkurrierenden Datenbankänderungen. (1) Die Journal-`id` wird zwischen zwei Lesevorgängen ersetzt; selbst bei identischer `keep_original`-Entscheidung muss der Recheck `false` liefern. (2) Ein zweiter Journaleintrag aus einem anderen Haushalt mit demselben Pfad erscheint; die neue Entscheidung muss `duplicate_journal` sein und der Recheck ebenfalls `false`.
 
 **Ausführungsstatus:** Diese beiden neu eingecheckten Tests wurden noch nicht ausgeführt. Der letzte lokal dokumentierte Lauf mit **50/50** Tests liegt vor diesen Ergänzungen und verwendet teilweise manuell synchronisierte Arbeitskopien. Der vollständige Projekt-Testlauf und der Smartphone-Test bleiben offen; keine GitHub Actions, kein Merge und keine automatische Löschung.
+
+## Lokaler Regressionstest: 52 bestanden (21. November 2026)
+
+Die beiden zuvor eingecheckten Async-SQLite-Reread-Tests für **ersetzte Journal-ID** und **neu hinzugefügten haushaltsübergreifenden Journal-Duplikatpfad** wurden in die lokale SQLite-Fixture übertragen und gemeinsam mit den drei weiteren lokalen Testsuiten ausgeführt: **52/52 bestanden, 0 fehlgeschlagen** (Node.js v22.16.0).
+
+Befehl:
+`node --test /tmp/haushalt-sqlite/phase3CleanupSqliteFixture.test.mjs /tmp/haushalt-readcheck/phase3CleanupAuditRead.test.mjs /tmp/haushalt-integration/phase3CleanupAuditIntegration.test.mjs /tmp/phase3-check-live/phase3CleanupAuditRecheck.test.mjs`
+
+**Grenze:** Diese vier Testsuiten enthalten teils manuell synchronisierte Arbeitskopien. Der vollständige aktuelle Repository-Testlauf mit `backend/phase2-check.cjs` und die aktuelle vollständige GitHub-SQLite-Fixture wurden noch nicht ausgeführt. Expo-/Smartphone-Test, Merge und automatische Löschung bleiben ausstehend beziehungsweise deaktiviert. Keine GitHub Actions gestartet.
