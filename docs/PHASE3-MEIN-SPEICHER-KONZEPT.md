@@ -138,3 +138,11 @@ Die Speicherprüfung klassifiziert nun zusätzlich zu fehlenden und unreferenzie
 `ensureDocumentsTable()` ergänzt bestehende `local_documents`-Tabellen bei Bedarf um die optionale Spalte `sha256 TEXT`; die Migration verändert keine alten Dateiinhalte. `addLocalDocument()` nimmt eine optionale, formal geprüfte SHA-256-Prüfsumme entgegen. Der reguläre Dokumentimport persistiert nun `verified.sha256` nach erfolgreicher Quell-/Zielprüfung. `openLocalDocument()` vergleicht die aktuellen Bytes beim Öffnen mit diesem gespeicherten Hash und lehnt Abweichungen ab. Alte Dokumente ohne Hash werden weiterhin anhand von Größe und Signatur geprüft, **nicht** anhand einer früheren Inhaltsversion.
 
 **Wichtige Einschränkungen:** SHA-256-Metadaten werden aktuell nur bei neuen eigenständigen Dokumentimporten gespeichert, noch nicht bei allen Belegen aus Buchungstransaktionen. Ein lokaler Hash schützt nicht gegen einen Angreifer, der sowohl Datei als auch Datenbank ändern kann. Für starke Authentizität wären zusätzliche Vertrauensanker nötig. Expo-/SQLite-Migration und vollständiger Testlauf sind noch nicht auf Geräten geprüft.
+
+## Prüfsummen jetzt auch für Buchungsbelege
+
+`copyVerifiedReceipt()` liefert neben Dateiname und Zielpfad nun die verifizierte SHA-256-Prüfsumme zurück. Sowohl `saveExpenseWithReceipt()` als auch `saveAccountLinkedBooking()` verlangen bei einem neuen Beleg einen formal gültigen Hash und persistieren ihn in `local_documents.sha256` innerhalb der Buchungstransaktion. Die zugehörigen Aufrufer in `mobile/App.js` reichen den verifizierten Hash weiter. Die bestehende Datenbankmigration stellt die Spalte auch für Kontobuchungen bereit.
+
+Die lesende Prüfung unter „Mein Speicher“ zeigt nun getrennt die Anzahl referenzierter Dokumentdatensätze mit gültig formatierter Prüfsumme und alter/ungültiger Datensätze ohne solche Metadaten. Diese Zählung prüft **nicht** die Dateibytes erneut; das erfolgt erst beim Öffnen. Zusätzliche Unit-Tests für die Metadatenzählung sind registriert, aber nicht ausgeführt.
+
+**Offen:** Datenbank- und Dateisystem-Commit sind nicht gemeinsam atomar; die Migration ist noch nicht auf Geräten geprüft. Ein Hash in derselben lokalen SQLite-Datenbank ist kein Schutz gegen gleichzeitige Manipulation von Datei und Datenbank.
