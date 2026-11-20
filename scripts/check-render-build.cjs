@@ -15,6 +15,7 @@ const checks=[
   'scripts/recurring-suggestions.test.cjs','scripts/fixed-schedule.test.cjs','scripts/fixed-plan-removal.test.cjs',
   'scripts/statement-reconciliation.test.cjs','scripts/contract-history.test.cjs',
   'scripts/contract-payments.test.cjs']],
+ ['Phase 1 isolated backup and recovery tests','node',['--test','tests/backup-v4-*.test.cjs']],
  ['Backend integration tests','npm',['test']]
 ];
 for(const [label,cmd,args] of checks){
