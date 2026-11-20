@@ -1,0 +1,28 @@
+'use strict';
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const vm=require('node:vm');
+const html=fs.readFileSync(path.join(__dirname,'../public-demo/tests/backup-v4-crash-recovery-manual.html'),'utf8');
+test('simulated crash page uses isolated test databases',()=>{
+ assert.match(html,/haushaltsapp-phase1-crash-state-v1/);
+ assert.match(html,/haushaltsapp-phase1-crash-journal-v1/);
+ assert.doesNotMatch(html,/haushaltsapp-demo-restore-journal-v1/);
+});
+test('simulated crash page loads existing recovery, journal and startup gate modules',()=>{
+ for(const name of ['backup-v4-journal.js','backup-v4-recovery.js','backup-v4-startup-gate.js'])
+  assert.ok(html.includes('src="../'+name+'"'));
+ const inline=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]).filter(Boolean);
+ assert.equal(inline.length,1);
+ assert.doesNotThrow(()=>new vm.Script(inline[0]));
+});
+test('crash recovery page checks pending journal, startup barrier and restored data',()=>{
+ for(const id of ['prepare','reload','recover','cleanup'])
+  assert.ok(html.includes('id="'+id+'"')&&html.includes("getElementById('"+id+"')"));
+ assert.match(html,/await j\.save\(\{version:1,status:'pending',snapshots\}\)/);
+ assert.match(html,/gate\.assertReady\(\)/);
+ assert.match(html,/await gate\.start\(\)/);
+ assert.match(html,/outcome\?\.recovery\?\.recovered!==true/);
+ assert.match(html,/await j\.read\(\)!==null/);
+});
