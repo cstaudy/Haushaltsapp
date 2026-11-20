@@ -5,6 +5,7 @@ import * as SecureStore from 'expo-secure-store';
 import {planPendingConflicts} from './phase2ConflictPlanner.mjs';
 import {assertSafeManualRebase} from './phase2ManualRebaseGuard.mjs';
 import {dependentMutationIds} from './phase2ReplayDependencies.mjs';
+import {assertSameRebasedChange} from './phase2RebasePayloadGuard.mjs';
 let connection;
 const activeSyncs=new Map();
 const activeReplacements=new Set();
@@ -122,6 +123,7 @@ export async function replacePending(owner,oldId,kind,householdId,payload){
     !payload.changes||typeof payload.changes!=='object'||Array.isArray(payload.changes)||
     !Number.isSafeInteger(payload.changes.expected_version)||payload.changes.expected_version<1)
   throw new Error('Neuvormerkung darf Buchungsziel und Änderungstyp nicht verändern');
+ assertSameRebasedChange(oldPayload,payload);
  if(await d.getFirstAsync('SELECT id FROM pending WHERE id=?',payload.request_id))throw new Error('Neue Buchungskennung bereits vergeben');
  await SecureStore.setItemAsync(secretKey(payload.request_id),JSON.stringify(payload));
  // All pending metadata changes are atomic, including across app restarts.
