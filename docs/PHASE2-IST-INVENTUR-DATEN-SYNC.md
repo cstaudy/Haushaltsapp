@@ -117,3 +117,9 @@ Die Inventur basiert auf eingesehenen Quelldateien `backend/server.js`, `backend
 - Damit kann ein manuelles Rebase keine abhängigen Offline-Aufträge unbemerkt überspringen. Unterschiedliche Haushalte und unabhängige Einträge bleiben getrennt.
 - Neu: `mobile/src/phase2ManualRebaseGuard.test.mjs` mit synthetischen Fällen für unabhängige und abhängige Aufträge.
 - **Noch keine Freigabe:** Tests noch nicht ausgeführt, bestehende GitHub-Actions-Fehler nicht geklärt, kein Merge/Deploy und keine automatische Konfliktlösung.
+
+## 15. Abhängigkeitsprüfung unter derselben Outbox-Sperre (20.11.2026)
+
+- `mobile/src/pendingSync.js`: `replacePending` führt `assertSafeManualRebase(await listPending(owner),oldId)` **innerhalb** der bereits reservierten kontobezogenen Bearbeitungssperre aus.
+- Der bisherige UI-Guard bleibt als frühe Rückmeldung erhalten, ist aber nicht mehr die einzige Sicherung. Ein zwischen Snapshot-Abruf und lokalem Rebase geänderter Warteschlangenstand kann dadurch nicht ohne erneute Abhängigkeitsprüfung übernommen werden.
+- Keine Server- oder Finanzdatenänderung durch die Prüfung selbst. Tests für die neue Integration und komplette CI-/Geräteprüfung stehen noch aus.
