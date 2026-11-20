@@ -160,7 +160,7 @@ export async function discardPending(owner,id){
   const existing=await d.getFirstAsync('SELECT id FROM pending WHERE id=? AND owner=?',id,owner);
   if(!existing)throw new Error('Der offene Auftrag ist nicht mehr vorhanden');
   await removePending(owner,id);
- }finally{activeReplacements.delete(owner)}
+ }finally{activeReplacements.delete(owner);notifyOwnerIdle(owner)}
 }
 export async function syncPending(owner,api){
  // Share an in-flight promise for the same account to avoid concurrent replay.
@@ -213,7 +213,7 @@ export async function syncPending(owner,api){
   return {sent,remaining:pending.length-sent,conflicts,error:conflicts[0]||null};
  })();
  activeSyncs.set(owner,task);
- try{return await task}finally{activeSyncs.delete(owner)}
+ try{return await task}finally{activeSyncs.delete(owner);notifyOwnerIdle(owner)}
 }
 
 export async function reconcilePending(owner,personalEntries,householdEntriesById){
@@ -234,7 +234,7 @@ export async function reconcilePending(owner,personalEntries,householdEntriesByI
   }
  }
  return acknowledged;
- }finally{activeReplacements.delete(owner)}
+ }finally{activeReplacements.delete(owner);notifyOwnerIdle(owner)}
 }
 
 async function reconcileReceiptsUnlocked(owner,api){
@@ -266,5 +266,5 @@ export async function reconcileReceipts(owner,api){
  if(activeSyncs.has(owner)||activeReplacements.has(owner))throw new Error('Synchronisierung oder Bearbeitung läuft. Bitte danach erneut versuchen.');
  const task=reconcileReceiptsUnlocked(owner,api);
  activeSyncs.set(owner,task);
- try{return await task}finally{activeSyncs.delete(owner)}
+ try{return await task}finally{activeSyncs.delete(owner);notifyOwnerIdle(owner)}
 }
