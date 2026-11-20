@@ -53,3 +53,11 @@ test('inventory adapter retains cross-household reference protection',()=>{
  const inventory={householdId:1,journal:[item()],retention:[item()],documents:[{household_id:2,relative_path:path}],read_only:true};
  assert.equal(auditCleanupInventory(inventory,{originalNames:[path],quarantineNames:[]})[0].reason,'active_reference');
 });
+
+test('malformed SHA-256 requires manual review even when retention agrees',()=>{
+ assert.equal(run({journal:[{...item(),sha256:null}],retention:[{...item(),sha256:null}]})[0].reason,'invalid_file_metadata');
+ assert.equal(run({journal:[{...item(),sha256:'A'.repeat(64)}],retention:[{...item(),sha256:'A'.repeat(64)}]})[0].reason,'invalid_file_metadata');
+});
+test('MIME and extension mismatch requires manual review',()=>{
+ assert.equal(run({journal:[{...item(),mime_type:'image/png'}],retention:[{...item(),mime_type:'image/png'}]})[0].reason,'invalid_file_metadata');
+});
