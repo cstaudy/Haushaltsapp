@@ -7,7 +7,7 @@ const root=path.resolve(__dirname,'..');
 const backend=path.join(root,'backend');
 const mobile=path.join(root,'mobile','src');
 const backendTests=['test.js','pilot.test.js','pilot-config.test.js','browser-origin.test.js','session-security.test.js','snapshot.test.js','concurrent-changes.test.js','creation-ack.test.js','sync-receipts.test.js','phase2-snapshot-contract.test.js'];
-const mobileTests=['readOnlySyncPreview.test.mjs','phase2ConflictPlanner.test.mjs','phase2ManualRebaseGuard.test.mjs','phase2ReplayDependencies.test.mjs','phase2RebasePayloadGuard.test.mjs','phase2ReplayConflictOrder.test.mjs'];
+const mobileTests=['readOnlySyncPreview.test.mjs','phase2ConflictPlanner.test.mjs','phase2ManualRebaseGuard.test.mjs','phase2ReplayDependencies.test.mjs','phase2RebasePayloadGuard.test.mjs','phase2ReplayConflictOrder.test.mjs','phase3HouseholdMapping.test.mjs'];
 if(Number(process.versions.node.split('.')[0])<22){console.error('Node.js 22 oder neuer erforderlich');process.exit(2)}
 for(const file of backendTests)if(!fs.existsSync(path.join(backend,file))){console.error('Backend-Test fehlt: '+file);process.exit(2)}
 for(const file of mobileTests)if(!fs.existsSync(path.join(mobile,file))){console.error('Mobiler Vertragstest fehlt: '+file);process.exit(2)}
@@ -22,7 +22,7 @@ delete env.PILOT_SETUP_CODE;
 let failed=false;
 for(const [label,cwd,files] of [
  ['Backend HTTP + temporäre SQLite-Integration',backend,backendTests],
- ['Mobile reine Phase-2-Vertragstests',mobile,mobileTests]
+ ['Mobile Phase-2-Vertragstests und Phase-3-Mapping',mobile,mobileTests]
 ]){
  console.log('\n=== '+label+' ===');
  const result=spawnSync(process.execPath,['--test',...files],{cwd,env,stdio:'inherit'});
