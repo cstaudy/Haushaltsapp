@@ -130,6 +130,10 @@ export async function deleteLocalDocument(householdId,id){
  });
  return {changes:removed?1:0};
 }
+export async function listAllLocalDocumentPaths(){
+ const db=await ensureDocumentsTable();
+ return db.getAllAsync('SELECT household_id,relative_path FROM local_documents');
+}
 export async function listLocalDocumentRetention(householdId){
  const db=await ensureDocumentsTable();
  await db.execAsync("CREATE TABLE IF NOT EXISTS local_document_retention(id INTEGER PRIMARY KEY,household_id INTEGER NOT NULL,relative_path TEXT NOT NULL,removed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,UNIQUE(household_id,relative_path))");
