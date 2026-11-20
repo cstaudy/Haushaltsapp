@@ -126,3 +126,9 @@ Die vorhandene `removeLocalDocument`-Aktion in `mobile/App.js` prüft vor dem En
 `openLocalDocument()` fragt den Eintrag nun vor der Öffnung erneut per `id` und `household_id` aus SQLite ab, gleicht den Pfad mit der UI-Auswahl ab, prüft die Datei auf Existenz und Größenlimit und verifiziert ihre PDF-/JPEG-/PNG-Signatur anhand der echten Bytes. Der Hash wird beim Öffnen frisch aus den Bytes berechnet; **ohne zuvor persistierten vertrauenswürdigen Hash ist dies keine nachträgliche Manipulationserkennung**. Das Öffnen erfolgt nur nach erfolgreicher Prüfung. Außerdem startet die Dokumentart-Auswahl jetzt mit einem gültigen Standardwert `receipt` und der Import weist ungültige Kategorien zurück.
 
 **Offen:** Vollständige gespeicherte SHA-256-Metadaten, echte Recovery-Transaktionen, geräteübergreifende Backups, Testausführung auf Node und Expo sowie Geräteprüfung.
+
+## Erweiterte lesende Dateiprüfung
+
+Die Speicherprüfung klassifiziert nun zusätzlich zu fehlenden und unreferenzierten Dateien auch ungültige relative Pfade und gültig aussehende, aber zu einem anderen Haushalt gehörende Pfade in `local_documents`. Solche Datensätze werden nicht als zulässige Referenzen gezählt und können keine Dateilöschung auslösen. Die UI zeigt getrennte Anzahlen. Ein zusätzlicher Node-Test prüft die Abgrenzung. Es werden weiterhin keine Dateien repariert, gelöscht oder hochgeladen.
+
+**Restarbeiten:** Vollständige Datensicherung und Restore, vertrauenswürdig gespeicherte Datei-Hashes, atomare Datei-/DB-Verwaltung, Ausführung der Tests und Gerätesimulation.
