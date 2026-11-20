@@ -3,7 +3,7 @@
 <title>Phase 1 – Unterbrochene Wiederherstellung prüfen</title>
 <style>body{font:16px/1.55 system-ui,sans-serif;max-width:800px;margin:2rem auto;padding:0 1rem}button{padding:.7rem;margin:.35rem;min-height:44px}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:1rem;background:#eee;color:#171717}</style>
 </head><body><h1>Phase 1 – Simulierter Restore-Abbruch</h1>
-<p><strong>Nur Entwicklertest.</strong> Ausschließlich erfundene Werte in den Testdatenbanken <code>haushaltsapp-phase1-crash-state-v1</code> und <code>haushaltsapp-phase1-crash-journal-v1</code>. Die Live-App, ihre Datenbanken und Dateien werden nicht geöffnet. Recovery benötigt die Web Locks API und verwendet ausschließlich die eigene Testsperre <code>haushaltsapp-phase1-crash-recovery-lock-v1</code>.</p>
+<p><strong>Nur Entwicklertest.</strong> Ausschließlich erfundene Werte in den Testdatenbanken <code>haushaltsapp-phase1-crash-state-v1</code> und <code>haushaltsapp-phase1-crash-journal-v1</code>. Die Live-App, ihre Datenbanken und Dateien werden nicht geöffnet. Vorbereitung, Recovery und Bereinigung benötigen die Web Locks API und verwenden ausschließlich die eigene Testsperre <code>haushaltsapp-phase1-crash-recovery-lock-v1</code>.</p>
 <p>Reihenfolge: (1) Unterbrechung vorbereiten, (2) Seite neu laden, (3) erfolgreiche Recovery prüfen ODER (4) Fehler/Retry prüfen, (5) Testdaten zurücksetzen. Für Schritt 4 nach Schritt 3 zuerst erneut Schritt 1 ausführen.</p>
 <div><button id="prepare">1. Unterbrechung simulieren</button><button id="reload">2. Seite neu laden</button><button id="recover">3. Start-Sperre und Recovery prüfen</button><button id="failure">4. Fehlgeschlagene Rücksetzung prüfen</button><button id="cleanup">5. Testdaten löschen</button></div>
 <pre id="result" role="status" aria-live="polite">Bereit. Nur mit localhost und separatem Testprofil verwenden.</pre>
@@ -60,7 +60,7 @@ async function run(label,action){
  catch(e){status.textContent='FEHLER: '+label+'\n'+(e?.message||String(e))}
  finally{busy=false;buttons.forEach(b=>{b.disabled=false})}
 }
-document.getElementById('prepare').onclick=()=>run('Simulierter Abbruch vorbereitet',async()=>{
+document.getElementById('prepare').onclick=()=>run('Simulierter Abbruch vorbereitet',()=>recoveryLock().run(async()=>{
  const j=journal();
  if(await j.read()!==null)throw Error('Offenes Testjournal: zuerst Recovery oder Bereinigung');
  for(const key of KEYS)await stateTx('readwrite',key,clone(ORIGINAL[key]));
@@ -70,7 +70,7 @@ document.getElementById('prepare').onclick=()=>run('Simulierter Abbruch vorberei
  await stateTx('readwrite','photos',PARTIAL);
  if(equal(await stateTx('readonly','photos'),ORIGINAL.photos))throw Error('Teiländerung nicht geschrieben');
  return 'Original-Snapshots im Journal; nur Foto-Testwert verändert. Jetzt Seite neu laden, ohne Cleanup.';
-});
+}));
 document.getElementById('reload').onclick=()=>location.reload();
 document.getElementById('recover').onclick=()=>run('Start-Gate und Rücksetzung',async()=>{
  const j=journal();
@@ -112,10 +112,10 @@ document.getElementById('failure').onclick=()=>run('Recovery-Fehler hält Start 
  if(await j.read()!==null)throw Error('Journal nach erfolgreichem Retry nicht gelöscht');
  return 'Fehler erkannt, Journal erhalten, Start gesperrt; Retry stellt alle Testdaten wieder her.';
 });
-document.getElementById('cleanup').onclick=()=>run('Isolierte Testdaten gelöscht',async()=>{
+document.getElementById('cleanup').onclick=()=>run('Isolierte Testdaten gelöscht',()=>recoveryLock().run(async()=>{
  await journal().clear();
  for(const key of KEYS)await stateTx('readwrite',key,null);
  if(await journal().read()!==null)throw Error('Testjournal nicht leer');
  return 'Nur isolierte Testschlüssel entfernt. Keine App-Daten betroffen.';
-});
+}));
 </script></body></html>
