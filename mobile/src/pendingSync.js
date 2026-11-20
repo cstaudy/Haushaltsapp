@@ -189,6 +189,10 @@ export async function syncPending(owner,api){
   const conflicts=await listSyncConflicts(owner);
   const knownConflicts=new Set(conflicts.map(issue=>issue.request_id));
   const blockedEntries=new Set();
+  // Record every queued mutation's original position. A later edit/delete of
+  // the same entry must not replay automatically after an earlier write changes
+  // its server version (even when that earlier write succeeded in this run).
+  const seenMutations=new Set();
   for(const item of pending){if(knownConflicts.has(item.id)&&item.payload.entry_id){
    const prefix=item.kind.startsWith('personal')?'personal:':'household:'+(item.household_id||'')+':';
    blockedEntries.add(prefix+item.payload.entry_id);
@@ -196,6 +200,15 @@ export async function syncPending(owner,api){
   for(const item of pending){
    const target=item.kind.startsWith('personal')?'personal:':'household:'+(item.household_id||'')+':';
    const entryKey=item.payload.entry_id?target+item.payload.entry_id:null;
+   const mutation=['personal_update','personal_delete','household_update','household_delete'].includes(item.kind);
+   if(mutation&&entryKey){
+    if(seenMutations.has(entryKey)&&!knownConflicts.has(item.id)){
+     await (await db()).runAsync('INSERT OR IGNORE INTO pending_conflicts(request_id,owner,kind) VALUES(?,?,?)',item.id,owner,item.kind);
+     knownConflicts.add(item.id);
+     conflicts.push({status:409,request_id:item.id,kind:item.kind,message:'Frühere Offline-Änderung derselben Buchung zuerst klären'});
+    }
+    seenMutations.add(entryKey);
+   }
    if(knownConflicts.has(item.id)||(entryKey&&blockedEntries.has(entryKey)))continue;
    try{
     if(item.kind==='personal')await api.addPersonalEntry(item.payload);
