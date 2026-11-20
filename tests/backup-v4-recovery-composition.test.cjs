@@ -37,3 +37,29 @@ test('failed recovery does not unlock restore',async()=>{
  await assert.rejects(api.recover(),/damaged journal/);
  assert.throws(()=>api.restore({}),/Startprüfung fehlt/);
 });
+
+test('concurrent startup recovery is rejected',async()=>{
+ const f=fixture();let release;
+ f.modules.recovery.create=()=>({recover:()=>new Promise(resolve=>{release=resolve}),restore:async()=>({restored:true})});
+ const api=create(f.args),pending=api.recover();
+ await assert.rejects(api.recover(),/bereits aktiv/);
+ assert.throws(()=>api.restore({}),/Startprüfung fehlt/);
+ release({recovered:false});await pending;
+});
+test('restore is serialized against recovery and second restore',async()=>{
+ const f=fixture();let release;
+ f.modules.recovery.create=()=>({recover:async()=>({recovered:false}),restore:()=>new Promise(resolve=>{release=resolve})});
+ const api=create(f.args);await api.recover();
+ const pending=api.restore({});
+ assert.throws(()=>api.restore({}),/bereits aktiv/);
+ await assert.rejects(api.recover(),/bereits aktiv/);
+ release({restored:true});await pending;
+ assert.deepEqual(await api.recover(),{recovered:false});
+});
+test('failed restore releases operation gate for retry',async()=>{
+ const f=fixture();let calls=0;
+ f.modules.recovery.create=()=>({recover:async()=>({recovered:false}),restore:async()=>{if(++calls===1)throw Error('failure');return {restored:true}}});
+ const api=create(f.args);await api.recover();
+ await assert.rejects(api.restore({}),/failure/);
+ assert.deepEqual(await api.restore({}),{restored:true});
+});
