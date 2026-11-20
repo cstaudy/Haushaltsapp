@@ -1,5 +1,7 @@
 # Entwicklungsplan – geschlossener iPhone-Pilot
 
+> **Binär-Snapshot-Vertrag 20.11.2026:** [PHASE1-BINAER-SNAPSHOT-SPEICHERVERTRAG.md](PHASE1-BINAER-SNAPSHOT-SPEICHERVERTRAG.md) (Commit `fc54d863`): V2-Architekturentwurf mit Staging, Manifest, Prüfsummen, Wiederanlauf und Freigabekriterien. Befund: Dokument-Codec liefert `Blob`, V1-Journal lehnt `Blob` bewusst ab. **Nur Entwurf; kein Code/Browser-Test für V2, keine Freigabe.**
+
 > **Journal-Testlauf 20.11.2026:** Alle **15/15** Journal-Mock-Tests lokal unter Node.js v22.16.0 bestanden (einschließlich Binärdaten-Ablehnung). [PHASE1-JOURNAL-BINAERDATEN-SCHUTZ.md](PHASE1-JOURNAL-BINAERDATEN-SCHUTZ.md). Browserpersistenz, echte Foto-/Dokument-Recovery und Live-Integration weiterhin offen.
 
 > **Journal-Binärdaten 20.11.2026:** [PHASE1-JOURNAL-BINAERDATEN-SCHUTZ.md](PHASE1-JOURNAL-BINAERDATEN-SCHUTZ.md): `backup-v4-journal.js` lehnt `Blob`, `ArrayBuffer`, TypedArrays und nicht unterstützte Objekte vor JSON-Größenschätzung ab (`635f5867`). Vier neue Tests (`f52bbb39`) **noch nicht ausgeführt**. Echte Foto-/Dokument-Recovery weiterhin nicht freigegeben; kein Deploy.
