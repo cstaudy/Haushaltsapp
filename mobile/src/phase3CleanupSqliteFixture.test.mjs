@@ -160,3 +160,16 @@ test('async inventory reader fails closed on invalid transaction results',async(
  await assert.rejects(readCleanupAuditRows({},1),/Transaktion/);
  await assert.rejects(readCleanupAuditRows({getAllAsync:async()=>[]},0),/Haushalt/);
 });
+
+test('async inventory reader propagates failed second SELECT without partial inventory',async()=>{
+ const db=fixture();try{
+  let count=0;
+  const tx={getAllAsync:async sql=>{
+   count++;
+   if(count===2)throw Error('SQLite read interrupted');
+   return db.prepare(sql).all();
+  }};
+  await assert.rejects(readCleanupAuditRows(tx,1),/SQLite read interrupted/);
+  assert.equal(count,2);
+ }finally{db.close()}
+});
