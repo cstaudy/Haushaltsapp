@@ -61,6 +61,8 @@ test('two devices: stale edits and deletes never overwrite newer versions; retri
    const legacyReceipts=await call('POST','/sync/receipts',deviceB,{request_ids:[legacyCreateKey]});
    assert.equal(legacyReceipts.status,200);
    assert.deepEqual(legacyReceipts.data.acknowledged,[legacyCreateKey],'creation receipt survives legacy deletion for second device');
+   const legacyDeleteRetry=await call('DELETE',url+'/'+legacyMade.data.id,deviceA);
+   assert.equal(legacyDeleteRetry.status,404,'legacy DELETE is not idempotent; old clients must not blindly retry it');
    // Optional Phase-2 strict mode rejects both legacy direct DELETE routes.
    // Versioned POST /delete remains available in the same mode.
    const previousStrict=process.env.PHASE2_REQUIRE_VERSIONED_DELETES;
