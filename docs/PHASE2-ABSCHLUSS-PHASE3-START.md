@@ -25,7 +25,7 @@ Ein Einstiegspunkt vom Repository-Stammverzeichnis:
 node backend/phase2-check.cjs
 ```
 
-Voraussetzung: vollständiger Checkout dieses Branches und Node.js 22+. Keine npm-Installation für den Backend-Testlauf erforderlich. Der Starter ruft **zehn Backend-Testdateien** und **sechs reine mobile Node-Vertragstestdateien** getrennt auf. Die Backend-Tests setzen ihre eigenen temporären `DB_PATH`-Werte; der Starter entfernt ein geerbtes `DB_PATH` und einige Pilot-Konfigurationsvariablen. **Keine** Verbindung zu Render oder einer produktiven Datenbank, keine GitHub-Actions-Minuten.
+Voraussetzung: vollständiger Checkout dieses Branches und Node.js 22+. Keine npm-Installation für den Backend-Testlauf erforderlich. Der Starter ruft **zehn Backend-Testdateien** und **sieben reine mobile Node-Vertragstestdateien (einschließlich Phase-3-Mapping)** getrennt auf. Die Backend-Tests setzen ihre eigenen temporären `DB_PATH`-Werte; der Starter entfernt ein geerbtes `DB_PATH` und einige Pilot-Konfigurationsvariablen. **Keine** Verbindung zu Render oder einer produktiven Datenbank, keine GitHub-Actions-Minuten.
 
 Freigabegate:
 1. **Backend HTTP/SQLite:** alle zehn Dateien lokal tatsächlich ausgeführt, Exitcode 0, Testprotokoll gesichert.
@@ -64,3 +64,10 @@ Freigabegate:
 **Block 3:** Parallel Phase-3-Entitätsmapping und API-Contracts mit synthetischen Beispielen vorbereiten, **ohne** Tabellenmigration oder Deployment. Erst nach Block 1 und 2 über Phase-2-Freigabe entscheiden.
 
 **Definition „Phase 3 erreicht“:** Phase-2-Gates bestanden und dokumentiert; Phase-3-Mapping und priorisierter erster Contract abgestimmt. Ein Datum oder eine Freigabe wird ohne reale Testergebnisse nicht behauptet.
+
+## Umsetzungspaket 3.1 – begonnen am 20.11.2026
+
+- Neu: `mobile/src/phase3HouseholdMapping.mjs` als reiner, read-only Planer mit ausdrücklicher lokaler INTEGER-ID und autorisierter Server-TEXT-ID. Verhindert sowohl lokale als auch serverseitige Doppelzuordnung pro Konto, lehnt fremde Owner-Mappings ab und führt niemals eine Namenszuordnung aus.
+- Neu: `mobile/src/phase3HouseholdMapping.test.mjs` mit zehn Node-Vertragstests. Die aktuelle Implementierung wurde mit **10/10 direkten Quellcode-Verhaltensprüfungen** im isolierten JavaScript-Laufzeitkontext geprüft; das ist **kein** ausgeführter Node-Testlauf.
+- Bestehendes Phase-2-Staging `mobile/src/stageReadOnlySnapshot.js` zusätzlich innerhalb der exklusiven SQLite-Transaktion gegen zweite lokale Zuordnung derselben Server-ID abgesichert. **Expo-/SQLite-Gerätetest ausstehend**.
+- Der Offline-Teststarter umfasst nun **10 Backend- und 7 mobile Testdateien**. Backend-Integration und regulärer neuer Node-Testlauf sind noch offen.
