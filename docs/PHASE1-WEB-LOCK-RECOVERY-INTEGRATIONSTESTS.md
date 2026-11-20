@@ -16,3 +16,11 @@ Die vier vorhandenen Integrationstests wurden daher auf direkte Aufrufe mit `loc
 ## Offene Punkte
 
 Reale Zwei-Tab-Browserausführung, echte IndexedDB-/Crash-Abnahme, Node-22-Gesamtsuite und die ungeklärten GitHub-Actions-Fehler bleiben offen. Die produktive App übergibt noch keinen verbindlichen Lock. Phase 1 bleibt offen; kein Merge und kein Deploy.
+
+## Ergänzung: Getrennte JavaScript-Kontexte (20.11.2026)
+
+Ein zusätzlicher Regressionstest lädt `backup-v4-recovery.js` über `node:vm` zweimal in getrennte Kontexte. Der erste Koordinator hält während einer pausierten Restore-Inspektion einen gemeinsamen simulierten Web Lock; der zweite Koordinator versucht mit eigenem Lock-Adapter `recover()` und muss **vor dem Journalzugriff** wegen des belegten Locks scheitern. Nach Freigabe schließt die erste Wiederherstellung erfolgreich ab. Damit ist die Sperrprüfung nicht bloß ein Effekt der modul-lokalen `busy`-Variable.
+
+**7/7 Integrationstests** im separaten JavaScript-/V8-Harness bestanden. Der Harness ersetzt für diesen Lauf `node:vm` durch eine JavaScript-Ausführung mit eigenem Modulobjekt; der tatsächliche `node:vm`-Pfad wurde damit **noch nicht unter Node 22 ausgeführt**. Der Testcode nutzt in GitHub Actions das echte `node:vm`. Keine echte Browser-/IndexedDB-/Zwei-Tab-Abnahme.
+
+GitHub Actions für Stand `5b7f29c2a984caf5a6d795ab36114b63af2f61b6`: isolierter Workflow `44715525299` und Projektqualität `44715525362` beide fehlgeschlagen. Der isolierte Lauf meldet keine Diagnose-Artefakte (`artifacts: []`); Jobdaten weiterhin ohne Steps/Logs. **Kein belegter Fehlergrund.**
