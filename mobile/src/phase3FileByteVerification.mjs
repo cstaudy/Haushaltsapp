@@ -11,9 +11,9 @@ const signatures={
 };
 export async function verifyLocalFileBytes({bytes,mimeType,expectedSha256,hashSha256}={}){
  if(!(bytes instanceof Uint8Array)||bytes.byteLength===0||bytes.byteLength>MAX||!TYPES.has(mimeType)||!HASH.test(expectedSha256??'')||typeof hashSha256!=='function')throw Error('Ungültige Dateiprüfung');
- if(!signatures[mimeType](bytes))throw Error('Dateisignatur stimmt nicht mit MIME-Typ überein');
- // Make a copy to prevent the caller from mutating the bytes during hashing.
+ // Snapshot before both signature and hash checks to avoid a mutation race.
  const copy=Uint8Array.from(bytes);
+ if(!signatures[mimeType](copy))throw Error('Dateisignatur stimmt nicht mit MIME-Typ überein');
  const digest=await hashSha256(copy);
  if(typeof digest!=='string'||!HASH.test(digest)||digest!==expectedSha256)throw Error('Datei-Prüfsumme stimmt nicht überein');
  return Object.freeze({mode:'file-byte-verification',mime_type:mimeType,size_bytes:copy.byteLength,sha256:digest,verified:true});
