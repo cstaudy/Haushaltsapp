@@ -17,3 +17,6 @@ test('rejects unknown file types',()=>assert.throws(()=>catalog([{...base,type:'
 test('rejects missing availability',()=>assert.throws(()=>catalog([{...base,available:undefined}]),/Dateistatus/));
 test('rejects invalid linked entry IDs',()=>assert.throws(()=>catalog([{...base,linkedEntryId:-1}]),/Buchungsreferenz/));
 test('rejects invalid scope',()=>assert.throws(()=>catalog([base],{householdId:0,ownerId:'owner_1'}),/Kataloganfrage/));
+test('rejects invalid calendar days',()=>{for(const createdAt of ['2026-02-30T18:00:00Z','2025-02-29T18:00:00Z','2026-04-31T18:00:00Z'])assert.throws(()=>catalog([{...base,createdAt}]),/Prüfdaten/)});
+test('rejects noncanonical timestamps',()=>{for(const createdAt of ['2026-11-20T24:00:00Z','2026-11-20T18:60:00Z','2026-11-20T18:00:00.1234Z','2026-11-20T18:00:00+01:00'])assert.throws(()=>catalog([{...base,createdAt}]),/Prüfdaten/)});
+test('accepts a real leap day and millisecond UTC',()=>assert.equal(catalog([{...base,createdAt:'2024-02-29T18:00:00.123Z'}]).length,1));
