@@ -90,3 +90,11 @@ test('journal creation timestamp mutation invalidates recheck',()=>{
  assert.equal(check({beforeEntry:{...entry,created_at:'2026-10-01 00:00:00'},
   afterInventory:{read_only:true,householdId:1,journal:[{...entry,created_at:'2026-10-02 00:00:00'}]}}),false);
 });
+
+test('missing or malformed original creation timestamp fails closed',()=>{
+ for(const created_at of [undefined,null,'','not-a-date']){
+  const original={...entry,created_at};
+  assert.equal(check({beforeEntry:original,
+   afterInventory:{read_only:true,householdId:1,journal:[original]}}),false);
+ }
+});
