@@ -96,3 +96,9 @@ Grenzen: Die mobile App muss zusätzlich mit echten iOS-/Android-Dateien geprüf
 `mobile/App.js` ruft nun für beide Belegpfade in `saveEntry()` (gewöhnliche Ausgabe und kontoverknüpfte Buchung) die gemeinsame Funktion `copyVerifiedReceipt` auf. Diese validiert Quellgröße, kollisionsfreien Zielnamen, Zielgröße, PDF/JPEG/PNG-Signatur und SHA-256-Identität von Quelle und Kopie. Erst danach wird die jeweilige Buchungs-/Belegreferenz gespeichert. Bei einem Fehler während der Kopie oder Prüfung wird die neue Kopie nach Möglichkeit entfernt; bei Datenbankfehlern greift die bereits bestehende Bereinigung im äußeren Speichervorgang.
 
 **Noch nicht freigegeben:** Ein Dateisystem-/Datenbank-Commit ist nicht atomar. Für den vollständigen Schutz vor App-Absturz zwischen Dateikopie und Buchungscommit braucht es einen Recovery-/Journalmechanismus. Die neue Funktion und die Expo-Adapter müssen auf Android und iOS sowie in einem vollständigen lokalen Testlauf geprüft werden. Der isolierte SHA-256-Contract ersetzt keine vollständige Datei- oder Malwareprüfung. Es wurden keine produktiven Daten migriert.
+
+## Dokumentimport: Parallelitäts- und Commit-Grenze
+
+`mobile/App.js` sperrt nun parallele Aufrufe von `importDocument()` mit `documentImportBusyRef`. Der Ref wird auch bei Fehlern über `finally` zurückgesetzt. Der Datenbank-Commit wird explizit vor dem UI-Refresh als erfolgreich markiert; ein Fehler beim Aktualisieren der Anzeige darf danach nicht dazu führen, dass die bereits referenzierte Datei wieder gelöscht wird. Diese Änderung schützt gegen doppelte Tippaktionen und einen Post-Commit-Bereinigungsfehler.
+
+Offen bleiben insbesondere Wiederanlauf nach Prozessabbruch, atomarer Datei-/SQLite-Commit, die vollständige Mein-Speicher-Oberfläche, iOS-/Android-Verifikation und die Ausführung der gesamten Testsuite. Keine GitHub Actions oder produktiven Migrationen ausgelöst.
