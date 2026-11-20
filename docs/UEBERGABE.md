@@ -1,5 +1,7 @@
 # Projektübergabe – immer aktuell halten
 
+> **Journal-V2-Schutz 20.11.2026:** [PHASE1-JOURNAL-VERSTECKTE-FELDER-36-TESTS.md](PHASE1-JOURNAL-VERSTECKTE-FELDER-36-TESTS.md): Nicht aufzählbare und symbolische Felder sowie Array-Getter werden abgewiesen (`dd9ffb6e`, Tests `319bdb62`). **36/36 lokale Node-Tests bestanden**; vollständiger Checkout/CI/Browser-Abnahme offen.
+
 > **Recovery-Ergebnis-Gate 20.11.2026:** [PHASE1-RECOVERY-ERGEBNIS-GATE-32-TESTS.md](PHASE1-RECOVERY-ERGEBNIS-GATE-32-TESTS.md): Ungültige Recovery-Ergebnisse sperren den App-Start; bei Tests entdeckten Promise-Fehler behoben (`7736c105`). **32/32 lokale Node-Tests bestanden**; vollständige GitHub-CI-/Browser-/iPhone-Abnahme offen.
 
 > **Startup-Gate Race-Fix 20.11.2026:** [PHASE1-STARTUP-GATE-RACE-29-TESTS.md](PHASE1-STARTUP-GATE-RACE-29-TESTS.md): Veraltete Recovery-Ergebnisse können eine nachträgliche Sperre nicht mehr aufheben (`170c8683`), drei Regressionstests (`7a40e227`). **29/29 lokale Node-Tests bestanden**, vollständiger Git-Checkout/CI/Browser-Abnahme offen.
