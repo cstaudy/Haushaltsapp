@@ -115,3 +115,10 @@ test('SQLite replacement journal row with unchanged snapshot fails identity rech
   assert.equal(result.afterDecisions[0].action,'keep_original');
  }finally{db.close()}
 });
+
+test('SQLite journal creation timestamp mutation invalidates recheck',()=>{
+ const db=fixture();try{
+  const result=check(db,d=>d.prepare('UPDATE local_cleanup_journal SET created_at=?').run('2026-11-21 00:00:00'));
+  assert.equal(result.verified,false);
+ }finally{db.close()}
+});
