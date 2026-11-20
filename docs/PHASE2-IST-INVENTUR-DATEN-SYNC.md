@@ -201,3 +201,10 @@ Die Inventur basiert auf eingesehenen Quelldateien `backend/server.js`, `backend
 - Unerwartete zusätzliche Top-Level-Auftragsfelder werden vor der lokalen Queue-Änderung abgelehnt. Nur `request_id`, `entry_id` und `changes` sind vorgesehen.
 - Zwei neue Regressionstests für verschachtelte Felder und unerwartete Metadaten ergänzt.
 - Tests nicht ausgeführt, da GitHub Actions weiterhin wegen Billing-/Spending-Limit blockiert ist. Kein Merge, Deploy oder kostenpflichtiges Upgrade.
+
+## 27. Replay-Reihenfolge: späterer Konflikt blockiert keinen Vorgänger (20.11.2026)
+
+- In `syncPending` wurde die globale Vorab-Sperre aller Buchungsziele mit bekannten Konflikten entfernt. Sie konnte einen früheren gültigen Auftrag derselben Buchung blockieren, wenn erst ein späterer abhängiger Auftrag als Konflikt vorgemerkt war.
+- `blockedEntries` wird jetzt ausschließlich beim Erreichen eines Konflikts in Warteschlangenreihenfolge gesetzt. Dadurch bleiben Vorgänger sendbar; der Konflikt selbst und nachfolgende Aufträge derselben Buchung werden nicht automatisch gesendet.
+- Backend-Testlauf außerhalb von GitHub Actions noch offen. Die lokale Umgebung kann das private Repository nicht direkt über GitHub klonen; der Connector liefert Quelltext, aber keinen direkt eingebundenen vollständigen Checkout. Diese Korrektur wurde noch nicht als Integrationstest ausgeführt.
+- Kein Merge, kein Deployment, keine Änderungen an produktiven Daten.
