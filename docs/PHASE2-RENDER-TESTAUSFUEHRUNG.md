@@ -36,3 +36,14 @@ Das Skript enthält die bestehenden Backend-Tests und den neuen `phase2-snapshot
 ## Aktueller Status
 
 Test implementiert und im Backend-Testskript eingetragen; **kein Testlauf bestätigt**. Der bisherige Phase-1-Render-PASS ist kein Nachweis für den neuen Phase-2-Test.
+
+## GitHub Actions – tatsächlich gestartete Tests (20.11.2026)
+
+Das Repository enthält bereits `.github/workflows/backend-tests.yml`: bei Pull Requests mit `backend/**`-Änderungen wird Node 22 eingerichtet und `cd backend && npm test` ausgeführt. Damit ist eine zusätzliche Render-Umstellung **für die erste Testausführung nicht erforderlich**.
+
+Für Commit `3b878e5e0b404795d9eaf7da9bcbd23100e0c3f7` wurden die GitHub-Actions-Runs gestartet und abgeschlossen:
+
+- [Backend-Tests, Run 44733384891](https://github.com/cstaudy/Haushaltsapp/actions/runs/44733384891): `failure`.
+- [Project quality checks, Run 44733384841](https://github.com/cstaudy/Haushaltsapp/actions/runs/44733384841): `failure` (Jobs `backend` und `pwa`).
+
+Der GitHub-Connector konnte die Job-Logs nicht liefern (`BlobNotFound`/404), und die Schrittzusammenfassungen waren leer. **Ursache ungeklärt, Tests nicht bestanden/freigegeben.** Nächster Schritt: Run-Seiten im GitHub-Webinterface öffnen, Fehlerursache feststellen und korrigieren. Keine Render-Konfigurationsänderung erforderlich, bevor CI-Diagnose abgeschlossen ist.
