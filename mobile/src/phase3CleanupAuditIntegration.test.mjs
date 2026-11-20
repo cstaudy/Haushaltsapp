@@ -6,7 +6,7 @@ import {isCleanupAuditStillCurrent} from './phase3CleanupAuditRecheck.mjs';
 // Integration contract: read-only SQLite inventory shape -> recovery audit ->
 // post-hash recheck. No database or filesystem side effects.
 const path='1_1000_abcdef.pdf';
-const entry=()=>({id:1,household_id:1,relative_path:path,removed_at:'2026-10-01 00:00:00',
+const entry=()=>({id:1,created_at:'2026-10-01 00:00:00',household_id:1,relative_path:path,removed_at:'2026-10-01 00:00:00',
  sha256:'a'.repeat(64),mime_type:'application/pdf',document_name:'Bon',
  document_type:'receipt',entry_id:null,snapshot_complete:1,state:'planned'});
 const inventory=()=>({read_only:true,householdId:1,journal:[entry()],retention:[entry()],documents:[]});
