@@ -1,0 +1,46 @@
+'use strict';
+// Isolated v2 binary manifest codec. No IndexedDB, UI or production integration.
+(function(root,factory){const api=factory();if(typeof module!=='undefined'&&module.exports)module.exports=api;if(root)root.BackupV4BinaryManifest=api;})(typeof window!=='undefined'?window:null,function(){
+ const VERSION=2,MAX_FILES=200,MAX_TOTAL=24*1024*1024;
+ const rules={photos:{count:100,each:5*1024*1024,total:12*1024*1024,types:new Set(['image/jpeg','image/png','image/webp','image/gif','image/bmp'])},documents:{count:100,each:1024*1024,total:12*1024*1024,types:new Set(['text/csv','text/plain','application/vnd.ms-excel',''])}};
+ const hex=bytes=>Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
+ const idOk=(id,kind)=>kind==='photos'?Number.isSafeInteger(id)&&id>0:typeof id==='string'&&/^[a-zA-Z0-9_-]{1,128}$/.test(id);
+ function create({crypto}={}){
+  if(!crypto||!crypto.subtle||typeof crypto.subtle.digest!=='function')throw Error('SHA-256 nicht verfügbar');
+  async function build(groups){
+   if(!groups||typeof groups!=='object'||Array.isArray(groups))throw Error('Ungültige Dateigruppen');
+   const manifest={version:VERSION,algorithm:'SHA-256',files:[]},seen=new Set();let grand=0;
+   for(const kind of ['photos','documents']){
+    const items=groups[kind],rule=rules[kind];
+    if(!Array.isArray(items)||items.length>rule.count)throw Error('Ungültige Dateianzahl');
+    let sum=0;
+    for(const item of items){
+     if(!item||!idOk(item.id,kind)||!item.blob||typeof item.blob.arrayBuffer!=='function'||!Number.isSafeInteger(item.blob.size)||item.blob.size<1||item.blob.size>rule.each)throw Error('Ungültige Datei');
+     const key=kind+':'+item.id;
+     if(seen.has(key))throw Error('Doppelte Datei-ID');seen.add(key);
+     const type=item.blob.type;
+     if(!rule.types.has(type))throw Error('Nicht unterstützter Dateityp');
+     sum+=item.blob.size;grand+=item.blob.size;
+     if(sum>rule.total||grand>MAX_TOTAL||manifest.files.length>=MAX_FILES)throw Error('Dateien insgesamt zu groß');
+     const buffer=await item.blob.arrayBuffer();
+     if(buffer.byteLength!==item.blob.size)throw Error('Datei während Prüfung verändert');
+     const sha256=hex(await crypto.subtle.digest('SHA-256',buffer));
+     manifest.files.push({kind,id:item.id,type,size:buffer.byteLength,sha256});
+    }
+   }
+   return manifest;
+  }
+  async function verify(manifest,groups){
+   if(!manifest||manifest.version!==VERSION||manifest.algorithm!=='SHA-256'||!Array.isArray(manifest.files))throw Error('Ungültiges Manifest');
+   const rebuilt=await build(groups);
+   if(rebuilt.files.length!==manifest.files.length)throw Error('Manifest stimmt nicht überein');
+   for(let i=0;i<rebuilt.files.length;i++){
+    const a=rebuilt.files[i],b=manifest.files[i];
+    if(!b||Object.keys(a).some(k=>a[k]!==b[k]))throw Error('Manifest stimmt nicht überein');
+   }
+   return true;
+  }
+  return Object.freeze({build,verify});
+ }
+ return Object.freeze({create,VERSION,MAX_FILES,MAX_TOTAL});
+});
