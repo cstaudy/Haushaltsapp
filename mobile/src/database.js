@@ -155,6 +155,23 @@ export async function listLocalCleanupJournal(householdId){
  await ensureLocalCleanupJournal(db);
  return db.getAllAsync('SELECT id,household_id,relative_path,removed_at,sha256,document_name,mime_type,document_type,entry_id,snapshot_complete,state,created_at FROM local_cleanup_journal WHERE household_id=? ORDER BY id',householdId);
 }
+// One consistent, read-only SQLite snapshot for the crash-recovery audit.
+// This deliberately returns references and journal rows across all households,
+// because a file path can be shared even when the UI is scoped to one household.
+export async function readLocalCleanupAuditInventory(householdId){
+ if(!Number.isSafeInteger(householdId)||householdId<=0)throw Error('Ungültiger Haushalt');
+ const db=await ensureDocumentsTable();
+ await ensureLocalDocumentRetentionTable(db);
+ await ensureLocalCleanupJournal(db);
+ let inventory;
+ await db.withExclusiveTransactionAsync(async tx=>{
+  const journal=await tx.getAllAsync('SELECT id,household_id,relative_path,removed_at,sha256,document_name,mime_type,document_type,entry_id,snapshot_complete,state,created_at FROM local_cleanup_journal ORDER BY id');
+  const retention=await tx.getAllAsync('SELECT household_id,relative_path,removed_at,document_name,mime_type,document_type,entry_id,sha256 FROM local_document_retention ORDER BY id');
+  const documents=await tx.getAllAsync('SELECT household_id,relative_path FROM local_documents ORDER BY id');
+  inventory={householdId,journal,retention,documents,read_only:true};
+ });
+ return inventory;
+}
 export async function planLocalCleanup(householdId,relativePath,expectedSnapshot){
  if(!Number.isSafeInteger(householdId)||householdId<=0||typeof relativePath!=='string'||!/^([1-9]\d*)_\d+_[a-z0-9]{6,40}\.(?:pdf|jpg|png)$/.test(relativePath)||!relativePath.startsWith(householdId+'_'))
   throw Error('Ungültiger Bereinigungspfad');
