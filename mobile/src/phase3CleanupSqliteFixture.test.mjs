@@ -107,3 +107,11 @@ test('SQLite wrong household reference still blocks cleanup',()=>{
   assert.equal(result.afterDecisions[0].reason,'active_reference');
  }finally{db.close()}
 });
+
+test('SQLite replacement journal row with unchanged snapshot fails identity recheck',()=>{
+ const db=fixture();try{
+  const result=check(db,d=>d.prepare('UPDATE local_cleanup_journal SET id=? WHERE id=?').run(2,1));
+  assert.equal(result.verified,false);
+  assert.equal(result.afterDecisions[0].action,'keep_original');
+ }finally{db.close()}
+});
