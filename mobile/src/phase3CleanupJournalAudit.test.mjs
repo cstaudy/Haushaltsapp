@@ -14,6 +14,15 @@ test('duplicate original or quarantine inventory blocks recovery',()=>{
 });
 test('unknown references fail closed',()=>assert.equal(run({documents:[{}]})[0].reason,'incomplete_references'));
 test('missing inventory rejects the audit',()=>assert.throws(()=>run({quarantineNames:null}),/Unvollständige/));
-test('duplicate journal rows are flagged',()=>assert.equal(run({journal:[item(),item()]})[1].reason,'duplicate_journal'));
+test('duplicate journal rows block every copy',()=>assert.deepEqual(run({journal:[item(),item()]}).map(x=>x.reason),['duplicate_journal','duplicate_journal']));
 test('missing retention row blocks recovery',()=>assert.equal(run({retention:[]})[0].reason,'changed_retention'));
 test('unknown state cannot authorize any action',()=>assert.equal(run({journal:[{...item(),state:'unknown'}]})[0].action,'manual_review'));
+test('duplicate journal paths across households block cleanup',()=>{
+ assert.equal(run({journal:[item(),{...item(),household_id:2} ]})[0].reason,'duplicate_journal');
+});
+test('malformed retention row blocks all recovery decisions',()=>{
+ assert.equal(run({retention:[item(),{relative_path:null} ]})[0].reason,'incomplete_retention');
+});
+test('malformed journal row fails closed',()=>{
+ assert.throws(()=>run({journal:[item(),{}]}),/Unvollständiges Bereinigungsjournal/);
+});
