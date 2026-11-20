@@ -25,11 +25,11 @@ Ein Einstiegspunkt vom Repository-Stammverzeichnis:
 node backend/phase2-check.cjs
 ```
 
-Voraussetzung: vollständiger Checkout dieses Branches und Node.js 22+. Keine npm-Installation für den Backend-Testlauf erforderlich. Der Starter ruft **zehn Backend-Testdateien** und **zwölf reine mobile Node-Vertragstestdateien (einschließlich Phase-3-Mapping, Konten, Monatsbudgets, Belegmetadaten, Migrations-Dry-Run und Zielbestandsprüfung)** getrennt auf. Die Backend-Tests setzen ihre eigenen temporären `DB_PATH`-Werte; der Starter entfernt ein geerbtes `DB_PATH` und einige Pilot-Konfigurationsvariablen. **Keine** Verbindung zu Render oder einer produktiven Datenbank, keine GitHub-Actions-Minuten.
+Voraussetzung: vollständiger Checkout dieses Branches und Node.js 22+. Keine npm-Installation für den Backend-Testlauf erforderlich. Der Starter ruft **zehn Backend-Testdateien** und **dreizehn reine mobile Node-Vertragstestdateien (einschließlich Phase-3-Mapping, Konten, Monatsbudgets, Belegmetadaten, Migrations-Dry-Run, Zielbestandsprüfung und lokalem Dateikatalog)** getrennt auf. Die Backend-Tests setzen ihre eigenen temporären `DB_PATH`-Werte; der Starter entfernt ein geerbtes `DB_PATH` und einige Pilot-Konfigurationsvariablen. **Keine** Verbindung zu Render oder einer produktiven Datenbank, keine GitHub-Actions-Minuten.
 
 Freigabegate:
 1. **Backend HTTP/SQLite:** alle zehn Dateien lokal tatsächlich ausgeführt, Exitcode 0, Testprotokoll gesichert.
-2. **Mobile Vertragslogik:** alle sechs Dateien tatsächlich ausgeführt, Exitcode 0; frühere 25/25 sind ein separater historischer Nachweis.
+2. **Mobile Vertragslogik:** alle dreizehn Dateien tatsächlich ausgeführt, Exitcode 0; frühere 25/25 sind ein separater historischer Nachweis.
 3. **Gerätetest:** zwei Geräte bzw. Sessions, Kontentrennung, Berechtigungsentzug, Offline-Wiederanlauf, Quittungen nach verlorenem HTTP-Response und manuelle Konfliktauflösung.
 4. **Sicherheits-/Betriebsfreigabe:** keine echten Finanzdaten, bis HTTPS, Kontenfreigabe, Backup-/Restore- und Löschkonzept sowie Altkundenstrategie ausdrücklich abgenommen sind.
 
@@ -109,3 +109,10 @@ Freigabegate:
 - Neu: `mobile/src/phase3MigrationDestination.test.mjs` mit 14 Node-Vertragstests. **14/14 direkte Verhaltensprüfungen** bestanden. Der reguläre Node-Lauf bleibt offen.
 - Das Ergebnis hat immer `can_apply:false` und fordert verifiziertes Backup und Restore-Test. Es ist keine automatische Konfliktauflösung, kein Restore-Test und keine schreibende Migration.
 - Offline-Starter: **10 Backend- und 12 mobile Testdateien**.
+
+## Zusatzprüfung 3.6 – lokaler Dateikatalog „Mein Speicher“ (20.11.2026)
+
+- `mobile/src/phase3LocalStorageCatalog.mjs` bleibt ein rein schreibgeschützter Metadatenvertrag: keine Zugriffe auf das Dateisystem, keine UI-Freischaltung und keine automatischen Exporte.
+- UTC-Zeitstempel werden nun einschließlich tatsächlichem Kalendertag und höchstens drei Millisekunden-Nachkommastellen geprüft. Ungültige Datumsangaben werden konservativ abgewiesen.
+- `mobile/src/phase3LocalStorageCatalog.test.mjs` enthält jetzt 16 synthetische Testfälle (vorher 13); **16/16 dieses isolierten Moduls lokal mit Node.js 22 bestanden**. Der vollständige 10-Backend-/13-Mobile-Teststarter und Gerätetests bleiben unbestätigt.
+- `backend/phase2-check.cjs` enthält den Katalogtest nun im gemeinsamen Offline-Testlauf. Kein Merge, keine Migration, kein Deployment, keine Kosten.
