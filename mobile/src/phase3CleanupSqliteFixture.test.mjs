@@ -122,3 +122,25 @@ test('SQLite journal creation timestamp mutation invalidates recheck',()=>{
   assert.equal(result.verified,false);
  }finally{db.close()}
 });
+
+test('SQLite journal deletion during hash verification fails closed',()=>{
+ const db=fixture();try{
+  const result=check(db,d=>d.prepare('DELETE FROM local_cleanup_journal WHERE id=?').run(1));
+  assert.equal(result.verified,false);
+  assert.equal(result.afterDecisions.length,0);
+ }finally{db.close()}
+});
+test('SQLite unexpected second original copy fails closed',()=>{
+ const db=fixture();try{
+  const result=check(db,()=>{},[path,path],[]);
+  assert.equal(result.verified,false);
+  assert.equal(result.afterDecisions[0].reason,'ambiguous_inventory');
+ }finally{db.close()}
+});
+test('SQLite quarantine appearance alongside original fails closed',()=>{
+ const db=fixture();try{
+  const result=check(db,()=>{},[path],[path]);
+  assert.equal(result.verified,false);
+  assert.equal(result.afterDecisions[0].reason,'duplicate_copies');
+ }finally{db.close()}
+});
