@@ -5,6 +5,7 @@ import * as SecureStore from 'expo-secure-store';
 import {planPendingConflicts} from './phase2ConflictPlanner.mjs';
 import {assertSafeManualRebase} from './phase2ManualRebaseGuard.mjs';
 import {dependentMutationIds} from './phase2ReplayDependencies.mjs';
+import {blockReplayAtConflict} from './phase2ReplayConflictOrder.mjs';
 import {assertSameRebasedChange} from './phase2RebasePayloadGuard.mjs';
 let connection;
 const activeSyncs=new Map();
@@ -210,13 +211,7 @@ export async function syncPending(owner,api){
     }
     seenMutations.add(entryKey);
    }
-   if(knownConflicts.has(item.id)){
-    // The conflicting request itself cannot replay; subsequent changes to
-    // this entry must also wait. Earlier requests remain eligible.
-    if(entryKey)blockedEntries.add(entryKey);
-    continue;
-   }
-   if(entryKey&&blockedEntries.has(entryKey))continue;
+   if(blockReplayAtConflict(item,entryKey,knownConflicts,blockedEntries))continue;
    try{
     if(item.kind==='personal')await api.addPersonalEntry(item.payload);
     else if(item.kind==='household')await api.addHouseholdEntry(item.household_id,item.payload);
