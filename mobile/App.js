@@ -7,6 +7,7 @@ import * as Sharing from 'expo-sharing';
 import {File as ExpoFile} from 'expo-file-system';
 import * as Crypto from 'expo-crypto';
 import {verifyCopiedLocalFile} from './src/phase3CopiedFileVerification.mjs';
+import {verifyLocalFileBytes} from './src/phase3FileByteVerification.mjs';
 import {auditLocalReceiptInventory} from './src/phase3LocalReceiptAudit.mjs';
 import {receiptLocalName,validateReceiptSize,safeReceiptName} from './src/receiptFiles';
 import {StatusBar} from 'expo-status-bar';
@@ -43,7 +44,7 @@ const [entryAccount,setEntryAccount]=useState('none'),[accountBookingLinks,setAc
 const [bookingJournal,setBookingJournal]=useState([]);
 const [documentPreview,setDocumentPreview]=useState(null),[storedDocuments,setStoredDocuments]=useState([]),[receiptExpenses,setReceiptExpenses]=useState([]),[documentEntry,setDocumentEntry]=useState('none');
 const [pickedDocument,setPickedDocument]=useState(null),[loanTerm,setLoanTerm]=useState(''),[loanInterest,setLoanInterest]=useState(''),[loanStart,setLoanStart]=useState('');
-const [documentType,setDocumentType]=useState('loan');
+const [documentType,setDocumentType]=useState('receipt');
 const [loans,setLoans]=useState([]),[loanName,setLoanName]=useState(''),[loanRemaining,setLoanRemaining]=useState(''),[loanPayment,setLoanPayment]=useState(''),[loanDay,setLoanDay]=useState('1'),[setupStep,setSetupStep]=useState(0);
 const [accounts,setAccounts]=useState([]),[costs,setCosts]=useState([]),[bankName,setBankName]=useState(''),[accountName,setAccountName]=useState(''),[accountBalance,setAccountBalance]=useState(''),[costName,setCostName]=useState(''),[costAmount,setCostAmount]=useState(''),[costDay,setCostDay]=useState('1');
 const [entryType,setEntryType]=useState('expense'),[amount,setAmount]=useState(''),[description,setDescription]=useState(''),[budgetCategory,setBudgetCategory]=useState(null),[budgetAmount,setBudgetAmount]=useState('');
@@ -141,7 +142,23 @@ async function inspectOrphanReceipts(){
  // Until crash recovery is transactional, only offer a read-only report.
  await inspectLocalStorage();
 }
-async function openLocalDocument(item){try{if(!safeReceiptName(item.relative_path))throw Error('Ungültiger Dateipfad');const uri=FileSystem.documentDirectory+'receipts/'+item.relative_path;if(!(await FileSystem.getInfoAsync(uri)).exists)throw Error('Datei ist nicht mehr vorhanden');if(item.mime_type==='application/pdf'){await Sharing.shareAsync(uri,{mimeType:item.mime_type})}else{setDocumentPreview({uri,name:item.name})}}catch(e){Alert.alert('Dokument öffnen',e.message)}}
+async function openLocalDocument(item){
+ try{
+  if(!household||!Number.isSafeInteger(item?.id)||!safeReceiptName(item.relative_path)||!item.relative_path.startsWith(String(household)+'_'))throw Error('Ungültige Dokumentreferenz');
+  const db=await getDb();
+  const stored=await db.getFirstAsync('SELECT id,name,mime_type,relative_path FROM local_documents WHERE id=? AND household_id=?',item.id,household);
+  if(!stored||stored.relative_path!==item.relative_path)throw Error('Dokument wurde verändert oder entfernt');
+  const uri=FileSystem.documentDirectory+'receipts/'+stored.relative_path;
+  const info=await FileSystem.getInfoAsync(uri);
+  if(!info.exists)throw Error('Datei ist nicht mehr vorhanden');
+  validateReceiptSize(info.size);
+  const bytes=await new ExpoFile(uri).bytes();
+  const digest=Array.from(new Uint8Array(await Crypto.digest(Crypto.CryptoDigestAlgorithm.SHA256,bytes)),v=>v.toString(16).padStart(2,'0')).join('');
+  await verifyLocalFileBytes({bytes,mimeType:stored.mime_type,expectedSha256:digest,hashSha256:async input=>Array.from(new Uint8Array(await Crypto.digest(Crypto.CryptoDigestAlgorithm.SHA256,input)),v=>v.toString(16).padStart(2,'0')).join('')});
+  if(stored.mime_type==='application/pdf')await Sharing.shareAsync(uri,{mimeType:stored.mime_type});
+  else setDocumentPreview({uri,name:stored.name});
+ }catch(e){Alert.alert('Dokument öffnen',e.message)}
+}
 async function removeLocalDocument(item){
  try{
   if(!household||!Number.isSafeInteger(item?.id)||!safeReceiptName(item.relative_path)||!item.relative_path.startsWith(String(household)+'_'))throw Error('Ungültige Dokumentreferenz');
