@@ -57,3 +57,10 @@ test('legacy incomplete original snapshot cannot pass post-hash recheck',()=>{
  assert.equal(check({beforeEntry:original,
   afterInventory:{read_only:true,householdId:1,journal:[original]}}),false);
 });
+
+test('missing or empty recovery rationale cannot count as verified',()=>{
+ for(const reason of [undefined,null,'']){
+  assert.equal(check({beforeDecision:{...decision,reason},
+   afterDecisions:[{...decision,reason}]}),false);
+ }
+});
