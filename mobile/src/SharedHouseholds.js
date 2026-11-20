@@ -3,6 +3,7 @@ import * as SecureStore from 'expo-secure-store';
 import * as Crypto from 'expo-crypto';
 import {View,Text,TextInput,Pressable,Alert,StyleSheet,AppState} from 'react-native';
 import {createHouseholdApi} from './householdApi';
+import {assertSafeManualRebase} from './phase2ManualRebaseGuard.mjs';
 import {enqueuePending,replacePending,discardPending,listPending,countPending,listSyncConflicts,syncPending,reconcilePending,reconcileReceipts,reviewPendingConflicts} from './pendingSync';
 const BASE_URL=process.env.EXPO_PUBLIC_API_URL||'http://127.0.0.1:8787';
 const phase2StatusLabels={eligible:'Version stimmt überein (keine Übertragung)',conflict:'Konflikt – manuell prüfen',blocked:'Gesperrt – Auftrag behalten',receipt_required:'Serverbestätigung erforderlich'};
@@ -140,7 +141,9 @@ async function inspectConflict(item){
 async function applyReviewedConflict(){
  const review=conflictReview;
  if(!review||!review.kind.endsWith('_update')||!review.current)throw new Error('Nur bestehende Änderungen können neu angewendet werden');
- const original=(await listPending(userId)).find(item=>item.id===review.requestId&&item.kind===review.kind);
+ const queue=await listPending(userId);
+ assertSafeManualRebase(queue,review.requestId);
+ const original=queue.find(item=>item.id===review.requestId&&item.kind===review.kind);
  if(!original)throw new Error('Der offene Auftrag ist nicht mehr vorhanden');
  // Compare-and-swap against a fresh authorized snapshot, not the earlier displayed version.
  const snapshot=await api.getSyncSnapshot();
