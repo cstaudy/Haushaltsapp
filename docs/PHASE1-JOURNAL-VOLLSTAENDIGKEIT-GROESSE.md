@@ -13,7 +13,7 @@ Drei Tests wurden an `tests/backup-v4-journal.test.cjs` angehängt (Commit `4c66
 
 Alle drei Fälle müssen vor dem Öffnen der IndexedDB abbrechen.
 
-**Ausführungsstatus: Die drei neuen Tests wurden noch nicht ausgeführt.** Die bisher nachgewiesenen 8 Journal-Mock-Tests und 5 gesonderten Transaktionsfehler-Tests bleiben davon getrennt. Kein CI- oder Browsertest durchgeführt.
+**Ausführungsstatus (20.11.2026): Alle 11 Journal-Mock-Tests lokal mit Node.js bestanden, 0 fehlgeschlagen.** Befehl: `node --test /mnt/data/journalcheck/tests/backup-v4-journal.test.cjs`. Die Dateien wurden manuell aus den GitHub-Inhalten nachgebildet; kein automatischer Bytevergleich mit GitHub, kein CI- oder Browsertest. Die fünf gesonderten Transaktionsfehler-Tests sind nicht Bestandteil dieser 11.
 
 ## Bekannte Grenzen
 
