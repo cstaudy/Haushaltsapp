@@ -73,13 +73,14 @@ async function importDocument(){
  const folder=FileSystem.documentDirectory+'receipts/';
  const filename=receiptLocalName(household,Date.now(),Math.random().toString(36).slice(2).padEnd(6,'0'),mime);
  const destination=folder+filename;
- let committed=false;
+ let committed=false,copyAttempted=false;
  try{
   const source=await FileSystem.getInfoAsync(pickedDocument.uri);
   if(!source.exists)throw Error('Quelldatei nicht vorhanden');
   const expectedSize=validateReceiptSize(source.size);
   await FileSystem.makeDirectoryAsync(folder,{intermediates:true});
   if((await FileSystem.getInfoAsync(destination)).exists)throw Error('Dateiname bereits vorhanden');
+  copyAttempted=true;
   await FileSystem.copyAsync({from:pickedDocument.uri,to:destination});
   const copied=await FileSystem.getInfoAsync(destination);
   if(!copied.exists||copied.size!==expectedSize)throw Error('Dateikopie unvollständig');
@@ -88,7 +89,7 @@ async function importDocument(){
   setPickedDocument(null);setDocumentEntry('none');await refresh();
   Alert.alert('Gespeichert','Dokument lokal gespeichert. Es wurde keine neue Ausgabe gebucht.');
  }catch(e){
-  if(!committed)try{await FileSystem.deleteAsync(destination,{idempotent:true})}catch(_cleanupError){}
+  if(copyAttempted&&!committed)try{await FileSystem.deleteAsync(destination,{idempotent:true})}catch(_cleanupError){}
   Alert.alert('Dokument speichern',e.message);
  }
 }
