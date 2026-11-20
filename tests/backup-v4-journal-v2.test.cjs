@@ -1,0 +1,13 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict');
+const {valid,create,DB}=require('../public-demo/backup-v4-journal-v2.js');
+const record=()=>({version:2,status:'pending',id:'run_1',snapshots:{household:{current:null,previous:null,archive:null},photos:'staged',documents:'staged'}});
+test('valid pending journal accepted',()=>assert.doesNotThrow(()=>valid(record())));
+test('valid cleanup journal accepted',()=>{const r=record();r.status='cleanup';assert.doesNotThrow(()=>valid(r))});
+test('V1 journal rejected',()=>{const r=record();r.version=1;assert.throws(()=>valid(r),/Ungültiges/)});
+test('unknown fields and invalid ID rejected',()=>{const r=record();r.extra=true;assert.throws(()=>valid(r),/Ungültiges/);const b=record();b.id='../x';assert.throws(()=>valid(b),/Ungültiges/)});
+test('binary payload rejected',()=>{const r=record();r.snapshots.household.data=new Blob(['secret']);assert.throws(()=>valid(r),/nicht unterstützte/)});
+test('cyclic snapshot rejected',()=>{const r=record();r.snapshots.household.self=r.snapshots.household;assert.throws(()=>valid(r),/Zyklen/)});
+test('large snapshot rejected',()=>{const r=record();r.snapshots.household.data='x'.repeat(1048577);assert.throws(()=>valid(r),/zu groß/)});
+test('missing IndexedDB rejected',()=>assert.throws(()=>create(),/IndexedDB/));
+test('V2 database is separate from V1',()=>assert.equal(DB,'haushaltsapp-demo-restore-journal-v2'));
