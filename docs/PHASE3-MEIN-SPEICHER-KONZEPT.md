@@ -330,3 +330,9 @@ Vor einer tatsächlichen Löschfreigabe wären zusätzlich ein dauerhaftes Lösc
 `phase3CleanupFileMetadata.mjs` stellt die reine Funktion `hasValidCleanupFileMetadata` bereit. Sie akzeptiert ausschließlich einen 64-stelligen kleingeschriebenen SHA-256-Hexwert und passende Dateiendung/MIME-Kombinationen (PDF/JPG/PNG). Sowohl `planLocalCleanup` (innerhalb der exklusiven SQLite-Transaktion, vor dem INSERT) als auch `auditCleanupJournal` verwenden dieselbe Prüfung. Damit werden ungültige Metadaten bereits vor einem neuen Bereinigungsauftrag abgewiesen und bei alten Aufträgen konservativ als `manual_review` angezeigt.
 
 Vier neue Node-Tests sind in `backend/phase2-check.cjs` registriert. **Tatsächlich lokal ausgeführt und bestanden:** die vier Tests der neuen reinen Hilfsfunktion, anhand einer in den lokalen Testcontainer übertragenen Kopie. **Nicht ausgeführt:** die gesamte Repository-Testsuite, SQLite-Integration und Expo-/Smartphone-Test. Es wurden keine GitHub Actions gestartet. Automatische Quarantäne und Löschung bleiben deaktiviert.
+
+## Dateinamenvalidierung und einheitliche Inventurprüfung
+
+Die gemeinsam genutzte Funktion `hasValidCleanupFileMetadata` prüft nun zusätzlich das **vollständige** lokale Dateinamensformat `<householdId>_<timestamp>_<random>.(pdf|jpg|png)` und weist Pfadtraversierung, Verzeichnispfade und ungültige Namensbestandteile zurück. Die schreibgeschützte Journalprüfung ermittelt fehlerhafte Dateilisten-Einträge einmal vor der Klassifikation aller Aufträge und behandelt betroffene Aufträge konservativ als `manual_review`. Ein weiterer Regressionstest deckt Pfadtraversierung und ungültige Namen ab.
+
+**Lokal tatsächlich ausgeführt:** vier gezielte Node-Tests einer manuell übertragenen Kopie der Metadatenfunktion, alle bestanden. Das ist **kein** vollständiger Testlauf des Repository-Quellstands und kein Smartphone-Test. Automatische Quarantäne und Löschung bleiben deaktiviert.
