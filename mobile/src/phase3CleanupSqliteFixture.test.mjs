@@ -213,3 +213,24 @@ test('async inventory reader rejects SQL errors instead of returning partial dat
   await assert.rejects(readCleanupAuditRows(tx,1),/no such table/i);
  }finally{db.close()}
 });
+
+test('async production reader and audit classify actual SQLite rows without writes',async()=>{
+ const db=fixture();try{
+  const tx={getAllAsync:async sql=>db.prepare(sql).all()};
+  const before=db.prepare('SELECT total_changes() AS n').get().n;
+  const inventory=await readCleanupAuditRows(tx,1);
+  const decisions=auditCleanupInventory(inventory,{originalNames:[path],quarantineNames:[]});
+  assert.equal(decisions.length,1);
+  assert.deepEqual(decisions[0],{path,action:'keep_original',reason:'move_not_started'});
+  assert.equal(db.prepare('SELECT total_changes() AS n').get().n,before);
+ }finally{db.close()}
+});
+test('async production reader preserves cross-household active references in audit',async()=>{
+ const db=fixture();try{
+  db.prepare('INSERT INTO local_documents(household_id,relative_path) VALUES(?,?)').run(2,path);
+  const inventory=await readCleanupAuditRows({getAllAsync:async sql=>db.prepare(sql).all()},1);
+  const decisions=auditCleanupInventory(inventory,{originalNames:[path],quarantineNames:[]});
+  assert.equal(decisions[0].action,'keep_original');
+  assert.equal(decisions[0].reason,'active_reference');
+ }finally{db.close()}
+});
