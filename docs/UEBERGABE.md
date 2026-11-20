@@ -1,5 +1,9 @@
 # Projektübergabe – immer aktuell halten
 
+
+**GitHub-CI-Nachtrag (20.11.2026):** Auf PR #37 meldeten **Phase 1 isolated backup tests** (Run `44696395203`) sowie **Project quality checks** (Run `44696395164`) jeweils `failure`. Die einzelnen Jobs liefern `steps: null`; die Log-Abrufe ergeben 404 `BlobNotFound`. Ein konkreter Test- oder Codefehler ist damit **nicht** nachgewiesen; ein grüner CI-Status ebenso wenig. Die reale Browser- und iPhone-Abnahme bleibt offen.
+
+
 > **Phase 1 – isolierter Staging-Browsertest vorbereitet (20.11.2026):** [PHASE1-BINAER-STAGING-BROWSERTEST-VORBEREITET.md](PHASE1-BINAER-STAGING-BROWSERTEST-VORBEREITET.md). Neuer Test nur mit eigener IndexedDB und fiktiven Dateien: Schreiben, Reload, SHA-256-/Metadaten-Readback, Manipulations-/Löschschutz und Bereinigung. Drei statische Testfälle im V8-kompatiblen Prüf-Harness gegen den gespeicherten GitHub-Inhalt bestanden (3/3); isolierter Workflow für Phase-1-PRs ergänzt, aber **kein realer Browser-, vollständiger Node-/CI- oder iPhone-Test nachgewiesen**. `main`/Render unverändert; Phase 1 offen.
 
 
