@@ -74,6 +74,11 @@ test('two devices: stale edits and deletes never overwrite newer versions; retri
     const deletion={request_id:id(),expected_version:3};
     assert.equal((await call('POST',endpoint+'/delete',deviceA,deletion)).status,200,'versioned delete works with strict mode enabled');
     assert.equal((await call('POST',endpoint+'/delete',deviceA,deletion)).status,200,'lost delete response safe to retry in strict mode');
+    const receipts=await call('POST','/sync/receipts',deviceA,{
+     request_ids:[staleStrictDelete.request_id,deletion.request_id]
+    });
+    assert.equal(receipts.status,200);
+    assert.deepEqual(receipts.data.acknowledged,[deletion.request_id],'only committed strict-mode delete has a receipt');
    }finally{
     if(previousStrict===undefined)delete process.env.PHASE2_REQUIRE_VERSIONED_DELETES;
     else process.env.PHASE2_REQUIRE_VERSIONED_DELETES=previousStrict;
