@@ -519,3 +519,12 @@ Ausgeführt:
 Die asynchrone Produktionsfunktion `readCleanupAuditRows` verwendet `checkedRows` unmittelbar nach **jedem** SELECT. Fehlerhafte Journalzeilen verhindern somit das Lesen von Aufbewahrung und Dokumenten; fehlerhafte Aufbewahrungszeilen verhindern das Lesen der Dokumente. Die separate Testsuite enthält zwei zusätzliche Abbruchtests.
 
 Ein **isolierter** lokaler Node-Test mit einer abgeglichenen Kopie des geänderten Lesehelfers prüfte die beiden neuen Abbruchfälle und den gültigen Dreifach-Leseweg: **3/3 bestanden, 0 fehlgeschlagen**. Für diesen isolierten Test wurden vereinfachte SELECT-Konstanten und ein Mock-Adapter verwendet; er ist ausdrücklich **kein vollständiger Lauf der eingecheckten Testdateien**. GitHub Actions, Expo-SQLite und Smartphone wurden nicht ausgeführt; automatische Löschung bleibt deaktiviert.
+
+## Lokaler Regressionstest: 47 bestanden (21. November 2026)
+
+Nach Synchronisierung der lokalen Kopie von `phase3CleanupAuditRead.mjs` mit der unmittelbaren Zeilenprüfung wurden auch die zwei zuletzt eingecheckten Abbruchtests in der lokalen Lesertestsuite ergänzt und ausgeführt. Gemeinsam mit den drei vorhandenen lokalen Audit-/SQLite-Testsuiten meldete Node.js v22.16.0: **47 Tests, 47 bestanden, 0 fehlgeschlagen**.
+
+Befehl:
+`node --test /tmp/haushalt-readcheck/phase3CleanupAuditRead.test.mjs /tmp/haushalt-sqlite/phase3CleanupSqliteFixture.test.mjs /tmp/haushalt-integration/phase3CleanupAuditIntegration.test.mjs /tmp/phase3-check-live/phase3CleanupAuditRecheck.test.mjs`
+
+**Einschränkung:** Die älteren drei Testsuiten sind teilweise manuell synchronisierte lokale Arbeitskopien; der komplette Repository-Testlauf `backend/phase2-check.cjs` wurde nicht ausgeführt. Die vollständige aktuelle GitHub-SQLite-Fixture enthält zusätzliche Fälle, die nicht alle in dieser lokalen Kopie enthalten sind. Keine GitHub Actions, kein Smartphone-Test, keine automatische Löschung.
