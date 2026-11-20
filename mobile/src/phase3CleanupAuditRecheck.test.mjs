@@ -5,15 +5,15 @@ const entry={household_id:1,relative_path:'1_1000_abcdef.pdf',removed_at:'2026-1
  sha256:'a'.repeat(64),mime_type:'application/pdf',document_name:'Bon',
  document_type:'receipt',entry_id:null,state:'planned',snapshot_complete:1};
 const decision={path:entry.relative_path,action:'keep_original',reason:'move_not_started'};
-const check=(changes={})=>current({beforeEntry:entry,afterInventory:{read_only:true,journal:[{...entry}]},
+const check=(changes={})=>current({beforeEntry:entry,afterInventory:{read_only:true,householdId:1,journal:[{...entry}]},
  beforeDecision:decision,afterDecisions:[{...decision}],...changes});
 test('unchanged journal snapshot and decision pass diagnostic recheck',()=>assert.equal(check(),true));
 test('duplicate journal paths across households fail closed',()=>{
- assert.equal(check({afterInventory:{read_only:true,journal:[entry,{...entry,household_id:2}]}}),false);
+ assert.equal(check({afterInventory:{read_only:true,householdId:1,journal:[entry,{...entry,household_id:2}]}}),false);
 });
 test('state and metadata changes fail closed',()=>{
  for(const changed of [{state:'quarantined'},{sha256:'b'.repeat(64)},{snapshot_complete:0},{document_name:'Changed'}])
-  assert.equal(check({afterInventory:{read_only:true,journal:[{...entry,...changed}]}}),false);
+  assert.equal(check({afterInventory:{read_only:true,householdId:1,journal:[{...entry,...changed}]}}),false);
 });
 test('recovery reason change fails even when action stays unchanged',()=>{
  assert.equal(check({afterDecisions:[{...decision,reason:'active_reference'}]}),false);
@@ -22,7 +22,7 @@ test('missing evidence and duplicate decisions fail closed',()=>{
  assert.equal(check({afterDecisions:[]}),false);
  assert.equal(check({afterDecisions:[decision,decision]}),false);
  assert.equal(check({afterInventory:{read_only:false,journal:[entry]}}),false);
- assert.equal(check({afterInventory:{read_only:true,journal:[]}}),false);
+ assert.equal(check({afterInventory:{read_only:true,householdId:1,journal:[]}}),false);
 });
 
 test('mismatched original decision path cannot be verified',()=>{
@@ -32,4 +32,12 @@ test('manual review and completed purge can never count as verified bytes',()=>{
  for(const action of ['manual_review','complete','delete','restore'])
   assert.equal(check({beforeDecision:{...decision,action},
    afterDecisions:[{...decision,action}]}),false,action);
+});
+
+test('wrong household inventory cannot verify a different household file',()=>{
+ assert.equal(check({afterInventory:{read_only:true,householdId:2,journal:[entry]}}),false);
+ assert.equal(check({afterInventory:{read_only:true,journal:[entry]}}),false);
+});
+test('invalid original household id is rejected',()=>{
+ assert.equal(check({beforeEntry:{...entry,household_id:0}}),false);
 });
