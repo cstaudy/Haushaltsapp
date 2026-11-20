@@ -42,3 +42,8 @@ test('crash recovery browser page holds isolated Web Lock for both recovery path
  assert.match(html,/BackupV4Recovery\.recover\(\{adapters:adapters\(\),journal:j,lock:recoveryLock\(\)\}\)/);
  assert.match(html,/BackupV4Recovery\.recover\(\{adapters:failing,journal:j,lock:recoveryLock\(\)\}\)/);
 });
+
+test('crash test preparation and cleanup use same exclusive lock as recovery',()=>{
+ assert.match(html,/getElementById\('prepare'\)\.onclick=\(\)=>run\('Simulierter Abbruch vorbereitet',\(\)=>recoveryLock\(\)\.run\(async\(\)=>\{/);
+ assert.match(html,/getElementById\('cleanup'\)\.onclick=\(\)=>run\('Isolierte Testdaten gelöscht',\(\)=>recoveryLock\(\)\.run\(async\(\)=>\{/);
+});
