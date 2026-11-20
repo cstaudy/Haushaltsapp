@@ -119,6 +119,14 @@ test('read-only sync contract isolates two households, redacts private details, 
   assert.deepEqual((await call('POST','/sync/receipts',a,{request_ids:[privateUpdate]})).body.acknowledged,[privateUpdate]);
   assert.deepEqual((await call('POST','/sync/receipts',member,{request_ids:[privateUpdate]})).body.acknowledged,[]);
 
+  // A request ID is not a capability token: another account must never see
+  // the owner's successful update receipt, even when the ID is known.
+  assert.deepEqual((await call('POST','/sync/receipts',outsider,{request_ids:[privateUpdate]})).body.acknowledged,[]);
+  assert.deepEqual((await call('POST','/sync/receipts',b,{request_ids:[privateUpdate]})).body.acknowledged,[]);
+  const deniedOtherHousehold=await call('PATCH',`/households/${householdA}/entries/${privateEntryId}`,b,{
+   request_id:id(),expected_version:2,amount_cents:9999
+  });
+  assert.equal(deniedOtherHousehold.status,403);
   const memberId=(await call('GET','/me',member)).body.id;
   assert.equal((await call('DELETE',`/households/${householdA}/members/${memberId}`,a)).status,200);
   const revoked=await call('GET','/sync/snapshot',member);
