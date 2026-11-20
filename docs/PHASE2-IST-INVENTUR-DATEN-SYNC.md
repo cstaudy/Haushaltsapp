@@ -295,3 +295,9 @@ Die Inventur basiert auf eingesehenen Quelldateien `backend/server.js`, `backend
 - `backend/concurrent-changes.test.js` fragt nach einem abgewiesenen veralteten Löschauftrag und einem erfolgreichen versionsgeschützten Löschauftrag beide Request-IDs gemeinsam über `POST /sync/receipts` ab.
 - Erwartet wird ausschließlich die Request-ID des erfolgreich gespeicherten Löschauftrags. Der vorherige 409-Auftrag darf keine Quittung erhalten. Der Test wird für persönliche und gemeinsame Buchungen durchlaufen.
 - **Backend-Integrationstest noch nicht ausgeführt.** Keine Änderung an Produktionsdaten, Render-Konfiguration oder GitHub-Plan; kein Merge/Deployment.
+
+## 41. Wiederholter lokaler Vertragstest und statische Strict-DELETE-Prüfung (20.11.2026)
+
+- Die sechs lokal vorhandenen mobilen Phase-2-Node-Testdateien wurden erneut unter Node.js 22.16.0 ausgeführt: **25/25 bestanden, 0 fehlgeschlagen**. Protokoll im Chat-Artefakt `phase2-mobile-tests-latest.txt`.
+- Direkt auf dem GitHub-Branch geprüft: `backend/server.js` enthält exakt zwei optionale `PHASE2_REQUIRE_VERSIONED_DELETES==='1'`-Sperren für die alten direkten Löschrouten und zwei versionsgeschützte `deleteOnce`-Aufrufe. `backend/concurrent-changes.test.js` enthält die Fälle für persönliche und gemeinsame Buchungen, Schutzmodus `0`/`1`, veraltete Version, Erfolgsquittung und Rücksetzung der Test-Umgebungsvariable.
+- Diese Quelltextprüfung ist **kein** Backend-Testlauf. Der vollständige Backend-Integrationstest mit isolierter SQLite-Datenbank ist weiterhin ausstehend. Kein Merge/Deployment und keine produktive Änderung.
