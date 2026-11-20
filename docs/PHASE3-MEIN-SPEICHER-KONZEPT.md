@@ -543,3 +543,9 @@ Befehl:
 `node --test /tmp/haushalt-sqlite/phase3CleanupSqliteFixture.test.mjs /tmp/haushalt-readcheck/phase3CleanupAuditRead.test.mjs /tmp/haushalt-integration/phase3CleanupAuditIntegration.test.mjs /tmp/phase3-check-live/phase3CleanupAuditRecheck.test.mjs`
 
 **Grenzen:** Die lokalen Testsuiten sind weiterhin teils manuell synchronisierte Kopien; die vollständige aktuelle GitHub-Fixture und der Projekt-Testläufer wurden nicht vollständig ausgeführt. Kein Expo-SQLite-Gerätetest, keine GitHub Actions, kein Merge und keine automatische Löschung.
+
+## Async-SQLite-Reread: Identitätswechsel und Haushaltskollision
+
+Zwei weitere Tests in `phase3CleanupSqliteFixture.test.mjs` prüfen die vollständige Kette `readCleanupAuditRows → auditCleanupInventory → isCleanupAuditStillCurrent` bei konkurrierenden Datenbankänderungen. (1) Die Journal-`id` wird zwischen zwei Lesevorgängen ersetzt; selbst bei identischer `keep_original`-Entscheidung muss der Recheck `false` liefern. (2) Ein zweiter Journaleintrag aus einem anderen Haushalt mit demselben Pfad erscheint; die neue Entscheidung muss `duplicate_journal` sein und der Recheck ebenfalls `false`.
+
+**Ausführungsstatus:** Diese beiden neu eingecheckten Tests wurden noch nicht ausgeführt. Der letzte lokal dokumentierte Lauf mit **50/50** Tests liegt vor diesen Ergänzungen und verwendet teilweise manuell synchronisierte Arbeitskopien. Der vollständige Projekt-Testlauf und der Smartphone-Test bleiben offen; keine GitHub Actions, kein Merge und keine automatische Löschung.
