@@ -41,6 +41,11 @@ export function auditCleanupJournal({householdId,journal,retention,documents,ori
   if(journalCounts.get(path)!==1){result.push(Object.freeze({path,action:'manual_review',reason:'duplicate_journal'}));continue;}
   if(unknownRetention){result.push(Object.freeze({path,action:'manual_review',reason:'incomplete_retention'}));continue;}
   if(unknownReferences){result.push(Object.freeze({path,action:'manual_review',reason:'incomplete_references'}));continue;}
+  // A terminal purge claim is never a safe retention decision, even when
+  // an active reference or surviving original would otherwise yield keep_original.
+  if(item.state==='purged'){
+   result.push(Object.freeze({path,action:'manual_review',reason:'purge_not_independently_verified'}));continue;
+  }
   if(item.snapshot_complete!==1){
    result.push(Object.freeze({path,action:'manual_review',reason:'incomplete_snapshot'}));continue;
   }
