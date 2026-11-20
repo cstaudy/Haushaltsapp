@@ -1,6 +1,6 @@
 # Entwicklungsplan – geschlossener iPhone-Pilot
 
-> **Phase 1 – isolierter Staging-Browsertest vorbereitet (20.11.2026):** [PHASE1-BINAER-STAGING-BROWSERTEST-VORBEREITET.md](PHASE1-BINAER-STAGING-BROWSERTEST-VORBEREITET.md). Neuer Test nur mit eigener IndexedDB und fiktiven Dateien: Schreiben, Reload, SHA-256-/Metadaten-Readback, Manipulations-/Löschschutz und Bereinigung. Drei statische Testfälle ergänzt; Skript-Syntax vorab geprüft, aber **kein realer Browser-, vollständiger Node-/CI- oder iPhone-Test nachgewiesen**. `main`/Render unverändert; Phase 1 offen.
+> **Phase 1 – isolierter Staging-Browsertest vorbereitet (20.11.2026):** [PHASE1-BINAER-STAGING-BROWSERTEST-VORBEREITET.md](PHASE1-BINAER-STAGING-BROWSERTEST-VORBEREITET.md). Neuer Test nur mit eigener IndexedDB und fiktiven Dateien: Schreiben, Reload, SHA-256-/Metadaten-Readback, Manipulations-/Löschschutz und Bereinigung. Drei statische Testfälle im V8-kompatiblen Prüf-Harness gegen den gespeicherten GitHub-Inhalt bestanden (3/3); isolierter Workflow für Phase-1-PRs ergänzt, aber **kein realer Browser-, vollständiger Node-/CI- oder iPhone-Test nachgewiesen**. `main`/Render unverändert; Phase 1 offen.
 
 
 > **Staging-Store-Testlauf 20.11.2026:** [PHASE1-51-LOKALE-TESTS-STAGING-STORE.md](PHASE1-51-LOKALE-TESTS-STAGING-STORE.md): **51/51** lokale Node-Tests bestanden, darunter sieben bestehende Tests des Binär-Staging-IndexedDB-Stores (simulierte Transaktionen). Kein vollständiger verifizierter Checkout, keine Browser-/CI-Abnahme.
@@ -1108,11 +1108,11 @@ Code-Review der lokalen, nicht buchenden CSV-Vorschau: Die bisherige Betragsfunk
 
 ## 2026-11-20 – Binär-Staging: isolierter Browsertest (neuer Prüfzweig)
 
-**Branch:** `test/phase1-binary-staging-browser-check-2026-11-20` (von `docs/phase1-sicherung-uebergabe-2026-11-19`, nicht gemergt). **Code-Commits:** `da78689c`, `bd6bc0ac`, `598c936e`, Syntax-/Testdatei-Korrektur `4c1205c4`.
+**Branch:** `test/phase1-binary-staging-browser-check-2026-11-20` (von `docs/phase1-sicherung-uebergabe-2026-11-19`, nicht gemergt). **Code-Commits:** `da78689c`, `bd6bc0ac`, `598c936e`, Syntax-/Testdatei-Korrektur `4c1205c4`, CI-PR-Trigger `0e59c6a0`.
 
-**Dateien:** `public-demo/tests/backup-v4-binary-staging-manual.html` und `tests/backup-v4-binary-staging-browser-page.test.cjs`, Bericht `docs/PHASE1-BINAER-STAGING-BROWSERTEST-VORBEREITET.md`, diese beiden Projektstatusdateien.
+**Dateien:** `public-demo/tests/backup-v4-binary-staging-manual.html`, `tests/backup-v4-binary-staging-browser-page.test.cjs`, `.github/workflows/phase1-isolated-tests.yml`, Bericht `docs/PHASE1-BINAER-STAGING-BROWSERTEST-VORBEREITET.md`, diese beiden Projektstatusdateien.
 
-**Ergebnis:** Manuelle Browser-Testseite verwendet die echten bestehenden Manifest-/Store-/Staging-Module, aber ausschließlich den neuen separaten Test-DB-Namen mit fiktiven Blobs. Testpfad: Schreiben, Reload, echte IndexedDB erneut lesen, Prüfsummen-/Metadatenkontrolle, vorsätzliche Blob-Veränderung, Ablehnung durch `load()` und `clear()`, isolierte Bereinigung. Drei statische Node-Tests für sichere Testgrenze/Syntax/Bedienelemente ergänzt. Die JavaScript-Syntax der Inline-Seite und der Testdatei wurde vorab geprüft; **keine echte Browserausführung oder verifizierter Node-/CI-Testlauf**.
+**Ergebnis:** Manuelle Browser-Testseite verwendet die echten bestehenden Manifest-/Store-/Staging-Module, aber ausschließlich den neuen separaten Test-DB-Namen mit fiktiven Blobs. Testpfad: Schreiben, Reload, echte IndexedDB erneut lesen, Prüfsummen-/Metadatenkontrolle, vorsätzliche Blob-Veränderung, Ablehnung durch `load()` und `clear()`, isolierte Bereinigung. Drei statische Node-Tests für sichere Testgrenze/Syntax/Bedienelemente ergänzt. Die JavaScript-Syntax der Inline-Seite und der Testdatei wurde vorab geprüft; **keine echte Browserausführung oder verifizierter vollständiger Node-/CI-Testlauf**. Der allgemeine Qualitätsworkflow meldete Fehler (Run `44696164079`), aber seine Jobschritte/Logs waren nicht abrufbar; die Ursache bleibt unbestimmt.
 
 **Risiken und Grenzen:** Die Testseite ist keine App-Integration; keine Aussage über Quota, Abbruch, Crash, Wiederanlauf nach Unterbrechung, Multi-Tab, Verschlüsselung oder iPhone-Safari. Der bisherige 51/51-Lauf beruhte auf simulierten IndexedDB-Transaktionen. Keine echten Finanzdaten, kein `main`-Merge oder Render-Deploy.
 
