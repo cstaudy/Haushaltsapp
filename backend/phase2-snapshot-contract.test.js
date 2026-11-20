@@ -127,6 +127,17 @@ test('read-only sync contract isolates two households, redacts private details, 
   assert.deepEqual(revoked.body.shared_entries,[]);
   assert.deepEqual(revoked.body.personal_entries,[]);
   assert.equal((await call('GET',`/households/${householdA}/entries`,member)).status,403);
+  // Revoked members must not regain access through stale local IDs or cached versions.
+  const revokedEdit=await call('PATCH',`/households/${householdA}/entries/${privateEntryId}`,member,{
+   request_id:id(),expected_version:2,amount_cents:9999
+  });
+  assert.equal(revokedEdit.status,403);
+  const revokedSnapshotAgain=await call('GET','/sync/snapshot',member);
+  assert.equal(revokedSnapshotAgain.status,200);
+  assert.deepEqual(revokedSnapshotAgain.body.shared_entries,[]);
+  const finalOwnerSnapshot=await call('GET','/sync/snapshot',a);
+  assert.equal(finalOwnerSnapshot.body.shared_entries[0].entries.find(e=>e.id===privateEntryId).amount_cents,4555);
+
  }finally{
   await new Promise(resolve=>server.close(resolve));
   fs.rmSync(dir,{recursive:true,force:true});
