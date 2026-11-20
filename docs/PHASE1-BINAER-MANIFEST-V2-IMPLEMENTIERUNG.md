@@ -10,9 +10,9 @@ Grenzen: maximal 100 Fotos à 5 MiB und 12 MiB insgesamt; maximal 100 Dokumente 
 
 ## Tests
 
-`tests/backup-v4-binary-manifest.test.cjs` (Commit `83da9c69`) enthält neun Node-Tests: leeres Manifest, bekannter SHA-256-Wert, manipulierte Bytes, unabhängige IDs, doppelte IDs, ungültige Typen/leere Datei, Dateigröße, falsche Version, fehlende Crypto-API.
+`tests/backup-v4-binary-manifest.test.cjs` (Commit `83da9c69`) enthält elf Node-Tests (ursprünglich neun): leeres Manifest, bekannter SHA-256-Wert, manipulierte Bytes, unabhängige IDs, doppelte IDs, ungültige Typen/leere Datei, Dateigröße, falsche Version, fehlende Crypto-API, unbekannte Manifestfelder und ungültige SHA-256-Felder.
 
-**Ausführungsstatus: Noch nicht ausgeführt.** Keine Erfolgsquote, kein CI, kein Browsertest.
+**Ausführungsstatus (20.11.2026): 11/11 Tests unter Node.js v22.16.0 bestanden, 0 Fehler.** Zuerst wurden die ursprünglichen neun Tests (9/9), danach zwei neue Fälle zur strengen Manifestvalidierung zusammen mit allen bestehenden Tests (11/11) lokal ausgeführt. Die Dateien wurden lokal aus dem GitHub-Quelltext nachgebildet, ohne automatischen Bytevergleich; kein CI und kein Browsertest.
 
 ## Grenzen
 
@@ -23,6 +23,6 @@ Das Manifest speichert **keine** Binärdaten und ist kein Staging-Store. SHA-256
 ## Nächste Schritte
 
 1. Die neun Tests tatsächlich unter Node ausführen und Fehler beheben.
-2. Manifest-Schema streng gegen zusätzliche/fehlende Felder und Dateireihenfolge absichern.
+2. Manifest-Schema wurde gegen zusätzliche Felder und falsch formatierte SHA-256-Werte verschärft (Commits `65490b48`, `3509a54f`). Weitere Sonderfälle (Prototypen, Reihenfolge, Duplikate im Manifest, Mutation) prüfen.
 3. Staging-Store mit Transaktionskennung, verifizierter Wiederaufnahme und sicherer Löschung isoliert entwickeln.
 4. Browser-/Mehrtab-/Quota-/Crash-Tests vor jeder Freigabe.
