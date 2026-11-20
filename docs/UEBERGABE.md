@@ -1,5 +1,7 @@
 # Projektübergabe – immer aktuell halten
 
+> **Recovery V2 20.11.2026:** [PHASE1-RECOVERY-V2-INTEGRATION.md](PHASE1-RECOVERY-V2-INTEGRATION.md): isolierter Koordinator mit Staging, Journal und Rollback (`86b7da2e`, `40965fcb`), neun neue synthetische Tests (`a18f238f`, `4b084164`). **Tests nicht ausgeführt; kein V2-Journal-Adapter, keine echten Haushalts-/Dokumentenadapter, kein Browsernachweis und keine Freigabe.**
+
 > **Testautomatisierung 20.11.2026:** [PHASE1-STAGING-TESTAUTOMATISIERUNG.md](PHASE1-STAGING-TESTAUTOMATISIERUNG.md): sieben neue IndexedDB-Mock-Tests (`05daf11d`) und GitHub-Actions-Workflow für Node-22-Tests (`d5625555`). **Neue Tests nicht ausgeführt, CI-Ergebnis nicht bestätigt; echte Browser-/Crash-Tests und Recovery-V2-Integration offen.**
 
 > **Größerer Phase-1-Block 20.11.2026:** [PHASE1-BINAER-STAGING-V2.md](PHASE1-BINAER-STAGING-V2.md): Binär-Staging-Koordinator mit SHA-256-Leseprüfung, separater atomarer IndexedDB-Store und acht synthetische Tests implementiert. **Neue Tests noch nicht ausgeführt, kein Browser-/Crashnachweis, keine App-Integration oder Freigabe.** Nächste Pakete: Testlauf, Journal-V2-Recovery, vollständige Browseradapter, Freigabeprüfung.
