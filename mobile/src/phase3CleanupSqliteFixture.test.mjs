@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {CLEANUP_AUDIT_SELECT} from './phase3CleanupAuditQueries.mjs';
+import {readCleanupAuditRows} from './phase3CleanupAuditRead.mjs';
 import {auditCleanupInventory} from './phase3CleanupJournalAudit.mjs';
 import {isCleanupAuditStillCurrent} from './phase3CleanupAuditRecheck.mjs';
 
@@ -143,4 +144,19 @@ test('SQLite quarantine appearance alongside original fails closed',()=>{
   assert.equal(result.verified,false);
   assert.equal(result.afterDecisions[0].reason,'duplicate_copies');
  }finally{db.close()}
+});
+
+test('async Expo-compatible inventory reader matches real SQLite rows',async()=>{
+ const db=fixture();try{
+  const queries=[];
+  const tx={getAllAsync:async sql=>{queries.push(sql);return db.prepare(sql).all()}};
+  const actual=await readCleanupAuditRows(tx,1);
+  assert.deepEqual(actual,read(db));
+  assert.deepEqual(queries,[CLEANUP_AUDIT_SELECT.journal,CLEANUP_AUDIT_SELECT.retention,CLEANUP_AUDIT_SELECT.documents]);
+ }finally{db.close()}
+});
+test('async inventory reader fails closed on invalid transaction results',async()=>{
+ await assert.rejects(readCleanupAuditRows({getAllAsync:async()=>null},1),/Unvollständige/);
+ await assert.rejects(readCleanupAuditRows({},1),/Transaktion/);
+ await assert.rejects(readCleanupAuditRows({getAllAsync:async()=>[]},0),/Haushalt/);
 });
