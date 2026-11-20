@@ -17,7 +17,7 @@ const checks=[
   'scripts/pdf-statement-text.test.cjs','scripts/compact-finance-month.test.cjs','scripts/separate-entry-points.test.cjs','scripts/receipt-detail-view.test.cjs','scripts/receipt-gallery-filters.test.cjs','scripts/receipt-booking-matches.test.cjs','scripts/receipt-timestamps.test.cjs','scripts/clean-start.test.cjs','scripts/finance-navigation.test.cjs','scripts/dashboard-remainder.test.cjs','scripts/household-sharing.test.cjs','scripts/mobile-account-security.test.cjs','scripts/pending-sync-conflicts.test.cjs',
   'scripts/recurring-suggestions.test.cjs','scripts/fixed-schedule.test.cjs','scripts/fixed-plan-removal.test.cjs',
   'scripts/statement-reconciliation.test.cjs','scripts/contract-history.test.cjs',
-  'scripts/contract-payments.test.cjs']],
+  'scripts/contract-payments.test.cjs','scripts/savings-transfer-idempotency.test.cjs','scripts/atomic-preview-save.test.cjs','scripts/backup-import-commit.test.cjs','scripts/savings-schema-migration.test.cjs']],
  ['Phase 1 browser fixture preflight','node',['scripts/check-phase1-browser-fixtures.cjs']],
  ['Phase 1 isolated backup and recovery tests','node',['--test',...backupTests]],
  ['Backend integration tests','npm',['test']]
