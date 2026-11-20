@@ -52,3 +52,29 @@ test('cyclic journal is rejected before opening IndexedDB',async()=>{
  const cyclic=record();cyclic.snapshots.household.data.self=cyclic;
  await assert.rejects(create({indexedDB}).save(cyclic),/Journal nicht serialisierbar/);
 });
+
+test('Blob payload rejected before opening IndexedDB',async()=>{
+ const indexedDB={open(){throw Error('database must not be opened')}};
+ const r=record();r.snapshots.photos=[new Blob(['synthetic'])];
+ await assert.rejects(create({indexedDB}).save(r),/Binärdaten/);
+});
+test('ArrayBuffer and typed array rejected before opening IndexedDB',async()=>{
+ const indexedDB={open(){throw Error('database must not be opened')}};
+ for(const binary of [new ArrayBuffer(8),new Uint8Array(8),new DataView(new ArrayBuffer(8))]){
+  const r=record();r.snapshots.documents=[binary];
+  await assert.rejects(create({indexedDB}).save(r),/Binärdaten/);
+ }
+});
+test('unsupported Date and Map payloads rejected before opening IndexedDB',async()=>{
+ const indexedDB={open(){throw Error('database must not be opened')}};
+ for(const value of [new Date(),new Map([['a',1]])]){
+  const r=record();r.snapshots.household.data=value;
+  await assert.rejects(create({indexedDB}).save(r),/nicht unterstützte Daten/);
+ }
+});
+test('shared non-cyclic references remain accepted',async()=>{
+ const x=fakeIDB(),r=record(),shared={synthetic:true};
+ r.snapshots.photos=[shared];r.snapshots.documents=[shared];
+ await create(x).save(r);
+ assert.deepEqual(await create(x).read(),r);
+});
