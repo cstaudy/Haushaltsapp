@@ -18,6 +18,7 @@ const checks=[
   'scripts/recurring-suggestions.test.cjs','scripts/fixed-schedule.test.cjs','scripts/fixed-plan-removal.test.cjs',
   'scripts/statement-reconciliation.test.cjs','scripts/contract-history.test.cjs',
   'scripts/contract-payments.test.cjs']],
+ ['Phase 1 browser fixture preflight','node',['scripts/check-phase1-browser-fixtures.cjs']],
  ['Phase 1 isolated backup and recovery tests','node',['--test',...backupTests]],
  ['Backend integration tests','npm',['test']]
 ];
