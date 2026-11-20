@@ -156,14 +156,14 @@ export async function getRetainedDocumentForRestore(householdId,relativePath){
  await ensureLocalDocumentRetentionTable(db);
  return db.getFirstAsync('SELECT household_id,relative_path,removed_at,document_name,mime_type,document_type,entry_id,sha256 FROM local_document_retention WHERE household_id=? AND relative_path=?',householdId,relativePath);
 }
-export async function restoreLocalDocument(householdId,relativePath,expectedRemovedAt,expectedSha256){
+export async function restoreLocalDocument(householdId,relativePath,expectedSnapshot){
  if(!Number.isSafeInteger(householdId)||householdId<=0||typeof relativePath!=='string'||!/^([1-9]\d*)_\d+_[a-z0-9]{6,40}\.(?:pdf|jpg|png)$/.test(relativePath)||!relativePath.startsWith(householdId+'_'))throw Error('Ungültiger Wiederherstellungspfad');
  const db=await ensureDocumentsTable();
  await ensureLocalDocumentRetentionTable(db);
  let restored=false;
  await db.withExclusiveTransactionAsync(async tx=>{
   const old=await tx.getFirstAsync('SELECT * FROM local_document_retention WHERE household_id=? AND relative_path=?',householdId,relativePath);
-  if(old&&(old.removed_at!==expectedRemovedAt||old.sha256!==expectedSha256))throw Error('Dokumentdaten wurden zwischen Prüfung und Wiederherstellung geändert');
+  if(!expectedSnapshot||typeof expectedSnapshot!=='object'||!old||['removed_at','sha256','mime_type','document_name','document_type','entry_id'].some(key=>old[key]!==expectedSnapshot[key]))throw Error('Dokumentdaten wurden zwischen Prüfung und Wiederherstellung geändert');
   if(!old||!old.document_name||!['application/pdf','image/jpeg','image/png'].includes(old.mime_type)||!['receipt','invoice','insurance','other'].includes(old.document_type))throw Error('Keine wiederherstellbaren Dokumentdaten vorhanden');
   if(old.sha256!==null&&!/^[a-f0-9]{64}$/.test(old.sha256))throw Error('Ungültige gespeicherte Prüfsumme');
   if(old.document_name.length>255)throw Error('Dokumentname zu lang');
