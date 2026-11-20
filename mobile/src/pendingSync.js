@@ -2,6 +2,7 @@
 // This does not encrypt the app's other SQLite databases or the backend.
 import * as SQLite from 'expo-sqlite';
 import * as SecureStore from 'expo-secure-store';
+import {planPendingConflicts} from './phase2ConflictPlanner.mjs';
 let connection;
 const activeSyncs=new Map();
 const activeReplacements=new Set();
@@ -124,6 +125,21 @@ export async function replacePending(owner,oldId,kind,householdId,payload){
 export async function listPending(owner){const d=await db();const rows=await d.getAllAsync('SELECT * FROM pending WHERE owner=? ORDER BY created_at,id',owner);return Promise.all(rows.map(async r=>({...r,payload:await readPayload(r)})))}
 export async function removePending(owner,id){const d=await db();const result=await d.runAsync('DELETE FROM pending WHERE owner=? AND id=?',owner,id);await d.runAsync('DELETE FROM pending_conflicts WHERE owner=? AND request_id=?',owner,id);if(result.changes)await SecureStore.deleteItemAsync(secretKey(id)).catch(()=>{});}
 // Metadata only: safe to display an offline count without decrypting financial payloads.
+// Phase 2: atomic, read-only conflict review of the current outbox.
+// Reserve the existing per-owner lock before any async SQLite/SecureStore access.
+// This does not acknowledge, rebase, discard, or transmit any pending request.
+export async function reviewPendingConflicts(owner,snapshot){
+ if(typeof owner!=='string'||!owner.trim())throw new Error('Angemeldetes Konto fehlt');
+ if(activeSyncs.has(owner)||activeReplacements.has(owner))throw new Error('Synchronisierung oder Bearbeitung läuft. Bitte danach erneut versuchen.');
+ activeReplacements.add(owner);
+ try{
+  await recoverStagedUnlocked(owner);
+  const pending=await listPending(owner);
+  const review=planPendingConflicts(snapshot,pending);
+  // Do not expose decrypted payloads or personal transaction details to the UI.
+  return {mode:review.mode,decisions:review.decisions,ready:review.ready,conflicts:review.conflicts,blocked:review.blocked,pending:pending.length};
+ }finally{activeReplacements.delete(owner);notifyOwnerIdle(owner)}
+}
 export async function countPending(owner){const d=await db();const row=await d.getFirstAsync('SELECT COUNT(*) AS total FROM pending WHERE owner=?',owner);return row?.total||0;}
 export async function listSyncConflicts(owner){
  const d=await db();
