@@ -87,3 +87,46 @@ test('concurrent restore and recovery cannot interleave writes',async()=>{
  assert.deepEqual(await restoring,{restored:true});
  assert.equal(x.record,null);
 });
+
+test('exclusive lock wraps recovery journal read and all rollback writes',async()=>{
+ const x=fixture();x.record={version:1,status:'pending',snapshots:old()};
+ let held=false,calls=0;
+ const journal=x.journal,read=journal.read,clear=journal.clear;
+ journal.read=async()=>{assert.equal(held,true);return read()};
+ journal.clear=async()=>{assert.equal(held,true);return clear()};
+ for(const adapter of Object.values(x.adapters)){
+  const replace=adapter.replace;
+  adapter.replace=async value=>{assert.equal(held,true);return replace(value)};
+ }
+ const lock={async run(fn){calls++;held=true;try{return await fn()}finally{held=false}}};
+ assert.deepEqual(await recover({adapters:x.adapters,journal,lock}),{recovered:true});
+ assert.equal(calls,1);assert.equal(held,false);
+});
+test('denied external lock prevents restore snapshots and journal access',async()=>{
+ const x=fixture(),lock={async run(){throw Error('Restore durch anderen Tab gesperrt')}};
+ await assert.rejects(restore({payload:{},inspect:fresh,adapters:x.adapters,journal:x.journal,lock}),/anderen Tab/);
+ assert.deepEqual(x.events,[]);
+ assert.deepEqual(x.state,old());
+});
+test('external lock wraps complete restore including snapshot and journal clear',async()=>{
+ const x=fixture();let held=false,calls=0;
+ const journal=x.journal;
+ for(const name of ['read','save','clear']){
+  const original=journal[name];
+  journal[name]=async(...args)=>{assert.equal(held,true);return original(...args)};
+ }
+ for(const adapter of Object.values(x.adapters)){
+  for(const name of ['snapshot','replace']){
+   const original=adapter[name];
+   adapter[name]=async(...args)=>{assert.equal(held,true);return original(...args)};
+  }
+ }
+ const lock={async run(fn){calls++;held=true;try{return await fn()}finally{held=false}}};
+ assert.deepEqual(await restore({payload:{},inspect:fresh,adapters:x.adapters,journal,lock}),{restored:true});
+ assert.equal(calls,1);assert.equal(held,false);
+});
+test('invalid lock configuration fails closed before reading journal',async()=>{
+ const x=fixture();
+ await assert.rejects(recover({adapters:x.adapters,journal:x.journal,lock:{}}),/Recovery-Sperre ungültig/);
+ assert.deepEqual(x.events,[]);
+});
