@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {auditCleanupJournal as audit} from './phase3CleanupJournalAudit.mjs';
 const path='1_1000_abcdef.pdf';
-const item=()=>({household_id:1,relative_path:path,removed_at:'2026-10-01 00:00:00',sha256:'a'.repeat(64),state:'planned'});
+const item=()=>({household_id:1,relative_path:path,removed_at:'2026-10-01 00:00:00',sha256:'a'.repeat(64),document_name:'Bon',mime_type:'application/pdf',document_type:'receipt',entry_id:null,snapshot_complete:1,state:'planned'});
 const run=(changes={})=>audit({householdId:1,journal:[item()],retention:[item()],documents:[],originalNames:[path],quarantineNames:[],...changes});
 test('planned original is retained',()=>assert.deepEqual(run(),[{path,action:'keep_original',reason:'move_not_started'}]));
 test('interrupted move keeps quarantined copy',()=>assert.equal(run({originalNames:[],quarantineNames:[path]})[0].action,'keep_quarantine'));
@@ -32,4 +32,11 @@ test('unknown household on active reference fails closed',()=>{
 test('invalid filesystem inventory item fails closed',()=>{
  assert.equal(run({originalNames:[path,null]})[0].reason,'incomplete_file_inventory');
  assert.equal(run({quarantineNames:[{}]})[0].reason,'incomplete_file_inventory');
+});
+test('legacy journal row with incomplete snapshot requires manual review',()=>{
+ assert.deepEqual(run({journal:[{...item(),snapshot_complete:0}]}),[{path,action:'manual_review',reason:'incomplete_snapshot'}]);
+});
+test('changed document metadata blocks recovery even if timestamp and hash match',()=>{
+ assert.equal(run({retention:[{...item(),document_name:'Changed'}]})[0].reason,'changed_retention');
+ assert.equal(run({retention:[{...item(),entry_id:42}]})[0].reason,'changed_retention');
 });
