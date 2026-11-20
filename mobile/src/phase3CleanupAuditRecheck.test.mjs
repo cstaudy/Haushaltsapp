@@ -41,3 +41,19 @@ test('wrong household inventory cannot verify a different household file',()=>{
 test('invalid original household id is rejected',()=>{
  assert.equal(check({beforeEntry:{...entry,household_id:0}}),false);
 });
+
+test('invalid original file metadata cannot pass a matching post-hash inventory',()=>{
+ for(const changed of [{sha256:'invalid'},{mime_type:'image/png'},
+  {relative_path:'../1_1000_abcdef.pdf'}]){
+  const original={...entry,...changed};
+  assert.equal(check({beforeEntry:original,
+   beforeDecision:{...decision,path:original.relative_path},
+   afterInventory:{read_only:true,householdId:1,journal:[original]},
+   afterDecisions:[{...decision,path:original.relative_path}]}),false);
+ }
+});
+test('legacy incomplete original snapshot cannot pass post-hash recheck',()=>{
+ const original={...entry,snapshot_complete:0};
+ assert.equal(check({beforeEntry:original,
+  afterInventory:{read_only:true,householdId:1,journal:[original]}}),false);
+});
