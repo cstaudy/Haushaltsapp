@@ -348,3 +348,9 @@ Bei der Prüfung der neu eingeführten Dateinamenvalidierung wurde eine doppelte
 Die Audit-Grenze behandelt **jeden** `purged`-Journaleintrag konservativ als `manual_review / purge_not_independently_verified`, auch wenn ein aktiver Dokumentverweis oder eine Original-/Quarantänekopie existiert. Dadurch kann ein widersprüchlicher Löschstatus nicht mehr als `keep_original` erscheinen. Zwei zusätzliche Regressionstests decken aktive Referenzen und vorhandene Quarantänekopien ab.
 
 **In dieser Arbeitssitzung tatsächlich ausgeführt:** `node --test /tmp/phase3-verification/phase3CleanupFileMetadata.test.mjs` mit einer manuell aus dem aktuellen GitHub-Quelltext übertragenen Kopie der Funktion und ihrer fünf Tests: **5 bestanden, 0 fehlgeschlagen**. Die beiden neuen Audit-Tests, der vollständige Offline-Runner, SQLite-Integration und Expo-Smartphone-Tests wurden **nicht** ausgeführt. Die automatische Löschung bleibt deaktiviert.
+
+## Zusätzliche Größenkontrolle während der doppelten Smartphone-Prüfung
+
+Nach dem zweiten Einlesen der Datei vergleicht `mobile/App.js` die tatsächliche Bytezahl mit dem ersten Leseergebnis und der ursprünglichen Dateigröße. Nach dem zweiten SHA-256-Vergleich wird der Dateistatus ein weiteres Mal gelesen; eine fehlende Datei, ein Verzeichnis statt einer Datei oder eine geänderte Größe zählt als fehlgeschlagene Prüfung. Diese Kontrollen ergänzen die bereits vorhandene erneute SQLite- und Verzeichnisinventur. **Gleich große Änderungen nach dem zweiten Hash und Race Conditions nach der letzten Statusabfrage sind weiterhin möglich.** Die Diagnose autorisiert daher weiterhin keine Quarantänebewegung und keine Löschung.
+
+Die Änderungen sind eingecheckt, jedoch nicht auf einem Smartphone oder im vollständigen Repository-Testlauf ausgeführt.
