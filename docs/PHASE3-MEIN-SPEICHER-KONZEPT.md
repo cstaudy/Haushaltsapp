@@ -202,3 +202,11 @@ Die Wiederherstellung vergleicht nun vor der Dateiprüfung und erneut innerhalb 
 `mobile/src/phase3CleanupAuthorization.mjs` implementiert eine **rein lesende** Entscheidung für genau eine Datei. Der Aufruf benötigt den gewählten Retention-Snapshot, die frisch eingelesene Retention-Liste, sämtliche aktiven Dokumentverweise, die tatsächliche Dateiliste und den aktuellen Zeitpunkt. Eine Freigabe erfolgt nur bei exakt einem unveränderten Retention-Datensatz, vollständiger Inventur, sicherem Dateipfad, vorhandener Datei, mindestens 30 Tagen Aufbewahrung und fehlenden aktiven Referenzen. Doppelte oder veränderte Retention-Einträge, unvollständige Daten und Referenzen auch aus anderen Haushalten sperren die Freigabe.
 
 Die sieben zugehörigen Tests wurden am 20.11.2026 mit Node.js 22 lokal erfolgreich ausgeführt (7 bestanden, 0 fehlgeschlagen); der Test ist außerdem in `backend/phase2-check.cjs` eingetragen. **Keine** GitHub Actions wurden gestartet. Die Bereinigung selbst ist weiterhin nicht implementiert: Die Freigabe darf erst nach Serialisierung aller Dateischreiber und einer absturzsicheren Quarantäne-/Wiederanlaufstrategie zum physischen Löschen genutzt werden.
+
+## Zusätzliche Integritätsregeln (20.11.2026)
+
+Die rein lesende Löschfreigabe lehnt jetzt auch mehrdeutige Dateiinventuren ab: Wenn der gewählte Dateiname mehrfach in der übergebenen Liste auftaucht, lautet der Sperrgrund `ambiguous_file_inventory`. Ein zusätzlicher Test deckt diesen Fall ab.
+
+Beim Wiederherstellen von Legacy-Dokumenten ohne gespeicherte SHA-256-Prüfsumme wird der Hash der unmittelbar zuvor geprüften Datei nun als `sha256` im wiederhergestellten Dokumentdatensatz persistiert. Existiert bereits ein gespeicherter Hash, muss er mit dem neu berechneten übereinstimmen. `phase3VerifiedRestoreHash.mjs` stellt diese Regel als eigenständig testbaren Vertrag bereit. Die vier zugehörigen Tests wurden lokal unter Node.js 22.16.0 ausgeführt (4 bestanden, 0 fehlgeschlagen) und im Offline-Check registriert. Der neue Duplikat-Test der Löschfreigabe ist registriert, aber noch nicht lokal ausgeführt.
+
+**Wichtig:** Der Dateisystem-/SQLite-übergreifende Löschvorgang ist weiterhin nicht aktiviert; ein vollständiger Testlauf und Gerätetests stehen aus. Es gab weder Merge noch Deployment.
