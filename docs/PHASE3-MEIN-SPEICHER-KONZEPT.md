@@ -432,3 +432,9 @@ Ausführung auf lokal übertragenen Kopien der GitHub-Module mit einer SQLite-In
 Drei weitere Tests in `phase3CleanupSqliteFixture.test.mjs` kontrollieren, dass die drei Inventur-`SELECT`-Abfragen keine Datenbankänderung auslösen (`total_changes()` und identische wiederholte Ergebnisse), dass ein nachträglich geänderter Journal-Hash die Nachprüfung ungültig macht und dass ein aktiver Dokumentverweis aus einem anderen Haushalt den bisherigen Bereinigungsentscheid entwertet.
 
 **Ausführungsstatus:** Die SQLite-Fixture enthält jetzt zehn Fälle. Die sieben vorherigen Fälle wurden zuletzt tatsächlich bestanden; die drei neuen Fälle wurden noch **nicht ausgeführt**. Die `total_changes()`-Kontrolle gilt ausschließlich für die SELECT-Abfragen in der Node-Fixture und beweist **nicht**, dass Expo-SQLite-Schemainitialisierung keine DDL ausführt. Smartphone-Test, Expo-SQLite-Integration und automatisches Löschen bleiben weiterhin ausstehend beziehungsweise deaktiviert.
+
+## Ausgeführte zehn SQLite-Fixture-Tests
+
+Am 21. November 2026 wurde die erweiterte `phase3CleanupSqliteFixture.test.mjs` lokal mit Node.js **v22.16.0** und `node --test /tmp/haushalt-sqlite/phase3CleanupSqliteFixture.test.mjs` ausgeführt: **10 Tests bestanden, 0 fehlgeschlagen**. Die drei neu hinzugekommenen Fälle (unverändernde SELECT-Abfragen, nachträglich geänderter Journal-Hash, fremder aktiver Dokumentverweis) wurden ebenfalls bestanden. Node meldete nur die Experimentalwarnung für `node:sqlite`.
+
+**Testumfang:** lokal übertragene Modulkopien, SQLite-In-Memory-Fixture und die gemeinsamen Produktions-SELECT-Abfragen; keine Expo-SQLite-Transaktionsausführung, kein Dateisystem-/Smartphone-Test, keine GitHub Actions. Der positive Test darf keine automatische physische Löschung oder Quarantänebewegung aktivieren.
