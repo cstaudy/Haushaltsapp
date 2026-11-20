@@ -154,6 +154,8 @@ export async function restoreLocalDocument(householdId,relativePath){
  await db.withExclusiveTransactionAsync(async tx=>{
   const old=await tx.getFirstAsync('SELECT * FROM local_document_retention WHERE household_id=? AND relative_path=?',householdId,relativePath);
   if(!old||!old.document_name||!['application/pdf','image/jpeg','image/png'].includes(old.mime_type)||!['receipt','invoice','insurance','other'].includes(old.document_type))throw Error('Keine wiederherstellbaren Dokumentdaten vorhanden');
+  if(old.sha256!==null&&!/^[a-f0-9]{64}$/.test(old.sha256))throw Error('Ungültige gespeicherte Prüfsumme');
+  if(old.document_name.length>255)throw Error('Dokumentname zu lang');
   const existing=await tx.getFirstAsync('SELECT id FROM local_documents WHERE relative_path=?',relativePath);
   if(existing)throw Error('Datei ist bereits einem Dokument zugeordnet');
   let entryId=old.entry_id;
