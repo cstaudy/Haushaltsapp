@@ -14,6 +14,7 @@
     return recover();
    }).then(result=>{
     if(ticket!==generation)throw Error('Recovery-Startprüfung abgebrochen');
+    if(!result||Object.getPrototypeOf(result)!==Object.prototype||typeof result.recovered!=='boolean'||Object.keys(result).some(k=>!['recovered','cleaned'].includes(k))||(Object.prototype.hasOwnProperty.call(result,'cleaned')&&result.cleaned!==true))throw Error('Ungültiges Recovery-Prüfergebnis');
     state='ready';pending=null;return {ready:true,recovery:result};
    },error=>{
     if(ticket===generation){state='blocked';lastError=error;pending=null}
