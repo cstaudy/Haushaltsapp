@@ -19,8 +19,8 @@ test('rejects impossible calendar dates rather than normalizing them',()=>{
 });
 test('duplicate retention records cannot produce duplicate cleanup candidates',()=>{
  const r=run({retention:[row('2026-10-20 12:00:00'),row('2026-10-20 12:00:00')]});
- assert.deepEqual(r.eligible,[name]);
- assert.equal(r.blocked[0].reason,'duplicate_retention');
+ assert.deepEqual(r.eligible,[]);
+ assert.deepEqual(r.blocked,[{path:name,reason:'duplicate_retention'},{path:name,reason:'duplicate_retention'}]);
 });
 test('cross-household references block cleanup candidates',()=>{
  const r=run({documents:[{household_id:2,relative_path:name}]});
@@ -32,4 +32,17 @@ test('incomplete reference inventory blocks all cleanup candidates',()=>{
  const result=run({documents:[{household_id:1,relative_path:null}]});
  assert.deepEqual(result.eligible,[]);
  assert.deepEqual(result.blocked,[{path:name,reason:'incomplete_references'}]);
+});
+
+test('duplicate retention blocks both rows regardless of timestamp order',()=>{
+ for(const rows of [
+  [row('2026-10-20 12:00:00'),row('2026-11-19 12:00:00')],
+  [row('2026-11-19 12:00:00'),row('2026-10-20 12:00:00')]
+ ]){
+  const result=run({retention:rows});
+  assert.deepEqual(result.eligible,[]);
+  assert.deepEqual(result.waiting,[]);
+  assert.equal(result.blocked.length,2);
+  assert.ok(result.blocked.every(item=>item.reason==='duplicate_retention'));
+ }
 });
