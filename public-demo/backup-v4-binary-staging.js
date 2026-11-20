@@ -22,6 +22,7 @@
    const manifest=await manifestCodec.build(copies);
    const record={version:2,id,manifest,groups:copies};
    await store.commit(id,record); // Must be atomic, reject existing ID and await transaction.oncomplete.
+   await load(id); // Verify actual stored bytes before reporting a successful stage.
    return manifest;
   }
   async function load(id){
