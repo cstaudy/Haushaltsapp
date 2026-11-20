@@ -31,7 +31,10 @@
    return manifest;
   }
   async function verify(manifest,groups){
-   if(!manifest||manifest.version!==VERSION||manifest.algorithm!=='SHA-256'||!Array.isArray(manifest.files))throw Error('Ungültiges Manifest');
+   if(!manifest||Object.getPrototypeOf(manifest)!==Object.prototype||Object.keys(manifest).sort().join(',')!=='algorithm,files,version'||manifest.version!==VERSION||manifest.algorithm!=='SHA-256'||!Array.isArray(manifest.files))throw Error('Ungültiges Manifest');
+   for(const file of manifest.files){
+    if(!file||Object.getPrototypeOf(file)!==Object.prototype||Object.keys(file).sort().join(',')!=='id,kind,sha256,size,type'||typeof file.sha256!=='string'||!/^[a-f0-9]{64}$/.test(file.sha256))throw Error('Ungültiges Manifest');
+   }
    const rebuilt=await build(groups);
    if(rebuilt.files.length!==manifest.files.length)throw Error('Manifest stimmt nicht überein');
    for(let i=0;i<rebuilt.files.length;i++){
