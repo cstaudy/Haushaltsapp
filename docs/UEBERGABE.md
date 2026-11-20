@@ -1,5 +1,7 @@
 # Projektübergabe – immer aktuell halten
 
+> **Lokaler Testlauf 20.11.2026:** [PHASE1-RECOVERY-20-TESTS-LOKAL.md](PHASE1-RECOVERY-20-TESTS-LOKAL.md): 20/20 Tests der Recovery-Komposition und Journal-V2-Schemaprüfung in lokal rekonstruierter Node-22-Kopie bestanden. Kein verifizierter Checkout/CI-Lauf; echte IndexedDB-/Browser-/iPhone-Abnahme und vollständige Suite weiterhin offen.
+
 > **Erster ausgeführter Testlauf 20.11.2026:** [PHASE1-RECOVERY-KOMPOSITION-LOKALER-TESTLAUF.md](PHASE1-RECOVERY-KOMPOSITION-LOKALER-TESTLAUF.md): Sieben Kompositions-Tests mit Node.js 22.16.0 in lokal rekonstruierter Kopie **7/7 bestanden**. Kein byteidentischer Checkout/CI-Nachweis, keine echte IndexedDB-/Browser-Abnahme. Vollständige Suite offen.
 
 > **Restore-Fehler-Sperre 20.11.2026:** [PHASE1-RESTORE-FEHLER-STARTPRUEFUNG.md](PHASE1-RESTORE-FEHLER-STARTPRUEFUNG.md): Jeder fehlgeschlagene V2-Restore sperrt weitere Restores bis zur erneut erfolgreichen Start-Recovery (`0bb83dc3`), Integrationstest angepasst (`4ab590d3`). **Nicht ausgeführt**, Browser-Startup-Gate und echte IndexedDB-Abnahme offen.
