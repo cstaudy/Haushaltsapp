@@ -1,5 +1,7 @@
 # Entwicklungsplan – geschlossener iPhone-Pilot
 
+> **Echte IndexedDB-Adapter 20.11.2026:** [PHASE1-INDEXEDDB-ADAPTER-IMPLEMENTIERUNG.md](PHASE1-INDEXEDDB-ADAPTER-IMPLEMENTIERUNG.md): Foto-Store `images` (`235dc3ab`) und nativer Dokument-Store `documents` (`74873588`) als isolierte Snapshot-/Replace-Adapter implementiert. Neun Foto- und vier Dokumentadapter-Tests (`317b00e0`, `050c18e6`) angelegt, **noch nicht ausgeführt**. Echte IDB-Transaktionsprüfungen, kontrollierte V2-Komposition, Browser-/iPhone-Abnahme offen.
+
 > **Recovery-Dokumentenbrücke 20.11.2026:** [PHASE1-RECOVERY-DOKUMENTENBRUECKE.md](PHASE1-RECOVERY-DOKUMENTENBRUECKE.md): Native Dokument-Snapshots werden vor Staging konvertiert und beim Rollback mit Metadaten rekonstruiert (`f5af1075`, `6ebb2584`); drei Integrationstests angelegt (`565921c7`), **noch nicht ausgeführt**. Die Bridge muss für echte Browserintegration verpflichtend sein; IndexedDB-Adapter, CI-/Browser-/iPhone-Nachweise offen.
 
 > **Metadatenintegrität 20.11.2026:** [PHASE1-DOKUMENT-METADATEN-INTEGRITAET.md](PHASE1-DOKUMENT-METADATEN-INTEGRITAET.md): SHA-256 der kanonischen Dokumentmetadaten im V2-Manifest (`00d8b4ac`, `22922590`), fünf neue Manipulationstests (`706fe760`), **nicht ausgeführt**. Für produktive Recovery fehlen Pflichtmetadaten, echte Adapter, CI-/Browsernachweis und Authentifizierung/Verschlüsselung.
