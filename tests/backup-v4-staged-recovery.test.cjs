@@ -44,3 +44,26 @@ test('native document file shape fails closed before staging and writes',async()
  await assert.rejects(restore(f),/Binär-Snapshot-Adapter nicht kompatibel/);
  assert.equal(f.writes,0);assert.equal(f.staged,null);assert.equal(f.record,null);
 });
+
+test('staging readback failure stops before journal and production writes',async()=>{
+ const f=fixture();f.fail('corrupt');
+ await assert.rejects(restore(f),/Staging fehlt oder beschädigt/);
+ assert.equal(f.writes,0);assert.equal(f.record,null);assert.ok(f.staged);
+});
+test('successful recovery after interrupted journal cleanup restores original values',async()=>{
+ const f=fixture();f.fail('journal-clear');
+ await assert.rejects(restore(f),/journal clear failed/);
+ f.fail(null);
+ assert.deepEqual(await f.api.recover(),{recovered:true});
+ assert.equal(f.state.household.data,'old');
+ assert.equal(await f.state.photos[0].blob.text(),'old');
+ assert.equal(await f.state.documents[0].blob.text(),'old');
+ assert.equal(f.record,null);assert.equal(f.staged,null);
+});
+test('cleanup error after journal clear leaves no open recovery journal',async()=>{
+ const f=fixture();f.fail('clear');
+ await assert.rejects(restore(f),/cleanup failed/);
+ assert.equal(f.state.household.data,'new');
+ assert.equal(f.record,null);assert.ok(f.staged);
+ assert.deepEqual(await f.api.recover(),{recovered:false});
+});
