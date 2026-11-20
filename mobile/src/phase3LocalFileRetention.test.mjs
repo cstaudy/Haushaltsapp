@@ -1,0 +1,13 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {evaluateLocalFileRetention as evaluate,RETENTION_DAYS} from './phase3LocalFileRetention.mjs';
+const now=Date.parse('2026-11-20T12:00:00Z'),name='1_1000_abcdef.pdf';
+const row=removed_at=>({household_id:1,relative_path:name,removed_at});
+const run=(changes={})=>evaluate({householdId:1,filenames:[name],documents:[],retention:[row('2026-10-20 12:00:00')],now,...changes});
+test('retains files younger than 30 days',()=>{const r=run({retention:[row('2026-11-01 12:00:00')]});assert.equal(r.eligible.length,0);assert.equal(r.waiting[0].days_remaining,11)});
+test('marks 30-day-old unreferenced files eligible but never deletes',()=>{const r=run({retention:[row('2026-10-21 12:00:00')]});assert.deepEqual(r.eligible,[name]);assert.equal(r.read_only,true);assert.ok(Object.isFrozen(r))});
+test('blocks referenced files regardless of age',()=>assert.deepEqual(run({documents:[{household_id:2,relative_path:name}]}).blocked,[{path:name,reason:'referenced'}]));
+test('blocks unsafe filenames and foreign households',()=>{const r=run({retention:[{household_id:1,relative_path:'../secret',removed_at:'2026-01-01 00:00:00'},{household_id:2,relative_path:name,removed_at:'2026-01-01 00:00:00'}]});assert.equal(r.eligible.length,0);assert.equal(r.blocked.length,1)});
+test('blocks missing files and untrusted or future timestamps',()=>{assert.equal(run({filenames:[]}).blocked[0].reason,'missing');assert.equal(run({retention:[row('2027-01-01 00:00:00')]}).blocked[0].reason,'invalid_date');assert.equal(run({retention:[row('garbage')]}).blocked[0].reason,'invalid_date')});
+test('rejects invalid inputs',()=>assert.throws(()=>run({now:NaN}),/Ungültige/));
+test('retention policy remains 30 days',()=>assert.equal(RETENTION_DAYS,30));
