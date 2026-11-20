@@ -116,7 +116,25 @@ export async function listAllSavingsDeposits(householdId){const db=await ensureS
 async function ensureDocumentsTable(){const db=await getDb();await db.execAsync("CREATE TABLE IF NOT EXISTS local_documents(id INTEGER PRIMARY KEY,household_id INTEGER NOT NULL,name TEXT NOT NULL,mime_type TEXT NOT NULL,document_type TEXT NOT NULL,relative_path TEXT NOT NULL,created_on TEXT NOT NULL,entry_id INTEGER)");const columns=await db.getAllAsync('PRAGMA table_info(local_documents)');if(!columns.some(column=>column.name==='sha256'))await db.execAsync('ALTER TABLE local_documents ADD COLUMN sha256 TEXT');return db}
 export async function listLocalDocuments(householdId){const db=await ensureDocumentsTable();return db.getAllAsync('SELECT * FROM local_documents WHERE household_id=? ORDER BY id DESC',householdId)}
 export async function addLocalDocument(householdId,name,mimeType,documentType,relativePath,entryId=null,sha256=null){if(!name?.trim()||!relativePath?.trim()||!['application/pdf','image/jpeg','image/png'].includes(mimeType))throw Error('Dokument ungültig');const db=await ensureDocumentsTable();if(entryId!=null){const entry=await db.getFirstAsync('SELECT id FROM entries WHERE id=? AND household_id=?',entryId,householdId);if(!entry)throw Error('Buchung nicht gefunden')}if(sha256!==null&&!/^[a-f0-9]{64}$/.test(sha256))throw Error('Ungültige Dokument-Prüfsumme');return db.runAsync("INSERT INTO local_documents(household_id,name,mime_type,document_type,relative_path,created_on,entry_id,sha256) VALUES(?,?,?,?,?,date('now'),?,?)",householdId,name.trim(),mimeType,documentType,relativePath,entryId,sha256)}
-export async function deleteLocalDocument(householdId,id){const db=await ensureDocumentsTable();return db.runAsync('DELETE FROM local_documents WHERE household_id=? AND id=?',householdId,id)}
+export async function deleteLocalDocument(householdId,id){
+ const db=await ensureDocumentsTable();
+ await db.execAsync("CREATE TABLE IF NOT EXISTS local_document_retention(id INTEGER PRIMARY KEY,household_id INTEGER NOT NULL,relative_path TEXT NOT NULL,removed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,UNIQUE(household_id,relative_path))");
+ let removed=false;
+ await db.withExclusiveTransactionAsync(async tx=>{
+  const document=await tx.getFirstAsync('SELECT relative_path FROM local_documents WHERE id=? AND household_id=?',id,householdId);
+  if(!document)return;
+  const result=await tx.runAsync('DELETE FROM local_documents WHERE id=? AND household_id=?',id,householdId);
+  if(result.changes!==1)throw Error('Dokument konnte nicht entfernt werden');
+  await tx.runAsync("INSERT INTO local_document_retention(household_id,relative_path,removed_at) VALUES(?,?,CURRENT_TIMESTAMP) ON CONFLICT(household_id,relative_path) DO UPDATE SET removed_at=CURRENT_TIMESTAMP",householdId,document.relative_path);
+  removed=true;
+ });
+ return {changes:removed?1:0};
+}
+export async function listLocalDocumentRetention(householdId){
+ const db=await ensureDocumentsTable();
+ await db.execAsync("CREATE TABLE IF NOT EXISTS local_document_retention(id INTEGER PRIMARY KEY,household_id INTEGER NOT NULL,relative_path TEXT NOT NULL,removed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,UNIQUE(household_id,relative_path))");
+ return db.getAllAsync('SELECT household_id,relative_path,removed_at FROM local_document_retention WHERE household_id=? ORDER BY removed_at',householdId);
+}
 export async function listReceiptExpenses(householdId){const db=await getDb();return db.getAllAsync("SELECT id,booked_on,amount_cents,description FROM entries WHERE household_id=? AND kind='expense' ORDER BY booked_on DESC,id DESC LIMIT 40",householdId)}
 
 
