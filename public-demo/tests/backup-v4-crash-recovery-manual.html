@@ -4,8 +4,8 @@
 <style>body{font:16px/1.55 system-ui,sans-serif;max-width:800px;margin:2rem auto;padding:0 1rem}button{padding:.7rem;margin:.35rem;min-height:44px}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:1rem;background:#eee;color:#171717}</style>
 </head><body><h1>Phase 1 – Simulierter Restore-Abbruch</h1>
 <p><strong>Nur Entwicklertest.</strong> Ausschließlich erfundene Werte in den Testdatenbanken <code>haushaltsapp-phase1-crash-state-v1</code> und <code>haushaltsapp-phase1-crash-journal-v1</code>. Die Live-App, ihre Datenbanken und Dateien werden nicht geöffnet.</p>
-<p>Reihenfolge: (1) Unterbrechung vorbereiten, (2) Seite neu laden, (3) Start-Sperre und Recovery prüfen, (4) Testdaten zurücksetzen.</p>
-<div><button id="prepare">1. Unterbrechung simulieren</button><button id="reload">2. Seite neu laden</button><button id="recover">3. Start-Sperre und Recovery prüfen</button><button id="cleanup">4. Testdaten löschen</button></div>
+<p>Reihenfolge: (1) Unterbrechung vorbereiten, (2) Seite neu laden, (3) erfolgreiche Recovery prüfen ODER (4) Fehler/Retry prüfen, (5) Testdaten zurücksetzen. Für Schritt 4 nach Schritt 3 zuerst erneut Schritt 1 ausführen.</p>
+<div><button id="prepare">1. Unterbrechung simulieren</button><button id="reload">2. Seite neu laden</button><button id="recover">3. Start-Sperre und Recovery prüfen</button><button id="failure">4. Fehlgeschlagene Rücksetzung prüfen</button><button id="cleanup">5. Testdaten löschen</button></div>
 <pre id="result" role="status" aria-live="polite">Bereit. Nur mit localhost und separatem Testprofil verwenden.</pre>
 <script src="../backup-v4-journal.js"></script>
 <script src="../backup-v4-recovery.js"></script>
@@ -82,6 +82,32 @@ document.getElementById('recover').onclick=()=>run('Start-Gate und Rücksetzung'
  for(const key of KEYS)if(!equal(await stateTx('readonly',key),ORIGINAL[key]))throw Error('Rücksetzung unvollständig: '+key);
  if(await j.read()!==null)throw Error('Journal nach erfolgreicher Rücksetzung nicht gelöscht');
  return 'Vorher gesperrt; Recovery stellte alle drei Testbereiche wieder her, danach Start freigegeben.';
+});
+document.getElementById('failure').onclick=()=>run('Recovery-Fehler hält Start gesperrt',async()=>{
+ const j=journal();
+ if(await j.read()===null)throw Error('Kein Testjournal: erst Unterbrechung vorbereiten');
+ let failures=0;
+ const failing=adapters();
+ const replace=failing.photos.replace;
+ failing.photos.replace=async value=>{failures++;if(failures===1)throw Error('synthetic write failure');return replace(value)};
+ const gate=BackupV4StartupGate.create({recover:()=>BackupV4Recovery.recover({adapters:failing,journal:j})});
+ await (async()=>{
+  try{await gate.start()}catch(e){
+   if(!/Rücksetzung unvollständig/.test(e.message))throw e;
+   return;
+  }
+  throw Error('Fehlgeschlagene Rücksetzung wurde nicht abgelehnt');
+ })();
+ if(gate.status().state!=='blocked')throw Error('Start-Gate nicht blockiert');
+ let denied=false;try{gate.assertReady()}catch(e){denied=/gesperrt/.test(e.message)}
+ if(!denied)throw Error('Start trotz fehlgeschlagener Rücksetzung freigegeben');
+ if(await j.read()===null)throw Error('Journal trotz fehlgeschlagener Rücksetzung gelöscht');
+ const outcome=await gate.start();
+ if(outcome?.recovery?.recovered!==true)throw Error('Recovery-Retry nicht bestätigt');
+ gate.assertReady();
+ for(const key of KEYS)if(!equal(await stateTx('readonly',key),ORIGINAL[key]))throw Error('Retry hat Daten nicht wiederhergestellt: '+key);
+ if(await j.read()!==null)throw Error('Journal nach erfolgreichem Retry nicht gelöscht');
+ return 'Fehler erkannt, Journal erhalten, Start gesperrt; Retry stellt alle Testdaten wieder her.';
 });
 document.getElementById('cleanup').onclick=()=>run('Isolierte Testdaten gelöscht',async()=>{
  await journal().clear();
