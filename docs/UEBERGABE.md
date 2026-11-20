@@ -1,5 +1,7 @@
 # Projektübergabe – immer aktuell halten
 
+**Phase 1 – Render-Browserfixture-Vorprüfung (20.11.2026):** Vier isolierte Testseiten mit externen und Inline-Skripten werden jetzt über `scripts/check-phase1-browser-fixtures.cjs` im Render-Build vorgeprüft. **4/4 statische Seitenprüfungen** im JS-Harness bestanden; kein echter Browser-/Render-Test. Render-Vorschau auf `main` bleibt `live` (Deploy `dep-dbvd148qsg7c73efdc8g`); kein neuer Deploy. [Details](PHASE1-RENDER-BACKUP-TESTS.md).
+
 **Phase 1 – Render als Testweg (20.11.2026):** Nutzer bestätigt iPhone-Backup-Export nach iCloud Drive. Render-Workspace `My Workspace` bestätigt; `haushaltsplaner-vorschau` veröffentlicht `main`. Isolierte Phase-1-Tests in `scripts/check-render-build.cjs` auf dem Entwicklungsbranch ergänzt, aber **noch kein Render-Testlauf/Deploy**. Vor Merge fehlen Restore-/IndexedDB-/Zwei-Tab-Abnahmen mit synthetischen Daten. GitHub Actions nicht maßgebliches Freigabekriterium. [Testplan](PHASE1-RENDER-BACKUP-TESTS.md).
 
 **Phase 1 – echter lokaler Node-22-Testlauf (20.11.2026):** Die drei aktuellen Web-Locks-/Recovery-Integrationsdateien aus GitHub wurden in separater lokaler Umgebung mit Node v22.16.0 getestet: **7/7 bestanden**, einschließlich echtem `node:vm`. Dies ist weder GitHub Actions noch die vollständige Testsuite oder ein echter Chromium-/IndexedDB-Zwei-Tab-Test. [Nachweis und Grenzen](PHASE1-WEB-LOCK-RECOVERY-INTEGRATIONSTESTS.md). Phase 1 offen.
