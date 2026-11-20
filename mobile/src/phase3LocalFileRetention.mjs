@@ -7,15 +7,18 @@ export function evaluateLocalFileRetention({householdId,filenames,documents,rete
  const prefix=householdId+'_';
  const references=new Set(documents.filter(d=>typeof d?.relative_path==='string').map(d=>d.relative_path));
  const files=new Set(filenames);
+ const seen=new Set();
  const eligible=[],waiting=[],blocked=[];
  for(const item of retention){
   if(item?.household_id!==householdId)continue;
   const path=item.relative_path;
   if(typeof path!=='string'||!SAFE.test(path)||!path.startsWith(prefix)){blocked.push({path:path??null,reason:'invalid_path'});continue}
+  if(seen.has(path)){blocked.push({path,reason:'duplicate_retention'});continue}
+  seen.add(path);
   if(references.has(path)){blocked.push({path,reason:'referenced'});continue}
   if(!files.has(path)){blocked.push({path,reason:'missing'});continue}
   const timestamp=typeof item.removed_at==='string'&&/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(item.removed_at)?Date.parse(item.removed_at.replace(' ','T')+'Z'):NaN;
-  if(!Number.isFinite(timestamp)||timestamp>now){blocked.push({path,reason:'invalid_date'});continue}
+  if(!Number.isFinite(timestamp)||new Date(timestamp).toISOString().slice(0,19).replace('T',' ')!==item.removed_at||timestamp>now){blocked.push({path,reason:'invalid_date'});continue}
   const age=now-timestamp;
   if(age>=RETENTION_DAYS*86400000)eligible.push(path);
   else waiting.push({path,days_remaining:Math.ceil((RETENTION_DAYS*86400000-age)/86400000)});
