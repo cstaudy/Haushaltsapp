@@ -40,3 +40,23 @@ test('malformed photo snapshot fails closed without partial rollback',async()=>{
  assert.equal(x.events.some(e=>e.startsWith('replace:')),false);
  assert.notEqual(x.record,null);
 });
+
+test('failed rollback retains journal and later retry restores all snapshots',async()=>{
+ const x=fixture({failWrite:'household',failRollback:'photos'});
+ await assert.rejects(run(x),/Rücksetzung unvollständig/);
+ assert.notEqual(x.record,null);
+ await assert.rejects(run(x),/Offenes Recovery-Journal/);
+ assert.deepEqual(await recover(x),{recovered:true});
+ assert.deepEqual(x.state,old());
+ assert.equal(x.record,null);
+});
+test('recovery write failure retains journal and subsequent retry succeeds',async()=>{
+ const x=fixture({failWrite:'documents'});
+ x.record={version:1,status:'pending',snapshots:old()};
+ x.state.photos=['partial-photo'];
+ await assert.rejects(recover(x),/Rücksetzung unvollständig/);
+ assert.notEqual(x.record,null);
+ assert.deepEqual(await recover(x),{recovered:true});
+ assert.deepEqual(x.state,old());
+ assert.equal(x.record,null);
+});
