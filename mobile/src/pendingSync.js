@@ -113,6 +113,14 @@ export async function replacePending(owner,oldId,kind,householdId,payload){
  if(!/^[A-Za-z0-9_-]{16,100}$/.test(payload.request_id||'')||payload.request_id===oldId)throw new Error('Ungültige neue Buchungskennung');
  const original=await d.getFirstAsync('SELECT * FROM pending WHERE id=? AND owner=?',oldId,owner);
  if(!original||original.kind!==kind||original.household_id!==(householdId||null))throw new Error('Ursprünglicher Auftrag nicht mehr vorhanden');
+ const oldPayload=await readPayload(original);
+ // A rebase may update the expected version, but must never silently redirect
+ // an approved edit to another entry or turn it into a different operation.
+ if(!['personal_update','household_update'].includes(kind)||!payload||typeof payload!=='object'||Array.isArray(payload)||
+    typeof payload.entry_id!=='string'||payload.entry_id!==oldPayload.entry_id||
+    !payload.changes||typeof payload.changes!=='object'||Array.isArray(payload.changes)||
+    !Number.isSafeInteger(payload.changes.expected_version)||payload.changes.expected_version<1)
+  throw new Error('Neuvormerkung darf Buchungsziel und Änderungstyp nicht verändern');
  if(await d.getFirstAsync('SELECT id FROM pending WHERE id=?',payload.request_id))throw new Error('Neue Buchungskennung bereits vergeben');
  await SecureStore.setItemAsync(secretKey(payload.request_id),JSON.stringify(payload));
  // All pending metadata changes are atomic, including across app restarts.
