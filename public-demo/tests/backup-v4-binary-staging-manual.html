@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phase 1 – Binär-Staging mit echter IndexedDB prüfen</title>
+<style>
+body{font:16px/1.55 system-ui,sans-serif;max-width:800px;margin:2rem auto;padding:0 1rem}
+button{padding:.7rem;margin:.3rem .3rem .3rem 0;min-height:44px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f0f0f0;color:#171717;padding:1rem}
+small{display:block;margin-top:1rem}button:disabled{opacity:.6}
+</style>
+</head>
+<body>
+<h1>Phase 1 – Binär-Staging im Browser</h1>
+<p><strong>Isolierter Entwicklertest – keine Produktfreigabe.</strong> Diese Seite verwendet nur erfundene Blob-Inhalte und ausschließlich die Testdatenbank <code>haushaltsapp-phase1-binary-staging-browser-test-v1</code>. Weder Haushaltsdaten noch Foto- oder Dokumentbestände der App werden geöffnet.</p>
+<p>Prüffolge: <strong>1. Schreiben → 2. Seite neu laden → 3. Lesen → 4. Manipulation erkennen → 5. Testdaten löschen</strong>. Für eine tatsächliche Freigabe fehlen u. a. Quota-, Crash-, Zwei-Tab-, Safari- und iPhone-Abnahmen.</p>
+<div>
+<button id="stage" type="button">1. Testdateien speichern</button>
+<button id="reload" type="button">2. Seite neu laden</button>
+<button id="read" type="button">3. Nach Neustart prüfen</button>
+<button id="corrupt" type="button">4. Datei manipulieren und Schutz prüfen</button>
+<button id="clean" type="button">5. Nur Testdaten löschen</button>
+</div>
+<pre id="result" role="status" aria-live="polite">Bereit. Bitte nur in einem lokalen Testprofil verwenden.</pre>
+<small>Voraussetzung: Secure Context für <code>crypto.subtle</code> (z. B. <code>http://localhost</code>); IndexedDB muss verfügbar sein. Die Staging-ID darf nicht bereits existieren – zum Wiederholen zuerst „Nur Testdaten löschen“ wählen.</small>
+<script src="../backup-v4-binary-manifest.js"></script>
+<script src="../backup-v4-binary-staging-store.js"></script>
+<script src="../backup-v4-binary-staging.js"></script>
+<script>
+'use strict';
+const TEST_DB='haushaltsapp-phase1-binary-staging-browser-test-v1';
+const TEST_ID='synthetic_roundtrip_v1';
+const STORE='staged';
+const PHOTO_ID=12, DOC_ID='synthetic_csv_1';
+const DOCUMENT_TEXT='Datum;Betrag\n2026-11-20;12,34\n';
+const PHOTO_BYTES=new Uint8Array([137,80,78,71,13,10,26,10,1,2,3,4]);
+const status=document.getElementById('result');
+const buttons=Array.from(document.querySelectorAll('button'));
+let busy=false;
+function runtime(){
+ if(!globalThis.indexedDB||!globalThis.crypto?.subtle)throw Error('IndexedDB oder WebCrypto fehlt');
+ const manifestCodec=BackupV4BinaryManifest.create({crypto:globalThis.crypto,requireDocumentMetadata:true});
+ const store=BackupV4BinaryStagingStore.create({indexedDB:globalThis.indexedDB,dbName:TEST_DB});
+ return {store,coordinator:BackupV4BinaryStaging.create({manifestCodec,store})};
+}
+async function perform(label,task){
+ if(busy)return;
+ busy=true;buttons.forEach(b=>{if(b.id!=='reload')b.disabled=true});
+ try{const detail=await task();status.textContent='PASS: '+label+'\n'+detail}
+ catch(error){status.textContent='FEHLER: '+label+'\n'+(error?.message||String(error))}
+ finally{busy=false;buttons.forEach(b=>{b.disabled=false})}
+}
+function fixtures(){
+ const photo=new Blob([PHOTO_BYTES],{type:'image/png'});
+ const doc=new Blob([DOCUMENT_TEXT],{type:'text/csv'});
+ return {photos:[{id:PHOTO_ID,blob:photo}],documents:[{
+  id:DOC_ID,blob:doc,metadata:{id:DOC_ID,name:'synthetic.csv',size:doc.size,month:'2026-11',createdAt:'2026-11-20T00:00:00.000Z'}
+ }]};
+}
+async function assertRoundtrip(groups){
+ if(groups.photos?.length!==1||groups.documents?.length!==1)throw Error('Falsche Dateianzahl');
+ const photo=groups.photos[0],doc=groups.documents[0];
+ if(photo.id!==PHOTO_ID||doc.id!==DOC_ID||await doc.blob.text()!==DOCUMENT_TEXT)throw Error('Dokument nicht identisch');
+ const bytes=new Uint8Array(await photo.blob.arrayBuffer());
+ if(bytes.length!==PHOTO_BYTES.length||bytes.some((byte,i)=>byte!==PHOTO_BYTES[i]))throw Error('Fotobytes nicht identisch');
+ if(doc.metadata?.name!=='synthetic.csv'||doc.metadata?.size!==doc.blob.size)throw Error('Dokumentmetadaten verändert');
+}
+function overwriteInTestDb(record){
+ return new Promise((resolve,reject)=>{
+  const opening=indexedDB.open(TEST_DB,1);
+  let done=false;
+  const finish=(error,db)=>{if(done)return;done=true;if(db)db.close();error?reject(error):resolve()};
+  opening.onerror=()=>finish(opening.error||Error('Öffnen fehlgeschlagen'));
+  opening.onblocked=()=>finish(Error('Testdatenbank blockiert'));
+  opening.onsuccess=()=>{
+   const db=opening.result;
+   if(done){db.close();return}
+   try{
+    const tx=db.transaction(STORE,'readwrite');
+    tx.objectStore(STORE).put(record,TEST_ID);
+    tx.oncomplete=()=>finish(null,db);
+    tx.onerror=()=>finish(tx.error||Error('Schreiben fehlgeschlagen'),db);
+    tx.onabort=()=>finish(tx.error||Error('Transaktion abgebrochen'),db);
+   }catch(error){finish(error,db)}
+  };
+ });
+}
+document.getElementById('stage').onclick=()=>perform('Staging gespeichert',async()=>{
+ const {coordinator}=runtime();
+ const manifest=await coordinator.stage(TEST_ID,fixtures());
+ if(manifest.files.length!==2)throw Error('Manifest unvollständig');
+ return 'Zwei synthetische Dateien inklusive Dokumentmetadaten per echter IndexedDB-Transaktion gespeichert und erneut verifiziert.';
+});
+document.getElementById('reload').onclick=()=>location.reload();
+document.getElementById('read').onclick=()=>perform('Persistenz/Readback nach Reload',async()=>{
+ const {coordinator}=runtime();
+ await assertRoundtrip(await coordinator.load(TEST_ID));
+ return 'Blobbytes, Dokumentmetadaten und SHA-256-Manifest nach erneutem Öffnen gültig.';
+});
+document.getElementById('corrupt').onclick=()=>perform('Manipulation wird abgelehnt',async()=>{
+ const {coordinator,store}=runtime();
+ await assertRoundtrip(await coordinator.load(TEST_ID));
+ const record=await store.read(TEST_ID);
+ record.groups.photos[0].blob=new Blob(['verfälscht'],{type:'image/png'});
+ await overwriteInTestDb(record); // Nur TEST_DB, nie die normale App-Datenbank.
+ let loadRejected=false,clearRejected=false;
+ try{await coordinator.load(TEST_ID)}catch(error){loadRejected=/Manifest stimmt/.test(error.message)}
+ try{await coordinator.clear(TEST_ID)}catch(error){clearRejected=/Manifest stimmt/.test(error.message)}
+ if(!loadRejected||!clearRejected||!await store.read(TEST_ID))throw Error('Manipulation oder Löschschutz nicht erkannt');
+ return 'Prüfsumme verweigert Lesen und reguläres Löschen; beschädigter Testdatensatz bleibt diagnostizierbar.';
+});
+document.getElementById('clean').onclick=()=>perform('Testdatensatz gelöscht',async()=>{
+ const {coordinator,store}=runtime();
+ // Test-only: discard ist sonst nur im Journalstatus cleanup zulässig.
+ await coordinator.discard(TEST_ID);
+ if(await store.read(TEST_ID)!==undefined)throw Error('Testdatensatz noch vorhanden');
+ return 'Ausschließlich '+TEST_DB+' / '+TEST_ID+' bereinigt.';
+});
+</script>
+</body>
+</html>
