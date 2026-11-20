@@ -10,7 +10,11 @@ Unter **Mehr → Mein Speicher** können Nutzer ihre in der Haushaltsapp gespeic
 
 Der isolierte Vertrag `mobile/src/phase3LocalStorageCatalog.mjs` erzeugt aus bereitgestellten Metadatensätzen eine reine, konten- und haushaltsgefilterte Dateiliste. Er liest keine Dateien, überprüft keine echten Dateibytes, Hashes oder Berechtigungen am Dateisystem und ist nicht in die Produktoberfläche eingebunden. Auch `available` ist ein von außen übergebener Status, kein hier durchgeführter Existenznachweis.
 
-Die 16 synthetischen Node-Testfälle decken unter anderem Fremddatenfilter, ungültige Datei-IDs, Größenangaben und kalendarisch ungültige UTC-Zeitstempel ab. Ein isolierter lokaler Node-22-Testlauf bestand mit 16/16; der gesamte Integrations-/Gerätetest ist offen. Für die produktive Funktion fehlen Dateisystemadapter, echte SHA-256-Prüfung, sichere Zugriffskontrolle auf verknüpfte Buchungen, Backups/Restore, Fehlerbehandlung und eine freigegebene UI.
+Die 21 synthetischen Node-Testfälle decken unter anderem Fremddatenfilter, ungültige Datei-IDs, Größenangaben und kalendarisch ungültige UTC-Zeitstempel ab. Die früheren 16/16 Katalogtests wurden lokal mit Node 22 bestätigt; die fünf neuen Buchungsberechtigungs-Tests und der vollständige Integrations-/Gerätetest sind noch nicht ausgeführt. Für die produktive Funktion fehlen Dateisystemadapter, echte SHA-256-Prüfung, sichere Zugriffskontrolle auf verknüpfte Buchungen, Backups/Restore, Fehlerbehandlung und eine freigegebene UI.
+
+### Zusätzliche Buchungsfreigabe (Entwicklungsstand)
+
+`filterCatalogByAuthorizedEntries` ist eine zweite, rein lesende Sichtbarkeitsprüfung für bereits gefilterte Katalogeinträge. Dateien mit `linkedEntryId` werden nur angezeigt, wenn die aufrufende Berechtigungsschicht die entsprechende Buchungs-ID ausdrücklich als lesbar übergibt. Ohne eine solche Liste bleiben verknüpfte Dateien verborgen; unverbundene Dateien bleiben im bereits auf Eigentümer und Haushalt begrenzten Katalog. Die Funktion führt **keine** eigene Datenbank-, Sitzungs- oder Dateisystemprüfung durch. Die aufrufende Schicht muss die freigegebenen IDs unmittelbar aus der aktuellen Berechtigungssituation ermitteln und beim Rechteentzug neu bestimmen. Keine UI-/Serverintegration und keine produktive Freigabe.
 
 ## Bereiche und Berechtigungen
 
