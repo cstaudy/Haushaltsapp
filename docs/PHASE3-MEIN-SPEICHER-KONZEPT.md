@@ -120,3 +120,9 @@ Ein zuvor falsch formulierter Hash-Provider-Test wurde korrigiert: Die Prüffunk
 Die vorhandene `removeLocalDocument`-Aktion in `mobile/App.js` prüft vor dem Entfernen die Zugehörigkeit des Eintrags zum ausgewählten Haushalt und den unveränderten relativen Dateipfad. Nach dem Entfernen der Datenbankreferenz wird die Datei nur gelöscht, wenn `local_documents` keine weiteren Verweise auf denselben Dateinamen enthält. Das schützt insbesondere gegen versehentlich mehrfach referenzierte Dateien und gegen eine veraltete Auswahl im UI.
 
 **Restgrenze:** Das Entfernen der Datenbankreferenz und der Dateilöschvorgang sind nicht atomar. Eine konkurrierende neue Referenz zwischen Prüfung und Löschen ist weiterhin möglich; deshalb ist dies noch keine vollständige crash-/race-sichere Speichertransaktion. Der End-to-End-Testlauf steht weiterhin aus.
+
+## Dokumentöffnung: Haushaltsautorisierung und Dateisignatur
+
+`openLocalDocument()` fragt den Eintrag nun vor der Öffnung erneut per `id` und `household_id` aus SQLite ab, gleicht den Pfad mit der UI-Auswahl ab, prüft die Datei auf Existenz und Größenlimit und verifiziert ihre PDF-/JPEG-/PNG-Signatur anhand der echten Bytes. Der Hash wird beim Öffnen frisch aus den Bytes berechnet; **ohne zuvor persistierten vertrauenswürdigen Hash ist dies keine nachträgliche Manipulationserkennung**. Das Öffnen erfolgt nur nach erfolgreicher Prüfung. Außerdem startet die Dokumentart-Auswahl jetzt mit einem gültigen Standardwert `receipt` und der Import weist ungültige Kategorien zurück.
+
+**Offen:** Vollständige gespeicherte SHA-256-Metadaten, echte Recovery-Transaktionen, geräteübergreifende Backups, Testausführung auf Node und Expo sowie Geräteprüfung.
