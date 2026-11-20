@@ -396,3 +396,9 @@ Die schreibgeschützte Nachprüfung verlangt jetzt, dass der Dateiname mit der *
 `mobile/src/phase3CleanupAuditIntegration.test.mjs` verbindet `auditCleanupInventory` mit `isCleanupAuditStillCurrent` und prüft sieben realitätsnahe Zustandsübergänge zwischen der ersten Inventur und der Nachprüfung: unverändertes Original, Quarantänekopie, verschwundene Datei, neuer aktiver Dokumentverweis, doppelter haushaltsübergreifender Journaleintrag, behaupteter Löschstatus und fremder Haushaltspräfix. Der Test ist in `backend/phase2-check.cjs` registriert.
 
 **Wichtig:** Dies ist ein Integrationstest der **reinen Entscheidungsfunktionen mit simulierten Inventuren**, noch kein echter SQLite-/Expo-Dateisystem-Integrationstest. Der neue Test wurde in diesem Schritt **nicht ausgeführt**. Es wurden weder produktive Daten geändert noch Dateien verschoben oder gelöscht.
+
+## Tatsächlich ausgeführter zusammenhängender Entscheidungsintegrationstest
+
+Der in `mobile/src/phase3CleanupAuditIntegration.test.mjs` eingecheckte Test wurde mit **Node.js v22.16.0** lokal ausgeführt: `node --test /tmp/haushalt-integration/phase3CleanupAuditIntegration.test.mjs`. Ergebnis: **7 Tests bestanden, 0 fehlgeschlagen**. Die Ausführung erfolgte auf manuell aus dem aktuellen GitHub-Code übertragenen Kopien der Testdatei und ihrer fünf reinen Modulabhängigkeiten; keine GitHub Actions wurden gestartet.
+
+Abgedeckt: unverändertes Original, Quarantänekopie, zwischen Inventuren verschwundene Datei, neue aktive Referenz, haushaltsübergreifender Journalpfad, behaupteter Löschstatus und fremder Haushaltspräfix. **Grenze:** simulierte Inventuren; weder echter SQLite-Zugriff noch Expo-Dateisystem oder Gerätetest. Die Lösch- und Quarantänefunktionen bleiben deaktiviert.
