@@ -576,3 +576,9 @@ In `mobile/App.js` prüft die schreibgeschützte Speicherdiagnose jetzt vor `Fil
 Die schreibgeschützte Speicherdiagnose in `mobile/App.js` kennzeichnet nun explizit **fehlenden Originalordner** beziehungsweise **Originalpfad ist kein Ordner** direkt in der angezeigten Bestandsübersicht. Das gilt auch, wenn kein lokaler Bereinigungsauftrag existiert. Der aus Sicherheitsgründen verwendete leere `filenames`-Array darf nicht als Beweis für einen tatsächlich leeren Ordner erscheinen. Die übrigen Bestandszahlen bleiben Diagnosewerte, keine Freigabe für Löschung.
 
 **Status:** Änderung eingecheckt, aber noch nicht mit Expo auf einem Smartphone geprüft. Kein GitHub-Actions-Lauf, kein Merge, keine automatische Löschung.
+
+## Fehlender Originalordner sperrt auch die 30-Tage-Anzeige
+
+Die read-only Speicherprüfung meldet bei fehlendem oder nicht als Verzeichnis lesbarem Originalpfad nicht mehr eine scheinbar belastbare Zahl unter `30-Tage-Frist erreicht (nur Vorschau)`, sondern `nicht prüfbar (Originalordner unzugänglich)`. Hintergrund: Die Dateinamenliste wird in diesem Fehlerfall vorsichtshalber leer gesetzt, darf aber keine Aussage über tatsächlich vorhandene Dateien oder eine mögliche Löschfreigabe begründen. Die Änderung betrifft nur die Smartphone-Diagnose, nicht die Aufbewahrungsberechnung oder Dateiverwaltung.
+
+**Status:** Eingecheckt, nicht auf einem Smartphone ausgeführt. Vollständiger aktueller Repository-Testlauf weiterhin offen; automatische Löschung deaktiviert, keine GitHub Actions, kein Merge.
