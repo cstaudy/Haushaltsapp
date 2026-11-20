@@ -342,3 +342,9 @@ Die Inventur basiert auf eingesehenen Quelldateien `backend/server.js`, `backend
 - Der in Abschnitt 47 ergänzte Test war zunächst falsch positioniert: Der zweite direkte DELETE-Aufruf wurde erst **nach** der Wiederherstellung der vorherigen `PHASE2_REQUIRE_VERSIONED_DELETES`-Einstellung ausgeführt. Wenn der Testprozess zuvor `1` gesetzt hatte, wäre deshalb HTTP 409 statt des erwarteten HTTP 404 möglich gewesen.
 - Korrigiert: Erster DELETE (HTTP 200) und identischer zweiter DELETE (HTTP 404) erfolgen nun innerhalb desselben `try`-Blocks mit explizit `PHASE2_REQUIRE_VERSIONED_DELETES='0'`; erst danach stellt `finally` die Ausgangseinstellung wieder her.
 - Backend-Integrationstests weiterhin **nicht ausgeführt**. PR #38 bleibt Draft; kein Merge, Deployment, Produktivzugriff oder Kosten.
+
+## 49. Direkte statische Quellcodeprüfung: 9/9 bestanden (20.11.2026)
+
+- Aktuelle Dateien `backend/server.js`, `backend/concurrent-changes.test.js`, `backend/sync-receipts.test.js` und `backend/phase2-snapshot-contract.test.js` aus dem privaten Phase-2-Branch geladen und alle vier per JavaScript-Parser (`new Function`) erfolgreich auf Syntax geprüft.
+- Fünf zusätzliche gezielte Quelltext-Invarianten erfolgreich geprüft: benutzergebundener Receipt-Filter, transaktionaler Löschpfad, Hash-Abgleich bei wiederholter Lösch-ID, beide Legacy-DELETE-Aufrufe im explizit deaktivierten Schutzmodus sowie Zwei-Session-Receipt-Prüfung im Test.
+- Ergebnis **9/9 statische Prüfungen bestanden**. Das ist **kein** Ersatz für ausgeführte HTTP-/SQLite-Integrationstests und beweist nicht, dass die Backend-Tests erfolgreich laufen. Diese bleiben vor Freigabe offen. PR bleibt Draft, kein Merge, Deployment oder Kosten.
