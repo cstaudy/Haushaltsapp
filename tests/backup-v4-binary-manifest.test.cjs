@@ -1,0 +1,16 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict');
+const {webcrypto}=require('node:crypto');
+const {create}=require('../public-demo/backup-v4-binary-manifest.js');
+const codec=create({crypto:webcrypto});
+const blob=(text,type='text/plain')=>new Blob([text],{type});
+const empty=()=>({photos:[],documents:[]});
+test('empty manifest roundtrip',async()=>{const g=empty(),m=await codec.build(g);assert.deepEqual(m,{version:2,algorithm:'SHA-256',files:[]});assert.equal(await codec.verify(m,g),true)});
+test('synthetic document SHA-256 is deterministic',async()=>{const g={photos:[],documents:[{id:'doc_1',blob:blob('abc')}]},m=await codec.build(g);assert.equal(m.files[0].sha256,'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');assert.equal(await codec.verify(m,g),true)});
+test('tampered bytes fail verification',async()=>{const g={photos:[],documents:[{id:'doc_1',blob:blob('abc')}]},m=await codec.build(g);await assert.rejects(codec.verify(m,{photos:[],documents:[{id:'doc_1',blob:blob('abd')}]}),/Manifest stimmt/)});
+test('photo and document have independent IDs',async()=>{const g={photos:[{id:1,blob:blob('image','image/png')}],documents:[{id:'1',blob:blob('text')}]};assert.equal((await codec.build(g)).files.length,2)});
+test('duplicate IDs rejected',async()=>{await assert.rejects(codec.build({photos:[],documents:[{id:'a',blob:blob('x')},{id:'a',blob:blob('y')}]}),/Doppelte/)});
+test('invalid types and zero bytes rejected',async()=>{await assert.rejects(codec.build({photos:[{id:1,blob:blob('x','application/pdf')}],documents:[]}),/Dateityp/);await assert.rejects(codec.build({photos:[],documents:[{id:'a',blob:blob('')}]}),/Ungültige Datei/)});
+test('oversized document rejected',async()=>{await assert.rejects(codec.build({photos:[],documents:[{id:'a',blob:new Blob([new Uint8Array(1024*1024+1)],{type:'text/plain'})}]}),/Ungültige Datei/)});
+test('invalid manifest version rejected',async()=>{await assert.rejects(codec.verify({version:1,algorithm:'SHA-256',files:[]},empty()),/Ungültiges Manifest/)});
+test('missing SHA-256 rejected before build',()=>assert.throws(()=>create({crypto:{}}),/SHA-256/));
