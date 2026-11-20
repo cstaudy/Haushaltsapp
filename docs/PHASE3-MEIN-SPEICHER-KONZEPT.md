@@ -132,3 +132,9 @@ Die vorhandene `removeLocalDocument`-Aktion in `mobile/App.js` prüft vor dem En
 Die Speicherprüfung klassifiziert nun zusätzlich zu fehlenden und unreferenzierten Dateien auch ungültige relative Pfade und gültig aussehende, aber zu einem anderen Haushalt gehörende Pfade in `local_documents`. Solche Datensätze werden nicht als zulässige Referenzen gezählt und können keine Dateilöschung auslösen. Die UI zeigt getrennte Anzahlen. Ein zusätzlicher Node-Test prüft die Abgrenzung. Es werden weiterhin keine Dateien repariert, gelöscht oder hochgeladen.
 
 **Restarbeiten:** Vollständige Datensicherung und Restore, vertrauenswürdig gespeicherte Datei-Hashes, atomare Datei-/DB-Verwaltung, Ausführung der Tests und Gerätesimulation.
+
+## Persistierte SHA-256-Prüfsummen für neue Dokumentimporte
+
+`ensureDocumentsTable()` ergänzt bestehende `local_documents`-Tabellen bei Bedarf um die optionale Spalte `sha256 TEXT`; die Migration verändert keine alten Dateiinhalte. `addLocalDocument()` nimmt eine optionale, formal geprüfte SHA-256-Prüfsumme entgegen. Der reguläre Dokumentimport persistiert nun `verified.sha256` nach erfolgreicher Quell-/Zielprüfung. `openLocalDocument()` vergleicht die aktuellen Bytes beim Öffnen mit diesem gespeicherten Hash und lehnt Abweichungen ab. Alte Dokumente ohne Hash werden weiterhin anhand von Größe und Signatur geprüft, **nicht** anhand einer früheren Inhaltsversion.
+
+**Wichtige Einschränkungen:** SHA-256-Metadaten werden aktuell nur bei neuen eigenständigen Dokumentimporten gespeichert, noch nicht bei allen Belegen aus Buchungstransaktionen. Ein lokaler Hash schützt nicht gegen einen Angreifer, der sowohl Datei als auch Datenbank ändern kann. Für starke Authentizität wären zusätzliche Vertrauensanker nötig. Expo-/SQLite-Migration und vollständiger Testlauf sind noch nicht auf Geräten geprüft.
