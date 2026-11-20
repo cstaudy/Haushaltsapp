@@ -8,16 +8,22 @@ export function auditCleanupJournal({householdId,journal,retention,documents,ori
     !Array.isArray(documents)||!Array.isArray(originalNames)||!Array.isArray(quarantineNames))
   throw Error('Unvollständige Bereinigungsinventur');
  const result=[];
- const seen=new Set();
+ const journalCounts=new Map();
+ for(const item of journal){
+  if(!item||typeof item.relative_path!=='string'||!Number.isSafeInteger(item.household_id)||item.household_id<=0)
+   throw Error('Unvollständiges Bereinigungsjournal');
+  journalCounts.set(item.relative_path,(journalCounts.get(item.relative_path)||0)+1);
+ }
  const unknownReferences=documents.some(d=>!d||typeof d.relative_path!=='string');
+ const unknownRetention=retention.some(row=>!row||typeof row.relative_path!=='string'||!Number.isSafeInteger(row.household_id)||row.household_id<=0);
  for(const item of journal){
   if(item?.household_id!==householdId)continue;
   const path=item.relative_path;
   if(typeof path!=='string'||!/^([1-9]\d*)_\d+_[a-z0-9]{6,40}\.(?:pdf|jpg|png)$/.test(path)||!path.startsWith(householdId+'_')){
    result.push(Object.freeze({path:path??null,action:'manual_review',reason:'invalid_path'}));continue;
   }
-  if(seen.has(path)){result.push(Object.freeze({path,action:'manual_review',reason:'duplicate_journal'}));continue;}
-  seen.add(path);
+  if(journalCounts.get(path)!==1){result.push(Object.freeze({path,action:'manual_review',reason:'duplicate_journal'}));continue;}
+  if(unknownRetention){result.push(Object.freeze({path,action:'manual_review',reason:'incomplete_retention'}));continue;}
   if(unknownReferences){result.push(Object.freeze({path,action:'manual_review',reason:'incomplete_references'}));continue;}
   const matching=retention.filter(row=>row?.relative_path===path&&row?.household_id===householdId);
   const retentionUnchanged=matching.length===1&&matching[0].removed_at===item.removed_at&&matching[0].sha256===item.sha256;
