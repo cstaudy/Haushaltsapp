@@ -372,3 +372,9 @@ Die Nachprüfung fordert jetzt zusätzlich, dass die ursprüngliche Entscheidung
 Die schreibgeschützte Nachprüfung `isCleanupAuditStillCurrent` bindet die frische Inventur jetzt explizit an die positive `household_id` des zuvor geprüften Journaleintrags. Eine fehlende, ungültige oder abweichende `afterInventory.householdId` verhindert einen positiven Prüfbericht. Zwei Regressionstests decken eine fremde/fehlende Haushalts-ID und ungültige ursprüngliche IDs ab.
 
 **Tatsächlich lokal ausgeführt:** `node --test /tmp/phase3-recheck/phase3CleanupAuditRecheck.test.mjs` mit manuell übertragenen Kopien der aktuellen Hilfsfunktion, des Snapshot-Vergleichs und aller neun Tests: **9 bestanden, 0 fehlgeschlagen**. Kein vollständiger Repository-Testlauf, kein SQLite- oder Smartphone-Test. Die Diagnose kann keine Race Conditions nach der letzten Prüfung ausschließen und autorisiert weiterhin keine Dateioperation.
+
+## Vollständige Metadatenprüfung beim Nachlesen
+
+Die nachgelagerte, reine `isCleanupAuditStillCurrent`-Prüfung fordert jetzt zusätzlich, dass bereits der ursprüngliche Journaleintrag einen vollständigen Snapshot (`snapshot_complete===1`) und gültige Metadaten gemäß `hasValidCleanupFileMetadata` besitzt. Damit können übereinstimmend fehlerhafte Alt- oder Testdaten nicht allein durch die Gleichheit zweier Snapshots als erfolgreich geprüft gelten. Zwei zusätzliche Tests prüfen ungültige ursprüngliche Hashes, MIME-/Pfadfehler und unvollständige Legacy-Snapshots.
+
+**Ausführungsstatus:** Diese beiden neuen Tests und der vollständige Offline-Runner wurden in diesem Schritt noch nicht ausgeführt. Es wurden keine Dateien verschoben oder gelöscht; die Smartphone-Diagnose bleibt schreibgeschützt.
