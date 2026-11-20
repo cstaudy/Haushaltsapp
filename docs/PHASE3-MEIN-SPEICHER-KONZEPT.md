@@ -318,3 +318,9 @@ Die schreibgeschützte Smartphone-Diagnose liest und hasht die geprüfte Datei n
 `planLocalCleanup` kontrolliert innerhalb seiner exklusiven SQLite-Transaktion jetzt auch, dass ein Pfad in der gesamten Aufbewahrungstabelle **genau einem Haushalt** zugeordnet ist. Eine haushaltsübergreifende Pfadkollision verhindert die Planung bereits vor dem Journaleintrag.
 
 Diese Änderungen sind eingecheckt, aber weder auf einem Smartphone noch in einer vollständigen Testsuite ausgeführt. Die automatische Löschung bleibt deaktiviert.
+
+## Kein Löschungsnachweis allein aus Journalstatus und fehlender Datei
+
+Ein Journalstatus `purged` zusammen mit einer fehlenden Original- und Quarantänedatei ist **kein unabhängig verifizierter Nachweis einer physischen Löschung**. Die schreibgeschützte `auditCleanupJournal`-Prüfung stuft die bisherige Recovery-Entscheidung `complete` deshalb konservativ zu `manual_review / purge_not_independently_verified` herab. Die zugrunde liegende reine Recovery-Policy bleibt unverändert; erst die App-nahe Audit-Grenze verhindert eine irreführende Erfolgsmeldung. Zwei Regressionstests prüfen fehlende und weiterhin vorhandene Dateien im Zustand `purged`.
+
+Vor einer tatsächlichen Löschfreigabe wären zusätzlich ein dauerhaftes Löschprotokoll, unabhängige Dateizustandsprüfung, Crash-Recovery-Tests und wirksame Synchronisation erforderlich. **Automatische Löschung und Quarantänebewegungen bleiben deaktiviert.** Die neuen Tests wurden noch nicht ausgeführt.
