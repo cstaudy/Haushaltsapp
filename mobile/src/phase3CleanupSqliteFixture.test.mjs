@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
+import {CLEANUP_AUDIT_SELECT} from './phase3CleanupAuditQueries.mjs';
 import {auditCleanupInventory} from './phase3CleanupJournalAudit.mjs';
 import {isCleanupAuditStillCurrent} from './phase3CleanupAuditRecheck.mjs';
 
@@ -24,9 +25,9 @@ function fixture(){
 }
 function read(db){
  return {read_only:true,householdId:1,
-  journal:db.prepare('SELECT * FROM local_cleanup_journal ORDER BY id').all(),
-  retention:db.prepare('SELECT household_id,relative_path,removed_at,document_name,mime_type,document_type,entry_id,sha256 FROM local_document_retention ORDER BY id').all(),
-  documents:db.prepare('SELECT household_id,relative_path FROM local_documents ORDER BY id').all()};
+  journal:db.prepare(CLEANUP_AUDIT_SELECT.journal).all(),
+  retention:db.prepare(CLEANUP_AUDIT_SELECT.retention).all(),
+  documents:db.prepare(CLEANUP_AUDIT_SELECT.documents).all()};
 }
 function check(db,mutate,originalNames=[path],quarantineNames=[]){
  const before=read(db),beforeDecision=auditCleanupInventory(before,{originalNames:[path],quarantineNames:[]})[0];
