@@ -2,7 +2,14 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const {create}=require('../public-demo/backup-v4-lock.js');
 const {restore,recover}=require('../public-demo/backup-v4-recovery.js');
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const copy=x=>structuredClone(x);
+function independentRecovery(){
+ const source=fs.readFileSync(path.join(__dirname,'../public-demo/backup-v4-recovery.js'),'utf8');
+ const context={module:{exports:{}}};
+ vm.runInNewContext(source,context,{filename:'backup-v4-recovery.js'});
+ return context.module.exports;
+}
 function setup(){
  const held=new Set();
  const locks={async request(name,options,fn){assert.equal(options.ifAvailable,true);if(held.has(name))return fn(null);held.add(name);try{return await fn({name})}finally{held.delete(name)}}};
@@ -39,4 +46,23 @@ test('second tab recovers pending journal after first releases lock',async()=>{
  release();await first;
  assert.deepEqual(await recover({adapters:x.adapters,journal:x.journal,lock:x.b}),{recovered:true});
  assert.deepEqual(x.state.photos,['old']);assert.equal(x.pending,null);
+});
+
+test('separate JS realms: held restore lock denies recovery before journal read',async()=>{
+ const x=setup(),firstRealm=independentRecovery(),secondRealm=independentRecovery();
+ let entered,release;const ready=new Promise(r=>entered=r),hold=new Promise(r=>release=r);
+ let journalReads=0;const read=x.journal.read;
+ x.journal.read=async()=>{journalReads++;return read()};
+ const first=firstRealm.restore({
+  payload:{},inspect:async()=>{entered();await hold;return x.inspect()},
+  adapters:x.adapters,journal:x.journal,lock:x.a
+ });
+ await ready;
+ const count=journalReads;
+ try{
+  await assert.rejects(secondRealm.recover({adapters:x.adapters,journal:x.journal,lock:x.b}),/anderen Tab gesperrt/);
+  assert.equal(journalReads,count,'denied independent realm must not read journal');
+ }finally{release();await first}
+ assert.deepEqual(x.state.photos,['new']);
+ assert.equal(x.pending,null);
 });
