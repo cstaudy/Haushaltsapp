@@ -14,7 +14,7 @@
 3. `Date` und `Map` werden zurückgewiesen.
 4. Geteilte, nichtzyklische Referenzen werden weiterhin akzeptiert.
 
-**Status:** Die vier neuen Tests wurden noch nicht ausgeführt. Die zuvor ausgeführten elf Journal-Mock-Tests sind ein älterer Teststand. Keine neue Gesamterfolgsquote behaupten.
+**Status (20.11.2026): Alle 15 Journal-Mock-Tests lokal mit Node.js v22.16.0 bestanden, 0 fehlgeschlagen** (ca. 164 ms). Befehl: `node --test /mnt/data/journalcheck/tests/backup-v4-journal.test.cjs`. Die lokalen Dateien wurden aus dem GitHub-Stand nachgebildet; kein automatischer Bytevergleich und kein GitHub-CI-/Browsertest.
 
 ## Sicherheitsgrenzen
 
