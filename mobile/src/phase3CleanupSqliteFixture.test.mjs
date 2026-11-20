@@ -13,7 +13,7 @@ function fixture(){
  db.exec(`CREATE TABLE local_cleanup_journal(
   id INTEGER PRIMARY KEY,household_id INTEGER,relative_path TEXT,removed_at TEXT,
   sha256 TEXT,document_name TEXT,mime_type TEXT,document_type TEXT,entry_id INTEGER,
-  snapshot_complete INTEGER,state TEXT,created_at TEXT);
+  snapshot_complete INTEGER,state TEXT,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
  CREATE TABLE local_document_retention(
   id INTEGER PRIMARY KEY,household_id INTEGER,relative_path TEXT,removed_at TEXT,
   document_name TEXT,mime_type TEXT,document_type TEXT,entry_id INTEGER,sha256 TEXT);
