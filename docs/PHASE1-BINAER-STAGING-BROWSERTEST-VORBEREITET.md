@@ -20,6 +20,9 @@ Die drei statischen Prüfungen der neuen Node-Testdatei wurden mit einem V8-komp
 
 Der allgemeine GitHub-Workflow „Project quality checks“ meldete für den frühen PR-Stand einen Fehlschlag (Run `44696164079`); zu den beiden Jobs standen weder Schritte noch abrufbare Logs zur Verfügung. Daraus lässt sich **kein konkreter Codefehler** ableiten, aber auch kein Erfolg.
 
+
+**GitHub-CI-Nachtrag (20.11.2026):** Auf PR #37 meldeten **Phase 1 isolated backup tests** (Run `44696395203`) sowie **Project quality checks** (Run `44696395164`) jeweils `failure`. Die einzelnen Jobs liefern `steps: null`; die Log-Abrufe ergeben 404 `BlobNotFound`. Ein konkreter Test- oder Codefehler ist damit **nicht** nachgewiesen; ein grüner CI-Status ebenso wenig. Die reale Browser- und iPhone-Abnahme bleibt offen.
+
 ## Aussagegrenzen und Freigabe
 
 **Die HTML-Seite ist ein vorbereiteter manueller Browsertest, noch kein Nachweis einer echten Browser-Ausführung.** Statische Node-Prüfungen ersetzen keine reale IndexedDB-Abnahme, und der lokale 51/51-Lauf aus dem vorigen Bericht ist kein vollständiger CI-Nachweis. Es wurden keine realen Haushaltsdaten angefasst; `main` und Render bleiben unverändert. Phase 1 bleibt offen und Phase 2 gesperrt.
