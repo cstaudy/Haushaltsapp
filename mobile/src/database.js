@@ -1,4 +1,4 @@
-import {CLEANUP_AUDIT_SELECT} from './phase3CleanupAuditQueries.mjs';
+import {readCleanupAuditRows} from './phase3CleanupAuditRead.mjs';
 import {hasValidCleanupFileMetadata} from './phase3CleanupFileMetadata.mjs';
 import {verifiedRestoreHash} from './phase3VerifiedRestoreHash.mjs';
 import {sameRetentionSnapshot} from './phase3RetentionSnapshot.mjs';
@@ -167,10 +167,7 @@ export async function readLocalCleanupAuditInventory(householdId){
  await ensureLocalCleanupJournal(db);
  let inventory;
  await db.withExclusiveTransactionAsync(async tx=>{
-  const journal=await tx.getAllAsync(CLEANUP_AUDIT_SELECT.journal);
-  const retention=await tx.getAllAsync(CLEANUP_AUDIT_SELECT.retention);
-  const documents=await tx.getAllAsync(CLEANUP_AUDIT_SELECT.documents);
-  inventory={householdId,journal,retention,documents,read_only:true};
+  inventory=await readCleanupAuditRows(tx,householdId);
  });
  return inventory;
 }
