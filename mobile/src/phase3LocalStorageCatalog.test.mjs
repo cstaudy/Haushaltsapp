@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {buildLocalStorageCatalog} from './phase3LocalStorageCatalog.mjs';
+import {buildLocalStorageCatalog,filterCatalogByAuthorizedEntries} from './phase3LocalStorageCatalog.mjs';
 const hash='a'.repeat(64);
 const base={id:'file1',householdId:7,ownerId:'owner_1',type:'receipt',name:'Beleg.pdf',sizeBytes:1024,sha256:hash,createdAt:'2026-11-20T18:00:00Z',available:true,linkedEntryId:3};
 const catalog=(items,opts={householdId:7,ownerId:'owner_1'})=>buildLocalStorageCatalog(items,opts);
@@ -20,3 +20,26 @@ test('rejects invalid scope',()=>assert.throws(()=>catalog([base],{householdId:0
 test('rejects invalid calendar days',()=>{for(const createdAt of ['2026-02-30T18:00:00Z','2025-02-29T18:00:00Z','2026-04-31T18:00:00Z'])assert.throws(()=>catalog([{...base,createdAt}]),/Prüfdaten/)});
 test('rejects noncanonical timestamps',()=>{for(const createdAt of ['2026-11-20T24:00:00Z','2026-11-20T18:60:00Z','2026-11-20T18:00:00.1234Z','2026-11-20T18:00:00+01:00'])assert.throws(()=>catalog([{...base,createdAt}]),/Prüfdaten/)});
 test('accepts a real leap day and millisecond UTC',()=>assert.equal(catalog([{...base,createdAt:'2024-02-29T18:00:00.123Z'}]).length,1));
+
+test('linked receipts hidden without authorized booking IDs',()=>{
+ const records=catalog([base,{...base,id:'unlinked',linkedEntryId:null}]);
+ assert.deepEqual(filterCatalogByAuthorizedEntries(records,[]).map(x=>x.id),['unlinked']);
+});
+test('only explicitly authorized booking-linked files remain visible',()=>{
+ const records=catalog([base,{...base,id:'otherlinked',linkedEntryId:4},{...base,id:'unlinked',linkedEntryId:null}]);
+ assert.deepEqual(filterCatalogByAuthorizedEntries(records,[3]).map(x=>x.id),['file1','unlinked']);
+});
+test('rejects malformed or duplicate booking authorizations',()=>{
+ const records=catalog([base]);
+ for(const ids of [undefined,null,[0],[-1],['3'],[3,3],[1.5]])assert.throws(()=>filterCatalogByAuthorizedEntries(records,ids),/freigabe/i);
+});
+test('booking gate returns frozen metadata without extra fields',()=>{
+ const records=catalog([base]);
+ const result=filterCatalogByAuthorizedEntries(records,[3]);
+ assert.ok(Object.isFrozen(result));assert.ok(Object.isFrozen(result[0]));
+ assert.equal(result[0].localPath,undefined);assert.equal(result[0].id,'file1');
+});
+test('booking gate rejects untrusted catalog records',()=>{
+ assert.throws(()=>filterCatalogByAuthorizedEntries([{id:'file1'}],[]),/Katalogeintrag/);
+ assert.throws(()=>filterCatalogByAuthorizedEntries([{id:'file1',linkedEntryId:-1}],[]),/Buchungsreferenz/);
+});
