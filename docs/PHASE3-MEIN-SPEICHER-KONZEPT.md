@@ -178,3 +178,9 @@ Die Retention-Tabelle erhält optionale Snapshot-Felder für Dokumentname, MIME-
 Die Wiederherstellungsfunktion in „Mein Speicher“ erlaubt jetzt das Durchblättern sämtlicher für den ausgewählten Haushalt vorhandener Retention-Einträge mit Dokumentmetadaten. Ein Dialog zeigt jeweils Namen, UTC-Entfernungszeitpunkt und Position in der Liste; „Nächstes“ springt zyklisch weiter. Vor der Wiederherstellung wird der beim Öffnen ausgewählte Haushalt erneut geprüft. Zusätzlich wurde ein Fehler im Dateinamens-Regulärausdruck der Datenbank-Wiederherstellung korrigiert und die Prüfung gespeicherter SHA-256-Metadaten verschärft.
 
 **Noch offen:** Ein vollständiger Papierkorb mit Übersicht, Suchfunktion und Ablaufdatum fehlt. Das automatische Löschen nach 30 Tagen ist weiterhin deaktiviert. Weder Expo-Gerätetests noch ein vollständiger Projekt-Testlauf wurden für dieses Arbeitspaket ausgeführt.
+
+## Letzte Referenz und unvollständige Inventur
+
+Beim Entfernen eines Dokuments prüft die SQLite-Transaktion nun, ob nach dem Löschen des Eintrags noch irgendein aktiver Dokumentverweis auf denselben Dateipfad existiert. Nur wenn **kein** Verweis mehr existiert, wird die 30-Tage-Aufbewahrung für die Datei angelegt bzw. zurückgesetzt. Eine weiterhin verwendete Datei darf keine beginnende Löschfrist erhalten. Die rein lesende Aufbewahrungsvorschau sperrt außerdem sämtliche Kandidaten, sobald ein Dokumentdatensatz ohne auswertbaren `relative_path` in der übergebenen Referenzinventur vorkommt. Ein neuer Test deckt diesen Fail-Closed-Fall ab.
+
+Die automatische Löschung ist weiterhin nicht aktiviert. Der transaktionale Löschpfad und die neuen Tests sind noch nicht durch einen vollständigen lokalen oder Geräte-Testlauf validiert.
