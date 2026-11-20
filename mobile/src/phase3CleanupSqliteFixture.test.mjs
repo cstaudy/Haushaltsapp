@@ -234,3 +234,17 @@ test('async production reader preserves cross-household active references in aud
   assert.equal(decisions[0].reason,'active_reference');
  }finally{db.close()}
 });
+
+test('async SQLite reread detects retention mutation before post-hash acceptance',async()=>{
+ const db=fixture();try{
+  const tx={getAllAsync:async sql=>db.prepare(sql).all()};
+  const before=await readCleanupAuditRows(tx,1);
+  const beforeDecision=auditCleanupInventory(before,{originalNames:[path],quarantineNames:[]})[0];
+  assert.equal(beforeDecision.action,'keep_original');
+  db.prepare('UPDATE local_document_retention SET document_name=?').run('Changed during verification');
+  const after=await readCleanupAuditRows(tx,1);
+  const afterDecisions=auditCleanupInventory(after,{originalNames:[path],quarantineNames:[]});
+  assert.equal(afterDecisions[0].reason,'changed_retention');
+  assert.equal(isCleanupAuditStillCurrent({beforeEntry:before.journal[0],afterInventory:after,beforeDecision,afterDecisions}),false);
+ }finally{db.close()}
+});
