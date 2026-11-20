@@ -56,7 +56,7 @@
   }
   return Object.freeze({
    read:async()=>{const v=await transaction('readonly',s=>s.get(KEY));return v===undefined?null:v},
-   save:async record=>{if(!record||record.version!==1||record.status!=='pending'||!record.snapshots||typeof record.snapshots!=='object'||!['photos','documents','household'].every(k=>Object.prototype.hasOwnProperty.call(record.snapshots,k)))throw Error('Ungültiges Journal');estimate(record);await transaction('readwrite',s=>s.add(record,KEY))},
+   save:async record=>{if(!record||record.version!==1||record.status!=='pending'||!record.snapshots||typeof record.snapshots!=='object'||!Array.isArray(record.snapshots.photos)||!Array.isArray(record.snapshots.documents)||!record.snapshots.household||typeof record.snapshots.household!=='object'||Array.isArray(record.snapshots.household)||!Object.prototype.hasOwnProperty.call(record.snapshots.household,'data')||record.snapshots.household.data===undefined||!Array.isArray(record.snapshots.household.archive))throw Error('Ungültiges Journal');estimate(record);await transaction('readwrite',s=>s.add(record,KEY))},
    clear:async()=>{await transaction('readwrite',s=>s.delete(KEY))}
   });
  }
