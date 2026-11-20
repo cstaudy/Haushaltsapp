@@ -6,6 +6,12 @@ Stand: 2026-11-20. Architektur- und Sicherheitskonzept; **noch keine Implementie
 
 Unter **Mehr → Mein Speicher** können Nutzer ihre in der Haushaltsapp gespeicherten Belege, hochgeladenen Dokumente, App-Sicherungen und Exporte finden, ansehen und verwalten. Das ist **kein Cloud-Laufwerk** und keine Zusage für dauerhafte Sicherung bei App-Deinstallation. iOS und Android erhalten dieselben Produktfunktionen, die nativen Dateidialoge dürfen sich unterscheiden.
 
+## Technischer Prototyp (nicht freigegeben)
+
+Der isolierte Vertrag `mobile/src/phase3LocalStorageCatalog.mjs` erzeugt aus bereitgestellten Metadatensätzen eine reine, konten- und haushaltsgefilterte Dateiliste. Er liest keine Dateien, überprüft keine echten Dateibytes, Hashes oder Berechtigungen am Dateisystem und ist nicht in die Produktoberfläche eingebunden. Auch `available` ist ein von außen übergebener Status, kein hier durchgeführter Existenznachweis.
+
+Die 16 synthetischen Node-Testfälle decken unter anderem Fremddatenfilter, ungültige Datei-IDs, Größenangaben und kalendarisch ungültige UTC-Zeitstempel ab. Ein isolierter lokaler Node-22-Testlauf bestand mit 16/16; der gesamte Integrations-/Gerätetest ist offen. Für die produktive Funktion fehlen Dateisystemadapter, echte SHA-256-Prüfung, sichere Zugriffskontrolle auf verknüpfte Buchungen, Backups/Restore, Fehlerbehandlung und eine freigegebene UI.
+
 ## Bereiche und Berechtigungen
 
 1. **Belege**: Fotos, PDFs und Scans, verknüpft mit Buchungen oder separat abgelegt.
