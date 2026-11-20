@@ -1,5 +1,7 @@
 # Entwicklungsplan – geschlossener iPhone-Pilot
 
+> **Testlauf 20.11.2026:** [PHASE1-44-LOKALE-TESTS-JOURNAL-TRANSAKTIONEN.md](PHASE1-44-LOKALE-TESTS-JOURNAL-TRANSAKTIONEN.md): **44/44** lokal ausgeführte Node-Tests bestanden, darunter vier neue Journal-Envelope-Sicherheitsfälle und vier Journal-Transaktionstests mit IndexedDB-Testdouble. Kein verifizierter vollständiger Checkout, keine echte Browser-IndexedDB oder CI-Abnahme.
+
 > **Journal-Envelope 20.11.2026:** [PHASE1-JOURNAL-ENVELOPE-GETTER-SCHUTZ.md](PHASE1-JOURNAL-ENVELOPE-GETTER-SCHUTZ.md): Äußere Journal- und Snapshot-Felder werden ohne Getter-Aufruf geprüft (`1a451488`); vier neue Tests (`a79dd6e9`) **noch nicht ausgeführt**. Letzter bestätigter lokaler Stand 36/36, vollständige CI-/Browser-Abnahme offen.
 
 > **Journal-V2-Schutz 20.11.2026:** [PHASE1-JOURNAL-VERSTECKTE-FELDER-36-TESTS.md](PHASE1-JOURNAL-VERSTECKTE-FELDER-36-TESTS.md): Nicht aufzählbare und symbolische Felder sowie Array-Getter werden abgewiesen (`dd9ffb6e`, Tests `319bdb62`). **36/36 lokale Node-Tests bestanden**; vollständiger Checkout/CI/Browser-Abnahme offen.
