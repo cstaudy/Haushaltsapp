@@ -187,3 +187,10 @@ Die Inventur basiert auf eingesehenen Quelldateien `backend/server.js`, `backend
 - Ein weiterer Fall prüft die Isolation gleicher Buchungs-IDs in unterschiedlichen Haushalten, während die Folgeänderung im selben Haushalt erkannt wird.
 - Es handelt sich um vorbereitete Node-Vertragstests, **nicht um ausgeführte oder bestandene Tests**. GitHub Actions kann aufgrund der Billing-/Spending-Limit-Sperre derzeit keine Jobs starten.
 - Kein Merge, kein Deploy, keine Kostenfreigabe.
+
+## 25. Buchungsinhalt beim manuellen Rebase unveränderlich (20.11.2026)
+
+- `replacePending` prüft nun zusätzlich mit `assertSameRebasedChange`, dass eine explizite Neuvormerkung lediglich `changes.expected_version` aktualisiert. `entry_id` und alle anderen Felder in `changes` müssen unverändert bleiben; andernfalls wird vor dem Schreiben in SecureStore/SQLite abgebrochen.
+- Der reine Guard `phase2RebasePayloadGuard.mjs` und die Testdatei `phase2RebasePayloadGuard.test.mjs` prüfen zulässige Versionsänderung sowie Zielwechsel, Betrag-/Datumsänderung, fehlende Felder und ungültige Versionen.
+- Der Phase-2-Workflow wurde um diese Testdatei ergänzt. **Tests noch nicht ausgeführt**, weil GitHub Actions weiterhin vor Jobstart durch Billing-/Spending-Limit blockiert ist.
+- Kein Merge, kein Deployment, keine Freigabe von Kosten.
