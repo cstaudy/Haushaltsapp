@@ -47,13 +47,13 @@ test('two devices: stale edits and deletes never overwrite newer versions; retri
     assert.equal((await call('DELETE',endpoint,deviceA)).status,409,'unversioned legacy DELETE must be rejected');
     entries=(await call('GET',listing,deviceB)).data;
     assert.equal(entries.find(e=>e.id===entryId).amount_cents,3000,'rejected legacy DELETE must preserve data');
+    const deletion={request_id:id(),expected_version:3};
+    assert.equal((await call('POST',endpoint+'/delete',deviceA,deletion)).status,200,'versioned delete works with strict mode enabled');
+    assert.equal((await call('POST',endpoint+'/delete',deviceA,deletion)).status,200,'lost delete response safe to retry in strict mode');
    }finally{
     if(previousStrict===undefined)delete process.env.PHASE2_REQUIRE_VERSIONED_DELETES;
     else process.env.PHASE2_REQUIRE_VERSIONED_DELETES=previousStrict;
    }
-   const deletion={request_id:id(),expected_version:3};
-   assert.equal((await call('POST',endpoint+'/delete',deviceA,deletion)).status,200);
-   assert.equal((await call('POST',endpoint+'/delete',deviceA,deletion)).status,200,'lost delete response safe to retry');
    assert.equal((await call('PATCH',endpoint,deviceB,{request_id:id(),expected_version:3,amount_cents:7000})).status,404);
    entries=(await call('GET',listing,deviceB)).data;
    assert.equal(entries.some(e=>e.id===entryId),false,'deleted entry never reappears');
