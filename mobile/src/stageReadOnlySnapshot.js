@@ -25,6 +25,8 @@ export async function stageReadOnlySnapshot(snapshot,{localHouseholdId,remoteHou
   if(!local)throw new Error('Lokaler Haushalt existiert nicht');
   const existing=await tx.getFirstAsync('SELECT remote_household_id FROM phase2_remote_preview_meta WHERE owner_id=? AND local_household_id=?',ownerId,localHouseholdId);
   if(existing&&existing.remote_household_id!==remoteHouseholdId)throw new Error('Andere Serverzuordnung vorhanden; explizite Klärung erforderlich');
+  const remoteAssigned=await tx.getFirstAsync('SELECT local_household_id FROM phase2_remote_preview_meta WHERE owner_id=? AND remote_household_id=?',ownerId,remoteHouseholdId);
+  if(remoteAssigned&&remoteAssigned.local_household_id!==localHouseholdId)throw new Error('Server-Haushalt ist bereits einem anderen lokalen Haushalt zugeordnet');
   await tx.runAsync(`INSERT INTO phase2_remote_preview_meta(owner_id,local_household_id,remote_household_id,snapshot_version,personal_count,shared_count)
    VALUES(?,?,?,?,?,?) ON CONFLICT(owner_id,local_household_id)
    DO UPDATE SET snapshot_version=excluded.snapshot_version,personal_count=excluded.personal_count,shared_count=excluded.shared_count`,
