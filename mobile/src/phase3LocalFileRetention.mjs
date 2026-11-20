@@ -8,6 +8,12 @@ export function evaluateLocalFileRetention({householdId,filenames,documents,rete
  // Fail closed: malformed document records cannot prove that a file is unused.
  const unknownReferences=documents.some(d=>!d||typeof d.relative_path!=='string');
  const references=new Set(documents.filter(d=>typeof d?.relative_path==='string').map(d=>d.relative_path));
+ // Directory listings must contain unambiguous names before any candidate is shown.
+ const fileCounts=new Map();
+ for(const name of filenames){
+  if(typeof name!=='string')continue;
+  fileCounts.set(name,(fileCounts.get(name)||0)+1);
+ }
  const files=new Set(filenames);
  // Count every row first: a later duplicate must invalidate the first candidate too.
  const counts=new Map();
@@ -24,6 +30,7 @@ export function evaluateLocalFileRetention({householdId,filenames,documents,rete
   if(counts.get(path)!==1){blocked.push({path,reason:'duplicate_retention'});continue}
   if(unknownReferences){blocked.push({path,reason:'incomplete_references'});continue}
   if(references.has(path)){blocked.push({path,reason:'referenced'});continue}
+  if(fileCounts.get(path)>1){blocked.push({path,reason:'ambiguous_file_inventory'});continue}
   if(!files.has(path)){blocked.push({path,reason:'missing'});continue}
   const timestamp=typeof item.removed_at==='string'&&/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(item.removed_at)?Date.parse(item.removed_at.replace(' ','T')+'Z'):NaN;
   if(!Number.isFinite(timestamp)||new Date(timestamp).toISOString().slice(0,19).replace('T',' ')!==item.removed_at||timestamp>now){blocked.push({path,reason:'invalid_date'});continue}
