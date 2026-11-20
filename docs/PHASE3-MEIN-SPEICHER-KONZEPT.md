@@ -402,3 +402,9 @@ Die schreibgeschützte Nachprüfung verlangt jetzt, dass der Dateiname mit der *
 Der in `mobile/src/phase3CleanupAuditIntegration.test.mjs` eingecheckte Test wurde mit **Node.js v22.16.0** lokal ausgeführt: `node --test /tmp/haushalt-integration/phase3CleanupAuditIntegration.test.mjs`. Ergebnis: **7 Tests bestanden, 0 fehlgeschlagen**. Die Ausführung erfolgte auf manuell aus dem aktuellen GitHub-Code übertragenen Kopien der Testdatei und ihrer fünf reinen Modulabhängigkeiten; keine GitHub Actions wurden gestartet.
 
 Abgedeckt: unverändertes Original, Quarantänekopie, zwischen Inventuren verschwundene Datei, neue aktive Referenz, haushaltsübergreifender Journalpfad, behaupteter Löschstatus und fremder Haushaltspräfix. **Grenze:** simulierte Inventuren; weder echter SQLite-Zugriff noch Expo-Dateisystem oder Gerätetest. Die Lösch- und Quarantänefunktionen bleiben deaktiviert.
+
+## Erste reale SQL-Fixture für die schreibgeschützte Bereinigungsprüfung
+
+`mobile/src/phase3CleanupSqliteFixture.test.mjs` baut mittels `node:sqlite` (Node.js 22) eine echte temporäre SQLite-Datenbank im Arbeitsspeicher mit Journal-, Aufbewahrungs- und Dokumenttabelle auf. Die Testfälle lesen tatsächliche SQL-Abfrageergebnisse und führen diese durch die produktiven reinen Funktionen `auditCleanupInventory` und `isCleanupAuditStillCurrent`. Fünf Szenarien: unveränderter Originalzustand, neuer aktiver Dokumentverweis, geänderter Aufbewahrungsdatensatz, haushaltsübergreifender Journalpfad und `purged`-Status. Der Test ist im Offline-Runner registriert.
+
+**Status:** Diese fünf neuen Tests wurden in diesem Schritt noch nicht ausgeführt. Es handelt sich um eine SQLite-Fixture für die Entscheidungsfunktionen, **nicht** um einen direkten Test der Expo-SQLite-Funktionen `readLocalCleanupAuditInventory` oder `planLocalCleanup`. Der vollständige Repository-Testlauf und ein Smartphone-Test stehen aus. Automatische Löschung und Quarantänebewegungen bleiben deaktiviert.
