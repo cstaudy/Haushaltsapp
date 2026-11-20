@@ -283,3 +283,9 @@ Die Inventur basiert auf eingesehenen Quelldateien `backend/server.js`, `backend
 - `backend/concurrent-changes.test.js` erstellt für beide Buchungsarten eine zusätzliche synthetische Buchung und prüft bei `PHASE2_REQUIRE_VERSIONED_DELETES=0`, dass das alte direkte DELETE weiterhin HTTP 200 liefert. Die ursprüngliche Konfliktbuchung muss dabei mit `version: 3` erhalten bleiben.
 - Im selben Test werden anschließend bei `PHASE2_REQUIRE_VERSIONED_DELETES=1` die alten DELETE-Routen blockiert und die versionsgeschützten POST-/delete-Routen einschließlich Wiederholung akzeptiert. Die Umgebungsvariable wird jeweils wiederhergestellt.
 - **Backend-Test noch nicht ausgeführt**. Freigabe weiterhin gesperrt bis vollständigem Backend-Lauf und Prüfung der Alt-Clients. Keine Aktivierung in Render, kein Merge oder Deployment.
+
+## 39. Strict-DELETE: veralteter versionsgeschützter Löschauftrag (20.11.2026)
+
+- `backend/concurrent-changes.test.js` prüft bei eingeschaltetem `PHASE2_REQUIRE_VERSIONED_DELETES=1` zusätzlich einen `POST .../delete` mit veralteter `expected_version: 2` gegen eine Buchung mit Version 3: HTTP 409, Buchungsversion bleibt 3, `/sync/receipts` bestätigt die fehlgeschlagene Request-ID nicht.
+- Danach wird im selben Schutzmodus mit `expected_version: 3` erfolgreich und idempotent gelöscht. Die Prüfung gilt für persönliche und gemeinsame Buchungen.
+- **Backend-Testlauf weiterhin offen.** Kein Merge, Deployment, Aktivierung in Render oder kostenpflichtiger Dienst.
