@@ -310,3 +310,11 @@ Die Speicherprüfung in `mobile/App.js` liest für Journalentscheidungen `keep_o
 Die Smartphone-Diagnose prüft nach dem Lesen und Hashen einer Journaldatei jetzt zusätzlich, ob die Datei weiterhin existiert und ihre Größe unverändert ist. Sie liest Journal, Retention und aktive Referenzen erneut aus SQLite, liest beide Dateilisten erneut und führt die Wiederanlaufklassifikation ein zweites Mal aus. Nur wenn der vollständige Journal-Retention-Snapshot, Journalstatus, Snapshot-Vollständigkeit und die Klassifikation unverändert geblieben sind, zählt die App die Datei als erfolgreich geprüft. Andernfalls erscheint sie unter „Prüfung fehlgeschlagen“.
 
 Dies verkleinert das Zeitfenster für übersehene Änderungen, **schließt eine Race Condition aber nicht vollständig**: Gleich große Änderungen und Dateiaustausch nach der letzten Prüfung sind weiterhin möglich. Die Prüfung autorisiert daher ausdrücklich keine Quarantänebewegung und keine physische Löschung. Ein Expo-/Smartphone-Test ist noch ausstehend; GitHub Actions wurden nicht gestartet.
+
+## Nachprüfung gegen gleich große Dateiveränderungen und frühe Kollisionssperre
+
+Die schreibgeschützte Smartphone-Diagnose liest und hasht die geprüfte Datei nach dem ersten Hash- und Größenvergleich **ein zweites Mal**, um auch gleich große Änderungen während der Prüfung zu erkennen. Danach werden die SQLite- und Verzeichnisinventuren erneut verglichen. Eine Änderung **nach** der letzten Prüfung bleibt prinzipiell möglich; daraus folgt weiterhin **keine Berechtigung zum Verschieben oder Löschen**. Der Anzeigetext unterscheidet außerdem ausdrücklich einen abgeschlossenen *Journalstatus* von einer unabhängig bewiesenen physischen Löschung.
+
+`planLocalCleanup` kontrolliert innerhalb seiner exklusiven SQLite-Transaktion jetzt auch, dass ein Pfad in der gesamten Aufbewahrungstabelle **genau einem Haushalt** zugeordnet ist. Eine haushaltsübergreifende Pfadkollision verhindert die Planung bereits vor dem Journaleintrag.
+
+Diese Änderungen sind eingecheckt, aber weder auf einem Smartphone noch in einer vollständigen Testsuite ausgeführt. Die automatische Löschung bleibt deaktiviert.
