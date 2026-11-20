@@ -40,6 +40,8 @@
      throw Error('Binär-Snapshot-Adapter nicht kompatibel');
    }
    await staging.stage(id,{photos:snapshots.photos,documents:snapshots.documents});
+   // Read back and validate staged bytes before journal and production writes.
+   await staging.load(id);
    const r={version:2,status:'pending',id,snapshots:{household:snapshots.household,photos:'staged',documents:'staged'}};
    try{await journal.save(r)}catch(error){ // Keep staged bytes for diagnosis; no production writes.
     throw error;
