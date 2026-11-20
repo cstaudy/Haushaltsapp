@@ -266,3 +266,11 @@ Das SQLite-Journal enthält jetzt zusätzlich `document_name`, `mime_type`, `doc
 `auditCleanupJournal` fordert `snapshot_complete=1` und verwendet `sameRetentionSnapshot` für den vollständigen Vergleich aller acht Retention-Felder. Änderungen an Dokumentname, Dateityp oder Buchungszuordnung sperren damit ebenso wie Zeitstempel- oder Hashänderungen den Wiederanlauf. Zwei neue Tests decken alte unvollständige Journalzeilen und Metadatenabweichungen ab. Die neuen Tests und die SQLite-Migration sind noch nicht lokal ausgeführt; keine GitHub Actions wurden gestartet.
 
 Automatische Quarantäne-Dateibewegungen und physische Löschung bleiben deaktiviert.
+
+## Lokale Prüfungen am 20. November 2026
+
+Ein lokaler SQLite-In-Memory-Test mit Python `sqlite3` hat die Journal-Schema-Erweiterung einschließlich der fünf nachträglichen Spalten und des Inserts mit vollständigem Snapshot erfolgreich geprüft: ältere Zeilen behalten `snapshot_complete=0`, neue erhalten `snapshot_complete=1`. Dies war ein isolierter SQL-Test, **kein** Expo-SQLite-Integrationstest.
+
+Außerdem wurden die aktuelle Audit-Logik und ihre 18 Testfälle als lokale Node.js-Testkopie ausgeführt: **18 bestanden, 0 fehlgeschlagen**. Die Ausführung betraf die Audit-Tests, **nicht** die gesamte Offline-Testsuite und nicht die Smartphone-App. Zusätzlich verhindert die Audit-Logik nun, dass eine Aufbewahrungszeile eines anderen Haushalts mit demselben Dateipfad unbemerkt bleibt; ein neuer Regressionstest deckt dies ab.
+
+Die echte Dateisystem-Quarantäne, App-Integration und automatische Löschung bleiben ausgeschaltet.
