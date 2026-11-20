@@ -1,5 +1,7 @@
 # Entwicklungsplan – geschlossener iPhone-Pilot
 
+> **Recovery-V2-Komposition 20.11.2026:** [PHASE1-RECOVERY-V2-KOMPOSITION.md](PHASE1-RECOVERY-V2-KOMPOSITION.md): Alle isolierten Adapter/Journal/Staging/Locks über einen expliziten Einstiegspunkt verbunden (`bc8c94b0`), Restore bis nach erfolgreicher Start-Recovery gesperrt (`76d34d98`), vier neue Tests (`6bc03320`) angelegt, **nicht ausgeführt**. Noch kein `index.html`-Startup-Gate für alle bestehenden Schreiboperationen; CI-/Browser-/iPhone-Nachweise offen.
+
 > **Kritischer Journal-V2-Bugfix 20.11.2026:** [PHASE1-JOURNAL-V2-TRANSITIONSFIX.md](PHASE1-JOURNAL-V2-TRANSITIONSFIX.md): Überschriebener `onsuccess`-Handler verhinderte den persistierten `pending`→`cleanup`-Übergang; Handler-Verkettung korrigiert (`1afa9673`), vier neue Transaktions-Regressionstests (`d19eb76c`) angelegt, **nicht ausgeführt**. Echte IndexedDB-/Browser-Tests zwingend.
 
 > **Echte IndexedDB-Adapter 20.11.2026:** [PHASE1-INDEXEDDB-ADAPTER-IMPLEMENTIERUNG.md](PHASE1-INDEXEDDB-ADAPTER-IMPLEMENTIERUNG.md): Foto-Store `images` (`235dc3ab`) und nativer Dokument-Store `documents` (`74873588`) als isolierte Snapshot-/Replace-Adapter implementiert. Neun Foto- und vier Dokumentadapter-Tests (`317b00e0`, `050c18e6`) angelegt, **noch nicht ausgeführt**. Echte IDB-Transaktionsprüfungen, kontrollierte V2-Komposition, Browser-/iPhone-Abnahme offen.
