@@ -137,7 +137,7 @@ async function showRemovedDocuments(){
    try{
     if(household!==selectedHousehold)throw Error('Haushalt wurde gewechselt; bitte erneut auswählen');
     const current=await getRetainedDocumentForRestore(selectedHousehold,item.relative_path);
-    if(!current||current.removed_at!==item.removed_at||current.sha256!==item.sha256||current.mime_type!==item.mime_type)throw Error('Dokumentdaten wurden verändert; bitte erneut auswählen');
+    if(!current||['removed_at','sha256','mime_type','document_name','document_type','entry_id'].some(key=>current[key]!==item[key]))throw Error('Dokumentdaten wurden verändert; bitte erneut auswählen');
     item=current;
     const uri=FileSystem.documentDirectory+'receipts/'+item.relative_path;
     const info=await FileSystem.getInfoAsync(uri);
@@ -146,7 +146,7 @@ async function showRemovedDocuments(){
     const bytes=await new ExpoFile(uri).bytes();
     const digest=Array.from(new Uint8Array(await Crypto.digest(Crypto.CryptoDigestAlgorithm.SHA256,bytes)),v=>v.toString(16).padStart(2,'0')).join('');
     await verifyLocalFileBytes({bytes,mimeType:item.mime_type,expectedSha256:item.sha256||digest,hashSha256:async input=>Array.from(new Uint8Array(await Crypto.digest(Crypto.CryptoDigestAlgorithm.SHA256,input)),v=>v.toString(16).padStart(2,'0')).join('')});
-    await restoreLocalDocument(selectedHousehold,item.relative_path,item.removed_at,item.sha256);
+    await restoreLocalDocument(selectedHousehold,item.relative_path,item);
     await refresh();
     Alert.alert('Wiederhergestellt','Das Dokument ist wieder in deiner Liste.');
    }catch(e){Alert.alert('Wiederherstellung',e.message)}
