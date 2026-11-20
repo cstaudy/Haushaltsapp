@@ -57,10 +57,12 @@ test('restore is serialized against recovery and second restore',async()=>{
  release({restored:true});await pending;
  assert.deepEqual(await api.recover(),{recovered:false});
 });
-test('failed restore releases operation gate for retry',async()=>{
+test('failed restore requires fresh recovery before retry',async()=>{
  const f=fixture();let calls=0;
  f.modules.recovery.create=()=>({recover:async()=>({recovered:false}),restore:async()=>{if(++calls===1)throw Error('failure');return {restored:true}}});
  const api=create(f.args);await api.recover();
  await assert.rejects(api.restore({}),/failure/);
+ assert.throws(()=>api.restore({}),/Startprüfung fehlt/);
+ assert.deepEqual(await api.recover(),{recovered:false});
  assert.deepEqual(await api.restore({}),{restored:true});
 });
