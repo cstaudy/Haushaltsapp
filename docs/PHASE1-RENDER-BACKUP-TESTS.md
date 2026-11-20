@@ -42,3 +42,13 @@ Auf ausdrückliche Nutzerfreigabe wurde im bestätigten Workspace `My Workspace`
 - Initial-Deploy: `dep-dc01tnss728c73c987ug`, bei erster Prüfung `build_in_progress`, Commit `e49b6f30f4209a64fcb15740364205967bff697f`.
 
 Der bestehende `main`-Dienst `haushaltsplaner-vorschau` wurde nicht verändert. Ein laufender Build ist **noch kein bestandener Test**. Render meldet für die neue Site `buildPlan: starter`; etwaige Kosten sind im Render-Dashboard zu prüfen. Tests ausschließlich mit synthetischen Daten.
+
+## Tatsächliche Render-Testläufe (20.11.2026)
+
+**Erster Deploy** `dep-dc01tnss728c73c987ug` auf Commit `e49b6f30f4209a64fcb15740364205967bff697f`: `build_failed`. Die Render-Buildlogs zeigten **219/222** bestandene isolierte Phase-1-Tests; drei Fehler in `tests/backup-v4-journal-errors.test.cjs` mit `TypeError: s.add is not a function`. Ursache war die veraltete IndexedDB-Testsimulation (`put` statt der produktiven Journal-Methode `add`), kein bestätigter Fehler im Journal-Adapter.
+
+**Korrektur** auf Commit `6b339e382280dbea148d6749190b58eeee7868c5`: Die simulierte Object-Store-Schnittstelle in der Testdatei verwendet jetzt `add()`. Keine produktive Restore-Implementierung geändert.
+
+**Zweiter Deploy** `dep-dc020gf40ujc73f6fnqg`: Render-Status **`live`**. Buildlogs bestätigen **222/222 isolierte Phase-1-Tests bestanden**, **15/15 Backend-Integrationstests bestanden** und die Abschlussmeldung `All Render build checks passed.`. Die Site ist erreichbar unter https://haushaltsplaner-phase1-test.onrender.com. Render nutzte **Node.js 26.13.1** (Anforderung `>=22`), nicht exakt Node 22.
+
+**Abnahmegrenze:** Dieser erfolgreiche Render-Build umfasst Node-Tests und statische Browserfixture-Prüfungen. Er beweist noch **keine** tatsächliche iPhone-/Safari-Wiederherstellung und **keinen** echten Browser-/IndexedDB-/Zwei-Tab-Lauf. Diese manuellen Abnahmen sind vor dem vollständigen Phase-1-Merge weiterhin offen. Die bestehende `main`-Vorschau wurde nicht geändert. Auto-Deploy der Testinstanz bleibt aus.
