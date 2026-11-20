@@ -390,3 +390,9 @@ Die nachgelagerte, reine `isCleanupAuditStillCurrent`-Prüfung fordert jetzt zus
 Die schreibgeschützte Nachprüfung verlangt jetzt, dass der Dateiname mit der **vollständigen** Haushalts-ID plus Unterstrich beginnt, nicht nur dass Inventur und Journaleintrag dieselbe ID behaupten. Damit können etwa `2_1000_abcdef.pdf` oder `10_1000_abcdef.pdf` nicht für Haushalt `1` als erfolgreich geprüft gelten. Zwei neue Regressionstests decken fremde Präfixe und Teilpräfix-Kollisionen ab.
 
 **Ausführungsstatus:** Die neuen Tests sind eingecheckt, aber in diesem Schritt nicht ausgeführt. Die letzte tatsächlich ausgeführte gezielte Nachprüfungsgruppe umfasste zwölf bestandene Tests vor dieser Änderung. Der vollständige Repository-Testlauf, SQLite-Integration und Smartphone-Test stehen weiterhin aus. Automatische Quarantänebewegungen und Löschung bleiben deaktiviert.
+
+## Zusammenhängender schreibgeschützter Integrationsvertrag
+
+`mobile/src/phase3CleanupAuditIntegration.test.mjs` verbindet `auditCleanupInventory` mit `isCleanupAuditStillCurrent` und prüft sieben realitätsnahe Zustandsübergänge zwischen der ersten Inventur und der Nachprüfung: unverändertes Original, Quarantänekopie, verschwundene Datei, neuer aktiver Dokumentverweis, doppelter haushaltsübergreifender Journaleintrag, behaupteter Löschstatus und fremder Haushaltspräfix. Der Test ist in `backend/phase2-check.cjs` registriert.
+
+**Wichtig:** Dies ist ein Integrationstest der **reinen Entscheidungsfunktionen mit simulierten Inventuren**, noch kein echter SQLite-/Expo-Dateisystem-Integrationstest. Der neue Test wurde in diesem Schritt **nicht ausgeführt**. Es wurden weder produktive Daten geändert noch Dateien verschoben oder gelöscht.
