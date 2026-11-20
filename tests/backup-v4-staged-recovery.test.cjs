@@ -38,3 +38,9 @@ test('open journal blocks new restore',async()=>{
 test('recovery with empty journal is a no-op',async()=>{
  const f=fixture();assert.deepEqual(await f.api.recover(),{recovered:false});assert.equal(f.writes,0);
 });
+
+test('native document file shape fails closed before staging and writes',async()=>{
+ const f=fixture();f.state.documents=[{id:'d',file:new Blob(['old'],{type:'text/plain'})}];
+ await assert.rejects(restore(f),/Binär-Snapshot-Adapter nicht kompatibel/);
+ assert.equal(f.writes,0);assert.equal(f.staged,null);assert.equal(f.record,null);
+});
