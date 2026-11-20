@@ -27,17 +27,18 @@ export function planPendingConflicts(snapshot,pending){
    decisions.push({request_id:item.id,status:'receipt_required',reason:'creation_not_inferred'});continue;
   }
   const target=item.payload.entry_id;
-  const expected=item.kind.endsWith('_delete')?item.payload.expected_version:item.payload.changes?.expected_version;
-  if(typeof target!=='string'||!target||!Number.isSafeInteger(expected)||expected<1){
-   decisions.push({request_id:item.id,status:'blocked',reason:'invalid_target_or_version'});continue;
-  }
-  // A second local mutation on the same entry cannot be judged independently:
-  // the first queued mutation may change the server version or delete the entry.
-  const entryKey=(shared?'household:'+householdId+':':'personal:')+target;
-  if(earlierByEntry.has(entryKey)){
+  // Record a recognizable target even when the first mutation has an invalid
+  // version. Otherwise a later mutation could be incorrectly shown as eligible.
+  const validTarget=typeof target==='string'&&target.length>0;
+  const entryKey=validTarget?(shared?'household:'+householdId+':':'personal:')+target:null;
+  if(entryKey&&earlierByEntry.has(entryKey)){
    decisions.push({request_id:item.id,status:'blocked',reason:'earlier_pending_change'});continue;
   }
-  earlierByEntry.add(entryKey);
+  if(entryKey)earlierByEntry.add(entryKey);
+  const expected=item.kind.endsWith('_delete')?item.payload.expected_version:item.payload.changes?.expected_version;
+  if(!validTarget||!Number.isSafeInteger(expected)||expected<1){
+   decisions.push({request_id:item.id,status:'blocked',reason:'invalid_target_or_version'});continue;
+  }
   const remote=entries.get(target);
   if(!remote){
    decisions.push({request_id:item.id,status:'conflict',reason:'entry_missing_or_deleted'});continue;
