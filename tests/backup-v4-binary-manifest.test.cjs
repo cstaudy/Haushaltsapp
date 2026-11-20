@@ -14,3 +14,15 @@ test('invalid types and zero bytes rejected',async()=>{await assert.rejects(code
 test('oversized document rejected',async()=>{await assert.rejects(codec.build({photos:[],documents:[{id:'a',blob:new Blob([new Uint8Array(1024*1024+1)],{type:'text/plain'})}]}),/Ungültige Datei/)});
 test('invalid manifest version rejected',async()=>{await assert.rejects(codec.verify({version:1,algorithm:'SHA-256',files:[]},empty()),/Ungültiges Manifest/)});
 test('missing SHA-256 rejected before build',()=>assert.throws(()=>create({crypto:{}}),/SHA-256/));
+
+test('unexpected top-level manifest field rejected',async()=>{
+ const g=empty(),m=await codec.build(g);m.unexpected='value';
+ await assert.rejects(codec.verify(m,g),/Ungültiges Manifest/);
+});
+test('unexpected file field and malformed digest rejected',async()=>{
+ const g={photos:[],documents:[{id:'d',blob:blob('synthetic')}]};
+ const extra=await codec.build(g);extra.files[0].unexpected='value';
+ await assert.rejects(codec.verify(extra,g),/Ungültiges Manifest/);
+ const invalid=await codec.build(g);invalid.files[0].sha256='bad';
+ await assert.rejects(codec.verify(invalid,g),/Ungültiges Manifest/);
+});
