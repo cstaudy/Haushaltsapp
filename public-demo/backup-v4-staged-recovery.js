@@ -32,6 +32,13 @@
    if(!target||!own(target,'household')||!Array.isArray(target.photos)||!Array.isArray(target.documents))throw Error('Ungültige Restore-Daten');
    const snapshots={};
    for(const key of KEYS)snapshots[key]=await adapters[key].snapshot();
+   // Adapter contract is intentionally strict: binary snapshots must already
+   // be normalized to {id, blob}; production document records use {id, file}
+   // and therefore require a separately tested conversion adapter.
+   for(const key of ['photos','documents']){
+    if(!Array.isArray(snapshots[key])||snapshots[key].some(x=>!x||!Object.prototype.hasOwnProperty.call(x,'id')||!x.blob||typeof x.blob.arrayBuffer!=='function'))
+     throw Error('Binär-Snapshot-Adapter nicht kompatibel');
+   }
    await staging.stage(id,{photos:snapshots.photos,documents:snapshots.documents});
    const r={version:2,status:'pending',id,snapshots:{household:snapshots.household,photos:'staged',documents:'staged'}};
    try{await journal.save(r)}catch(error){ // Keep staged bytes for diagnosis; no production writes.
