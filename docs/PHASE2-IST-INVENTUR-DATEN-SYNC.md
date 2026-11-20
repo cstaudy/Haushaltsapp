@@ -263,3 +263,10 @@ Die Inventur basiert auf eingesehenen Quelldateien `backend/server.js`, `backend
 - Die Einstellung ist **standardmäßig aus**, um bisherige Clients nicht stillschweigend zu brechen. `POST /personal-entries/:id/delete` und `POST /households/:hid/entries/:id/delete` mit `request_id`/`expected_version` bleiben unverändert nutzbar.
 - `backend/concurrent-changes.test.js` testet den Opt-in-Modus für persönliche und Haushaltsbuchungen, unveränderten Betrag nach abgewiesenem Legacy-DELETE und anschließend erfolgreichen versionsgeschützten Löschauftrag. Test setzt die Variable nur temporär und stellt den vorherigen Zustand wieder her.
 - **Noch kein Backend-Testlauf**; vor Aktivierung sind alle Backend-Tests und Client-Kompatibilität zu prüfen. Keine Aktivierung auf Render/Produktion, kein Merge/Deployment.
+
+## 36. Strict-DELETE-Vertrag präzisiert (20.11.2026)
+
+- Lokaler erneuter Gesamtlauf der sechs reinen Phase-2-Node-Vertragstestdateien: **25/25 bestanden, 0 fehlgeschlagen** (`phase2-local-recheck-current.txt`).
+- `backend/concurrent-changes.test.js` lässt `PHASE2_REQUIRE_VERSIONED_DELETES=1` jetzt **auch während** des erfolgreichen `POST .../delete` und seiner idempotenten Wiederholung aktiv. Damit prüft der Regressionstest nicht nur die Ablehnung alter DELETE-Routen, sondern ausdrücklich die gleichzeitige Verfügbarkeit der sicheren Löschroute.
+- Die Backend-Tests selbst sind **noch nicht ausgeführt**; vor Aktivierung/Release sind die Tests mit isolierter SQLite-Datenbank und die Alt-Client-Kompatibilität zu prüfen.
+- Kein Merge, Deployment, Produktionszugriff oder kostenpflichtiges Upgrade.
