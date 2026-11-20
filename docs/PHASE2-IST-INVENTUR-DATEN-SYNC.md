@@ -129,3 +129,11 @@ Die Inventur basiert auf eingesehenen Quelldateien `backend/server.js`, `backend
 - Codeprüfung von `mobile/src/pendingSync.js` zeigte fehlende `notifyOwnerIdle(owner)`-Aufrufe nach zwei lokalen Bearbeitungssperren und zwei Synchronisierungssperren.
 - Die betroffenen `finally`-Blöcke signalisieren jetzt nach dem Freigeben der Sperre den wartenden Aufträgen, dass sie fortfahren können. Dies betrifft insbesondere Discard, Snapshot-Reconciliation, Sync-Replay und Receipt-Reconciliation.
 - Keine Änderung der Reihenfolge oder des Idempotenzvertrags, keine neuen Hintergrundaufrufe. Das ist eine Codekorrektur; **ein reproduzierter Gerätetest steht noch aus**.
+
+## 17. Striktes Read-only-Verhalten der Konfliktprüfung (20.11.2026)
+
+- Audit von `reviewPendingConflicts` zeigte: `recoverStagedUnlocked` konnte beim vermeintlich schreibgeschützten Prüfen ausstehende Staging-Marker in SQLite übernehmen. Außerdem konnte `listPending` bei älteren Klartext-Zeilen automatisch eine SecureStore-Migration ausführen.
+- `reviewPendingConflicts` prüft nun unter Kontosperre zunächst auf einen Staging-Marker und bricht bei einem solchen Marker ohne Wiederherstellung ab.
+- `readPayload` und `listPending` unterstützen die Option `{readOnly:true}`. Im Read-only-Modus wird bei einer noch nicht migrierten Klartext-Zeile mit Fehler abgebrochen, statt sie zu migrieren. Der reguläre Synchronisierungs- und Wiederherstellungsweg bleibt unverändert.
+- **Hinweis:** Das Öffnen einer bestehenden SQLite-Datenbank und das Lesen aus SecureStore sind weiterhin nötig; die Phase-2-Prüfung führt selbst keine absichtlichen Datenmigrationen, Bestätigungen oder Buchungsänderungen aus.
+- Vollständige Tests und mobile Laufzeitprüfung stehen aus. Kein Merge/Deploy.
