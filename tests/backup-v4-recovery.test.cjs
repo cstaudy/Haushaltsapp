@@ -67,3 +67,23 @@ test('recovery write failure retains journal and subsequent retry succeeds',asyn
  assert.deepEqual(x.state,old());
  assert.equal(x.record,null);
 });
+
+test('journal clear failure after writes rolls back and retains journal for retry',async()=>{
+ const x=fixture({clearFail:true});
+ await assert.rejects(run(x),/journal clear/);
+ assert.deepEqual(x.state,old());
+ assert.notEqual(x.record,null);
+ await assert.rejects(run(x),/Offenes Recovery-Journal/);
+});
+test('concurrent restore and recovery cannot interleave writes',async()=>{
+ const x=fixture();
+ let release,entered=false;
+ const inspect=()=>new Promise(resolve=>{entered=true;release=()=>resolve(fresh())});
+ const restoring=restore({payload:{},inspect,adapters:x.adapters,journal:x.journal});
+ await Promise.resolve();
+ while(!entered)await Promise.resolve();
+ await assert.rejects(recover({adapters:x.adapters,journal:x.journal}),/Recovery-Vorgang läuft bereits/);
+ release();
+ assert.deepEqual(await restoring,{restored:true});
+ assert.equal(x.record,null);
+});
