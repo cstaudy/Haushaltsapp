@@ -39,6 +39,24 @@ test('two devices: stale edits and deletes never overwrite newer versions; retri
    const rebased={request_id:id(),expected_version:2,amount_cents:3000};
    assert.equal((await call('PATCH',endpoint,deviceB,rebased)).status,200,'explicitly rebased change accepted');
    assert.equal((await call('PATCH',endpoint,deviceB,rebased)).status,200,'rebase retry is idempotent');
+   // Backward compatibility remains explicit when strict mode is disabled.
+   // Use a separate entry so the concurrent versioned-delete scenario stays intact.
+   const legacyMade=await call('POST',url,deviceA,{
+    request_id:id(),amount_cents:1111,booked_on:'2026-11-19',merchant:'Legacy compatibility',
+    ...(kind==='shared'?{visibility:'shared'}:{})
+   });
+   assert.equal(legacyMade.status,201);
+   const previousLegacyFlag=process.env.PHASE2_REQUIRE_VERSIONED_DELETES;
+   process.env.PHASE2_REQUIRE_VERSIONED_DELETES='0';
+   try{
+    assert.equal((await call('DELETE',url+'/'+legacyMade.data.id,deviceA)).status,200,'legacy DELETE stays compatible when strict mode is off');
+   }finally{
+    if(previousLegacyFlag===undefined)delete process.env.PHASE2_REQUIRE_VERSIONED_DELETES;
+    else process.env.PHASE2_REQUIRE_VERSIONED_DELETES=previousLegacyFlag;
+   }
+   entries=(await call('GET',listing,deviceB)).data;
+   assert.equal(entries.some(e=>e.id===legacyMade.data.id),false,'legacy compatibility deletion removed only its target');
+   assert.equal(entries.find(e=>e.id===entryId).version,3,'legacy compatibility deletion did not change concurrent entry');
    // Optional Phase-2 strict mode rejects both legacy direct DELETE routes.
    // Versioned POST /delete remains available in the same mode.
    const previousStrict=process.env.PHASE2_REQUIRE_VERSIONED_DELETES;
