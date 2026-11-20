@@ -3,6 +3,9 @@ on:
   push:
     branches:
       - docs/phase1-sicherung-uebergabe-2026-11-19
+  pull_request:
+    branches:
+      - docs/phase1-sicherung-uebergabe-2026-11-19
   workflow_dispatch:
 jobs:
   isolated-tests:
