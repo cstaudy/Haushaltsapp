@@ -78,3 +78,9 @@ Aktueller Dateikatalog: **27** vorbereitete Tests (frühere Zwischenstände mit 
 `mobile/src/phase3FileByteVerification.mjs` validiert tatsächliche `Uint8Array`-Bytes: zulässige PDF-/JPEG-/PNG-Signaturen, Größenlimit von 15 MiB und SHA-256-Gleichheit mit dem erwarteten Digest. Die Hashfunktion wird vom aufrufenden Adapter bereitgestellt und muss plattformspezifisch vertrauenswürdig sein. Eine defensive Byte-Kopie verhindert Änderungen des ursprünglichen Puffers während des Hashens. Elf synthetische Tests stehen in `phase3FileByteVerification.test.mjs` und sind im Offline-Starter eingetragen; **Ausführung noch nicht bestätigt**.
 
 **Sicherheitsgrenze:** Dateisignaturen sind nur eine erste Plausibilitätsprüfung, kein vollständiger Parser oder Virenscan. Insbesondere beweist die JPEG-Markerprüfung keine fehlerfreie Bilddekodierung. Ein echter Import benötigt weiterhin sichere Dateisystempfade, atomaren Datei-/SQLite-Commit, Abbruchbereinigung, Quota-Prüfung, Berechtigungsnachweis und Gerätetests. Dieser Vertrag schreibt keine Dateien und ist noch nicht in `mobile/App.js` eingebunden.
+
+## Technische Nachprüfung: Byte-Snapshot und Offline-Test
+
+Die Byteprüfung arbeitet nun für **Dateisignatur und Hash** mit derselben defensiven Kopie, statt die Signatur auf einem potenziell veränderlichen Quellpuffer zu lesen. Zwei zusätzliche Regressionstests prüfen die Quellpuffer-Mutation und einen manipulierten Hash-Eingabepuffer.
+
+Am 20.11.2026 wurden **fünf isolierte lokale Testfälle** mit Node v22.16.0 gegen eine manuell übertragene Fassung der Byteprüfungsfunktion ausgeführt: 5/5 bestanden (PDF/PNG/JPEG, MIME-Abweichung, SHA-Abweichung, Größenlimit, defensive Kopie). **Dies ist kein Test des vollständigen GitHub-Checkouts**, und die zwei neuen Repository-Regressionstests sind noch nicht als ausgeführt bestätigt. Der vollständige Offline-Starter sowie die App-/Gerätetests bleiben offen. GitHub Actions wurden nicht gestartet.
