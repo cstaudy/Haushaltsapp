@@ -25,7 +25,7 @@ Ein Einstiegspunkt vom Repository-Stammverzeichnis:
 node backend/phase2-check.cjs
 ```
 
-Voraussetzung: vollständiger Checkout dieses Branches und Node.js 22+. Keine npm-Installation für den Backend-Testlauf erforderlich. Der Starter ruft **zehn Backend-Testdateien** und **zehn reine mobile Node-Vertragstestdateien (einschließlich Phase-3-Mapping, Konten, Monatsbudgets und Belegmetadaten)** getrennt auf. Die Backend-Tests setzen ihre eigenen temporären `DB_PATH`-Werte; der Starter entfernt ein geerbtes `DB_PATH` und einige Pilot-Konfigurationsvariablen. **Keine** Verbindung zu Render oder einer produktiven Datenbank, keine GitHub-Actions-Minuten.
+Voraussetzung: vollständiger Checkout dieses Branches und Node.js 22+. Keine npm-Installation für den Backend-Testlauf erforderlich. Der Starter ruft **zehn Backend-Testdateien** und **elf reine mobile Node-Vertragstestdateien (einschließlich Phase-3-Mapping, Konten, Monatsbudgets, Belegmetadaten und Migrations-Dry-Run)** getrennt auf. Die Backend-Tests setzen ihre eigenen temporären `DB_PATH`-Werte; der Starter entfernt ein geerbtes `DB_PATH` und einige Pilot-Konfigurationsvariablen. **Keine** Verbindung zu Render oder einer produktiven Datenbank, keine GitHub-Actions-Minuten.
 
 Freigabegate:
 1. **Backend HTTP/SQLite:** alle zehn Dateien lokal tatsächlich ausgeführt, Exitcode 0, Testprotokoll gesichert.
@@ -70,7 +70,7 @@ Freigabegate:
 - Neu: `mobile/src/phase3HouseholdMapping.mjs` als reiner, read-only Planer mit ausdrücklicher lokaler INTEGER-ID und autorisierter Server-TEXT-ID. Verhindert sowohl lokale als auch serverseitige Doppelzuordnung pro Konto, lehnt fremde Owner-Mappings ab und führt niemals eine Namenszuordnung aus.
 - Neu: `mobile/src/phase3HouseholdMapping.test.mjs` mit zehn Node-Vertragstests. Die aktuelle Implementierung wurde mit **10/10 direkten Quellcode-Verhaltensprüfungen** im isolierten JavaScript-Laufzeitkontext geprüft; das ist **kein** ausgeführter Node-Testlauf.
 - Bestehendes Phase-2-Staging `mobile/src/stageReadOnlySnapshot.js` zusätzlich innerhalb der exklusiven SQLite-Transaktion gegen zweite lokale Zuordnung derselben Server-ID abgesichert. **Expo-/SQLite-Gerätetest ausstehend**.
-- Der Offline-Teststarter umfasst nun **10 Backend- und 10 mobile Testdateien**. Backend-Integration und regulärer neuer Node-Testlauf sind noch offen.
+- Der Offline-Teststarter umfasst nun **10 Backend- und 11 mobile Testdateien**. Backend-Integration und regulärer neuer Node-Testlauf sind noch offen.
 
 ## Umsetzungspaket 3.2 – zentraler Kontenvertrag (20.11.2026)
 
@@ -93,3 +93,11 @@ Freigabegate:
 - `planReceiptRemoval` ist nur eine Vorschau und verlangt identischen authentifizierten Eigentümer, aktuelle Version und Request-ID. Server muss später Eigentum, Haushalt, Version und sichere Löschung erneut prüfen. Kein tatsächlicher Datei-/Metadatenlöschvorgang.
 - Neu: `mobile/src/phase3ReceiptMetadata.test.mjs` mit **15 Node-Vertragstests**. **15/15 direkte Verhaltensprüfungen** bestanden; regulärer Node-Testlauf noch offen.
 - Teststarter umfasst nun **10 Backend- und 10 mobile Testdateien**. Keine Blob-Speicherung, keine Migration, keine Kosten, kein Deployment.
+
+## Umsetzungspaket 3.5 – Inventur und Migrations-Dry-Run (20.11.2026)
+
+- Neu: `mobile/src/phase3MigrationDryRun.mjs` als **reiner, nicht ausführbarer** Migrationsplaner für lokale Haushalte, Buchungen, Konten, Budgets und Belege. Prüft vollständige Inventur, referenzielle Haushaltszuordnung, eindeutige lokale IDs, autorisierte Remote-Haushalte und strikt kontogebundene 1:1-Mappings.
+- Erkennt offene Offline-Aufträge und nicht zugeordnete Haushalte als Blocker. Ergebnis enthält ausschließlich Zählwerte, lokale unzugeordnete IDs und Blocker-Codes, keine Finanzdaten oder Schreibanweisungen.
+- `can_apply:false`, `requires_backup:true` und `requires_explicit_approval:true` sind immer gesetzt. Das ist **keine** freigegebene Migration; Backup-Verifikation, Restore-Test, transaktionale Zielprüfung, serverseitige Rechteprüfung und Rollback fehlen noch.
+- Neu: `mobile/src/phase3MigrationDryRun.test.mjs` mit **16 Testfällen**. **16/16 direkte Verhaltensprüfungen** bestanden; der reguläre Node-Testlauf bleibt offen.
+- Offline-Teststarter enthält nun **10 Backend- und 11 mobile Testdateien**. Alle fünf vorbereitenden Phase-3-Vertragsbereiche 3.1–3.5 sind als isolierte Bausteine angelegt; **kein** zentraler Phase-3-Sync oder produktiver Rollout implementiert.
