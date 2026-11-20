@@ -68,3 +68,11 @@ Die Inventur basiert auf eingesehenen Quelldateien `backend/server.js`, `backend
 - Die Rückgabe ist ausschließlich eine Vorschau; keine SQLite-Schreiboperation, kein Upload, keine automatische Migration und keine UI-Aktivierung.
 - Neu: `mobile/src/readOnlySyncPreview.test.mjs`, vorbereitete synthetische Tests für Datenisolation, Schema-Fehler und Nichtmutation. Später ausführbar mit `node --test mobile/src/readOnlySyncPreview.test.mjs` (Node >= 22).
 - **Teststatus: noch nicht ausgeführt.** Bereits gemeldete GitHub-Actions-Fehler bleiben offen; vollständiger Testdurchlauf folgt nach weiteren Phase-2-Bausteinen.
+
+## 9. Metadaten-Staging ohne Finanzdaten (20.11.2026)
+
+- Neu: `mobile/src/stageReadOnlySnapshot.js` mit `stageReadOnlySnapshot(...)`.
+- Verwendet die validierte Read-only-Projektion, prüft explizite lokale Integer-ID und Remote-Text-ID, verlangt bekannte leere Offline-Warteschlange und einen existierenden lokalen Haushalt.
+- Neue, isolierte SQLite-Tabelle `phase2_remote_preview_meta` speichert **nur** Benutzer-/Haushaltszuordnung, Snapshot-Version und Buchungsanzahl. Keine persönlichen oder gemeinsamen Buchungsinhalte, keine Belege und keine Änderung der vorhandenen Finanz-Tabellen.
+- Bereits zugeordnete lokale Haushalte können nicht stillschweigend auf einen anderen Serverhaushalt umgebogen werden. Es gibt keinen automatischen Import und keine UI-Verkabelung.
+- **Noch offen:** persistente sichere Berechtigungsprüfung beim späteren Anzeigen, echte Konfliktauflösung, transaktionale Migration, Tests auf Gerät/CI und explizite Freigabe vor Rollout.
