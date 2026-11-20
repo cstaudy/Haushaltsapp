@@ -301,3 +301,8 @@ Die Inventur basiert auf eingesehenen Quelldateien `backend/server.js`, `backend
 - Die sechs lokal vorhandenen mobilen Phase-2-Node-Testdateien wurden erneut unter Node.js 22.16.0 ausgeführt: **25/25 bestanden, 0 fehlgeschlagen**. Protokoll im Chat-Artefakt `phase2-mobile-tests-latest.txt`.
 - Direkt auf dem GitHub-Branch geprüft: `backend/server.js` enthält exakt zwei optionale `PHASE2_REQUIRE_VERSIONED_DELETES==='1'`-Sperren für die alten direkten Löschrouten und zwei versionsgeschützte `deleteOnce`-Aufrufe. `backend/concurrent-changes.test.js` enthält die Fälle für persönliche und gemeinsame Buchungen, Schutzmodus `0`/`1`, veraltete Version, Erfolgsquittung und Rücksetzung der Test-Umgebungsvariable.
 - Diese Quelltextprüfung ist **kein** Backend-Testlauf. Der vollständige Backend-Integrationstest mit isolierter SQLite-Datenbank ist weiterhin ausstehend. Kein Merge/Deployment und keine produktive Änderung.
+
+## 42. Idempotenzschlüssel darf nicht mit anderer Löschversion wiederverwendet werden (20.11.2026)
+
+- `backend/concurrent-changes.test.js` prüft nach erfolgreichem versionsgeschützten Löschen und identischer Wiederholung zusätzlich dieselbe `request_id` mit abweichender `expected_version: 2`: erwartet HTTP 409. Das deckt die `deleteOnce`-Payload-Hash-Sperre für persönliche und gemeinsame Buchungen ab.
+- Der Branch-Quellcode wurde geprüft, aber der neue Backend-Test wurde **noch nicht ausgeführt**. Die Freigabe bleibt vom isolierten vollständigen Backend-Testlauf abhängig. Kein Merge, Deployment, produktiver Eingriff oder kostenpflichtiges Upgrade.
