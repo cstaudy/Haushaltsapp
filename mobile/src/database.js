@@ -193,6 +193,7 @@ export async function restoreLocalDocument(householdId,relativePath,expectedSnap
  verifiedRestoreHash(expectedSnapshot?.sha256,verifiedSha256);
  const db=await ensureDocumentsTable();
  await ensureLocalDocumentRetentionTable(db);
+ await ensureLocalCleanupJournal(db);
  let restored=false;
  await db.withExclusiveTransactionAsync(async tx=>{
   const old=await tx.getFirstAsync('SELECT * FROM local_document_retention WHERE household_id=? AND relative_path=?',householdId,relativePath);
@@ -200,6 +201,9 @@ export async function restoreLocalDocument(householdId,relativePath,expectedSnap
   if(!old||!old.document_name||!['application/pdf','image/jpeg','image/png'].includes(old.mime_type)||!['receipt','invoice','insurance','other'].includes(old.document_type))throw Error('Keine wiederherstellbaren Dokumentdaten vorhanden');
   if(old.sha256!==null&&!/^[a-f0-9]{64}$/.test(old.sha256))throw Error('Ungültige gespeicherte Prüfsumme');
   if(old.document_name.length>255)throw Error('Dokumentname zu lang');
+  // A planned cleanup is a durable lock: recovery must cancel it before restoring.
+  const pending=await tx.getFirstAsync("SELECT id FROM local_cleanup_journal WHERE relative_path=? AND state IN ('planned','quarantined','purged') LIMIT 1",relativePath);
+  if(pending)throw Error('Datei ist für eine Bereinigung vorgemerkt; zuerst Bereinigung prüfen');
   const existing=await tx.getFirstAsync('SELECT id FROM local_documents WHERE relative_path=?',relativePath);
   if(existing)throw Error('Datei ist bereits einem Dokument zugeordnet');
   let entryId=old.entry_id;
