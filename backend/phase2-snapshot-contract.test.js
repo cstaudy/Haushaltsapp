@@ -127,6 +127,14 @@ test('read-only sync contract isolates two households, redacts private details, 
    request_id:id(),expected_version:2,amount_cents:9999
   });
   assert.equal(deniedOtherHousehold.status,403);
+  const deniedOtherDelete=await call('POST',`/households/${householdA}/entries/${privateEntryId}/delete`,b,{
+   request_id:id(),expected_version:2
+  });
+  assert.equal(deniedOtherDelete.status,403);
+  const afterCrossAccountAttempts=await call('GET','/sync/snapshot',a);
+  assert.equal(afterCrossAccountAttempts.body.shared_entries[0].entries.find(e=>e.id===privateEntryId).amount_cents,4555);
+  assert.equal(afterCrossAccountAttempts.body.shared_entries[0].entries.find(e=>e.id===privateEntryId).version,2);
+
   const memberId=(await call('GET','/me',member)).body.id;
   assert.equal((await call('DELETE',`/households/${householdA}/members/${memberId}`,a)).status,200);
   const revoked=await call('GET','/sync/snapshot',member);
