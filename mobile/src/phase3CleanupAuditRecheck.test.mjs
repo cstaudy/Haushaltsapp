@@ -64,3 +64,18 @@ test('missing or empty recovery rationale cannot count as verified',()=>{
    afterDecisions:[{...decision,reason}]}),false);
  }
 });
+
+test('filename household prefix must match audited household',()=>{
+ const foreign={...entry,relative_path:'2_1000_abcdef.pdf'};
+ assert.equal(check({beforeEntry:foreign,
+  beforeDecision:{...decision,path:foreign.relative_path},
+  afterInventory:{read_only:true,householdId:1,journal:[foreign]},
+  afterDecisions:[{...decision,path:foreign.relative_path}]}),false);
+});
+test('household prefix must be exact, not a partial number',()=>{
+ const foreign={...entry,relative_path:'10_1000_abcdef.pdf'};
+ assert.equal(check({beforeEntry:foreign,
+  beforeDecision:{...decision,path:foreign.relative_path},
+  afterInventory:{read_only:true,householdId:1,journal:[foreign]},
+  afterDecisions:[{...decision,path:foreign.relative_path}]}),false);
+});
