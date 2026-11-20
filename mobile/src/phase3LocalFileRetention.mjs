@@ -5,6 +5,8 @@ export const RETENTION_DAYS=30;
 export function evaluateLocalFileRetention({householdId,filenames,documents,retention,now}={}){
  if(!Number.isSafeInteger(householdId)||householdId<=0||!Array.isArray(filenames)||!Array.isArray(documents)||!Array.isArray(retention)||!Number.isFinite(now))throw Error('Ungültige Aufbewahrungsprüfung');
  const prefix=householdId+'_';
+ // Fail closed: malformed document records cannot prove that a file is unused.
+ const unknownReferences=documents.some(d=>!d||typeof d.relative_path!=='string');
  const references=new Set(documents.filter(d=>typeof d?.relative_path==='string').map(d=>d.relative_path));
  const files=new Set(filenames);
  const seen=new Set();
@@ -15,6 +17,7 @@ export function evaluateLocalFileRetention({householdId,filenames,documents,rete
   if(typeof path!=='string'||!SAFE.test(path)||!path.startsWith(prefix)){blocked.push({path:path??null,reason:'invalid_path'});continue}
   if(seen.has(path)){blocked.push({path,reason:'duplicate_retention'});continue}
   seen.add(path);
+  if(unknownReferences){blocked.push({path,reason:'incomplete_references'});continue}
   if(references.has(path)){blocked.push({path,reason:'referenced'});continue}
   if(!files.has(path)){blocked.push({path,reason:'missing'});continue}
   const timestamp=typeof item.removed_at==='string'&&/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(item.removed_at)?Date.parse(item.removed_at.replace(' ','T')+'Z'):NaN;
