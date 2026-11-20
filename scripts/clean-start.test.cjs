@@ -2,7 +2,7 @@
 test('Empty start is explicit and document capture has clear shortcuts',()=>{
  assert.match(s,/id="reset-demo">Buchungen auf null setzen/);
  assert.match(s,/localStorage\.removeItem\(PREVIOUS_KEY\)/);
- assert.match(s,/localStorage\.setItem\(KEY,JSON\.stringify\(data\)\)/);
+ assert.match(s,/if\(!save\(\)\)\{invalidStoredData=oldInvalid;return\}/);
  assert.match(s,/data-action="open-bank-doc"/);
  assert.match(s,/data-action="scan">▣ Belegfoto/);
  assert.match(s,/if\(act==='open-bank-doc'\)/);
