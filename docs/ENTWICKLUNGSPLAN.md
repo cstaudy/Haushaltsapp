@@ -1,5 +1,7 @@
 # Entwicklungsplan – geschlossener iPhone-Pilot
 
+> **Staging-Store-Testlauf 20.11.2026:** [PHASE1-51-LOKALE-TESTS-STAGING-STORE.md](PHASE1-51-LOKALE-TESTS-STAGING-STORE.md): **51/51** lokale Node-Tests bestanden, darunter sieben bestehende Tests des Binär-Staging-IndexedDB-Stores (simulierte Transaktionen). Kein vollständiger verifizierter Checkout, keine Browser-/CI-Abnahme.
+
 > **Testlauf 20.11.2026:** [PHASE1-44-LOKALE-TESTS-JOURNAL-TRANSAKTIONEN.md](PHASE1-44-LOKALE-TESTS-JOURNAL-TRANSAKTIONEN.md): **44/44** lokal ausgeführte Node-Tests bestanden, darunter vier neue Journal-Envelope-Sicherheitsfälle und vier Journal-Transaktionstests mit IndexedDB-Testdouble. Kein verifizierter vollständiger Checkout, keine echte Browser-IndexedDB oder CI-Abnahme.
 
 > **Journal-Envelope 20.11.2026:** [PHASE1-JOURNAL-ENVELOPE-GETTER-SCHUTZ.md](PHASE1-JOURNAL-ENVELOPE-GETTER-SCHUTZ.md): Äußere Journal- und Snapshot-Felder werden ohne Getter-Aufruf geprüft (`1a451488`); vier neue Tests (`a79dd6e9`) **noch nicht ausgeführt**. Letzter bestätigter lokaler Stand 36/36, vollständige CI-/Browser-Abnahme offen.
