@@ -144,12 +144,16 @@ async function ensureLocalDocumentRetentionTable(db){
 // Durable cleanup intent only. No file is moved or deleted by these functions.
 async function ensureLocalCleanupJournal(db){
  await db.execAsync("CREATE TABLE IF NOT EXISTS local_cleanup_journal(id INTEGER PRIMARY KEY,household_id INTEGER NOT NULL,relative_path TEXT NOT NULL,removed_at TEXT NOT NULL,sha256 TEXT,state TEXT NOT NULL CHECK(state IN ('planned','quarantined','purged')),created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,UNIQUE(household_id,relative_path))");
+ const columns=await db.getAllAsync('PRAGMA table_info(local_cleanup_journal)');
+ for(const [column,type] of [['document_name','TEXT'],['mime_type','TEXT'],['document_type','TEXT'],['entry_id','INTEGER'],['snapshot_complete','INTEGER NOT NULL DEFAULT 0']]){
+  if(!columns.some(c=>c.name===column))await db.execAsync('ALTER TABLE local_cleanup_journal ADD COLUMN '+column+' '+type);
+ }
 }
 export async function listLocalCleanupJournal(householdId){
  if(!Number.isSafeInteger(householdId)||householdId<=0)throw Error('Ungültiger Haushalt');
  const db=await ensureDocumentsTable();
  await ensureLocalCleanupJournal(db);
- return db.getAllAsync('SELECT id,household_id,relative_path,removed_at,sha256,state,created_at FROM local_cleanup_journal WHERE household_id=? ORDER BY id',householdId);
+ return db.getAllAsync('SELECT id,household_id,relative_path,removed_at,sha256,document_name,mime_type,document_type,entry_id,snapshot_complete,state,created_at FROM local_cleanup_journal WHERE household_id=? ORDER BY id',householdId);
 }
 export async function planLocalCleanup(householdId,relativePath,expectedSnapshot){
  if(!Number.isSafeInteger(householdId)||householdId<=0||typeof relativePath!=='string'||!/^([1-9]\d*)_\d+_[a-z0-9]{6,40}\.(?:pdf|jpg|png)$/.test(relativePath)||!relativePath.startsWith(householdId+'_'))
@@ -167,7 +171,7 @@ export async function planLocalCleanup(householdId,relativePath,expectedSnapshot
   if(reference)throw Error('Datei wird weiterhin verwendet');
   const existing=await tx.getFirstAsync('SELECT id FROM local_cleanup_journal WHERE relative_path=? LIMIT 1',relativePath);
   if(existing)throw Error('Bereinigung ist bereits vorgemerkt');
-  await tx.runAsync("INSERT INTO local_cleanup_journal(household_id,relative_path,removed_at,sha256,state) VALUES(?,?,?,?,'planned')",householdId,relativePath,retention.removed_at,retention.sha256);
+  await tx.runAsync("INSERT INTO local_cleanup_journal(household_id,relative_path,removed_at,sha256,document_name,mime_type,document_type,entry_id,snapshot_complete,state) VALUES(?,?,?,?,?,?,?,?,1,'planned')",householdId,relativePath,retention.removed_at,retention.sha256,retention.document_name,retention.mime_type,retention.document_type,retention.entry_id);
  });
  return {state:'planned',read_only_file:true};
 }
