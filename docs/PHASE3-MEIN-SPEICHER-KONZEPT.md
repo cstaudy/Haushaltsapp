@@ -378,3 +378,9 @@ Die schreibgeschützte Nachprüfung `isCleanupAuditStillCurrent` bindet die fris
 Die nachgelagerte, reine `isCleanupAuditStillCurrent`-Prüfung fordert jetzt zusätzlich, dass bereits der ursprüngliche Journaleintrag einen vollständigen Snapshot (`snapshot_complete===1`) und gültige Metadaten gemäß `hasValidCleanupFileMetadata` besitzt. Damit können übereinstimmend fehlerhafte Alt- oder Testdaten nicht allein durch die Gleichheit zweier Snapshots als erfolgreich geprüft gelten. Zwei zusätzliche Tests prüfen ungültige ursprüngliche Hashes, MIME-/Pfadfehler und unvollständige Legacy-Snapshots.
 
 **Ausführungsstatus:** Diese beiden neuen Tests und der vollständige Offline-Runner wurden in diesem Schritt noch nicht ausgeführt. Es wurden keine Dateien verschoben oder gelöscht; die Smartphone-Diagnose bleibt schreibgeschützt.
+
+## Nachprüfung: begründete Entscheidung und zwölf lokale Regressionstests
+
+`isCleanupAuditStillCurrent` weist jetzt eine fehlende, nicht-stringförmige oder leere ursprüngliche Wiederanlaufbegründung zurück. Damit genügt es nicht mehr, dass zwei unvollständige Entscheidungen denselben leeren Wert aufweisen. Ein neuer Regressionstest deckt `undefined`, `null` und `''` ab.
+
+**Tatsächlich ausgeführt:** `node --test /tmp/phase3-check-live/phase3CleanupAuditRecheck.test.mjs` auf einer manuell aus dem aktuellen GitHub-Code übertragenen Kopie der Nachprüfung, der Metadaten- und Snapshot-Helfer sowie der zwölf Tests: **12 bestanden, 0 fehlgeschlagen**. Dies ist ausdrücklich kein vollständiger Repository-, SQLite- oder Smartphone-Test. Automatische Löschung und Quarantänebewegungen bleiben deaktiviert.
