@@ -13,7 +13,30 @@ function setup(){
  const inspect=()=>({photos:['new'],documents:['new'],data:{new:true},archive:[]});
  return {a,b,state,adapters,journal,inspect,setFail:k=>{fail=k},get pending(){return pending}};
 }
-test('locked restore writes all stores and clears journal',async()=>{const x=setup();assert.deepEqual(await x.a.run(()=>restore({payload:{},inspect:x.inspect,adapters:x.adapters,journal:x.journal})),{restored:true});assert.equal(x.pending,null);assert.deepEqual(x.state.photos,['new'])});
-test('locked restore rolls back after a failed write',async()=>{const x=setup();x.setFail('documents');await assert.rejects(x.a.run(()=>restore({payload:{},inspect:x.inspect,adapters:x.adapters,journal:x.journal})),/zurückgesetzt/);assert.deepEqual(x.state.photos,['old']);assert.equal(x.pending,null)});
-test('recover under same lock restores interrupted data',async()=>{const x=setup();await x.journal.save({version:1,status:'pending',snapshots:copy(x.state)});x.state.photos=['partial'];assert.deepEqual(await x.a.run(()=>recover({adapters:x.adapters,journal:x.journal})),{recovered:true});assert.deepEqual(x.state.photos,['old']);assert.equal(x.pending,null)});
-test('second lock owner cannot start restore while first is running',async()=>{const x=setup();let release,entered;const hold=new Promise(r=>release=r),ready=new Promise(r=>entered=r);const first=x.a.run(async()=>{entered();await hold});await ready;await assert.rejects(x.b.run(()=>restore({payload:{},inspect:x.inspect,adapters:x.adapters,journal:x.journal})),/anderen Tab/);assert.deepEqual(x.state.photos,['old']);release();await first});
+test('locked restore writes all stores and clears journal',async()=>{const x=setup();assert.deepEqual(await restore({payload:{},inspect:x.inspect,adapters:x.adapters,journal:x.journal,lock:x.a}),{restored:true});assert.equal(x.pending,null);assert.deepEqual(x.state.photos,['new'])});
+test('locked restore rolls back after a failed write',async()=>{const x=setup();x.setFail('documents');await assert.rejects(restore({payload:{},inspect:x.inspect,adapters:x.adapters,journal:x.journal,lock:x.a}),/zurückgesetzt/);assert.deepEqual(x.state.photos,['old']);assert.equal(x.pending,null)});
+test('recover under same lock restores interrupted data',async()=>{const x=setup();await x.journal.save({version:1,status:'pending',snapshots:copy(x.state)});x.state.photos=['partial'];assert.deepEqual(await recover({adapters:x.adapters,journal:x.journal,lock:x.a}),{recovered:true});assert.deepEqual(x.state.photos,['old']);assert.equal(x.pending,null)});
+test('second lock owner cannot start restore while first is running',async()=>{const x=setup();let release,entered;const hold=new Promise(r=>release=r),ready=new Promise(r=>entered=r);const first=x.a.run(async()=>{entered();await hold});await ready;await assert.rejects(restore({payload:{},inspect:x.inspect,adapters:x.adapters,journal:x.journal,lock:x.b}),/anderen Tab/);assert.deepEqual(x.state.photos,['old']);release();await first});
+
+test('denied second tab cannot inspect payload or access journal',async()=>{
+ const x=setup();let entered,release;
+ const ready=new Promise(r=>entered=r),hold=new Promise(r=>release=r);
+ const first=x.a.run(async()=>{entered();await hold});await ready;
+ let inspections=0,reads=0;
+ const read=x.journal.read;
+ x.journal.read=async()=>{reads++;return read()};
+ try{
+  await assert.rejects(restore({payload:{},inspect:()=>{inspections++;return x.inspect()},adapters:x.adapters,journal:x.journal,lock:x.b}),/anderen Tab/);
+  assert.equal(inspections,0);assert.equal(reads,0);
+ }finally{release();await first}
+});
+test('second tab recovers pending journal after first releases lock',async()=>{
+ const x=setup();await x.journal.save({version:1,status:'pending',snapshots:copy(x.state)});x.state.photos=['partial'];
+ let entered,release;const ready=new Promise(r=>entered=r),hold=new Promise(r=>release=r);
+ const first=x.a.run(async()=>{entered();await hold});await ready;
+ await assert.rejects(recover({adapters:x.adapters,journal:x.journal,lock:x.b}),/anderen Tab/);
+ assert.deepEqual(x.state.photos,['partial']);assert.notEqual(x.pending,null);
+ release();await first;
+ assert.deepEqual(await recover({adapters:x.adapters,journal:x.journal,lock:x.b}),{recovered:true});
+ assert.deepEqual(x.state.photos,['old']);assert.equal(x.pending,null);
+});
