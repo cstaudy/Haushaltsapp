@@ -252,3 +252,9 @@ Noch nicht vorhanden: Quarantäne-Dateibewegungen, ein persistenter vollständig
 Die schreibgeschützte Journal-Inventur zählt jetzt **vor** jeder Einzelentscheidung alle Journalpfade, auch über Haushaltsgrenzen hinweg. Ein doppelter Pfad sperrt daher **sämtliche** betroffenen Journalzeilen; zuvor konnte die erste Zeile noch als unauffällig erscheinen. Unvollständige Retention-Zeilen sperren die Wiederanlaufentscheidung ebenfalls, statt stillschweigend als unbeteiligt behandelt zu werden. Malformierte Journalzeilen lassen die gesamte Prüfung fehlschlagen. Drei Regressionstests wurden ergänzt, der bestehende Duplikattest entsprechend verschärft.
 
 Diese Änderungen sind in PR #38 eingecheckt. Ein tatsächlicher lokaler Node-Testlauf der neuen Regressionstests ist noch ausstehend. Es wurden keine GitHub Actions gestartet. Die automatische Dateilöschung bleibt deaktiviert.
+
+## Zusätzliche Prüfung der Dateiinventur und Dokumentreferenzen
+
+Die schreibgeschützte Wiederanlauf-Inventur verlangt nun bei **jeder aktiven Dokumentreferenz** einen gültigen positiven ganzzahligen `household_id` und einen String-`relative_path`. Fehlende Haushaltszuordnungen sind keine verlässliche Evidenz dafür, dass ein Pfad ungenutzt ist. Auch die Verzeichnisinventare müssen ausschließlich aus Dateinamen-Strings bestehen; null- oder objektförmige Einträge führen zu `manual_review` mit `incomplete_file_inventory`. Zwei zusätzliche Regressionstests wurden eingecheckt und ein bestehender Test auf vollständige Referenzdaten angepasst. Die Tests wurden noch nicht lokal ausgeführt.
+
+Die Dateioperationen und die automatische 30-Tage-Löschung bleiben deaktiviert. Diese Prüfung ist ausschließlich eine Vorbereitung für den späteren Wiederanlauf.
