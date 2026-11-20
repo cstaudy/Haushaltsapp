@@ -85,3 +85,8 @@ test('replacement journal row with identical metadata fails identity check',()=>
   journal:[{...entry,id:2}]}}),false);
  assert.equal(check({beforeEntry:{...entry,id:null}}),false);
 });
+
+test('journal creation timestamp mutation invalidates recheck',()=>{
+ assert.equal(check({beforeEntry:{...entry,created_at:'2026-10-01 00:00:00'},
+  afterInventory:{read_only:true,householdId:1,journal:[{...entry,created_at:'2026-10-02 00:00:00'}]}}),false);
+});
