@@ -1,0 +1,66 @@
+# Phase 2 abschließen → Phase 3 vorbereitet starten
+
+Stand: 20.11.2026 · Arbeitsbranch `plan/phase2-zentrale-speicherung-2026-11-20` · Draft-PR #38.
+
+## Ziel und klare Grenze
+
+Phase 2 liefert einen **isolierten, nachvollziehbaren Sync-Prototyp für vorhandene persönliche und gemeinsame Buchungen**: authentifizierter Snapshot, datenschutzkonforme Haushaltsansicht, versionsgeschützte Änderungen/Löschungen, idempotente Quittungen, Offline-Outbox und manuelle Konfliktentscheidung. **Nicht** versprochen wird eine vollständige geräteübergreifende Synchronisation aller lokalen Finanzdaten, Belege oder Backups. Kein stilles Zusammenführen der Browser-, Expo- und Backend-Datenbanken.
+
+Phase 3 kann mit vorbereiteten Architekturarbeiten beginnen, sobald die Phase-2-Sicherheitsgrenzen definiert und der Testplan ausführbar sind; **Freigabe oder Rollout** erst nach den tatsächlichen Phase-2-Nachweisen.
+
+## Paket A – Phase-2-Code und Sicherheitsgrenzen
+
+- [x] Read-only-Snapshot mit Autorisierung und geschwärzten Privatdetails.
+- [x] Offline-Konfliktplaner, Abhängigkeitsprüfung, manuelles Rebase und UI-Prüfbericht im Entwicklungsbranch.
+- [x] Versionsgeschützte PATCH-/DELETE-Aufträge und pro Konto gespeicherte Request-Quittungen.
+- [x] Optionaler Schutzmodus `PHASE2_REQUIRE_VERSIONED_DELETES=1` für alte direkte DELETE-Routen; **standardmäßig nicht aktiviert**.
+- [ ] Alt-Client-Strategie entscheiden, bevor der Schutzmodus jemals aktiviert wird. Alte Clients können andernfalls ungeschützt löschen; Aktivierung kann alte Clients blockieren.
+- [ ] End-to-End-Verhalten auf zwei echten Testgeräten einschließlich Offline, Neustart, verlorener Antwort, 409 und Rechteentzug prüfen.
+
+## Paket B – Testdurchlauf ohne GitHub Actions
+
+Ein Einstiegspunkt vom Repository-Stammverzeichnis:
+
+```bash
+node backend/phase2-check.cjs
+```
+
+Voraussetzung: vollständiger Checkout dieses Branches und Node.js 22+. Keine npm-Installation für den Backend-Testlauf erforderlich. Der Starter ruft **zehn Backend-Testdateien** und **sechs reine mobile Node-Vertragstestdateien** getrennt auf. Die Backend-Tests setzen ihre eigenen temporären `DB_PATH`-Werte; der Starter entfernt ein geerbtes `DB_PATH` und einige Pilot-Konfigurationsvariablen. **Keine** Verbindung zu Render oder einer produktiven Datenbank, keine GitHub-Actions-Minuten.
+
+Freigabegate:
+1. **Backend HTTP/SQLite:** alle zehn Dateien lokal tatsächlich ausgeführt, Exitcode 0, Testprotokoll gesichert.
+2. **Mobile Vertragslogik:** alle sechs Dateien tatsächlich ausgeführt, Exitcode 0; frühere 25/25 sind ein separater historischer Nachweis.
+3. **Gerätetest:** zwei Geräte bzw. Sessions, Kontentrennung, Berechtigungsentzug, Offline-Wiederanlauf, Quittungen nach verlorenem HTTP-Response und manuelle Konfliktauflösung.
+4. **Sicherheits-/Betriebsfreigabe:** keine echten Finanzdaten, bis HTTPS, Kontenfreigabe, Backup-/Restore- und Löschkonzept sowie Altkundenstrategie ausdrücklich abgenommen sind.
+
+**Ist-Status am 20.11.2026:** Der Starter ist committed, aber hier mangels vollständigem lokalem privaten Checkout **nicht ausgeführt**. Die Backend-Integrationstests sind offen. GitHub Actions sind kontoseitig durch Billing/Spending-Limit blockiert; das ist kein Testurteil.
+
+## Paket C – Phase-3-Startpaket: erweiterte Entitäten, ohne Datenmigration
+
+**Zielbild:** bestehende persönliche und Haushaltsbuchungen nicht neu erfinden; später Konten, Budgets, Zuordnungen, Sparziele und Belege schrittweise mit denselben Auth-/Versions-/Receipt-Prinzipien ergänzen.
+
+| Reihenfolge | Liefergegenstand | Sichere Abnahme |
+| --- | --- | --- |
+| 3.1 | Entitäts- und ID-Mapping: lokale INTEGER-Haushalte vs. Backend-TEXT-IDs, pro Konto explizite Zuordnung | Keine automatische Zuordnung über Namen; Konflikt bei Doppelbelegung |
+| 3.2 | Zentrale Konten und Buchungszuordnungen als **separater Entwurf** mit Versionen und Besitzer-/Haushaltsrechten | Synthetische Contract-Tests, fremde Konten nicht sichtbar |
+| 3.3 | Budget-/Monatsmodell und Sparziele; Definition von Saldo, Rundung und Konfliktregeln | Deterministische Rechen- und Versions-Tests |
+| 3.4 | Belegmetadaten und Datei-Sicherheitskonzept; Blob-Speicher nur nach gesonderter Freigabe | Prüfsumme, Größenlimit, ACL, Backup, Widerruf, Löschregeln |
+| 3.5 | Explizite Migration und Wiederherstellung von Browser-/Expo-Daten | Vorher/Nachher-Vergleich, Dry Run, Rückweg, keine stillen Überschreibungen |
+
+### Architekturentscheidungen vor Phase-3-Implementierung
+
+1. **Client zuerst:** Expo-Entwicklungsansicht als Kandidat; Browser-Demo bleibt eigenständige lokale Datenwelt, bis eine ausdrückliche Migration beschlossen ist.
+2. **IDs:** serverseitige stabile Text-IDs, lokale IDs nur in einer expliziten Mappingtabelle; keine implizite Namensgleichheit.
+3. **Konflikte:** `expected_version` plus `request_id` je Mutation, keine automatische Überschreibung; spätere Entitätstypen brauchen Löschmarker oder einen definierten Pull-Cursor.
+4. **Dateien:** keine ungeprüfte Speicherung von Belegen im vorhandenen SQLite-Backend; erst Verschlüsselung, Zugriff, Speichergrenzen und Wiederherstellung planen.
+5. **Betrieb:** bestehendes Render-Setup und fremde Datenbanken unverändert lassen. Jede neue Infrastruktur, Migration oder kostenpflichtige Komponente benötigt gesonderte Zustimmung.
+
+## Nächste Arbeitsreihenfolge – große Blöcke statt Einzeltests
+
+**Block 1:** Offline-Teststarter + dokumentierte Testmatrix abschließen; bei verfügbarem vollständigem Checkout alle Tests tatsächlich ausführen und Fehler gesammelt beheben.
+
+**Block 2:** Phase-2-Zwei-Geräte-Abnahme als zusammenhängendes Szenario durchspielen: anlegen → offline ändern → Konflikt → manuell entscheiden → Quittung nach Antwortverlust → Rechteentzug → Neustart. Keine Produktivdaten.
+
+**Block 3:** Parallel Phase-3-Entitätsmapping und API-Contracts mit synthetischen Beispielen vorbereiten, **ohne** Tabellenmigration oder Deployment. Erst nach Block 1 und 2 über Phase-2-Freigabe entscheiden.
+
+**Definition „Phase 3 erreicht“:** Phase-2-Gates bestanden und dokumentiert; Phase-3-Mapping und priorisierter erster Contract abgestimmt. Ein Datum oder eine Freigabe wird ohne reale Testergebnisse nicht behauptet.
