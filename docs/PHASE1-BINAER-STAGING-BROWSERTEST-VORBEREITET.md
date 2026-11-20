@@ -14,6 +14,12 @@ Im Repository-Wurzelverzeichnis einen lokalen HTTP-Server starten, z. B. `python
 
 Reihenfolge: **Speichern → Seite neu laden → Nach Neustart prüfen → Datei manipulieren und Schutz prüfen → Nur Testdaten löschen**. Ergebnis und Browser/Version samt Fehlern dokumentieren. Für Transaktions-/Quota-/Mehrtab-/Crash- und iPhone-Prüfungen sind weitere Tests nötig.
 
+## Test-/CI-Status (20.11.2026)
+
+Die drei statischen Prüfungen der neuen Node-Testdatei wurden mit einem V8-kompatiblen Prüf-Harness gegen den tatsächlich gespeicherten GitHub-HTML-Inhalt ausgeführt und bestanden (3/3). Das ist **kein** vollständiger Node-Testlauf und keine reale Browserverifikation. Der isolierte GitHub-Actions-Workflow `.github/workflows/phase1-isolated-tests.yml` wurde um Pull Requests gegen den Phase-1-Dokumentationszweig erweitert (Commit `0e59c6a0`); sein tatsächliches Ergebnis ist separat zu prüfen.
+
+Der allgemeine GitHub-Workflow „Project quality checks“ meldete für den frühen PR-Stand einen Fehlschlag (Run `44696164079`); zu den beiden Jobs standen weder Schritte noch abrufbare Logs zur Verfügung. Daraus lässt sich **kein konkreter Codefehler** ableiten, aber auch kein Erfolg.
+
 ## Aussagegrenzen und Freigabe
 
 **Die HTML-Seite ist ein vorbereiteter manueller Browsertest, noch kein Nachweis einer echten Browser-Ausführung.** Statische Node-Prüfungen ersetzen keine reale IndexedDB-Abnahme, und der lokale 51/51-Lauf aus dem vorigen Bericht ist kein vollständiger CI-Nachweis. Es wurden keine realen Haushaltsdaten angefasst; `main` und Render bleiben unverändert. Phase 1 bleibt offen und Phase 2 gesperrt.
