@@ -46,3 +46,19 @@ test('duplicate retention blocks both rows regardless of timestamp order',()=>{
   assert.ok(result.blocked.every(item=>item.reason==='duplicate_retention'));
  }
 });
+
+test('cross-household retention path collision blocks local 30-day candidate',()=>{
+ const own=row('2026-10-20 12:00:00');
+ const foreign={household_id:2,relative_path:name,removed_at:'2026-10-20 12:00:00'};
+ for(const rows of [[own,foreign],[foreign,own]]){
+  const result=run({retention:rows});
+  assert.deepEqual(result.eligible,[]);
+  assert.deepEqual(result.waiting,[]);
+  assert.deepEqual(result.blocked,[{path:name,reason:'duplicate_retention'}]);
+ }
+});
+test('unrelated other-household retention paths do not block local candidate',()=>{
+ const result=run({retention:[row('2026-10-20 12:00:00'),{household_id:2,relative_path:'2_1000_abcdef.pdf',removed_at:'2026-10-20 12:00:00'}]});
+ assert.deepEqual(result.eligible,[name]);
+ assert.deepEqual(result.blocked,[]);
+});
