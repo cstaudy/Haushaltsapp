@@ -1,0 +1,13 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {auditLocalReceiptInventory as audit} from './phase3LocalReceiptAudit.mjs';
+const a='1_1000_abcdef.pdf',b='1_1001_abcdef.png',other='2_1000_abcdef.pdf';
+test('read-only inventory separates missing and unreferenced files',()=>{
+ const result=audit({householdId:1,filenames:[a,b,other],documents:[{household_id:1,relative_path:a},{household_id:1,relative_path:'1_1002_abcdef.jpg'},{household_id:2,relative_path:other}]});
+ assert.equal(result.files_found,2);assert.deepEqual(result.unreferenced,[b]);assert.deepEqual(result.missing,['1_1002_abcdef.jpg']);assert.equal(result.read_only,true);assert.ok(Object.isFrozen(result));
+});
+test('ignores invalid filenames and other households',()=>{
+ const result=audit({householdId:1,filenames:['../../bad',other,'1_invalid.pdf'],documents:[{household_id:2,relative_path:other},{household_id:1,relative_path:'../escape'}]});
+ assert.equal(result.files_found,0);assert.deepEqual(result.missing,[]);
+});
+test('rejects invalid inputs',()=>assert.throws(()=>audit({householdId:0,filenames:[],documents:[]}),/Ungültige/));
