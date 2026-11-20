@@ -47,3 +47,13 @@ export function filterCatalogByAuthorizedEntries(catalog,authorizedEntryIds){
  }
  return Object.freeze(result);
 }
+
+/**
+ * Preferred single entry point for display: owner/household scope and booking
+ * authorization are both mandatory. Never call the raw catalog builder alone
+ * to render linked files.
+ */
+export function buildAuthorizedLocalStorageCatalog(records,{householdId,ownerId,authorizedEntryIds}={}){
+ if(!Array.isArray(authorizedEntryIds))throw Error('Buchungsfreigaben erforderlich');
+ return filterCatalogByAuthorizedEntries(buildLocalStorageCatalog(records,{householdId,ownerId}),authorizedEntryIds);
+}
