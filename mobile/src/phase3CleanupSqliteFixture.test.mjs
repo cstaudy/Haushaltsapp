@@ -192,3 +192,24 @@ test('async inventory reader rejects invalid document rows after all three queri
  await assert.rejects(readCleanupAuditRows(tx,1),/Dokumente/);
  assert.deepEqual(calls,[CLEANUP_AUDIT_SELECT.journal,CLEANUP_AUDIT_SELECT.retention,CLEANUP_AUDIT_SELECT.documents]);
 });
+
+test('async inventory reader works under SQLite query_only guard',async()=>{
+ const db=fixture();try{
+  db.exec('PRAGMA query_only=ON');
+  const tx={getAllAsync:async sql=>db.prepare(sql).all()};
+  const before=db.prepare('SELECT total_changes() AS count').get().count;
+  const inventory=await readCleanupAuditRows(tx,1);
+  assert.equal(inventory.journal.length,1);
+  assert.equal(inventory.retention.length,1);
+  assert.equal(inventory.documents.length,0);
+  assert.equal(db.prepare('SELECT total_changes() AS count').get().count,before);
+  assert.throws(()=>db.prepare('DELETE FROM local_cleanup_journal').run(),/readonly|read-only/i);
+ }finally{db.close()}
+});
+test('async inventory reader rejects SQL errors instead of returning partial data',async()=>{
+ const db=fixture();try{
+  db.exec('DROP TABLE local_document_retention');
+  const tx={getAllAsync:async sql=>db.prepare(sql).all()};
+  await assert.rejects(readCleanupAuditRows(tx,1),/no such table/i);
+ }finally{db.close()}
+});
