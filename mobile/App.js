@@ -186,9 +186,15 @@ async function inspectLocalStorage(){
     cleanupSummary='Quarantäne-Pfad ist kein Verzeichnis – Prüfung gesperrt';
    }else{
     const quarantineNames=await FileSystem.readDirectoryAsync(quarantineFolder);
-    const decisions=auditCleanupInventory(cleanupInventory,{originalNames:filenames,quarantineNames});
-    const review=decisions.filter(item=>item.action==='manual_review').length;
-    cleanupSummary='Journalaufträge: '+decisions.length+'; manuell zu prüfen: '+review+'; nur behalten: '+(decisions.length-review);
+    if(!info.exists||!info.isDirectory){
+     cleanupSummary='Originalverzeichnis fehlt – manuelle Prüfung nötig';
+    }else{
+     const decisions=auditCleanupInventory(cleanupInventory,{originalNames:filenames,quarantineNames});
+     const review=decisions.filter(item=>item.action==='manual_review').length;
+     const retained=decisions.filter(item=>item.action==='keep_original'||item.action==='keep_quarantine').length;
+     const completed=decisions.filter(item=>item.action==='complete').length;
+     cleanupSummary='Journalaufträge: '+decisions.length+'; manuell zu prüfen: '+review+'; Dateien behalten: '+retained+'; als abgeschlossen markiert: '+completed;
+    }
    }
   }
   Alert.alert('Speicherprüfung (nur lesen)',
