@@ -44,7 +44,7 @@
      throw Error('Binär-Snapshot-Adapter nicht kompatibel');
    }
    const stagedDocuments=documentBridge?await documentBridge.toStage(snapshots.documents):snapshots.documents;
-   if(!Array.isArray(stagedDocuments)||stagedDocuments.some(x=>!x||!x.metadata||!x.blob))throw Error('Dokumentmetadaten fehlen');
+   if(documentBridge&&(!Array.isArray(stagedDocuments)||stagedDocuments.some(x=>!x||!x.metadata||!x.blob)))throw Error('Dokumentmetadaten fehlen');
    await staging.stage(id,{photos:snapshots.photos,documents:stagedDocuments});
    // Read back and validate staged bytes before journal and production writes.
    const checked=await staging.load(id);
