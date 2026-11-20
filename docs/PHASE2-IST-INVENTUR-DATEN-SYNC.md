@@ -312,3 +312,9 @@ Die Inventur basiert auf eingesehenen Quelldateien `backend/server.js`, `backend
 - Alle **11 Backend-JavaScript-Dateien** (Server und zehn `node --test`-Dateien gemäß `backend/package.json`) wurden direkt vom Branch `plan/phase2-zentrale-speicherung-2026-11-20` geladen und mit dem JavaScript-Parser (`new Function(source)`) geprüft: **11/11 ohne Syntaxfehler**.
 - Dies ist eine echte Quelltext-Syntaxprüfung, **keine Ausführung der Tests** und keine Validierung der HTTP-/SQLite-Funktionalität. Die Backend-Integrationstests sind weiterhin offen; das lokale Testsystem hat keinen vollständigen privaten Checkout.
 - PR bleibt Draft; kein Merge, Deployment, Produktivzugriff oder kostenpflichtiges Upgrade.
+
+## 44. Korrektur einer falsch abgesicherten Receipt-Testannahme (20.11.2026)
+
+- Bei der direkten Prüfung von `backend/concurrent-changes.test.js` fiel auf: Der abgelehnte `staleStrictDelete`-Auftrag wurde zuvor unter `deviceB` ausgeführt, seine fehlende Quittung aber unter `deviceA` geprüft. Weil `/sync/receipts` grundsätzlich auf das authentifizierte Konto beschränkt ist, wäre diese Prüfung auch bei einer irrtümlich für `deviceB` gespeicherten Quittung grün geblieben.
+- Korrigiert: Der abgelehnte Löschauftrag wird unter `deviceA` ausgeführt, und sowohl die unmittelbare als auch die kombinierte Receipt-Abfrage erfolgen ebenfalls unter `deviceA`. Die Testaussage prüft damit die tatsächliche Abwesenheit einer Quittung beim auftraggebenden Konto.
+- **Wichtig:** Die Korrektur ist auf dem Branch gespeichert, aber der Backend-Integrationstest wurde noch nicht ausgeführt. PR bleibt Draft; kein Merge, Deployment oder Kosten.
