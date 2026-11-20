@@ -7,6 +7,7 @@ export function isCleanupAuditStillCurrent({beforeEntry,afterInventory,beforeDec
     !beforeDecision||!Array.isArray(afterDecisions))return false;
  const rows=afterInventory.journal;
  if(!Array.isArray(rows)||!Number.isSafeInteger(beforeEntry.household_id)||
+    beforeEntry.household_id<=0||afterInventory.householdId!==beforeEntry.household_id||
     typeof beforeEntry.relative_path!=='string'||
     beforeDecision.path!==beforeEntry.relative_path||
     beforeDecision.action!=='keep_original'&&beforeDecision.action!=='keep_quarantine')return false;
