@@ -20,3 +20,11 @@ Der Nutzer bestätigt, dass sich Backups aus der App auf dem iPhone exportieren 
 **Nicht durchgeführt:** Kein Render-Deploy, kein produktiver Import, kein Merge. Die bestehende Render-Site ist an `main` gebunden; ein Merge auf `main` nur zum Starten der Tests wäre keine sichere Teststrategie. Die Änderungen liegen ausschließlich im Entwicklungsbranch.
 
 Die GitHub-Actions-Fehler sind gemäß Nutzerentscheidung **nicht** das maßgebliche Freigabekriterium; die tatsächlichen Render-/Browser-Abnahmetests bleiben maßgeblich.
+
+## Ergänzung: Render-Vorabprüfung für Browsertestdateien (20.11.2026)
+
+Die neue Datei `scripts/check-phase1-browser-fixtures.cjs` prüft rein lesend alle vier isolierten manuellen Testseiten (Journal, Binary Staging, Crash Recovery, Zwei-Tab-Web-Locks). Sie kontrolliert externe Skriptpfade gegen den `public-demo`-Ordner, die Existenz referenzierter JavaScript-Dateien und die JavaScript-Syntax externer sowie eingebetteter Skripte über `node:vm`. Der Render-Build ruft die Prüfung **vor** der isolierten Phase-1-Testsuite auf.
+
+Die vier Seiten wurden mit den aktuellen GitHub-Dateiinhalten in einem separaten JavaScript-Harness geprüft: **4/4 Seiten bestanden**; externe Skripte je Seite 1/3/4/1, jeweils ein Inline-Skript. Dies war eine statische Prüfung mit simulierten Dateizugriffen, **kein echter Render-Build, kein Node-22-Lauf und kein Browser-Test**.
+
+Render-Status: Dienst `haushaltsplaner-vorschau` bleibt auf `main`, Auto-Deploy aktiv. Letzter abgefragter Deploy `dep-dbvd148qsg7c73efdc8g` ist `live` auf Commit `790796a77fe82fd6a6bfd53ce78a1241463229a0` (19.11.2026). Kein neuer Deploy ausgelöst. Eine separate Render-Testinstanz ist weiterhin nötig, bevor der Entwicklungsbranch ohne Auswirkung auf die Live-Vorschau getestet werden kann.
