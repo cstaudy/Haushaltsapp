@@ -1,5 +1,7 @@
 # Projektübergabe – immer aktuell halten
 
+> **Journal-Testlauf 20.11.2026:** Alle **15/15** Journal-Mock-Tests lokal unter Node.js v22.16.0 bestanden (einschließlich Binärdaten-Ablehnung). [PHASE1-JOURNAL-BINAERDATEN-SCHUTZ.md](PHASE1-JOURNAL-BINAERDATEN-SCHUTZ.md). Browserpersistenz, echte Foto-/Dokument-Recovery und Live-Integration weiterhin offen.
+
 > **Journal-Binärdaten 20.11.2026:** [PHASE1-JOURNAL-BINAERDATEN-SCHUTZ.md](PHASE1-JOURNAL-BINAERDATEN-SCHUTZ.md): `backup-v4-journal.js` lehnt `Blob`, `ArrayBuffer`, TypedArrays und nicht unterstützte Objekte vor JSON-Größenschätzung ab (`635f5867`). Vier neue Tests (`f52bbb39`) **noch nicht ausgeführt**. Echte Foto-/Dokument-Recovery weiterhin nicht freigegeben; kein Deploy.
 
 > **Journal-Testlauf 20.11.2026:** Alle **11/11** Journal-Mock-Tests lokal unter Node.js bestanden, einschließlich fehlender Snapshot-Schlüssel, Größenüberschreitung und zyklischer Daten. Siehe [PHASE1-JOURNAL-VOLLSTAENDIGKEIT-GROESSE.md](PHASE1-JOURNAL-VOLLSTAENDIGKEIT-GROESSE.md). **Echte Blob-/ArrayBuffer-Größen, Browserpersistenz und Live-Integration offen.**
