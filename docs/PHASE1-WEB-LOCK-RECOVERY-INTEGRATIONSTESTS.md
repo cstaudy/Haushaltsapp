@@ -24,3 +24,13 @@ Ein zusätzlicher Regressionstest lädt `backup-v4-recovery.js` über `node:vm` 
 **7/7 Integrationstests** im separaten JavaScript-/V8-Harness bestanden. Der Harness ersetzt für diesen Lauf `node:vm` durch eine JavaScript-Ausführung mit eigenem Modulobjekt; der tatsächliche `node:vm`-Pfad wurde damit **noch nicht unter Node 22 ausgeführt**. Der Testcode nutzt in GitHub Actions das echte `node:vm`. Keine echte Browser-/IndexedDB-/Zwei-Tab-Abnahme.
 
 GitHub Actions für Stand `5b7f29c2a984caf5a6d795ab36114b63af2f61b6`: isolierter Workflow `44715525299` und Projektqualität `44715525362` beide fehlgeschlagen. Der isolierte Lauf meldet keine Diagnose-Artefakte (`artifacts: []`); Jobdaten weiterhin ohne Steps/Logs. **Kein belegter Fehlergrund.**
+
+## Nachtrag: tatsächlicher lokaler Node-22-Lauf (20.11.2026)
+
+Die drei auf dem Branch vorhandenen Dateien `public-demo/backup-v4-lock.js`, `public-demo/backup-v4-recovery.js` und `tests/backup-v4-lock-recovery-integration.test.cjs` wurden aus den aktuellen GitHub-Dateiinhalten in einer separaten lokalen Arbeitsumgebung rekonstruiert und mit **Node v22.16.0** ausgeführt:
+
+`node --test tests/backup-v4-lock-recovery-integration.test.cjs`
+
+**Ergebnis: 7 Tests, 7 bestanden, 0 fehlgeschlagen, Dauer ca. 147 ms.** Dabei wurde das tatsächliche Node-Testframework und `node:vm` verwendet; der zuvor nur im JS-Harness geprüfte getrennte-Kontexte-Test ist somit nun auch unter Node 22 bestanden. Dies ist ein lokaler Lauf aus rekonstruierten Dateien, **kein GitHub-Actions-Lauf und keine komplette Testsuite**. Web Locks sind in diesen Tests simuliert, keine echten Browser-Tabs oder IndexedDB.
+
+Offen: offizieller CI-Lauf, komplette Node-22-Suite, Chromium-Zwei-Tab-Test und IndexedDB-Crash-Recovery. Keine Phase-1-Freigabe.
