@@ -132,7 +132,11 @@ export async function deleteLocalDocument(householdId,id){
   if(!document)return;
   const result=await tx.runAsync('DELETE FROM local_documents WHERE id=? AND household_id=?',id,householdId);
   if(result.changes!==1)throw Error('Dokument konnte nicht entfernt werden');
-  await tx.runAsync("INSERT INTO local_document_retention(household_id,relative_path,removed_at,document_name,mime_type,document_type,entry_id,sha256) VALUES(?,?,CURRENT_TIMESTAMP,?,?,?,?,?) ON CONFLICT(household_id,relative_path) DO UPDATE SET removed_at=CURRENT_TIMESTAMP,document_name=excluded.document_name,mime_type=excluded.mime_type,document_type=excluded.document_type,entry_id=excluded.entry_id,sha256=excluded.sha256",householdId,document.relative_path,document.name,document.mime_type,document.document_type,document.entry_id,document.sha256);
+  // A file shared by another document is still active: never start its cleanup clock.
+  const stillUsed=await tx.getFirstAsync('SELECT id FROM local_documents WHERE relative_path=? LIMIT 1',document.relative_path);
+  if(!stillUsed){
+   await tx.runAsync("INSERT INTO local_document_retention(household_id,relative_path,removed_at,document_name,mime_type,document_type,entry_id,sha256) VALUES(?,?,CURRENT_TIMESTAMP,?,?,?,?,?) ON CONFLICT(household_id,relative_path) DO UPDATE SET removed_at=CURRENT_TIMESTAMP,document_name=excluded.document_name,mime_type=excluded.mime_type,document_type=excluded.document_type,entry_id=excluded.entry_id,sha256=excluded.sha256",householdId,document.relative_path,document.name,document.mime_type,document.document_type,document.entry_id,document.sha256);
+  }
   removed=true;
  });
  return {changes:removed?1:0};
