@@ -194,3 +194,10 @@ Die Inventur basiert auf eingesehenen Quelldateien `backend/server.js`, `backend
 - Der reine Guard `phase2RebasePayloadGuard.mjs` und die Testdatei `phase2RebasePayloadGuard.test.mjs` prüfen zulässige Versionsänderung sowie Zielwechsel, Betrag-/Datumsänderung, fehlende Felder und ungültige Versionen.
 - Der Phase-2-Workflow wurde um diese Testdatei ergänzt. **Tests noch nicht ausgeführt**, weil GitHub Actions weiterhin vor Jobstart durch Billing-/Spending-Limit blockiert ist.
 - Kein Merge, kein Deployment, keine Freigabe von Kosten.
+
+## 26. Strukturvergleich beim manuellen Rebase (20.11.2026)
+
+- `phase2RebasePayloadGuard.mjs` vergleicht die unveränderlichen `changes`-Felder jetzt rekursiv nach Schlüssel und Wert. Unterschiedliche Reihenfolge verschachtelter Objektschlüssel führt nicht mehr zu einem falschen Konflikt; Reihenfolge von Arrays bleibt relevant.
+- Unerwartete zusätzliche Top-Level-Auftragsfelder werden vor der lokalen Queue-Änderung abgelehnt. Nur `request_id`, `entry_id` und `changes` sind vorgesehen.
+- Zwei neue Regressionstests für verschachtelte Felder und unerwartete Metadaten ergänzt.
+- Tests nicht ausgeführt, da GitHub Actions weiterhin wegen Billing-/Spending-Limit blockiert ist. Kein Merge, Deploy oder kostenpflichtiges Upgrade.
