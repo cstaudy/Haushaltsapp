@@ -360,3 +360,9 @@ Die Änderungen sind eingecheckt, jedoch nicht auf einem Smartphone oder im voll
 Die Smartphone-Diagnose verwendet nach dem zweiten SHA-256-Vergleich `isCleanupAuditStillCurrent` aus `mobile/src/phase3CleanupAuditRecheck.mjs`. Der reine, schreibgeschützte Vertrag verlangt einen eindeutigen Journaleintrag für den Dateipfad (über alle Haushalte), identischen achtteiligen Aufbewahrungs-Snapshot, unveränderten Journalstatus und Snapshot-Vollständigkeit sowie **genau eine** Wiederanlaufentscheidung mit unveränderter Aktion **und Begründung**. Fehlende, widersprüchliche oder mehrdeutige Daten ergeben `false` und damit in der App „Prüfung fehlgeschlagen“.
 
 Fünf Regressionstests in `phase3CleanupAuditRecheck.test.mjs` sind im Offline-Runner registriert. **Diese neuen Tests wurden noch nicht ausgeführt.** Die Konsistenzprüfung ist nur eine Diagnose ohne Dateisystemsperre und keine Freigabe zum Verschieben oder Löschen. Automatische Quarantäne und Löschung bleiben deaktiviert.
+
+## Nachtest der schreibgeschützten Hash-Nachprüfung
+
+Die Nachprüfung fordert jetzt zusätzlich, dass die ursprüngliche Entscheidung exakt denselben Dateipfad wie der Journaleintrag betrifft und dass ihre Aktion `keep_original` oder `keep_quarantine` lautet. `manual_review`, `complete` und andere Aktionen können damit auch bei formal passenden neuen Inventurdaten nicht als erfolgreiche Dateiprüfung gezählt werden.
+
+**Tatsächlich ausgeführt:** `node --test /tmp/phase3-current/phase3CleanupAuditRecheck.test.mjs` mit manuell übertragenen Kopien der aktuellen Prüffunktion, des Snapshot-Helfers und der sieben zugehörigen Tests: **7 bestanden, 0 fehlgeschlagen**. Das ersetzt weder den vollständigen Repository-Testlauf noch SQLite-/Expo-Integrationstests. Keine Datei wurde verschoben oder gelöscht.
