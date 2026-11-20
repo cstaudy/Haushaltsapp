@@ -15,3 +15,15 @@ test('rebase rejects invalid versions',()=>{
  assert.throws(()=>assertSameRebasedChange(old,{entry_id:'entry-a',changes:{...old.changes,expected_version:0}}),/Version/);
  assert.throws(()=>assertSameRebasedChange(old,{entry_id:'entry-a',changes:{...old.changes,expected_version:1.5}}),/Version/);
 });
+
+test('nested change fields compare structurally regardless of object key order',()=>{
+ const previous={entry_id:'entry-a',changes:{expected_version:2,metadata:{category:'Food',tags:['one','two']}}};
+ const next={entry_id:'entry-a',changes:{metadata:{tags:['one','two'],category:'Food'},expected_version:3}};
+ assert.equal(assertSameRebasedChange(previous,next),true);
+ assert.throws(()=>assertSameRebasedChange(previous,{...next,changes:{...next.changes,metadata:{tags:['two','one'],category:'Food'}}}),/Buchungsinhalt/);
+});
+test('rebase rejects injected top-level metadata',()=>{
+ const previous={request_id:'old-request',...old};
+ const next={request_id:'new-request',...old,changes:{...old.changes,expected_version:3},extra:'unexpected'};
+ assert.throws(()=>assertSameRebasedChange(previous,next),/Auftragsfelder/);
+});
