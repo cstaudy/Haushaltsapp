@@ -292,3 +292,9 @@ Ein fehlendes Quarantäneverzeichnis wird ausdrücklich als **unvollständige In
 Die Smartphone-Speicherprüfung prüft jetzt auch, ob das Originalverzeichnis `receipts/` bei vorhandenen Bereinigungsaufträgen tatsächlich existiert und ein Verzeichnis ist. Ein fehlendes Originalverzeichnis wird nicht als leerer Dateibestand für die Journal-Wiederanlaufprüfung verwendet. Die Anzeige unterscheidet nun `manual_review`, `keep_original`/`keep_quarantine` und `complete`, statt abgeschlossene Aufträge fälschlich als „nur behalten“ zu zählen. Die Audit-Ergebnisse sind bereits über `household_id` eingeschränkt; eine zusätzliche Pfad-Präfix-Filterung unterbleibt, damit fehlerhafte Pfade weiterhin als Warnungen erscheinen.
 
 Die App-Änderungen wurden im Branch eingecheckt, aber noch nicht auf einem Smartphone oder in einem vollständigen Expo-Testlauf ausgeführt. Es wurden keine Dateioperationen aktiviert.
+
+## Metadatenvalidierung vor Wiederanlauf-Klassifikation
+
+Die schreibgeschützte Journalprüfung verlangt jetzt zusätzlich eine gültige kleingeschriebene SHA-256-Prüfsumme mit genau 64 Hexadezimalzeichen und einen zum Dateisuffix passenden MIME-Typ (`.pdf` → `application/pdf`, `.jpg` → `image/jpeg`, `.png` → `image/png`). Einträge mit fehlendem/fehlerhaftem Hash oder widersprüchlichem MIME-Typ werden als `manual_review / invalid_file_metadata` ausgewiesen, selbst wenn der gespeicherte Retention-Snapshot mit dem Journal übereinstimmt. Zwei Regressionstests wurden ergänzt.
+
+**Wichtig:** Diese Prüfung validiert nur Metadaten; sie liest und hasht keine tatsächlichen Dateibytes. Sie ist keine Freigabe für Quarantäne oder Löschung. Die neuen Tests sind noch nicht ausgeführt. Die automatische Dateilöschung bleibt deaktiviert.
