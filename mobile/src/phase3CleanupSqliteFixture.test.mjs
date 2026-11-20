@@ -173,3 +173,22 @@ test('async inventory reader propagates failed second SELECT without partial inv
   assert.equal(count,2);
  }finally{db.close()}
 });
+
+test('async inventory reader stops immediately after invalid journal rows',async()=>{
+ const calls=[];
+ const tx={getAllAsync:async sql=>{calls.push(sql);return null}};
+ await assert.rejects(readCleanupAuditRows(tx,1),/Journal/);
+ assert.deepEqual(calls,[CLEANUP_AUDIT_SELECT.journal]);
+});
+test('async inventory reader does not query documents after invalid retention rows',async()=>{
+ const calls=[];
+ const tx={getAllAsync:async sql=>{calls.push(sql);return calls.length===1?[]:null}};
+ await assert.rejects(readCleanupAuditRows(tx,1),/Aufbewahrung/);
+ assert.deepEqual(calls,[CLEANUP_AUDIT_SELECT.journal,CLEANUP_AUDIT_SELECT.retention]);
+});
+test('async inventory reader rejects invalid document rows after all three queries',async()=>{
+ const calls=[];
+ const tx={getAllAsync:async sql=>{calls.push(sql);return calls.length===3?null:[]}};
+ await assert.rejects(readCleanupAuditRows(tx,1),/Dokumente/);
+ assert.deepEqual(calls,[CLEANUP_AUDIT_SELECT.journal,CLEANUP_AUDIT_SELECT.retention,CLEANUP_AUDIT_SELECT.documents]);
+});
