@@ -24,3 +24,12 @@ test('missing evidence and duplicate decisions fail closed',()=>{
  assert.equal(check({afterInventory:{read_only:false,journal:[entry]}}),false);
  assert.equal(check({afterInventory:{read_only:true,journal:[]}}),false);
 });
+
+test('mismatched original decision path cannot be verified',()=>{
+ assert.equal(check({beforeDecision:{...decision,path:'1_1000_other12.pdf'}}),false);
+});
+test('manual review and completed purge can never count as verified bytes',()=>{
+ for(const action of ['manual_review','complete','delete','restore'])
+  assert.equal(check({beforeDecision:{...decision,action},
+   afterDecisions:[{...decision,action}]}),false,action);
+});
