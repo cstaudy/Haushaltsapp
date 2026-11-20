@@ -354,3 +354,9 @@ Die Audit-Grenze behandelt **jeden** `purged`-Journaleintrag konservativ als `ma
 Nach dem zweiten Einlesen der Datei vergleicht `mobile/App.js` die tatsächliche Bytezahl mit dem ersten Leseergebnis und der ursprünglichen Dateigröße. Nach dem zweiten SHA-256-Vergleich wird der Dateistatus ein weiteres Mal gelesen; eine fehlende Datei, ein Verzeichnis statt einer Datei oder eine geänderte Größe zählt als fehlgeschlagene Prüfung. Diese Kontrollen ergänzen die bereits vorhandene erneute SQLite- und Verzeichnisinventur. **Gleich große Änderungen nach dem zweiten Hash und Race Conditions nach der letzten Statusabfrage sind weiterhin möglich.** Die Diagnose autorisiert daher weiterhin keine Quarantänebewegung und keine Löschung.
 
 Die Änderungen sind eingecheckt, jedoch nicht auf einem Smartphone oder im vollständigen Repository-Testlauf ausgeführt.
+
+## Konsistenzprüfung nach dem Dateihash als eigenständiger Vertrag
+
+Die Smartphone-Diagnose verwendet nach dem zweiten SHA-256-Vergleich `isCleanupAuditStillCurrent` aus `mobile/src/phase3CleanupAuditRecheck.mjs`. Der reine, schreibgeschützte Vertrag verlangt einen eindeutigen Journaleintrag für den Dateipfad (über alle Haushalte), identischen achtteiligen Aufbewahrungs-Snapshot, unveränderten Journalstatus und Snapshot-Vollständigkeit sowie **genau eine** Wiederanlaufentscheidung mit unveränderter Aktion **und Begründung**. Fehlende, widersprüchliche oder mehrdeutige Daten ergeben `false` und damit in der App „Prüfung fehlgeschlagen“.
+
+Fünf Regressionstests in `phase3CleanupAuditRecheck.test.mjs` sind im Offline-Runner registriert. **Diese neuen Tests wurden noch nicht ausgeführt.** Die Konsistenzprüfung ist nur eine Diagnose ohne Dateisystemsperre und keine Freigabe zum Verschieben oder Löschen. Automatische Quarantäne und Löschung bleiben deaktiviert.
