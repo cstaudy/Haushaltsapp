@@ -18,11 +18,19 @@ test('simulated crash page loads existing recovery, journal and startup gate mod
  assert.doesNotThrow(()=>new vm.Script(inline[0]));
 });
 test('crash recovery page checks pending journal, startup barrier and restored data',()=>{
- for(const id of ['prepare','reload','recover','cleanup'])
+ for(const id of ['prepare','reload','recover','failure','cleanup'])
   assert.ok(html.includes('id="'+id+'"')&&html.includes("getElementById('"+id+"')"));
  assert.match(html,/await j\.save\(\{version:1,status:'pending',snapshots\}\)/);
  assert.match(html,/gate\.assertReady\(\)/);
  assert.match(html,/await gate\.start\(\)/);
  assert.match(html,/outcome\?\.recovery\?\.recovered!==true/);
  assert.match(html,/await j\.read\(\)!==null/);
+});
+
+test('failed recovery leaves journal and gate blocked until retry succeeds',()=>{
+ assert.match(html,/failing\.photos\.replace=async value/);
+ assert.match(html,/gate\.status\(\)\.state!=='blocked'/);
+ assert.match(html,/Journal trotz fehlgeschlagener Rücksetzung gelöscht/);
+ assert.match(html,/const outcome=await gate\.start\(\)/);
+ assert.match(html,/Retry hat Daten nicht wiederhergestellt/);
 });
