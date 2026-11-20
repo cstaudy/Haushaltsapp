@@ -1,0 +1,16 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {decideCleanupRecovery as decide} from './phase3CleanupRecovery.mjs';
+const base={state:'planned',originalExists:true,quarantineExists:false,hasActiveReference:false,retentionUnchanged:true};
+const run=changes=>decide({...base,...changes});
+test('before move, retain original',()=>assert.deepEqual(run({}),{action:'keep_original',reason:'move_not_started'}));
+test('after interrupted move, keep quarantined file',()=>assert.deepEqual(run({originalExists:false,quarantineExists:true}),{action:'keep_quarantine',reason:'move_completed'}));
+test('active reference requires restoring quarantined file',()=>assert.equal(run({originalExists:false,quarantineExists:true,hasActiveReference:true}).action,'restore_from_quarantine'));
+test('active reference with original never authorizes deletion',()=>assert.equal(run({hasActiveReference:true}).action,'keep_original'));
+test('both copies present require review',()=>assert.equal(run({quarantineExists:true}).action,'manual_review'));
+test('changed retention requires review',()=>assert.equal(run({retentionUnchanged:false}).action,'manual_review'));
+test('unknown state requires review',()=>assert.equal(run({state:'unexpected'}).action,'manual_review'));
+test('missing evidence requires review',()=>assert.equal(run({originalExists:null}).action,'manual_review'));
+test('purged and absent can be marked complete',()=>assert.equal(run({state:'purged',originalExists:false}).action,'complete'));
+test('quarantined file cannot be automatically purged by recovery',()=>assert.equal(run({state:'quarantined',originalExists:false,quarantineExists:true}).action,'keep_quarantine'));
+test('missing active file requires manual review',()=>assert.equal(run({hasActiveReference:true,originalExists:false}).action,'manual_review'));
