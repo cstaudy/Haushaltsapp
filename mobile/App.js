@@ -33,7 +33,7 @@ const [moduleChoices,setModuleChoices]=useState({});
 const [allCategories,setAllCategories]=useState([]),[newCategoryName,setNewCategoryName]=useState(''),[newCategoryParent,setNewCategoryParent]=useState('root'),[editingCategoryId,setEditingCategoryId]=useState(null),[editingCategoryName,setEditingCategoryName]=useState('');
 const [editingAccount,setEditingAccount]=useState(null),[editingCost,setEditingCost]=useState(null),[editingLoan,setEditingLoan]=useState(null);
 const [jointPlan,setJointPlan]=useState(null),[myJointAmount,setMyJointAmount]=useState(''),[partnerJointAmount,setPartnerJointAmount]=useState(''),[jointCategory,setJointCategory]=useState(''),[jointBudgetAmount,setJointBudgetAmount]=useState('');
-const entrySavingRef=useRef(false);
+const entrySavingRef=useRef(false),documentImportBusyRef=useRef(false);
 const [entryReceipt,setEntryReceipt]=useState(null);
 const [balanceAdjustments,setBalanceAdjustments]=useState([]);
 const [transferFrom,setTransferFrom]=useState('none'),[transferTo,setTransferTo]=useState('none'),[transferAmount,setTransferAmount]=useState(''),[transferNote,setTransferNote]=useState(''),[accountTransfers,setAccountTransfers]=useState([]);
@@ -91,12 +91,14 @@ async function saveCost(){const cents=parseCents(costAmount);try{if(editingCost)
 async function chooseDocument(source){try{let asset;if(source==='camera'){const permission=await ImagePicker.requestCameraPermissionsAsync();if(!permission.granted)return Alert.alert('Kamera','Bitte Kamerazugriff erlauben.');const result=await ImagePicker.launchCameraAsync({mediaTypes:['images'],quality:0.85});if(result.canceled)return;asset=result.assets[0]}else if(source==='photos'){const result=await ImagePicker.launchImageLibraryAsync({mediaTypes:['images'],quality:0.85});if(result.canceled)return;asset=result.assets[0]}else{const result=await DocumentPicker.getDocumentAsync({type:['application/pdf','image/jpeg','image/png'],copyToCacheDirectory:true});if(result.canceled)return;asset=result.assets[0]}setPickedDocument({name:asset.fileName||asset.name||'Foto',uri:asset.uri,mimeType:asset.mimeType|| (source==='file'&&asset.name?.toLowerCase().endsWith('.pdf')?'application/pdf':'image/jpeg')});}catch(e){Alert.alert('Datei auswählen',e.message)}}
 async function chooseEntryReceipt(source){try{let asset;if(source==='camera'){const permission=await ImagePicker.requestCameraPermissionsAsync();if(!permission.granted)return Alert.alert('Kamera','Bitte Kamerazugriff erlauben.');const result=await ImagePicker.launchCameraAsync({mediaTypes:['images'],quality:0.85});if(result.canceled)return;asset=result.assets[0]}else if(source==='photos'){const result=await ImagePicker.launchImageLibraryAsync({mediaTypes:['images'],quality:0.85});if(result.canceled)return;asset=result.assets[0]}else{const result=await DocumentPicker.getDocumentAsync({type:['application/pdf','image/jpeg','image/png'],copyToCacheDirectory:true});if(result.canceled)return;asset=result.assets[0]}const name=asset.fileName||asset.name||'Kassenbon.jpg';setEntryReceipt({name,uri:asset.uri,mimeType:asset.mimeType||(name.toLowerCase().endsWith('.pdf')?'application/pdf':name.toLowerCase().endsWith('.png')?'image/png':'image/jpeg')})}catch(e){Alert.alert('Beleg auswählen',e.message)}}
 async function importDocument(){
+ if(documentImportBusyRef.current)return;
  if(!pickedDocument)return Alert.alert('Dokument','Bitte zuerst eine Datei auswählen.');
  const mime=pickedDocument.mimeType;
  if(!['application/pdf','image/jpeg','image/png'].includes(mime))return Alert.alert('Dateityp','Nur PDF, JPG und PNG werden unterstützt.');
  const folder=FileSystem.documentDirectory+'receipts/';
  const filename=receiptLocalName(household,Date.now(),Math.random().toString(36).slice(2).padEnd(6,'0'),mime);
  const destination=folder+filename;
+ documentImportBusyRef.current=true;
  let committed=false,copyAttempted=false;
  try{
   const source=await FileSystem.getInfoAsync(pickedDocument.uri);
@@ -112,12 +114,13 @@ async function importDocument(){
   if(verified.size_bytes!==expectedSize)throw Error('Dateikopie unvollständig');
   await addLocalDocument(household,pickedDocument.name,mime,documentType,filename,documentEntry==='none'?null:Number(documentEntry));
   committed=true;
-  setPickedDocument(null);setDocumentEntry('none');await refresh();
+  setPickedDocument(null);setDocumentEntry('none');
+  try{await refresh()}catch(_refreshError){}
   Alert.alert('Gespeichert','Dokument lokal gespeichert. Es wurde keine neue Ausgabe gebucht.');
  }catch(e){
   if(copyAttempted&&!committed)try{await FileSystem.deleteAsync(destination,{idempotent:true})}catch(_cleanupError){}
-  Alert.alert('Dokument speichern',e.message);
- }
+  Alert.alert(committed?'Gespeichert – Anzeige nicht aktualisiert':'Dokument speichern',e.message);
+ }finally{documentImportBusyRef.current=false}
 }
 async function inspectOrphanReceipts(){try{const folder=FileSystem.documentDirectory+'receipts/';const info=await FileSystem.getInfoAsync(folder);if(!info.exists)return Alert.alert('Dateiprüfung','Noch kein Belegordner vorhanden.');const files=await FileSystem.readDirectoryAsync(folder);const rows=await listLocalDocuments(household);const orphan=orphanReceiptNames(files,rows.map(d=>d.relative_path)).filter(n=>n.startsWith(String(household)+'_'));if(!orphan.length)return Alert.alert('Dateiprüfung','Keine unzugeordneten Belegdateien für diesen Haushalt gefunden.');Alert.alert('Unzugeordnete Dateien',orphan.length+' Belegdatei(en) ohne Datenbankeintrag gefunden. Nur diese Dateien löschen?',[{text:'Abbrechen',style:'cancel'},{text:'Bereinigen',style:'destructive',onPress:async()=>{try{for(const name of orphan)await FileSystem.deleteAsync(folder+name,{idempotent:true});Alert.alert('Bereinigt',orphan.length+' unzugeordnete Dateien entfernt.')}catch(e){Alert.alert('Bereinigung',e.message)}}}])}catch(e){Alert.alert('Dateiprüfung',e.message)}}
 async function openLocalDocument(item){try{if(!safeReceiptName(item.relative_path))throw Error('Ungültiger Dateipfad');const uri=FileSystem.documentDirectory+'receipts/'+item.relative_path;if(!(await FileSystem.getInfoAsync(uri)).exists)throw Error('Datei ist nicht mehr vorhanden');if(item.mime_type==='application/pdf'){await Sharing.shareAsync(uri,{mimeType:item.mime_type})}else{setDocumentPreview({uri,name:item.name})}}catch(e){Alert.alert('Dokument öffnen',e.message)}}
