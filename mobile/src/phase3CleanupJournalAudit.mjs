@@ -29,8 +29,9 @@ export function auditCleanupJournal({householdId,journal,retention,documents,ori
   if(item.snapshot_complete!==1){
    result.push(Object.freeze({path,action:'manual_review',reason:'incomplete_snapshot'}));continue;
   }
-  const matching=retention.filter(row=>row?.relative_path===path&&row?.household_id===householdId);
-  const retentionUnchanged=matching.length===1&&sameRetentionSnapshot(matching[0],item);
+  const matching=retention.filter(row=>row?.relative_path===path);
+  // A path must never be considered safe when another household also retains it.
+  const retentionUnchanged=matching.length===1&&matching[0].household_id===householdId&&sameRetentionSnapshot(matching[0],item);
   // The inventory must consist only of names, never ambiguous metadata objects.
   if(originalNames.some(name=>typeof name!=='string')||quarantineNames.some(name=>typeof name!=='string')){
    result.push(Object.freeze({path,action:'manual_review',reason:'incomplete_file_inventory'}));continue;
