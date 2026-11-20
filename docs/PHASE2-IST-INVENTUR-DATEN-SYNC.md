@@ -94,3 +94,11 @@ Die Inventur basiert auf eingesehenen Quelldateien `backend/server.js`, `backend
 - Gibt nur `mode`, `decisions` (Auftragskennung, Status, Grund, Versionen) sowie `ready`, `conflicts`, `blocked`, `pending` zurück. Keine entschlüsselten Beträge, Händler, Notizen oder Belege im Ergebnis.
 - Löst die Sperre auch bei Fehlern; keine automatische Übertragung, keine Löschung, kein Rebase. Noch nicht in der UI aktiviert.
 - **Tests ausstehend** gemäß vereinbarter Reihenfolge: erst Phase-2-Bausteine fertigstellen, danach vollständige Testmatrix und Fehlerbehebung. Die bereits fehlgeschlagenen GitHub-Actions-Runs gelten weiterhin als nicht bestanden.
+
+## 12. Entwicklungs-UI für den Konfliktprüfbericht (20.11.2026)
+
+- `mobile/src/SharedHouseholds.js` bindet `reviewPendingConflicts` ein und zeigt den expliziten Button **„Phase 2: Offline-Konflikte nur prüfen“**.
+- Jede Prüfung ruft zuerst `getSyncSnapshot()` auf und nutzt anschließend die bestehende Kontosperre zur sicheren Offline-Warteschlangenprüfung. Der Bericht enthält nur Status, Gründe, Request-IDs und gegebenenfalls Versionsnummern; keine Beträge oder Händler.
+- Der Bericht wird beim Reload, Synchronisieren oder Abmelden verworfen und ist ausdrücklich eine Momentaufnahme, keine Freigabe für automatische Übertragung.
+- Die Entwicklungsoberfläche ist **nicht** auf die produktive App ausgerollt. Der Phase-2-PR bleibt Draft.
+- **Tests weiterhin offen**: vollständiger CI-/Node-/Mobiltest folgt nach Abschluss der Entwicklungsbausteine; bestehende GitHub-Actions-Fehler sind noch nicht geklärt.
