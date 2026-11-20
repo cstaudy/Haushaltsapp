@@ -248,3 +248,28 @@ test('async SQLite reread detects retention mutation before post-hash acceptance
   assert.equal(isCleanupAuditStillCurrent({beforeEntry:before.journal[0],afterInventory:after,beforeDecision,afterDecisions}),false);
  }finally{db.close()}
 });
+
+test('async SQLite reread rejects replaced journal identity even when audit action matches',async()=>{
+ const db=fixture();try{
+  const tx={getAllAsync:async sql=>db.prepare(sql).all()};
+  const before=await readCleanupAuditRows(tx,1);
+  const beforeDecision=auditCleanupInventory(before,{originalNames:[path],quarantineNames:[]})[0];
+  db.prepare('UPDATE local_cleanup_journal SET id=? WHERE id=?').run(2,1);
+  const after=await readCleanupAuditRows(tx,1);
+  const afterDecisions=auditCleanupInventory(after,{originalNames:[path],quarantineNames:[]});
+  assert.deepEqual(afterDecisions[0],beforeDecision);
+  assert.equal(isCleanupAuditStillCurrent({beforeEntry:before.journal[0],afterInventory:after,beforeDecision,afterDecisions}),false);
+ }finally{db.close()}
+});
+test('async SQLite reread rejects new cross-household journal collision',async()=>{
+ const db=fixture();try{
+  const tx={getAllAsync:async sql=>db.prepare(sql).all()};
+  const before=await readCleanupAuditRows(tx,1);
+  const beforeDecision=auditCleanupInventory(before,{originalNames:[path],quarantineNames:[]})[0];
+  db.prepare('INSERT INTO local_cleanup_journal(household_id,relative_path) VALUES(?,?)').run(2,path);
+  const after=await readCleanupAuditRows(tx,1);
+  const afterDecisions=auditCleanupInventory(after,{originalNames:[path],quarantineNames:[]});
+  assert.equal(afterDecisions[0].reason,'duplicate_journal');
+  assert.equal(isCleanupAuditStillCurrent({beforeEntry:before.journal[0],afterInventory:after,beforeDecision,afterDecisions}),false);
+ }finally{db.close()}
+});
