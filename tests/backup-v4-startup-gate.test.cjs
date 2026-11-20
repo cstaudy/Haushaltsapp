@@ -30,7 +30,7 @@ test('manual block prevents further writes',async()=>{
  gate.block();assert.throws(()=>gate.assertReady(),/gesperrt/);
 });
 test('guard preserves this and arguments',async()=>{
- const gate=create({recover:async()=>null});await gate.start();
+ const gate=create({recover:async()=>({recovered:false})});await gate.start();
  const obj={n:3,fn:gate.guard(function(x){return this.n+x})};assert.equal(obj.fn(4),7);
 });
 
@@ -58,4 +58,20 @@ test('blocking before queued recovery begins avoids invoking it',async()=>{
  const pending=gate.start();gate.block();
  await assert.rejects(pending,/abgebrochen/);
  assert.equal(calls,0);
+});
+
+test('undefined recovery result cannot unlock startup',async()=>{
+ const gate=create({recover:async()=>undefined});
+ await assert.rejects(gate.start(),/Ungültiges Recovery-Prüfergebnis/);
+ assert.equal(gate.status().state,'blocked');
+ assert.throws(()=>gate.assertReady(),/gesperrt/);
+});
+test('malformed recovery result cannot unlock startup',async()=>{
+ const gate=create({recover:async()=>({recovered:'false'})});
+ await assert.rejects(gate.start(),/Ungültiges Recovery-Prüfergebnis/);
+ assert.equal(gate.status().state,'blocked');
+});
+test('valid cleanup result unlocks startup',async()=>{
+ const gate=create({recover:async()=>({recovered:false,cleaned:true})});
+ await gate.start();gate.assertReady();
 });
