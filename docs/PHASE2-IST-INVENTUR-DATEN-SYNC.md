@@ -256,3 +256,10 @@ Die Inventur basiert auf eingesehenen Quelldateien `backend/server.js`, `backend
 - `mobile/src/householdApi.js` bietet noch beide Varianten an (`deletePersonalEntry` / `deleteHouseholdEntry` als direktes DELETE sowie `queueDeletePersonalEntry` / `queueDeleteHouseholdEntry` als POST mit Version). `pendingSync.js` verwendet für den Offline-Replay bereits die versionsgeschützte POST-Variante.
 - **Offenes Risiko vor Freigabe:** Ein älterer Client könnte die neue Optimistic-Lock-Sicherung durch die direkten DELETE-Routen umgehen. Eine harte Sperre würde bestehende Backend-Legacy-Tests und möglicherweise Alt-Clients brechen. Deshalb keine stillschweigende Änderung des API-Vertrags ohne Migrationsentscheidung. Vor Phase-2-Merge: Aufruferinventur, kompatiblen Migrationspfad und Regressionstest festlegen.
 - Erneuter lokaler Lauf der sechs reinen Phase-2-Vertragstestdateien: **25/25 bestanden**. Kein Backend-Integrationstest durchgeführt. Kein Merge oder Deployment.
+
+## 35. Opt-in-Sperre für direkte Legacy-DELETE-Routen (20.11.2026)
+
+- `backend/server.js` prüft vor den beiden alten direkten Buchungs-DELETE-Routen die Umgebungsvariable `PHASE2_REQUIRE_VERSIONED_DELETES`. Nur bei exakt `1` wird ein direkter DELETE mit HTTP 409 und Hinweis auf den versionsgeschützten Löschauftrag abgewiesen.
+- Die Einstellung ist **standardmäßig aus**, um bisherige Clients nicht stillschweigend zu brechen. `POST /personal-entries/:id/delete` und `POST /households/:hid/entries/:id/delete` mit `request_id`/`expected_version` bleiben unverändert nutzbar.
+- `backend/concurrent-changes.test.js` testet den Opt-in-Modus für persönliche und Haushaltsbuchungen, unveränderten Betrag nach abgewiesenem Legacy-DELETE und anschließend erfolgreichen versionsgeschützten Löschauftrag. Test setzt die Variable nur temporär und stellt den vorherigen Zustand wieder her.
+- **Noch kein Backend-Testlauf**; vor Aktivierung sind alle Backend-Tests und Client-Kompatibilität zu prüfen. Keine Aktivierung auf Render/Produktion, kein Merge/Deployment.
