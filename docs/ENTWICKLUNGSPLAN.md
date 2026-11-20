@@ -1,5 +1,7 @@
 # Entwicklungsplan – geschlossener iPhone-Pilot
 
+> **Testautomatisierung 20.11.2026:** [PHASE1-STAGING-TESTAUTOMATISIERUNG.md](PHASE1-STAGING-TESTAUTOMATISIERUNG.md): sieben neue IndexedDB-Mock-Tests (`05daf11d`) und GitHub-Actions-Workflow für Node-22-Tests (`d5625555`). **Neue Tests nicht ausgeführt, CI-Ergebnis nicht bestätigt; echte Browser-/Crash-Tests und Recovery-V2-Integration offen.**
+
 > **Größerer Phase-1-Block 20.11.2026:** [PHASE1-BINAER-STAGING-V2.md](PHASE1-BINAER-STAGING-V2.md): Binär-Staging-Koordinator mit SHA-256-Leseprüfung, separater atomarer IndexedDB-Store und acht synthetische Tests implementiert. **Neue Tests noch nicht ausgeführt, kein Browser-/Crashnachweis, keine App-Integration oder Freigabe.** Nächste Pakete: Testlauf, Journal-V2-Recovery, vollständige Browseradapter, Freigabeprüfung.
 
 > **Binärmanifest-Testlauf 20.11.2026:** [PHASE1-BINAER-MANIFEST-V2-IMPLEMENTIERUNG.md](PHASE1-BINAER-MANIFEST-V2-IMPLEMENTIERUNG.md): **11/11** Node.js-Tests lokal bestanden, einschließlich strenger Prüfung unbekannter Felder und SHA-256-Format (`65490b48`, `3509a54f`). Kein CI/Browsertest, kein Staging/Restore und keine Freigabe.
