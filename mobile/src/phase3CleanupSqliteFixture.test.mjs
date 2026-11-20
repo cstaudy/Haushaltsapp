@@ -83,3 +83,27 @@ test('SQLite conflicting retention owner fails closed',()=>{
   assert.equal(result.afterDecisions[0].reason,'changed_retention');
  }finally{db.close()}
 });
+
+test('SQLite inventory SELECTs do not mutate database rows',()=>{
+ const db=fixture();try{
+  const before=db.prepare('SELECT total_changes() AS count').get().count;
+  const first=read(db),second=read(db);
+  const after=db.prepare('SELECT total_changes() AS count').get().count;
+  assert.deepEqual(second,first);
+  assert.equal(after,before);
+  assert.equal(auditCleanupInventory(first,{originalNames:[path],quarantineNames:[]})[0].action,'keep_original');
+ }finally{db.close()}
+});
+test('SQLite journal metadata mutation invalidates post-hash recheck',()=>{
+ const db=fixture();try{
+  const result=check(db,d=>d.prepare('UPDATE local_cleanup_journal SET sha256=?').run('b'.repeat(64)));
+  assert.equal(result.verified,false);
+ }finally{db.close()}
+});
+test('SQLite wrong household reference still blocks cleanup',()=>{
+ const db=fixture();try{
+  const result=check(db,d=>d.prepare('INSERT INTO local_documents(household_id,relative_path) VALUES(?,?)').run(2,path));
+  assert.equal(result.verified,false);
+  assert.equal(result.afterDecisions[0].reason,'active_reference');
+ }finally{db.close()}
+});
