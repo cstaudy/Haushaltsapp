@@ -32,3 +32,12 @@ test('dependent changes on the same entry are blocked in queue order',()=>{
  assert.deepEqual(result.decisions.map(d=>d.status),['eligible','blocked','eligible','blocked','blocked']);
  assert.deepEqual(result.decisions.filter(d=>d.reason==='earlier_pending_change').length,3);
 });
+
+test('invalid first version still blocks a later mutation of the same entry',()=>{
+ const queue=[request(20,'personal_update','personal-a',0),request(21,'personal_delete','personal-a',3),request(22,'personal_update','other-a',1)];
+ const decisions=planPendingConflicts(snapshot(),queue).decisions;
+ assert.deepEqual(decisions.map(d=>d.status),['blocked','blocked','conflict']);
+ assert.equal(decisions[0].reason,'invalid_target_or_version');
+ assert.equal(decisions[1].reason,'earlier_pending_change');
+ assert.equal(decisions[2].reason,'entry_missing_or_deleted');
+});
