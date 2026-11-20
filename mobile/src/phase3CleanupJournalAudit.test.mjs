@@ -71,3 +71,16 @@ test('purged journal with surviving file still requires review',()=>{
  const purged={...item(),state:'purged'};
  assert.equal(run({journal:[purged],retention:[purged]})[0].action,'manual_review');
 });
+
+test('purged journal with active reference must never be marked keep_original',()=>{
+ const purged={...item(),state:'purged'};
+ assert.deepEqual(run({journal:[purged],retention:[purged],
+  documents:[{household_id:1,relative_path:path}]}),
+  [{path,action:'manual_review',reason:'purge_not_independently_verified'}]);
+});
+test('purged journal with a quarantined copy still requires manual review',()=>{
+ const purged={...item(),state:'purged'};
+ assert.deepEqual(run({journal:[purged],retention:[purged],
+  originalNames:[],quarantineNames:[path]}),
+  [{path,action:'manual_review',reason:'purge_not_independently_verified'}]);
+});
