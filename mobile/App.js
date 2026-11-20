@@ -4,6 +4,9 @@ import * as ImagePicker from 'expo-image-picker';
 import * as DocumentPicker from 'expo-document-picker';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
+import {File as ExpoFile} from 'expo-file-system';
+import * as Crypto from 'expo-crypto';
+import {verifyCopiedLocalFile} from './src/phase3CopiedFileVerification.mjs';
 import {receiptLocalName,validateReceiptSize,orphanReceiptNames,safeReceiptName} from './src/receiptFiles';
 import {StatusBar} from 'expo-status-bar';
 import SharedHouseholds from './src/SharedHouseholds';
@@ -84,6 +87,8 @@ async function importDocument(){
   await FileSystem.copyAsync({from:pickedDocument.uri,to:destination});
   const copied=await FileSystem.getInfoAsync(destination);
   if(!copied.exists||copied.size!==expectedSize)throw Error('Dateikopie unvollständig');
+  const verified=await verifyCopiedLocalFile({sourceUri:pickedDocument.uri,destinationUri:destination,mimeType:mime,readBytes:async uri=>new ExpoFile(uri).bytes(),hashSha256:async bytes=>Array.from(await Crypto.digest(Crypto.CryptoDigestAlgorithm.SHA256,bytes),v=>v.toString(16).padStart(2,'0')).join('')});
+  if(verified.size_bytes!==expectedSize)throw Error('Dateikopie unvollständig');
   await addLocalDocument(household,pickedDocument.name,mime,documentType,filename,documentEntry==='none'?null:Number(documentEntry));
   committed=true;
   setPickedDocument(null);setDocumentEntry('none');await refresh();
