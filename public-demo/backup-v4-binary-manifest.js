@@ -4,6 +4,13 @@
  const VERSION=2,MAX_FILES=200,MAX_TOTAL=24*1024*1024;
  const rules={photos:{count:100,each:5*1024*1024,total:12*1024*1024,types:new Set(['image/jpeg','image/png','image/webp','image/gif','image/bmp'])},documents:{count:100,each:1024*1024,total:12*1024*1024,types:new Set(['text/csv','text/plain','application/vnd.ms-excel',''])}};
  const hex=bytes=>Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
+ const encoder=new TextEncoder();
+ function canonicalMetadata(item){
+  if(!Object.prototype.hasOwnProperty.call(item,'metadata'))return null; // legacy isolated tests
+  const m=item.metadata;
+  if(!m||Object.getPrototypeOf(m)!==Object.prototype||Object.keys(m).sort().join(',')!=='createdAt,id,month,name,size'||m.id!==item.id||typeof m.name!=='string'||m.name.length>120||!/^\\S[\\s\\S]*\\.(csv|txt)$/i.test(m.name)||/[\\/\\\\\\u0000-\\u001f]/.test(m.name)||typeof m.month!=='string'||m.month!==''&&!/^\\d{4}-(0[1-9]|1[0-2])$/.test(m.month)||typeof m.createdAt!=='string'||!/^\\d{4}-\\d\\d-\\d\\dT/.test(m.createdAt)||!Number.isFinite(Date.parse(m.createdAt))||m.size!==item.blob.size)throw Error('Ungültige Dokumentmetadaten');
+  return JSON.stringify([m.id,m.name,m.size,m.month,m.createdAt]);
+ }
  const idOk=(id,kind)=>kind==='photos'?Number.isSafeInteger(id)&&id>0:typeof id==='string'&&/^[a-zA-Z0-9_-]{1,128}$/.test(id);
  function create({crypto}={}){
   if(!crypto||!crypto.subtle||typeof crypto.subtle.digest!=='function')throw Error('SHA-256 nicht verfügbar');
@@ -25,7 +32,9 @@
      const buffer=await item.blob.arrayBuffer();
      if(buffer.byteLength!==item.blob.size)throw Error('Datei während Prüfung verändert');
      const sha256=hex(await crypto.subtle.digest('SHA-256',buffer));
-     manifest.files.push({kind,id:item.id,type,size:buffer.byteLength,sha256});
+     const meta=kind==='documents'?canonicalMetadata(item):null;
+     const metadataSha256=meta===null?null:hex(await crypto.subtle.digest('SHA-256',encoder.encode(meta)));
+     manifest.files.push({kind,id:item.id,type,size:buffer.byteLength,sha256,...(kind==='documents'?{metadataSha256}:{})});
     }
    }
    return manifest;
@@ -33,7 +42,7 @@
   async function verify(manifest,groups){
    if(!manifest||Object.getPrototypeOf(manifest)!==Object.prototype||Object.keys(manifest).sort().join(',')!=='algorithm,files,version'||manifest.version!==VERSION||manifest.algorithm!=='SHA-256'||!Array.isArray(manifest.files))throw Error('Ungültiges Manifest');
    for(const file of manifest.files){
-    if(!file||Object.getPrototypeOf(file)!==Object.prototype||Object.keys(file).sort().join(',')!=='id,kind,sha256,size,type'||typeof file.sha256!=='string'||!/^[a-f0-9]{64}$/.test(file.sha256))throw Error('Ungültiges Manifest');
+    if(!file||Object.getPrototypeOf(file)!==Object.prototype||Object.keys(file).sort().join(',')!==(file.kind==='documents'?'id,kind,metadataSha256,sha256,size,type':'id,kind,sha256,size,type')||typeof file.sha256!=='string'||!/^[a-f0-9]{64}$/.test(file.sha256)||(file.kind==='documents'&&file.metadataSha256!==null&&!(typeof file.metadataSha256==='string'&&/^[a-f0-9]{64}$/.test(file.metadataSha256))))throw Error('Ungültiges Manifest');
    }
    const rebuilt=await build(groups);
    if(rebuilt.files.length!==manifest.files.length)throw Error('Manifest stimmt nicht überein');
