@@ -151,3 +151,10 @@ Die Inventur basiert auf eingesehenen Quelldateien `backend/server.js`, `backend
 - Unvollständige oder doppelte Aufträge führen zum sicheren Abbruch, statt beim Abhängigkeitsvergleich unbemerkt ignoriert zu werden.
 - `phase2ManualRebaseGuard.test.mjs` verwendet vollständige synthetische Aufträge und prüft zusätzliche Fehlerszenarien.
 - Noch keine erfolgreiche CI-Bestätigung. Der neue Workflow sowie Backend, Expo und Projekt-Qualitätschecks meldeten zuletzt `failure`, Logs derzeit über GitHub-Connector nicht lesbar (`BlobNotFound`). Kein Merge/Deploy.
+
+## 20. Zielbindung beim manuellen Rebase (20.11.2026)
+
+- `replacePending` prüft unter Kontosperre zusätzlich den ursprünglichen geschützten Payload und lehnt eine Neuvormerkung ab, wenn `entry_id` gewechselt wird, der Vorgang kein unterstütztes Update ist oder `changes.expected_version` ungültig ist.
+- Dadurch darf eine bestätigte manuelle Konfliktauflösung nicht unbemerkt auf eine andere Buchung oder einen anderen Mutationstyp umgelenkt werden.
+- Die GitHub-Actions-Blockade wurde durch den Screenshot des Nutzers als **Billing-/Spending-Limit-Sperre vor Jobstart** geklärt. Die als `failure` markierten Jobs sind daher keine belegten Code-Testfehler. Es erfolgte keine Zahlung, kein Upgrade und keine Freigabe von Kosten.
+- Die vollständigen Tests bleiben ausstehend. Kein Merge, kein Deploy.
