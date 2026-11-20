@@ -11,8 +11,8 @@ test('plans stale updates and deletes as conflicts, never rebases automatically'
  const s=snapshot(),before=structuredClone(s);
  const queue=[request(1,'personal_update','personal-a',2),request(2,'personal_delete','personal-a',3),request(3,'household_update','shared-a',1),request(4,'household_delete','shared-a',2),request(5,'household_update','hidden-a',1),request(6,'household_update','deleted-a',1),request(7,'household_update','shared-a',2,'house-b')];
  const result=planPendingConflicts(s,queue);
- assert.deepEqual(result.decisions.map(x=>x.status),['conflict','eligible','conflict','eligible','blocked','conflict','blocked']);
- assert.equal(result.conflicts,3);assert.equal(result.ready,2);assert.equal(result.blocked,2);
+ assert.deepEqual(result.decisions.map(x=>x.status),['conflict','blocked','conflict','blocked','blocked','conflict','blocked']);
+ assert.equal(result.conflicts,3);assert.equal(result.ready,0);assert.equal(result.blocked,4);
  assert.equal(result.decisions[0].remote_version,3);
  assert.deepEqual(s,before);
 });
