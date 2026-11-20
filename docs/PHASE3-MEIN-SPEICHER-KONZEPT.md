@@ -10,7 +10,7 @@ Unter **Mehr → Mein Speicher** können Nutzer ihre in der Haushaltsapp gespeic
 
 Der isolierte Vertrag `mobile/src/phase3LocalStorageCatalog.mjs` erzeugt aus bereitgestellten Metadatensätzen eine reine, konten- und haushaltsgefilterte Dateiliste. Er liest keine Dateien, überprüft keine echten Dateibytes, Hashes oder Berechtigungen am Dateisystem und ist nicht in die Produktoberfläche eingebunden. Auch `available` ist ein von außen übergebener Status, kein hier durchgeführter Existenznachweis.
 
-Die 21 synthetischen Node-Testfälle decken unter anderem Fremddatenfilter, ungültige Datei-IDs, Größenangaben und kalendarisch ungültige UTC-Zeitstempel ab. Die früheren 16/16 Katalogtests wurden lokal mit Node 22 bestätigt; die fünf neuen Buchungsberechtigungs-Tests und der vollständige Integrations-/Gerätetest sind noch nicht ausgeführt. Für die produktive Funktion fehlen Dateisystemadapter, echte SHA-256-Prüfung, sichere Zugriffskontrolle auf verknüpfte Buchungen, Backups/Restore, Fehlerbehandlung und eine freigegebene UI.
+Die 24 synthetischen Node-Testfälle decken unter anderem Fremddatenfilter, ungültige Datei-IDs, Größenangaben und kalendarisch ungültige UTC-Zeitstempel ab. Die früheren 16/16 Katalogtests wurden lokal mit Node 22 bestätigt; die acht neuen Buchungsberechtigungs-/Integrations-Tests und der vollständige Integrations-/Gerätetest sind noch nicht ausgeführt. Für die produktive Funktion fehlen Dateisystemadapter, echte SHA-256-Prüfung, sichere Zugriffskontrolle auf verknüpfte Buchungen, Backups/Restore, Fehlerbehandlung und eine freigegebene UI.
 
 ### Zusätzliche Buchungsfreigabe (Entwicklungsstand)
 
@@ -58,3 +58,9 @@ Der Nutzer darf nur eigene bzw. ausdrücklich für seinen Haushalt freigegebene 
 5. Reale iPhone- und Android-Tests: Export, Import, Dateiberechtigungen, Speicher voll, abgebrochene Vorgänge, App-Neustart, Deinstallation, falscher Haushalt, Duplikate und defekte Dateien.
 
 **Release-Gate:** Kein produktiver Rollout, keine Migration echter Nutzerdaten und keine Aktivierung kostenpflichtiger Infrastruktur ohne separate Freigabe.
+
+## Phase-3-Nacharbeit: verpflichtender kombinierter Katalogzugang
+
+Der neue schreibgeschützte Einstiegspunkt `buildAuthorizedLocalStorageCatalog(records,{householdId,ownerId,authorizedEntryIds})` verbindet die Eigentümer-/Haushaltsfilterung und die Buchungsfreigabe. Ohne explizite Liste freigegebener Buchungs-IDs schlägt die Anfrage fehl; nach einem Rechteentzug werden verknüpfte Dateien aus der neu berechneten Ansicht ausgeschlossen. Drei zusätzliche synthetische Tests ergänzen den Katalog auf **24 Testfälle**. **Die neuen Tests wurden noch nicht ausgeführt.**
+
+Wichtig: Auch dieser Einstiegspunkt ist nur ein Vertrag über übergebene Metadaten. Für die reale App muss die autorisierte Buchungsliste aus einer aktuellen, authentifizierten Datenbankabfrage stammen; die Oberfläche darf weder die ungefilterten Rohdaten noch eine veraltete Ansicht zwischenspeichern. Eine sichere lokale Dateiablage, Datei-Existenz-/Hashprüfung, tatsächliche Vorschau, Backup-/Restore-Implementierung und iOS-/Android-Integration sind weiterhin offen. **Phase 3 ist deshalb nicht abgeschlossen.**
