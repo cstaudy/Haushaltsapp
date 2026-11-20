@@ -28,3 +28,24 @@ test('accessor properties rejected',()=>{
  const r=record();Object.defineProperty(r.snapshots.household,'secret',{enumerable:true,get(){return 'secret'}});
  assert.throws(()=>valid(r),/Zugriffsfunktionen/);
 });
+
+test('non-enumerable snapshot properties are rejected',()=>{
+ const r=record();Object.defineProperty(r.snapshots.household,'secret',{value:'hidden',enumerable:false});
+ assert.throws(()=>valid(r),/versteckte Felder/);
+});
+test('symbol-keyed snapshot properties are rejected',()=>{
+ const r=record();r.snapshots.household[Symbol('secret')]='hidden';
+ assert.throws(()=>valid(r),/versteckte Felder/);
+});
+test('array index getters are rejected without invoking them',()=>{
+ const r=record();const a=[1];let invoked=false;
+ Object.defineProperty(a,'0',{enumerable:true,configurable:true,get(){invoked=true;throw Error('getter ran')}});
+ r.snapshots.household.items=a;
+ assert.throws(()=>valid(r),/Zugriffsfunktionen/);
+ assert.equal(invoked,false);
+});
+test('non-enumerable array properties are rejected',()=>{
+ const r=record();const a=[1];Object.defineProperty(a,'hidden',{value:2,enumerable:false});
+ r.snapshots.household.items=a;
+ assert.throws(()=>valid(r),/versteckte Felder/);
+});
