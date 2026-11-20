@@ -31,9 +31,28 @@
    });
   }
   function estimate(record){
-   // conservative estimate for base64/string and metadata, not exact Blob size
-   let size;try{size=JSON.stringify(record).length*2}catch(_){throw Error('Journal nicht serialisierbar')}
-   if(size>MAX_ESTIMATED_BYTES)throw Error('Journal zu groß');
+   // Fail closed for binary and non-JSON values: JSON.stringify undercounts
+   // Blob, ArrayBuffer and TypedArray payloads stored by IndexedDB.
+   const visiting=new WeakSet();
+   function validate(value){
+    if(value===null||typeof value==='string'||typeof value==='boolean')return;
+    if(typeof value==='number'&&Number.isFinite(value))return;
+    if(typeof value!=='object')throw Error('Journal enthält nicht unterstützte Daten');
+    if(ArrayBuffer.isView(value)||value instanceof ArrayBuffer||
+       (typeof Blob!=='undefined'&&value instanceof Blob)||
+       (typeof SharedArrayBuffer!=='undefined'&&value instanceof SharedArrayBuffer))
+      throw Error('Binärdaten im Journal noch nicht unterstützt');
+    if(!Array.isArray(value)&&Object.getPrototypeOf(value)!==Object.prototype&&Object.getPrototypeOf(value)!==null)
+      throw Error('Journal enthält nicht unterstützte Daten');
+    if(visiting.has(value))throw Error('Journal nicht serialisierbar');
+    visiting.add(value);
+    for(const key of Object.keys(value))validate(value[key]);
+    visiting.delete(value);
+   }
+   validate(record);
+   let json;try{json=JSON.stringify(record)}catch(_){throw Error('Journal nicht serialisierbar')}
+   if(typeof json!=='string')throw Error('Journal nicht serialisierbar');
+   if(json.length*2>MAX_ESTIMATED_BYTES)throw Error('Journal zu groß');
   }
   return Object.freeze({
    read:async()=>{const v=await transaction('readonly',s=>s.get(KEY));return v===undefined?null:v},
