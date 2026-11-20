@@ -1,5 +1,7 @@
 # Projektübergabe – immer aktuell halten
 
+> **Journal-Vollständigkeit 2026-11-20:** [PHASE1-JOURNAL-VOLLSTAENDIGKEIT-GROESSE.md](PHASE1-JOURNAL-VOLLSTAENDIGKEIT-GROESSE.md): `save()` lehnt unvollständige Snapshot-Sätze ab (`b8b5995`), drei neue Tests für fehlende Schlüssel, Übergröße und Zyklen (`4c66636`). **Neue Tests noch nicht ausgeführt.** Blob-/Binärgrößen und echte Browserpersistenz weiterhin ungeprüft. Kein Deploy.
+
 > **IndexedDB-Transaktionsfehler 2026-11-19:** [PHASE1-JOURNAL-TRANSAKTIONSFEHLER-TESTS.md](PHASE1-JOURNAL-TRANSAKTIONSFEHLER-TESTS.md): fünf zusätzliche Mock-Tests für `oncomplete`, `onabort`, `onerror`, synchronen Transaktionsfehler und `QuotaExceededError` (`040abc8`). **5/5 lokal bestanden**. Echter Browser-/Speichermangeltest weiter offen; keine Live-Integration.
 
 > **IndexedDB-Fehlerpfad 2026-11-19:** [PHASE1-JOURNAL-BLOCKED-OPEN-FIX.md](PHASE1-JOURNAL-BLOCKED-OPEN-FIX.md): Journal-Adapter schließt nach `onblocked` verspätet erfolgreich geöffnete Datenbankverbindungen (Commit `0056bafb`). Zwei zusätzliche Tests (`90c67fb6`), insgesamt **8/8 Node-Mock-Tests lokal bestanden**. Echter Browsertest weiterhin durch Navigationssperre offen; keine Live-Integration.
