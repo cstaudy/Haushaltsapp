@@ -52,3 +52,10 @@ Stand: 20.11.2026. Quellcode geprüft auf Branch `plan/phase2-zentrale-speicheru
 ## 6. Verifikation
 
 Die Inventur basiert auf eingesehenen Quelldateien `backend/server.js`, `backend/README.md`, `mobile/src/database.js`, `mobile/src/householdApi.js`, `mobile/src/pendingSync.js`, `mobile/src/receiptFiles.js`, `mobile/README.md`, `public-demo/index.html` und `public-demo/household-sharing.js`. Keine neuen Tests ausgeführt und keine Live-Änderung durchgeführt.
+
+## 7. Erster automatisierter Phase-2-Contract-Test
+
+- Neu: `backend/phase2-snapshot-contract.test.js`, eingebunden in `backend/package.json` (`npm test`).
+- Prüft mit vier synthetischen Accounts und zwei getrennten Haushalten: Authentifizierung, Snapshot-Isolation, Reduktion privater Felder, Versions-/ID-Stabilität bei wiederholtem GET, benutzerspezifische Sync-Receipts und sofortigen Rechteentzug.
+- Nutzt ausschließlich temporäre SQLite-Testdaten; kein Produktionsserver oder echter Benutzerzugang.
+- **Status: implementiert, aber noch nicht ausgeführt/verifiziert.** Der isolierte Phase-1-Render-Dienst testet einen anderen Branch; kein neues Deployment und keine Änderung an Render-Produktionsressourcen erfolgt.
