@@ -450,3 +450,9 @@ Am 21. November 2026 wurde die erweiterte `phase3CleanupSqliteFixture.test.mjs` 
 Am 21. November 2026 wurden die drei Testgruppen `phase3CleanupSqliteFixture.test.mjs`, `phase3CleanupAuditIntegration.test.mjs` und `phase3CleanupAuditRecheck.test.mjs` gemeinsam mit **Node.js v22.16.0** ausgeführt: **32 Tests bestanden, 0 fehlgeschlagen**. Kommando: `node --test /tmp/haushalt-sqlite/phase3CleanupSqliteFixture.test.mjs /tmp/haushalt-integration/phase3CleanupAuditIntegration.test.mjs /tmp/phase3-check-live/phase3CleanupAuditRecheck.test.mjs`.
 
 Die Ausführung verwendete lokal vorhandene Modulkopien, die für die neu eingecheckte `id`-Bindung und die drei neuen Regressionstests mit dem GitHub-Stand abgeglichen wurden. Dies ist **kein vollständiger Checkout oder Repository-Test**; die Expo-SQLite-Zugriffsfunktionen und das Smartphone-Dateisystem wurden nicht ausgeführt. Der Test gibt keinerlei Freigabe für physische Löschung oder Quarantänebewegungen.
+
+## Erstellungszeitpunkt als zusätzliches Journal-Konsistenzmerkmal
+
+Die schreibgeschützte Nachprüfung `isCleanupAuditStillCurrent` vergleicht jetzt neben Journal-ID, Zustand und Snapshot auch `created_at` des ursprünglichen und nachträglich gelesenen Journaleintrags. Damit fällt eine Änderung des Erstellungszeitpunkts zwischen den beiden Inventuren auf. Zwei neue Tests decken den Unterschied mit einer direkten Fixture und einer tatsächlichen SQLite-`UPDATE`-Anweisung ab.
+
+**Status:** Diese beiden neuen Tests wurden in diesem Schritt noch nicht ausgeführt. Der letzte tatsächlich berichtete kombinierte Offline-Lauf umfasste 32 bestandene Tests vor dieser Änderung. Expo-SQLite und Smartphone sind weiterhin offen; Löschung und Quarantänebewegungen bleiben deaktiviert.
