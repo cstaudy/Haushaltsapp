@@ -108,3 +108,9 @@ Offen bleiben insbesondere Wiederanlauf nach Prozessabbruch, atomarer Datei-/SQL
 `mobile/App.js` enthält nun die Unterseite `storage`, erreichbar über `Mehr → Mein Speicher`. Sie zeigt die Zahl der lokalen `local_documents`-Einträge des aktuell gewählten Haushalts, den Haushaltsnamen, einen Link zur bestehenden Dokumentverwaltung und eine ehrliche Kennzeichnung der noch nicht verfügbaren Sicherungs-/Wiederherstellungsfunktionen. Die Anzeige behauptet bewusst **keine vollständige Speicherinventur**: Buchungsbelege aus anderen Tabellen und weitere lokale Daten sind noch nicht erfasst. Es gibt hier noch keine Export-, Import- oder Löschfunktion.
 
 Die Änderung wurde über GitHub in den Draft-Branch geschrieben; vollständige Expo-/Node-Tests und Gerätetests stehen aus. Die Seite ist ein nutzbarer Navigations- und Informationsschritt, **keine Freigabe von Phase 3**.
+
+## Dateinamen-Kollisionen und Testkorrektur
+
+Die beiden aktiven Dateinamen-Erzeugungen in `mobile/App.js` verwenden nun `Crypto.getRandomBytes(16)` (128 Bit) statt `Math.random()`. Die 32-stellige hexadezimale Kennung entspricht dem vorhandenen `receiptLocalName`-Format und reduziert das Risiko einer Kollision zwischen gleichzeitigen oder wiederholten Importen erheblich. **Das ist kein atomarer No-Clobber-Schreibvorgang**: Zwischen Existenzprüfung und Kopiervorgang bleibt theoretisch eine Race Condition; ein staging-/journalbasierter Commit ist weiter nötig.
+
+Ein zuvor falsch formulierter Hash-Provider-Test wurde korrigiert: Die Prüffunktion setzt ausdrücklich einen vertrauenswürdigen SHA-256-Provider voraus und kann böswillig inkonsistente Provider nicht selbst authentifizieren. Der neue Test prüft stattdessen die Ablehnung eines ungültigen Digest-Formats. Repository-Tests und Geräteprüfung weiterhin ausstehend.
