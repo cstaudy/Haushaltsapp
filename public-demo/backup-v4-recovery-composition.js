@@ -4,7 +4,7 @@
  const NAMES=['manifest','stagingStore','staging','journal','photoAdapter','statementAdapter','householdAdapter','documentBridge','lock','recovery'];
  function create({indexedDB,storage,crypto,locks,modules}={}){
   if(!indexedDB||!storage||!crypto||!locks||!modules||NAMES.some(k=>!modules[k]||typeof modules[k].create!=='function')||!modules.documentsCodec||typeof modules.documentsCodec.encode!=='function')throw Error('Recovery-V2-Abhängigkeiten fehlen');
-  const manifestCodec=modules.manifest.create({crypto});
+  const manifestCodec=modules.manifest.create({crypto,requireDocumentMetadata:true});
   const store=modules.stagingStore.create({indexedDB});
   const staging=modules.staging.create({manifestCodec,store});
   const journal=modules.journal.create({indexedDB});
