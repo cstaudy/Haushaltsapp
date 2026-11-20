@@ -62,3 +62,14 @@ test('unrelated other-household retention paths do not block local candidate',()
  assert.deepEqual(result.eligible,[name]);
  assert.deepEqual(result.blocked,[]);
 });
+
+test('duplicate filesystem names cannot create 30-day candidates',()=>{
+ const result=run({filenames:[name,name]});
+ assert.deepEqual(result.eligible,[]);
+ assert.deepEqual(result.waiting,[]);
+ assert.deepEqual(result.blocked,[{path:name,reason:'ambiguous_file_inventory'}]);
+});
+test('unrelated duplicate filesystem names do not suppress a valid candidate',()=>{
+ const result=run({filenames:[name,'2_1000_abcdef.pdf','2_1000_abcdef.pdf']});
+ assert.deepEqual(result.eligible,[name]);
+});
