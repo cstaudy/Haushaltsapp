@@ -158,3 +158,10 @@ Die Inventur basiert auf eingesehenen Quelldateien `backend/server.js`, `backend
 - Dadurch darf eine bestätigte manuelle Konfliktauflösung nicht unbemerkt auf eine andere Buchung oder einen anderen Mutationstyp umgelenkt werden.
 - Die GitHub-Actions-Blockade wurde durch den Screenshot des Nutzers als **Billing-/Spending-Limit-Sperre vor Jobstart** geklärt. Die als `failure` markierten Jobs sind daher keine belegten Code-Testfehler. Es erfolgte keine Zahlung, kein Upgrade und keine Freigabe von Kosten.
 - Die vollständigen Tests bleiben ausstehend. Kein Merge, kein Deploy.
+
+## 21. Abhängige Offline-Mutationen im tatsächlichen Replay sperren (20.11.2026)
+
+- `mobile/src/pendingSync.js` merkt sich im kontogesperrten `syncPending`-Durchlauf jedes Ziel einer Update-/Delete-Operation (`personal` bzw. `household_id` plus `entry_id`).
+- Eine **spätere** Update-/Delete-Operation derselben Buchung wird als lokaler 409-Konflikt in `pending_conflicts` gespeichert und nicht automatisch übertragen – auch wenn die erste Operation bereits erfolgreich war. Die spätere Operation bleibt zur expliziten manuellen Klärung erhalten; unabhängig betroffene Buchungen werden weiter bearbeitet.
+- Die Markierung ist persistent, damit die zweite Änderung beim nächsten App-Start nicht automatisch nachgeholt wird, nur weil die erste inzwischen aus der Warteschlange entfernt wurde.
+- Der Schutz betrifft bestehende Buchungen; neue Create-Aufträge bleiben an die serverseitige Receipt-/Idempotenzprüfung gebunden. **Noch nicht durch automatisierte Tests oder Gerätetest bestätigt** (GitHub-Actions-Jobs werden wegen Billing-Sperre nicht gestartet).
