@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {buildLocalStorageCatalog,filterCatalogByAuthorizedEntries} from './phase3LocalStorageCatalog.mjs';
+import {buildLocalStorageCatalog,filterCatalogByAuthorizedEntries,buildAuthorizedLocalStorageCatalog} from './phase3LocalStorageCatalog.mjs';
 const hash='a'.repeat(64);
 const base={id:'file1',householdId:7,ownerId:'owner_1',type:'receipt',name:'Beleg.pdf',sizeBytes:1024,sha256:hash,createdAt:'2026-11-20T18:00:00Z',available:true,linkedEntryId:3};
 const catalog=(items,opts={householdId:7,ownerId:'owner_1'})=>buildLocalStorageCatalog(items,opts);
@@ -42,4 +42,16 @@ test('booking gate returns frozen metadata without extra fields',()=>{
 test('booking gate rejects untrusted catalog records',()=>{
  assert.throws(()=>filterCatalogByAuthorizedEntries([{id:'file1'}],[]),/Katalogeintrag/);
  assert.throws(()=>filterCatalogByAuthorizedEntries([{id:'file1',linkedEntryId:-1}],[]),/Buchungsreferenz/);
+});
+
+test('combined catalog gate excludes foreign owners and unauthorized linked files',()=>{
+ const result=buildAuthorizedLocalStorageCatalog([base,{...base,id:'otherowner',ownerId:'someone_else'},{...base,id:'unlinked',linkedEntryId:null},{...base,id:'otherbooking',linkedEntryId:9}],{householdId:7,ownerId:'owner_1',authorizedEntryIds:[3]});
+ assert.deepEqual(result.map(x=>x.id),['file1','unlinked']);
+});
+test('combined catalog gate refuses omitted booking authorization',()=>{
+ assert.throws(()=>buildAuthorizedLocalStorageCatalog([base],{householdId:7,ownerId:'owner_1'}),/Buchungsfreigaben/);
+});
+test('combined catalog gate never leaks linked files on revoked access',()=>{
+ const opts={householdId:7,ownerId:'owner_1',authorizedEntryIds:[]};
+ assert.deepEqual(buildAuthorizedLocalStorageCatalog([base],opts),[]);
 });
