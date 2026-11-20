@@ -1,5 +1,7 @@
 # Entwicklungsplan – geschlossener iPhone-Pilot
 
+> **Journal-Testlauf 20.11.2026:** Alle **11/11** Journal-Mock-Tests lokal unter Node.js bestanden, einschließlich fehlender Snapshot-Schlüssel, Größenüberschreitung und zyklischer Daten. Siehe [PHASE1-JOURNAL-VOLLSTAENDIGKEIT-GROESSE.md](PHASE1-JOURNAL-VOLLSTAENDIGKEIT-GROESSE.md). **Echte Blob-/ArrayBuffer-Größen, Browserpersistenz und Live-Integration offen.**
+
 > **Journal-Vollständigkeit 2026-11-20:** [PHASE1-JOURNAL-VOLLSTAENDIGKEIT-GROESSE.md](PHASE1-JOURNAL-VOLLSTAENDIGKEIT-GROESSE.md): `save()` lehnt unvollständige Snapshot-Sätze ab (`b8b5995`), drei neue Tests für fehlende Schlüssel, Übergröße und Zyklen (`4c66636`). **Neue Tests noch nicht ausgeführt.** Blob-/Binärgrößen und echte Browserpersistenz weiterhin ungeprüft. Kein Deploy.
 
 > **IndexedDB-Transaktionsfehler 2026-11-19:** [PHASE1-JOURNAL-TRANSAKTIONSFEHLER-TESTS.md](PHASE1-JOURNAL-TRANSAKTIONSFEHLER-TESTS.md): fünf zusätzliche Mock-Tests für `oncomplete`, `onabort`, `onerror`, synchronen Transaktionsfehler und `QuotaExceededError` (`040abc8`). **5/5 lokal bestanden**. Echter Browser-/Speichermangeltest weiter offen; keine Live-Integration.
