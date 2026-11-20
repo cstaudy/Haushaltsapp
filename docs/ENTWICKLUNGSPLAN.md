@@ -1,5 +1,7 @@
 # Entwicklungsplan – geschlossener iPhone-Pilot
 
+**Phase 1 – echter lokaler Node-22-Testlauf (20.11.2026):** Die drei aktuellen Web-Locks-/Recovery-Integrationsdateien aus GitHub wurden in separater lokaler Umgebung mit Node v22.16.0 getestet: **7/7 bestanden**, einschließlich echtem `node:vm`. Dies ist weder GitHub Actions noch die vollständige Testsuite oder ein echter Chromium-/IndexedDB-Zwei-Tab-Test. [Nachweis und Grenzen](PHASE1-WEB-LOCK-RECOVERY-INTEGRATIONSTESTS.md). Phase 1 offen.
+
 **Phase 1 – Kontextübergreifende Sperrprüfung (20.11.2026):** Neuer Integrationstest lädt zwei getrennte Recovery-Instanzen und prüft Lock-Verweigerung vor Journal-Read; **7/7 Integrationstests** im separaten JS-Harness bestanden, aber noch kein echter Node-22-/Browsernachweis. CI für `5b7f29c` weiterhin fehlgeschlagen, Diagnose-Artefakte leer, Ursache unbekannt. [Details](PHASE1-WEB-LOCK-RECOVERY-INTEGRATIONSTESTS.md). Kein Merge/Deploy.
 
 **Phase-1-CI-Diagnose (20.11.2026):** Der isolierte Node-22-Workflow schreibt jetzt Commit/Versionen/Testdateiliste und vollständige Testausgabe in ein Diagnose-Artefakt (`phase1-isolated-test-diagnostics`, `if: always()`, 14 Tage). `pipefail` bewahrt den Test-Exitcode. **Noch kein erfolgreicher offizieller CI-Lauf; frühere Fehlerursache weiterhin unbekannt.** [Details](PHASE1-CI-DIAGNOSE-NODE22.md). Kein Merge/Deploy.
