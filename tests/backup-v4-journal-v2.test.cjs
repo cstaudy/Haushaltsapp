@@ -11,3 +11,20 @@ test('cyclic snapshot rejected',()=>{const r=record();r.snapshots.household.self
 test('large snapshot rejected',()=>{const r=record();r.snapshots.household.data='x'.repeat(1048577);assert.throws(()=>valid(r),/zu groß/)});
 test('missing IndexedDB rejected',()=>assert.throws(()=>create(),/IndexedDB/));
 test('V2 database is separate from V1',()=>assert.equal(DB,'haushaltsapp-demo-restore-journal-v2'));
+
+test('undefined values rejected rather than silently dropped by JSON',()=>{
+ const r=record();r.snapshots.household.data=undefined;
+ assert.throws(()=>valid(r),/nicht unterstützte/);
+});
+test('sparse household arrays rejected',()=>{
+ const r=record();r.snapshots.household.items=new Array(2);
+ assert.throws(()=>valid(r),/Array-Lücken/);
+});
+test('array extra enumerable properties rejected',()=>{
+ const r=record();const a=[1];a.extra='hidden';r.snapshots.household.items=a;
+ assert.throws(()=>valid(r),/Array-Felder/);
+});
+test('accessor properties rejected',()=>{
+ const r=record();Object.defineProperty(r.snapshots.household,'secret',{enumerable:true,get(){return 'secret'}});
+ assert.throws(()=>valid(r),/Zugriffsfunktionen/);
+});
