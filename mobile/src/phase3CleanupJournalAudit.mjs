@@ -25,6 +25,10 @@ export function auditCleanupJournal({householdId,journal,retention,documents,ori
    throw Error('Unvollständiges Bereinigungsjournal');
   journalCounts.set(item.relative_path,(journalCounts.get(item.relative_path)||0)+1);
  }
+ // One malformed filesystem entry invalidates the entire inventory. Do not
+ // classify earlier journal rows as safe before encountering a bad name.
+ const invalidFileInventory=originalNames.some(name=>typeof name!=='string')||
+  quarantineNames.some(name=>typeof name!=='string');
  const unknownReferences=documents.some(d=>!d||typeof d.relative_path!=='string'||
   !Number.isSafeInteger(d.household_id)||d.household_id<=0);
  const unknownRetention=retention.some(row=>!row||typeof row.relative_path!=='string'||!Number.isSafeInteger(row.household_id)||row.household_id<=0);
@@ -50,7 +54,7 @@ export function auditCleanupJournal({householdId,journal,retention,documents,ori
   // A path must never be considered safe when another household also retains it.
   const retentionUnchanged=matching.length===1&&matching[0].household_id===householdId&&sameRetentionSnapshot(matching[0],item);
   // The inventory must consist only of names, never ambiguous metadata objects.
-  if(originalNames.some(name=>typeof name!=='string')||quarantineNames.some(name=>typeof name!=='string')){
+  if(invalidFileInventory){
    result.push(Object.freeze({path,action:'manual_review',reason:'incomplete_file_inventory'}));continue;
   }
   const originalCount=originalNames.filter(name=>name===path).length;
