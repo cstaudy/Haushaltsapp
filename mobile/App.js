@@ -57,7 +57,7 @@ function resetEntryOperation(){accountBookingKeyRef.current=null}
 function resetTransferOperation(){transferKeyRef.current=null}
 async function copyVerifiedReceipt(sourceUri,householdId,mime){
  const folder=FileSystem.documentDirectory+'receipts/';
- const filename=receiptLocalName(householdId,Date.now(),Math.random().toString(36).slice(2).padEnd(6,'0'),mime);
+ const filename=receiptLocalName(householdId,Date.now(),Array.from(Crypto.getRandomBytes(16),v=>v.toString(16).padStart(2,'0')).join(''),mime);
  const destination=folder+filename;
  const source=await FileSystem.getInfoAsync(sourceUri);
  if(!source.exists)throw Error('Belegdatei nicht vorhanden');
@@ -97,7 +97,7 @@ async function importDocument(){
  const mime=pickedDocument.mimeType;
  if(!['application/pdf','image/jpeg','image/png'].includes(mime))return Alert.alert('Dateityp','Nur PDF, JPG und PNG werden unterstützt.');
  const folder=FileSystem.documentDirectory+'receipts/';
- const filename=receiptLocalName(household,Date.now(),Math.random().toString(36).slice(2).padEnd(6,'0'),mime);
+ const filename=receiptLocalName(household,Date.now(),Array.from(Crypto.getRandomBytes(16),v=>v.toString(16).padStart(2,'0')).join(''),mime);
  const destination=folder+filename;
  documentImportBusyRef.current=true;
  let committed=false,copyAttempted=false;
