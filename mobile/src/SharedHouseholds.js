@@ -66,7 +66,7 @@ async function clearAccountSession(){
  setPersonalEntries([]);setUserId(null);setPendingCount(0);setPendingItems([]);
  setSyncIssue(null);setRecoveryIssue(null);setSyncConflicts([]);setPhase2Review(null);blockedConflict.current=null;setConflictReview(null);setIncomingInvites([]);setInviteEmail('');setEmail('');setSetupCode('');setGenerated('');setOldPassword('');setNewPassword('');setPassword('');
 }
-async function refreshPending(id=userId){if(!id)return;const items=await listPending(id);const conflicts=await listSyncConflicts(id);setPendingItems(items);setPendingCount(items.length);setSyncConflicts(conflicts)}
+async function refreshPending(id=userId){setPhase2Review(null);if(!id)return;const items=await listPending(id);const conflicts=await listSyncConflicts(id);setPendingItems(items);setPendingCount(items.length);setSyncConflicts(conflicts)}
 async function reload(){
  setPhase2Review(null); // Any old preview becomes stale when permissions or server state change.
  // Fetch all authorized lists in one server-side permission-checked snapshot.
