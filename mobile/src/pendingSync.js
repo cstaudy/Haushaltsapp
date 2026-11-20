@@ -4,6 +4,7 @@ import * as SQLite from 'expo-sqlite';
 import * as SecureStore from 'expo-secure-store';
 import {planPendingConflicts} from './phase2ConflictPlanner.mjs';
 import {assertSafeManualRebase} from './phase2ManualRebaseGuard.mjs';
+import {dependentMutationIds} from './phase2ReplayDependencies.mjs';
 let connection;
 const activeSyncs=new Map();
 const activeReplacements=new Set();
@@ -266,6 +267,12 @@ async function reconcileReceiptsUnlocked(owner,api){
  // Recover committed writes whose HTTP response was lost (including PATCH and DELETE).
  // Only the authenticated user's committed request IDs are acknowledged by the server.
  const pending=await listPending(owner);
+ // Preserve dependency history BEFORE removing receipts. Otherwise an earlier
+ // committed update disappears and its later stale update can replay on restart.
+ const dependent=new Set(dependentMutationIds(pending));
+ for(const item of pending){if(dependent.has(item.id)){
+  await (await db()).runAsync('INSERT OR IGNORE INTO pending_conflicts(request_id,owner,kind) VALUES(?,?,?)',item.id,owner,item.kind);
+ }}
  let acknowledged=0;
  for(let offset=0;offset<pending.length;offset+=100){
   const batch=pending.slice(offset,offset+100);
