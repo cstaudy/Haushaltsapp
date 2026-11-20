@@ -196,7 +196,26 @@ async function inspectLocalStorage(){
      const review=localDecisions.filter(item=>item.action==='manual_review').length;
      const retained=localDecisions.filter(item=>item.action==='keep_original'||item.action==='keep_quarantine').length;
      const completed=localDecisions.filter(item=>item.action==='complete').length;
-     cleanupSummary='Journalaufträge: '+localDecisions.length+'; manuell zu prüfen: '+review+'; Dateien behalten: '+retained+'; als abgeschlossen markiert: '+completed;
+     let verifiedFiles=0;
+     let unverifiedFiles=0;
+     // Diagnostics only: never authorize a move or purge from this report.
+     for(const decision of localDecisions){
+      if(decision.action!=='keep_original'&&decision.action!=='keep_quarantine')continue;
+      const entry=cleanupInventory.journal.find(row=>row.household_id===household&&row.relative_path===decision.path);
+      if(!entry||!entry.sha256||!entry.mime_type){unverifiedFiles++;continue;}
+      const base=decision.action==='keep_original'?folder:quarantineFolder;
+      try{
+       const uri=base+decision.path;
+       const fileInfo=await FileSystem.getInfoAsync(uri);
+       if(!fileInfo.exists||fileInfo.isDirectory)throw Error('Datei fehlt');
+       validateReceiptSize(fileInfo.size);
+       const bytes=await new ExpoFile(uri).bytes();
+       await verifyLocalFileBytes({bytes,mimeType:entry.mime_type,expectedSha256:entry.sha256,
+        hashSha256:async input=>Array.from(new Uint8Array(await Crypto.digest(Crypto.CryptoDigestAlgorithm.SHA256,input)),v=>v.toString(16).padStart(2,'0')).join('')});
+       verifiedFiles++;
+      }catch(_verificationError){unverifiedFiles++;}
+     }
+     cleanupSummary='Journalaufträge: '+localDecisions.length+'; manuell zu prüfen: '+review+'; Dateien behalten: '+retained+'; als abgeschlossen markiert: '+completed+'; Dateiinhalte geprüft: '+verifiedFiles+'; Prüfung fehlgeschlagen: '+unverifiedFiles;
     }
    }
   }
