@@ -384,3 +384,9 @@ Die nachgelagerte, reine `isCleanupAuditStillCurrent`-Prüfung fordert jetzt zus
 `isCleanupAuditStillCurrent` weist jetzt eine fehlende, nicht-stringförmige oder leere ursprüngliche Wiederanlaufbegründung zurück. Damit genügt es nicht mehr, dass zwei unvollständige Entscheidungen denselben leeren Wert aufweisen. Ein neuer Regressionstest deckt `undefined`, `null` und `''` ab.
 
 **Tatsächlich ausgeführt:** `node --test /tmp/phase3-check-live/phase3CleanupAuditRecheck.test.mjs` auf einer manuell aus dem aktuellen GitHub-Code übertragenen Kopie der Nachprüfung, der Metadaten- und Snapshot-Helfer sowie der zwölf Tests: **12 bestanden, 0 fehlgeschlagen**. Dies ist ausdrücklich kein vollständiger Repository-, SQLite- oder Smartphone-Test. Automatische Löschung und Quarantänebewegungen bleiben deaktiviert.
+
+## Haushaltspräfix auch nach dem Hash prüfen
+
+Die schreibgeschützte Nachprüfung verlangt jetzt, dass der Dateiname mit der **vollständigen** Haushalts-ID plus Unterstrich beginnt, nicht nur dass Inventur und Journaleintrag dieselbe ID behaupten. Damit können etwa `2_1000_abcdef.pdf` oder `10_1000_abcdef.pdf` nicht für Haushalt `1` als erfolgreich geprüft gelten. Zwei neue Regressionstests decken fremde Präfixe und Teilpräfix-Kollisionen ab.
+
+**Ausführungsstatus:** Die neuen Tests sind eingecheckt, aber in diesem Schritt nicht ausgeführt. Die letzte tatsächlich ausgeführte gezielte Nachprüfungsgruppe umfasste zwölf bestandene Tests vor dieser Änderung. Der vollständige Repository-Testlauf, SQLite-Integration und Smartphone-Test stehen weiterhin aus. Automatische Quarantänebewegungen und Löschung bleiben deaktiviert.
