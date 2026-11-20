@@ -147,7 +147,7 @@ async function showRemovedDocuments(){
     const bytes=await new ExpoFile(uri).bytes();
     const digest=Array.from(new Uint8Array(await Crypto.digest(Crypto.CryptoDigestAlgorithm.SHA256,bytes)),v=>v.toString(16).padStart(2,'0')).join('');
     await verifyLocalFileBytes({bytes,mimeType:item.mime_type,expectedSha256:item.sha256||digest,hashSha256:async input=>Array.from(new Uint8Array(await Crypto.digest(Crypto.CryptoDigestAlgorithm.SHA256,input)),v=>v.toString(16).padStart(2,'0')).join('')});
-    await restoreLocalDocument(selectedHousehold,item.relative_path,item);
+    await restoreLocalDocument(selectedHousehold,item.relative_path,item,digest);
     await refresh();
     Alert.alert('Wiederhergestellt','Das Dokument ist wieder in deiner Liste.');
    }catch(e){Alert.alert('Wiederherstellung',e.message)}
