@@ -33,3 +33,29 @@ test('guard preserves this and arguments',async()=>{
  const gate=create({recover:async()=>null});await gate.start();
  const obj={n:3,fn:gate.guard(function(x){return this.n+x})};assert.equal(obj.fn(4),7);
 });
+
+test('blocking during pending recovery cannot be undone by stale success',async()=>{
+ let release;const gate=create({recover:()=>new Promise(resolve=>{release=resolve})});
+ const pending=gate.start();await Promise.resolve();
+ gate.block();release({recovered:false});
+ await assert.rejects(pending,/abgebrochen/);
+ assert.equal(gate.status().state,'blocked');
+ assert.throws(()=>gate.guard(()=>true)(),/gesperrt/);
+});
+test('stale failed recovery cannot block a newer successful check',async()=>{
+ let rejectOld,calls=0;
+ const gate=create({recover:()=>++calls===1?new Promise((_,reject)=>{rejectOld=reject}):Promise.resolve({recovered:true})});
+ const old=gate.start();await Promise.resolve();
+ gate.block();
+ const current=gate.start();await current;
+ rejectOld(Error('old failure'));
+ await assert.rejects(old,/old failure/);
+ assert.equal(gate.status().state,'ready');
+ gate.assertReady();
+});
+test('blocking before queued recovery begins avoids invoking it',async()=>{
+ let calls=0;const gate=create({recover:()=>{calls++;return {recovered:false}}});
+ const pending=gate.start();gate.block();
+ await assert.rejects(pending,/abgebrochen/);
+ assert.equal(calls,0);
+});
