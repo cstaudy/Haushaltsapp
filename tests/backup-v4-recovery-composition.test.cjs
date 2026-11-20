@@ -17,6 +17,7 @@ test('composition requires all dependencies',()=>assert.throws(()=>create({}),/A
 test('all storage and recovery dependencies are injected',()=>{
  const f=fixture();create(f.args);
  assert.equal(f.seen.manifest.crypto,f.args.crypto);
+ assert.equal(f.seen.manifest.requireDocumentMetadata,true);
  assert.equal(f.seen.stagingStore.indexedDB,f.args.indexedDB);
  assert.equal(f.seen.journal.indexedDB,f.args.indexedDB);
  assert.equal(f.seen.photoAdapter.indexedDB,f.args.indexedDB);
