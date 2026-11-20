@@ -123,3 +123,9 @@ Die Inventur basiert auf eingesehenen Quelldateien `backend/server.js`, `backend
 - `mobile/src/pendingSync.js`: `replacePending` führt `assertSafeManualRebase(await listPending(owner),oldId)` **innerhalb** der bereits reservierten kontobezogenen Bearbeitungssperre aus.
 - Der bisherige UI-Guard bleibt als frühe Rückmeldung erhalten, ist aber nicht mehr die einzige Sicherung. Ein zwischen Snapshot-Abruf und lokalem Rebase geänderter Warteschlangenstand kann dadurch nicht ohne erneute Abhängigkeitsprüfung übernommen werden.
 - Keine Server- oder Finanzdatenänderung durch die Prüfung selbst. Tests für die neue Integration und komplette CI-/Geräteprüfung stehen noch aus.
+
+## 16. Wartende Offline-Schreibvorgänge nach Sperren wieder wecken (20.11.2026)
+
+- Codeprüfung von `mobile/src/pendingSync.js` zeigte fehlende `notifyOwnerIdle(owner)`-Aufrufe nach zwei lokalen Bearbeitungssperren und zwei Synchronisierungssperren.
+- Die betroffenen `finally`-Blöcke signalisieren jetzt nach dem Freigeben der Sperre den wartenden Aufträgen, dass sie fortfahren können. Dies betrifft insbesondere Discard, Snapshot-Reconciliation, Sync-Replay und Receipt-Reconciliation.
+- Keine Änderung der Reihenfolge oder des Idempotenzvertrags, keine neuen Hintergrundaufrufe. Das ist eine Codekorrektur; **ein reproduzierter Gerätetest steht noch aus**.
