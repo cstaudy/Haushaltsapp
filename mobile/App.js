@@ -218,6 +218,11 @@ async function inspectLocalStorage(){
        const afterInfo=await FileSystem.getInfoAsync(uri);
        if(!afterInfo.exists||afterInfo.isDirectory||afterInfo.size!==fileInfo.size)
         throw Error('Datei wurde während der Prüfung verändert');
+       // A same-size replacement is invisible to a size-only recheck.
+       // Verify the current bytes a second time before reporting success.
+       const currentBytes=await new ExpoFile(uri).bytes();
+       await verifyLocalFileBytes({bytes:currentBytes,mimeType:entry.mime_type,expectedSha256:entry.sha256,
+        hashSha256:async input=>Array.from(new Uint8Array(await Crypto.digest(Crypto.CryptoDigestAlgorithm.SHA256,input)),v=>v.toString(16).padStart(2,'0')).join('')});
        const fresh=await readLocalCleanupAuditInventory(household);
        const freshDecisions=auditCleanupInventory(fresh,{
         originalNames:await FileSystem.readDirectoryAsync(folder),
@@ -231,7 +236,7 @@ async function inspectLocalStorage(){
        verifiedFiles++;
       }catch(_verificationError){unverifiedFiles++;}
      }
-     cleanupSummary='Journalaufträge: '+localDecisions.length+'; manuell zu prüfen: '+review+'; Dateien behalten: '+retained+'; als abgeschlossen markiert: '+completed+'; Dateiinhalte geprüft: '+verifiedFiles+'; Prüfung fehlgeschlagen: '+unverifiedFiles;
+     cleanupSummary='Journalaufträge: '+localDecisions.length+'; manuell zu prüfen: '+review+'; Dateien behalten: '+retained+'; Journalstatus abgeschlossen: '+completed+'; Dateiinhalte geprüft: '+verifiedFiles+'; Prüfung fehlgeschlagen: '+unverifiedFiles;
     }
    }
   }
