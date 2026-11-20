@@ -5,7 +5,7 @@ const base={state:'planned',originalExists:true,quarantineExists:false,hasActive
 const run=changes=>decide({...base,...changes});
 test('before move, retain original',()=>assert.deepEqual(run({}),{action:'keep_original',reason:'move_not_started'}));
 test('after interrupted move, keep quarantined file',()=>assert.deepEqual(run({originalExists:false,quarantineExists:true}),{action:'keep_quarantine',reason:'move_completed'}));
-test('active reference requires restoring quarantined file',()=>assert.equal(run({originalExists:false,quarantineExists:true,hasActiveReference:true}).action,'restore_from_quarantine'));
+test('active reference with quarantined file requires verified manual recovery',()=>assert.deepEqual(run({originalExists:false,quarantineExists:true,hasActiveReference:true}),{action:'manual_review',reason:'active_reference_needs_verified_restore'}));
 test('active reference with original never authorizes deletion',()=>assert.equal(run({hasActiveReference:true}).action,'keep_original'));
 test('both copies present require review',()=>assert.equal(run({quarantineExists:true}).action,'manual_review'));
 test('changed retention requires review',()=>assert.equal(run({retentionUnchanged:false}).action,'manual_review'));
