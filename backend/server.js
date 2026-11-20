@@ -279,7 +279,7 @@ async function handler(req,res){try{
   return send(res,200,result);
  }
  match=p.match(/^\/personal-entries\/([^/]+)$/);
- if(m==='DELETE'&&match){const result=run('DELETE FROM personal_entries WHERE id=? AND owner_id=?',match[1],userId);if(!result.changes)fail(404,'Buchung nicht gefunden');return send(res,200,{deleted:true})}
+ if(m==='DELETE'&&match){if(process.env.PHASE2_REQUIRE_VERSIONED_DELETES==='1')fail(409,'Bitte versionsgeschützten Löschauftrag verwenden');const result=run('DELETE FROM personal_entries WHERE id=? AND owner_id=?',match[1],userId);if(!result.changes)fail(404,'Buchung nicht gefunden');return send(res,200,{deleted:true})}
  match=p.match(/^\/households\/([^/]+)\/entries\/([^/]+)$/);
  if(m==='PATCH'&&match){
   if(!requestKeyOk(b.request_id))fail(400,'Ungültiger Anfrageschlüssel');
@@ -327,7 +327,7 @@ async function handler(req,res){try{
   return send(res,200,result);
  }
  match=p.match(/^\/households\/([^/]+)\/entries\/([^/]+)$/);
- if(m==='DELETE'&&match){const hid=match[1],id=match[2];const role=membership(hid,userId).role;const e=query('SELECT author_id FROM household_entries WHERE household_id=? AND id=?',hid,id);if(!e)fail(404,'Buchung nicht gefunden');if(e.author_id!==userId&&!['owner','admin'].includes(role))fail(403,'Keine Berechtigung zum Löschen');run('DELETE FROM household_entries WHERE household_id=? AND id=?',hid,id);return send(res,200,{deleted:true})}
+ if(m==='DELETE'&&match){if(process.env.PHASE2_REQUIRE_VERSIONED_DELETES==='1')fail(409,'Bitte versionsgeschützten Löschauftrag verwenden');const hid=match[1],id=match[2];const role=membership(hid,userId).role;const e=query('SELECT author_id FROM household_entries WHERE household_id=? AND id=?',hid,id);if(!e)fail(404,'Buchung nicht gefunden');if(e.author_id!==userId&&!['owner','admin'].includes(role))fail(403,'Keine Berechtigung zum Löschen');run('DELETE FROM household_entries WHERE household_id=? AND id=?',hid,id);return send(res,200,{deleted:true})}
 
  match=p.match(/^\/households\/([^/]+)\/entries$/);
  if(match){const hid=match[1];membership(hid,userId);
