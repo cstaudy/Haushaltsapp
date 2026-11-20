@@ -534,3 +534,12 @@ Befehl:
 Zwei neue Tests in `mobile/src/phase3CleanupSqliteFixture.test.mjs` rufen `readCleanupAuditRows` über einen asynchronen `getAllAsync`-Adapter mit **echten SQLite-Datensätzen** auf und übergeben das Ergebnis anschließend direkt an `auditCleanupInventory`. Der erste Fall erwartet für einen unveränderten geplanten Vorgang `keep_original/move_not_started` und unverändertes `total_changes()`; der zweite prüft einen aktiven Dokumentverweis eines **anderen Haushalts** und erwartet `keep_original/active_reference`. Damit wird die Verbindung von Produktionsleser und Auditlogik geprüft, nicht nur der SQL-Text.
 
 **Ausführungsstatus:** Beide neuen Repository-Tests sind eingecheckt, aber noch nicht ausgeführt. Der zuvor dokumentierte lokale 47/47-Testlauf bezieht sich auf ältere, teilweise manuell synchronisierte Testdateien. Ein vollständiger Lauf des aktuellen Repository-Stands sowie Expo-/Smartphone-Tests bleiben offen. Keine GitHub Actions, kein Merge, keine automatische Löschung.
+
+## Lokaler Regressionstest: 50 bestanden (21. November 2026)
+
+Die beiden asynchronen SQLite-zu-Audit-Integrationstests wurden in die lokale Fixture übernommen und zusammen mit den drei weiteren lokalen Testsuiten ausgeführt: zunächst **49/49 bestanden**. Danach wurde ein weiterer Repository-Test eingecheckt und lokal ausgeführt: Er liest das Audit-Inventar zweimal über `readCleanupAuditRows`, ändert dazwischen den Aufbewahrungseintrag und verlangt, dass `auditCleanupInventory` den Grund `changed_retention` meldet und `isCleanupAuditStillCurrent` den früheren Entscheid ablehnt. Der erneute Lauf ergab **50/50 bestanden, 0 Fehler** (Node.js v22.16.0).
+
+Befehl:
+`node --test /tmp/haushalt-sqlite/phase3CleanupSqliteFixture.test.mjs /tmp/haushalt-readcheck/phase3CleanupAuditRead.test.mjs /tmp/haushalt-integration/phase3CleanupAuditIntegration.test.mjs /tmp/phase3-check-live/phase3CleanupAuditRecheck.test.mjs`
+
+**Grenzen:** Die lokalen Testsuiten sind weiterhin teils manuell synchronisierte Kopien; die vollständige aktuelle GitHub-Fixture und der Projekt-Testläufer wurden nicht vollständig ausgeführt. Kein Expo-SQLite-Gerätetest, keine GitHub Actions, kein Merge und keine automatische Löschung.
