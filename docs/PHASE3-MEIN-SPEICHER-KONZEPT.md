@@ -444,3 +444,9 @@ Am 21. November 2026 wurde die erweiterte `phase3CleanupSqliteFixture.test.mjs` 
 `isCleanupAuditStillCurrent` verlangt jetzt eine positive sichere Integer-`id` im ursprünglichen Journaleintrag und dieselbe `id` in der nachträglichen Inventur. Dadurch reicht es nicht, dass ein während des Hashens ausgetauschter Journaleintrag denselben Pfad, dieselben Metadaten, denselben Zustand und dieselbe Begründung hat. Die direkten und zusammengesetzten Test-Fixtures enthalten nun die tatsächlich von SQLite gelesene `id`; drei neue Regressionstests decken ungültige IDs und Austausch mit unveränderten Metadaten ab, einschließlich einer SQL-Änderung der Primärschlüssel-ID in der In-Memory-Fixture.
 
 **Status:** Die neuen Tests wurden in diesem Schritt **noch nicht ausgeführt**. Die letzte tatsächlich ausgeführte SQLite-Testgruppe umfasste zehn bestandene Fälle vor dieser Änderung. Es wurden keine GitHub Actions gestartet und keine Dateien verschoben oder gelöscht; Expo-SQLite und Smartphone bleiben ungetestet.
+
+## Gemeinsamer Offline-Testlauf nach Bindung an Journal-ID
+
+Am 21. November 2026 wurden die drei Testgruppen `phase3CleanupSqliteFixture.test.mjs`, `phase3CleanupAuditIntegration.test.mjs` und `phase3CleanupAuditRecheck.test.mjs` gemeinsam mit **Node.js v22.16.0** ausgeführt: **32 Tests bestanden, 0 fehlgeschlagen**. Kommando: `node --test /tmp/haushalt-sqlite/phase3CleanupSqliteFixture.test.mjs /tmp/haushalt-integration/phase3CleanupAuditIntegration.test.mjs /tmp/phase3-check-live/phase3CleanupAuditRecheck.test.mjs`.
+
+Die Ausführung verwendete lokal vorhandene Modulkopien, die für die neu eingecheckte `id`-Bindung und die drei neuen Regressionstests mit dem GitHub-Stand abgeglichen wurden. Dies ist **kein vollständiger Checkout oder Repository-Test**; die Expo-SQLite-Zugriffsfunktionen und das Smartphone-Dateisystem wurden nicht ausgeführt. Der Test gibt keinerlei Freigabe für physische Löschung oder Quarantänebewegungen.
