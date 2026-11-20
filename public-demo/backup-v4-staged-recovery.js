@@ -1,0 +1,56 @@
+'use strict';
+// Isolated V2 crash-safe orchestration contract. No production adapters or UI wiring.
+(function(root,factory){const api=factory();if(typeof module!=='undefined'&&module.exports)module.exports=api;if(root)root.BackupV4StagedRecovery=api;})(typeof window!=='undefined'?window:null,function(){
+ const KEYS=['photos','documents','household'],ID=/^[A-Za-z0-9_-]{1,128}$/;
+ const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+ function create({staging,journal,adapters,lock}={}){
+  if(!staging||['stage','load','clear'].some(k=>typeof staging[k]!=='function')||!journal||['read','save','clear'].some(k=>typeof journal[k]!=='function')||!adapters||KEYS.some(k=>!adapters[k]||['snapshot','replace'].some(m=>typeof adapters[k][m]!=='function'))||typeof lock!=='function')throw Error('Recovery-V2-Konfiguration unvollständig');
+  function valid(r){return r&&r.version===2&&r.status==='pending'&&typeof r.id==='string'&&ID.test(r.id)&&r.snapshots&&KEYS.every(k=>own(r.snapshots,k))}
+  async function rollback(r){
+   // Do not touch any production store if binary recovery bytes are missing or corrupt.
+   const binary=await staging.load(r.id);
+   const errors=[];
+   for(const key of [...KEYS].reverse()){
+    try{await adapters[key].replace(key==='household'?r.snapshots.household:binary[key])}
+    catch(error){errors.push({store:key,error})}
+   }
+   if(errors.length){const error=Error('Recovery-V2-Rücksetzung unvollständig; Journal bleibt erhalten');error.rollbackErrors=errors;throw error}
+   await journal.clear(); // Do not delete staged bytes until the journal is cleared.
+   await staging.clear(r.id);
+   return {recovered:true};
+  }
+  async function recover(){return lock(async()=>{
+   const r=await journal.read();
+   if(r==null)return {recovered:false};
+   if(!valid(r))throw Error('Unbekanntes Recovery-V2-Journal');
+   return rollback(r);
+  })}
+  async function restore({id,payload,inspect}={}){return lock(async()=>{
+   if(typeof id!=='string'||!ID.test(id)||typeof inspect!=='function')throw Error('Ungültiger Restore-Aufruf');
+   if(await journal.read()!=null)throw Error('Offenes Recovery-Journal');
+   const target=await inspect(payload);
+   if(!target||!own(target,'household')||!Array.isArray(target.photos)||!Array.isArray(target.documents))throw Error('Ungültige Restore-Daten');
+   const snapshots={};
+   for(const key of KEYS)snapshots[key]=await adapters[key].snapshot();
+   await staging.stage(id,{photos:snapshots.photos,documents:snapshots.documents});
+   const r={version:2,status:'pending',id,snapshots:{household:snapshots.household,photos:'staged',documents:'staged'}};
+   try{await journal.save(r)}catch(error){ // Keep staged bytes for diagnosis; no production writes.
+    throw error;
+   }
+   try{
+    for(const key of KEYS)await adapters[key].replace(target[key]);
+    await journal.clear();
+    await staging.clear(id);
+    return {restored:true};
+   }catch(error){
+    // If journal.clear() succeeded but staging.clear() failed, rollback is unsafe.
+    const pending=await journal.read();
+    if(pending==null)throw error;
+    try{await rollback(r)}catch(recoveryError){recoveryError.cause=error;throw recoveryError}
+    const failure=Error('Restore-V2 fehlgeschlagen; vorheriger Stand zurückgesetzt');failure.cause=error;throw failure;
+   }
+  })}
+  return Object.freeze({restore,recover});
+ }
+ return Object.freeze({create});
+});
