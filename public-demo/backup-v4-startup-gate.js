@@ -3,14 +3,22 @@
 (function(root,factory){const api=factory();if(typeof module!=='undefined'&&module.exports)module.exports=api;if(root)root.BackupV4StartupGate=api;})(typeof window!=='undefined'?window:null,function(){
  function create({recover}={}){
   if(typeof recover!=='function')throw Error('Recovery-Startfunktion fehlt');
-  let state='idle',pending=null,lastError=null;
+  let state='idle',pending=null,lastError=null,generation=0;
   function start(){
    if(state==='running')return pending;
    if(state==='ready')return Promise.resolve({ready:true});
    state='running';lastError=null;
-   pending=Promise.resolve().then(()=>recover()).then(result=>{
+   const ticket=++generation;
+   pending=Promise.resolve().then(()=>{
+    if(ticket!==generation)throw Error('Recovery-Startprüfung abgebrochen');
+    return recover();
+   }).then(result=>{
+    if(ticket!==generation)throw Error('Recovery-Startprüfung abgebrochen');
     state='ready';pending=null;return {ready:true,recovery:result};
-   },error=>{state='blocked';lastError=error;pending=null;throw error});
+   },error=>{
+    if(ticket===generation){state='blocked';lastError=error;pending=null}
+    throw error;
+   });
    return pending;
   }
   function assertReady(){if(state!=='ready')throw Error('App-Start gesperrt: Recovery-Prüfung nicht abgeschlossen')}
@@ -18,7 +26,7 @@
    if(typeof operation!=='function')throw Error('Schreiboperation fehlt');
    return function(...args){assertReady();return operation.apply(this,args)};
   }
-  function block(){state='blocked';lastError=null}
+  function block(){generation++;state='blocked';pending=null;lastError=null}
   return Object.freeze({start,assertReady,guard,block,status:()=>({state,error:lastError})});
  }
  return Object.freeze({create});
