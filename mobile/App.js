@@ -11,10 +11,11 @@ import {verifyLocalFileBytes} from './src/phase3FileByteVerification.mjs';
 import {auditLocalReceiptInventory} from './src/phase3LocalReceiptAudit.mjs';
 import {evaluateLocalFileRetention} from './src/phase3LocalFileRetention.mjs';
 import {sameRetentionSnapshot} from './src/phase3RetentionSnapshot.mjs';
+import {auditCleanupInventory} from './src/phase3CleanupJournalAudit.mjs';
 import {receiptLocalName,validateReceiptSize,safeReceiptName} from './src/receiptFiles';
 import {StatusBar} from 'expo-status-bar';
 import SharedHouseholds from './src/SharedHouseholds';
-import {getDb,initDatabase,migrateV02,saveExpense,saveIncome,upsertBudget,getPeriodReport,getExpenseComparison,getDetailLevel,setDetailLevel,listFinancialAccounts,addFinancialAccount,listRecurringCosts,addRecurringCost,listLoans,addLoan,updateFinancialAccount,updateRecurringCost,updateLoan,listCategories,addCategory,renameCategory,listEnabledModules,setModuleEnabled,ensureLoanDetails,saveLoanDetails,getJointPlan,saveJointContributions,saveJointBudget,deleteJointBudget,listSavingsGoals,createSavingsGoal,addSavingsDeposit,transferToSavingsGoal,reverseSavingsDeposit,listAllSavingsDeposits,listLocalDocuments,listAllLocalDocumentPaths,listLocalDocumentRetention,getRetainedDocumentForRestore,restoreLocalDocument,addLocalDocument,deleteLocalDocument,listReceiptExpenses,saveExpenseWithReceipt,listBookingJournal,voidBooking,saveAccountLinkedBooking,listAccountBookingLinks,voidAccountLinkedBooking,transferBetweenAccounts,listAccountTransfers,reverseAccountTransfer,listBalanceAdjustments,ensureDemoHousehold} from './src/database';
+import {getDb,initDatabase,migrateV02,saveExpense,saveIncome,upsertBudget,getPeriodReport,getExpenseComparison,getDetailLevel,setDetailLevel,listFinancialAccounts,addFinancialAccount,listRecurringCosts,addRecurringCost,listLoans,addLoan,updateFinancialAccount,updateRecurringCost,updateLoan,listCategories,addCategory,renameCategory,listEnabledModules,setModuleEnabled,ensureLoanDetails,saveLoanDetails,getJointPlan,saveJointContributions,saveJointBudget,deleteJointBudget,listSavingsGoals,createSavingsGoal,addSavingsDeposit,transferToSavingsGoal,reverseSavingsDeposit,listAllSavingsDeposits,listLocalDocuments,listAllLocalDocumentPaths,listLocalDocumentRetention,readLocalCleanupAuditInventory,getRetainedDocumentForRestore,restoreLocalDocument,addLocalDocument,deleteLocalDocument,listReceiptExpenses,saveExpenseWithReceipt,listBookingJournal,voidBooking,saveAccountLinkedBooking,listAccountBookingLinks,voidAccountLinkedBooking,transferBetweenAccounts,listAccountTransfers,reverseAccountTransfer,listBalanceAdjustments,ensureDemoHousehold} from './src/database';
 const eur=c=>(c/100).toLocaleString('de-AT',{style:'currency',currency:'EUR'});
 const date=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const parseCents=s=>{const v=String(s||'').trim().replace(',','.');if(!/^\d+(\.\d{1,2})?$/.test(v))return 0;const [euros,decimals='']=v.split('.');const result=Number(euros)*100+Number(decimals.padEnd(2,'0'));return Number.isSafeInteger(result)&&result>0?result:0};
@@ -172,8 +173,26 @@ async function inspectLocalStorage(){
   const retention=await listLocalDocumentRetention(household);
   const allReferences=await listAllLocalDocumentPaths();
   const retentionReport=evaluateLocalFileRetention({householdId:household,filenames,documents:allReferences,retention,now:Date.now()});
+  const cleanupInventory=await readLocalCleanupAuditInventory(household);
+  let cleanupSummary='Keine Bereinigungsaufträge';
+  if(cleanupInventory.journal.some(item=>item.household_id===household)){
+   const quarantineFolder=FileSystem.documentDirectory+'receipts-quarantine/';
+   const quarantineInfo=await FileSystem.getInfoAsync(quarantineFolder);
+   // An absent quarantine folder is not proof of an empty quarantine.
+   // No directory is created and no file is moved or deleted here.
+   if(!quarantineInfo.exists){
+    cleanupSummary='Quarantäne-Inventur fehlt – manuelle Prüfung nötig';
+   }else if(!quarantineInfo.isDirectory){
+    cleanupSummary='Quarantäne-Pfad ist kein Verzeichnis – Prüfung gesperrt';
+   }else{
+    const quarantineNames=await FileSystem.readDirectoryAsync(quarantineFolder);
+    const decisions=auditCleanupInventory(cleanupInventory,{originalNames:filenames,quarantineNames});
+    const review=decisions.filter(item=>item.action==='manual_review').length;
+    cleanupSummary='Journalaufträge: '+decisions.length+'; manuell zu prüfen: '+review+'; nur behalten: '+(decisions.length-review);
+   }
+  }
   Alert.alert('Speicherprüfung (nur lesen)',
-   'Dateien: '+audit.files_found+'\\nIn der Datenbank referenziert: '+audit.referenced_files+'\\nOhne Datenbankeintrag: '+audit.unreferenced.length+'\\nReferenz ohne Datei: '+audit.missing.length+'\\nMit SHA-256: '+audit.hashed_documents+'\\nOhne SHA-256: '+audit.unhashed_documents+'\\nUngültige Dateipfade: '+audit.invalid_references.length+'\\nHaushaltsfremde Dateipfade: '+audit.foreign_references.length+'\\n30-Tage-Frist erreicht (nur Vorschau): '+retentionReport.eligible.length+'\\nNoch in Aufbewahrung: '+retentionReport.waiting.length+'\\nGesperrte Aufräumfälle: '+retentionReport.blocked.length+'\\n\\nEs wurde nichts verändert. Automatisches Löschen ist noch nicht aktiviert.');
+   'Dateien: '+audit.files_found+'\\nIn der Datenbank referenziert: '+audit.referenced_files+'\\nOhne Datenbankeintrag: '+audit.unreferenced.length+'\\nReferenz ohne Datei: '+audit.missing.length+'\\nMit SHA-256: '+audit.hashed_documents+'\\nOhne SHA-256: '+audit.unhashed_documents+'\\nUngültige Dateipfade: '+audit.invalid_references.length+'\\nHaushaltsfremde Dateipfade: '+audit.foreign_references.length+'\\n30-Tage-Frist erreicht (nur Vorschau): '+retentionReport.eligible.length+'\\nNoch in Aufbewahrung: '+retentionReport.waiting.length+'\\nGesperrte Aufräumfälle: '+retentionReport.blocked.length+'\\nJournalprüfung: '+cleanupSummary+'\\n\\nEs wurde nichts verändert. Automatisches Löschen ist noch nicht aktiviert.');
  }catch(e){Alert.alert('Speicherprüfung',e.message)}
 }
 async function inspectOrphanReceipts(){
