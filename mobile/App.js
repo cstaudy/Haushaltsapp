@@ -115,7 +115,7 @@ async function importDocument(){
   if(!copied.exists||copied.size!==expectedSize)throw Error('Dateikopie unvollständig');
   const verified=await verifyCopiedLocalFile({sourceUri:pickedDocument.uri,destinationUri:destination,mimeType:mime,readBytes:async uri=>new ExpoFile(uri).bytes(),hashSha256:async bytes=>Array.from(new Uint8Array(await Crypto.digest(Crypto.CryptoDigestAlgorithm.SHA256,bytes)),v=>v.toString(16).padStart(2,'0')).join('')});
   if(verified.size_bytes!==expectedSize)throw Error('Dateikopie unvollständig');
-  await addLocalDocument(household,pickedDocument.name,mime,documentType,filename,documentEntry==='none'?null:Number(documentEntry));
+  await addLocalDocument(household,pickedDocument.name,mime,documentType,filename,documentEntry==='none'?null:Number(documentEntry),verified.sha256);
   committed=true;
   setPickedDocument(null);setDocumentEntry('none');
   try{await refresh()}catch(_refreshError){}
@@ -147,7 +147,7 @@ async function openLocalDocument(item){
  try{
   if(!household||!Number.isSafeInteger(item?.id)||!safeReceiptName(item.relative_path)||!item.relative_path.startsWith(String(household)+'_'))throw Error('Ungültige Dokumentreferenz');
   const db=await getDb();
-  const stored=await db.getFirstAsync('SELECT id,name,mime_type,relative_path FROM local_documents WHERE id=? AND household_id=?',item.id,household);
+  const stored=await db.getFirstAsync('SELECT id,name,mime_type,relative_path,sha256 FROM local_documents WHERE id=? AND household_id=?',item.id,household);
   if(!stored||stored.relative_path!==item.relative_path)throw Error('Dokument wurde verändert oder entfernt');
   const uri=FileSystem.documentDirectory+'receipts/'+stored.relative_path;
   const info=await FileSystem.getInfoAsync(uri);
@@ -155,7 +155,7 @@ async function openLocalDocument(item){
   validateReceiptSize(info.size);
   const bytes=await new ExpoFile(uri).bytes();
   const digest=Array.from(new Uint8Array(await Crypto.digest(Crypto.CryptoDigestAlgorithm.SHA256,bytes)),v=>v.toString(16).padStart(2,'0')).join('');
-  await verifyLocalFileBytes({bytes,mimeType:stored.mime_type,expectedSha256:digest,hashSha256:async input=>Array.from(new Uint8Array(await Crypto.digest(Crypto.CryptoDigestAlgorithm.SHA256,input)),v=>v.toString(16).padStart(2,'0')).join('')});
+  await verifyLocalFileBytes({bytes,mimeType:stored.mime_type,expectedSha256:stored.sha256||digest,hashSha256:async input=>Array.from(new Uint8Array(await Crypto.digest(Crypto.CryptoDigestAlgorithm.SHA256,input)),v=>v.toString(16).padStart(2,'0')).join('')});
   if(stored.mime_type==='application/pdf')await Sharing.shareAsync(uri,{mimeType:stored.mime_type});
   else setDocumentPreview({uri,name:stored.name});
  }catch(e){Alert.alert('Dokument öffnen',e.message)}
