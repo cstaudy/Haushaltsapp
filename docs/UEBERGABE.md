@@ -1,5 +1,7 @@
 # Projektübergabe – immer aktuell halten
 
+**Phase 1 – Kontextübergreifende Sperrprüfung (20.11.2026):** Neuer Integrationstest lädt zwei getrennte Recovery-Instanzen und prüft Lock-Verweigerung vor Journal-Read; **7/7 Integrationstests** im separaten JS-Harness bestanden, aber noch kein echter Node-22-/Browsernachweis. CI für `5b7f29c` weiterhin fehlgeschlagen, Diagnose-Artefakte leer, Ursache unbekannt. [Details](PHASE1-WEB-LOCK-RECOVERY-INTEGRATIONSTESTS.md). Kein Merge/Deploy.
+
 **Phase-1-CI-Diagnose (20.11.2026):** Der isolierte Node-22-Workflow schreibt jetzt Commit/Versionen/Testdateiliste und vollständige Testausgabe in ein Diagnose-Artefakt (`phase1-isolated-test-diagnostics`, `if: always()`, 14 Tage). `pipefail` bewahrt den Test-Exitcode. **Noch kein erfolgreicher offizieller CI-Lauf; frühere Fehlerursache weiterhin unbekannt.** [Details](PHASE1-CI-DIAGNOSE-NODE22.md). Kein Merge/Deploy.
 
 **Phase 1 – Testdaten-Sperre und CI-Status (20.11.2026):** Crash-Recovery-Browserseite schützt jetzt auch Vorbereitung und Bereinigung mit demselben Web Lock wie Recovery. **6/6 statische Tests** im separaten JS-Harness bestanden. GitHub Actions für `e4164ed` weiterhin fehlgeschlagen (isolierte Tests und Qualitätsprüfungen); Jobdaten ohne Schritte/Logs, Ursache unbekannt. Echter Browser-/IndexedDB-/Node-22-Nachweis weiterhin offen. [Details](PHASE1-CRASH-RECOVERY-WEB-LOCKS.md).
