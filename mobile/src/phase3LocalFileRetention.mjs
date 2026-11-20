@@ -1,0 +1,24 @@
+// Phase 3: deterministic, read-only eligibility calculation.
+// A filename alone is never evidence of age or permission to delete.
+const SAFE=/^([1-9]\d*)_\d+_[a-z0-9]{6,40}\.(?:pdf|jpg|png)$/;
+export const RETENTION_DAYS=30;
+export function evaluateLocalFileRetention({householdId,filenames,documents,retention,now}={}){
+ if(!Number.isSafeInteger(householdId)||householdId<=0||!Array.isArray(filenames)||!Array.isArray(documents)||!Array.isArray(retention)||!Number.isFinite(now))throw Error('Ungültige Aufbewahrungsprüfung');
+ const prefix=householdId+'_';
+ const references=new Set(documents.filter(d=>typeof d?.relative_path==='string').map(d=>d.relative_path));
+ const files=new Set(filenames);
+ const eligible=[],waiting=[],blocked=[];
+ for(const item of retention){
+  if(item?.household_id!==householdId)continue;
+  const path=item.relative_path;
+  if(typeof path!=='string'||!SAFE.test(path)||!path.startsWith(prefix)){blocked.push({path:path??null,reason:'invalid_path'});continue}
+  if(references.has(path)){blocked.push({path,reason:'referenced'});continue}
+  if(!files.has(path)){blocked.push({path,reason:'missing'});continue}
+  const timestamp=typeof item.removed_at==='string'&&/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(item.removed_at)?Date.parse(item.removed_at.replace(' ','T')+'Z'):NaN;
+  if(!Number.isFinite(timestamp)||timestamp>now){blocked.push({path,reason:'invalid_date'});continue}
+  const age=now-timestamp;
+  if(age>=RETENTION_DAYS*86400000)eligible.push(path);
+  else waiting.push({path,days_remaining:Math.ceil((RETENTION_DAYS*86400000-age)/86400000)});
+ }
+ return Object.freeze({eligible:Object.freeze(eligible),waiting:Object.freeze(waiting.map(x=>Object.freeze(x))),blocked:Object.freeze(blocked.map(x=>Object.freeze(x))),read_only:true});
+}
