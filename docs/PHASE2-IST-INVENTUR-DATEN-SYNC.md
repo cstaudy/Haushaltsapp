@@ -109,3 +109,11 @@ Die Inventur basiert auf eingesehenen Quelldateien `backend/server.js`, `backend
 - `mobile/src/phase2ConflictPlanner.test.mjs`: synthetischer Test für Reihenfolge und abhängige Update/Delete-Aufträge ergänzt.
 - `mobile/src/SharedHouseholds.js`: Status und Gründe des Phase-2-Prüfberichts sind nun verständlich auf Deutsch beschriftet; weiterhin nur Auftragskennung, Grund und gegebenenfalls Versionsnummer, keine Finanzdetails.
 - **Keine automatische Konfliktlösung oder Schreibfreigabe.** Tests werden gemäß Nutzerwunsch gesammelt nach Abschluss der Implementierungsarbeiten durchgeführt; noch keine Bestätigung über erfolgreichen Testlauf.
+
+## 14. Abhängigkeitsschutz beim manuellen Rebase (20.11.2026)
+
+- Neu: `mobile/src/phase2ManualRebaseGuard.mjs`, reine Funktion `assertSafeManualRebase(queue,requestId)`.
+- `mobile/src/SharedHouseholds.js` ruft den Guard vor dem bestehenden manuellen `replacePending` auf. Sind vorher oder nachher weitere Update/Delete-Aufträge für dieselbe persönliche Buchung bzw. denselben Eintrag desselben Haushalts vorgemerkt, wird das erneute Vormerken verweigert.
+- Damit kann ein manuelles Rebase keine abhängigen Offline-Aufträge unbemerkt überspringen. Unterschiedliche Haushalte und unabhängige Einträge bleiben getrennt.
+- Neu: `mobile/src/phase2ManualRebaseGuard.test.mjs` mit synthetischen Fällen für unabhängige und abhängige Aufträge.
+- **Noch keine Freigabe:** Tests noch nicht ausgeführt, bestehende GitHub-Actions-Fehler nicht geklärt, kein Merge/Deploy und keine automatische Konfliktlösung.
