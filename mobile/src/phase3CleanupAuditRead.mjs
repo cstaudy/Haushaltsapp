@@ -11,5 +11,12 @@ export async function readCleanupAuditRows(tx,householdId){
  if(!Array.isArray(retention))throw Error('Unvollständige SQLite-Inventur: Aufbewahrung');
  const documents=await tx.getAllAsync(CLEANUP_AUDIT_SELECT.documents);
  if(!Array.isArray(documents))throw Error('Unvollständige SQLite-Inventur: Dokumente');
+ // Never label a malformed row set as a complete, read-only audit inventory.
+ for(const [label,rows] of [['Journal',journal],['Aufbewahrung',retention],['Dokumente',documents]]){
+  if(rows.some(row=>!row||typeof row!=='object'||Array.isArray(row)||
+    !Number.isSafeInteger(row.household_id)||row.household_id<=0||
+    typeof row.relative_path!=='string'||row.relative_path.length===0))
+   throw Error('Ungültige SQLite-Inventurzeile: '+label);
+ }
  return {householdId,journal,retention,documents,read_only:true};
 }
