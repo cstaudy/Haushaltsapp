@@ -1,0 +1,19 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {auditCleanupJournal as audit} from './phase3CleanupJournalAudit.mjs';
+const path='1_1000_abcdef.pdf';
+const item=()=>({household_id:1,relative_path:path,removed_at:'2026-10-01 00:00:00',sha256:'a'.repeat(64),state:'planned'});
+const run=(changes={})=>audit({householdId:1,journal:[item()],retention:[item()],documents:[],originalNames:[path],quarantineNames:[],...changes});
+test('planned original is retained',()=>assert.deepEqual(run(),[{path,action:'keep_original',reason:'move_not_started'}]));
+test('interrupted move keeps quarantined copy',()=>assert.equal(run({originalNames:[],quarantineNames:[path]})[0].action,'keep_quarantine'));
+test('active reference in quarantine requires review',()=>assert.equal(run({originalNames:[],quarantineNames:[path],documents:[{relative_path:path}]})[0].reason,'active_reference_needs_verified_restore'));
+test('changed retention blocks recovery',()=>assert.equal(run({retention:[{...item(),sha256:'b'.repeat(64)}]})[0].reason,'changed_retention'));
+test('duplicate original or quarantine inventory blocks recovery',()=>{
+ assert.equal(run({originalNames:[path,path]})[0].reason,'ambiguous_inventory');
+ assert.equal(run({originalNames:[],quarantineNames:[path,path]})[0].reason,'ambiguous_inventory');
+});
+test('unknown references fail closed',()=>assert.equal(run({documents:[{}]})[0].reason,'incomplete_references'));
+test('missing inventory rejects the audit',()=>assert.throws(()=>run({quarantineNames:null}),/Unvollständige/));
+test('duplicate journal rows are flagged',()=>assert.equal(run({journal:[item(),item()]})[1].reason,'duplicate_journal'));
+test('missing retention row blocks recovery',()=>assert.equal(run({retention:[]})[0].reason,'changed_retention'));
+test('unknown state cannot authorize any action',()=>assert.equal(run({journal:[{...item(),state:'unknown'}]})[0].action,'manual_review'));
