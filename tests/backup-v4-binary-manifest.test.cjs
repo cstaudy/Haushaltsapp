@@ -53,3 +53,22 @@ test('invalid metadata and malformed metadata digest are rejected',async()=>{
  const g={photos:[],documents:[doc()]},m=await codec.build(g);m.files[0].metadataSha256='bad';
  await assert.rejects(codec.verify(m,g),/Ungültiges Manifest/);
 });
+
+test('strict V2 mode rejects documents without metadata',async()=>{
+ const strict=create({crypto:webcrypto,requireDocumentMetadata:true});
+ await assert.rejects(strict.build({photos:[],documents:[{id:'d',blob:blob('abc')}] }),/Dokumentmetadaten fehlen/);
+});
+test('strict V2 mode hashes and verifies document metadata',async()=>{
+ const strict=create({crypto:webcrypto,requireDocumentMetadata:true});
+ const item={id:'d',blob:blob('abc','text/csv'),metadata:{id:'d',name:'konto.csv',size:3,month:'2026-11',createdAt:'2026-11-20T12:00:00.000Z'}};
+ const groups={photos:[],documents:[item]},manifest=await strict.build(groups);
+ assert.match(manifest.files[0].metadataSha256,/^[a-f0-9]{64}$/);
+ assert.equal(await strict.verify(manifest,groups),true);
+});
+test('strict V2 mode rejects tampered metadata and Windows path separators',async()=>{
+ const strict=create({crypto:webcrypto,requireDocumentMetadata:true});
+ const item={id:'d',blob:blob('abc','text/csv'),metadata:{id:'d',name:'konto.csv',size:3,month:'2026-11',createdAt:'2026-11-20T12:00:00.000Z'}};
+ const groups={photos:[],documents:[item]},manifest=await strict.build(groups);
+ await assert.rejects(strict.verify(manifest,{photos:[],documents:[{...item,metadata:{...item.metadata,month:'2026-10'}}]}),/Manifest stimmt/);
+ await assert.rejects(strict.build({photos:[],documents:[{...item,metadata:{...item.metadata,name:'folder\\konto.csv'}}]}),/Dokumentmetadaten/);
+});
