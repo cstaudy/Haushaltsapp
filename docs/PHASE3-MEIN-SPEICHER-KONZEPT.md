@@ -462,3 +462,9 @@ Die schreibgeschützte Nachprüfung `isCleanupAuditStillCurrent` vergleicht jetz
 Die Journal-Nachprüfung fordert nun einen ursprünglichen `created_at`-Wert im SQLite-Zeitstempelformat `YYYY-MM-DD HH:MM:SS`. Ein identisch fehlender Wert auf beiden Seiten darf nicht mehr als erfolgreiche Konsistenzprüfung gelten. Die reinen Test-Fixtures enthalten einen realistischen Zeitstempel; die Node-SQLite-Fixture verwendet nun `created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP` entsprechend der produktiven Journaldefinition. Ein zusätzlicher Regressionstest prüft `undefined`, `null`, Leerstring und ungültige Zeichenfolge.
 
 **Status:** Die nach dieser Änderung angepassten Tests wurden in diesem Schritt noch nicht ausgeführt. Die zuletzt bestätigten 32 bestandenen Tests beziehen sich auf einen älteren Code-Stand. Expo-SQLite und Smartphone sind noch offen; automatische Löschung und Quarantänebewegungen bleiben deaktiviert.
+
+## Lokaler Regressionstest nach Zeitstempel- und Dateiinventuränderungen
+
+Am 21. November 2026 wurden die drei Node-Testgruppen erneut gemeinsam ausgeführt: `phase3CleanupSqliteFixture.test.mjs`, `phase3CleanupAuditIntegration.test.mjs` und `phase3CleanupAuditRecheck.test.mjs`. Nach dem Abgleich der lokal vorhandenen kompakten Prüffunktionskopien mit der aktuellen GitHub-Zeitstempelprüfung ergab `node --test` **38 bestanden, 0 fehlgeschlagen** (Node.js v22.16.0). Der erste Versuch mit veralteten lokalen Modulkopien ergab drei Fehlschläge; diese waren auf fehlende `created_at`-Prüfungen in den Kopien zurückzuführen, nicht auf den eingecheckten Code.
+
+Die drei neuen SQLite-Fälle prüfen das Entfernen des Journaleintrags während der Nachprüfung, doppelte Originaldateinamen und eine zusätzliche Quarantänekopie neben dem Original. Die Tests laufen mit lokal abgeglichenen Modulkopien und SQLite-In-Memory; **kein vollständiger Checkout, keine Expo-SQLite-Ausführung und kein Smartphone-Test**. Keine Dateibewegung oder automatische Löschung.
