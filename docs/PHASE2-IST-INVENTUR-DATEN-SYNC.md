@@ -208,3 +208,10 @@ Die Inventur basiert auf eingesehenen Quelldateien `backend/server.js`, `backend
 - `blockedEntries` wird jetzt ausschließlich beim Erreichen eines Konflikts in Warteschlangenreihenfolge gesetzt. Dadurch bleiben Vorgänger sendbar; der Konflikt selbst und nachfolgende Aufträge derselben Buchung werden nicht automatisch gesendet.
 - Backend-Testlauf außerhalb von GitHub Actions noch offen. Die lokale Umgebung kann das private Repository nicht direkt über GitHub klonen; der Connector liefert Quelltext, aber keinen direkt eingebundenen vollständigen Checkout. Diese Korrektur wurde noch nicht als Integrationstest ausgeführt.
 - Kein Merge, kein Deployment, keine Änderungen an produktiven Daten.
+
+## 28. Replay-Konfliktreihenfolge lokal getestet (20.11.2026)
+
+- `blockReplayAtConflict` ist als eigenständiger Guard in `mobile/src/phase2ReplayConflictOrder.mjs` ausgelagert und wird von `syncPending` tatsächlich verwendet.
+- `mobile/src/phase2ReplayConflictOrder.test.mjs` deckt späteren bekannten Konflikt bei gültigem Vorgänger, früheren Konflikt mit nachfolgenden Aufträgen und unabhängige Haushalte/Buchungen ab.
+- **Lokaler Node.js-22-Testlauf: 3 bestanden, 0 fehlgeschlagen.** Dies prüft den Guard, nicht den gesamten SQLite-/SecureStore-/HTTP-Integrationspfad.
+- Die Tests sind im Phase-2-Workflow registriert. GitHub Actions bleibt wegen der Billing-Sperre blockiert; kein Merge oder Deployment.
