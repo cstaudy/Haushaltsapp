@@ -558,3 +558,9 @@ Befehl:
 `node --test /tmp/haushalt-sqlite/phase3CleanupSqliteFixture.test.mjs /tmp/haushalt-readcheck/phase3CleanupAuditRead.test.mjs /tmp/haushalt-integration/phase3CleanupAuditIntegration.test.mjs /tmp/phase3-check-live/phase3CleanupAuditRecheck.test.mjs`
 
 **Grenze:** Diese vier Testsuiten enthalten teils manuell synchronisierte Arbeitskopien. Der vollständige aktuelle Repository-Testlauf mit `backend/phase2-check.cjs` und die aktuelle vollständige GitHub-SQLite-Fixture wurden noch nicht ausgeführt. Expo-/Smartphone-Test, Merge und automatische Löschung bleiben ausstehend beziehungsweise deaktiviert. Keine GitHub Actions gestartet.
+
+## Projekt-Testläufer: Freigabestatus eindeutig (21. November 2026)
+
+Der Offline-Testläufer `backend/phase2-check.cjs` bezeichnet seinen Abschluss jetzt als **lokalen Projektcheck (Phase 2–4)** und unterscheidet einen erfolgreichen Node-Testlauf ausdrücklich von ausstehenden Geräte-/Sicherheitstests und produktiver Freigabe. Der zuvor eingeführte Befehl `npm run test:all` im Verzeichnis `mobile/` bleibt unverändert.
+
+Die vier vorhandenen lokalen Audit-/SQLite-Testsuiten wurden erneut mit `node --test` ausgeführt: **52/52 bestanden**. Es handelt sich weiterhin um teilweise manuell synchronisierte Arbeitskopien, **nicht** um einen vollständigen Testlauf des aktuellen Repository-Checkouts. Die neue Abschlussmeldung des Projekt-Testläufers selbst wurde noch nicht über `npm run test:all` ausgeführt. Keine GitHub Actions, kein Merge, keine automatische Löschung.
