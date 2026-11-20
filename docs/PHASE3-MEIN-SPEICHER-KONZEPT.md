@@ -72,3 +72,9 @@ Wichtig: Auch dieser Einstiegspunkt ist nur ein Vertrag über übergebene Metada
 Elf Node-Testfälle sind in `phase3BackupImportPreview.test.mjs` vorbereitet und im Offline-Starter registriert; **Ausführung ausstehend**. Das Modul prüft weder echte Backup-Dateibytes noch kryptografische Prüfsummen, Signaturen, Verschlüsselung oder die Herkunft des Manifests. Die `sha256`-Werte sind hier nur syntaktisch validierte Metadaten. Eine echte Wiederherstellung ist ohne vollständige Formatdefinition, vertrauenswürdige Byteprüfung, Backup-Schlüsselverwaltung, Rollback und Gerätetest nicht freigegeben.
 
 Aktueller Dateikatalog: **27** vorbereitete Tests (frühere Zwischenstände mit 24 sind historisch). Das neue Backup-Modul ergänzt **11** weitere Tests. Alle neuen Tests sind erst nach tatsächlichem Lauf als bestanden zu dokumentieren.
+
+## Datei-Byteprüfung (neuer Phase-3-Vertrag)
+
+`mobile/src/phase3FileByteVerification.mjs` validiert tatsächliche `Uint8Array`-Bytes: zulässige PDF-/JPEG-/PNG-Signaturen, Größenlimit von 15 MiB und SHA-256-Gleichheit mit dem erwarteten Digest. Die Hashfunktion wird vom aufrufenden Adapter bereitgestellt und muss plattformspezifisch vertrauenswürdig sein. Eine defensive Byte-Kopie verhindert Änderungen des ursprünglichen Puffers während des Hashens. Elf synthetische Tests stehen in `phase3FileByteVerification.test.mjs` und sind im Offline-Starter eingetragen; **Ausführung noch nicht bestätigt**.
+
+**Sicherheitsgrenze:** Dateisignaturen sind nur eine erste Plausibilitätsprüfung, kein vollständiger Parser oder Virenscan. Insbesondere beweist die JPEG-Markerprüfung keine fehlerfreie Bilddekodierung. Ein echter Import benötigt weiterhin sichere Dateisystempfade, atomaren Datei-/SQLite-Commit, Abbruchbereinigung, Quota-Prüfung, Berechtigungsnachweis und Gerätetests. Dieser Vertrag schreibt keine Dateien und ist noch nicht in `mobile/App.js` eingebunden.
