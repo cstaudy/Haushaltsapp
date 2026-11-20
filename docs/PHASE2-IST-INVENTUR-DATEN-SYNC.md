@@ -76,3 +76,12 @@ Die Inventur basiert auf eingesehenen Quelldateien `backend/server.js`, `backend
 - Neue, isolierte SQLite-Tabelle `phase2_remote_preview_meta` speichert **nur** Benutzer-/Haushaltszuordnung, Snapshot-Version und Buchungsanzahl. Keine persönlichen oder gemeinsamen Buchungsinhalte, keine Belege und keine Änderung der vorhandenen Finanz-Tabellen.
 - Bereits zugeordnete lokale Haushalte können nicht stillschweigend auf einen anderen Serverhaushalt umgebogen werden. Es gibt keinen automatischen Import und keine UI-Verkabelung.
 - **Noch offen:** persistente sichere Berechtigungsprüfung beim späteren Anzeigen, echte Konfliktauflösung, transaktionale Migration, Tests auf Gerät/CI und explizite Freigabe vor Rollout.
+
+## 10. Konfliktprüfung ohne automatische Änderungen (20.11.2026)
+
+- Neu: `mobile/src/phase2ConflictPlanner.mjs`, reine Funktion `planPendingConflicts(snapshot,pending)`.
+- Validiert zuerst den Server-Snapshot und die Offline-Aufträge; prüft bei PATCH/DELETE `expected_version` gegen die autorisierte Serverversion. Kennzeichnet abweichende Versionen und nicht mehr vorhandene Einträge als Konflikt.
+- Sperrt Operationen auf nicht freigegebene Haushalte oder serverseitig geschwärzte Einträge. Neue Einträge werden nicht über Betrag/Datum abgeglichen; sie benötigen einen separaten Sync-Receipt-Nachweis.
+- Gibt nur einen Prüfplan zurück (`eligible`, `conflict`, `blocked`, `receipt_required`). Keine Datenbankänderung, kein Replay, kein automatisches Rebase.
+- Neu: `mobile/src/phase2ConflictPlanner.test.mjs` mit synthetischen Testfällen; vollständiger Testlauf wie vereinbart später.
+- **Offen:** Konflikt-UI, sichere Anbindung an die echte Outbox und Snapshot-Aktualisierung, Geräte- und CI-Verifikation, produktive Synchronisierung.
