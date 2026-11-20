@@ -1,3 +1,4 @@
+import {verifiedRestoreHash} from './phase3VerifiedRestoreHash.mjs';
 import {sameRetentionSnapshot} from './phase3RetentionSnapshot.mjs';
 import {checkedBalanceChange} from './moneyRules';
 import * as SQLite from 'expo-sqlite';
@@ -159,8 +160,7 @@ export async function getRetainedDocumentForRestore(householdId,relativePath){
 }
 export async function restoreLocalDocument(householdId,relativePath,expectedSnapshot,verifiedSha256){
  if(!Number.isSafeInteger(householdId)||householdId<=0||typeof relativePath!=='string'||!/^([1-9]\d*)_\d+_[a-z0-9]{6,40}\.(?:pdf|jpg|png)$/.test(relativePath)||!relativePath.startsWith(householdId+'_'))throw Error('Ungültiger Wiederherstellungspfad');
- if(typeof verifiedSha256!=='string'||!/^[a-f0-9]{64}$/.test(verifiedSha256))throw Error('Geprüfte Dokument-Prüfsumme fehlt');
- if(expectedSnapshot?.sha256!==null&&expectedSnapshot?.sha256!==verifiedSha256)throw Error('Prüfsumme stimmt nicht mit dem Dokument überein');
+ verifiedRestoreHash(expectedSnapshot?.sha256,verifiedSha256);
  const db=await ensureDocumentsTable();
  await ensureLocalDocumentRetentionTable(db);
  let restored=false;
