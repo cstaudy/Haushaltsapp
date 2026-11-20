@@ -1,4 +1,3 @@
-import {sameRetentionSnapshot} from './phase3RetentionSnapshot.mjs';
 import {decideCleanupRecovery} from './phase3CleanupRecovery.mjs';
 
 // Read-only inspection of persisted cleanup intents. Never moves or deletes files.
