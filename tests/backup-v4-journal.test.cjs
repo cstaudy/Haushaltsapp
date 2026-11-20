@@ -36,3 +36,19 @@ test('synchronous open exception rejects',async()=>{
  const journal=create({indexedDB:{open(){throw Error('open denied')}}});
  await assert.rejects(journal.read(),/open denied/);
 });
+
+test('incomplete snapshots are rejected before opening IndexedDB',async()=>{
+ const indexedDB={open(){throw Error('database must not be opened')}};
+ const incomplete=record();delete incomplete.snapshots.documents;
+ await assert.rejects(create({indexedDB}).save(incomplete),/Ungültiges Journal/);
+});
+test('oversized journal is rejected before opening IndexedDB',async()=>{
+ const indexedDB={open(){throw Error('database must not be opened')}};
+ const large=record();large.snapshots.photos=['x'.repeat(17*1024*1024)];
+ await assert.rejects(create({indexedDB}).save(large),/Journal zu groß/);
+});
+test('cyclic journal is rejected before opening IndexedDB',async()=>{
+ const indexedDB={open(){throw Error('database must not be opened')}};
+ const cyclic=record();cyclic.snapshots.household.data.self=cyclic;
+ await assert.rejects(create({indexedDB}).save(cyclic),/Journal nicht serialisierbar/);
+});
