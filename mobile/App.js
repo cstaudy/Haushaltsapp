@@ -212,6 +212,22 @@ async function inspectLocalStorage(){
        const bytes=await new ExpoFile(uri).bytes();
        await verifyLocalFileBytes({bytes,mimeType:entry.mime_type,expectedSha256:entry.sha256,
         hashSha256:async input=>Array.from(new Uint8Array(await Crypto.digest(Crypto.CryptoDigestAlgorithm.SHA256,input)),v=>v.toString(16).padStart(2,'0')).join('')});
+       // Re-read the file and the SQLite inventory after the potentially slow
+       // hashing step. A changed journal/retention/reference snapshot invalidates
+       // the diagnostic result; this is not a filesystem transaction or purge grant.
+       const afterInfo=await FileSystem.getInfoAsync(uri);
+       if(!afterInfo.exists||afterInfo.isDirectory||afterInfo.size!==fileInfo.size)
+        throw Error('Datei wurde während der Prüfung verändert');
+       const fresh=await readLocalCleanupAuditInventory(household);
+       const freshDecisions=auditCleanupInventory(fresh,{
+        originalNames:await FileSystem.readDirectoryAsync(folder),
+        quarantineNames:await FileSystem.readDirectoryAsync(quarantineFolder)
+       });
+       const freshEntry=fresh.journal.find(row=>row.household_id===household&&row.relative_path===decision.path);
+       if(!freshEntry||!sameRetentionSnapshot(freshEntry,entry)||freshEntry.state!==entry.state||
+          freshEntry.snapshot_complete!==entry.snapshot_complete||
+          !freshDecisions.some(row=>row.path===decision.path&&row.action===decision.action))
+        throw Error('Bereinigungsdaten wurden während der Prüfung verändert');
        verifiedFiles++;
       }catch(_verificationError){unverifiedFiles++;}
      }
