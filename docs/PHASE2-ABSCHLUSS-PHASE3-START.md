@@ -25,7 +25,7 @@ Ein Einstiegspunkt vom Repository-Stammverzeichnis:
 node backend/phase2-check.cjs
 ```
 
-Voraussetzung: vollständiger Checkout dieses Branches und Node.js 22+. Keine npm-Installation für den Backend-Testlauf erforderlich. Der Starter ruft **zehn Backend-Testdateien** und **sieben reine mobile Node-Vertragstestdateien (einschließlich Phase-3-Mapping)** getrennt auf. Die Backend-Tests setzen ihre eigenen temporären `DB_PATH`-Werte; der Starter entfernt ein geerbtes `DB_PATH` und einige Pilot-Konfigurationsvariablen. **Keine** Verbindung zu Render oder einer produktiven Datenbank, keine GitHub-Actions-Minuten.
+Voraussetzung: vollständiger Checkout dieses Branches und Node.js 22+. Keine npm-Installation für den Backend-Testlauf erforderlich. Der Starter ruft **zehn Backend-Testdateien** und **acht reine mobile Node-Vertragstestdateien (einschließlich Phase-3-Mapping und Kontenvertrag)** getrennt auf. Die Backend-Tests setzen ihre eigenen temporären `DB_PATH`-Werte; der Starter entfernt ein geerbtes `DB_PATH` und einige Pilot-Konfigurationsvariablen. **Keine** Verbindung zu Render oder einer produktiven Datenbank, keine GitHub-Actions-Minuten.
 
 Freigabegate:
 1. **Backend HTTP/SQLite:** alle zehn Dateien lokal tatsächlich ausgeführt, Exitcode 0, Testprotokoll gesichert.
@@ -70,4 +70,11 @@ Freigabegate:
 - Neu: `mobile/src/phase3HouseholdMapping.mjs` als reiner, read-only Planer mit ausdrücklicher lokaler INTEGER-ID und autorisierter Server-TEXT-ID. Verhindert sowohl lokale als auch serverseitige Doppelzuordnung pro Konto, lehnt fremde Owner-Mappings ab und führt niemals eine Namenszuordnung aus.
 - Neu: `mobile/src/phase3HouseholdMapping.test.mjs` mit zehn Node-Vertragstests. Die aktuelle Implementierung wurde mit **10/10 direkten Quellcode-Verhaltensprüfungen** im isolierten JavaScript-Laufzeitkontext geprüft; das ist **kein** ausgeführter Node-Testlauf.
 - Bestehendes Phase-2-Staging `mobile/src/stageReadOnlySnapshot.js` zusätzlich innerhalb der exklusiven SQLite-Transaktion gegen zweite lokale Zuordnung derselben Server-ID abgesichert. **Expo-/SQLite-Gerätetest ausstehend**.
-- Der Offline-Teststarter umfasst nun **10 Backend- und 7 mobile Testdateien**. Backend-Integration und regulärer neuer Node-Testlauf sind noch offen.
+- Der Offline-Teststarter umfasst nun **10 Backend- und 8 mobile Testdateien**. Backend-Integration und regulärer neuer Node-Testlauf sind noch offen.
+
+## Umsetzungspaket 3.2 – zentraler Kontenvertrag (20.11.2026)
+
+- Neu: `mobile/src/phase3CentralAccounts.mjs` mit strengem, read-only `schema_version: 1`-Vertrag für Konto-ID, Haushalt-ID, Name, Cent-Kontostand, Stichtag und Version. Unbekannte Zusatzfelder (insbesondere vertrauliche Bankdetails) werden nicht stillschweigend übernommen.
+- `planCentralAccountUpdate` verlangt eine explizite `request_id`, `expected_version` und Owner-/Admin-Rechte des Haushalts; Mitglieder dürfen keine Änderung planen. Ergebnis enthält nur erlaubte Feldnamen und IDs, keine sensiblen Kontodetails. Server muss Rechte und Version später unabhängig innerhalb seiner Transaktion prüfen.
+- Neu: `mobile/src/phase3CentralAccounts.test.mjs` mit 14 Node-Vertragstests. **11/11 direkte Verhaltensprüfungen** des Branch-Quellcodes bestanden; regulärer Node-Testlauf noch offen.
+- Offline-Starter enthält jetzt **10 Backend- und 8 mobile Testdateien**. Kein Backend-Endpunkt, keine Datenmigration, keine echte Kontoübertragung, kein Merge oder Deployment.
