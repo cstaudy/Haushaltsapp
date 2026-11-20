@@ -582,3 +582,9 @@ Die schreibgeschützte Speicherdiagnose in `mobile/App.js` kennzeichnet nun expl
 Die read-only Speicherprüfung meldet bei fehlendem oder nicht als Verzeichnis lesbarem Originalpfad nicht mehr eine scheinbar belastbare Zahl unter `30-Tage-Frist erreicht (nur Vorschau)`, sondern `nicht prüfbar (Originalordner unzugänglich)`. Hintergrund: Die Dateinamenliste wird in diesem Fehlerfall vorsichtshalber leer gesetzt, darf aber keine Aussage über tatsächlich vorhandene Dateien oder eine mögliche Löschfreigabe begründen. Die Änderung betrifft nur die Smartphone-Diagnose, nicht die Aufbewahrungsberechnung oder Dateiverwaltung.
 
 **Status:** Eingecheckt, nicht auf einem Smartphone ausgeführt. Vollständiger aktueller Repository-Testlauf weiterhin offen; automatische Löschung deaktiviert, keine GitHub Actions, kein Merge.
+
+## Speicherordner-Zustand als getestete Diagnosefunktion
+
+`mobile/src/phase3StorageDirectoryStatus.mjs` kapselt die schreibgeschützte Auswertung des Originalordners. Nur `exists===true` **und** `isDirectory===true` erlauben die Darstellung numerischer Dateizahlen; fehlende oder unvollständige Metadaten führen zur Warnung `nicht prüfbar`. `mobile/App.js` verwendet die Funktion jetzt sowohl für die Dateianzahl als auch für die 30-Tage-Vorschau, statt bei einem unzugänglichen Ordner eine scheinbar bestätigte Null anzuzeigen.
+
+Die neue Testsuite `phase3StorageDirectoryStatus.test.mjs` deckt vier Fälle ab und wurde lokal mit Node.js ausgeführt: **4/4 bestanden**. Sie ist in `npm run test:cleanup` und im Offline-Gesamttest `backend/phase2-check.cjs` registriert. **Nicht ausgeführt:** vollständiger aktueller Repository-Testlauf, Expo-/Smartphone-Test. Keine GitHub Actions, kein Merge, keine automatische Löschung.
