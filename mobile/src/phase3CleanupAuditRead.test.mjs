@@ -55,3 +55,19 @@ test('valid row shapes preserve cross-household evidence',async()=>{
  assert.equal(inventory.retention[0].household_id,2);
  assert.equal(inventory.documents[0].household_id,2);
 });
+
+test('malformed journal row prevents querying retention and documents',async()=>{
+ const calls=[];
+ const tx={getAllAsync:async sql=>{calls.push(sql);return [{household_id:1}]}};
+ await assert.rejects(readCleanupAuditRows(tx,1),/Ungültige SQLite-Inventurzeile: Journal/);
+ assert.deepEqual(calls,[CLEANUP_AUDIT_SELECT.journal]);
+});
+test('malformed retention row prevents querying documents',async()=>{
+ const calls=[];
+ const tx={getAllAsync:async sql=>{
+  calls.push(sql);
+  return sql===CLEANUP_AUDIT_SELECT.journal?[]:[{household_id:1,relative_path:null}];
+ }};
+ await assert.rejects(readCleanupAuditRows(tx,1),/Ungültige SQLite-Inventurzeile: Aufbewahrung/);
+ assert.deepEqual(calls,[CLEANUP_AUDIT_SELECT.journal,CLEANUP_AUDIT_SELECT.retention]);
+});
