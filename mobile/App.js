@@ -129,25 +129,32 @@ async function importDocument(){
 async function showRemovedDocuments(){
  try{
   if(!household)throw Error('Bitte zuerst einen Haushalt auswählen');
-  const rows=await listLocalDocumentRetention(household);
-  const recoverable=rows.filter(x=>x.document_name&&safeReceiptName(x.relative_path)&&x.relative_path.startsWith(household+'_'));
+  const selectedHousehold=household;
+  const rows=await listLocalDocumentRetention(selectedHousehold);
+  const recoverable=rows.filter(x=>x.document_name&&safeReceiptName(x.relative_path)&&x.relative_path.startsWith(selectedHousehold+'_'));
   if(!recoverable.length)return Alert.alert('Wiederherstellung','Keine wiederherstellbaren Dokumente vorhanden.');
-  const item=recoverable[0];
-  Alert.alert('Dokument wiederherstellen','„'+item.document_name+'“ wieder in die Dokumentliste aufnehmen?'+(recoverable.length>1?' Weitere entfernte Dokumente: '+(recoverable.length-1)+'.':''),
-   [{text:'Abbrechen',style:'cancel'},{text:'Wiederherstellen',onPress:async()=>{
-    try{
-     const uri=FileSystem.documentDirectory+'receipts/'+item.relative_path;
-     const info=await FileSystem.getInfoAsync(uri);
-     if(!info.exists)throw Error('Datei ist nicht mehr vorhanden');
-     validateReceiptSize(info.size);
-     const bytes=await new ExpoFile(uri).bytes();
-     const digest=Array.from(new Uint8Array(await Crypto.digest(Crypto.CryptoDigestAlgorithm.SHA256,bytes)),v=>v.toString(16).padStart(2,'0')).join('');
-     await verifyLocalFileBytes({bytes,mimeType:item.mime_type,expectedSha256:item.sha256||digest,hashSha256:async input=>Array.from(new Uint8Array(await Crypto.digest(Crypto.CryptoDigestAlgorithm.SHA256,input)),v=>v.toString(16).padStart(2,'0')).join('')});
-     await restoreLocalDocument(household,item.relative_path);
-     await refresh();
-     Alert.alert('Wiederhergestellt','Das Dokument ist wieder in deiner Liste.');
-    }catch(e){Alert.alert('Wiederherstellung',e.message)}
-   }}]);
+  const restore=async item=>{
+   try{
+    if(household!==selectedHousehold)throw Error('Haushalt wurde gewechselt; bitte erneut auswählen');
+    const uri=FileSystem.documentDirectory+'receipts/'+item.relative_path;
+    const info=await FileSystem.getInfoAsync(uri);
+    if(!info.exists)throw Error('Datei ist nicht mehr vorhanden');
+    validateReceiptSize(info.size);
+    const bytes=await new ExpoFile(uri).bytes();
+    const digest=Array.from(new Uint8Array(await Crypto.digest(Crypto.CryptoDigestAlgorithm.SHA256,bytes)),v=>v.toString(16).padStart(2,'0')).join('');
+    await verifyLocalFileBytes({bytes,mimeType:item.mime_type,expectedSha256:item.sha256||digest,hashSha256:async input=>Array.from(new Uint8Array(await Crypto.digest(Crypto.CryptoDigestAlgorithm.SHA256,input)),v=>v.toString(16).padStart(2,'0')).join('')});
+    await restoreLocalDocument(selectedHousehold,item.relative_path);
+    await refresh();
+    Alert.alert('Wiederhergestellt','Das Dokument ist wieder in deiner Liste.');
+   }catch(e){Alert.alert('Wiederherstellung',e.message)}
+  };
+  const showItem=index=>{
+   const item=recoverable[index];
+   Alert.alert('Entferntes Dokument '+(index+1)+'/'+recoverable.length,
+    '„'+item.document_name+'“\nEntfernt am: '+item.removed_at+' (UTC)\nSoll dieses Dokument wiederhergestellt werden?',
+    [{text:'Abbrechen',style:'cancel'},{text:'Wiederherstellen',onPress:()=>restore(item)},...(recoverable.length>1?[{text:index+1<recoverable.length?'Nächstes':'Von vorn',onPress:()=>showItem((index+1)%recoverable.length)}]:[])]);
+  };
+  showItem(0);
  }catch(e){Alert.alert('Wiederherstellung',e.message)}
 }
 async function inspectLocalStorage(){
