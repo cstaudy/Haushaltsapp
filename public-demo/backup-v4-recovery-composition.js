@@ -24,12 +24,12 @@
     try{const result=await coordinator.recover();ready=true;return result}
     finally{active=false}
    },
-   async restore(options){
+   restore(options){
     if(!ready)throw Error('Recovery-V2-Startprüfung fehlt');
     if(active)throw Error('Recovery-V2-Vorgang bereits aktiv');
     active=true;
-    try{return await coordinator.restore(options)}
-    finally{active=false}
+    try{return Promise.resolve(coordinator.restore(options)).finally(()=>{active=false})}
+    catch(error){active=false;throw error}
    }
   });
  }
