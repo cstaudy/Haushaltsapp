@@ -4,7 +4,7 @@
 (function(root,factory){const api=factory();if(typeof module!=='undefined'&&module.exports)module.exports=api;if(root)root.BackupV4JournalV2=api;})(typeof window!=='undefined'?window:null,function(){
  const DB='haushaltsapp-demo-restore-journal-v2',STORE='journal',KEY='active',ID=/^[A-Za-z0-9_-]{1,128}$/,MAX=2*1024*1024;
  function plainFields(o,expected){
-  if(!o||Object.getPrototypeOf(o)!==Object.prototype||Reflect.ownKeys(o).sort().join(',')!==expected.slice().sort().join(','))throw Error('Ungültiges V2-Journal');
+  if(!o||Object.getPrototypeOf(o)!==Object.prototype||Reflect.ownKeys(o).length!==expected.length||!Reflect.ownKeys(o).every(k=>typeof k==='string'&&expected.includes(k)))throw Error('Ungültiges V2-Journal');
   for(const key of expected){const d=Object.getOwnPropertyDescriptor(o,key);if(!d||!Object.prototype.hasOwnProperty.call(d,'value')||!d.enumerable)throw Error('Ungültiges V2-Journal')}
  }
  function valid(r){
