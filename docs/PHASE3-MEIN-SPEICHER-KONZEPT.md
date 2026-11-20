@@ -246,3 +246,9 @@ Die automatische Löschung bleibt deaktiviert; eine belastbare End-to-End-Prüfu
 Wichtig: `phase3CleanupRecovery.mjs` verlangt bei einer inzwischen wieder aktiv referenzierten Datei in Quarantäne jetzt ausdrücklich eine **geprüfte manuelle Wiederherstellung**, statt eine ungeprüfte Rückverschiebung vorzuschlagen. Der zugehörige Vertragstest wurde aktualisiert. Zehn weitere Tests für die Journal-Inventur wurden angelegt und in `backend/phase2-check.cjs` eingetragen, aber noch nicht ausgeführt.
 
 Noch nicht vorhanden: Quarantäne-Dateibewegungen, ein persistenter vollständiger Retention-Snapshot, eine sichere automatische Wiederanlauf-Orchestrierung und die physische Löschung. Die automatische Bereinigung bleibt ausgeschaltet.
+
+## Korrektur der Journal-Inventur: Duplikate und unvollständige Daten
+
+Die schreibgeschützte Journal-Inventur zählt jetzt **vor** jeder Einzelentscheidung alle Journalpfade, auch über Haushaltsgrenzen hinweg. Ein doppelter Pfad sperrt daher **sämtliche** betroffenen Journalzeilen; zuvor konnte die erste Zeile noch als unauffällig erscheinen. Unvollständige Retention-Zeilen sperren die Wiederanlaufentscheidung ebenfalls, statt stillschweigend als unbeteiligt behandelt zu werden. Malformierte Journalzeilen lassen die gesamte Prüfung fehlschlagen. Drei Regressionstests wurden ergänzt, der bestehende Duplikattest entsprechend verschärft.
+
+Diese Änderungen sind in PR #38 eingecheckt. Ein tatsächlicher lokaler Node-Testlauf der neuen Regressionstests ist noch ausstehend. Es wurden keine GitHub Actions gestartet. Die automatische Dateilöschung bleibt deaktiviert.
