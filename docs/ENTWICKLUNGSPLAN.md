@@ -1,5 +1,7 @@
 # Entwicklungsplan – geschlossener iPhone-Pilot
 
+> **Recovery-Ergebnis-Gate 20.11.2026:** [PHASE1-RECOVERY-ERGEBNIS-GATE-32-TESTS.md](PHASE1-RECOVERY-ERGEBNIS-GATE-32-TESTS.md): Ungültige Recovery-Ergebnisse sperren den App-Start; bei Tests entdeckten Promise-Fehler behoben (`7736c105`). **32/32 lokale Node-Tests bestanden**; vollständige GitHub-CI-/Browser-/iPhone-Abnahme offen.
+
 > **Startup-Gate Race-Fix 20.11.2026:** [PHASE1-STARTUP-GATE-RACE-29-TESTS.md](PHASE1-STARTUP-GATE-RACE-29-TESTS.md): Veraltete Recovery-Ergebnisse können eine nachträgliche Sperre nicht mehr aufheben (`170c8683`), drei Regressionstests (`7a40e227`). **29/29 lokale Node-Tests bestanden**, vollständiger Git-Checkout/CI/Browser-Abnahme offen.
 
 > **Startup-Gate 20.11.2026:** [PHASE1-STARTUP-GATE-26-TESTS.md](PHASE1-STARTUP-GATE-26-TESTS.md): Isoliertes fail-closed Start-Gate (`b89337e4`), sechs Tests (`c835a83c`), lokal **26/26** Node-Tests bestanden. Noch keine Einbindung in `index.html`, kein vollständiger Git-Checkout-/CI-/Browser-/iPhone-Nachweis.
