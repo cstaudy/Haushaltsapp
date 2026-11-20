@@ -97,6 +97,7 @@ async function importDocument(){
  if(!pickedDocument)return Alert.alert('Dokument','Bitte zuerst eine Datei auswählen.');
  const mime=pickedDocument.mimeType;
  if(!['application/pdf','image/jpeg','image/png'].includes(mime))return Alert.alert('Dateityp','Nur PDF, JPG und PNG werden unterstützt.');
+ if(!['receipt','invoice','insurance','other'].includes(documentType))return Alert.alert('Dokumentart','Bitte eine gültige Dokumentart auswählen.');
  const folder=FileSystem.documentDirectory+'receipts/';
  const filename=receiptLocalName(household,Date.now(),Array.from(Crypto.getRandomBytes(16),v=>v.toString(16).padStart(2,'0')).join(''),mime);
  const destination=folder+filename;
