@@ -93,6 +93,27 @@ test('read-only sync contract isolates two households, redacts private details, 
   const repeat=await call('GET','/sync/snapshot',member);
   assert.equal(repeat.status,200);
   assert.deepEqual(repeat.body,snapshot.body);
+  // A private entry stays redacted even after an owner changes its amount.
+  // The member must see the new version/amount but never the owner's metadata.
+  const privateEntryId=(await call('GET','/sync/snapshot',a)).body.shared_entries[0].entries.find(e=>e.amount_cents===4044).id;
+  const privateUpdate=id();
+  const updated=await call('PATCH',`/households/${householdA}/entries/${privateEntryId}`,a,{
+   request_id:privateUpdate,expected_version:1,amount_cents:4555,merchant:'UPDATED PRIVATE SECRET'
+  });
+  assert.equal(updated.status,200);
+  assert.equal(updated.body.version,2);
+  const afterUpdate=await call('GET','/sync/snapshot',member);
+  assert.equal(afterUpdate.status,200);
+  const memberPrivate=afterUpdate.body.shared_entries[0].entries.find(e=>e.id===privateEntryId);
+  assert.deepEqual(Object.keys(memberPrivate).sort(),['amount_cents','booked_on','id','version']);
+  assert.equal(memberPrivate.amount_cents,4555);
+  assert.equal(memberPrivate.version,2);
+  assert.doesNotMatch(JSON.stringify(afterUpdate.body),/UPDATED PRIVATE SECRET|HIDDEN CATEGORY|HIDDEN NOTE/);
+  const ownerAfterUpdate=await call('GET','/sync/snapshot',a);
+  assert.equal(ownerAfterUpdate.body.shared_entries[0].entries.find(e=>e.id===privateEntryId).merchant,'UPDATED PRIVATE SECRET');
+  assert.deepEqual((await call('POST','/sync/receipts',a,{request_ids:[privateUpdate]})).body.acknowledged,[privateUpdate]);
+  assert.deepEqual((await call('POST','/sync/receipts',member,{request_ids:[privateUpdate]})).body.acknowledged,[]);
+
   const memberId=(await call('GET','/me',member)).body.id;
   assert.equal((await call('DELETE',`/households/${householdA}/members/${memberId}`,a)).status,200);
   const revoked=await call('GET','/sync/snapshot',member);
