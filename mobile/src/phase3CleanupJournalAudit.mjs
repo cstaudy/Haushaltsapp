@@ -13,6 +13,10 @@ export function auditCleanupJournal({householdId,journal,retention,documents,ori
  if(!Number.isSafeInteger(householdId)||householdId<=0||!Array.isArray(journal)||!Array.isArray(retention)||
     !Array.isArray(documents)||!Array.isArray(originalNames)||!Array.isArray(quarantineNames))
   throw Error('Unvollständige Bereinigungsinventur');
+ // A journal with a claimed "purged" state must not be accepted merely
+ // because its file is absent: absence is not proof of an authorized purge.
+ // Until durable, independently verified purge evidence exists, never
+ // classify such rows as successfully completed.
  const result=[];
  const journalCounts=new Map();
  for(const item of journal){
@@ -58,6 +62,10 @@ export function auditCleanupJournal({householdId,journal,retention,documents,ori
    state:item.state,originalExists:originalCount===1,quarantineExists:quarantineCount===1,
    hasActiveReference:documents.some(row=>row.relative_path===path),retentionUnchanged
   });
+  if(decision.action==='complete'){
+   result.push(Object.freeze({path,action:'manual_review',reason:'purge_not_independently_verified'}));
+   continue;
+  }
   result.push(Object.freeze({path,...decision}));
  }
  return Object.freeze(result);
