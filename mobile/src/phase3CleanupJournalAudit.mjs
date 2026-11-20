@@ -3,6 +3,12 @@ import {sameRetentionSnapshot} from './phase3RetentionSnapshot.mjs';
 
 // Read-only inspection of persisted cleanup intents. Never moves or deletes files.
 // Legacy journal entries without a complete snapshot always require manual review.
+// Database inventory alone is insufficient: require both filesystem listings.
+// A missing quarantine directory listing must never be interpreted as empty.
+export function auditCleanupInventory(inventory,{originalNames,quarantineNames}={}){
+ if(!inventory||inventory.read_only!==true)throw Error('Ungültige Datenbankinventur');
+ return auditCleanupJournal({...inventory,originalNames,quarantineNames});
+}
 export function auditCleanupJournal({householdId,journal,retention,documents,originalNames,quarantineNames}={}){
  if(!Number.isSafeInteger(householdId)||householdId<=0||!Array.isArray(journal)||!Array.isArray(retention)||
     !Array.isArray(documents)||!Array.isArray(originalNames)||!Array.isArray(quarantineNames))
