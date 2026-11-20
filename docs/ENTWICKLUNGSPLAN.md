@@ -1,5 +1,7 @@
 # Entwicklungsplan – geschlossener iPhone-Pilot
 
+> **Kritischer Journal-V2-Bugfix 20.11.2026:** [PHASE1-JOURNAL-V2-TRANSITIONSFIX.md](PHASE1-JOURNAL-V2-TRANSITIONSFIX.md): Überschriebener `onsuccess`-Handler verhinderte den persistierten `pending`→`cleanup`-Übergang; Handler-Verkettung korrigiert (`1afa9673`), vier neue Transaktions-Regressionstests (`d19eb76c`) angelegt, **nicht ausgeführt**. Echte IndexedDB-/Browser-Tests zwingend.
+
 > **Echte IndexedDB-Adapter 20.11.2026:** [PHASE1-INDEXEDDB-ADAPTER-IMPLEMENTIERUNG.md](PHASE1-INDEXEDDB-ADAPTER-IMPLEMENTIERUNG.md): Foto-Store `images` (`235dc3ab`) und nativer Dokument-Store `documents` (`74873588`) als isolierte Snapshot-/Replace-Adapter implementiert. Neun Foto- und vier Dokumentadapter-Tests (`317b00e0`, `050c18e6`) angelegt, **noch nicht ausgeführt**. Echte IDB-Transaktionsprüfungen, kontrollierte V2-Komposition, Browser-/iPhone-Abnahme offen.
 
 > **Recovery-Dokumentenbrücke 20.11.2026:** [PHASE1-RECOVERY-DOKUMENTENBRUECKE.md](PHASE1-RECOVERY-DOKUMENTENBRUECKE.md): Native Dokument-Snapshots werden vor Staging konvertiert und beim Rollback mit Metadaten rekonstruiert (`f5af1075`, `6ebb2584`); drei Integrationstests angelegt (`565921c7`), **noch nicht ausgeführt**. Die Bridge muss für echte Browserintegration verpflichtend sein; IndexedDB-Adapter, CI-/Browser-/iPhone-Nachweise offen.
