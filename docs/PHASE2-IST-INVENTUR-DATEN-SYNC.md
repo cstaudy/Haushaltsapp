@@ -215,3 +215,10 @@ Die Inventur basiert auf eingesehenen Quelldateien `backend/server.js`, `backend
 - `mobile/src/phase2ReplayConflictOrder.test.mjs` deckt späteren bekannten Konflikt bei gültigem Vorgänger, früheren Konflikt mit nachfolgenden Aufträgen und unabhängige Haushalte/Buchungen ab.
 - **Lokaler Node.js-22-Testlauf: 3 bestanden, 0 fehlgeschlagen.** Dies prüft den Guard, nicht den gesamten SQLite-/SecureStore-/HTTP-Integrationspfad.
 - Die Tests sind im Phase-2-Workflow registriert. GitHub Actions bleibt wegen der Billing-Sperre blockiert; kein Merge oder Deployment.
+
+## 29. Lokaler Gesamt-Vertragstest und fehlerhafte Abhängigkeiten (20.11.2026)
+
+- Alle sechs eigenständigen Phase-2-Vertragstestdateien wurden gemeinsam lokal unter Node.js 22 ausgeführt: zunächst 24/24 erfolgreich.
+- `dependentMutationIds` verwirft fehlerhafte Änderungsziele oder fehlende Haushaltszuordnung nicht mehr stillschweigend. Solche Aufträge brechen die Wiederherstellung konservativ mit einem Fehler ab, statt Abhängigkeiten zu übersehen.
+- Neuer Regressionstest für ungültiges Ziel, fehlende Auftragskennung, fehlende Haushaltskennung und Null-Zeile. **Erneuter lokaler Gesamt-Testlauf: 25/25 bestanden, 0 fehlgeschlagen.**
+- Die lokale Testkopie umfasst die sechs reinen Module und Tests; sie ersetzt keine Integrationstests von Expo SecureStore/SQLite, HTTP oder Backend. GitHub Actions bleibt wegen der Billing-Sperre blockiert. Kein Merge, Deploy oder kostenpflichtiges Upgrade.
