@@ -270,3 +270,10 @@ Die Inventur basiert auf eingesehenen Quelldateien `backend/server.js`, `backend
 - `backend/concurrent-changes.test.js` lässt `PHASE2_REQUIRE_VERSIONED_DELETES=1` jetzt **auch während** des erfolgreichen `POST .../delete` und seiner idempotenten Wiederholung aktiv. Damit prüft der Regressionstest nicht nur die Ablehnung alter DELETE-Routen, sondern ausdrücklich die gleichzeitige Verfügbarkeit der sicheren Löschroute.
 - Die Backend-Tests selbst sind **noch nicht ausgeführt**; vor Aktivierung/Release sind die Tests mit isolierter SQLite-Datenbank und die Alt-Client-Kompatibilität zu prüfen.
 - Kein Merge, Deployment, Produktionszugriff oder kostenpflichtiges Upgrade.
+
+## 37. Strict-DELETE: Buchungsversion nach Ablehnung unverändert (20.11.2026)
+
+- `backend/concurrent-changes.test.js` prüft bei aktiviertem `PHASE2_REQUIRE_VERSIONED_DELETES=1` jetzt neben dem unveränderten Betrag ausdrücklich die unveränderte `version: 3` nach einem blockierten Legacy-DELETE. Der sichere POST-/delete-Auftrag mit `expected_version: 3` wird im gleichen Modus anschließend ausgeführt und idempotent wiederholt.
+- Die sechs reinen mobilen Phase-2-Testdateien wurden im isolierten lokalen Node-22-Container tatsächlich erneut ausgeführt: **25 Tests, 25 bestanden, 0 fehlgeschlagen**. Verifiziertes Chat-Artefakt: `phase2-tests-2026-11-20-verified.txt`.
+- Die Backend-Integrationstests konnten lokal weiterhin **nicht** ausgeführt werden, weil der private GitHub-Quellcode nicht als vollständiger lokaler Checkout vorliegt und der Container keinen GitHub-Netzzugriff hat. Der ergänzte Backend-Test ist deshalb noch nicht bestätigt.
+- Kein Merge, Deployment, Änderung der Render-Umgebung oder kostenpflichtiges Upgrade.
