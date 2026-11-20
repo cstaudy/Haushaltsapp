@@ -456,3 +456,9 @@ Die Ausführung verwendete lokal vorhandene Modulkopien, die für die neu eingec
 Die schreibgeschützte Nachprüfung `isCleanupAuditStillCurrent` vergleicht jetzt neben Journal-ID, Zustand und Snapshot auch `created_at` des ursprünglichen und nachträglich gelesenen Journaleintrags. Damit fällt eine Änderung des Erstellungszeitpunkts zwischen den beiden Inventuren auf. Zwei neue Tests decken den Unterschied mit einer direkten Fixture und einer tatsächlichen SQLite-`UPDATE`-Anweisung ab.
 
 **Status:** Diese beiden neuen Tests wurden in diesem Schritt noch nicht ausgeführt. Der letzte tatsächlich berichtete kombinierte Offline-Lauf umfasste 32 bestandene Tests vor dieser Änderung. Expo-SQLite und Smartphone sind weiterhin offen; Löschung und Quarantänebewegungen bleiben deaktiviert.
+
+## Zeitstempel: auch fehlende Ursprungswerte ablehnen
+
+Die Journal-Nachprüfung fordert nun einen ursprünglichen `created_at`-Wert im SQLite-Zeitstempelformat `YYYY-MM-DD HH:MM:SS`. Ein identisch fehlender Wert auf beiden Seiten darf nicht mehr als erfolgreiche Konsistenzprüfung gelten. Die reinen Test-Fixtures enthalten einen realistischen Zeitstempel; die Node-SQLite-Fixture verwendet nun `created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP` entsprechend der produktiven Journaldefinition. Ein zusätzlicher Regressionstest prüft `undefined`, `null`, Leerstring und ungültige Zeichenfolge.
+
+**Status:** Die nach dieser Änderung angepassten Tests wurden in diesem Schritt noch nicht ausgeführt. Die zuletzt bestätigten 32 bestandenen Tests beziehen sich auf einen älteren Code-Stand. Expo-SQLite und Smartphone sind noch offen; automatische Löschung und Quarantänebewegungen bleiben deaktiviert.
