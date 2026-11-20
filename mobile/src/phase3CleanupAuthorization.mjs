@@ -8,6 +8,8 @@ export function authorizeLocalFileCleanup({householdId,path,selectedRetention,re
   return Object.freeze({authorized:false,reason:'invalid_selection'});
  if(!Array.isArray(retention)||!Array.isArray(documents)||!Array.isArray(filenames))
   return Object.freeze({authorized:false,reason:'incomplete_inventory'});
+ if(filenames.filter(name=>name===path).length!==1)
+  return Object.freeze({authorized:false,reason:'ambiguous_file_inventory'});
  const matches=retention.filter(item=>item?.relative_path===path&&item?.household_id===householdId);
  if(matches.length!==1||!sameRetentionSnapshot(matches[0],selectedRetention))
   return Object.freeze({authorized:false,reason:'changed_retention'});
