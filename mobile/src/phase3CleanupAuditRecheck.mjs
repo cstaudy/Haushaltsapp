@@ -1,4 +1,5 @@
 import {sameRetentionSnapshot} from './phase3RetentionSnapshot.mjs';
+import {hasValidCleanupFileMetadata} from './phase3CleanupFileMetadata.mjs';
 
 // Diagnostic-only consistency check after reading and hashing local file bytes.
 // No lock is held; a positive result must never authorize a move or deletion.
@@ -9,6 +10,8 @@ export function isCleanupAuditStillCurrent({beforeEntry,afterInventory,beforeDec
  if(!Array.isArray(rows)||!Number.isSafeInteger(beforeEntry.household_id)||
     beforeEntry.household_id<=0||afterInventory.householdId!==beforeEntry.household_id||
     typeof beforeEntry.relative_path!=='string'||
+    !hasValidCleanupFileMetadata(beforeEntry.relative_path,beforeEntry.sha256,beforeEntry.mime_type)||
+    beforeEntry.snapshot_complete!==1||
     beforeDecision.path!==beforeEntry.relative_path||
     beforeDecision.action!=='keep_original'&&beforeDecision.action!=='keep_quarantine')return false;
  const matches=rows.filter(row=>row?.relative_path===beforeEntry.relative_path);
