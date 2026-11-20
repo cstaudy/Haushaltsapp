@@ -171,6 +171,8 @@ async function inspectLocalStorage(){
   // A file at the expected directory path is not a readable directory.
   // Preserve the diagnostic warning instead of failing before the audit starts.
   const filenames=info.exists&&info.isDirectory?await FileSystem.readDirectoryAsync(folder):[];
+  const folderWarning=!info.exists?'Originalordner fehlt – Dateibestand nicht verifizierbar':
+   !info.isDirectory?'Originalpfad ist kein Ordner – Dateibestand nicht verifizierbar':null;
   const documents=await listLocalDocuments(household);
   const audit=auditLocalReceiptInventory({householdId:household,filenames,documents});
   const retention=await listLocalDocumentRetention(household);
@@ -247,7 +249,7 @@ async function inspectLocalStorage(){
    }
   }
   Alert.alert('Speicherprüfung (nur lesen)',
-   'Dateien: '+audit.files_found+'\\nIn der Datenbank referenziert: '+audit.referenced_files+'\\nOhne Datenbankeintrag: '+audit.unreferenced.length+'\\nReferenz ohne Datei: '+audit.missing.length+'\\nMit SHA-256: '+audit.hashed_documents+'\\nOhne SHA-256: '+audit.unhashed_documents+'\\nUngültige Dateipfade: '+audit.invalid_references.length+'\\nHaushaltsfremde Dateipfade: '+audit.foreign_references.length+'\\n30-Tage-Frist erreicht (nur Vorschau): '+retentionReport.eligible.length+'\\nNoch in Aufbewahrung: '+retentionReport.waiting.length+'\\nGesperrte Aufräumfälle: '+retentionReport.blocked.length+'\\nJournalprüfung: '+cleanupSummary+'\\n\\nEs wurde nichts verändert. Automatisches Löschen ist noch nicht aktiviert.');
+   (folderWarning?'WARNUNG: '+folderWarning+'\\n':'')+'Dateien: '+audit.files_found+'\\nIn der Datenbank referenziert: '+audit.referenced_files+'\\nOhne Datenbankeintrag: '+audit.unreferenced.length+'\\nReferenz ohne Datei: '+audit.missing.length+'\\nMit SHA-256: '+audit.hashed_documents+'\\nOhne SHA-256: '+audit.unhashed_documents+'\\nUngültige Dateipfade: '+audit.invalid_references.length+'\\nHaushaltsfremde Dateipfade: '+audit.foreign_references.length+'\\n30-Tage-Frist erreicht (nur Vorschau): '+retentionReport.eligible.length+'\\nNoch in Aufbewahrung: '+retentionReport.waiting.length+'\\nGesperrte Aufräumfälle: '+retentionReport.blocked.length+'\\nJournalprüfung: '+cleanupSummary+'\\n\\nEs wurde nichts verändert. Automatisches Löschen ist noch nicht aktiviert.');
  }catch(e){Alert.alert('Speicherprüfung',e.message)}
 }
 async function inspectOrphanReceipts(){
