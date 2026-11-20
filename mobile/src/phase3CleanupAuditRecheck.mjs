@@ -1,0 +1,21 @@
+import {sameRetentionSnapshot} from './phase3RetentionSnapshot.mjs';
+
+// Diagnostic-only consistency check after reading and hashing local file bytes.
+// No lock is held; a positive result must never authorize a move or deletion.
+export function isCleanupAuditStillCurrent({beforeEntry,afterInventory,beforeDecision,afterDecisions}={}){
+ if(!beforeEntry||!afterInventory||afterInventory.read_only!==true||
+    !beforeDecision||!Array.isArray(afterDecisions))return false;
+ const rows=afterInventory.journal;
+ if(!Array.isArray(rows)||!Number.isSafeInteger(beforeEntry.household_id)||
+    typeof beforeEntry.relative_path!=='string')return false;
+ const matches=rows.filter(row=>row?.relative_path===beforeEntry.relative_path);
+ if(matches.length!==1)return false;
+ const afterEntry=matches[0];
+ if(afterEntry.household_id!==beforeEntry.household_id||
+    !sameRetentionSnapshot(afterEntry,beforeEntry)||
+    afterEntry.state!==beforeEntry.state||
+    afterEntry.snapshot_complete!==beforeEntry.snapshot_complete)return false;
+ const decisions=afterDecisions.filter(row=>row?.path===beforeEntry.relative_path);
+ return decisions.length===1&&decisions[0].action===beforeDecision.action&&
+  decisions[0].reason===beforeDecision.reason;
+}
