@@ -1,0 +1,13 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {assessPhase4Readiness,PHASE4_REQUIRED_CHECKS} from './phase4ReadinessGate.mjs';
+const sha='a'.repeat(40);
+const evidence={commit:sha,reference:'local-test-report-001'};
+const complete=()=>Object.fromEntries(PHASE4_REQUIRED_CHECKS.map(k=>[k,{status:'passed',evidence}]));
+test('missing checks are blocked by default',()=>{const r=assessPhase4Readiness({headSha:sha,checks:{}});assert.equal(r.ready_for_review,false);assert.equal(r.blockers.length,PHASE4_REQUIRED_CHECKS.length);assert.equal(r.can_deploy,false);assert.equal(r.can_migrate,false)});
+test('failed or blocked check prevents readiness',()=>{for(const status of ['failed','blocked','not_run']){const checks=complete();checks.backend_tests={status};assert.equal(assessPhase4Readiness({headSha:sha,checks}).ready_for_review,false)}});
+test('only complete current-SHA evidence can pass readiness review',()=>{const r=assessPhase4Readiness({headSha:sha,checks:complete()});assert.equal(r.ready_for_review,true);assert.equal(r.can_deploy,false);assert.equal(r.requires_manual_approval,true)});
+test('stale or missing evidence is rejected',()=>{for(const ev of [undefined,{...evidence,commit:'b'.repeat(40)},{...evidence,reference:''}]){const checks=complete();checks.backend_tests={status:'passed',evidence:ev};assert.throws(()=>assessPhase4Readiness({headSha:sha,checks}),/Prüfnachweis/)}});
+test('rejects unknown check and malformed contexts',()=>{assert.throws(()=>assessPhase4Readiness({headSha:sha,checks:{unrecognized:{status:'passed',evidence}}}),/Unbekannte/);assert.throws(()=>assessPhase4Readiness({headSha:'bad',checks:{}}),/Freigabekontext/)});
+test('result cannot be mutated',()=>{const r=assessPhase4Readiness({headSha:sha,checks:{}});assert.ok(Object.isFrozen(r));assert.ok(Object.isFrozen(r.blockers));assert.ok(Object.isFrozen(r.checks));assert.ok(Object.isFrozen(r.checks[0]))});
+test('non-passing evidence is rejected',()=>{assert.throws(()=>assessPhase4Readiness({headSha:sha,checks:{backend_tests:{status:'failed',evidence}}}),/Freigabenachweis/)});
