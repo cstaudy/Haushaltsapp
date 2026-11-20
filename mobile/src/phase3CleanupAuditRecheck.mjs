@@ -13,13 +13,15 @@ export function isCleanupAuditStillCurrent({beforeEntry,afterInventory,beforeDec
     !hasValidCleanupFileMetadata(beforeEntry.relative_path,beforeEntry.sha256,beforeEntry.mime_type)||
     !beforeEntry.relative_path.startsWith(String(beforeEntry.household_id)+'_')||
     beforeEntry.snapshot_complete!==1||
+    !Number.isSafeInteger(beforeEntry.id)||beforeEntry.id<=0||
     beforeDecision.path!==beforeEntry.relative_path||
     typeof beforeDecision.reason!=='string'||beforeDecision.reason.length===0||
     beforeDecision.action!=='keep_original'&&beforeDecision.action!=='keep_quarantine')return false;
  const matches=rows.filter(row=>row?.relative_path===beforeEntry.relative_path);
  if(matches.length!==1)return false;
  const afterEntry=matches[0];
- if(afterEntry.household_id!==beforeEntry.household_id||
+ if(afterEntry.id!==beforeEntry.id||
+    afterEntry.household_id!==beforeEntry.household_id||
     !sameRetentionSnapshot(afterEntry,beforeEntry)||
     afterEntry.state!==beforeEntry.state||
     afterEntry.snapshot_complete!==beforeEntry.snapshot_complete)return false;
