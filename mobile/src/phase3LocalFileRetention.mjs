@@ -9,14 +9,18 @@ export function evaluateLocalFileRetention({householdId,filenames,documents,rete
  const unknownReferences=documents.some(d=>!d||typeof d.relative_path!=='string');
  const references=new Set(documents.filter(d=>typeof d?.relative_path==='string').map(d=>d.relative_path));
  const files=new Set(filenames);
- const seen=new Set();
+ // Count every row first: a later duplicate must invalidate the first candidate too.
+ const counts=new Map();
+ for(const item of retention){
+  if(item?.household_id!==householdId||typeof item.relative_path!=='string')continue;
+  counts.set(item.relative_path,(counts.get(item.relative_path)||0)+1);
+ }
  const eligible=[],waiting=[],blocked=[];
  for(const item of retention){
   if(item?.household_id!==householdId)continue;
   const path=item.relative_path;
   if(typeof path!=='string'||!SAFE.test(path)||!path.startsWith(prefix)){blocked.push({path:path??null,reason:'invalid_path'});continue}
-  if(seen.has(path)){blocked.push({path,reason:'duplicate_retention'});continue}
-  seen.add(path);
+  if(counts.get(path)!==1){blocked.push({path,reason:'duplicate_retention'});continue}
   if(unknownReferences){blocked.push({path,reason:'incomplete_references'});continue}
   if(references.has(path)){blocked.push({path,reason:'referenced'});continue}
   if(!files.has(path)){blocked.push({path,reason:'missing'});continue}
