@@ -35,7 +35,7 @@
     let t,req,value,settled=false;
     const finish=e=>{if(settled)return;settled=true;db.close();if(e)reject(e);else resolve(value)};
     try{
-     t=db.transaction(STORE,mode);req=run(t.objectStore(STORE));
+     t=db.transaction(STORE,mode);req=run(t.objectStore(STORE),t);
      req.onsuccess=()=>{value=req.result};
      req.onerror=()=>{};
      t.oncomplete=()=>finish();
@@ -49,9 +49,9 @@
   async function transition(id,status){
    if(typeof id!=='string'||!ID.test(id)||status!=='cleanup')throw Error('Ungültiger Journal-Übergang');
    // The read+write must happen inside the SAME readwrite transaction.
-   await tx('readwrite',s=>{
+   await tx('readwrite',(s,t)=>{
     const req=s.get(KEY);
-    req.onsuccess=()=>{const old=req.result;if(!old||old.id!==id||old.status!=='pending'){try{req.transaction.abort()}catch(_){}return}old.status='cleanup';s.put(old,KEY)};
+    req.onsuccess=()=>{const old=req.result;if(!old||old.id!==id||old.status!=='pending'){t.abort();return}old.status='cleanup';s.put(old,KEY)};
     return req;
    });
   }
