@@ -102,3 +102,9 @@ Grenzen: Die mobile App muss zusätzlich mit echten iOS-/Android-Dateien geprüf
 `mobile/App.js` sperrt nun parallele Aufrufe von `importDocument()` mit `documentImportBusyRef`. Der Ref wird auch bei Fehlern über `finally` zurückgesetzt. Der Datenbank-Commit wird explizit vor dem UI-Refresh als erfolgreich markiert; ein Fehler beim Aktualisieren der Anzeige darf danach nicht dazu führen, dass die bereits referenzierte Datei wieder gelöscht wird. Diese Änderung schützt gegen doppelte Tippaktionen und einen Post-Commit-Bereinigungsfehler.
 
 Offen bleiben insbesondere Wiederanlauf nach Prozessabbruch, atomarer Datei-/SQLite-Commit, die vollständige Mein-Speicher-Oberfläche, iOS-/Android-Verifikation und die Ausführung der gesamten Testsuite. Keine GitHub Actions oder produktiven Migrationen ausgelöst.
+
+## Erste sichtbare Oberfläche: Mehr → Mein Speicher
+
+`mobile/App.js` enthält nun die Unterseite `storage`, erreichbar über `Mehr → Mein Speicher`. Sie zeigt die Zahl der lokalen `local_documents`-Einträge des aktuell gewählten Haushalts, den Haushaltsnamen, einen Link zur bestehenden Dokumentverwaltung und eine ehrliche Kennzeichnung der noch nicht verfügbaren Sicherungs-/Wiederherstellungsfunktionen. Die Anzeige behauptet bewusst **keine vollständige Speicherinventur**: Buchungsbelege aus anderen Tabellen und weitere lokale Daten sind noch nicht erfasst. Es gibt hier noch keine Export-, Import- oder Löschfunktion.
+
+Die Änderung wurde über GitHub in den Draft-Branch geschrieben; vollständige Expo-/Node-Tests und Gerätetests stehen aus. Die Seite ist ein nutzbarer Navigations- und Informationsschritt, **keine Freigabe von Phase 3**.
