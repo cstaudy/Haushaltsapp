@@ -1,5 +1,7 @@
 # Entwicklungsplan – geschlossener iPhone-Pilot
 
+> **Erster ausgeführter Testlauf 20.11.2026:** [PHASE1-RECOVERY-KOMPOSITION-LOKALER-TESTLAUF.md](PHASE1-RECOVERY-KOMPOSITION-LOKALER-TESTLAUF.md): Sieben Kompositions-Tests mit Node.js 22.16.0 in lokal rekonstruierter Kopie **7/7 bestanden**. Kein byteidentischer Checkout/CI-Nachweis, keine echte IndexedDB-/Browser-Abnahme. Vollständige Suite offen.
+
 > **Restore-Fehler-Sperre 20.11.2026:** [PHASE1-RESTORE-FEHLER-STARTPRUEFUNG.md](PHASE1-RESTORE-FEHLER-STARTPRUEFUNG.md): Jeder fehlgeschlagene V2-Restore sperrt weitere Restores bis zur erneut erfolgreichen Start-Recovery (`0bb83dc3`), Integrationstest angepasst (`4ab590d3`). **Nicht ausgeführt**, Browser-Startup-Gate und echte IndexedDB-Abnahme offen.
 
 > **Strikte Dokumentmetadaten 20.11.2026:** [PHASE1-STRICT-DOKUMENTMETADATEN-V2.md](PHASE1-STRICT-DOKUMENTMETADATEN-V2.md): V2-Recovery verlangt nun verpflichtend gehashte Dokumentmetadaten (`5ff35745`, `022cc832`); drei Manifesttests ergänzt (`f8c0a8f5`) und Kompositionsprüfung erweitert (`49bd0a63`). **Tests noch nicht ausgeführt.** Browser-/CI-/iPhone-Abnahme offen.
