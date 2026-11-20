@@ -35,3 +35,23 @@ test('invalid household and transaction reject without SQL',async()=>{
  await assert.rejects(readCleanupAuditRows({},1),/Transaktion/);
  await assert.rejects(readCleanupAuditRows({getAllAsync:async()=>[]},0),/Haushalt/);
 });
+
+test('malformed rows from any SELECT never become a read-only inventory',async()=>{
+ const queries=Object.values(CLEANUP_AUDIT_SELECT);
+ for(let i=0;i<queries.length;i++){
+  for(const bad of [null,{},[],{household_id:0,relative_path:'1_1_abcdef.pdf'},
+   {household_id:1,relative_path:''},{household_id:1,relative_path:null}]){
+   const tx={getAllAsync:async sql=>sql===queries[i]?[bad]:[]};
+   await assert.rejects(readCleanupAuditRows(tx,1),/Ungültige SQLite-Inventurzeile/);
+  }
+ }
+});
+test('valid row shapes preserve cross-household evidence',async()=>{
+ const row={household_id:2,relative_path:'1_1000_abcdef.pdf'};
+ const tx={getAllAsync:async()=>[{...row}]};
+ const inventory=await readCleanupAuditRows(tx,1);
+ assert.equal(inventory.read_only,true);
+ assert.equal(inventory.journal[0].household_id,2);
+ assert.equal(inventory.retention[0].household_id,2);
+ assert.equal(inventory.documents[0].household_id,2);
+});
