@@ -27,3 +27,9 @@ test('cross-household references block cleanup candidates',()=>{
  assert.equal(r.eligible.length,0);
  assert.equal(r.blocked[0].reason,'referenced');
 });
+
+test('incomplete reference inventory blocks all cleanup candidates',()=>{
+ const result=run({documents:[{household_id:1,relative_path:null}]});
+ assert.deepEqual(result.eligible,[]);
+ assert.deepEqual(result.blocked,[{path:name,reason:'incomplete_references'}]);
+});
