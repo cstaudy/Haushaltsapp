@@ -122,5 +122,11 @@ Stand: 21.11.2026 · **Entwicklungsprototyp; keine Freigabe für echte Finanzdat
 - **NOT_RUN:** Kein vollständiger Node-/SQLite-/Expo-/Gerätetest ausgeführt; nur synthetische Daten.
 - Nächster Schritt: beide Tests lokal mit Node 22 ausführen und danach Prozessabsturz/Neustart auf Gerät prüfen. [Kontenstatus](funktionen/konten.md).
 
+## Crash-Recovery: gezielte Ausführung und Testadapter-Korrektur (21.11.2026)
+- Fehler in `mobile/scripts/offlineQueueRevocationIntegration.test.mjs` korrigiert: `addHouseholdEntry` erhält Haushalt-ID als erstes und Payload als zweites Argument.
+- Danach **3/3 isolierte V8-Laufzeitprüfungen bestanden**, mit dem echten `pendingSync.js`-Funktionskörper und flüchtigen Speicher-/API-Adaptern: verlorene Antwort, Receipt-Wiederherstellung ohne Doppel-POST, Rechteentzug vor Replay.
+- **Weiter NOT_RUN:** komplette Node-Testdateien, echte Backend-SQLite-Integration, Expo-/SecureStore-Gerätetest. Kein erreichbarer GitHub-Checkout im Container. [Kontenstatus](funktionen/konten.md).
+- Nächster Schritt: Node-22-Testdateien im Repository-Checkout ausführen und den tatsächlichen Prozessabsturz zwischen SecureStore-Staging, SQLite-Insert und Server-Receipt auf einem Testgerät simulieren.
+
 ## Nächster Schritt
 Dokumentation und Querverweise abschließend konsolidieren; dann die vollständige Node-/SQLite-/Backend-Suite auf einem verfügbaren Checkout ausführen. GitHub Actions erst nach tatsächlicher Kontingentprüfung und gezielter Workflow-Vereinfachung verwenden.
