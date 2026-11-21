@@ -963,3 +963,39 @@ test('restart clears orphaned conflict after failure between queue deletion and 
  assert.equal((await after.queue.listSyncConflicts(owner)).length,0);
  assert.equal(after.writes(),0);
 });
+
+test('cleanup marker failure after conflict removal retries idempotently after restart',async()=>{
+ const f=fixture();
+ const request='conflict_cleanup_retry_123456789';
+ await f.queue.enqueuePending(owner,'personal',null,{request_id:request,amount_cents:100});
+ f.conflicts.set(request,{request_id:request,owner,kind:'personal'});
+ f.setCleanupMarkerDeleteFailure(true);
+ await assert.rejects(()=>f.queue.removePending(owner,request));
+ assert.equal(f.rows.has(request),false);
+ assert.equal(f.secrets.has('pending_'+request),false);
+ assert.equal(f.conflicts.has(request),false);
+ assert.equal(f.cleanup.get(request)?.owner,owner);
+ const after=f.restart();
+ assert.equal(await after.queue.reconcileReceipts(owner,after.api),0);
+ assert.equal(after.cleanup.has(request),false);
+ assert.equal((await after.queue.listSyncConflicts(owner)).length,0);
+ assert.equal(after.writes(),0);
+});
+test('SecureStore deletion failure retains conflict and cleanup ownership until retry',async()=>{
+ const f=fixture();
+ const request='conflict_secret_retry_123456789';
+ await f.queue.enqueuePending(owner,'personal',null,{request_id:request,amount_cents:100});
+ f.conflicts.set(request,{request_id:request,owner,kind:'personal'});
+ f.setSecretDeleteFailureKey('pending_'+request);
+ await assert.rejects(()=>f.queue.removePending(owner,request));
+ assert.equal(f.rows.has(request),false);
+ assert.equal(f.secrets.has('pending_'+request),true);
+ assert.equal(f.conflicts.has(request),true);
+ assert.equal(f.cleanup.get(request)?.owner,owner);
+ const after=f.restart();
+ assert.equal(await after.queue.reconcileReceipts(owner,after.api),0);
+ assert.equal(after.cleanup.has(request),false);
+ assert.equal(after.secrets.has('pending_'+request),false);
+ assert.equal((await after.queue.listSyncConflicts(owner)).length,0);
+ assert.equal(after.writes(),0);
+});
