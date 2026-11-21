@@ -270,5 +270,11 @@ Stand: 21.11.2026 · **Entwicklungsprototyp; keine Freigabe für echte Finanzdat
 - **NOT_RUN:** regulärer Node-22-Testlauf und echte Expo-SQLite-/SecureStore-Gerätetests. [Kontenstatus](funktionen/konten.md).
 - Nächster Schritt: `cd mobile && npm run test:offline-rebase` im Node-22-Checkout ausführen und Crash-Grenzen bei Staging-/Cleanup-Marker-Löschung mit echter Expo-SQLite-/SecureStore-Instanz auf Testgerät prüfen.
 
+## Crash-Grenzen der Cleanup-Wiederherstellung (21.11.2026)
+- `mobile/scripts/offlineQueueRevocationIntegration.test.mjs`: zwei zusätzliche Fehler-Injektionstests für (a) bereits gelöschten SecureStore-Payload mit noch vorhandener SQLite-Cleanup-Markierung und (b) fehlgeschlagenes Löschen der eigenen Staging-Markierung vor der Bereinigung. Beide Szenarien werden nach simuliertem Neustart ohne erneuten POST abgeschlossen.
+- **53/53 Prüfungen im isolierten V8-Harness bestanden** (49 Queue-Integrationstests, 4 statische UI-Checks); keine weitere Produktionsänderung nötig.
+- **NOT_RUN:** regulärer Node-22-Testlauf und echte Expo-SQLite-/SecureStore-/Gerätetests. [Kontenstatus](funktionen/konten.md).
+- Nächster Schritt: `cd mobile && npm run test:offline-rebase` auf einem Node-22-Checkout ausführen und die Löschfehler an den gleichen Crash-Grenzen auf einem Testgerät überprüfen.
+
 ## Nächster Schritt
 Dokumentation und Querverweise abschließend konsolidieren; dann die vollständige Node-/SQLite-/Backend-Suite auf einem verfügbaren Checkout ausführen. GitHub Actions erst nach tatsächlicher Kontingentprüfung und gezielter Workflow-Vereinfachung verwenden.
