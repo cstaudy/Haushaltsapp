@@ -631,6 +631,11 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - Statische Regressionstests in `refreshRaceWiring.test.mjs` und `voiceQueryWiring.test.mjs` aktualisiert (Commits `45f10fb`, `ed4b3ac`). **Tests NOT_RUN**; Expo-/Geräte-E2E offen. Weitere formularspezifische Zustände separat prüfen. Abnahmeplan Commit `55f66f5`.
 - Nur Entwicklungsbranch, kein Merge, kein Cloud-Build, keine Veröffentlichung.
 
+### V78 – Haushaltswechsel setzt auch konto- und haushaltsgebundene Entwürfe zurück (21.11.2026)
+- `mobile/App.js`: vor `setHousehold(next)` zusätzlich 22 Reset-Anweisungen für Buchungsformular, Kontozuordnung, Umbuchung, Sparziel- und Dokumentauswahl, Bearbeitungszustände, Operationsschlüssel und Navigation zur neutralen Übersicht (Commit `063c46c`). Bereits laufende DB-Schreibvorgänge werden dadurch nicht abgebrochen.
+- `refreshRaceWiring.test.mjs` um Regression für diese 22 Anweisungen erweitert (Commit `02833c4`). In `voiceQueryWiring.test.mjs` veraltete direkte `setReport`-Annahme an `updateIfCurrent(setReport,...)` angepasst (Commit `0b09b34`). **Node-Tests NOT_RUN**, Expo-/SQLite-/Geräte-E2E offen. Abnahmeplan Commit `15e75b9`.
+- Nur Entwicklungsbranch; kein Merge, kein Cloud-Build, keine Veröffentlichung.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
