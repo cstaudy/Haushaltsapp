@@ -200,5 +200,11 @@ Stand: 21.11.2026 · **Entwicklungsprototyp; keine Freigabe für echte Finanzdat
 - **NOT_RUN:** regulärer Node-22-Testlauf, echte SQLite-/SecureStore-Geräteintegration. [Kontenstatus](funktionen/konten.md).
 - Nächster Schritt: vollständige Node-22-Tests lokal ausführen und SecureStore-/SQLite-Crash-Recovery auf Testgerät prüfen; keine GitHub Actions ohne Freigabe.
 
+## Manuelles Rebase mit dauerhaftem Cleanup-Auftrag (21.11.2026)
+- `mobile/src/pendingSync.js` schreibt in `replacePending()` den kontogebundenen Cleanup-Auftrag für die alte Kennung innerhalb der SQLite-Transaktion, prüft dessen Eigentümer und verarbeitet die SecureStore-Löschung über den wiederaufnehmbaren Cleanup-Pfad. Neue Kennung wird auch innerhalb der Transaktion gegen offene Cleanup-Aufträge geprüft.
+- Zwei neue Tests: SecureStore-Fehler nach Rebase mit Wiederaufnahme nach Modul-Neustart; fremder Cleanup-Auftrag blockiert Rebase.
+- **33/33 Tests der Integrationstestdatei im isolierten V8-Harness bestanden.** **NOT_RUN:** regulärer Node-22-Lauf, echte SQLite-Transaktions-Rollbacks und Geräte-/SecureStore-Tests. [Kontenstatus](funktionen/konten.md).
+- Nächster Schritt: echte Node-22-Tests auf Checkout ausführen, anschließend SQLite-Rollback- und SecureStore-Neustartszenarien auf Testgerät prüfen.
+
 ## Nächster Schritt
 Dokumentation und Querverweise abschließend konsolidieren; dann die vollständige Node-/SQLite-/Backend-Suite auf einem verfügbaren Checkout ausführen. GitHub Actions erst nach tatsächlicher Kontingentprüfung und gezielter Workflow-Vereinfachung verwenden.
