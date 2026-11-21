@@ -389,6 +389,33 @@ function changeHousehold(next){
  setPartnerJointAmount('');
  setModuleChoices({});
  setVoiceQueryMetric(null);
+ // Clear additional household-bound form fields and suggestions, not just loaded lists.
+ setMerchants([]);
+ setEntryType('expense');
+ setCategory(categories[0]?.id??null);
+ setBudgetCategory(categories[0]?.id??null);
+ setBudgetAmount('');
+ setJointCategory('');
+ setJointBudgetAmount('');
+ setSavingsName('');
+ setSavingsTarget('');
+ setSavingsOpening('');
+ setSavingsMonthly('');
+ setBankName('');
+ setAccountName('');
+ setAccountBalance('');
+ setCostName('');
+ setCostAmount('');
+ setCostDay('1');
+ setLoanName('');
+ setLoanRemaining('');
+ setLoanPayment('');
+ setLoanDay('1');
+ setLoanTerm('');
+ setLoanInterest('');
+ setLoanStart('');
+ setDocumentType('receipt');
+ setVoiceCategoryWarning(null);
  setSharedDraft(null);
  setDocumentPreview(null);
  // Selected IDs and drafts belong to the previous household; never reuse them.
