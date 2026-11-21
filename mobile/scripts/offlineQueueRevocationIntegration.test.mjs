@@ -287,3 +287,42 @@ test('real access gate rejects duplicate household membership records before rep
  assert.equal(await f.queue.countPending(owner),1);
  assert.equal(f.writes(),0);
 });
+
+test('receipt reconciliation is owner-scoped across module restart',async()=>{
+ const before=fixture();
+ const otherOwner='other-user-synthetic';
+ const otherId='other_offline_request_1234567890';
+ await before.queue.enqueuePending(owner,'household','A',payload);
+ await before.queue.enqueuePending(otherOwner,'household','A',{...payload,request_id:otherId});
+ const after=before.restart();
+ const requested=[];
+ after.api.getSyncReceipts=async ids=>{
+  requested.push([...ids]);
+  return {acknowledged:ids.filter(key=>key===id)};
+ };
+ let posts=0;
+ after.api.addHouseholdEntry=async()=>{posts++};
+ const result=await after.queue.syncPending(owner,after.api);
+ assert.equal(result.error,null);
+ assert.equal(await after.queue.countPending(owner),0);
+ assert.equal(await after.queue.countPending(otherOwner),1);
+ assert.equal(after.secrets.has('pending_'+otherId),true);
+ assert.equal(posts,0);
+ assert.equal(requested.length,1);
+ assert.deepEqual(Array.from(requested[0]),[id],'only active owner request IDs may be queried');
+});
+test('receipt returned for another account fails closed and retains both owners',async()=>{
+ const f=fixture();
+ const otherOwner='other-user-synthetic';
+ const otherId='other_offline_request_1234567890';
+ await f.queue.enqueuePending(owner,'household','A',payload);
+ await f.queue.enqueuePending(otherOwner,'household','A',{...payload,request_id:otherId});
+ f.api.getSyncReceipts=async()=>({acknowledged:[otherId]});
+ const result=await f.queue.syncPending(owner,f.api);
+ assert.equal(result.error.kind,'receipts');
+ assert.equal(await f.queue.countPending(owner),1);
+ assert.equal(await f.queue.countPending(otherOwner),1);
+ assert.equal(f.secrets.has('pending_'+id),true);
+ assert.equal(f.secrets.has('pending_'+otherId),true);
+ assert.equal(f.writes(),0);
+});
