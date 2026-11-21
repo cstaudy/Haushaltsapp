@@ -219,5 +219,11 @@ Stand: 21.11.2026 · **Entwicklungsprototyp; keine Freigabe für echte Finanzdat
 - **37/37 Tests der Integrationstestdatei im isolierten V8-Harness bestanden.** **NOT_RUN:** regulärer Node-22-Testlauf, reale SQLite-/SecureStore-Transaktionen und App-Neustarts auf Testgerät. [Kontenstatus](funktionen/konten.md).
 - Nächster Schritt: vollständigen Node-22-Testlauf auf lokalem Checkout durchführen; anschließend echte Geräte-/Prozessabbruchtests an den SQLite-/SecureStore-Grenzen. Keine Actions oder Deployments ohne Freigabe.
 
+## Staging-/Cleanup-Kollisionen blockiert (21.11.2026)
+- `mobile/src/pendingSync.js` `recoverStagedUnlocked()` verhindert die Wiederherstellung einer SQLite-Queue-Zeile, wenn ihre Request-ID bereits durch `pending_secure_cleanup` reserviert ist. Auch fremde Konten können dadurch keine Cleanup-reservierte ID reaktivieren.
+- Zwei neue Regressionstests; **39/39 Tests der Integrationstestdatei im isolierten V8-Harness bestanden**.
+- **NOT_RUN:** regulärer Node-22-Lauf, echte SQLite-/SecureStore-Integration und Gerätetests. Persistierte widersprüchliche Marker bleiben absichtlich erhalten und erfordern Prüfung. [Kontenstatus](funktionen/konten.md).
+- Nächster Schritt: Node-22-Testlauf auf Checkout und reale App-Neustarts/Transaktionsfehler auf Testgerät verifizieren; keine Actions/Deployments ohne Freigabe.
+
 ## Nächster Schritt
 Dokumentation und Querverweise abschließend konsolidieren; dann die vollständige Node-/SQLite-/Backend-Suite auf einem verfügbaren Checkout ausführen. GitHub Actions erst nach tatsächlicher Kontingentprüfung und gezielter Workflow-Vereinfachung verwenden.
