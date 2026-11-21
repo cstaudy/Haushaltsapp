@@ -22,3 +22,11 @@ Stand: 21.11.2026 · Entwicklungsprototyp, keine Produktionsfreigabe
 4. Datenmigration erst nach Nutzerentscheidung und überprüfbarem Backup/Restore.
 
 [Technische Zielarchitektur](../ARCHITEKTUR-KONTEN-UND-SYNC.md) · [Gesamtplan](../GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md)
+
+## Rechteentzug und Offline-Cache – UI-Integration (21.11.2026)
+
+- `mobile/src/authorizedSnapshotGate.mjs` validiert den vollständigen serverautorisierten Snapshot: eindeutige Haushaltskennungen, exakt eine Gruppe pro berechtigtem Haushalt, keine fremden oder fehlenden Gruppen. Bei Fehlern wird **keine** Berechtigung abgeleitet.
+- `mobile/src/SharedHouseholds.js` nutzt diesen Vertrag bei Sitzungswiederherstellung und `reload()`. Wird die ausgewählte Mitgliedschaft beim neuen Snapshot entzogen, werden Haushaltsauswahl, gemeinsame Buchungen, Mitglieder, Konfliktvorschau und Bearbeitungsentwurf verworfen. Persönliche Buchungen bleiben getrennt.
+- `mobile/src/authorizedSnapshotGate.test.mjs`, `cd mobile && npm run test:authorized-snapshot`.
+- **8/8 isolierte V8-Laufzeitprüfungen bestanden**. Vollständiger Node-/Backend-/SQLite-/Gerätetest **NOT_RUN**.
+- **Wichtig:** Der Server muss Rechte weiterhin bei jedem Abruf und Schreibvorgang prüfen. Ein Rechteentzug wird clientseitig erst beim nächsten gültigen Server-Snapshot erkannt. Offline keine unbekannten/alten Mitgliedschaften als gültig behandeln. Ausstehende Offline-Buchungen **nicht** automatisch löschen oder an unberechtigte Haushalte übertragen.
