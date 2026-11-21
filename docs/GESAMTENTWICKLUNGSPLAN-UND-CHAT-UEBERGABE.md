@@ -666,6 +666,11 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - `refreshRaceWiring.test.mjs` um zwei statische Regressionstests erweitert (Commit `edeebad`), Abnahmeplan Commit `e762636`. **Node-Tests NOT_RUN**, Expo-/SQLite-/Geräte-E2E offen. Nächste Priorität: während Haushaltswechsel laufende Datei-/Kamera-Picker und weitere asynchrone Dialoge prüfen.
 - Nur Entwicklungsbranch; kein Merge, kein Cloud-Build, keine Veröffentlichung.
 
+### V85 – Verspätete Kamera-/Dateipicker-Ergebnisse nach Haushaltswechsel ignorieren (21.11.2026)
+- `mobile/App.js`: `chooseDocument` und `chooseEntryReceipt` speichern die Haushaltsgeneration vor dem Picker und verwerfen verspätete Ergebnisse oder Fehlermeldungen, falls die Generation nicht mehr gilt (Commit `226267b`).
+- `refreshRaceWiring.test.mjs` um statische Prüfung beider Picker erweitert (Commit `68ce635`), Abnahmeplan Commit `a01838c`. **Node-Tests NOT_RUN**, Expo-/SQLite-/Geräte-E2E offen. Nächste Priorität: lokale Node-Tests tatsächlich ausführen und weitere asynchrone Haushaltswechselpfade prüfen.
+- Nur Entwicklungsbranch; kein Merge, kein Cloud-Build, keine Veröffentlichung.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
