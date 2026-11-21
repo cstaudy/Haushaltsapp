@@ -15,6 +15,7 @@ import {View} from 'react-native';
 import helper from './src/helper';
 const mainTabs=${JSON.stringify(tabs.map(x=>[x,x,'*']))};
 const subPages=${JSON.stringify(pages)};
+const moreMenu={[[${pages.map(p=>`['${p}','icon','${p}','test']`).join(',')}].filter(([id])=>true)};
 function App(){const page='overview'; return ${[...tabs,...pages].map(p=>`page==='${p}'`).join(' || ')};}
 `;
  writeFileSync(join(root,'App.js'),app);
@@ -23,7 +24,7 @@ function App(){const page='overview'; return ${[...tabs,...pages].map(p=>`page==
 }
 function finding(result,id){return result.findings.find(f=>f.id===id)?.status;}
 test('canonical navigation and imports pass in complete fixture',()=>{
- const {root}=fixture();try{const result=auditAppSurface(root);assert.equal(result.ready,true);assert.equal(result.findings.length,5);}finally{rmSync(root,{recursive:true,force:true});}
+ const {root}=fixture();try{const result=auditAppSurface(root);assert.equal(result.ready,true);assert.equal(result.findings.length,6);}finally{rmSync(root,{recursive:true,force:true});}
 });
 test('missing local import is blocked',()=>{
  const {root,app}=fixture();try{writeFileSync(join(root,'App.js'),app.replace('./src/helper','./src/absent'));assert.equal(finding(auditAppSurface(root),'local-imports'),'BLOCKED');}finally{rmSync(root,{recursive:true,force:true});}
@@ -39,4 +40,10 @@ test('missing page render is blocked',()=>{
 });
 test('missing package metadata blocks safely',()=>{
  const {root}=fixture();try{rmSync(join(root,'package.json'));const result=auditAppSurface(root);assert.equal(result.ready,false);assert.equal(finding(result,'source'),'BLOCKED');}finally{rmSync(root,{recursive:true,force:true});}
+});
+test('unreachable More menu page is blocked',()=>{
+ const {root,app}=fixture();try{
+  writeFileSync(join(root,'App.js'),app.replace("['savings','icon','savings','test']","['other','icon','other','test']"));
+  assert.equal(finding(auditAppSurface(root),'more-menu-reachability'),'BLOCKED');
+ }finally{rmSync(root,{recursive:true,force:true});}
 });
