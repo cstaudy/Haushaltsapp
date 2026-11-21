@@ -137,6 +137,12 @@ export async function replacePending(owner,oldId,kind,householdId,payload){
  assertSameRebasedChange(oldPayload,payload);
  if(await d.getFirstAsync('SELECT id FROM pending WHERE id=?',payload.request_id))throw new Error('Neue Buchungskennung bereits vergeben');
  if(await d.getFirstAsync('SELECT owner FROM pending_secure_cleanup WHERE request_id=?',payload.request_id))throw new Error('Neue Buchungskennung wartet auf geschützte Bereinigung');
+ // Persist a cleanup reservation BEFORE writing the new SecureStore payload.
+ // If the app dies before SQLite commits the new row, recovery can safely
+ // remove the orphan after verifying that no row owns this request ID.
+ await d.runAsync('INSERT OR IGNORE INTO pending_secure_cleanup(request_id,owner) VALUES(?,?)',payload.request_id,owner);
+ const reserved=await d.getFirstAsync('SELECT owner FROM pending_secure_cleanup WHERE request_id=?',payload.request_id);
+ if(!reserved||reserved.owner!==owner)throw new Error('Neue Buchungskennung ist anders zugeordnet');
  await SecureStore.setItemAsync(secretKey(payload.request_id),JSON.stringify(payload));
  // All pending metadata changes are atomic, including across app restarts.
  await d.withTransactionAsync(async()=>{
@@ -150,6 +156,9 @@ export async function replacePending(owner,oldId,kind,householdId,payload){
   const cleanup=await d.getFirstAsync('SELECT owner FROM pending_secure_cleanup WHERE request_id=?',oldId);
   if(!cleanup||cleanup.owner!==owner)throw new Error('Alter Bereinigungsauftrag gehört zu einem anderen Konto');
   await d.runAsync('INSERT INTO pending(id,owner,kind,household_id,payload,created_at) VALUES(?,?,?,?,?,?)',payload.request_id,owner,kind,householdId||null,'',new Date(new Date(original.created_at).getTime()-1).toISOString());
+  // New row is committed with its protected payload: clear its pre-write
+  // cleanup reservation in the SAME SQLite transaction.
+  await d.runAsync('DELETE FROM pending_secure_cleanup WHERE owner=? AND request_id=?',owner,payload.request_id);
   await d.runAsync('DELETE FROM pending WHERE owner=? AND id=?',owner,oldId);
   await d.runAsync('DELETE FROM pending_conflicts WHERE owner=? AND request_id=?',owner,oldId);
  });
