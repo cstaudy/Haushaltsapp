@@ -221,6 +221,12 @@ export async function listAllLocalDocumentPaths(){
  const db=await ensureDocumentsTable();
  return db.getAllAsync('SELECT household_id,relative_path FROM local_documents');
 }
+export async function listAllLocalDocumentRetention(){
+ const db=await ensureDocumentsTable();
+ await ensureLocalDocumentRetentionTable(db);
+ // Read-only global inventory: cross-household path collisions must be visible to the preview.
+ return db.getAllAsync('SELECT household_id,relative_path,removed_at FROM local_document_retention ORDER BY household_id,relative_path');
+}
 export async function listLocalDocumentRetention(householdId){
  const db=await ensureDocumentsTable();
  await ensureLocalDocumentRetentionTable(db);
