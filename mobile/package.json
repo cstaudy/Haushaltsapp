@@ -24,7 +24,7 @@
     "test:startup-recovery": "node --test scripts/startupRecovery.test.mjs",
     "test:voice-entry": "node --test scripts/voiceEntryHandoff.test.mjs",
     "test:voice-category": "node --test src/voiceEntryCategory.test.mjs",
-    "test:voice-query": "node --test src/voiceQueryRange.test.mjs scripts/voiceQueryWiring.test.mjs",
+    "test:voice-query": "node --test src/voiceQueryRange.test.mjs src/nextCalendarDay.test.mjs scripts/voiceQueryWiring.test.mjs",
     "test:booking-date": "node --test src/bookingDate.test.mjs"
   },
   "dependencies": {
