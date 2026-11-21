@@ -20,3 +20,13 @@ test('post-commit warning prevents misleading failed-rebase prompt',()=>{
  assert.match(apply,/Bereinigung offen/);
  assert.match(apply,/Bitte nicht nochmals neu vormerken/);
 });
+
+test('committed rebase with unreadable unrelated queue item hides stale details',()=>{
+ assert.match(apply,/try\{await refreshPending\(\)\}/);
+ assert.match(apply,/catch\{[\s\S]*setPendingItems\(\[\]\)/);
+ assert.match(apply,/setPendingCount\(await countPending\(userId\)\)/);
+ assert.match(apply,/setPendingCount\('unbekannt'\)/);
+ assert.match(apply,/if\(refreshWarning\)/);
+ assert.match(apply,/Warteschlange prüfen/);
+ assert.match(apply,/nicht nochmals neu vormerken/);
+});
