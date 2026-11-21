@@ -714,9 +714,10 @@ test('metadata-only rebase inspection detects committed swap despite unrelated u
  const rebased={...original,request_id:newId,changes:{...original.changes,expected_version:2}};
  await f.queue.enqueuePending(owner,'household_update','A',original);
  await f.queue.enqueuePending(owner,'personal',null,{request_id:'unreadable_request_123456789'});
- f.secrets.delete('pending_unreadable_request_123456789');
  f.setSecretDeleteFailureKey('pending_'+oldId);
  await assert.rejects(()=>f.queue.replacePending(owner,oldId,'household_update','A',rebased));
+ // Another queue payload becomes unreadable after the SQLite swap committed.
+ f.secrets.delete('pending_unreadable_request_123456789');
  await assert.rejects(()=>f.queue.listPending(owner));
  const status=await f.queue.inspectRebaseCommit(owner,oldId,newId);
  assert.equal(status.committed,true);
