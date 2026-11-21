@@ -50,3 +50,19 @@ test('sorts duplicate groups by recoverable bytes and handles empty files',()=>{
   assert.equal(report.fileCount,7);
  }finally{fs.rmSync(dir,{recursive:true,force:true})}
 });
+
+test('counts identical long Markdown lines across distinct documents once',()=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'haushalts-audit-docs-'));
+ try{
+  const repeated='This is a deliberately repeated audit sentence with more than eighty characters for reliable comparison.';
+  fs.writeFileSync(path.join(dir,'a.md'),repeated+'\n'+repeated+'\n');
+  fs.writeFileSync(path.join(dir,'b.md'),'  '+repeated+'  \r\n');
+  fs.writeFileSync(path.join(dir,'c.txt'),repeated+'\n');
+  fs.writeFileSync(path.join(dir,'short.md'),'short\n');
+  const report=JSON.parse(execFileSync(process.execPath,[script,dir],{encoding:'utf8'}));
+  assert.equal(report.documentationOverlap.minimumLineCharacters,80);
+  assert.equal(report.documentationOverlap.repeatedDistinctLines,1);
+  assert.equal(report.documentationOverlap.repeatedCharacters,repeated.length);
+  assert.deepEqual(report.documentationOverlap.topExamples[0].paths,['a.md','b.md']);
+ }finally{fs.rmSync(dir,{recursive:true,force:true})}
+});
