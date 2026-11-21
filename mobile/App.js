@@ -31,7 +31,7 @@ const mainTabs=[['overview','Start','⌂'],['accounts','Konten','▣'],['analysi
 const subPages=['voice-preview','journal','entry','budgets','settings','shared','loans','setup','documents','storage','categories','modules','jointplan','savings'];
 function Heading({children}){return <Text style={styles.heading}>{children}</Text>}
 export default function App(){
-const [ready,setReady]=useState(false),[households,setHouseholds]=useState([]),[household,setHousehold]=useState(null);
+const [ready,setReady]=useState(false),[startupError,setStartupError]=useState(null),[startupBusy,setStartupBusy]=useState(true),[households,setHouseholds]=useState([]),[household,setHousehold]=useState(null);
 const [categories,setCategories]=useState([]),[category,setCategory]=useState(null),[merchants,setMerchants]=useState([]),[merchant,setMerchant]=useState(null),[search,setSearch]=useState(''),[country,setCountry]=useState('AT');
 const [page,setPage]=useState('overview'),[period,setPeriod]=useState('month'),[report,setReport]=useState(null),[detail,setDetail]=useState('standard');
 const [initialMonth]=useState(()=>currentMonthRange());
@@ -62,7 +62,18 @@ const [documentType,setDocumentType]=useState('receipt');
 const [loans,setLoans]=useState([]),[loanName,setLoanName]=useState(''),[loanRemaining,setLoanRemaining]=useState(''),[loanPayment,setLoanPayment]=useState(''),[loanDay,setLoanDay]=useState('1'),[setupStep,setSetupStep]=useState(0);
 const [accounts,setAccounts]=useState([]),[costs,setCosts]=useState([]),[bankName,setBankName]=useState(''),[accountName,setAccountName]=useState(''),[accountBalance,setAccountBalance]=useState(''),[costName,setCostName]=useState(''),[costAmount,setCostAmount]=useState(''),[costDay,setCostDay]=useState('1');
 const [entryType,setEntryType]=useState('expense'),[amount,setAmount]=useState(''),[description,setDescription]=useState(''),[budgetCategory,setBudgetCategory]=useState(null),[budgetAmount,setBudgetAmount]=useState('');
-useEffect(()=>{(async()=>{await initDatabase();await migrateV02();await ensureLoanDetails();const db=await getDb();const hs=await db.getAllAsync('SELECT * FROM households ORDER BY id');const cs=await db.getAllAsync('SELECT * FROM categories WHERE parent_id IS NULL ORDER BY name');setHouseholds(hs);setCategories(cs);setAllCategories(await listCategories());setHousehold(hs[0]?.id);setCategory(cs[0]?.id);setBudgetCategory(cs[0]?.id);setReady(true)})().catch(e=>Alert.alert('Startfehler',e.message))},[]);
+async function initializeApp(){
+ setStartupBusy(true);
+ setStartupError(null);
+ try{
+  await initDatabase();await migrateV02();await ensureLoanDetails();const db=await getDb();const hs=await db.getAllAsync('SELECT * FROM households ORDER BY id');const cs=await db.getAllAsync('SELECT * FROM categories WHERE parent_id IS NULL ORDER BY name');setHouseholds(hs);setCategories(cs);setAllCategories(await listCategories());setHousehold(hs[0]?.id);setCategory(cs[0]?.id);setBudgetCategory(cs[0]?.id);setReady(true)
+ }catch(e){
+  setStartupError(e instanceof Error?e.message:String(e));
+ }finally{
+  setStartupBusy(false);
+ }
+}
+useEffect(()=>{initializeApp()},[]);
 async function refresh(){if(!household)return;try{setReport(await getPeriodReport(household,period,appliedStart,appliedEnd));if(period==='custom')setComparison(await getExpenseComparison(household,appliedStart,appliedEnd,comparisonMode));else setComparison(null);setDetail(await getDetailLevel(household));setAccounts(await listFinancialAccounts(household));setCosts(await listRecurringCosts(household));setLoans(await listLoans(household));setSavingsGoals(await listSavingsGoals(household));setSavingsHistory(await listAllSavingsDeposits(household));setStoredDocuments(await listLocalDocuments(household));setReceiptExpenses(await listReceiptExpenses(household));setBookingJournal(await listBookingJournal(household));setAccountBookingLinks(await listAccountBookingLinks(household));setAccountTransfers(await listAccountTransfers(household));setBalanceAdjustments(await listBalanceAdjustments(household));const jp=await getJointPlan(household);setJointPlan(jp);setMyJointAmount((jp.myContributionCents/100).toFixed(2).replace('.',','));setPartnerJointAmount((jp.partnerContributionCents/100).toFixed(2).replace('.',','));const saved=await listEnabledModules(household);setModuleChoices(Object.fromEntries(saved.map(m=>[m.module_key,Boolean(m.enabled)])))}catch(e){Alert.alert('Auswertung',e.message)}}
 useEffect(()=>{if(ready)refresh()},[ready,household,period,appliedStart,appliedEnd,comparisonMode]);
 useEffect(()=>{if(!ready)return;let live=true;getDb().then(db=>db.getAllAsync('SELECT * FROM merchants WHERE country=? AND name LIKE ? ORDER BY name LIMIT 25',[country,'%'+search+'%'])).then(rows=>{if(live)setMerchants(rows)}).catch(e=>Alert.alert('Geschäfte',e.message));return()=>{live=false}},[ready,country,search]);
@@ -342,7 +353,7 @@ function changeHousehold(next){
  setHousehold(next);
 }
 function navigate(next){setPage(next)}
-if(!ready)return <SafeAreaView style={styles.root}><Text>Lade Haushaltsplaner …</Text></SafeAreaView>;
+if(!ready)return <SafeAreaView style={[styles.root,{padding:24,justifyContent:'center',gap:12}]}><Text style={styles.title}>Haushaltsplaner</Text>{startupError?<><Text accessibilityRole="alert">Die App konnte nicht gestartet werden: {startupError}</Text><Pressable accessibilityRole="button" disabled={startupBusy} style={styles.button} onPress={initializeApp}><Text style={styles.buttonText}>{startupBusy?'Erneut starten …':'Erneut versuchen'}</Text></Pressable></>:<Text>Lade Haushaltsplaner …</Text>}</SafeAreaView>;
 return <SafeAreaView style={styles.root}><StatusBar style="auto"/><ScrollView key={page} style={styles.scroll} contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
 <Text style={styles.title}>Meine Finanzen</Text>
 <Chips items={households.map(h=>[h.id,h.name])} value={household} onChange={changeHousehold}/>
