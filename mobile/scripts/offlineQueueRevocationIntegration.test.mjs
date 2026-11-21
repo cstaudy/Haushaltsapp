@@ -107,7 +107,7 @@ test('server commit followed by lost response is recovered by receipt without du
  const f=fixture();await f.queue.enqueuePending(owner,'household','A',payload);
  const committed=new Set();
  let calls=0;
- f.api.addHouseholdEntry=async p=>{
+ f.api.addHouseholdEntry=async (_householdId,p)=>{
   calls++;committed.add(p.request_id);
   throw new Error('Connection closed after server commit');
  };
