@@ -626,6 +626,11 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - Zwei statische Tests `mobile/scripts/merchantLookupWiring.test.mjs` (Commit `c413c85`), Befehl `npm run test:merchant-lookup` (Commit `f51a819`). **Node-Tests NOT_RUN**, Expo-/Geräte-E2E offen. Abnahmeplan aktualisiert (Commit `93ff0b9`).
 - Nur Entwicklungsbranch; kein Merge, kein Cloud-Build, keine Veröffentlichung.
 
+### V77 – Finanzdaten des alten Haushalts beim Wechsel sofort zurücksetzen (21.11.2026)
+- `mobile/App.js`: `changeHousehold` setzt vor `setHousehold(next)` 18 zentrale Finanzdatenzustände und zusätzlich Sprach-Metrik, gemeinsamen Buchungsvorschlag und Dokumentvorschau zurück. Verhindert, dass Finanzdaten des vorigen Haushalts während des Ladens sichtbar bleiben (Commit `fa3df4f`).
+- Statische Regressionstests in `refreshRaceWiring.test.mjs` und `voiceQueryWiring.test.mjs` aktualisiert (Commits `45f10fb`, `ed4b3ac`). **Tests NOT_RUN**; Expo-/Geräte-E2E offen. Weitere formularspezifische Zustände separat prüfen. Abnahmeplan Commit `55f66f5`.
+- Nur Entwicklungsbranch, kein Merge, kein Cloud-Build, keine Veröffentlichung.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
