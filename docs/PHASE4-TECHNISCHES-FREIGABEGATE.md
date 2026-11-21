@@ -43,9 +43,11 @@ node backend/phase2-check.cjs
 
 Ergebnisse mit Commit-SHA, Node-Version, Exitcode und vollständigem Testprotokoll dokumentieren. Die reine Node-Suite ersetzt keine echten Expo-/Android-/iOS- oder Render-Tests.
 
-## 4.5 – GitHub Actions und Betrieb
+## 4.5 – Verbindlicher Test- und Betriebsweg (ohne GitHub Actions)
 
-Bis zur Klärung des gemeldeten Limits keine manuellen Reruns. Im GitHub-Dashboard **Billing & licensing → Actions usage / Budgets** und den jeweiligen Workflow-Jobstatus kontrollieren. GitHub unterscheidet Kontingente für enthaltene Compute-Nutzung und weitere Actions-Systemlimits; die konkrete Sperrursache kann nur aus dem betroffenen Konto verifiziert werden. Keine Erhöhung kostenpflichtiger Budgets ohne Zustimmung.
+**Betreiberentscheidung vom 21.11.2026: GitHub Actions nicht verwenden.** Keine Workflows starten, erneut starten oder für Freigaben voraussetzen; dies gilt unabhängig von verfügbaren Kontingenten. Tests werden auf einem vollständigen Checkout lokal/offline mit Node 22+ durchgeführt und mit exakter HEAD-SHA, Node-Version, Befehlen, Exitcodes und Logs dokumentiert. GitHub dient als Quellcode- und PR-Ablage. **Render** darf ausschließlich nach ausdrücklicher Freigabe für eine konkret benannte isolierte Testumgebung oder Bereitstellung genutzt werden. Vor einer Freigabe Auto-Deploy, Zielbranch, Service, Datenisolation und mögliche Kosten prüfen. Isolierte Modultests ersetzen weder den vollständigen Checkout noch Expo-/Geräte- und Integrationstests.
+
+Der aktuelle Abschnitts- und Nachweisstand wird in [PR38-ABSCHNITTE-UEBERGABE-2026-11-21.md](PR38-ABSCHNITTE-UEBERGABE-2026-11-21.md) fortgeschrieben.
 
 ## 4.6 – Releasegrenze
 
