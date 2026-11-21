@@ -386,6 +386,12 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - **Grenzen:** Diese acht Checks sind eine direkte statische Quellcodeprüfung in der Connector-Laufzeit, **kein** `node --test`-Lauf im vollständigen Originalcheckout, **kein** Expo-Bundle, keine Runtime-/Geräte-E2E-Prüfung. Die zuvor 28/28 bestandenen Node.js-Tests liefen in einer lokalen Rekonstruktion mit App-Ausschnitt.
 - Keine Datenbank-/Mikrofonänderung, keine Produktivfreigabe; `main` unverändert. Nächster Schritt bleibt vollständiger Expo-Start auf einem Gerät gemäß `docs/SPRACHEINGABE-EXPO-GERAETEABNAHME.md`.
 
+### V29 – Sprachvorschau-Eingabegrenze und veraltete Meldungen (21.11.2026)
+- `mobile/src/VoiceDraftPanel.jsx` (Commit `b8d50a1`): Transkript-Textfeld mit `maxLength={500}` entsprechend der Parser-Grenze. Bei Änderung von Betrag, Datum oder Kategorie wird eine bisherige Erfolgs-/Fehlermeldung gelöscht; neue Prüfung bleibt erforderlich. Keine Persistenz.
+- `mobile/src/voicePreviewWiring.test.mjs` (Commit `ced7ccc`): zwei zusätzliche statische Regressionstests; nun **6 Wiring-Tests** im Testskript, insgesamt **30 vorgesehene Voice-Tests** (16 Parser, 5 Bestätigung, 6 Wiring, 3 Meldungen).
+- **Tatsächlich geprüft:** aktuelle vollständige `VoiceDraftPanel.jsx` von GitHub gegen vier konkrete Quellcodebedingungen (Eingabegrenze und drei Feld-Handler): **4/4 wahr**. **Nicht ausgeführt:** die zwei neuen Node.js-Tests im Originalcheckout, der vollständige 30er-Testlauf, Expo-Bundle und Geräteabnahme.
+- `main` unverändert. Für die Geräteabnahme insbesondere prüfen, dass nach einer korrigierten Eingabe keine alte Prüferfolgsmeldung stehen bleibt.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
