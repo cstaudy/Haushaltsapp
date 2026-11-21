@@ -290,6 +290,12 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - **Grenzen:** kein vollständiger Originalcheckout, kein React-Native-UI-Test, kein Gerätetest, keine Datenbank-/Speicheranbindung. Weiterhin nur Entwicklungsprototyp.
 - Nächster Schritt: Expo-App-Integration ohne Buchungspersistenz, danach Geräte- und E2E-Tests vor jeder echten Speicheranbindung.
 
+### V13 – sichere Sprachvorschau in mobile App-Navigation integriert (21.11.2026)
+- `mobile/App.js` (Commit `82212b9`): `VoiceDraftPanel` importiert, Unterseite `voice-preview` registriert, Menüeintrag **Mehr → Spracheingabe ausprobieren** ergänzt und die isolierte Vorschau auf der Unterseite gerendert.
+- **Bewusst ohne `onConfirmed`-Callback:** Der Vorschlag kann geprüft werden, es gibt aber **keine Buchungspersistenz, keine Datenbankabfrage und kein Mikrofon**. Die vorhandene Buchungslogik bleibt unberührt.
+- **Teststatus:** Änderung im GitHub-Entwicklungsbranch gespeichert; **kein vollständiger React-Native-/Expo-Build, keine Navigation auf realem Gerät, kein E2E-Test** ausgeführt. Vor Nutzungsfreigabe auf Gerät prüfen (Öffnen/Zurück, Eingabe, Korrektur, ungültige Beträge, Screenreader).
+- Nächster Schritt: Expo-Start-/Bundlingtest in vollständigem Checkout; manuelle Geräteabnahme, danach gesonderte Entscheidung zur sicheren Anbindung an bestehende Buchungsmaske. Keine Freigabe für reale Finanzdaten.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
