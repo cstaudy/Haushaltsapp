@@ -272,6 +272,12 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - **Tatsächlich lokal ausgeführt:** vier isolierte Node.js-Prüffälle mit dem aus dem Repo bekannten Betragsregex und der neuen Markerlogik: `12 Euro und 34 Euro` und `10 € und 20 €` abgewiesen, `23 Euro 50` und `1200,75 Euro` als Einzelbeträge erkannt; **4/4 bestanden**.
 - **Wichtig:** Das war ein isolierter Reproduktionstest, **kein vollständiger Lauf** von `mobile/src/voiceIntent.test.mjs` aus dem Originalcheckout und kein Geräte-/E2E-Test. Die weiter bestehende Betragsregex ist nicht für alle natürlichen Formulierungen robust. Vor Anbindung an Speicherung strengere Geldtokenisierung und vollständige Regressionstests erforderlich.
 
+### V10 – überpräzise Geldbeträge defensiv abweisen (21.11.2026)
+- `mobile/src/voiceIntent.mjs` (Commit `243b565`): zusätzliche Prüfung für drei oder mehr Nachkommastellen unmittelbar vor Euro/€; solche Angaben werden als `unknown/unsupported_amount_format` abgewiesen, bevor eine Teilübereinstimmung des alten Regex einen falschen Betrag ergeben kann.
+- `mobile/src/voiceIntent.test.mjs` (Commit `2adfbbf`): neuer Regressionstest für `12,345 Euro ausgegeben` und `12.345 Euro erhalten`.
+- **Tatsächlich ausgeführt:** fünf isolierte Node.js-Regelprüfungen der Überpräzisions- und Gruppierungs-Regex (3 abzuweisende und 2 normale Beträge), **5/5 bestanden**. **Nicht ausgeführt:** vollständige aktualisierte `voiceIntent.test.mjs` auf Originaldateien, Expo-Gerätetests und E2E.
+- Die Erkennung ist weiterhin konservativer Prototyp, nicht für automatische Buchungen oder reale Finanzdaten freigegeben. Vollständige Originalcheckout-Tests und robustere Tokenisierung bleiben erforderlich.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
