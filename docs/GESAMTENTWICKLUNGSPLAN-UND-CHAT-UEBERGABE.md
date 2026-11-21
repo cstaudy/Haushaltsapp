@@ -518,6 +518,12 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - **Tatsächlich ausgeführt**: alle vier Sprachvorschau-Node-Testdateien mit Node v22.16.0 in lokal rekonstruierter GitHub-Teststruktur → **33/33 PASS, 0 FAIL, Exit-Code 0**. Geräteprotokoll ergänzt (Commit `7321d70`).
 - Einschränkungen: kein vollständiger Originalcheckout, keine Expo-/Mikrofon-/Geräteabnahme, keine automatische Buchung. Android-Lockdatei weiterhin ausstehend, iOS-Bundle-ID offen; keine Veröffentlichung, `main` unverändert.
 
+### V54 – Start der einheitlichen vollständigen App-Abnahme (21.11.2026)
+- Nutzerziel konkretisiert: **eine vollständige Test-App auf dem Handy, optional Computer; keine getrennten Demos oder Datenbestände als vermeintliche Gesamt-App**.
+- GitHub-Codeinventur: `mobile/App.js` als kanonische Expo-Oberfläche mit fünf Haupttabs und vielen Unterseiten; `expo-sqlite` sowie native Expo-Datei-/Picker-APIs. `docs/browser-test/index.html` nutzt eigenes `localStorage` und ist kein Vollersatz. Direkte Expo-Web-Abhängigkeiten fehlen im `mobile/package.json`; Web-Parität nicht nachgewiesen.
+- Neuer, überprüfbarer Plan mit Funktionsmatrix, Blockern und Reihenfolge: `docs/EINHEITLICHE-APP-ABNAHME-STARTPLAN.md` (Commit `e1d8740`). Empfehlung: **zuerst native App als einheitlichen Android-Testkandidaten stabilisieren**, Browser nur als gleichwertige Zielplattform nach nachgewiesener Web-Portierung der *gleichen* App.
+- **Keine neuen automatisierten Tests oder Gerätebuilds in diesem Schritt**; Code- und Dokumentationsinventur, keine Freigabe. Weiterhin npm-Lockdatei/Originalcheckout/Android-Gerätetest offen; iOS-Bundle-ID/Signierung offen; kein Deploy, kein Merge, keine Kosten.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
