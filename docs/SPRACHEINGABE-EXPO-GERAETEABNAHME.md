@@ -30,6 +30,14 @@ Nur auf dem Entwicklungsbranch `plan/phase2-zentrale-speicherung-2026-11-20` und
 | V13 | Mit Screenreader und großer Schrift navigieren | Textfelder und Buttons erkennbar, keine unbedienbaren Bedienelemente | NOT_RUN |
 | V14 | Ohne Netzwerkverbindung Vorschau öffnen und Text prüfen | Lokale Vorschau ohne Netzwerkanfrage nutzbar, sofern Expo-Bundle lokal geladen | NOT_RUN |
 
+## Zusätzliche Prüfungen nach der Vorschau-Verbesserung
+
+| ID | Aktion | Erwartetes Ergebnis | Status |
+|---|---|---|---|
+| V15 | Mehr als 500 Zeichen in das Transkriptfeld einfügen | Textfeld begrenzt die Eingabe auf 500 Zeichen, kein Absturz | NOT_RUN |
+| V16 | Ungültigen Betrag prüfen, anschließend Betrag korrigieren | Alte Fehlermeldung verschwindet beim Bearbeiten; neue Prüfung erforderlich | NOT_RUN |
+| V17 | Gültigen Vorschlag prüfen, danach Datum oder Kategorie ändern | Alte Erfolgsmeldung verschwindet sofort; weiterhin keine Buchung | NOT_RUN |
+
 ## Dokumentation pro Gerät
 - Branch/Commit-SHA: ______
 - Gerät/OS/Expo-Version: ______
@@ -40,4 +48,4 @@ Nur auf dem Entwicklungsbranch `plan/phase2-zentrale-speicherung-2026-11-20` und
 - Journal/Kontostände vor/nachher: ______
 - Fehlerbelege (ohne persönliche Daten): ______
 
-**Freigaberegel:** Alle V01–V14 auf den vorgesehenen Zielplattformen geprüft, keine ungewollten Datenänderungen, keine offenen schwerwiegenden Fehler. Bis dahin **keine Produktivfreigabe**. Mikrofon, echte Monatsdaten und persistente Sprachbuchungen sind eigene spätere Entwicklungs- und Abnahmeschritte.
+**Freigaberegel:** Alle V01–V17 auf den vorgesehenen Zielplattformen geprüft, keine ungewollten Datenänderungen, keine offenen schwerwiegenden Fehler. Bis dahin **keine Produktivfreigabe**. Mikrofon, echte Monatsdaten und persistente Sprachbuchungen sind eigene spätere Entwicklungs- und Abnahmeschritte.
