@@ -165,3 +165,14 @@ test('demo activation reports success only if household switching was accepted',
  assert.match(change,/Ein Finanzvorgang wird noch gespeichert[\s\S]*?return false;/);
  assert.match(change,/setHousehold\(next\);\s*return true;/);
 });
+
+test('joint budget removal and household preferences hold the switch lock',()=>{
+ for(const name of ['removeJointCategory','toggleModule','changeDetail']){
+  const start=app.indexOf('async function '+name+'(');
+  const end=app.indexOf('\n',start);
+  const body=app.slice(start,end);
+  assert.ok(start>=0&&end>start,name+' missing');
+  assert.match(body,/otherFinancialWritesRef\.current\+\+;try\{/);
+  assert.match(body,/finally\{otherFinancialWritesRef\.current--\}/);
+ }
+});
