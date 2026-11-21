@@ -178,6 +178,9 @@ async function applyReviewedConflict(){
   // into an apparent failure. Never leave stale financial details visible.
   refreshWarning=true;
   setPendingItems([]);
+  // A failed full refresh also invalidates cached conflict actions: those
+  // buttons must not operate on a stale or incomplete queue snapshot.
+  setSyncConflicts([]);
   try{setPendingCount(await countPending(userId))}
   catch{setPendingCount('unbekannt')} // Never misreport an unknown count as zero.
  }
