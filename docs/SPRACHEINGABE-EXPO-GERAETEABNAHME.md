@@ -49,3 +49,8 @@ Nur auf dem Entwicklungsbranch `plan/phase2-zentrale-speicherung-2026-11-20` und
 - Fehlerbelege (ohne persönliche Daten): ______
 
 **Freigaberegel:** Alle V01–V17 auf den vorgesehenen Zielplattformen geprüft, keine ungewollten Datenänderungen, keine offenen schwerwiegenden Fehler. Bis dahin **keine Produktivfreigabe**. Mikrofon, echte Monatsdaten und persistente Sprachbuchungen sind eigene spätere Entwicklungs- und Abnahmeschritte.
+
+## Parser-Sicherheitskorrektur: widersprüchliche Cent-Angaben (21.11.2026)
+- Textvorschau verwirft nun widersprüchliche Betragsangaben wie `12,34 Euro und 56 Cent ausgegeben` oder `12.50 € 20 Cent erhalten` mit `ambiguous_amount`, statt zusätzliche Cent-Angaben zu ignorieren. `12 Euro und 34 Cent` bleibt erlaubt.
+- **Tatsächlich ausgeführt**: `node --test /mnt/data/haushalts-voice-current/src/voiceIntent.test.mjs` in einer aus GitHub-Quelldateien lokal rekonstruierten Teststruktur, Node v22.16.0 → **17/17 PASS, 0 FAIL**. Kein vollständiger Originalcheckout, kein Mikrofon-/Gerätetest; V01–V17 bleiben NOT_RUN.
+- Keine Speicherung, keine automatische Buchung, keine Freigabe für echte Nutzerdaten.
