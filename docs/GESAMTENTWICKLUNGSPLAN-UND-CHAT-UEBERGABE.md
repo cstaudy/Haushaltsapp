@@ -162,6 +162,14 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - **Nächster Schritt:** Vollständigen Checkout ermöglichen, Audit ausführen, SHA-identische Kandidaten mit Aufrufern und Backup-/Restore-Kompatibilität abgleichen; anschließend Originaltests und E2E-Testmatrix.
 - **Keine Dateien oder Branches gelöscht, keine Render-Änderung, kein Merge.**
 
+### H1.2 – erste echte Textduplikate nachgewiesen (21.11.2026)
+- `docs/UEBERGABE.md` und `docs/ENTWICKLUNGSPLAN.md` auf dem Entwicklungsbranch vollständig über GitHub geladen und zeilenweise exakt verglichen (`trim`, Mindestlänge 80 Zeichen).
+- **86 identische längere Zeilen**, darunter **79 über 300 Zeichen**, insgesamt **39.998 Zeichen** doppelt über beide Dokumente verteilt. Keine innerhalb eines der beiden Dokumente wiederholten langen Zeilen in dieser Prüfung.
+- Messung, SHA-Werte, Risiken und sichere Deduplizierungsreihenfolge in `docs/GITHUB-HYGIENE-DUPLIKATBEFUND-2026-11-21.md` (Commit `4e70d74`) dokumentiert.
+- **Noch nicht gelöscht:** Ohne Kontext- und Linkprüfung könnten chronologische Sicherheits- und Restore-Nachweise verloren gehen. Ab jetzt Fortschritt nur in der zentralen Gesamtübergabe aktualisieren.
+- **Testblockade bestätigt:** `git ls-remote https://github.com/cstaudy/Haushaltsapp.git HEAD` scheitert im Container an DNS (`Could not resolve host: github.com`), Node v22.16.0 vorhanden. Originaltests und kompletter Dateiaudit weiterhin offen.
+- **Nächster Schritt:** Checkout-Zugang bzw. andere reproduzierbare Übertragung der Repo-Dateien, vollständige Hash-Dublettenprüfung, dann kleine sichere Bereinigung und Original-/E2E-Testdurchlauf. Kein Merge, Render, Löschen oder GitHub Actions.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
