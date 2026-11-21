@@ -288,5 +288,11 @@ Stand: 21.11.2026 · **Entwicklungsprototyp; keine Freigabe für echte Finanzdat
 - **NOT_RUN:** regulärer Node-22-Testlauf und echte Expo-SQLite-/SecureStore-Gerätetests. [Kontenstatus](funktionen/konten.md).
 - Nächster Schritt: `cd mobile && npm run test:offline-rebase` auf einem lokalen Node-22-Checkout und anschließende SQLite-Rollback-/SecureStore-Crash-Tests auf Testgerät.
 
+## Mehrere bestätigte Requests: Teilbereinigung nach Neustart (21.11.2026)
+- Neuer Test in `mobile/scripts/offlineQueueRevocationIntegration.test.mjs`: zwei bestätigte Requests, SQLite-Fehler beim Entfernen der ersten Cleanup-Markierung, danach neue Modulinstanz. Der erste verwaiste Cleanup-Auftrag und der zweite noch aktive, serverbestätigte Request werden ohne erneuten POST entfernt.
+- **57/57 Prüfungen im isolierten V8-Harness bestanden** (53 Queue-Integrationstests, 4 UI-Wiring-Checks); keine produktive Änderung nötig.
+- **NOT_RUN:** regulärer Node-22-Testlauf und Expo-/Gerätetests. [Kontenstatus](funktionen/konten.md).
+- Nächster Schritt: `cd mobile && npm run test:offline-rebase` unter Node 22 im Checkout ausführen und Mehrfachbestätigungen mit SQLite-Fehler-Injektion auf einem Expo-Testgerät verifizieren.
+
 ## Nächster Schritt
 Dokumentation und Querverweise abschließend konsolidieren; dann die vollständige Node-/SQLite-/Backend-Suite auf einem verfügbaren Checkout ausführen. GitHub Actions erst nach tatsächlicher Kontingentprüfung und gezielter Workflow-Vereinfachung verwenden.
