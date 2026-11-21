@@ -209,6 +209,13 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - **Vor Produktintegration:** Node-Tests tatsächlich laufen lassen; Parser-Randfälle (Dialekte, ausgeschriebene Beträge, 1.234,56 €, Kategorie-Kontext, mehrdeutige Jahre) ergänzen; Speech-to-Text-Technologie und Mikrofonberechtigungen für iOS/Android prüfen; Datenschutz/Offline-/Kostenentscheidung treffen; Bestätigungsmaske, Datenbankabfrage und echte Geräte-E2E ergänzen.
 - **Keine Freigabe oder E2E-Abnahme** der Sprachfunktion behaupten. Keine Actions, Render-Deployments, Merges oder Dateilöschungen.
 
+### S1 – langfristige Produktvision und Monetarisierung als prüfbare Strategie (21.11.2026)
+- Nutzerziel: eine außergewöhnlich nutzerfreundliche, umfassende und vertrauenswürdige Haushalts-App entwickeln und langfristig eventuell Einnahmen erzielen; keine Programmierkenntnisse voraussetzen.
+- Neues Strategiedokument `docs/PRODUKTVISION-UND-MARKTEINTRITT.md`, Commit `daac3f3`: Nutzenversprechen, Phasen 0–6 mit Qualitäts-/Sicherheits-Gates, Datenschutz und Wiederherstellung, Sprachfunktion, Beta-Validierung, Preis-/Kostenhypothese und Vermarktungsvoraussetzungen.
+- **Wichtig:** 3,99 EUR/Monat ist nur eine zu prüfende Beispielhypothese; keine Preisentscheidung oder Gewinnprognose. Kernschutz, Export und Restore nicht als Premium-Sperre konzipieren.
+- **Status:** Strategie dokumentiert, keine neuen Produkttests und keine Produktionsfreigabe. Vor Monetarisierung: funktionale Geräte-E2E, Backup/Restore, Security-/Privacy-/Rechtsprüfung, Support und Betriebskosten.
+- **Priorität bleibt:** zuerst Originaltests und Datenintegrität/Restore, dann Sprach-UX, Beta und Marktvalidierung. Keine Actions, Render-Aktion, Merge oder Löschung.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
