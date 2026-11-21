@@ -121,3 +121,17 @@ test('empty or whitespace-only document references fail closed for all candidate
   assert.equal(result.read_only,true);
  }
 });
+
+test('malformed document household identifiers block all cleanup candidates',()=>{
+ for(const household_id of [null,undefined,0,-1,'2',1.5,Number.MAX_SAFE_INTEGER+1]){
+  const result=run({documents:[{household_id,relative_path:'2_1000_abcdef.pdf'}]});
+  assert.deepEqual(result.eligible,[]);
+  assert.deepEqual(result.waiting,[]);
+  assert.deepEqual(result.blocked,[{path:name,reason:'incomplete_references'}]);
+ }
+ for(const invalid of [[],42,'unknown']){
+  const result=run({documents:[invalid]});
+  assert.deepEqual(result.eligible,[]);
+  assert.deepEqual(result.blocked,[{path:name,reason:'incomplete_references'}]);
+ }
+});
