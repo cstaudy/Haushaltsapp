@@ -122,3 +122,9 @@ Stand: 21.11.2026 · Entwicklungsprototyp, keine Produktionsfreigabe
 - `recoverSecureCleanupUnlocked(owner)` läuft zu Beginn des Receipt-Abgleichs, verarbeitet ausschließlich Aufträge dieses Kontos und prüft vor dem SecureStore-DELETE, ob noch irgendeine SQLite-Zeile mit derselben Request-ID existiert. Aktive Queue-Zeilen werden nicht gelöscht. Erst nach erfolgreichem SecureStore-DELETE wird der Cleanup-Auftrag entfernt.
 - Zwei neue Regressionstests: Wiederaufnahme nach injiziertem SecureStore-Fehler und frischer Modulinstanz mit zwei Konten; außerdem Schutz einer noch aktiven SQLite-Zeile bei bereits vorhandenem Cleanup-Auftrag.
 - **26/26 Tests der Integrationstestdatei in einer isolierten V8-Ausführung bestanden** (tatsächlicher Testquelltext und Produktionsfunktionen, mit vereinfachtem `node:test`-/`node:vm`-Harness). **NOT_RUN:** vollständiger Node-22-Testlauf, echte SQLite-/SecureStore-Persistenz und Gerätetests. SQLite und SecureStore bilden weiterhin keine gemeinsame atomare Transaktion.
+
+## Fremder Cleanup-Auftrag darf Queue-Zeile nicht löschen (21.11.2026)
+
+- `mobile/src/pendingSync.js` `removePending()`: Nach `INSERT OR IGNORE` in `pending_secure_cleanup` wird der tatsächlich persistierte `owner` nochmals abgefragt. Ist der Auftrag nicht vorhanden oder gehört er einem anderen Konto, erfolgt **kein SQLite-DELETE** der Buchung. Damit wird ein möglicher Konflikt der global eindeutigen `request_id` nicht stillschweigend akzeptiert.
+- Neuer Regressionstest in `mobile/scripts/offlineQueueRevocationIntegration.test.mjs`: künstlich kollidierender Cleanup-Auftrag eines anderen Kontos führt zu `kind:'receipts'`, die Queue-Zeile und der SecureStore-Payload bleiben erhalten, kein POST.
+- **27/27 Tests der Integrationstestdatei im isolierten V8-Harness bestanden** mit tatsächlichem Testquelltext und produktiven Queue-/Access-Gate-Funktionen. **NOT_RUN:** regulärer Node-22-Testlauf, reale SQLite-/SecureStore- und Gerätetests.
