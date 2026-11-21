@@ -196,6 +196,12 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - **Keine** End-to-End-Geräteabnahme, keine originalen Backendtests, keine Datei-/Branchlöschung, kein Render/Actions/Merge.
 - **Weiter:** Originalcode vollständig verfügbar machen, `npm test`/Phase-2-Läufer, Datei-SHA-Inventar und danach die priorisierten E2E-Fälle.
 
+### H1.6 – automatisierte Markdown-Überschneidungsprüfung vorbereitet (21.11.2026)
+- `scripts/audit-repository-hygiene.cjs` erweitert: Neben SHA-256-Dateiduplikaten werden jetzt identische Markdown-Zeilen mit mindestens 80 Zeichen **über verschiedene Dokumente** ermittelt; Wiederholungen innerhalb derselben Datei werden pro Zeile dedupliziert. JSON-Felder `documentationOverlap.minimumLineCharacters`, `repeatedDistinctLines`, `repeatedCharacters`, `topExamples` mit Dateipfaden und Zeichenlängen.
+- Commits: `2e982bc` (Funktion), `7d543b5` (korrekte reguläre Ausdrücke; ein vorheriger Korrekturcommit `7cca449` hatte noch keine inhaltliche Änderung), `af53a7d` (vierter Test für CRLF, Leerraum, Mehrfachzeilen innerhalb eines Dokuments und Nicht-Markdown-Ausschluss).
+- **Status:** Neue Erweiterung und vierter Test **noch nicht unter Node ausgeführt**. Letzter tatsächlich ausgeführter Teststand bleibt **3/3 PASS** mit der früheren Version. Vollständiger Checkout weiterhin nicht verfügbar; keine neue vollständige Duplikatzahl behaupten.
+- **Nächster Schritt:** `node --test scripts/audit-repository-hygiene.test.cjs` im vollständigen Checkout, `node scripts/audit-repository-hygiene.cjs > hygiene-report.json`, dann konkrete Abschnittsprüfung und kleine sichere Bereinigung. Keine GitHub Actions, Render, Löschungen oder Merges.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
