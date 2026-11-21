@@ -103,3 +103,9 @@ Stand: 21.11.2026 · Entwicklungsprototyp, keine Produktionsfreigabe
 - Drei neue Regressionstests in `mobile/scripts/offlineQueueRevocationIntegration.test.mjs` mit je 101 synthetischen Buchungen: unbekannte Bestätigung in Gruppe 2, Netzwerkfehler in Gruppe 2, vollständig gültige Bestätigungen über beide Gruppen.
 - **3/3 gezielte V8-Laufzeitprüfungen bestanden** mit produktiver Queue- und Access-Gate-Logik: bei ungültiger/fehlender zweiter Antwort bleiben 101/101 Einträge erhalten; bei zwei gültigen Antworten werden 101/101 ohne POST abgeglichen.
 - **Grenze:** Die Änderung garantiert die Validierung aller Gruppen vor der Löschphase, aber keine atomare SQLite-/SecureStore-Löschung bei einem Absturz mitten in dieser Löschphase. Vollständige Node-Tests und Gerätetests bleiben **NOT_RUN**.
+
+## Unterbrochene Receipt-Löschphase und Neustart (21.11.2026)
+
+- Neuer Test in `mobile/scripts/offlineQueueRevocationIntegration.test.mjs`: Der SQLite-Adapter wirft gezielt beim zweiten `DELETE FROM pending` einen Fehler, nachdem der erste bestätigte Auftrag gelöscht wurde. Eine **frische VM-Modulinstanz** verwendet anschließend dieselben persistierten Mock-Stores und gleicht die verbleibenden Server-Receipts ohne erneuten POST ab.
+- **1/1 gezielte V8-Laufzeitprüfung bestanden** mit produktiver Queue- und Access-Gate-Logik: nach Fehler 2/3 Aufträge vorhanden, nach Neustart 0/3, keine doppelte Übertragung.
+- **Grenzen:** Die Löschphase ist weiterhin keine atomare Transaktion über SQLite und OS-SecureStore; ein SecureStore-Löschfehler nach erfolgreichem SQLite-DELETE kann einen verwaisten geschützten Payload hinterlassen. Der Test simuliert keinen echten OS-Prozessabbruch. Vollständige Node-Suite und Gerätetests bleiben **NOT_RUN**.
