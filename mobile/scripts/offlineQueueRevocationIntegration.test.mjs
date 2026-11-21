@@ -648,11 +648,11 @@ test('staged recovery cannot resurrect orphaned payload reserved for secure clea
  f.secrets.set('pending_'+id,JSON.stringify(payload));
  const stage={owner,id,kind:'household',householdId:'A',createdAt:'2026-11-21T12:00:00.000Z'};
  f.secrets.set('pending_staging_'+encodeURIComponent(owner),JSON.stringify(stage));
- await assert.rejects(()=>f.queue.recoverStagedPending(owner));
+ assert.equal(await f.queue.recoverStagedPending(owner),false);
  assert.equal(f.rows.has(id),false);
  assert.equal(f.cleanup.get(id)?.owner,owner);
  assert.equal(f.secrets.has('pending_'+id),true);
- assert.equal(f.secrets.has('pending_staging_'+encodeURIComponent(owner)),true);
+ assert.equal(f.secrets.has('pending_staging_'+encodeURIComponent(owner)),false);
 });
 test('staged recovery rejects cleanup reservation belonging to another account',async()=>{
  const f=fixture();
@@ -759,4 +759,32 @@ test('simultaneous rebase and foreign enqueue cannot share a new global SecureSt
  await first;
  assert.equal(f.rows.get(newId)?.owner,owner);
  assert.equal(JSON.parse(f.secrets.get('pending_'+newId)).entry_id,'entry-1');
+});
+
+test('same-owner stale staging and cleanup receipt recover together after restart',async()=>{
+ const f=fixture();
+ f.cleanup.set(id,{request_id:id,owner});
+ f.secrets.set('pending_'+id,JSON.stringify(payload));
+ f.secrets.set('pending_staging_'+encodeURIComponent(owner),JSON.stringify({owner,id,kind:'household',householdId:'A',createdAt:'2026-11-21T12:00:00.000Z'}));
+ const after=f.restart();
+ after.setSnapshot({snapshot_version:1,households:[],shared_entries:[],personal_entries:[]});
+ const result=await after.queue.syncPending(owner,after.api);
+ assert.equal(result.error.kind,'access_preflight');
+ assert.equal(after.rows.has(id),false);
+ assert.equal(after.cleanup.has(id),false);
+ assert.equal(after.secrets.has('pending_'+id),false);
+ assert.equal(after.secrets.has('pending_staging_'+encodeURIComponent(owner)),false);
+ assert.equal(after.writes(),0);
+});
+test('foreign cleanup reservation cannot be swept by staged recovery after restart',async()=>{
+ const f=fixture();
+ f.cleanup.set(id,{request_id:id,owner:'other-user-synthetic'});
+ f.secrets.set('pending_'+id,JSON.stringify(payload));
+ f.secrets.set('pending_staging_'+encodeURIComponent(owner),JSON.stringify({owner,id,kind:'household',householdId:'A',createdAt:'2026-11-21T12:00:00.000Z'}));
+ const after=f.restart();
+ await assert.rejects(()=>after.queue.recoverStagedPending(owner));
+ assert.equal(after.rows.has(id),false);
+ assert.equal(after.cleanup.get(id)?.owner,'other-user-synthetic');
+ assert.equal(after.secrets.has('pending_'+id),true);
+ assert.equal(after.secrets.has('pending_staging_'+encodeURIComponent(owner)),true);
 });
