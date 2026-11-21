@@ -88,3 +88,17 @@ test('loan and joint planning writes and document imports block household switch
  assert.match(app,/async function importDocument\(\)\{[\s\S]*?documentImportBusyRef\.current=true/);
  assert.match(app,/finally\{documentImportBusyRef\.current=false\}/);
 });
+
+test('confirmed financial reversals hold household switch lock until refresh finishes',()=>{
+ const callbacks=['confirmVoidBooking','confirmReverseTransfer','confirmSavingsReversal'];
+ for(const name of callbacks){
+  const start=app.indexOf('function '+name+'(');
+  const end=app.indexOf('\n',start);
+  const body=app.slice(start,end);
+  assert.ok(start>=0&&end>start,name+' missing');
+  assert.match(body,/onPress:async\(\)=>\{otherFinancialWritesRef\.current\+\+;try\{/);
+  assert.match(body,/await refresh\(\)/);
+  assert.match(body,/finally\{otherFinancialWritesRef\.current--\}/);
+ }
+ assert.match(app,/if\(entrySavingRef\.current\|\|transferSavingRef\.current\|\|documentImportBusyRef\.current\|\|otherFinancialWritesRef\.current>0\)/);
+});
