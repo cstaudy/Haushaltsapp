@@ -26,7 +26,7 @@ Die **öffentliche, rein statische Beispiel-Demo** ist unter [haushaltsplaner-vo
 
 ## Dokumentation
 
-**Aktueller Einstieg für jeden neuen Chat:** [Gesamtentwicklungsplan und Chat-Übergabe](docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md). Die [historische Projektübergabe](docs/UEBERGABE.md) und der [historische Entwicklungsplan](docs/ENTWICKLUNGSPLAN.md) bleiben als Referenz erhalten, sind aber nicht der aktuelle Aufgabenstatus.
+**Einziger Dokumentations-Einstieg:** [Dokumentationsübersicht](docs/README.md). Der [Gesamtentwicklungsplan](docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md) enthält den aktuellen Projektstatus und die nächsten Schritte. Alte Übergabe- und Statusdateien wurden aus dem Arbeitsbaum entfernt; ihre Historie bleibt in Git erhalten.
 
 - [Finanzmodell und Architektur](docs/finanzmodell-und-produktarchitektur.md)
 - [Produktprinzipien und Qualitätskriterien](docs/produktprinzipien-und-qualitaetskriterien.md)
