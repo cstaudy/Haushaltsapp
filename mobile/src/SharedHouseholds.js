@@ -5,7 +5,7 @@ import {View,Text,TextInput,Pressable,Alert,StyleSheet,AppState} from 'react-nat
 import {createHouseholdApi} from './householdApi';
 import {validateAuthorizedSnapshot,reconcileAuthorizedSelection} from './authorizedSnapshotGate.mjs';
 import {assertSafeManualRebase} from './phase2ManualRebaseGuard.mjs';
-import {enqueuePending,replacePending,discardPending,listPending,countPending,listSyncConflicts,syncPending,reconcilePending,reconcileReceipts,reviewPendingConflicts} from './pendingSync';
+import {enqueuePending,replacePending,inspectRebaseCommit,discardPending,listPending,countPending,listSyncConflicts,syncPending,reconcilePending,reconcileReceipts,reviewPendingConflicts} from './pendingSync';
 const BASE_URL=process.env.EXPO_PUBLIC_API_URL||'http://127.0.0.1:8787';
 const phase2StatusLabels={eligible:'Version stimmt überein (keine Übertragung)',conflict:'Konflikt – manuell prüfen',blocked:'Gesperrt – Auftrag behalten',receipt_required:'Serverbestätigung erforderlich'};
 const phase2ReasonLabels={version_matches:'Serverversion unverändert',version_mismatch:'Serverversion hat sich geändert',entry_missing_or_deleted:'Buchung fehlt oder wurde gelöscht',redacted_entry:'Private Buchungsdetails nicht freigegeben',household_access_missing:'Haushaltszugriff fehlt',invalid_target_or_version:'Buchungsziel oder Version ungültig',creation_not_inferred:'Keine automatische Erkennung neuer Buchungen',earlier_pending_change:'Frühere Änderung derselben Buchung zuerst klären'};
@@ -161,12 +161,12 @@ async function applyReviewedConflict(){
   await replacePending(userId,original.id,original.kind,original.household_id,next);
  }catch(error){
   // SecureStore cleanup can fail AFTER SQLite has committed the new request.
-  // Re-read the authoritative queue instead of treating every exception as
-  // a failed rebase (which could prompt a second, duplicate manual change).
-  const actual=await listPending(userId);
-  const newRow=actual.find(item=>item.id===next.request_id&&item.owner===userId);
-  const oldRow=actual.find(item=>item.id===original.id&&item.owner===userId);
-  if(!newRow||oldRow)throw error;
+  // Inspect owner-scoped SQLite metadata, without decoding unrelated payloads.
+  // A committed swap must not prompt a second, duplicate manual change.
+  let state;
+  try{state=await inspectRebaseCommit(userId,original.id,next.request_id)}
+  catch{throw error} // Preserve the original failure when inspection is unavailable.
+  if(!state.committed)throw error;
   cleanupWarning=error;
  }
  blockedConflict.current=null;
