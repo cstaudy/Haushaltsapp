@@ -38,7 +38,10 @@ export function parseVoiceIntent(transcript,{now=new Date()}={}){
  if(matches.length>1)return {kind:'unknown',reason:'ambiguous_amount'};
  const match=matches[0];
  if(!match)return {kind:'unknown',reason:'missing_amount'};
- const euros=Number(match[1]),cents=Number(match[2]??match[3]??0);
+ const euros=Number(match[1]);
+ // A decimal comma/point is a fractional euro: 12,3 means 12.30, not 12.03.
+ // Spoken "Euro 3" is kept as 3 cents until a richer speech-number parser exists.
+ const cents=match[2]!==undefined?Number(match[2].padEnd(2,'0')):Number(match[3]??0);
  if(cents>99)return {kind:'unknown',reason:'invalid_amount'};
  const amountCents=euros*100+cents;
  if(amountCents<=0)return {kind:'unknown',reason:'invalid_amount'};
