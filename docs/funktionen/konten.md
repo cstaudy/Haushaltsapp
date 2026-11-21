@@ -159,3 +159,9 @@ Stand: 21.11.2026 · Entwicklungsprototyp, keine Produktionsfreigabe
 - Scheitert der Rebase-INSERT oder ein späterer SQLite-Transaktionsschritt, bleibt die Reservierung erhalten. `recoverSecureCleanupUnlocked(owner)` kann nach Neustart den verwaisten neuen SecureStore-Payload entfernen, ohne die ursprüngliche aktive Buchung zu löschen.
 - Zwei zusätzliche Regressionstests: fehlgeschlagener Rebase mit orphaned neuem SecureStore-Payload und Wiederherstellung nach Modul-Neustart; erfolgreicher Rebase ohne zurückbleibende Reservierung.
 - **37/37 Tests der Integrationstestdatei im isolierten V8-Harness bestanden.** **NOT_RUN:** regulärer Node-22-Testlauf und echte Expo-SQLite-/SecureStore-/Gerätetests. SQLite und SecureStore bilden keine gemeinsame atomare Transaktion.
+
+## Staging-Wiederherstellung darf Cleanup-reservierte Kennung nicht reaktivieren (21.11.2026)
+
+- `mobile/src/pendingSync.js` `recoverStagedUnlocked(owner)` prüft bei fehlender SQLite-Queue-Zeile vor der Staging-Wiederherstellung, ob `pending_secure_cleanup` die Request-ID reserviert. Bei Kollision wird die Wiederherstellung verweigert, ohne Queue-Zeile oder geschützten Payload zu überschreiben oder den Staging-Marker zu löschen.
+- Zwei neue Tests decken eine Cleanup-Reservierung des gleichen und eines fremden Kontos ab.
+- **39/39 Tests der Integrationstestdatei im isolierten V8-Harness bestanden.** **NOT_RUN:** reguläre Node-22-Tests, echte Expo-SQLite-/SecureStore-/Gerätetests. Bei widersprüchlichen persistierten Markern ist eine explizite Prüfung nötig; die Logik löscht diese Marker nicht automatisch.
