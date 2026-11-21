@@ -143,11 +143,17 @@ export async function replacePending(owner,oldId,kind,householdId,payload){
   const existing=await d.getFirstAsync('SELECT id,kind,household_id FROM pending WHERE id=? AND owner=?',oldId,owner);
   if(!existing||existing.kind!==kind||existing.household_id!==(householdId||null))throw new Error('Auftrag wurde zwischenzeitlich verändert');
   if(await d.getFirstAsync('SELECT id FROM pending WHERE id=?',payload.request_id))throw new Error('Neue Buchungskennung bereits vergeben');
+  if(await d.getFirstAsync('SELECT owner FROM pending_secure_cleanup WHERE request_id=?',payload.request_id))throw new Error('Neue Buchungskennung wartet auf geschützte Bereinigung');
+  // Reserve durable cleanup for the OLD request before its SQLite row vanishes.
+  // A failed SecureStore deletion must be recoverable just like receipt cleanup.
+  await d.runAsync('INSERT OR IGNORE INTO pending_secure_cleanup(request_id,owner) VALUES(?,?)',oldId,owner);
+  const cleanup=await d.getFirstAsync('SELECT owner FROM pending_secure_cleanup WHERE request_id=?',oldId);
+  if(!cleanup||cleanup.owner!==owner)throw new Error('Alter Bereinigungsauftrag gehört zu einem anderen Konto');
   await d.runAsync('INSERT INTO pending(id,owner,kind,household_id,payload,created_at) VALUES(?,?,?,?,?,?)',payload.request_id,owner,kind,householdId||null,'',new Date(new Date(original.created_at).getTime()-1).toISOString());
   await d.runAsync('DELETE FROM pending WHERE owner=? AND id=?',owner,oldId);
   await d.runAsync('DELETE FROM pending_conflicts WHERE owner=? AND request_id=?',owner,oldId);
  });
- await SecureStore.deleteItemAsync(secretKey(oldId)).catch(()=>{});
+ await recoverSecureCleanupUnlocked(owner);
  }finally{activeReplacements.delete(owner);notifyOwnerIdle(owner)}
 }
 export async function listPending(owner,{readOnly=false}={}){const d=await db();const rows=await d.getAllAsync('SELECT * FROM pending WHERE owner=? ORDER BY created_at,id',owner);return Promise.all(rows.map(async r=>({...r,payload:await readPayload(r,{readOnly})})))}
