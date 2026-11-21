@@ -327,3 +327,8 @@ Stand: 21.11.2026 · **Entwicklungsprototyp; keine Freigabe für echte Finanzdat
 
 ## Nächster Schritt
 Dokumentation und Querverweise abschließend konsolidieren; dann die vollständige Node-/SQLite-/Backend-Suite auf einem verfügbaren Checkout ausführen. GitHub Actions erst nach tatsächlicher Kontingentprüfung und gezielter Workflow-Vereinfachung verwenden.
+
+## iPhone-Pilot mit zweiter Testperson – Vorbereitung (21.11.2026)
+- Konkreter, gestufter und freigabepflichtiger Ablauf: [Sicherer iPhone-Pilot](TESTPLAN-IPHONE-PILOT.md). Zuerst lokale Node-/Build-Checks und ein iPhone mit synthetischem Testkonto, dann nach erfolgreicher Abnahme eine zweite Person mit eigenem Testkonto.
+- **Blocker:** iOS-`bundleIdentifier` fehlt; `mobile/package-lock.json` im Branch nicht gefunden. `iphone-test`-EAS-Profil ist vorhanden, aber Signierung, Verteilung und Gerätetests sind nicht nachgewiesen. Expo Go nur als zu prüfender Entwicklungsweg, nicht als zugesicherte Kompatibilität.
+- **Keine** Builds, Deployments, GitHub Actions, TestFlight-Einladungen oder echten Finanzdaten ausgelöst/verwendet. Alle lokalen Node-/iPhone-/Backend-Tests weiterhin **NOT_RUN**.
