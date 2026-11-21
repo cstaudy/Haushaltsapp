@@ -449,6 +449,11 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - CLI **tatsächlich ausgeführt**: `android` → 3 PASS / 1 BLOCKED (Lockdatei); `ios` → 1 PASS / 3 BLOCKED (Lockdatei, Bundle-ID, internes Profil); `all` → 3 PASS / 3 BLOCKED. Alle drei mit Exit-Code 1, wie beabsichtigt.
 - Testprotokoll in `docs/INSTALLIERBARE-APP-BUILD-ABNAHME.md` aktualisiert (Commit `22328f7`). Einschränkung: lokale Rekonstruktion, **kein vollständiger Originalcheckout**, kein npm ci, kein APK/IPA-Build, kein Geräte- oder Synchronisationstest. `main` unverändert.
 
+### V40 – Lockdatei-Abgleich gegen Fehlalarme und veraltete Dev-Abhängigkeiten verbessert (21.11.2026)
+- `mobile/scripts/buildPreflight.mjs` vergleicht Root-Abhängigkeiten jetzt unabhängig von der JSON-Schlüsselreihenfolge; berücksichtigt zusätzlich `devDependencies` und `optionalDependencies` (Commit `34b0b89`).
+- Zwei neue Tests für umsortierte Abhängigkeiten und veraltete Dev-Abhängigkeiten (Commit `0f9766e`); jetzt **9 Tests definiert**, davon **7 zuvor tatsächlich in lokaler Rekonstruktion bestanden**, die **2 neuen noch NOT_RUN**.
+- `docs/INSTALLIERBARE-APP-BUILD-ABNAHME.md` ergänzt (Commit `886d22d`). Statische Root-Prüfung ersetzt keine vollständige Lockdatei-Integritätsprüfung oder `npm ci`. Fehlende echte Lockdatei bleibt Android-Blocker; keine APK/IPA, keine Cloud-Kosten, `main` unverändert.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
