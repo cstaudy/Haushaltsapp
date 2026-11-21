@@ -1,5 +1,8 @@
 # Projektübergabe – immer aktuell halten
 
+> **Aktuelle Fortsetzung PR #38 (21.11.2026):** [Abschnittsweise Übergabe und Prüfstand](PR38-ABSCHNITTE-UEBERGABE-2026-11-21.md). Verbindlich: keine GitHub Actions; Render nur nach expliziter Freigabe. Die Einträge unten sind historische Projektprotokolle und keine Freigabe zur Ausführung von Actions.
+
+
 **Phase 2 – Ist-Inventur abgeschlossen (20.11.2026):** Quellcode von `backend/server.js`, `mobile/src/database.js`, `mobile/src/pendingSync.js`, `mobile/src/householdApi.js`, `public-demo/index.html` u. a. geprüft. Backend hat bereits Request-Deduplizierung, Versionskontrolle, Snapshot, Haushaltsberechtigungen; Expo hat SecureStore-gestützte Offline-Outbox. Browser-Demo nutzt lokale Daten; Expo-Haushalts-IDs INTEGER, Backend-Haushalts-IDs TEXT. Produktiver Browser-Import unterstützt V1–V3; V4-Bausteine sind isoliert. **Keine zentrale Datenmigration oder produktive Zwei-Wege-Synchronisierung freigegeben.** [Inventur](PHASE2-IST-INVENTUR-DATEN-SYNC.md). Nächster Schritt: isolierte read-only Snapshot-/Autorisierungs-Contract-Tests mit synthetischen Daten.
 
 **Phase 1 abgeschlossen / Phase 2 gestartet (20.11.2026):** PR #37 erfolgreich nach `main` gemergt (`fada3da70591b34dc1f3d5cf236e721a606d3ff1`), Render-Hauptdienst Deploy `dep-dc02gdh5efls738g02qg` ist `live`. Render-Tests 222/222 Backup und 15/15 Backend bestanden; Nutzer bestätigt isolierte iPhone-Safari-Recovery 1→2→3, Fehler/Retry 1→4 und Zwei-Tab-Prüfungen mit PASS. Echte iCloud-Datei-Wiederherstellung auf zweitem Gerät bleibt offen. **Phase 2 läuft ausschließlich im Planungsbranch** `plan/phase2-zentrale-speicherung-2026-11-20`: [Startplan](PHASE2-STARTPLAN-ZENTRALE-SPEICHERUNG.md). Keine produktiven DB-/Render-Änderungen.
