@@ -1,0 +1,39 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const os=require('node:os');
+const path=require('node:path');
+const {execFileSync}=require('node:child_process');
+const script=path.join(__dirname,'audit-repository-hygiene.cjs');
+test('finds exact duplicate files, but does not modify them',()=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'haushalts-audit-'));
+ try{
+  fs.mkdirSync(path.join(dir,'docs'));
+  fs.mkdirSync(path.join(dir,'nested'));
+  fs.mkdirSync(path.join(dir,'node_modules'));
+  fs.writeFileSync(path.join(dir,'docs','one.md'),'same contents\n');
+  fs.writeFileSync(path.join(dir,'nested','two.md'),'same contents\n');
+  fs.writeFileSync(path.join(dir,'docs','unique.md'),'different\n');
+  fs.writeFileSync(path.join(dir,'node_modules','ignored.md'),'same contents\n');
+  const before=fs.readFileSync(path.join(dir,'docs','one.md'),'utf8');
+  const report=JSON.parse(execFileSync(process.execPath,[script,dir],{encoding:'utf8'}));
+  assert.equal(report.readOnly,true);
+  assert.equal(report.fileCount,3);
+  assert.equal(report.exactDuplicateGroups.length,1);
+  assert.deepEqual(report.exactDuplicateGroups[0].paths.sort(),['docs/one.md','nested/two.md']);
+  assert.equal(report.theoreticalDuplicateWorkingTreeBytes,Buffer.byteLength(before));
+  assert.equal(fs.readFileSync(path.join(dir,'docs','one.md'),'utf8'),before);
+  assert.ok(fs.existsSync(path.join(dir,'nested','two.md')));
+ }finally{fs.rmSync(dir,{recursive:true,force:true})}
+});
+test('does not follow symlinks outside audit root',()=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'haushalts-audit-links-'));
+ try{
+  fs.writeFileSync(path.join(dir,'own.txt'),'ok');
+  fs.symlinkSync(os.tmpdir(),path.join(dir,'outside'),'dir');
+  const report=JSON.parse(execFileSync(process.execPath,[script,dir],{encoding:'utf8'}));
+  assert.equal(report.fileCount,1);
+  assert.equal(report.errors.length,0);
+ }finally{fs.rmSync(dir,{recursive:true,force:true})}
+});
