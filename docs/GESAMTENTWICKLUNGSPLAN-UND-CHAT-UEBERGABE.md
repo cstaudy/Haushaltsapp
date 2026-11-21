@@ -409,6 +409,12 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - Tatsächlich direkt in GitHub geprüft: `mobile/app.json`, `mobile/eas.json`, `mobile/package.json`. Android-`preview` ist auf internes APK-Artefakt konfiguriert; `iphone-test` hat aktuell `distribution: store`, `ios-simulator` ist kein echtes iPhone-Profil, und in `app.json` ist keine iOS-Bundle-ID angegeben. Das sind **Konfigurationsbefunde, keine durchgeführten Builds**.
 - Keine APK/IPA gebaut, keine Cloud-Kosten, keine Veröffentlichung, kein Geräte-/Originalcheckout-Test. `main` unverändert. Nächster Schritt: Originalcheckout und reale Testläufe nach Freigabe, danach Android-APK installieren und prüfen.
 
+### V33 – reproduzierbarer Mobile-Build durch fehlende Lockdatei blockiert (21.11.2026)
+- GitHub-Dateibestand auf dem Entwicklungsbranch direkt geprüft: `mobile/package-lock.json`, `mobile/npm-shrinkwrap.json`, `mobile/yarn.lock` und Root-`package-lock.json` fehlen (jeweils NOT_FOUND). Daher ist der in den Abnahmeplänen geforderte `npm ci`-Schritt derzeit **BLOCKED**. **Kein `npm ci` ausgeführt.**
+- `docs/INSTALLIERBARE-APP-BUILD-ABNAHME.md` mit Blocker, sicherem Vorgehen zur Lockdatei-Erstellung und BLOCKED-Status ergänzt (Commit `7a36573`).
+- **Nächster Schritt:** auf einem Rechner mit npm-Registry-Zugang im Entwicklungsbranch `cd mobile && npm install --package-lock-only --ignore-scripts`, Abhängigkeitsauflösung prüfen, Lockdatei committen, dann `npm ci` und Tests wirklich ausführen. Keine ungeprüften Paketupdates, Cloud-Builds oder Store-Aktionen.
+- `main` unverändert; keine APK/IPA erstellt.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
