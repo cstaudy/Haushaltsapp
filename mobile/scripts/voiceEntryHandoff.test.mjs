@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {resolve,dirname} from 'node:path';
+import {fileURLToPath} from 'node:url';
+const app=readFileSync(resolve(dirname(fileURLToPath(import.meta.url)),'../App.js'),'utf8');
+const save=app.slice(app.indexOf('async function saveEntry()'),app.indexOf('function confirmVoidBooking('));
+test('voice panel hands validated booking to existing form',()=>{assert.match(app,/<VoiceDraftPanel onConfirmed=\{booking=>/);assert.match(app,/setEntryType\(booking\.type\)/);assert.match(app,/setEntryDate\(booking\.bookedOn\)/);assert.match(app,/navigate\('entry'\)/);});
+test('voice handoff cannot write or select an account',()=>{const handoff=app.slice(app.indexOf('<VoiceDraftPanel onConfirmed='),app.indexOf('/>',app.indexOf('<VoiceDraftPanel onConfirmed=')));assert.match(handoff,/setEntryAccount\('none'\)/);assert.doesNotMatch(handoff,/saveExpense\(|saveIncome\(|saveEntry\(/);});
+test('unknown voice category never reuses old category',()=>assert.match(app,/setCategory\(found\?\.id\?\?null\)/));
+test('manual save uses reviewed date for income and expense',()=>{assert.match(save,/date:entryDate,description,allocations:/);assert.match(save,/amountCents:cents,date:entryDate,description/);assert.doesNotMatch(save,/date:date\(\)/);});
+test('invalid date and missing expense category block save',()=>{assert.match(save,/Datum prüfen/);assert.match(save,/Kategorie prüfen/);});
