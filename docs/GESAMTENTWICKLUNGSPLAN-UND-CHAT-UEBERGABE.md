@@ -100,5 +100,10 @@ Stand: 21.11.2026 · **Entwicklungsprototyp; keine Freigabe für echte Finanzdat
 - `mobile/src/authorizedSnapshotGate.test.mjs`, `npm run test:authorized-snapshot`. **8/8 isolierte V8-Prüfungen bestanden**; vollständige Node-/Backend-/SQLite-/Gerätetests **NOT_RUN**.
 - Weiter offen: echte Serverwiderrufsprüfung für jeden API-Aufruf, verzögerte Synchronisierung und Offline-Cache-/Sitzungswechsel mit zwei Geräten. [Kontenvertrag](funktionen/konten.md).
 
+## Zwei-Benutzer-Rechteentzug mit fiktiver Offline-Buchung (21.11.2026)
+- `backend/revoked-offline-replay.test.js`: lokaler HTTP-/SQLite-Integrationstest mit zwei fiktiven Konten, Einladung, privater Buchung, Entzug, wiederholtem 403 auf gemeinsame Offline-Nutzlast, Snapshot und unveränderten Serverbuchungen. `npm run test:revocation`, außerdem in `backend/npm test`.
+- **NOT_RUN:** Checkout des Branches im lokalen Node-Testcontainer scheiterte an DNS/Netzwerkzugriff auf GitHub. Kein behaupteter Testpass, keine Aktionen auf einem echten Backend.
+- Nächster Schritt: Test in verfügbarer Node-22-Umgebung ausführen; anschließend echte mobile Outbox-/SecureStore-Erhaltung bei 403 und zwei Geräte prüfen. [Kontenstatus](funktionen/konten.md).
+
 ## Nächster Schritt
 Dokumentation und Querverweise abschließend konsolidieren; dann die vollständige Node-/SQLite-/Backend-Suite auf einem verfügbaren Checkout ausführen. GitHub Actions erst nach tatsächlicher Kontingentprüfung und gezielter Workflow-Vereinfachung verwenden.
