@@ -188,5 +188,11 @@ Stand: 21.11.2026 · **Entwicklungsprototyp; keine Freigabe für echte Finanzdat
 - **NOT_RUN:** vollständiger Node-22-Testlauf, echte SQLite-/SecureStore-Persistenz und Gerätetests. [Kontenstatus](funktionen/konten.md).
 - Nächster Schritt: reguläre Node-Tests lokal ausführen; danach SQLite-Transaktionsgrenzen und Eigentumsprüfungen unter realen App-Neustarts prüfen.
 
+## Cleanup-Absturzgrenzen und Konto-Isolation erweitert (21.11.2026)
+- Zwei neue Tests in `mobile/scripts/offlineQueueRevocationIntegration.test.mjs`: Crash nach dauerhaftem Cleanup-Auftrag vor SQLite-DELETE und Wiederaufnahme nach Neustart; anderes Konto darf fremden verwaisten Cleanup-Auftrag nicht abarbeiten.
+- **29/29 Tests der Integrationstestdatei im isolierten V8-Harness bestanden** (tatsächlicher Testquelltext, produktive Queue-/Gate-Funktionen, simulierte Speicher).
+- **NOT_RUN:** reguläre Node-22-Tests, reale Expo-SQLite-/SecureStore-Persistenz, OS-Prozessabbruch auf Testgerät. [Kontenstatus](funktionen/konten.md).
+- Nächster Schritt: `cd mobile && npm run test:offline-queue-revocation` in einem lokalen Checkout mit Node 22 ausführen; danach auf Testgerät tatsächliche App-Neustarts und Löschfehler prüfen. Keine Actions oder Deployments ohne Freigabe.
+
 ## Nächster Schritt
 Dokumentation und Querverweise abschließend konsolidieren; dann die vollständige Node-/SQLite-/Backend-Suite auf einem verfügbaren Checkout ausführen. GitHub Actions erst nach tatsächlicher Kontingentprüfung und gezielter Workflow-Vereinfachung verwenden.
