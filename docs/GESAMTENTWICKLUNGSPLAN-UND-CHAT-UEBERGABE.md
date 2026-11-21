@@ -294,5 +294,11 @@ Stand: 21.11.2026 · **Entwicklungsprototyp; keine Freigabe für echte Finanzdat
 - **NOT_RUN:** regulärer Node-22-Testlauf und Expo-/Gerätetests. [Kontenstatus](funktionen/konten.md).
 - Nächster Schritt: `cd mobile && npm run test:offline-rebase` unter Node 22 im Checkout ausführen und Mehrfachbestätigungen mit SQLite-Fehler-Injektion auf einem Expo-Testgerät verifizieren.
 
+## Sichtbarer Sync-Fehler bei teilweiser Receipt-Bereinigung (21.11.2026)
+- Neuer `syncPending()`-Regressionstest: Zwei serverbestätigte Buchungen, SQLite-Cleanup-Fehler bei der ersten, strukturierter `receipts`-Fehler ohne Replay, nach Neustart vollständige Bereinigung ohne Server-POST.
+- **58/58 Prüfungen im isolierten V8-Harness bestanden** (54 Queue-Integrationstests, 4 statische UI-Wiring-Checks). Keine produktive Änderung erforderlich.
+- **NOT_RUN:** regulärer Node-22-Testlauf und echte Expo-SQLite-/SecureStore-Gerätetests. [Kontenstatus](funktionen/konten.md).
+- Nächster Schritt: `cd mobile && npm run test:offline-rebase` auf lokalem Node-22-Checkout ausführen; anschließend Fehler-Injektion und UI-Warnung mit realem Expo SQLite/SecureStore auf Testgerät überprüfen.
+
 ## Nächster Schritt
 Dokumentation und Querverweise abschließend konsolidieren; dann die vollständige Node-/SQLite-/Backend-Suite auf einem verfügbaren Checkout ausführen. GitHub Actions erst nach tatsächlicher Kontingentprüfung und gezielter Workflow-Vereinfachung verwenden.
