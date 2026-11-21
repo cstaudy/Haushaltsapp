@@ -641,3 +641,25 @@ test('successful rebase clears new pre-write cleanup reservation atomically',asy
  assert.equal(f.secrets.has('pending_'+newId),true);
  assert.equal(f.secrets.has('pending_'+oldId),false);
 });
+
+test('staged recovery cannot resurrect orphaned payload reserved for secure cleanup',async()=>{
+ const f=fixture();
+ f.cleanup.set(id,{request_id:id,owner});
+ f.secrets.set('pending_'+id,JSON.stringify(payload));
+ const stage={owner,id,kind:'household',householdId:'A',createdAt:'2026-11-21T12:00:00.000Z'};
+ f.secrets.set('pending_staging_'+encodeURIComponent(owner),JSON.stringify(stage));
+ await assert.rejects(()=>f.queue.recoverStagedPending(owner));
+ assert.equal(f.rows.has(id),false);
+ assert.equal(f.cleanup.get(id)?.owner,owner);
+ assert.equal(f.secrets.has('pending_'+id),true);
+ assert.equal(f.secrets.has('pending_staging_'+encodeURIComponent(owner)),true);
+});
+test('staged recovery rejects cleanup reservation belonging to another account',async()=>{
+ const f=fixture();
+ f.cleanup.set(id,{request_id:id,owner:'other-user-synthetic'});
+ f.secrets.set('pending_'+id,JSON.stringify(payload));
+ f.secrets.set('pending_staging_'+encodeURIComponent(owner),JSON.stringify({owner,id,kind:'household',householdId:'A',createdAt:'2026-11-21T12:00:00.000Z'}));
+ await assert.rejects(()=>f.queue.recoverStagedPending(owner));
+ assert.equal(f.rows.has(id),false);
+ assert.equal(f.cleanup.get(id)?.owner,'other-user-synthetic');
+});
