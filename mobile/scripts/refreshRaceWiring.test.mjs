@@ -116,3 +116,27 @@ test('reversal confirmations opened before household change cannot act on a new 
   assert.match(body,/\(selectedHousehold,/);
  }
 });
+
+test('document removal dialog binds the original household and rejects stale confirmation',()=>{
+ const start=app.indexOf('async function removeLocalDocument(item,selectedHousehold,selectionGeneration)');
+ const end=app.indexOf('function confirmDocumentRemoval(item)',start);
+ const body=app.slice(start,end);
+ assert.ok(start>=0&&end>start);
+ assert.match(body,/reportGenerationRef\.current!==selectionGeneration/);
+ assert.match(body,/otherFinancialWritesRef\.current\+\+/);
+ assert.match(body,/deleteLocalDocument\(selectedHousehold,item\.id\)/);
+ assert.match(body,/finally\{otherFinancialWritesRef\.current--\}/);
+ assert.match(app,/function confirmDocumentRemoval\(item\)\{const selectedHousehold=household;const selectionGeneration=reportGenerationRef\.current;/);
+ assert.match(app,/removeLocalDocument\(item,selectedHousehold,selectionGeneration\)/);
+});
+test('document restore dialog rejects stale selection and holds switch lock',()=>{
+ const start=app.indexOf('async function showRemovedDocuments()');
+ const end=app.indexOf('async function inspectLocalStorage()',start);
+ const body=app.slice(start,end);
+ assert.ok(start>=0&&end>start);
+ assert.match(body,/const selectionGeneration=reportGenerationRef\.current/);
+ assert.match(body,/const restore=async item=>\{\s*if\(reportGenerationRef\.current!==selectionGeneration\)/);
+ assert.match(body,/otherFinancialWritesRef\.current\+\+/);
+ assert.match(body,/restoreLocalDocument\(selectedHousehold,item\.relative_path,item,digest\)/);
+ assert.match(body,/finally\{otherFinancialWritesRef\.current--\}/);
+});
