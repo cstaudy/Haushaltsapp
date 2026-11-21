@@ -621,6 +621,11 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - Drei statische Tests in `mobile/scripts/refreshRaceWiring.test.mjs` (Commit `d324523`), npm-Befehl `test:refresh-race` (Commit `39f40bb`). Direkt anhand GitHub-Quellcode geprüft: **18/18** Setter geschützt, 0 ungeschützte. **Node-Tests NOT_RUN**, Expo-/SQLite-/Geräte-E2E offen. Unabhängige Datenladewege außerhalb `refresh()` nicht automatisch abgedeckt. Abnahmeplan Commit `03e90a3`.
 - Nur Entwicklungsbranch, kein Merge, kein Cloud-Build, keine Veröffentlichung.
 
+### V76 – Veraltete Fehlermeldungen bei Geschäftssuche unterdrückt (21.11.2026)
+- `mobile/App.js`: `live`-Guard der asynchronen Geschäftssuche schützt jetzt auch `catch`, damit alte Suchfehler nicht bei neuer Suche angezeigt werden (Commit `fe00c11`).
+- Zwei statische Tests `mobile/scripts/merchantLookupWiring.test.mjs` (Commit `c413c85`), Befehl `npm run test:merchant-lookup` (Commit `f51a819`). **Node-Tests NOT_RUN**, Expo-/Geräte-E2E offen. Abnahmeplan aktualisiert (Commit `93ff0b9`).
+- Nur Entwicklungsbranch; kein Merge, kein Cloud-Build, keine Veröffentlichung.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
