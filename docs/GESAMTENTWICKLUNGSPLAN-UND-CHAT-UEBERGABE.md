@@ -128,5 +128,11 @@ Stand: 21.11.2026 · **Entwicklungsprototyp; keine Freigabe für echte Finanzdat
 - **Weiter NOT_RUN:** komplette Node-Testdateien, echte Backend-SQLite-Integration, Expo-/SecureStore-Gerätetest. Kein erreichbarer GitHub-Checkout im Container. [Kontenstatus](funktionen/konten.md).
 - Nächster Schritt: Node-22-Testdateien im Repository-Checkout ausführen und den tatsächlichen Prozessabsturz zwischen SecureStore-Staging, SQLite-Insert und Server-Receipt auf einem Testgerät simulieren.
 
+## Absturzgrenzen beim Offline-Staging (21.11.2026)
+- Zwei neue Regressionstests in `mobile/scripts/offlineQueueRevocationIntegration.test.mjs`: Crash nach SQLite-Insert vor Staging-Marker-Löschung; widersprüchlicher Staging-Marker zu vorhandener Queue-Zeile.
+- **4/4 isolierte V8-Laufzeitprüfungen bestanden** gegen den echten `pendingSync.js`-Funktionskörper: Staging plus Receipt, fehlender Payload, bereits vorhandene SQLite-Zeile und Metadatenkonflikt.
+- **Weiter NOT_RUN:** vollständige Node-Testdateien, persistente SQLite-/OS-SecureStore-Gerätetests und echter Prozessneustart.
+- Nächster Schritt: Tests mit lokalem Repository-Checkout unter Node 22 ausführen; danach Geräte-Prozessabsturz an den beiden Speichergrenzen und Neustart mit realem SecureStore testen. [Kontenstatus](funktionen/konten.md).
+
 ## Nächster Schritt
 Dokumentation und Querverweise abschließend konsolidieren; dann die vollständige Node-/SQLite-/Backend-Suite auf einem verfügbaren Checkout ausführen. GitHub Actions erst nach tatsächlicher Kontingentprüfung und gezielter Workflow-Vereinfachung verwenden.
