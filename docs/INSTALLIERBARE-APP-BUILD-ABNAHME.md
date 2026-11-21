@@ -23,6 +23,12 @@ Das Hauptprodukt ist eine **installierbare Android-/iPhone-App**, nicht die Brow
 - `npm cache ls expo` und `npm cache ls react-native` → keine zwischengespeicherten Paketdaten. **Keine Lockdatei generiert**, kein `npm ci` ausgeführt, keine APK erstellt.
 - **Wichtig:** Die reinen Node.js-Tests aus `test:voice` benötigen selbst keine installierten Expo-Abhängigkeiten. Auf einem **vollständigen Checkout** kann `cd mobile && npm run test:voice` daher bereits vor `npm ci` ausprobiert werden; danach für reproduzierbare App-Builds weiterhin die Lockdatei und `npm ci` nachholen. Der Lauf im Originalcheckout ist hier weiterhin **NOT_RUN**.
 
+## Automatischer Offline-Vorcheck (neu; Testausführung noch offen)
+- Im vollständigen Checkout: `cd mobile && npm run check:build` (nur Node.js-Bordmittel, keine Installation und kein Cloud-Build). Meldet sechs Konfigurationsprüfungen als PASS/BLOCKED und beendet bei Blockern mit Exit-Code 1.
+- `npm run test:build` führt drei synthetische Unit-Tests des Vorchecks aus. **Diese Tests wurden hier noch nicht tatsächlich ausgeführt.**
+- Aufgrund des bekannten Dateibestands sind aktuell mindestens `lockfile`, `ios-bundle-id` und `ios-internal` BLOCKED. Der Vorcheck prüft **nicht**, ob ein Build tatsächlich funktioniert, ob die Signierung gültig ist oder ob die App auf Geräten sicher läuft.
+- Ein bestandener Konfigurationscheck ist nur eine notwendige Vorprüfung, **keine Build- oder Release-Freigabe**.
+
 ## Stufe A – reproduzierbare lokale Vorprüfung (ohne Cloud-Build)
 1. Entwicklungsbranch vollständig auschecken, SHA und sauberen Arbeitsbaum protokollieren.
 2. `cd mobile && npm ci` ausführen; bei fehlender Lockdatei oder Installationsfehler **BLOCKED** dokumentieren, nicht blind Abhängigkeiten aktualisieren.
