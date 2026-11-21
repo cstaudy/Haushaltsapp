@@ -54,10 +54,10 @@ test('household switch is blocked during an active booking or transfer write',()
  const end=app.indexOf('function navigate(next)',start);
  const change=app.slice(start,end);
  assert.match(change,/if\(next===household\)return/);
- assert.match(change,/if\(entrySavingRef\.current\|\|transferSavingRef\.current\|\|otherFinancialWritesRef\.current>0\)\{/);
+ assert.match(change,/if\(entrySavingRef\.current\|\|transferSavingRef\.current\|\|documentImportBusyRef\.current\|\|otherFinancialWritesRef\.current>0\)\{/);
  assert.match(change,/Ein Finanzvorgang wird noch gespeichert/);
- assert.ok(change.indexOf('if(entrySavingRef.current||transferSavingRef.current||otherFinancialWritesRef.current>0)')<change.indexOf('resetEntryOperation()'));
- assert.ok(change.indexOf('if(entrySavingRef.current||transferSavingRef.current||otherFinancialWritesRef.current>0)')<change.indexOf('setHousehold(next)'));
+ assert.ok(change.indexOf('if(entrySavingRef.current||transferSavingRef.current||documentImportBusyRef.current||otherFinancialWritesRef.current>0)')<change.indexOf('resetEntryOperation()'));
+ assert.ok(change.indexOf('if(entrySavingRef.current||transferSavingRef.current||documentImportBusyRef.current||otherFinancialWritesRef.current>0)')<change.indexOf('setHousehold(next)'));
 });
 
 test('additional account, cost, budget and savings writes block household switching',()=>{
@@ -70,4 +70,21 @@ test('additional account, cost, budget and savings writes block household switch
   assert.match(body,/otherFinancialWritesRef\.current\+\+;try\{/);
   assert.match(body,/finally\{otherFinancialWritesRef\.current--\}/);
  }
+});
+
+test('loan and joint planning writes and document imports block household switching',()=>{
+ const start=app.indexOf('function changeHousehold(next)');
+ const end=app.indexOf('function navigate(next)',start);
+ const change=app.slice(start,end);
+ assert.match(change,/documentImportBusyRef\.current/);
+ for(const name of ['saveLoan','saveJointAmounts','saveJointCategory']){
+  const start=app.indexOf('async function '+name+'()');
+  const end=app.indexOf('\n',start);
+  const body=app.slice(start,end);
+  assert.ok(start>=0&&end>start,name+' missing');
+  assert.match(body,/otherFinancialWritesRef\.current\+\+;try\{/);
+  assert.match(body,/finally\{otherFinancialWritesRef\.current--\}/);
+ }
+ assert.match(app,/async function importDocument\(\)\{[\s\S]*?documentImportBusyRef\.current=true/);
+ assert.match(app,/finally\{documentImportBusyRef\.current=false\}/);
 });
