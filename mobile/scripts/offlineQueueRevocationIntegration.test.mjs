@@ -519,3 +519,23 @@ test('another owner sync cannot sweep orphaned cleanup receipt',async()=>{
  assert.equal(await after.queue.countPending(otherOwner),1);
  assert.equal(after.writes(),0,'other owner recovery must not upload the orphaned request');
 });
+
+test('enqueue cannot reuse request ID reserved by unfinished SecureStore cleanup',async()=>{
+ const f=fixture();
+ f.cleanup.set(id,{request_id:id,owner});
+ const orphan=JSON.stringify(payload);
+ f.secrets.set('pending_'+id,orphan);
+ await assert.rejects(()=>f.queue.enqueuePending(owner,'household','A',{...payload,amount_cents:9999}));
+ assert.equal(await f.queue.countPending(owner),0);
+ assert.equal(f.secrets.get('pending_'+id),orphan,'orphan must not be overwritten');
+ assert.equal(f.cleanup.get(id)?.owner,owner);
+});
+test('other account cannot reuse request ID reserved by cleanup owner',async()=>{
+ const f=fixture();
+ f.cleanup.set(id,{request_id:id,owner});
+ const otherOwner='other-user-synthetic';
+ await assert.rejects(()=>f.queue.enqueuePending(otherOwner,'household','A',{...payload,amount_cents:9999}));
+ assert.equal(await f.queue.countPending(otherOwner),0);
+ assert.equal(f.cleanup.get(id)?.owner,owner);
+ assert.equal(f.secrets.has('pending_'+id),false);
+});
