@@ -115,3 +115,12 @@ test('two spoken cent amounts cannot silently discard the second one',()=>{
  assert.equal(valid.kind,'booking_draft');
  assert.equal(valid.amountCents,1234);
 });
+
+test('named month conflicting with this month is not silently selected',()=>{
+ assert.deepEqual(parseVoiceIntent('Zeig mir Ausgaben Oktober und diesen Monat',{now}),{
+  kind:'unknown',reason:'ambiguous_month'
+ });
+ const valid=parseVoiceIntent('Zeig mir Ausgaben November und diesen Monat',{now});
+ assert.equal(valid.kind,'query');
+ assert.equal(valid.month,11);
+});
