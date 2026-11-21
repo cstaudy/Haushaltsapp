@@ -1,4 +1,4 @@
-**Statusnachtrag 21.11.2026 (V89, nur Entwicklungsbranch `fix/household-category-write-lock-2026-11-21`):** Kategorien anlegen/umbenennen halten jetzt die Haushaltswechsel-Sperre über SQLite-Schreiben und Neuladen (App `5ee9fb9`, Regressionstest `3558b77`). 2/2 Quellcodeprüfungen gegen GitHub bestanden; `npm run test:refresh-race`, volle Testsuite und Geräte-/SQLite-Abnahme sind NICHT ausgeführt. Siehe `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` V89. `main` unverändert, kein Deploy.
+**Statusnachtrag 21.11.2026 (V89, nur Entwicklungsbranch `fix/household-category-write-lock-2026-11-21`):** Kategorien anlegen/umbenennen halten jetzt die Haushaltswechsel-Sperre über SQLite-Schreiben und Neuladen (App `5ee9fb9`, Regressionstest `3558b77`). 2/2 gezielte Quellcodeprüfungen sowie 16/16 isolierte V8-Quellcode-Test-Callbacks bestanden; `npm run test:refresh-race`, volle Testsuite und Geräte-/SQLite-Abnahme sind NICHT ausgeführt. Siehe `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` V89. `main` unverändert, kein Deploy.
 
 # Entwicklungsplan – geschlossener iPhone-Pilot
 
