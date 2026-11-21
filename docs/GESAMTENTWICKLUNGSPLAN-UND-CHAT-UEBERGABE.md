@@ -438,6 +438,12 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - Build-Vorcheck zusätzlich gegen lokal rekonstruierte GitHub-Konfiguration (`package.json`, `app.json`, `eas.json`) ausgeführt: **3 PASS**, **3 BLOCKED** (Lockdatei, iOS-Bundle-ID, internes iPhone-Profil), Exit-Code **1**. Das ist korrektes Blockieren, keine Freigabe.
 - `docs/INSTALLIERBARE-APP-BUILD-ABNAHME.md` aktualisiert (Commit `2c5fab3`). Grenzen: **kein vollständiger Originalcheckout**, kein Original-`npm run test:build`, kein `npm ci`, kein APK/IPA-Build, keine Gerätetests. `main` unverändert.
 
+### V38 – Android- und iPhone-Build-Gates getrennt (21.11.2026)
+- `mobile/scripts/buildPreflight.mjs` akzeptiert `android`, `ios` oder `all` (Standard) und prüft die gemeinsamen Voraussetzungen sowie nur die jeweilige Plattform. **iOS-Blocker sollen den Android-first-Plan nicht unnötig blockieren** (Commit `0801446`).
+- `mobile/package.json`: `npm run check:build:android` und `npm run check:build:ios` neu (Commit `6e7ef2e`). Bisheriger `check:build` bleibt Gesamtprüfung.
+- Drei zusätzliche synthetische Tests (Commit `d2e4275`), damit jetzt **7 Tests definiert** sind. Die **drei neuen Tests/CLI noch nicht ausgeführt**; die vorherigen vier waren nach Korrektur in lokaler Rekonstruktion 4/4 PASS. Anleitung aktualisiert (Commit `f1b096e`).
+- Android bleibt wegen fehlender geprüfter npm-Lockdatei BLOCKED; keine APK/IPA, kein Cloud-Build, `main` unverändert.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
