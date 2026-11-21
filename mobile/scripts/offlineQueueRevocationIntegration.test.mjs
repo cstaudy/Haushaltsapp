@@ -474,3 +474,48 @@ test('foreign-owned cleanup receipt blocks acknowledgement without deleting acti
  assert.equal(f.cleanup.get(id)?.owner,'other-user-synthetic');
  assert.equal(f.writes(),0);
 });
+
+test('crash after durable cleanup receipt but before SQLite deletion preserves active request on restart',async()=>{
+ const before=fixture();
+ await before.queue.enqueuePending(owner,'household','A',payload);
+ before.setDeleteFailureAt(1);
+ before.api.getSyncReceipts=async keys=>({acknowledged:[...keys]});
+ const interrupted=await before.queue.syncPending(owner,before.api);
+ assert.equal(interrupted.error.kind,'receipts');
+ assert.equal(before.cleanup.get(id)?.owner,owner);
+ assert.equal(await before.queue.countPending(owner),1);
+ assert.equal(before.secrets.has('pending_'+id),true);
+ const after=before.restart();
+ after.api.getSyncReceipts=async()=>({acknowledged:[]});
+ after.setSnapshot({snapshot_version:1,households:[],shared_entries:[],personal_entries:[]});
+ const preflight=await after.queue.syncPending(owner,after.api);
+ assert.equal(preflight.error.kind,'access_preflight');
+ assert.equal(after.cleanup.get(id)?.owner,owner,'cleanup marker must not be consumed while row exists');
+ assert.equal(after.secrets.has('pending_'+id),true);
+ assert.equal(await after.queue.countPending(owner),1);
+ after.api.getSyncReceipts=async keys=>({acknowledged:[...keys]});
+ const recovered=await after.queue.syncPending(owner,after.api);
+ assert.equal(recovered.error,null);
+ assert.equal(after.cleanup.has(id),false);
+ assert.equal(after.secrets.has('pending_'+id),false);
+ assert.equal(await after.queue.countPending(owner),0);
+ assert.equal(after.writes(),0);
+});
+test('another owner sync cannot sweep orphaned cleanup receipt',async()=>{
+ const before=fixture();
+ const otherOwner='other-user-synthetic',otherId='other_offline_request_1234567890';
+ await before.queue.enqueuePending(owner,'household','A',payload);
+ await before.queue.enqueuePending(otherOwner,'household','A',{...payload,request_id:otherId});
+ before.setSecretDeleteFailureKey('pending_'+id);
+ before.api.getSyncReceipts=async keys=>({acknowledged:keys.filter(key=>key===id)});
+ const failed=await before.queue.syncPending(owner,before.api);
+ assert.equal(failed.error.kind,'receipts');
+ const after=before.restart();
+ after.api.getSyncReceipts=async()=>({acknowledged:[]});
+ const other=await after.queue.syncPending(otherOwner,after.api);
+ assert.equal(other.error,null);
+ assert.equal(after.cleanup.get(id)?.owner,owner);
+ assert.equal(after.secrets.has('pending_'+id),true);
+ assert.equal(await after.queue.countPending(otherOwner),1);
+ assert.equal(after.writes(),1,'other owner may replay its own unacknowledged request only');
+});
