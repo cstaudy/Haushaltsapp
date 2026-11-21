@@ -142,3 +142,7 @@ Status **CODE_FOUND** bedeutet nur Quellcode-Nachweis, nicht funktionsfähige Ge
 ## Sprachbestätigung und Buchungsformular nutzen dieselben Datumsregeln (21.11.2026)
 - `mobile/src/voiceBookingConfirmation.mjs` importiert nun `validBookingDate` aus `bookingDate.mjs`, statt eine eigene abweichende Datumsprüfung zu implementieren (Commit `4efb3e3`). Damit werden in der Vorschau nur echte Kalendertage zwischen 1900 und 2100 zur Weitergabe bestätigt, passend zu Formular und Datenbank.
 - `mobile/src/voiceBookingConfirmation.test.mjs` enthält zusätzliche Grenzfälle für 0000, 1899, 2101, 1900, 2100 und Schaltjahre (Commit `b831125`). **Neue Tests NOT_RUN**. Keine Aussage über Expo-Geräte- oder SQLite-E2E-Verhalten.
+
+## Sprach-Monatsbetrag gegen veraltete Haushaltsberichte abgesichert (21.11.2026)
+- `mobile/App.js` versieht geladene Periodenberichte mit `householdId` und einer fortlaufenden Anfragegeneration. Nur die jeweils jüngste Berichtsanfrage darf `report` aktualisieren. Beim Haushaltswechsel wird die Generation erhöht und der bisherige Bericht verworfen; die hervorgehobene Sprachsumme erscheint nur bei passender Haushalts-ID **und** passendem Start-/Enddatum (Commit `e7326d3`).
+- `mobile/scripts/voiceQueryWiring.test.mjs` prüft die neue Zuordnung und das Verwerfen veralteter Antworten auf Quellcode-Ebene (Commit `8871ed9`). **Tests NOT_RUN**; insbesondere keine echte Race-Condition-/SQLite-/Expo-Geräteabnahme. Die übrigen Datenbereiche des umfangreichen `refresh()` sind von dieser Änderung nicht umfasst.
