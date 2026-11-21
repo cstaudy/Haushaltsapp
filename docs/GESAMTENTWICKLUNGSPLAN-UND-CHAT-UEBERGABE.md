@@ -170,6 +170,13 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - **Testblockade bestätigt:** `git ls-remote https://github.com/cstaudy/Haushaltsapp.git HEAD` scheitert im Container an DNS (`Could not resolve host: github.com`), Node v22.16.0 vorhanden. Originaltests und kompletter Dateiaudit weiterhin offen.
 - **Nächster Schritt:** Checkout-Zugang bzw. andere reproduzierbare Übertragung der Repo-Dateien, vollständige Hash-Dublettenprüfung, dann kleine sichere Bereinigung und Original-/E2E-Testdurchlauf. Kein Merge, Render, Löschen oder GitHub Actions.
 
+### H1.3 – Duplikatprüfer mit lokalen Sicherheitstests (21.11.2026)
+- **Neu:** `scripts/audit-repository-hygiene.test.cjs`, Commit `86363ee`: zwei synthetische Node-Tests für exakte SHA-256-Dubletten ohne Dateiveränderung und für Symlink-Isolation.
+- **Lokal tatsächlich ausgeführt:** Node.js `v22.16.0`, `node --check /mnt/data/haushaltsapp-audit/scripts/audit-repository-hygiene.cjs` erfolgreich und `node --test /mnt/data/haushaltsapp-audit/scripts/audit-repository-hygiene.test.cjs` → **2 bestanden, 0 fehlgeschlagen**, Dauer 174,7 ms.
+- **Wichtige Nachweisgrenze:** Beide Dateien wurden für den lokalen Lauf aus dem GitHub-Quelltext **manuell rekonstruiert**, nicht aus einem vollständigen Checkout geladen. Die Ergebnisse sind **keine Ausführung der Originaldateien direkt aus GitHub** und **keine Gesamt- oder Geräteabnahme**.
+- **Checkout-Blockade:** `git ls-remote` am 21.11.2026 erneut geprüft, weiterhin `Could not resolve host: github.com`. Der gesamte Dateibaum konnte noch nicht gehasht werden.
+- **Nächster Schritt:** Prüfer + Originaltests im vollständigen Checkout ausführen, die Dublettenliste auf tatsächliche Verwendung prüfen und eine kleine sichere Bereinigung vorbereiten. Backup-/Migrationsdateien bis zum Restore-Nachweis nicht entfernen. Kein Render, kein Merge, keine Löschung.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
