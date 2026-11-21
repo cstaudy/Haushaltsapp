@@ -144,3 +144,13 @@ test('unsafe document paths fail closed even if another file appears unreference
   assert.deepEqual(result.blocked,[{path:name,reason:'incomplete_references'}]);
  }
 });
+
+test('unsafe or mismatched foreign retention paths block local candidates',()=>{
+ for(const relative_path of ['../secret.pdf','', ' ', '2_1000_ABCDEF.pdf','1_1000_abcdef.pdf','2_1000_abcdef.exe']){
+  const result=run({retention:[row('2026-10-20 12:00:00'),{household_id:2,relative_path,removed_at:'2026-10-20 12:00:00'}]});
+  assert.deepEqual(result.eligible,[]);
+  assert.deepEqual(result.waiting,[]);
+  assert.equal(result.blocked.length,1);
+  assert.ok(['incomplete_retention','duplicate_retention'].includes(result.blocked[0].reason));
+ }
+});
