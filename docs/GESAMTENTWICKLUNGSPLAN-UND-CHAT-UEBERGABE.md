@@ -319,6 +319,12 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - Erstmals mit beiden neuesten Regressionen ausgeführt: eine Nachkommastelle (`12,3` → 1230 Cent) und Minus-Beträge (`-12 Euro`, `−12,50 Euro`, `- 8 €`) sicher abgelehnt.
 - **Grenzen:** lokal rekonstruierte aktuelle Quelldateien, **kein vollständiger Original-GitHub-Checkout** (Netzwerk/DNS-Zugriff auf github.com in Testumgebung nicht verfügbar). `npm run test:voice` mit Wiring-Tests sowie Expo-Bundling und reale Geräte-E2E-Tests weiterhin **nicht ausgeführt**. Keine produktive Freigabe.
 
+### V18 – eindeutige Beschriftung der Sprachvorschau (21.11.2026)
+- `mobile/src/VoiceDraftPanel.jsx` (Commit `9392157`): Ohne `onConfirmed`-Callback heißt die Aktion nun **„Vorschlag prüfen (ohne Speichern)“** statt irreführend „Geprüften Vorschlag übergeben“. Nur bei explizit bereitgestelltem Callback erscheint die Übergeben-Beschriftung.
+- `mobile/src/voicePreviewWiring.test.mjs` (Commit `dd7233e`): zusätzlicher statischer Regressionstest für die nicht speichernde Button-Beschriftung.
+- **Teststatus:** Änderung und Test gespeichert, neuer Test **noch nicht ausgeführt**. Die zuvor ausgeführten 13/13 Parser-Tests gelten weiterhin nur für den Parser. Der gemeinsame `npm run test:voice`-Lauf, Expo-Build und Gerätetest stehen aus.
+- Keine Speicheranbindung, kein Mikrofon, keine Änderungen an `main`.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
