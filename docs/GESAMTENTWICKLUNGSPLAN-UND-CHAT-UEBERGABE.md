@@ -158,5 +158,11 @@ Stand: 21.11.2026 · **Entwicklungsprototyp; keine Freigabe für echte Finanzdat
 - **NOT_RUN:** vollständige Node-Tests, Backend-/SQLite-/SecureStore-Integration und Geräte-Neustart. [Kontenstatus](funktionen/konten.md).
 - Nächster Schritt: Node-22-Suite auf lokalem Checkout ausführen und danach tatsächliche Konto-Wechsel-/App-Neustart-Szenarien auf Testgerät prüfen.
 
+## Mehrere Receipt-Batches ohne partielle Bestätigung (21.11.2026)
+- Produktionsfix in `mobile/src/pendingSync.js`: `reconcileReceiptsUnlocked()` validiert jetzt **alle** 100er-Receipt-Gruppen, bevor irgendeine Queue-Zeile gelöscht wird.
+- Drei neue Tests mit 101 synthetischen Buchungen: ungültige zweite Antwort, Ausfall der zweiten Abfrage, zwei gültige Antworten. **3/3 isolierte V8-Laufzeitprüfungen bestanden** (101 erhalten / 101 erhalten / 101 abgeglichen, jeweils ohne POST).
+- **NOT_RUN:** komplette Node-Tests und echte SQLite-/SecureStore-Gerätetests. Löschphase ist nicht als atomare Mehrspeicher-Transaktion garantiert. [Kontenstatus](funktionen/konten.md).
+- Nächster Schritt: vollständige Node-22-Tests ausführen und Löschphasen-Crash/Neustart auf Testgerät überprüfen.
+
 ## Nächster Schritt
 Dokumentation und Querverweise abschließend konsolidieren; dann die vollständige Node-/SQLite-/Backend-Suite auf einem verfügbaren Checkout ausführen. GitHub Actions erst nach tatsächlicher Kontingentprüfung und gezielter Workflow-Vereinfachung verwenden.
