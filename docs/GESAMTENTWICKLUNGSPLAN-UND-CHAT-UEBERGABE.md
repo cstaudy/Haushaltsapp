@@ -95,5 +95,10 @@ Stand: 21.11.2026 · **Entwicklungsprototyp; keine Freigabe für echte Finanzdat
 - **6/6 isolierte V8-Laufzeitprüfungen bestanden**, inklusive tatsächlich verzögert aufgelöster Promise. **NOT_RUN:** vollständige Node-/SQLite-/Expo-/Gerätetests.
 - Nächste Schritte: reale verzögerte SQLite-Abfragen und Berechtigungswiderruf/Offline-Cache auf Geräten. [Navigationsstatus](funktionen/browser-navigation.md).
 
+## Rechteentzug und Offline-Cache – gemeinsame Haushalte (21.11.2026)
+- `mobile/src/authorizedSnapshotGate.mjs`: autorisierten Snapshot fail-closed prüfen; `SharedHouseholds.js` nutzt ihn bei Wiederherstellung und Aktualisierung. Entzogene ausgewählte Haushalte werden samt gemeinsamer Anzeige-/Bearbeitungsdaten aus der Ansicht entfernt.
+- `mobile/src/authorizedSnapshotGate.test.mjs`, `npm run test:authorized-snapshot`. **8/8 isolierte V8-Prüfungen bestanden**; vollständige Node-/Backend-/SQLite-/Gerätetests **NOT_RUN**.
+- Weiter offen: echte Serverwiderrufsprüfung für jeden API-Aufruf, verzögerte Synchronisierung und Offline-Cache-/Sitzungswechsel mit zwei Geräten. [Kontenvertrag](funktionen/konten.md).
+
 ## Nächster Schritt
 Dokumentation und Querverweise abschließend konsolidieren; dann die vollständige Node-/SQLite-/Backend-Suite auf einem verfügbaren Checkout ausführen. GitHub Actions erst nach tatsächlicher Kontingentprüfung und gezielter Workflow-Vereinfachung verwenden.
