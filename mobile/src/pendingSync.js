@@ -170,6 +170,17 @@ export async function replacePending(owner,oldId,kind,householdId,payload){
  await recoverSecureCleanupUnlocked(owner);
  }finally{activeReplacements.delete(owner);notifyOwnerIdle(owner)}
 }
+// Metadata-only check for ambiguous post-commit manual rebase failures.
+// Never require decoding unrelated protected queue payloads to establish
+// whether the SQLite swap committed.
+export async function inspectRebaseCommit(owner,oldId,newId){
+ if(typeof owner!=='string'||!owner||typeof oldId!=='string'||typeof newId!=='string'||oldId===newId)
+  throw new Error('Ungültige Rebase-Prüfung');
+ const d=await db();
+ const oldRow=await d.getFirstAsync('SELECT id FROM pending WHERE id=? AND owner=?',oldId,owner);
+ const newRow=await d.getFirstAsync('SELECT id FROM pending WHERE id=? AND owner=?',newId,owner);
+ return {committed:!!newRow&&!oldRow,oldPresent:!!oldRow,newPresent:!!newRow};
+}
 export async function listPending(owner,{readOnly=false}={}){const d=await db();const rows=await d.getAllAsync('SELECT * FROM pending WHERE owner=? ORDER BY created_at,id',owner);return Promise.all(rows.map(async r=>({...r,payload:await readPayload(r,{readOnly})})))}
 // A durable, owner-bound cleanup receipt is written BEFORE removing the SQLite
 // queue row. A crash between SQLite deletion and SecureStore cleanup is recoverable.
