@@ -2,6 +2,7 @@ import React,{useState} from 'react';
 import {View,Text,TextInput,Pressable,StyleSheet} from 'react-native';
 import {parseVoiceIntent} from './voiceIntent.mjs';
 import {prepareConfirmedVoiceBooking} from './voiceBookingConfirmation.mjs';
+import {voicePreviewErrorMessage} from './voicePreviewMessages.mjs';
 
 // A safe preview for transcribed text. Deliberately NO microphone and NO database write.
 // The host must explicitly supply onConfirmed to process a validated booking.
@@ -18,7 +19,7 @@ export default function VoiceDraftPanel({onConfirmed}){
   setAmount(result.kind==='booking_draft'?(result.amountCents/100).toFixed(2).replace('.',','):'');
   setDate(result.kind==='booking_draft'?result.bookedOn:'');
   setCategory(result.kind==='booking_draft'?(result.category||''):'');
-  setMessage(result.kind==='booking_draft'?'Bitte Angaben kontrollieren.':result.kind==='query'?'Monatsabfrage erkannt. Die Auswertung ist noch nicht verbunden.':'Keine eindeutige Buchung erkannt. Bitte Text anpassen.');
+  setMessage(result.kind==='booking_draft'?'Bitte Angaben kontrollieren.':result.kind==='query'?'Monatsabfrage erkannt. Die Auswertung ist noch nicht verbunden.':voicePreviewErrorMessage(result.reason));
  }
  function confirm(){
   if(!draft||draft.kind!=='booking_draft')return;
@@ -29,7 +30,7 @@ export default function VoiceDraftPanel({onConfirmed}){
   const amountCents=Number(euros)*100+Number(cents.padEnd(2,'0'));
   const updated={...draft,amountCents,bookedOn:date.trim(),category:category.trim()||null};
   const result=prepareConfirmedVoiceBooking(updated,{confirmed:true});
-  if(!result.ok){setMessage('Angaben prüfen: '+result.reason);return;}
+  if(!result.ok){setMessage(voicePreviewErrorMessage(result.reason));return;}
   if(typeof onConfirmed!=='function'){
    setMessage('Vorschlag geprüft. Speichern ist noch nicht angeschlossen.');return;
   }
