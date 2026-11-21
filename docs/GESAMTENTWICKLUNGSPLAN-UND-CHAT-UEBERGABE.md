@@ -489,6 +489,11 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - **Tatsächlich ausgeführt:** Build-Vorcheck-Tests erneut **13/13 PASS**, Exit-Code 0. Parser- und Parser-Test-Syntaxcheck OK. Geräteabnahme dokumentiert (Commit `62c1a4f`).
 - Einschränkung: kein vollständiger Originalcheckout, kein Expo-Start oder echtes Mikrofon-/Smartphone-Gerät; V01–V17 bleiben NOT_RUN. Keine App-Veröffentlichung, keine Cloud-Kosten, `main` unverändert. Echte Android-Lockdatei weiterhin ausstehend.
 
+### V48 – Wiederholte gesprochene Cent-Beträge sicher abweisen (21.11.2026)
+- `mobile/src/voiceIntent.mjs`: Bei zwei oder mehr ausdrücklich genannten Cent-Beträgen wird kein Buchungsentwurf erzeugt, sondern `ambiguous_amount` zurückgegeben (Commit `d89abf6`).
+- Regressionstest für doppelte Cent-Angaben und gültige einzelne Cent-Angabe ergänzt (Commit `4dc0c71`). **31 Sprachvorschau-Tests definiert, neuer Test NOT_RUN**; letzter bestätigter Stand **30/30 PASS** in lokaler Rekonstruktion. Geräteprotokoll aktualisiert (Commit `0c59a3b`).
+- Kein vollständiger Originalcheckout, kein Mikrofon-/Gerätetest, keine automatische Buchung. Android-Lockdatei weiterhin ausstehend; `main` unverändert.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
