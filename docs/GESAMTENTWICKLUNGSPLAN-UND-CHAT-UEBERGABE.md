@@ -343,6 +343,12 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - Versuch eines vollständigen Original-GitHub-Checkouts per `git clone` schlug fehl: `Could not resolve host: github.com`. **Kein Originalcheckout, kein `npm run test:voice` mit Wiring-Tests, kein Expo-Bundle, kein Gerätetest.**
 - Nächster Schritt: vier statische `voicePreviewWiring.test.mjs`-Tests gegen `mobile/App.js` und `VoiceDraftPanel.jsx` im selben Stand ausführen; danach vollständigen Expo-Build in einer Umgebung mit Repositoryzugriff prüfen. Keine Produktivfreigabe, keine automatische Buchung.
 
+### V22 – vier statische Navigationstests ausgeführt (21.11.2026)
+- Aktuelle GitHub-Inhalte von `mobile/src/voicePreviewWiring.test.mjs` und `mobile/src/VoiceDraftPanel.jsx` sowie **relevante, unveränderte Ausschnitte** aus `mobile/App.js` lokal unter `/mnt/data/voice-wiring-check/` rekonstruiert.
+- **Tatsächlich ausgeführt:** `node --test /mnt/data/voice-wiring-check/src/voicePreviewWiring.test.mjs` mit Node.js `v22.16.0`: **4/4 Tests bestanden, 0 fehlgeschlagen, 72,19 ms**. Geprüft: Navigation, kein `onConfirmed`-Callback, keine direkten Speicheraufrufe im Panel, No-Save-Texte.
+- **Wichtige Grenze:** `App.js` in der lokalen Testkopie ist **nur ein Auszug** aus der ca. 96-KB-Datei, **kein vollständiger Originalcheckout**. Die statischen Regex-Tests belegen weder echtes React-Native-Rendering noch Bundling, Gerätesicherheit oder tatsächliches Laufzeitverhalten. Ein vollständiger `npm run test:voice`-Lauf im Originalprojekt und Expo-/Geräteprüfung bleiben ausstehend.
+- Keine Änderung an `main`, keine Datenbankanbindung und kein Mikrofon. Nächste Priorität: Expo-Bundle im vollständigen Checkout und manuelle Geräte-E2E-Abnahme.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
