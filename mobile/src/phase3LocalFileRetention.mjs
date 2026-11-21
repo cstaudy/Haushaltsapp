@@ -6,7 +6,7 @@ export function evaluateLocalFileRetention({householdId,filenames,documents,rete
  if(!Number.isSafeInteger(householdId)||householdId<=0||!Array.isArray(filenames)||!Array.isArray(documents)||!Array.isArray(retention)||!Number.isFinite(now))throw Error('Ungültige Aufbewahrungsprüfung');
  const prefix=householdId+'_';
  // Fail closed: malformed document records cannot prove that a file is unused.
- const unknownReferences=documents.some(d=>!d||typeof d.relative_path!=='string');
+ const unknownReferences=documents.some(d=>!d||typeof d.relative_path!=='string'||d.relative_path.trim().length===0);
  const references=new Set(documents.filter(d=>typeof d?.relative_path==='string').map(d=>d.relative_path));
  // Directory listings must contain unambiguous names before any candidate is shown.
  const fileCounts=new Map();
