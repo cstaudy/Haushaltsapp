@@ -671,6 +671,11 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - `refreshRaceWiring.test.mjs` um statische Prüfung beider Picker erweitert (Commit `68ce635`), Abnahmeplan Commit `a01838c`. **Node-Tests NOT_RUN**, Expo-/SQLite-/Geräte-E2E offen. Nächste Priorität: lokale Node-Tests tatsächlich ausführen und weitere asynchrone Haushaltswechselpfade prüfen.
 - Nur Entwicklungsbranch; kein Merge, kein Cloud-Build, keine Veröffentlichung.
 
+### V86 – Demo-Erfolgsmeldung bei blockiertem Haushaltswechsel verhindern (21.11.2026)
+- `mobile/App.js`: `changeHousehold` liefert explizit Erfolg/Blockade; `startDemo` meldet Erfolg nur bei angenommenem Wechsel (Commit `3c8b72e`).
+- `refreshRaceWiring.test.mjs` um statische Demo-Regression erweitert (Commit `a7e171a`); Abnahmeplan Commit `ab8e785`. Direkte GitHub-Quellcodeprüfung von 13 früheren Guard-Pfaden erfolgreich. **Node-Tests NOT_RUN**, Expo-/SQLite-/Geräte-E2E offen. Nächste Priorität: echte Testausführung, insbesondere Testskript gegen aktuellen `App.js` prüfen.
+- Nur Entwicklungsbranch; kein Merge, kein Cloud-Build, keine Veröffentlichung.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
