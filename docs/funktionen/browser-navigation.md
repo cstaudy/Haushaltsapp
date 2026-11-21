@@ -11,3 +11,11 @@
 - `mobile/scripts/householdNavigationReset.test.mjs` enthält statische Regressionstests für diese Schutzgrenzen; `cd mobile && npm run test:household-navigation` umfasst auch den Beleg-Übergabetest.
 - **Prüfstand:** 15/15 geprüfte Reset-Marker im aktuellen GitHub-Quellcode vorhanden; kein vollständiger `node --test`-Lauf, kein Expo-/Gerätetest. Das beweist noch keine vollständige Datenisolierung bei allen asynchronen Zuständen.
 - **Offen:** simulierte schnelle Wechsel A→B→A, asynchrone Such-/Berichtsergebnisse, wieder geöffnete Seiten, Offline-Cache, native Navigation und zwei Benutzerkonten auf Geräten testen. Lokale Haushaltsauswahl ist **keine** serverseitige Berechtigungsprüfung.
+
+## Asynchrone Haushaltswechsel A → B → A (21.11.2026)
+
+- `mobile/App.js`: Händlersuche hängt jetzt ausdrücklich von `household` ab und verwendet zusätzlich eine Generation-ID. Bei jedem Haushaltswechsel wird die Generation sofort erhöht; verspätete Ergebnisse und Fehler der alten Suche werden ignoriert.
+- Dokumentöffnung prüft nach asynchroner Datei-/Hashprüfung erneut die Berichts-/Haushaltsgeneration, **bevor** Vorschau oder systemseitiges Teilen aufgerufen wird. Veraltete Fehlermeldungen werden verworfen.
+- `mobile/scripts/householdAsyncIsolation.test.mjs` ergänzt die vorhandenen Navigations-Regressionstests; `cd mobile && npm run test:household-navigation`.
+- **Prüfstatus:** 8/8 isolierte Quellcodeprüfungen der neuen Schutzstellen bestanden. Die vollständigen Node-, SQLite-, Expo- und A→B→A-Gerätetests wurden **nicht** ausgeführt. Es handelt sich noch nicht um einen Nachweis vollständiger Race-Freiheit oder serverseitiger Zugriffskontrolle.
+- **Offen:** künstlich verzögerte SQLite-/Dateisystemantworten, PDF-Teilen während Kontextwechsel, mehrfacher schneller Seitenwechsel, Server-Sessionwiderruf und Cache-Isolation auf zwei Geräten.
