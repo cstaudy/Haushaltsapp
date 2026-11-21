@@ -73,5 +73,11 @@ Stand: 21.11.2026 · **Entwicklungsprototyp; keine Freigabe für echte Finanzdat
 - `mobile/src/accountVisibilityGate.test.mjs` und `npm run test:account-visibility` mit vorhandenen Vertragsprüfungen. **12/12 isolierte V8-Prüfungen bestanden**; originale Node-/Backend-/SQLite-/Zweitgerätetests **NOT_RUN**.
 - UI-Integration, aktueller Rechtewiderruf, Offline-Cache-Schutz und echte Ende-zu-Ende-Synchronisierung noch offen. [Funktionsvertrag](funktionen/konten.md).
 
+## Erste tatsächliche App-Integration – Belegtext (21.11.2026)
+- `mobile/App.js` bindet `ReceiptOcrDraftPanel.jsx` unter **Dokumente & Kassenbons** ein: manuelle Texterkennungsvorschau, korrigierbare Felder und bestätigter Übergang in das vorhandene Ausgabenformular. Keine automatische Speicherung, keine Kamera-OCR.
+- `receiptOcrDraft.mjs`: Fehler in der Händler-/Datumszeilen-Erkennung korrigiert. `scripts/receiptOcrWiring.test.mjs` neu in `npm run test:ocr`.
+- **10/10 isolierte V8-/Quellcode-Integrationsprüfungen bestanden**; vollständiger Node-Testlauf, Expo-Start und echte iOS-/Android-Abnahme **NOT_RUN**.
+- Nächste Integrationsarbeit: Navigation/Haushaltswechsel auf Geräten testen, sichere Kamera-OCR-Engine wählen und serverseitige Konto-/Belegberechtigungen durchgehend anbinden.
+
 ## Nächster Schritt
 Dokumentation und Querverweise abschließend konsolidieren; dann die vollständige Node-/SQLite-/Backend-Suite auf einem verfügbaren Checkout ausführen. GitHub Actions erst nach tatsächlicher Kontingentprüfung und gezielter Workflow-Vereinfachung verwenden.
