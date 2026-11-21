@@ -121,6 +121,39 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - **Nachweis:** GitHub-Connector `compare_commits(main, plan/phase2-zentrale-speicherung-2026-11-20)` und `get_pr_info(#38)`; PR #38 ist offen, Draft, nicht gemergt. **Keine Tests ausgeführt und keine Render-Änderung vorgenommen.**
 - **Nächster Schritt:** P0.1 fortsetzen: offene PRs und die 19 `main`-Commits inventarisieren, daraus eine priorisierte Integrationsmatrix erstellen. Parallel P0.2: vollständigen Checkout/Testweg ermöglichen.
 
+## 6a. Verbindliche GitHub-Hygiene und E2E-Abnahme (21.11.2026)
+**Ziel:** Weniger Dubletten, Kommentare, veraltete Dateien und unklare Branches; keine unkontrollierte Löschung und keine Beschädigung von Backup-/Testpfaden.
+
+### Nachgewiesene Ist-Lage
+- GitHub-Branchsuche lieferte **40 Branches**, vollständig paginiert (erste Seite 40, zweite Seite leer). Darunter `backup/pr36-before-rebase-2026-11-20`, `import/v04-source`, `integration/phase1-data-safety`, viele `release/*`- und `fix/*`-Branches sowie `main` und `plan/phase2-zentrale-speicherung-2026-11-20`.
+- PR-Suche mit Status `open` meldete **nur PR #38 (Draft)**. Geschlossene/zusammengeführte PRs wurden nicht vollständig inventarisiert.
+- `main` enthält die Merge-Commits von PR #36, #39, #40 und #41 (Phase-1-Sicherheit, Regressionen, Offline-Shell, Belegaktionen). **Diese Korrekturen schützen und nicht beim Aufräumen überschreiben.**
+- Historische `docs/UEBERGABE.md` (ca. 184.406 Zeichen) und `docs/ENTWICKLUNGSPLAN.md` (ca. 128.077 Zeichen) sind sehr lang; dies ist ein **konkreter Kandidat für Strukturierung**, aber **kein Beweis wortgleicher Dubletten**.
+- Aktuell keine nachgewiesenen identischen Dateien, ungenutzten Module, doppelten Code-Kommentare oder großen Binärdateien. **Noch nichts löschen.**
+
+### H1 – Bereinigungsinventar (vor E2E)
+- [ ] **H1.1** Vollständige Dateiliste je `main` und relevanter Entwicklungsbranches erfassen; Dateigrößen, Blob-SHAs, Binärdateien, identische Inhalte und veraltete Versionen markieren. Git-Historie getrennt von aktuellem Dateibaum betrachten.
+- [ ] **H1.2** Quellcode-Kommentare und Dokumente auf wortgleiche Abschnitte, tote Links und veraltete GitHub-Actions-Anweisungen prüfen. Kommentare, die Sicherheitsinvarianten erklären, behalten.
+- [ ] **H1.3** Import-/Export-/Backup-Formate und alte Migrationsdateien gegen reale Aufrufer, Tests und Restore-Kompatibilität prüfen. Nichts entfernen, solange ältere Sicherungen davon abhängen könnten.
+- [ ] **H1.4** Branches kategorisieren: aktiv, gemergt, Sicherung, historische Referenz, unklar. Vor Branch-Löschung vollständige Commit-Erreichbarkeit und einzigartige Änderungen prüfen. `backup/*` nicht als gewöhnlichen Altbranch behandeln.
+- [ ] **H1.5** Löschvorschlag je Datei/Branch mit Pfad, Grund, SHA, Abhängigkeiten, Einsparung (falls messbar), Rollback und Testnachweis dokumentieren. Nur **eindeutig nachgewiesene, risikofreie** Dubletten auf isoliertem Branch entfernen; riskante Löschungen erst nach gesonderter Freigabe.
+- [ ] **H1.6** Historische Großprotokolle nach bestätigter Referenzprüfung in kurze aktuelle Übersicht + unverändertes Archiv überführen. Kein blindes Kürzen von Sicherheits-/Recovery-Nachweisen.
+- **Abnahme:** geprüfte Kandidatenliste, kein fehlender Restore-/Testpfad, reproduzierbare Tests vor/nach Änderung. Ein normaler Git-Delete verkleinert nicht automatisch die gesamte Git-Historie; History-Rewrite ist **nicht** Bestandteil der Aufräumarbeiten.
+
+### E1 – End-to-End-Abnahme (parallel nach Testbarkeit)
+- [ ] **E1.1** Testszenarien mit ausschließlich synthetischen Daten festlegen: Erststart, Haushalt, Einnahme/Ausgabe, Budget, Fixkosten, Konto/Umbuchung, Sparziel, Foto/PDF, App-Neustart.
+- [ ] **E1.2** Backup erzeugen, Datei/Hash prüfen, in **separatem** Testprofil/Gerät wiederherstellen, Daten und Anhänge vergleichen, Neustart.
+- [ ] **E1.3** Fehlerpfade: beschädigtes Backup, Abbruch, Speicherplatzmangel, wiederholter Import; keine Originaldaten überschreiben.
+- [ ] **E1.4** Browser: Safari/IndexedDB, zwei Tabs/Web Locks, Offline/Online, Crash-Recovery; getrennt von nativer SQLite-App prüfen.
+- [ ] **E1.5** Später mit zwei Konten/Geräten: privater und gemeinsamer Haushalt, Rechteentzug, Offline-Outbox, Konflikte, Duplikatvermeidung, Wiederholung nach Netzwerkfehler.
+- [ ] **E1.6** Je Szenario protokollieren: Branch+SHA, Gerät/OS/Browser, Datensatz, Schritte, Soll/Ist, Belege, Fehler, Retest. **Keine E2E-Abnahme ohne echten Geräte-/Browserlauf behaupten.**
+- **Reihenfolge:** H1.1/H1.2 und P0.2 → Originaltests → sichere Hygieneänderungen → E1.1–E1.4 → Sync E1.5 → Freigabe. Keine GitHub Actions; Render nur nach Zustimmung.
+
+### Arbeitsjournal – Hygiene
+| Datum | Arbeit | Status | Ergebnis |
+|---|---|---|---|
+| 21.11.2026 | GitHub-Hygiene-Ersterhebung | **Teilweise erledigt** | 40 Branches, ein offener Draft-PR, lange historische Dokumente und main-Sicherheitsmerges identifiziert. Keine Dubletten oder Löschkandidaten abschließend bewiesen; **keine Dateien/Branches gelöscht**. |
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
