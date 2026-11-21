@@ -110,6 +110,7 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 ## 6. Laufendes Arbeitsjournal
 | Datum | Paket | Status | Nachweis/Änderung | Nächster Schritt |
 |---|---|---|---|---|
+| 21.11.2026 | V89 Kategorien-Schreibsperre | **implementiert/ungetestet** | Zwei Kategorie-Funktionen und ein Regressionstest, 2/2 Quellcodeprüfungen; Node/Expo NOT_RUN | Node-22-Originalsuite und weitere asynchrone UI-Pfade prüfen |
 | 21.11.2026 | P0.1 GitHub-Abgleich | **Teilweise erledigt; Rest offen** | GitHub-Compare: 546 Commits voraus, 19 hinter main; main SHA `9879af2`, PR #38 Draft. Keine Tests oder Deployments | 19 main-Commits und weitere PRs inventarisieren; P0.2 Testweg herstellen |
 
 **Statuswörter:** `offen`, `in Arbeit`, `blockiert`, `implementiert/ungetestet`, `getestet`, `abgenommen`. Keine unbewiesenen grünen Status.
@@ -685,6 +686,14 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - `mobile/App.js`: `removeJointCategory`, `toggleModule`, `changeDetail` mit `otherFinancialWritesRef` abgesichert (Commit `a23107e`).
 - `refreshRaceWiring.test.mjs` um einen Test ergänzt (Commit `15e352f`). **15/15 Test-Callbacks bestanden** gegen aktuelle GitHub-`App.js` im isolierten V8-Harness; **kein Node-Testlauf**. Abnahmeplan Commit `48fdba1`. Expo-/SQLite-/Geräte-E2E offen. Weitere ungeschützte asynchrone Pfade prüfen; regulären Node-Testlauf nachholen.
 - Nur Entwicklungsbranch; kein Merge, kein Cloud-Build, keine Veröffentlichung.
+
+### V89 – Kategorien-Schreibvorgänge gegen Haushaltswechsel abgesichert (21.11.2026)
+- Ausgangspunkt: Entwicklungsbranch `plan/phase2-zentrale-speicherung-2026-11-20` bei `e69ecaf` (V88); neuer isolierter Branch `fix/household-category-write-lock-2026-11-21`. `main` zum Abgleich `9879af2`; Branches sind divergiert, kein Merge.
+- `mobile/App.js`: `saveCategory` und `saveCategoryRename` erhöhen `otherFinancialWritesRef.current` vor dem ersten asynchronen SQLite-Aufruf und geben die Sperre in `finally` erst nach dem Laden der Kategorieliste frei (Code-Commit `5ee9fb9`). Die Kategorien-Tabelle ist lokal/global ohne `household_id`; die Sperre schützt trotzdem Auswahl und Formularzustände vor einem Wechsel während der Schreib-/Ladeoperation.
+- `mobile/scripts/refreshRaceWiring.test.mjs`: zusätzlicher Regressionstest für beide Funktionen und die Reihenfolge der Sperre (Test-Commit `3558b77`). Damit enthält die Datei jetzt **16 Test-Callbacks**; die zusätzlichen Tests sind **NOT_RUN** als reguläre Node-Tests.
+- **Direkte GitHub-Quellcodeprüfung: 2/2 PASS**, beide betroffenen Funktionen haben Sperre vor `await` sowie `finally` hinter `await listCategories()`. Dies ist ein `SOURCE_CHECK_PASS`, **kein** Node-Test, SQLite-Test, Expo-Build oder Geräte-E2E-Nachweis.
+- **Blocker:** `git ls-remote https://github.com/cstaudy/Haushaltsapp.git HEAD` in der verfügbaren Node-22.16.0-Umgebung scheiterte mit `Could not resolve host: github.com` (DNS); kein vollständiger Originalcheckout und keine ausgeführte volle Suite. Auf einem Rechner mit Zugriff nachholen: `cd mobile && npm run test:refresh-race`, zusätzlich `npm run test:all` und echte SQLite-/Geräte-Wechseltests mit synthetischen Daten.
+- Keine GitHub Actions, kein Render-Deploy, keine produktive Änderung, kein Merge oder Löschen. Nächstes Paket: übrige asynchrone Haushalts-/UI-Pfade inventarisieren und regulären Testweg herstellen.
 
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
