@@ -18,7 +18,7 @@ export default function VoiceDraftPanel({onConfirmed}){
   setAmount(result.kind==='booking_draft'?(result.amountCents/100).toFixed(2).replace('.',','):'');
   setDate(result.kind==='booking_draft'?result.bookedOn:'');
   setCategory(result.kind==='booking_draft'?(result.category||''):'');
-  setMessage(result.kind==='booking_draft'?'Bitte Angaben kontrollieren.':'Keine eindeutige Buchung erkannt. Bitte Text anpassen.');
+  setMessage(result.kind==='booking_draft'?'Bitte Angaben kontrollieren.':result.kind==='query'?'Monatsabfrage erkannt. Die Auswertung ist noch nicht verbunden.':'Keine eindeutige Buchung erkannt. Bitte Text anpassen.');
  }
  function confirm(){
   if(!draft||draft.kind!=='booking_draft')return;
@@ -42,21 +42,27 @@ export default function VoiceDraftPanel({onConfirmed}){
   <TextInput accessibilityLabel="Erkannter Text" style={styles.input} multiline value={transcript}
    onChangeText={value=>{setTranscript(value);setDraft(null);setMessage('');}} placeholder="z. B. Gestern 23 Euro 50 beim Spar ausgegeben"/>
   <Pressable accessibilityRole="button" style={styles.button} onPress={recognize}><Text style={styles.buttonText}>Text auswerten</Text></Pressable>
+  {draft?.kind==='query'&&<View accessibilityLabel="Erkannte Monatsabfrage" style={styles.summary}>
+   <Text style={styles.title}>Monatsübersicht</Text>
+   <Text>{draft.metric==='income'?'Einnahmen':'Ausgaben'} · {String(draft.month).padStart(2,'0')}/{draft.year}</Text>
+   <Text style={styles.hint}>Nur Vorschau. Es werden keine Finanzdaten abgefragt oder verändert.</Text>
+  </View>}
   {draft?.kind==='booking_draft'&&<View>
-   <Text style={styles.hint}>Bitte vor Übernahme korrigieren:</Text>
+   <Text style={styles.hint}>{draft.type==='income'?'Einnahme':'Ausgabe'} · Bitte vor Übernahme korrigieren:</Text>
    <Text>Betrag in Euro</Text>
    <TextInput accessibilityLabel="Betrag in Euro" style={styles.input} keyboardType="decimal-pad" value={amount} onChangeText={setAmount}/>
    <Text>Datum (JJJJ-MM-TT)</Text>
    <TextInput accessibilityLabel="Buchungsdatum" style={styles.input} value={date} onChangeText={setDate}/>
    <Text>Kategorie (optional)</Text>
    <TextInput accessibilityLabel="Kategorie" style={styles.input} value={category} onChangeText={setCategory}/>
-   <Pressable accessibilityRole="button" style={styles.button} onPress={confirm}><Text style={styles.buttonText}>Vorschlag bestätigen</Text></Pressable>
+   <Pressable accessibilityRole="button" style={styles.button} onPress={confirm}><Text style={styles.buttonText}>Geprüften Vorschlag übergeben</Text></Pressable>
   </View>}
   {!!message&&<Text accessibilityRole="alert" style={styles.hint}>{message}</Text>}
  </View>;
 }
 const styles=StyleSheet.create({
  panel:{padding:16,gap:10,backgroundColor:'#fff',borderRadius:14},
+ summary:{padding:12,borderWidth:1,borderColor:'#b7c3cb',borderRadius:9,gap:5},
  title:{fontSize:18,fontWeight:'700',color:'#152b3a'},
  hint:{color:'#526270',fontSize:14},
  input:{borderWidth:1,borderColor:'#b7c3cb',borderRadius:9,padding:12,minHeight:44,color:'#152b3a'},
