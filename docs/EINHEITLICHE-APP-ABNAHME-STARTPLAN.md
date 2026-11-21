@@ -209,3 +209,8 @@ Status **CODE_FOUND** bedeutet nur Quellcode-Nachweis, nicht funktionsfähige Ge
 - Zwei gezielte Checks direkt auf der im GitHub-Branch gespeicherten App-Datei: **2/2 SOURCE_CHECK_PASS**. **NODE NOT_RUN**, **SQLITE NOT_RUN**, **EXPO NOT_RUN**, **GERÄTE-E2E NOT_RUN**.
 - Zusätzlich sämtliche **16/16 Quellcode-Test-Callbacks PASS** in isoliertem V8-Harness mit unverändertem GitHub-Testinhalt und App-Quelltext; **kein Node-`--test`-Nachweis**.
 - Testweg blockiert: in der verfügbaren Node-22.16.0-Umgebung schlägt `git ls-remote` wegen GitHub-DNS fehl. Nächster regulärer Test im vollständigen Checkout: `cd mobile && npm run test:refresh-race` sowie `npm run test:all`. Kein Merge, Deploy oder Live-Dateneingriff.
+
+## Geschäftsanlage und Demo-Initialisierung gegen Haushaltswechsel gesichert (21.11.2026)
+- `mobile/App.js` (Commit `bb26873`): `addMerchant` sperrt den Haushaltswechsel während SQLite-Schreiben und Nachlesen; `startDemo` verhindert konkurrierendes Demo-Seeding und hält einen Schreib-Guard während der asynchronen Initialisierung. Der Wechsel in den Demo-Haushalt erfolgt erst nach Freigabe des eigenen Guards.
+- `mobile/scripts/householdSwitchRuntime.test.mjs` (Commit `0532f66`) prüft vier Verhaltensfälle mit verzögerten Promises und künstlichen Fehlern. **4/4 PASS im isolierten V8-Harness**. `npm run test:refresh-race` bindet diese Tests jetzt zusätzlich ein (Commit `2fd2426`). Bestehende Source-Assertions erneut **16/16 PASS**. Insgesamt **20/20 isolierte JavaScript-Prüfungen**, keine reguläre Node-/SQLite-/Expo-/Geräteabnahme.
+- Originalcheckout/Node-Tests und A01–A08, B01–B06 bleiben **NOT_RUN**. Kein Merge nach `main`, kein Render-Deploy; ausschließlich fiktive Testdaten.
