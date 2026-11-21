@@ -47,6 +47,11 @@ Das Hauptprodukt ist eine **installierbare Android-/iPhone-App**, nicht die Brow
 - **Tatsächlich ausgeführt**: `node mobile/scripts/buildPreflight.mjs` → **3 PASS / 3 BLOCKED**, Exit-Code **1**.
 - Die GitHub-Quellen wurden in eine lokale Teststruktur übertragen; **kein vollständiger Originalcheckout** und keine Installation von npm-Abhängigkeiten. Der Build bleibt BLOCKED, keine APK/IPA erstellt.
 
+## Lockdatei-Abgleich erweitert (21.11.2026)
+- Die statische Prüfung vergleicht direkte, Entwicklungs- und optionale Abhängigkeiten zwischen `package.json` und Lockdatei **unabhängig von der Reihenfolge der JSON-Schlüssel**. Eine geänderte `devDependencies`-Liste ohne passende Lockdatei blockiert den Vorcheck.
+- Zwei zusätzliche synthetische Tests für Schlüsselreihenfolge und veraltete Entwicklungsabhängigkeiten ergänzt. Damit sind **9 Tests definiert**. **Die zwei neuen Tests wurden noch nicht ausgeführt**; zuletzt waren 7/7 in der lokalen Rekonstruktion erfolgreich.
+- Weiterhin gilt: Ein statisch passender Root-Eintrag belegt **nicht** die Vollständigkeit aller transitiven Paketauflösungen. Erst `npm ci` und die nachfolgenden Tests können den tatsächlichen Installationsweg prüfen.
+
 ## Stufe A – reproduzierbare lokale Vorprüfung (ohne Cloud-Build)
 1. Entwicklungsbranch vollständig auschecken, SHA und sauberen Arbeitsbaum protokollieren.
 2. `cd mobile && npm ci` ausführen; bei fehlender Lockdatei oder Installationsfehler **BLOCKED** dokumentieren, nicht blind Abhängigkeiten aktualisieren.
