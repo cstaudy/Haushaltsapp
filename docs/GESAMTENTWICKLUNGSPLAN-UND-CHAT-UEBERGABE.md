@@ -216,6 +216,13 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - **Status:** Strategie dokumentiert, keine neuen Produkttests und keine Produktionsfreigabe. Vor Monetarisierung: funktionale Geräte-E2E, Backup/Restore, Security-/Privacy-/Rechtsprüfung, Support und Betriebskosten.
 - **Priorität bleibt:** zuerst Originaltests und Datenintegrität/Restore, dann Sprach-UX, Beta und Marktvalidierung. Keine Actions, Render-Aktion, Merge oder Löschung.
 
+### UX1 – alltagstaugliche Spracheingabe und lokale Prüfung (21.11.2026)
+- Nutzerpriorität: **einfach, übersichtlich, sicher und angenehm**; Nutzen und Freude für das Paar und spätere Nutzer wichtiger als aggressive Monetarisierung. Entwicklung nach echten Alltagsszenarien statt Funktionsmenge.
+- Fehler in kurzem Alltagsbeispiel gefunden: `35 Euro Tanken` wurde vorher als `unknown` zurückgegeben. Parser in `mobile/src/voiceIntent.mjs` erweitert: eindeutige Einkauf-/Tank-/Geschäftsbegriffe können eine Ausgabe auch ohne Verb nahelegen; bei Einnahme- und Ausgabesignal gleichzeitig bleibt `unknown`. Commit `7ccc90a`.
+- Regressionstest ergänzt in `mobile/src/voiceIntent.test.mjs`, Commit `ea84991`.
+- **Lokal tatsächlich ausgeführt:** Node v22.16.0, `node --test /mnt/data/voice-validation/voiceIntent.test.mjs`, **8/8 bestanden**, 81,49 ms. **Einschränkung:** lokal anhand des im Chat angelegten Codes rekonstruierte Kopie, kein vollständiger GitHub-Checkout; keine iOS-/Android-, Mikrofon-, Datenbank- oder E2E-Abnahme. Originaldateien im GitHub-Repository wurden nicht direkt als Checkout getestet.
+- Nächste Schritte: Original-Checkout testen; Betrags- und Datumsfälle sowie kurze Alltagssprache mit Nutzertests erweitern; Sprachbestätigung und Mikrofon erst nach Sicherheits-/UX-Prüfung integrieren. Keine automatischen Buchungen ohne ausdrückliche Bestätigung.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
