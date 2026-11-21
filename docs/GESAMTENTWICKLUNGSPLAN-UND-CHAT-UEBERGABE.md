@@ -404,6 +404,11 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - Store-Bewertungen **noch nicht implementiert**: erst nach stabilem öffentlichen Release, optional mit offiziellen Store-Mechanismen, keine Belohnungen, kein Review-Gating, keine aufdringlichen Aufforderungen. Feedback datensparsam und ohne automatischen Upload von Finanzdaten.
 - Keine Build-/Store-/Deployment-Aktion durchgeführt; `main` unverändert. Nächste Priorität bleibt verifizierbarer Originalcheckout samt Tests, dann installierbare Geräte-Beta und sichere Zwei-Geräte-Datenführung.
 
+### V32 – installierbare App: Build-Gates und Konfigurationsbefund (21.11.2026)
+- Neues Dokument `docs/INSTALLIERBARE-APP-BUILD-ABNAHME.md` (Commit `199201d`): reproduzierbarer Originalcheckout, lokale Tests, Expo-Geräteprüfung, **separat freizugebender** installierbarer Android-APK-Build, echte iPhone-Abnahme, Zwei-Geräte-Sync/Restore und Store-Gates.
+- Tatsächlich direkt in GitHub geprüft: `mobile/app.json`, `mobile/eas.json`, `mobile/package.json`. Android-`preview` ist auf internes APK-Artefakt konfiguriert; `iphone-test` hat aktuell `distribution: store`, `ios-simulator` ist kein echtes iPhone-Profil, und in `app.json` ist keine iOS-Bundle-ID angegeben. Das sind **Konfigurationsbefunde, keine durchgeführten Builds**.
+- Keine APK/IPA gebaut, keine Cloud-Kosten, keine Veröffentlichung, kein Geräte-/Originalcheckout-Test. `main` unverändert. Nächster Schritt: Originalcheckout und reale Testläufe nach Freigabe, danach Android-APK installieren und prüfen.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
