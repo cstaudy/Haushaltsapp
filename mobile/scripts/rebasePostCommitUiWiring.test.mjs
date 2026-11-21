@@ -24,9 +24,19 @@ test('post-commit warning prevents misleading failed-rebase prompt',()=>{
 test('committed rebase with unreadable unrelated queue item hides stale details',()=>{
  assert.match(apply,/try\{await refreshPending\(\)\}/);
  assert.match(apply,/catch\{[\s\S]*setPendingItems\(\[\]\)/);
+ assert.match(apply,/setSyncConflicts\(\[\]\)/);
  assert.match(apply,/setPendingCount\(await countPending\(userId\)\)/);
  assert.match(apply,/setPendingCount\('unbekannt'\)/);
  assert.match(apply,/if\(refreshWarning\)/);
  assert.match(apply,/Warteschlange prüfen/);
  assert.match(apply,/nicht nochmals neu vormerken/);
+});
+
+test('failed queue refresh removes stale conflict actions as well as old rows',()=>{
+ const start=apply.indexOf('catch{',apply.indexOf('let refreshWarning=false'));
+ const end=apply.indexOf('if(refreshWarning)',start);
+ const fallback=apply.slice(start,end);
+ assert.match(fallback,/setPendingItems\(\[\]\)/);
+ assert.match(fallback,/setSyncConflicts\(\[\]\)/);
+ assert.match(fallback,/countPending\(userId\)/);
 });
