@@ -213,5 +213,11 @@ Stand: 21.11.2026 · **Entwicklungsprototyp; keine Freigabe für echte Finanzdat
 - Offener Randfall: Bei fehlgeschlagenem Rebase kann der neue SecureStore-Payload bereits geschrieben sein, obwohl die SQLite-Transaktion zurückrollt. Sichere Bereinigung/Recovery dafür gesondert planen. [Kontenstatus](funktionen/konten.md).
 - Nächster Schritt: neuen SecureStore-Payload bei abgebrochenem Rebase absturzsicher behandeln; danach reguläre Node-22- und Gerätetests.
 
+## Absturzsichere Bereinigung des neuen Rebase-Payloads (21.11.2026)
+- `mobile/src/pendingSync.js`: `replacePending()` reserviert `pending_secure_cleanup` für die neue Request-ID **vor** dem SecureStore-Schreiben. Bei erfolgreichem SQLite-Tausch wird diese Reservierung innerhalb derselben Transaktion entfernt; bei Rollback bleibt sie zur owner-scoped Wiederherstellung erhalten.
+- Zwei neue Tests für abgebrochenen Rebase mit verwaistem neuem SecureStore-Payload und für erfolgreichen Rebase ohne Reservierungsrest.
+- **37/37 Tests der Integrationstestdatei im isolierten V8-Harness bestanden.** **NOT_RUN:** regulärer Node-22-Testlauf, reale SQLite-/SecureStore-Transaktionen und App-Neustarts auf Testgerät. [Kontenstatus](funktionen/konten.md).
+- Nächster Schritt: vollständigen Node-22-Testlauf auf lokalem Checkout durchführen; anschließend echte Geräte-/Prozessabbruchtests an den SQLite-/SecureStore-Grenzen. Keine Actions oder Deployments ohne Freigabe.
+
 ## Nächster Schritt
 Dokumentation und Querverweise abschließend konsolidieren; dann die vollständige Node-/SQLite-/Backend-Suite auf einem verfügbaren Checkout ausführen. GitHub Actions erst nach tatsächlicher Kontingentprüfung und gezielter Workflow-Vereinfachung verwenden.
