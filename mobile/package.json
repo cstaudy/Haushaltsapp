@@ -21,7 +21,8 @@
     "test:local-dates": "node --test src/currentMonthRange.test.mjs src/localDateKey.test.mjs",
     "check:local-setup": "node scripts/localSetupCheck.mjs",
     "test:local-setup": "node --test scripts/localSetupCheck.test.mjs",
-    "test:startup-recovery": "node --test scripts/startupRecovery.test.mjs"
+    "test:startup-recovery": "node --test scripts/startupRecovery.test.mjs",
+    "test:voice-entry": "node --test scripts/voiceEntryHandoff.test.mjs"
   },
   "dependencies": {
     "expo": "~54.0.0",
