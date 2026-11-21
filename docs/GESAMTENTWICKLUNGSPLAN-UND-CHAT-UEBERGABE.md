@@ -152,5 +152,11 @@ Stand: 21.11.2026 · **Entwicklungsprototyp; keine Freigabe für echte Finanzdat
 - **NOT_RUN:** komplette Node-Testdateien, echte SQLite-/SecureStore-/Backend-Integration und Geräteprüfungen. [Kontenstatus](funktionen/konten.md).
 - Nächster Schritt: Node-22-Suite auf lokalem Checkout ausführen und bei echten OS-Neustarts Persistenz und fail-closed Verhalten nachweisen.
 
+## Kontentrennung bei Offline-Receipt-Abgleich (21.11.2026)
+- Zwei neue Tests in `mobile/scripts/offlineQueueRevocationIntegration.test.mjs` mit zwei synthetischen Konten: nach frischer Modulinstanz nur Receipt-IDs des aktiven Kontos abfragen; fremde Receipt-ID als fehlerhafte Antwort behandeln, ohne irgendeine Queue zu verändern.
+- **2/2 gezielte V8-Laufzeitprüfungen bestanden** mit echten Queue- und Replay-Gate-Funktionen und flüchtigen Speicheradaptern.
+- **NOT_RUN:** vollständige Node-Tests, Backend-/SQLite-/SecureStore-Integration und Geräte-Neustart. [Kontenstatus](funktionen/konten.md).
+- Nächster Schritt: Node-22-Suite auf lokalem Checkout ausführen und danach tatsächliche Konto-Wechsel-/App-Neustart-Szenarien auf Testgerät prüfen.
+
 ## Nächster Schritt
 Dokumentation und Querverweise abschließend konsolidieren; dann die vollständige Node-/SQLite-/Backend-Suite auf einem verfügbaren Checkout ausführen. GitHub Actions erst nach tatsächlicher Kontingentprüfung und gezielter Workflow-Vereinfachung verwenden.
