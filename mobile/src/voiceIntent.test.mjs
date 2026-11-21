@@ -97,3 +97,12 @@ test('conflicting decimal euros and extra spoken cents require clarification',()
  assert.equal(valid.kind,'booking_draft');
  assert.equal(valid.amountCents,1234);
 });
+
+test('conflicting query years are not silently reduced to the first year',()=>{
+ assert.deepEqual(parseVoiceIntent('Zeig mir Ausgaben November 2025 und 2026',{now}),{
+  kind:'unknown',reason:'ambiguous_year'
+ });
+ const valid=parseVoiceIntent('Zeig mir Ausgaben November 2025',{now});
+ assert.equal(valid.kind,'query');
+ assert.equal(valid.year,2025);
+});
