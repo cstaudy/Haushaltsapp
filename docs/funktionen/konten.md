@@ -84,3 +84,9 @@ Stand: 21.11.2026 · Entwicklungsprototyp, keine Produktionsfreigabe
 - **Behobener Fehler** in `mobile/src/pendingSync.js` `recoverStagedUnlocked()`: Bei bereits vorhandener SQLite-Zeile wurde bislang nur die Staging-Metadatenübereinstimmung geprüft und der Marker danach gelöscht. Jetzt muss zusätzlich `readPayload()` den geschützten SecureStore-Inhalt und die übereinstimmende `request_id` bestätigen. Bei fehlendem oder abweichendem Payload bleibt der Marker bestehen; keine Übertragung und kein automatisches Löschen.
 - Zwei Regressionstests in `mobile/scripts/offlineQueueRevocationIntegration.test.mjs` simulieren einen **neuen Modulzustand** mit persistierten Testadaptern: fehlender SecureStore-Payload bei vorhandener SQLite-Zeile sowie abweichende `request_id`.
 - **3/3 gezielte V8-Laufzeitprüfungen bestanden** (fehlend, abweichend, gültig). **NOT_RUN**: vollständige Node-Testdateien, echte SQLite-/SecureStore-Persistenz und Geräte-Neustart.
+
+## Echte Berechtigungsprüfung im Offline-Integrationstest (21.11.2026)
+
+- `mobile/scripts/offlineQueueRevocationIntegration.test.mjs` lädt jetzt `phase2ReplayAccessGate.mjs` und verwendet die **produktive** `authorizePendingReplay()` statt einer vereinfachten Testkopie. Damit prüfen Queue-Tests die reale Validierung der serverautorisierten Haushalts-Snapshots.
+- Zwei neue Regressionstests: fehlende `shared_entries`-Gruppe bei bestehender Haushaltsmitgliedschaft und doppelte `households`-ID. In beiden Fällen darf kein POST erfolgen und die Offline-Warteschlange bleibt unverändert.
+- **4/4 gezielte V8-Laufzeitprüfungen bestanden** gegen den echten `pendingSync.js`-Funktionskörper und die echte Gate-Funktion (gültig, unvollständig, doppelt, entzogen). **NOT_RUN:** vollständige Node-Testdateien, echte SQLite-/SecureStore-Persistenz, Backend-Integration und Gerätetests.
