@@ -78,3 +78,9 @@ Stand: 21.11.2026 · Entwicklungsprototyp, keine Produktionsfreigabe
 - `mobile/scripts/offlineQueueRevocationIntegration.test.mjs` kann nun eine **frische VM-Modulinstanz** des produktiven `pendingSync.js` erzeugen. Nur die flüchtigen SQLite-/SecureStore-Testdaten werden zwischen den Instanzen geteilt; Modulzustand und Synchronisierungssperren werden neu aufgebaut.
 - Zwei neue Fälle: (1) vorhandener SecureStore-Payload plus Staging-Marker, aber noch keine SQLite-Zeile: Nach Modul-Neustart muss die serverbestätigte Buchung ohne POST abgeglichen werden. (2) bereits in SQLite gespeicherter Auftrag mit serverseitig bekanntem Receipt: Nach Modul-Neustart darf kein weiterer POST erfolgen.
 - **Status: NOT_RUN** für diese zwei neuen Node-Testfälle. Der Test ist keine echte OS-Prozessbeendigung und prüft weder physische SQLite-Persistenz noch SecureStore auf Android/iOS. Ausführung: `cd mobile && npm run test:offline-queue-revocation`.
+
+## Staging-Marker nur nach geschützter Payload-Prüfung löschen (21.11.2026)
+
+- **Behobener Fehler** in `mobile/src/pendingSync.js` `recoverStagedUnlocked()`: Bei bereits vorhandener SQLite-Zeile wurde bislang nur die Staging-Metadatenübereinstimmung geprüft und der Marker danach gelöscht. Jetzt muss zusätzlich `readPayload()` den geschützten SecureStore-Inhalt und die übereinstimmende `request_id` bestätigen. Bei fehlendem oder abweichendem Payload bleibt der Marker bestehen; keine Übertragung und kein automatisches Löschen.
+- Zwei Regressionstests in `mobile/scripts/offlineQueueRevocationIntegration.test.mjs` simulieren einen **neuen Modulzustand** mit persistierten Testadaptern: fehlender SecureStore-Payload bei vorhandener SQLite-Zeile sowie abweichende `request_id`.
+- **3/3 gezielte V8-Laufzeitprüfungen bestanden** (fehlend, abweichend, gültig). **NOT_RUN**: vollständige Node-Testdateien, echte SQLite-/SecureStore-Persistenz und Geräte-Neustart.
