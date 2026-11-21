@@ -17,3 +17,7 @@ test('the preview explicitly tells users no data will be saved',()=>{
  assert.match(app,/Es werden keine Buchungen gespeichert/);
  assert.match(panel,/Speichern ist noch nicht angeschlossen/);
 });
+
+test('preview action explicitly says it does not save without a callback',()=>{
+ assert.match(panel,/typeof onConfirmed==='function'\?'Geprüften Vorschlag übergeben':'Vorschlag prüfen \(ohne Speichern\)'/);
+});
