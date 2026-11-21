@@ -250,5 +250,12 @@ Stand: 21.11.2026 · **Entwicklungsprototyp; keine Freigabe für echte Finanzdat
 - **NOT_RUN:** reguläre Node-22-Tests, echte React-Native-/Expo-Geräte- und UI-Tests. [Kontenstatus](funktionen/konten.md).
 - Nächster Schritt: echte Node-22-Suite auf Checkout und Geräte-/App-Neustarttests durchführen; UI-Fallback mit absichtlich unlesbarem Testpayload manuell verifizieren.
 
+## Keine veralteten Konfliktaktionen bei beschädigter Queue (21.11.2026)
+- `mobile/src/SharedHouseholds.js` entfernt nach einem bestätigten Rebase bei fehlgeschlagenem vollständigen Queue-Refresh sowohl veraltete Buchungsdetails als auch zwischengespeicherte Konfliktaktionen (`setSyncConflicts([])`). Der owner-scoped Queue-Zähler bleibt separat lesbar bzw. wird als unbekannt angezeigt.
+- `mobile/package.json`: neue Befehle `npm run test:rebase-ui` und `npm run test:offline-rebase` (Queue + UI + Replay-Access-Gate).
+- Neuer statischer UI-Regressionstest; **47/47 Prüfungen im isolierten V8-Harness bestanden** (43 Queue-Integrationstests, 4 UI-Wiring-Checks).
+- **NOT_RUN:** regulärer Node-22-Testlauf und echte Expo-/React-Native-Gerätetests. [Kontenstatus](funktionen/konten.md).
+- Nächster Schritt: `cd mobile && npm run test:offline-rebase` in einem lokalen Checkout unter Node 22 ausführen; danach App-Neustart und beschädigte Test-Payloads auf Testgerät prüfen.
+
 ## Nächster Schritt
 Dokumentation und Querverweise abschließend konsolidieren; dann die vollständige Node-/SQLite-/Backend-Suite auf einem verfügbaren Checkout ausführen. GitHub Actions erst nach tatsächlicher Kontingentprüfung und gezielter Workflow-Vereinfachung verwenden.
