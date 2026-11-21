@@ -18,8 +18,8 @@ function fixture({rows=new Map(),secrets=new Map(),conflicts=new Map(),cleanup=n
   execAsync:async()=>{},
   getFirstAsync:async(sql,...params)=>{
    if(sql.includes('COUNT(*)'))return {total:[...rows.values()].filter(x=>x.owner===params[0]).length};
-   if(sql.includes('FROM pending WHERE id=?'))return rows.get(params[0])||null;
    if(sql.includes('FROM pending WHERE id=? AND owner=?'))return rows.get(params[0])?.owner===params[1]?rows.get(params[0]):null;
+   if(sql.includes('FROM pending WHERE id=?'))return rows.get(params[0])||null;
    return null;
   },
   getAllAsync:async(sql,...params)=>{
