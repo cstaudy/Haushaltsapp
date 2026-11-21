@@ -133,3 +133,9 @@ Stand: 21.11.2026 · Entwicklungsprototyp, keine Produktionsfreigabe
 
 - Zwei weitere Regressionstests in `mobile/scripts/offlineQueueRevocationIntegration.test.mjs`: (1) injizierter SQLite-DELETE-Fehler nach persistiertem Cleanup-Auftrag, frische Modulinstanz schützt vorhandene Queue-Zeile und Payload, spätere gültige Receipt-Bestätigung schließt den Vorgang ab; (2) fremdes Konto kann bei fehlgeschlagener Receipt-Abfrage den verwaisten Cleanup-Auftrag des ursprünglichen Kontos nicht abarbeiten.
 - **29/29 Tests der Integrationstestdatei im isolierten V8-Harness bestanden** mit produktiver Queue-/Gate-Logik. **NOT_RUN:** reguläre Node-22-Suite, reale SQLite-/SecureStore-Integration und OS-Prozessabbruch auf Testgerät. Kein GitHub-Action-Lauf ausgelöst.
+
+## Request-ID-Sperre während geschützter Bereinigung (21.11.2026)
+
+- `mobile/src/pendingSync.js` verhindert in `enqueuePending()` und `replacePending()` die Wiederverwendung einer `request_id`, solange `pending_secure_cleanup` einen offenen Auftrag für diese Kennung enthält. Die Sperre ist kontenübergreifend, weil sowohl SQLite-Primärschlüssel als auch SecureStore-Schlüssel global an der Request-ID hängen.
+- Zwei neue Regressionstests: neues Enqueue mit bereits reservierter Kennung darf den verwaisten geschützten Payload nicht überschreiben; ein anderes Konto darf die Kennung ebenfalls nicht erneut verwenden.
+- **31/31 Tests der Integrationstestdatei im isolierten V8-Harness bestanden**. **NOT_RUN:** regulärer Node-22-Testlauf und echte Expo-SQLite-/SecureStore-Gerätetests.
