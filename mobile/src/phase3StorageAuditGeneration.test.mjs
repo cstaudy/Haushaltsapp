@@ -21,3 +21,11 @@ test('demo household selection invalidates in-flight storage audit through share
  assert.match(demo,/changeHousehold\(demoId\)/);
  assert.doesNotMatch(demo,/setHousehold\(demoId\)/);
 });
+
+test('household setter is not bypassed outside initialization and central switch',()=>{
+ const app=readFileSync(new URL('../App.js',import.meta.url),'utf8');
+ const directCalls=[...app.matchAll(/\bsetHousehold\s*\(/g)];
+ // Initialization before ready is the only direct setter outside changeHousehold.
+ assert.equal(directCalls.length,2,'unexpected direct household setter bypasses audit invalidation');
+ assert.match(app,/function changeHousehold\(next\)\{[\s\S]*?storageAuditGenerationRef\.current\+\+;[\s\S]*?setHousehold\(next\)/);
+});
