@@ -223,6 +223,12 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - **Lokal tatsächlich ausgeführt:** Node v22.16.0, `node --test /mnt/data/voice-validation/voiceIntent.test.mjs`, **8/8 bestanden**, 81,49 ms. **Einschränkung:** lokal anhand des im Chat angelegten Codes rekonstruierte Kopie, kein vollständiger GitHub-Checkout; keine iOS-/Android-, Mikrofon-, Datenbank- oder E2E-Abnahme. Originaldateien im GitHub-Repository wurden nicht direkt als Checkout getestet.
 - Nächste Schritte: Original-Checkout testen; Betrags- und Datumsfälle sowie kurze Alltagssprache mit Nutzertests erweitern; Sprachbestätigung und Mikrofon erst nach Sicherheits-/UX-Prüfung integrieren. Keine automatischen Buchungen ohne ausdrückliche Bestätigung.
 
+### V2 – Geldbeträge bei Spracheingabe defensiv behandeln (21.11.2026)
+- Gefährlicher Randfall identifiziert: Ein gruppierter Euro-Betrag wie `1.234,56 Euro` könnte mit dem bisherigen regulären Ausdruck fälschlich als `234,56 Euro` erkannt werden.
+- `mobile/src/voiceIntent.mjs` weist nun gruppierte Betragsformate vor der allgemeinen Erkennung mit `unknown/unsupported_amount_format` zurück, statt eine potenziell falsche Buchung vorzuschlagen. Commit `06530ad`.
+- `mobile/src/voiceIntent.test.mjs`: Regressionstest für `1.234,56 Euro ausgegeben` und `2 345 Euro Gehalt erhalten` ergänzt. Commit `1fcf61c`. **Neue Tests nicht ausgeführt**; bislang 8 lokal rekonstruierte Tests aus vorherigem Stand, keine Original-Checkout- oder App-E2E-Prüfung.
+- Folgearbeit: locale-sichere Geldbetragsnormalisierung mit vielen positiven und negativen Fällen, keine stillen Teiltreffer; danach Integration und Geräteabnahme. Keine Freigabe für reale Finanzdaten.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
