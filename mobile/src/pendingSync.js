@@ -72,6 +72,10 @@ async function recoverStagedUnlocked(owner){
   // is present and matches the persisted request ID.
   await readPayload({id:stage.id,owner,payload:''});
  }else{
+  // A stale staging marker must never resurrect an ID reserved for cleanup,
+  // including an orphaned payload left by an interrupted manual rebase.
+  if(await d.getFirstAsync('SELECT owner FROM pending_secure_cleanup WHERE request_id=?',stage.id))
+   throw new Error('Offline-Vormerkung kollidiert mit geschützter Bereinigung; Warteschlange unverändert');
   const secret=await SecureStore.getItemAsync(secretKey(stage.id));
   if(!secret)throw new Error('Offline-Vormerkung unvollständig; bitte prüfen');
   await readPayload({id:stage.id,owner,payload:''});
