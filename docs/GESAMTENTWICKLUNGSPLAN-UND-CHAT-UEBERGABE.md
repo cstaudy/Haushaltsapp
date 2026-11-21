@@ -373,6 +373,13 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - Die neue Regex wurde mit Node.js gegen vier Beispiele geprüft. **Noch nicht ausgeführt:** vollständiger aktueller Parser-Testsatz, gemeinsamer `npm run test:voice`-Lauf, Expo-Bundle und Geräteabnahme. Der frühere 23/23-Lauf bezieht sich auf einen älteren Stand.
 - `main` unverändert; weiterhin keine automatische Sprachbuchung.
 
+### V27 – aktualisierte Sprachsuite 28/28 lokal ausgeführt (21.11.2026)
+- Die aktuelle Parserregel für dreistellige gesprochene Centangaben und der neue 16. Regressionstest wurden in die aus GitHub rekonstruierte lokale Node.js-Testsuite übernommen.
+- **Tatsächlich ausgeführt:** `node --test /mnt/data/haushalts-voice-current/*.test.mjs` → **24/24 PASS** (16 Parser, 5 Bestätigung, 3 Fehlermeldungen; Node.js v22.16.0).
+- Zusätzlich vier statische Wiring-Tests mit der aktuellen `VoiceDraftPanel.jsx`-Fassung (inklusive neuer Fehlermeldungsintegration) und den relevanten, aus GitHub entnommenen `App.js`-Ausschnitten in eine gemeinsame lokale Struktur aufgenommen. **Tatsächlich ausgeführt:** `node --test src/voiceIntent.test.mjs src/voiceBookingConfirmation.test.mjs src/voicePreviewWiring.test.mjs src/voicePreviewMessages.test.mjs` in `/mnt/data/haushalts-voice-current` → **28/28 PASS**, 0 FAIL, 120,48 ms.
+- **Einschränkung:** Dies ist ein gemeinsamer Node.js-Lauf in einer **lokalen Rekonstruktion**, nicht `npm run test:voice` im Original-Checkout. `App.js` war dabei nur eine 738-Byte-Fixture mit den relevanten Navigationstexten statt der vollständigen App. Deshalb kein Nachweis für komplettes App-Wiring, Expo-Bundling, Laufzeitverhalten oder Gerätesicherheit.
+- `main` unverändert; keine Mikrofonaufnahme oder automatische Buchung. Nächster Schritt: Originalcheckout auf einem Rechner mit GitHub-Netzzugang, `npm ci`, `npm run test:voice`, Expo-Start und Geräteabnahme V01–V14.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
