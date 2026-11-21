@@ -1,0 +1,43 @@
+# Spracheingabe-Vorschau – Expo-/Geräteabnahme
+Stand: 21.11.2026 · **Status: NOT_RUN – kein Expo-Build und kein Gerätetest durchgeführt**
+
+## Sicherheitsgrenzen
+Nur auf dem Entwicklungsbranch `plan/phase2-zentrale-speicherung-2026-11-20` und mit **fiktiven Testdaten** prüfen. Keine realen Konten, Belege oder Finanzdaten eingeben. Die Vorschau nimmt kein Mikrofon auf, liest keine Monatsumsätze und speichert keine Buchungen. Ein erfolgreicher Node.js-Test ersetzt keinen Gerätetest.
+
+## Vorbereitung und Ausführung
+1. Den Entwicklungsbranch auf einem Rechner mit Node.js, npm und Internetzugriff vollständig auschecken. Commit-SHA notieren; `main` nicht verändern.
+2. Im Ordner `mobile`: `npm ci` ausführen, danach `npm run test:voice`. Testergebnis und Versionsangaben dokumentieren. Falls die Lockdatei fehlt oder `npm ci` scheitert: **BLOCKED**, nicht stillschweigend andere Abhängigkeiten installieren.
+3. `npx expo start --clear` starten und auf einem kompatiblen Testgerät in Expo Go oder einer freigegebenen lokalen Entwicklungsumgebung öffnen. Keine kostenpflichtigen Cloud-Builds oder Deployments auslösen.
+4. Bei Bundle-Fehlern Stacktrace und Commit-SHA dokumentieren, **FAIL/BLOCKED** statt Freigabe.
+5. Testhaushalt mit fiktiven Daten verwenden; Journal/Kontostände vor und nach jeder Vorschau vergleichen.
+
+## Prüffälle – jeden einzeln auf iOS und Android protokollieren
+
+| ID | Aktion | Erwartetes Ergebnis | Status |
+|---|---|---|---|
+| V01 | **Mehr → Spracheingabe ausprobieren** öffnen und zurückgehen | Vorschau erreichbar, Zurück zu Mehr funktioniert, kein Absturz | NOT_RUN |
+| V02 | `Gestern 23 Euro 50 beim Spar ausgegeben` eingeben, **Text auswerten** | Ausgabe 23,50 €, Datum gestern, Kategorie Lebensmittel, **keine Buchung** | NOT_RUN |
+| V03 | Betrag auf `12,3` ändern, **Vorschlag prüfen (ohne Speichern)** drücken | Prüfung erfolgreich, Betrag intern 12,30 €, **keine Buchung** | NOT_RUN |
+| V04 | `12,345 Euro ausgegeben` eingeben | Kein Buchungsvorschlag, verständliche Rückmeldung | NOT_RUN |
+| V05 | `-12 Euro ausgegeben` eingeben | Kein Buchungsvorschlag | NOT_RUN |
+| V06 | `12 Euro und 34 Euro ausgegeben` eingeben | Kein willkürlich ausgewählter Betrag | NOT_RUN |
+| V07 | `Zeig mir meine Ausgaben vom November` eingeben | Monatsvorschau Ausgaben; keine echten Finanzdaten angezeigt | NOT_RUN |
+| V08 | `Zeig mir wie viel ich im November eingenommen habe` eingeben | Monatsvorschau Einnahmen; keine echten Finanzdaten angezeigt | NOT_RUN |
+| V09 | `Zeig mir Einnahmen und Ausgaben vom November` eingeben | Unklare Anfrage, keine willkürlich ausgewählte Metrik | NOT_RUN |
+| V10 | Einen Vorschlag erzeugen, dann den Originaltext ändern | Alter Vorschlag verschwindet, neue Auswertung erforderlich | NOT_RUN |
+| V11 | Datum auf `2026-02-30` oder Betrag auf `0` ändern und prüfen | Eingabe zurückgewiesen, nichts gespeichert | NOT_RUN |
+| V12 | Vorschau mehrfach öffnen, prüfen und App neu starten | Journal, Kontostände und Haushaltsdaten unverändert | NOT_RUN |
+| V13 | Mit Screenreader und großer Schrift navigieren | Textfelder und Buttons erkennbar, keine unbedienbaren Bedienelemente | NOT_RUN |
+| V14 | Ohne Netzwerkverbindung Vorschau öffnen und Text prüfen | Lokale Vorschau ohne Netzwerkanfrage nutzbar, sofern Expo-Bundle lokal geladen | NOT_RUN |
+
+## Dokumentation pro Gerät
+- Branch/Commit-SHA: ______
+- Gerät/OS/Expo-Version: ______
+- Node/npm-Version: ______
+- `npm run test:voice`: ______
+- Expo-Bundle: ______
+- Prüffälle PASS/FAIL/BLOCKED: ______
+- Journal/Kontostände vor/nachher: ______
+- Fehlerbelege (ohne persönliche Daten): ______
+
+**Freigaberegel:** Alle V01–V14 auf den vorgesehenen Zielplattformen geprüft, keine ungewollten Datenänderungen, keine offenen schwerwiegenden Fehler. Bis dahin **keine Produktivfreigabe**. Mikrofon, echte Monatsdaten und persistente Sprachbuchungen sind eigene spätere Entwicklungs- und Abnahmeschritte.
