@@ -229,6 +229,12 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - `mobile/src/voiceIntent.test.mjs`: Regressionstest für `1.234,56 Euro ausgegeben` und `2 345 Euro Gehalt erhalten` ergänzt. Commit `1fcf61c`. **Neue Tests nicht ausgeführt**; bislang 8 lokal rekonstruierte Tests aus vorherigem Stand, keine Original-Checkout- oder App-E2E-Prüfung.
 - Folgearbeit: locale-sichere Geldbetragsnormalisierung mit vielen positiven und negativen Fällen, keine stillen Teiltreffer; danach Integration und Geräteabnahme. Keine Freigabe für reale Finanzdaten.
 
+### V3 – Regressionstests des Sprachparsers lokal ausgeführt (21.11.2026)
+- Lokal nachgebildete Kopie von `mobile/src/voiceIntent.mjs` und `mobile/src/voiceIntent.test.mjs` um die zuletzt auf GitHub ergänzte gruppierte-Beträge-Prüfung und den neunten Test ergänzt.
+- **Tatsächlich ausgeführt:** Node.js `v22.16.0`, `node --test voiceIntent.test.mjs` im lokalen Verzeichnis `/mnt/data/voice-validation`: **9 Tests, 9 bestanden, 0 fehlgeschlagen, 62,06 ms**. Beinhaltet `1.234,56 Euro` und `2 345 Euro` als sicher zurückgewiesene Formate.
+- **Einschränkung:** Rekonstruktion anhand des aus GitHub gelesenen Codes, **kein originaler GitHub-Checkout**, kein Gerätetest, kein Mikrofon, keine Buchungspersistenz, keine vollständige App-E2E-Abnahme. Dies ersetzt nicht die Tests im Originalprojekt.
+- Nächster Schritt: Originaldateien in vollständigem Checkout testen; mehr Betrags-/Dialekt-/Monatsgrenzen testen; sichere Bestätigungsoberfläche vor jeder Speicherung entwickeln.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
