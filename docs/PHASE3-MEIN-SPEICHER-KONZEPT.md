@@ -670,3 +670,9 @@ Die aktuelle Logik aus `mobile/src/phase3LocalFileRetention.mjs` und alle 20 Tes
 Die neue reine Funktion `phase3StorageAuditGeneration.mjs` entscheidet anhand von Startgeneration, aktueller Generation und Haushaltskennung, ob eine laufende Speicherprüfung ihre Ausgabe noch veröffentlichen darf. Sowohl Ergebnis- als auch Fehlerpfad in `mobile/App.js` nutzen diese Prüfung. Die Tests `phase3StorageAuditGeneration.test.mjs` decken gültige Identität, Generations-/Haushaltswechsel, A → B → A und ungültige Kennungen ab. Sie sind in `mobile/package.json` (`test:cleanup`) und `backend/phase2-check.cjs` (`test:all`) eingetragen.
 
 **Lokal ausgeführt:** Die beiden neuen Dateien wurden aus ihrem GitHub-Inhalt in ein temporäres Verzeichnis übertragen und `node --test phase3StorageAuditGeneration.test.mjs` ausgeführt: **3/3 bestanden, 0 Fehler**. Dies ist kein vollständiger aktueller Checkout oder Expo-Gerätetest. PR bleibt Entwurf, automatische Löschung bleibt aus.
+
+## Nachprüfung des asynchronen Haushaltswechsels (21.11.2026)
+
+Die aktuelle reine Prüffunktion `phase3StorageAuditGeneration.mjs` und ihre drei Tests wurden lokal unter Node.js **v22.16.0** ausgeführt: `node --test phase3StorageAuditGeneration.test.mjs` → **3 bestanden, 0 fehlgeschlagen**. Getestet: gleiche Generation und Haushalt, abweichende Generation, anderer Haushalt, A → B → A sowie fehlende/ungültige Kennungen. Der Test erfolgte in einem temporären Verzeichnis mit den übertragenen Dateiinhalten, nicht als vollständiger GitHub-Checkout. Expo-Build, UI-Gerätetest und der vollständige Projektcheck bleiben offen.
+
+PR #38 wurde erneut kontrolliert: **open, draft, unmerged**. Es wurden keine GitHub Actions ausgelöst.
