@@ -23,12 +23,16 @@ export function evaluateLocalFileRetention({householdId,filenames,documents,rete
   if(typeof item?.relative_path!=='string')continue;
   counts.set(item.relative_path,(counts.get(item.relative_path)||0)+1);
  }
+ // Unknown retention rows may conceal a second record for the same file.
+ const invalidRetentionInventory=retention.some(item=>!item||typeof item!=='object'||Array.isArray(item)||
+  !Number.isSafeInteger(item.household_id)||item.household_id<=0||typeof item.relative_path!=='string');
  const eligible=[],waiting=[],blocked=[];
  for(const item of retention){
   if(item?.household_id!==householdId)continue;
   const path=item.relative_path;
   if(typeof path!=='string'||!SAFE.test(path)||!path.startsWith(prefix)){blocked.push({path:path??null,reason:'invalid_path'});continue}
   if(counts.get(path)!==1){blocked.push({path,reason:'duplicate_retention'});continue}
+  if(invalidRetentionInventory){blocked.push({path,reason:'incomplete_retention'});continue}
   if(unknownReferences){blocked.push({path,reason:'incomplete_references'});continue}
   if(invalidFileInventory){blocked.push({path,reason:'incomplete_file_inventory'});continue}
   if(references.has(path)){blocked.push({path,reason:'referenced'});continue}
