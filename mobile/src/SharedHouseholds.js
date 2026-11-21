@@ -179,7 +179,7 @@ async function applyReviewedConflict(){
   refreshWarning=true;
   setPendingItems([]);
   try{setPendingCount(await countPending(userId))}
-  catch{setPendingCount(0)} // Unknown count: no cached details are displayed.
+  catch{setPendingCount('unbekannt')} // Never misreport an unknown count as zero.
  }
  if(refreshWarning){
   Alert.alert('Änderung vorgemerkt – Warteschlange prüfen','Die Änderung wurde lokal gespeichert. Die vollständige Warteschlange konnte nicht gelesen werden. Es werden keine alten Buchungsdetails angezeigt. Bitte geschützte Offline-Daten prüfen; nicht nochmals neu vormerken.');
