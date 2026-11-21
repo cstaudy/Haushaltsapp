@@ -203,3 +203,9 @@ Stand: 21.11.2026 · Entwicklungsprototyp, keine Produktionsfreigabe
 - Zwei neue Tests halten einen SecureStore-Schreibvorgang künstlich offen und prüfen die Ablehnung einer gleichzeitigen Fremdkonto-Vormerkung sowie einer Fremdkonto-Vormerkung während eines manuellen Rebase.
 - **49/49 Prüfungen im isolierten V8-Harness bestanden** (45 Queue-Integrationstests, 4 statische UI-Wiring-Checks). **NOT_RUN:** reguläre Node-22-Tests, echte Expo-/Gerätetests.
 - Grenze: Die Sperre gilt nur innerhalb einer JS-Laufzeit. Ein Prozessneustart oder getrennte Prozesse teilen diese In-Memory-Sperre nicht; persistente SQLite-/Staging-/Cleanup-Marker und reale SQLite-Eindeutigkeit müssen separat auf einem Gerät überprüft werden.
+
+## Staging-/Cleanup-Kollision nach App-Neustart auflösen (21.11.2026)
+
+- `mobile/src/pendingSync.js`: `recoverStagedUnlocked(owner)` erkennt eine veraltete Staging-Markierung für eine Request-ID, für die **dasselbe Konto** bereits einen dauerhaften `pending_secure_cleanup`-Auftrag besitzt und keine aktive Queue-Zeile existiert. Die eigene Staging-Markierung wird entfernt, ohne die Buchung neu einzufügen; der normale Cleanup-Lauf kann anschließend den verwaisten SecureStore-Payload löschen. Bei fremdem Cleanup-Eigentümer bleibt der Ablauf gesperrt und unverändert.
+- Der bestehende Test für die eigene Cleanup-Reservierung wurde auf den wiederherstellbaren Zustand angepasst; zwei zusätzliche Tests prüfen die gemeinsame Staging-/Cleanup-Wiederherstellung nach frischer Modulinstanz sowie den Schutz fremder Cleanup-Reservierungen.
+- **51/51 Prüfungen im isolierten V8-Harness bestanden** (47 Queue-Integrationstests, 4 statische UI-Wiring-Checks). **NOT_RUN:** regulärer Node-22-Lauf und echte Expo-SQLite-/SecureStore-Gerätetests. Der Cleanup-Mechanismus wird weiterhin nur in einer simulierten Store-Umgebung auf Prozessabbrüche geprüft.
