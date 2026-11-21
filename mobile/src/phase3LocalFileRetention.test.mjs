@@ -93,3 +93,20 @@ test('malformed file inventory cannot hide a second valid retention candidate',(
  assert.equal(result.blocked.length,2);
  assert.ok(result.blocked.every(item=>item.reason==='incomplete_file_inventory'));
 });
+
+test('unknown retention rows block otherwise eligible files',()=>{
+ for(const bad of [null,{}, {household_id:2,relative_path:null}, {household_id:'2',relative_path:'2_1000_abcdef.pdf'}, []]){
+  const result=run({retention:[row('2026-10-20 12:00:00'),bad]});
+  assert.deepEqual(result.eligible,[]);
+  assert.deepEqual(result.waiting,[]);
+  assert.deepEqual(result.blocked,[{path:name,reason:'incomplete_retention'}]);
+ }
+});
+test('malformed retention row blocks candidates in either row order',()=>{
+ const good=row('2026-10-20 12:00:00');
+ for(const rows of [[null,good],[good,null]]){
+  const result=run({retention:rows});
+  assert.deepEqual(result.eligible,[]);
+  assert.deepEqual(result.blocked,[{path:name,reason:'incomplete_retention'}]);
+ }
+});
