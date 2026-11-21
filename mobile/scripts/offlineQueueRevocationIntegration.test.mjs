@@ -88,3 +88,17 @@ test('lost connection during preflight preserves payload and sends no writes',as
  assert.equal(await f.queue.countPending(owner),1);
  assert.equal(f.writes(),0);
 });
+
+test('temporary disconnect then confirmed retry removes one request exactly once',async()=>{
+ const f=fixture();await f.queue.enqueuePending(owner,'household','A',payload);
+ f.api.getSyncSnapshot=async()=>{throw new Error('offline')};
+ const offline=await f.queue.syncPending(owner,f.api);
+ assert.equal(offline.sent,0);assert.equal(await f.queue.countPending(owner),1);
+ f.api.getSyncSnapshot=async()=>({snapshot_version:1,households:[{id:'A'}],shared_entries:[{household_id:'A',entries:[]}],personal_entries:[]});
+ const resumed=await f.queue.syncPending(owner,f.api);
+ assert.equal(resumed.sent,1);assert.equal(await f.queue.countPending(owner),0);
+ assert.equal(f.secrets.has('pending_'+id),false);
+ assert.equal(f.writes(),1);
+ const repeat=await f.queue.syncPending(owner,f.api);
+ assert.equal(repeat.sent,0);assert.equal(f.writes(),1);
+});
