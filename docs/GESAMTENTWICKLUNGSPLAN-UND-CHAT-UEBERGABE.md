@@ -611,6 +611,11 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - `mobile/src/voiceBookingConfirmation.mjs` nutzt `validBookingDate` aus `bookingDate.mjs`, damit Sprachbestätigung und Buchungsformular dieselben Grenzen (1900–2100, reale Monatslängen) prüfen (Commit `4efb3e3`). `mobile/src/voiceBookingConfirmation.test.mjs` um Grenzfallprüfungen ergänzt (Commit `b831125`). **Tests NOT_RUN**, Expo-/SQLite-/Geräte-E2E offen.
 - Abnahmeplan aktualisiert (Commit `85ba5b6`). Nur Entwicklungsbranch, kein Merge, kein Cloud-Build, keine Veröffentlichung.
 
+### V74 – Monatsbetrag gegen veraltete Berichte anderer Haushalte abgesichert (21.11.2026)
+- `mobile/App.js`: `reportGenerationRef` verwirft verspätete ältere Berichtsanfragen; Berichte erhalten `householdId`, beim Haushaltswechsel werden Bericht und Generation zurückgesetzt. Die Sprachsumme erscheint nur bei passendem Haushalt und passendem Zeitraum (Commit `e7326d3`).
+- `mobile/scripts/voiceQueryWiring.test.mjs` mit statischer Regression für Haushaltszuordnung und Generation (Commit `8871ed9`); **Tests NOT_RUN**, Expo-/SQLite-Geräteabnahme offen. Abnahmeplan aktualisiert (Commit `10e4552`). Andere Daten aus `refresh()` sind nicht gegen dieselbe Race Condition abgesichert.
+- Nur Entwicklungsbranch; kein Merge, kein Cloud-Build, keine Veröffentlichung.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
