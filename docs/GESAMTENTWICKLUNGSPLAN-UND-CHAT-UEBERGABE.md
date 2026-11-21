@@ -314,6 +314,11 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - **Teststatus:** Die neue Änderung und der neue Test sind im Entwicklungsbranch gespeichert, **noch nicht ausgeführt**. Bisherige 11/11 Parser- und 5/5 Bestätigungstests beziehen sich auf einen älteren rekonstruierten Stand; `npm run test:voice` im Originalcheckout weiterhin offen.
 - Keine Änderung an `main`, keine automatische Buchung und keine Mikrofonfunktion. Vor einer Freigabe müssen Originalcheckout, vollständiger Testsatz und Expo-/Gerätetests erfolgreich sein.
 
+### V17 – aktueller Sprachparser mit allen 13 Tests ausgeführt (21.11.2026)
+- Aktuelle GitHub-Dateiinhalte von `mobile/src/voiceIntent.mjs` und `mobile/src/voiceIntent.test.mjs` lokal unter `/mnt/data/voicecheck/` rekonstruiert. Mit `node --test /mnt/data/voicecheck/voiceIntent.test.mjs` auf Node.js `v22.16.0` **13/13 Tests bestanden, 0 fehlgeschlagen, 89,68 ms**.
+- Erstmals mit beiden neuesten Regressionen ausgeführt: eine Nachkommastelle (`12,3` → 1230 Cent) und Minus-Beträge (`-12 Euro`, `−12,50 Euro`, `- 8 €`) sicher abgelehnt.
+- **Grenzen:** lokal rekonstruierte aktuelle Quelldateien, **kein vollständiger Original-GitHub-Checkout** (Netzwerk/DNS-Zugriff auf github.com in Testumgebung nicht verfügbar). `npm run test:voice` mit Wiring-Tests sowie Expo-Bundling und reale Geräte-E2E-Tests weiterhin **nicht ausgeführt**. Keine produktive Freigabe.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
