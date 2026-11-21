@@ -8,7 +8,8 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "test:cleanup": "node --test src/phase3CleanupAuditRead.test.mjs src/phase3CleanupSqliteFixture.test.mjs src/phase3CleanupAuditIntegration.test.mjs src/phase3CleanupAuditRecheck.test.mjs src/phase3StorageDirectoryStatus.test.mjs src/phase3LocalFileRetention.test.mjs src/phase3StorageAuditGeneration.test.mjs",
-    "test:all": "node ../backend/phase2-check.cjs"
+    "test:all": "node ../backend/phase2-check.cjs",
+    "test:storage": "node --test src/phase3LocalFileRetention.test.mjs src/phase3StorageDirectoryStatus.test.mjs src/phase3StorageAuditGeneration.test.mjs"
   },
   "dependencies": {
     "expo": "~54.0.0",
