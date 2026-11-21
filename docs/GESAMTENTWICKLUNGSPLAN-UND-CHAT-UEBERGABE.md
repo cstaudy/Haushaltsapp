@@ -545,6 +545,11 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - `mobile/scripts/appSurfaceAudit.mjs` um statische Menü-Erreichbarkeitsprüfung für alle 14 Unterseiten erweitert (Commit `5f99285`). Regressionstest für fehlenden Menüeintrag ergänzt und synthetische Fixture angepasst (Commits `6c95740`, `873f661`).
 - `docs/EINHEITLICHE-APP-ABNAHME-STARTPLAN.md` ergänzt (Commit `8e56f54`). **Neue sieben Tests NOT_RUN**; früherer 6/6-Lauf gilt nur für alte Version. Weiterhin kein vollständiger Checkout, kein Expo-Geräte- oder Browser-E2E-Test. Nächster Schritt: Testlauf auf vollständigem Originalcheckout, danach App-Start und tatsächliche Funktionsabnahme. Kein Merge/Deploy/Build.
 
+### V60 – Erster direkter App-Fehler behoben: Monatsfilter (21.11.2026)
+- `mobile/App.js` nutzte feste Startwerte November 2026 für benutzerdefinierte/angewendete Zeitraumfilter. Neuer lokaler Monatshelfer `mobile/src/currentMonthRange.mjs` und Initialisierung auf aktuellen Gerätemonat (Commits `1ba9008`, `f78591f`).
+- Fünf neue Regressionstests und Skript `npm run test:month-range` (Commits `1119874`, `83fa07f`); **5/5 PASS** mit Node v22.16.0 in lokal rekonstruierter Teststruktur, Exit 0. Dokumentation ergänzt (Commit `dafaf58`).
+- Wichtig: **Kein vollständiger Expo-Start, kein APK-/iOS-Build und keine Geräte-/Browser-E2E-Abnahme**. npm-Lockdatei/Installation weiterhin offen. Keine Änderungen an `main`, kein Deploy/Cloud-Build/Kosten.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
