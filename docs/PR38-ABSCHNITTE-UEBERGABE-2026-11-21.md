@@ -147,3 +147,12 @@ Stand: 21.11.2026. Arbeitsbranch: `plan/phase2-zentrale-speicherung-2026-11-20`.
 - `mobile/src/phase3LocalFileRetention.test.mjs`: Original-Regression für `null`, ungültigen Text, unmögliches Datum und falsches ISO-Format in fremden Zeilen sowie die lokale Fehlerdiagnose ergänzt (Commit `82fb67e`).
 - **Verifikation:** `git ls-remote https://github.com/cstaudy/Haushaltsapp.git HEAD` im lokalen Container schlug erneut mit `Could not resolve host: github.com` fehl. Daher kein vollständiger Checkout und **kein** Originaltestlauf. Keine neuen Test-Erfolgszahlen behaupten.
 - **Nächster Schritt:** Originaltests und Backend-Checks in einem vollständigen Checkout unter Node 22+ ausführen; danach SQLite- und Geräteintegration. Keine GitHub Actions, kein Render-Deployment, kein Merge.
+
+## Abschnitt C – lokaler gezielter Retention-Testlauf (21.11.2026, 10:40 MEZ)
+
+**Status: Sechs lokale Tests bestanden; Original-Repository-Suite weiter offen.**
+
+- Lokale Umgebung: Node.js `v22.16.0`. Die aktuelle Retention-Implementierung wurde aus dem PR-Quelltext in `/mnt/data/haushaltsapp-check/phase3LocalFileRetention.mjs` manuell übertragen; sechs eigenständige Node-Tests liegen in `/mnt/data/haushaltsapp-check/retention.test.mjs`. Dies ist **kein verifizierter vollständiger GitHub-Checkout und keine Original-Testdatei**.
+- Befehle: `node --check /mnt/data/haushaltsapp-check/phase3LocalFileRetention.mjs` und `node --test /mnt/data/haushaltsapp-check/retention.test.mjs`.
+- Ergebnis: **6/6 bestanden, 0 fehlgeschlagen, Exitcode 0**. Fälle: gültiger Kandidat; exakte 30-Tage-Grenze; vier ungültige Fremdzeitstempel; lokale `invalid_date`-Diagnose; gültige Fremdretention; fehlerhafte Dokument-Haushaltszuordnung.
+- `git ls-remote https://github.com/cstaudy/Haushaltsapp.git HEAD` schlug im Container erneut mit `Could not resolve host: github.com` fehl. Originaltests, Backend-Check, SQLite-Integration und Geräteprüfung bleiben offen. Kein GitHub Actions, kein Render-Deployment, kein Merge.
