@@ -15,7 +15,18 @@ export function checkBuildReadiness(root){
  }catch(error){
   return {ready:false,findings:[{id:'config',status:'BLOCKED',detail:'Konfiguration fehlt oder ist ungültiges JSON: '+error.message}]};
  }
- add('lockfile',existsSync(resolve(root,'package-lock.json'))||existsSync(resolve(root,'npm-shrinkwrap.json')),'Reproduzierbare npm-Installation benötigt eine geprüfte Lockdatei.');
+ let validLock=false;
+ for(const name of ['npm-shrinkwrap.json','package-lock.json']){
+  const file=resolve(root,name);
+  if(!existsSync(file))continue;
+  try{
+   const lock=JSON.parse(readFileSync(file,'utf8'));
+   const rootPackage=lock?.packages?.[''];
+   validLock=(lock.lockfileVersion>=2&&typeof rootPackage==='object'&&rootPackage!==null&&rootPackage.name===pkg.name&&rootPackage.version===pkg.version&&JSON.stringify(rootPackage.dependencies??{})===JSON.stringify(pkg.dependencies??{}));
+  }catch{validLock=false;}
+  if(validLock)break;
+ }
+ add('lockfile',validLock,'Eine gültige npm-Lockdatei (v2+) muss mit Name, Version und direkten Abhängigkeiten der package.json übereinstimmen.');
  add('expo',typeof pkg.dependencies?.expo==='string'&&!!expo?.slug,'Expo-Abhängigkeit und App-Slug müssen vorhanden sein.');
  add('android-package',typeof expo?.android?.package==='string'&&/^[a-zA-Z][\w]*(?:\.[a-zA-Z][\w]*)+$/u.test(expo.android.package),'Android-Paketkennung muss gesetzt sein.');
  add('android-preview-apk',eas?.build?.preview?.distribution==='internal'&&eas?.build?.preview?.android?.buildType==='apk','Internes Android-Preview-Profil muss eine APK vorsehen.');
