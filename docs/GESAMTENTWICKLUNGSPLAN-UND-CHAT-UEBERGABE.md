@@ -308,6 +308,12 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - **Tatsächlich ausgeführt:** vier isolierte Node.js-Regelprüfungen mit dem Geldregex und der neuen Cent-Berechnung: `12,3`→1230, `12.3`→1230, `12,34`→1234, `23 Euro 50`→2350; **4/4 bestanden**.
 - **Nicht ausgeführt:** der neue vollständige Parser-Testsatz (`voiceIntent.test.mjs`), `npm run test:voice` im Originalcheckout und Expo-/Gerätetests. Die UI bleibt nicht persistent, kein Mikrofon, `main` unverändert.
 
+### V16 – negative Geldbeträge in Spracheingabe zurückweisen (21.11.2026)
+- `mobile/src/voiceIntent.mjs` (Commit `852e9a9`): Schutz gegen versehentliche Umdeutung negativer Geldbeträge zu positiven Buchungen. Minus `-` und mathematisches Minus `−` vor Euro/€ führen zu `unknown/negative_amount`.
+- `mobile/src/voiceIntent.test.mjs` (Commit `5421c51`): neuer Regressionstest mit `-12 Euro ausgegeben`, `−12,50 Euro ausgegeben` und `- 8 € erhalten`.
+- **Teststatus:** Die neue Änderung und der neue Test sind im Entwicklungsbranch gespeichert, **noch nicht ausgeführt**. Bisherige 11/11 Parser- und 5/5 Bestätigungstests beziehen sich auf einen älteren rekonstruierten Stand; `npm run test:voice` im Originalcheckout weiterhin offen.
+- Keine Änderung an `main`, keine automatische Buchung und keine Mikrofonfunktion. Vor einer Freigabe müssen Originalcheckout, vollständiger Testsatz und Expo-/Gerätetests erfolgreich sein.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
