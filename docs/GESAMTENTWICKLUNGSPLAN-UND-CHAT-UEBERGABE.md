@@ -494,6 +494,11 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - Regressionstest für doppelte Cent-Angaben und gültige einzelne Cent-Angabe ergänzt (Commit `4dc0c71`). **31 Sprachvorschau-Tests definiert, neuer Test NOT_RUN**; letzter bestätigter Stand **30/30 PASS** in lokaler Rekonstruktion. Geräteprotokoll aktualisiert (Commit `0c59a3b`).
 - Kein vollständiger Originalcheckout, kein Mikrofon-/Gerätetest, keine automatische Buchung. Android-Lockdatei weiterhin ausstehend; `main` unverändert.
 
+### V49 – Monatsangaben in Sprachauswertungen eindeutig halten (21.11.2026)
+- `mobile/src/voiceIntent.mjs`: Abfrage mit Monatsnamen plus `diesen Monat` wird bei widersprüchlichen Monaten als `ambiguous_month` abgewiesen; übereinstimmende Angaben bleiben gültig (Commit `ec9826b`).
+- Regressionstest ergänzt (Commit `87f4146`). **32 Sprachvorschau-Tests definiert, zwei neuere Tests NOT_RUN**; letzter bestätigter Stand **30/30 PASS** in lokal rekonstruierter Teststruktur. Geräteprotokoll aktualisiert (Commit `37824de`).
+- Kein vollständiger Originalcheckout, keine Geräte-/Mikrofonabnahme, keine automatische Buchung. Android-Lockdatei weiter ausstehend, `main` unverändert.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
