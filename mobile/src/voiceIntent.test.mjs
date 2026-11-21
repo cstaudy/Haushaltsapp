@@ -62,3 +62,9 @@ test('single fractional digit represents ten cents, not one cent',()=>{
  assert.equal(dot.kind,'booking_draft');
  assert.equal(dot.amountCents,1230);
 });
+
+test('negative amounts must never become positive booking drafts',()=>{
+ for(const sentence of ['-12 Euro ausgegeben','−12,50 Euro ausgegeben','- 8 € erhalten']){
+  assert.deepEqual(parseVoiceIntent(sentence,{now}),{kind:'unknown',reason:'negative_amount'});
+ }
+});
