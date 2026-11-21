@@ -920,3 +920,27 @@ test('sync reports receipt-cleanup failure without replay and resumes after rest
  assert.equal(after.cleanup.size,0);
  assert.equal(after.writes(),0);
 });
+
+test('foreign account sync cannot complete another owner cleanup after partial receipt failure',async()=>{
+ const f=fixture();
+ const first='owner_cleanup_first_123456789',second='owner_cleanup_second_123456789';
+ const foreign='owner_cleanup_foreign_123456789';
+ await f.queue.enqueuePending(owner,'personal',null,{request_id:first,amount_cents:100});
+ await f.queue.enqueuePending(owner,'personal',null,{request_id:second,amount_cents:200});
+ await f.queue.enqueuePending('other-user-synthetic','personal',null,{request_id:foreign,amount_cents:300});
+ f.api.getSyncReceipts=async ids=>({acknowledged:ids.filter(x=>x!==foreign)});
+ f.setCleanupMarkerDeleteFailure(true);
+ await assert.rejects(()=>f.queue.reconcileReceipts(owner,f.api));
+ const after=f.restart();
+ after.api.getSyncReceipts=async ids=>({acknowledged:ids.filter(x=>x!==foreign)});
+ assert.equal(await after.queue.reconcileReceipts('other-user-synthetic',after.api),0);
+ assert.equal(after.cleanup.get(first)?.owner,owner);
+ assert.equal(after.rows.get(second)?.owner,owner);
+ assert.equal(after.rows.get(foreign)?.owner,'other-user-synthetic');
+ assert.equal(after.secrets.has('pending_'+foreign),true);
+ assert.equal(await after.queue.reconcileReceipts(owner,after.api),1);
+ assert.equal(after.cleanup.has(first),false);
+ assert.equal(after.rows.has(second),false);
+ assert.equal(after.rows.get(foreign)?.owner,'other-user-synthetic');
+ assert.equal(after.writes(),0);
+});
