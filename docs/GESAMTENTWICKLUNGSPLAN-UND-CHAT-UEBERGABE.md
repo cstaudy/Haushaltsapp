@@ -182,5 +182,11 @@ Stand: 21.11.2026 · **Entwicklungsprototyp; keine Freigabe für echte Finanzdat
 - **26/26 Tests der Integrationstestdatei in isoliertem V8-Harness bestanden** mit tatsächlichem Testquelltext und produktiven Queue-/Access-Gate-Funktionen. **NOT_RUN:** regulärer `node --test`-Lauf, reale SQLite-/SecureStore-/Expo-Integration und Geräteprüfungen. [Kontenstatus](funktionen/konten.md).
 - Nächster Schritt: vollständige Node-22-Suite auf lokalem Checkout, dann Geräte-Neustart und Wiederaufnahme nach SecureStore-Löschfehler testen.
 
+## Fremder Cleanup-Auftrag blockiert SQLite-Löschung (21.11.2026)
+- `mobile/src/pendingSync.js` prüft nach `INSERT OR IGNORE` in `pending_secure_cleanup` den gespeicherten Kontoinhaber; bei Kollision mit einem fremden `owner` wird die Queue-Zeile nicht gelöscht.
+- Neuer Regressionstest für fremden Cleanup-Auftrag. **27/27 Tests der Integrationstestdatei im isolierten V8-Harness bestanden** mit echtem Testquelltext und produktiven Queue-/Gate-Funktionen.
+- **NOT_RUN:** vollständiger Node-22-Testlauf, echte SQLite-/SecureStore-Persistenz und Gerätetests. [Kontenstatus](funktionen/konten.md).
+- Nächster Schritt: reguläre Node-Tests lokal ausführen; danach SQLite-Transaktionsgrenzen und Eigentumsprüfungen unter realen App-Neustarts prüfen.
+
 ## Nächster Schritt
 Dokumentation und Querverweise abschließend konsolidieren; dann die vollständige Node-/SQLite-/Backend-Suite auf einem verfügbaren Checkout ausführen. GitHub Actions erst nach tatsächlicher Kontingentprüfung und gezielter Workflow-Vereinfachung verwenden.
