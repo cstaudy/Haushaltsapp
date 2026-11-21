@@ -851,3 +851,26 @@ test('failed rebase releases global request-ID lock without stealing durable cle
  assert.equal(f.cleanup.get(newId)?.owner,owner);
  assert.equal(f.rows.get(oldId)?.owner,owner);
 });
+
+test('rebase cleanup marker DELETE failure rolls back swap and restart clears new orphan',async()=>{
+ const f=fixture();
+ const oldId='rebase_cleanup_fail_old_123456789',newId='rebase_cleanup_fail_new_123456789';
+ const original={request_id:oldId,entry_id:'entry-1',changes:{expected_version:1,amount_cents:1234}};
+ const rebased={...original,request_id:newId,changes:{...original.changes,expected_version:2}};
+ await f.queue.enqueuePending(owner,'household_update','A',original);
+ f.setCleanupMarkerDeleteFailure(true);
+ await assert.rejects(()=>f.queue.replacePending(owner,oldId,'household_update','A',rebased));
+ assert.equal(f.rows.get(oldId)?.owner,owner);
+ assert.equal(f.rows.has(newId),false);
+ assert.equal(f.cleanup.get(newId)?.owner,owner);
+ assert.equal(f.cleanup.has(oldId),false);
+ assert.equal(f.secrets.has('pending_'+newId),true);
+ const after=f.restart();
+ assert.equal(await after.queue.reconcileReceipts(owner,after.api),0);
+ assert.equal(after.rows.get(oldId)?.owner,owner);
+ assert.equal(after.rows.has(newId),false);
+ assert.equal(after.cleanup.has(newId),false);
+ assert.equal(after.secrets.has('pending_'+newId),false);
+ assert.equal(after.secrets.has('pending_'+oldId),true);
+ assert.equal(after.writes(),0);
+});
