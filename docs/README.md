@@ -15,11 +15,12 @@
 | Sprachfunktionen auf Geräten | [Sprach-Abnahme](SPRACHEINGABE-EXPO-GERAETEABNAHME.md) |
 | Bestehende Browser-Testoberflächen | [browser-test/](browser-test/) · [demo/](demo/) (Assets, keine überflüssigen Berichte) |
 
-## Historische Unterlagen
-
-Die vielen `PHASE1-*.md`-, `PHASE2-*.md`- und sonstigen älteren Berichte sind **historische Nachweise, keine aktuellen Arbeitsanweisungen**. Sie werden erst nach Prüfung von Querverweisen, eindeutigen Testergebnissen und ggf. Übernahme noch relevanter Informationen entfernt oder in wenige Themenordner überführt. Nicht blind löschen: einzelne Dateien können die einzige Beschreibung eines Restore-Vertrags oder Fehlers enthalten. Git-Historie bleibt als Rückweg erhalten.
-
-Die früheren, fortlaufend duplizierten Übergabe-/Entwicklungsplan-Dateien `UEBERGABE.md`, `ENTWICKLUNGSPLAN.md`, `MASTERPLAN-UND-UEBERGABE-2026-11-19.md`, `PR38-ABSCHNITTE-UEBERGABE-2026-11-21.md`, `STATUS.md` und `PROJEKT-FERTIGSTELLUNG.md` sind auf diesem Bereinigungsbranch entfernt. Ihr historischer Inhalt bleibt über frühere Git-Commits abrufbar; aktuelle Sicherheitsregeln und Blocker stehen im Gesamtplan.
+## Bereinigungsstand
+- Historische Phase-1-Testjournale und Phase-2-Übergabeberichte wurden aus dem aktuellen Branch entfernt; ihre früheren Fassungen bleiben in Git erhalten.
+- Die zwei technischen Phase-1-Speicherverträge bleiben vorerst, weil sie sicherheitsrelevante Grenzen beschreiben. `PHASE3-MEIN-SPEICHER-KONZEPT.md` und `VEREINFACHUNG-PRIVAT-UND-MONATSDATEIEN.md` wurden auf die aktuellen Vertragsregeln gekürzt.
+- Aktuelle, eigenständige Architektur-, Produkt- und Abnahmeunterlagen bleiben erhalten. `docs/browser-test/` und `docs/demo/` sind **ausführbare Browser-Assets**, keine überflüssigen Textberichte.
+- Die Löschung alter Markdown-Dateien reduziert die Größe des aktuellen Arbeitsbaums, **nicht** automatisch den gesamten Git-Verlauf oder GitHub-Actions-Minuten.
+- GitHub Actions: sieben vorhandene Workflows, automatische Trigger in einzelnen Workflows; Verbrauch/Abrechnung über die bestehende Repository-Verbindung nicht abrufbar. Vor erneutem Einsatz unter GitHub **Settings → Billing and licensing → Usage** und **Actions** den Verbrauch und Abrechnungszeitraum prüfen. Keine manuellen Läufe gestartet.
 
 ## Regeln gegen neue Doppelungen
 
