@@ -184,3 +184,9 @@ Stand: 21.11.2026 · Entwicklungsprototyp, keine Produktionsfreigabe
 - `mobile/src/SharedHouseholds.js` verwendet diese Prüfung nach mehrdeutigem `replacePending()`-Fehler statt `listPending()` mit vollständiger Entschlüsselung aller Offline-Payloads. Wenn die Metadatenprüfung selbst scheitert oder den Tausch nicht bestätigt, wird der ursprüngliche Rebase-Fehler weitergegeben.
 - Zwei neue Queue-Integrationstests für eine nach dem Tausch nicht mehr lesbare andere Buchung und eine fremde Queue-Zeile; die zwei UI-Wiring-Tests wurden angepasst.
 - **45/45 Prüfungen (43 Queue-Integrationstests + 2 statische UI-Wiring-Checks) im isolierten V8-Harness bestanden.** **NOT_RUN:** regulärer Node-22-Testlauf und reale Expo-/Gerätetests. Nach der Metadatenbestätigung ruft die UI weiterhin `refreshPending()` auf; bei anderweitig beschädigter Queue kann dieser vollständige Refresh weiterhin fehlschlagen und erfordert separate Fehlerbehandlung.
+
+## Rebase-UI: sicherer Fallback bei unlesbarer Warteschlange (21.11.2026)
+
+- `mobile/src/SharedHouseholds.js` behandelt einen fehlgeschlagenen `refreshPending()` **nach** erfolgreichem bzw. metadatenbasiert bestätigtem Rebase gesondert: Alte `pendingItems` werden geleert, die kontogebundene Anzahl über `countPending(userId)` erneut abgefragt und bei ebenfalls fehlgeschlagener Metadatenabfrage als `unbekannt` angezeigt. Eine spezifische Meldung bestätigt die lokale Vormerkung und fordert zur Prüfung der Offline-Daten auf, ohne eine zweite Neuvormerkung nahezulegen.
+- Ein zusätzlicher statischer UI-Wiring-Test prüft diesen Fallback.
+- **46/46 Prüfungen im isolierten V8-Harness bestanden** (43 Queue-Integrationstests, 3 statische UI-Wiring-Checks). **NOT_RUN:** reguläre Node-22-Tests und echte Expo-/React-Native-Gerätetests. Die UI-Checks simulieren keine gerenderte Interaktion.
