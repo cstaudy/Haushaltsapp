@@ -98,3 +98,22 @@ test('stale development dependencies block lockfile readiness',()=>{
   assert.equal(checkBuildReadiness(root).findings[0].status,'PASS');
  }finally{rmSync(root,{recursive:true,force:true});}
 });
+
+test('invalid npm shrinkwrap blocks even when package-lock is valid',()=>{
+ const root=fixture({lock:true,ios:true});
+ try{
+  writeFileSync(join(root,'npm-shrinkwrap.json'),'{broken');
+  assert.equal(checkBuildReadiness(root).findings[0].status,'BLOCKED');
+  rmSync(join(root,'npm-shrinkwrap.json'));
+  assert.equal(checkBuildReadiness(root).findings[0].status,'PASS');
+ }finally{rmSync(root,{recursive:true,force:true});}
+});
+test('shrinkwrap precedence rejects stale dependencies despite valid package-lock',()=>{
+ const root=fixture({lock:true,ios:true});
+ try{
+  const lock=JSON.parse(readFileSync(join(root,'package-lock.json'),'utf8'));
+  lock.packages[''].dependencies.expo='~53.0.0';
+  writeFileSync(join(root,'npm-shrinkwrap.json'),JSON.stringify(lock));
+  assert.equal(checkBuildReadiness(root,{platform:'android'}).findings[0].status,'BLOCKED');
+ }finally{rmSync(root,{recursive:true,force:true});}
+});
