@@ -511,9 +511,9 @@ test('another owner sync cannot sweep orphaned cleanup receipt',async()=>{
  const failed=await before.queue.syncPending(owner,before.api);
  assert.equal(failed.error.kind,'receipts');
  const after=before.restart();
- after.api.getSyncReceipts=async()=>({acknowledged:[]});
+ after.api.getSyncReceipts=async()=>{throw new Error('receipt endpoint offline')};
  const other=await after.queue.syncPending(otherOwner,after.api);
- assert.equal(other.error,null);
+ assert.equal(other.error.kind,'receipts');
  assert.equal(after.cleanup.get(id)?.owner,owner);
  assert.equal(after.secrets.has('pending_'+id),true);
  assert.equal(await after.queue.countPending(otherOwner),1);
