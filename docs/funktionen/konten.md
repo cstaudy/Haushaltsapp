@@ -66,3 +66,9 @@ Stand: 21.11.2026 · Entwicklungsprototyp, keine Produktionsfreigabe
 - Der neue mobile Lost-Response-Test hatte einen Fehler im Testadapter: `addHouseholdEntry(householdId,payload)` wurde fälschlich mit nur einem Parameter ausgewertet. Der Test ist auf `(_householdId,payload)` korrigiert.
 - Danach wurden **3/3 gezielte V8-Laufzeitprüfungen** direkt gegen den aktuellen `pendingSync.js`-Funktionskörper ausgeführt: lokale Aufbewahrung nach verlorener Antwort, serverbestätigte Wiederherstellung ohne zweiten POST, Sperre und Aufbewahrung bei entzogenem Zugriff.
 - **Nicht ausgeführt:** die vollständigen `node --test`-Dateien, das Backend mit echter SQLite-Datenbank sowie Expo/SecureStore auf Geräten. Ein Repository-Checkout über GitHub war im Container wegen fehlender DNS-Auflösung nicht möglich. Daher weiterhin keine allgemeine Freigabe oder Behauptung, alle Integrationstests seien bestanden.
+
+## Crash-Grenzen beim SecureStore-/SQLite-Staging (21.11.2026)
+
+- `mobile/scripts/offlineQueueRevocationIntegration.test.mjs` ergänzt zwei Tests: (1) SQLite-Zeile ist bereits vorhanden, Staging-Marker aber noch nicht gelöscht; Wiederherstellung darf keine zweite Zeile erzeugen und muss den geschützten Payload behalten. (2) Staging-Marker und vorhandene SQLite-Zeile widersprechen sich; Wiederherstellung stoppt ohne Löschen oder Übertragung.
+- **4/4 gezielte V8-Laufzeitprüfungen bestanden** mit dem echten `pendingSync.js`-Funktionskörper und flüchtigen Adaptern: Staging vor SQLite-Insert mit Server-Receipt, fehlender geschützter Payload, vorhandene SQLite-Zeile, widersprüchliche Metadaten.
+- **Grenze:** Simulierte persistierte Zustände sind **kein echter Prozessneustart**. Vollständige `node --test`-Suite, SQLite-Dateisystem-Persistenz, OS-SecureStore und Expo-Gerätetests bleiben **NOT_RUN**.
