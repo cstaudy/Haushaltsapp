@@ -88,3 +88,12 @@ test('spoken cents with three digits are rejected instead of silently truncated'
  assert.equal(valid.kind,'booking_draft');
  assert.equal(valid.amountCents,1250);
 });
+
+test('conflicting decimal euros and extra spoken cents require clarification',()=>{
+ for(const sentence of ['12,34 Euro und 56 Cent ausgegeben','12.50 € 20 Cent erhalten']){
+  assert.deepEqual(parseVoiceIntent(sentence,{now}),{kind:'unknown',reason:'ambiguous_amount'});
+ }
+ const valid=parseVoiceIntent('12 Euro und 34 Cent ausgegeben',{now});
+ assert.equal(valid.kind,'booking_draft');
+ assert.equal(valid.amountCents,1234);
+});
