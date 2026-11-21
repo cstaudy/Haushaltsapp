@@ -380,6 +380,12 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - **Einschränkung:** Dies ist ein gemeinsamer Node.js-Lauf in einer **lokalen Rekonstruktion**, nicht `npm run test:voice` im Original-Checkout. `App.js` war dabei nur eine 738-Byte-Fixture mit den relevanten Navigationstexten statt der vollständigen App. Deshalb kein Nachweis für komplettes App-Wiring, Expo-Bundling, Laufzeitverhalten oder Gerätesicherheit.
 - `main` unverändert; keine Mikrofonaufnahme oder automatische Buchung. Nächster Schritt: Originalcheckout auf einem Rechner mit GitHub-Netzzugang, `npm ci`, `npm run test:voice`, Expo-Start und Geräteabnahme V01–V14.
 
+### V28 – statische Sprachvorschau-Prüfung gegen vollständige GitHub-App.js (21.11.2026)
+- `mobile/App.js` (**96.321 Zeichen**), `mobile/src/VoiceDraftPanel.jsx` (**4.570 Zeichen**) und `voicePreviewWiring.test.mjs` direkt vom Entwicklungsbranch über GitHub abgerufen.
+- **Tatsächlich ausgeführt:** acht statische JavaScript-RegEx-Prüfungen direkt auf den **vollständigen GitHub-Dateiinhalten** (ohne gekürzte App-Fixture). **8/8 wahr:** Menüeintrag, Subpage, Render-Position, kein direkter Speicheraufruf im Panel, No-Callback-Schutz, No-Save-Hinweis in App, No-Save-Hinweis im Panel, korrekte Buttonbeschriftung.
+- **Grenzen:** Diese acht Checks sind eine direkte statische Quellcodeprüfung in der Connector-Laufzeit, **kein** `node --test`-Lauf im vollständigen Originalcheckout, **kein** Expo-Bundle, keine Runtime-/Geräte-E2E-Prüfung. Die zuvor 28/28 bestandenen Node.js-Tests liefen in einer lokalen Rekonstruktion mit App-Ausschnitt.
+- Keine Datenbank-/Mikrofonänderung, keine Produktivfreigabe; `main` unverändert. Nächster Schritt bleibt vollständiger Expo-Start auf einem Gerät gemäß `docs/SPRACHEINGABE-EXPO-GERAETEABNAHME.md`.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
