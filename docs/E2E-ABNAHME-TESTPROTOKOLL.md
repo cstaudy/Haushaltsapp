@@ -79,3 +79,10 @@ Stand: 21.11.2026 · Projekt: gesamte Haushaltsapp · **Status: noch nicht durch
 - Daher kann ein grüner `npm test` im Backend nicht die A-/B-/C-Gerätetests ersetzen.
 
 **Nächster Arbeitsschritt:** Originaltests auf vollständigem Checkout, dann A01/A02 und B01/B02 mit dokumentierten Testgeräten. Vorher keine Behauptung eines erfolgreichen Gesamt-E2E-Laufs.
+
+## Testprioritäten und grober personeller Aufwand (Planungsstand 21.11.2026)
+- **P0 Originalquellen und Automatik:** vollständiger GitHub-Checkout, `cd mobile && npm run test:refresh-race`, `npm run test:all`, `cd backend && npm test`. Aktuell **BLOCKED** (DNS im verfügbaren Container). Bereits im Entwicklungsbranch hinzugefügte vier Demo-/Geschäfts-Mocktests plus 16 Source-Assertions sind **20/20 isoliert PASS**, zählen **nicht** als Node-Abnahme.
+- **P0 Datenverlust/Privatsphäre:** A02/A03/A07/A08, B01–B06, D02/D04/D05 zuerst; durch echte iOS-/Android-, Browser- und Backend-Tests bestätigen, nicht mit einem anderen Datenbestand ersetzen.
+- **P1 Funktions- und Browser-Baseline:** restliche A01–A06, C01–C04, D01/D03/D06, anschließend 17 Sprachvorschau-Gerätefälle aus der separaten Anleitung.
+- **Aufwandsschätzung (keine Zusage):** Unter Annahme vollständiger Originalquellen, zwei Testgeräte, lauffähiger Builds, synthetischer Testdaten und eines Testbackends ca. **5–10 Personentage** für automatisierte Originaltests und die hier definierten A–D-Fälle. Nicht eingeschlossen sind unvorhergesehene Fehlerbehebungen, Release-/Datenschutzabnahme und etwaige Verzögerungen bei Lockdatei, iOS-Bundle-ID, Signierung oder Testbackend. Ohne diese Voraussetzungen gibt es keinen belastbaren Endtermin.
+- **Status:** A01–A08, B01–B06, C01–C04, D01–D06 bleiben **NOT_RUN**; weder diese Priorisierung noch die Aufwandsschätzung ändern einen Fall zu PASS.
