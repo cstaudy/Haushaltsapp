@@ -38,3 +38,8 @@ test('spoken metric total is shown only when the matching report has loaded',()=
  assert.match(app,/eur\(voiceQueryMetric==='income'\?income:expense\)/);
  assert.match(app,/Auswertung wird geladen/);
 });
+
+test('recognized month query gives correct connected guidance',()=>{
+ assert.match(panel,/Monatsabfrage erkannt\. Über „Monat in meiner Analyse anzeigen“/);
+ assert.doesNotMatch(panel,/Monatsabfrage erkannt\. Die Auswertung ist noch nicht verbunden\./);
+});
