@@ -587,6 +587,11 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - **7/7 PASS, 0 FAIL** der `voiceQueryRange.test.mjs`-Tests in lokal rekonstruiertem Node-Verzeichnis; vier Wiring-Tests **NOT_RUN**, Expo-/Geräte-E2E weiterhin offen. Abnahmeplan aktualisiert (Commit `0dec9eb`).
 - Nur Entwicklungsbranch, keine Änderung an main, keine Veröffentlichung, kein Cloud-Build.
 
+### V69 – Buchungsdatum im Formular mit Datenbankregeln abgeglichen (21.11.2026)
+- `mobile/src/bookingDate.mjs`: Datumsvalidierung ohne UTC-Tagverschiebung, Bereich 1900–2100 und reale Monatslängen (Commit `b25be8a`). `mobile/App.js` nutzt den Helper für manuelle und über Sprachvorschlag übernommene Buchungsdaten (Commit `96e2a7c`).
+- Acht Tests `mobile/src/bookingDate.test.mjs` (Commit `ca28c29`), npm-Befehl `test:booking-date` (Commit `1efcb13`). **8/8 PASS** mit Node v22.16.0 in lokaler rekonstruierter Testkopie, nicht Expo/SQLite. Abnahmeplan aktualisiert (Commit `aac5b6a`).
+- `mobile/src/database.js`-Import von `localDateKey` auf dem Entwicklungsbranch erneut verifiziert: vorhanden. Kein Geräte-/Browser-E2E-Test; kein Merge/Cloud-Build/Deploy.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
