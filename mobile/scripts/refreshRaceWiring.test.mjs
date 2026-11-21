@@ -96,7 +96,7 @@ test('confirmed financial reversals hold household switch lock until refresh fin
   const end=app.indexOf('\n',start);
   const body=app.slice(start,end);
   assert.ok(start>=0&&end>start,name+' missing');
-  assert.match(body,/onPress:async\(\)=>\{otherFinancialWritesRef\.current\+\+;try\{/);
+  assert.match(body,/onPress:async\(\)=>\{if\(reportGenerationRef\.current!==selectionGeneration\)\{[\s\S]*?\}otherFinancialWritesRef\.current\+\+;try\{/);
   assert.match(body,/await refresh\(\)/);
   assert.match(body,/finally\{otherFinancialWritesRef\.current--\}/);
  }
