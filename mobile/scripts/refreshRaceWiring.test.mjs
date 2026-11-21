@@ -140,3 +140,15 @@ test('document restore dialog rejects stale selection and holds switch lock',()=
  assert.match(body,/restoreLocalDocument\(selectedHousehold,item\.relative_path,item,digest\)/);
  assert.match(body,/finally\{otherFinancialWritesRef\.current--\}/);
 });
+
+test('camera, photo and document picker results from a previous household are discarded',()=>{
+ for(const [name,setter] of [['chooseDocument','setPickedDocument'],['chooseEntryReceipt','setEntryReceipt']]){
+  const start=app.indexOf('async function '+name+'(');
+  const end=app.indexOf('\n',start);
+  const body=app.slice(start,end);
+  assert.ok(start>=0&&end>start,name+' missing');
+  assert.match(body,/const selectionGeneration=reportGenerationRef\.current;try\{/);
+  assert.ok(body.indexOf('if(reportGenerationRef.current!==selectionGeneration)return;')<body.indexOf(setter+'('));
+  assert.match(body,/catch\(e\)\{if\(reportGenerationRef\.current!==selectionGeneration\)return;Alert\.alert\(/);
+ }
+});
