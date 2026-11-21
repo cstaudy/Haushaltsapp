@@ -198,3 +198,7 @@ Status **CODE_FOUND** bedeutet nur Quellcode-Nachweis, nicht funktionsfähige Ge
 ## Quellcode-Regressionstests gegen aktuellen GitHub-Stand ausgeführt (21.11.2026)
 - `mobile/scripts/refreshRaceWiring.test.mjs`: veraltete Assertion für bestätigte Rücknahmen an die bereits vorhandene Haushaltsgenerationsprüfung angepasst (Commit `edf5636`).
 - Alle **14 Test-Callbacks** der Datei gegen die aktuelle `mobile/App.js` in einem isolierten JavaScript-V8-Harness ausgeführt: **14 bestanden, 0 fehlgeschlagen**. Die Assertions `ok`, `match`, `doesNotMatch` wurden in diesem Harness ausgeführt; **kein regulärer `node --test`-Lauf** und keine Expo-/SQLite-/Geräteabnahme. Als nächstes die tatsächliche Node-Testausführung in einer lokalen Checkout-Umgebung nachholen.
+
+## Haushaltswechsel bei gemeinsamen Budget- und Einstellungsschreibvorgängen sperren (21.11.2026)
+- `mobile/App.js`: `removeJointCategory`, `toggleModule` und `changeDetail` verwenden nun `otherFinancialWritesRef` mit `finally`-Freigabe, sodass laufende gemeinsame Budgetlöschung und haushaltsbezogene Einstellungen den Haushaltswechsel blockieren (Commit `a23107e`).
+- `mobile/scripts/refreshRaceWiring.test.mjs`: neue statische Regression für diese drei Schreibpfade (Commit `15e352f`). Alle **15 Test-Callbacks** der aktuellen Datei gegen aktuelle GitHub-`App.js` im isolierten JavaScript-V8-Harness ausgeführt: **15 bestanden, 0 fehlgeschlagen**. **Kein regulärer `node --test`-Lauf**, keine Expo-/SQLite-/Geräte-E2E.
