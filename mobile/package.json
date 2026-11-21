@@ -7,7 +7,7 @@
     "start": "expo start",
     "android": "expo start --android",
     "ios": "expo start --ios",
-    "test:cleanup": "node --test src/phase3CleanupAuditRead.test.mjs src/phase3CleanupSqliteFixture.test.mjs src/phase3CleanupAuditIntegration.test.mjs src/phase3CleanupAuditRecheck.test.mjs src/phase3StorageDirectoryStatus.test.mjs src/phase3LocalFileRetention.test.mjs src/phase3StorageAuditGeneration.test.mjs src/phase3RetentionInventoryQuery.test.mjs",
+    "test:cleanup": "node --test src/phase3CleanupAuditRead.test.mjs src/phase3CleanupSqliteFixture.test.mjs src/phase3CleanupAuditIntegration.test.mjs src/phase3CleanupAuditRecheck.test.mjs src/phase3StorageDirectoryStatus.test.mjs src/phase3LocalFileRetention.test.mjs src/phase3StorageAuditGeneration.test.mjs src/phase3RetentionInventoryQuery.test.mjs src/phase3CleanupExecutionGate.test.mjs",
     "test:all": "node ../backend/phase2-check.cjs",
     "test:storage": "node --test src/phase3LocalFileRetention.test.mjs src/phase3StorageDirectoryStatus.test.mjs src/phase3StorageAuditGeneration.test.mjs src/phase3RetentionInventoryQuery.test.mjs",
     "test:voice": "node --test src/voiceIntent.test.mjs src/voiceBookingConfirmation.test.mjs src/voicePreviewWiring.test.mjs src/voicePreviewMessages.test.mjs",
@@ -28,7 +28,8 @@
     "test:booking-date": "node --test src/bookingDate.test.mjs",
     "test:refresh-race": "node --test scripts/refreshRaceWiring.test.mjs scripts/householdSwitchRuntime.test.mjs",
     "test:merchant-lookup": "node --test scripts/merchantLookupWiring.test.mjs",
-    "test:offline-core": "node --test scripts/refreshRaceWiring.test.mjs scripts/householdSwitchRuntime.test.mjs scripts/merchantLookupWiring.test.mjs scripts/buildPreflight.test.mjs scripts/localSetupCheck.test.mjs"
+    "test:offline-core": "node --test scripts/refreshRaceWiring.test.mjs scripts/householdSwitchRuntime.test.mjs scripts/merchantLookupWiring.test.mjs scripts/buildPreflight.test.mjs scripts/localSetupCheck.test.mjs",
+    "test:retention-gate": "node --test src/phase3LocalFileRetention.test.mjs src/phase3CleanupAuthorization.test.mjs src/phase3CleanupExecutionGate.test.mjs"
   },
   "dependencies": {
     "expo": "~54.0.0",
