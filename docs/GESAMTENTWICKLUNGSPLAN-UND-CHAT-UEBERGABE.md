@@ -646,6 +646,11 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - Statische Tests `refreshRaceWiring.test.mjs` erweitert und korrigiert (Commits `689a6cf`, `ee37067`). **Node-Tests NOT_RUN**, Expo-/SQLite-/Geräte-E2E offen. Weitere asynchrone Schreibpfade, etwa Darlehen, Dokumente und Stornierungen, separat absichern. Abnahmeplan Commit `fe80ce3`.
 - Nur Entwicklungsbranch; kein Merge, kein Cloud-Build, keine Veröffentlichung.
 
+### V81 – Haushaltswechsel-Sperre für Darlehen, gemeinsame Planung und Dokumentimport (21.11.2026)
+- `mobile/App.js`: drei weitere Finanzschreibvorgänge `saveLoan`, `saveJointAmounts`, `saveJointCategory` verwenden den Zähler `otherFinancialWritesRef`; `changeHousehold` blockiert jetzt zusätzlich bei laufendem `documentImportBusyRef` (Commit `33a59be`).
+- `refreshRaceWiring.test.mjs` um statische Prüfung erweitert (Commit `ce72cb1`), Abnahmeplan Commit `7280e98`. **Node-Tests NOT_RUN**, Expo-/SQLite-/Geräte-E2E offen. Weitere asynchrone Schreibpfade, insbesondere Stornierung/Löschen/Wiederherstellung, separat prüfen.
+- Nur Entwicklungsbranch; kein Merge, kein Cloud-Build, keine Veröffentlichung.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
