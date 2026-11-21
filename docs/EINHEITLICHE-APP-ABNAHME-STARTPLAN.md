@@ -138,3 +138,7 @@ Status **CODE_FOUND** bedeutet nur Quellcode-Nachweis, nicht funktionsfähige Ge
 ## Spracheingabe-Hinweis aktualisiert; reine Monatsbereichstests ausgeführt (21.11.2026)
 - `mobile/src/VoiceDraftPanel.jsx` meldet bei erkannter Monatsabfrage mit angeschlossenem `onQuery`-Handler jetzt korrekt, dass die Auswertung über den expliziten Knopf geöffnet werden kann; der veraltete Satz „Die Auswertung ist noch nicht verbunden“ wurde für den verbundenen Fall entfernt (Commit `04836bd`). Ein zusätzlicher statischer Regressionstest schützt die Meldung (Commit `4126fb7`).
 - **Tatsächlich ausgeführt:** `nextCalendarDay.test.mjs` und `voiceQueryRange.test.mjs` in einem lokalen, aus den GitHub-Quelltexten rekonstruierten Node-v22.16.0-Testverzeichnis: **13/13 PASS, 0 FAIL**. Nicht der vollständige Repository-Checkout; die statischen Wiring-Tests und Expo-/SQLite-/Geräte-E2E-Abnahme bleiben **NOT_RUN**.
+
+## Sprachbestätigung und Buchungsformular nutzen dieselben Datumsregeln (21.11.2026)
+- `mobile/src/voiceBookingConfirmation.mjs` importiert nun `validBookingDate` aus `bookingDate.mjs`, statt eine eigene abweichende Datumsprüfung zu implementieren (Commit `4efb3e3`). Damit werden in der Vorschau nur echte Kalendertage zwischen 1900 und 2100 zur Weitergabe bestätigt, passend zu Formular und Datenbank.
+- `mobile/src/voiceBookingConfirmation.test.mjs` enthält zusätzliche Grenzfälle für 0000, 1899, 2101, 1900, 2100 und Schaltjahre (Commit `b831125`). **Neue Tests NOT_RUN**. Keine Aussage über Expo-Geräte- oder SQLite-E2E-Verhalten.
