@@ -7,7 +7,7 @@ export function parseVoiceIntent(transcript,{now=new Date()}={}){
  if(typeof transcript!=='string'||!transcript.trim()||transcript.length>500)return {kind:'unknown',reason:'invalid_transcript'};
  if(!(now instanceof Date)||Number.isNaN(now.getTime()))return {kind:'unknown',reason:'invalid_date'};
  const t=transcript.trim().toLocaleLowerCase('de-AT');
- const query=/\b(?:zeig(?:e)?(?:\s+mir)?|wie viel|wieviel|übersicht|auswertung)\b/.test(t);
+ const query=/\b(?:zeig(?:e)?(?:\s+mir)?|wie viel|wieviel|auswertung|anzeigen)\b/.test(t)||t.includes('übersicht');
  const income=/\b(?:einnahme|eingenommen|erhalten|verdient|gehalt)\b/.test(t);
  const expense=/\b(?:ausgabe|ausgegeben|bezahlt|gekauft|gekostet)\b/.test(t);
  if(query){
