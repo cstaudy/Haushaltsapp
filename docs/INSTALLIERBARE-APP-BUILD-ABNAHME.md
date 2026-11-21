@@ -49,18 +49,23 @@ Das Hauptprodukt ist eine **installierbare Android-/iPhone-App**, nicht die Brow
 
 ## Lockdatei-Abgleich erweitert (21.11.2026)
 - Die statische Prüfung vergleicht direkte, Entwicklungs- und optionale Abhängigkeiten zwischen `package.json` und Lockdatei **unabhängig von der Reihenfolge der JSON-Schlüssel**. Eine geänderte `devDependencies`-Liste ohne passende Lockdatei blockiert den Vorcheck.
-- Zwei zusätzliche synthetische Tests für Schlüsselreihenfolge und veraltete Entwicklungsabhängigkeiten ergänzt. Damit sind **9 Tests definiert**. **Die zwei neuen Tests wurden noch nicht ausgeführt**; zuletzt waren 7/7 in der lokalen Rekonstruktion erfolgreich.
+- Zwei zusätzliche synthetische Tests für Schlüsselreihenfolge und veraltete Entwicklungsabhängigkeiten ergänzt. Damit sind **9 Tests definiert**. **Diese zwei Tests wurden später im 12/12-Lauf ausgeführt**; zuletzt waren 7/7 in der lokalen Rekonstruktion erfolgreich.
 - Weiterhin gilt: Ein statisch passender Root-Eintrag belegt **nicht** die Vollständigkeit aller transitiven Paketauflösungen. Erst `npm ci` und die nachfolgenden Tests können den tatsächlichen Installationsweg prüfen.
 
 ## npm-Shrinkwrap-Vorrang korrekt berücksichtigt (21.11.2026)
 - npm verwendet bei gleichzeitiger Existenz `npm-shrinkwrap.json` vorrangig vor `package-lock.json`. Der Offline-Vorcheck prüft jetzt **nur die von npm bevorzugte Datei**. Eine defekte oder veraltete Shrinkwrap-Datei darf nicht durch eine gültige `package-lock.json` verdeckt werden.
-- Zwei synthetische Regressionstests hinzugefügt: ungültiges Shrinkwrap-JSON und veraltete Shrinkwrap-Abhängigkeiten bei gültiger Package-Lockdatei. Damit sind **11 Tests definiert**. **Die vier seit dem letzten ausgeführten 7/7-Lauf ergänzten Tests sind noch NOT_RUN**.
+- Zwei synthetische Regressionstests hinzugefügt: ungültiges Shrinkwrap-JSON und veraltete Shrinkwrap-Abhängigkeiten bei gültiger Package-Lockdatei. Damit sind **11 Tests definiert**. **Diese vier Tests wurden später im 12/12-Lauf ausgeführt (siehe aktuellen Abschnitt)**.
 - Der tatsächliche Installations-/Buildnachweis steht weiterhin aus. Diese Prüfung führt **kein** `npm ci` aus.
 
 ## Ungültige JSON-Strukturen sicher blockieren (21.11.2026)
 - Der Vorcheck weist `null`, Arrays und fehlende Expo-Objekte in den drei Konfigurationsdateien jetzt als **BLOCKED: config** zurück, statt bei späterem Eigenschaftszugriff unkontrolliert abzustürzen.
-- Ein weiterer synthetischer Regressionstest prüft `package.json = null`, `app.json.expo = null` und `eas.json = []`. Insgesamt sind **12 Tests definiert**; **5 neue Tests seit dem letzten tatsächlich ausgeführten 7/7-Lauf sind noch NOT_RUN**.
+- Ein weiterer synthetischer Regressionstest prüft `package.json = null`, `app.json.expo = null` und `eas.json = []`. Insgesamt sind **12 Tests definiert**; **Diese fünf Tests wurden später im 12/12-Lauf ausgeführt (siehe aktuellen Abschnitt)**.
 - Für eine neue Testbestätigung im vollständigen Checkout: `cd mobile && npm run test:build`; danach `npm run check:build:android` (wegen fehlender Lockdatei weiterhin erwarteter Exit-Code 1).
+
+## Erneute Testausführung: alle 12 Prüfungen bestanden (21.11.2026)
+- **Tatsächlich ausgeführt** mit Node v22.16.0 in einer aus den aktuellen GitHub-Quelldateien lokal rekonstruierten Teststruktur: `node --test mobile/scripts/buildPreflight.test.mjs` → **12/12 PASS, 0 FAIL**. Damit sind auch die zuvor als NOT_RUN markierten fünf Regressionstests ausgeführt.
+- CLI erneut **tatsächlich ausgeführt** (rekonstruierte App-/EAS-Konfiguration): Android → **3 PASS / 1 BLOCKED** (`lockfile`), iOS → **1 PASS / 3 BLOCKED** (`lockfile`, `ios-bundle-id`, `ios-internal`), Gesamt → **3 PASS / 3 BLOCKED**. Jeweils Exit-Code **1** wie vorgesehen.
+- **Einschränkung:** kein vollständiger Originalcheckout, keine Installation von Abhängigkeiten, kein `npm ci`, kein APK-/IPA-Build und kein Gerätetest. Ein PASS bestätigt ausschließlich die synthetischen Unit-Tests des Vorprüfprogramms.
 
 ## Stufe A – reproduzierbare lokale Vorprüfung (ohne Cloud-Build)
 1. Entwicklungsbranch vollständig auschecken, SHA und sauberen Arbeitsbaum protokollieren.
