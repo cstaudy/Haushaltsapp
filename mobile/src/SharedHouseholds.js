@@ -171,8 +171,19 @@ async function applyReviewedConflict(){
  }
  blockedConflict.current=null;
  setConflictReview(null);setSyncConflicts(items=>items.filter(issue=>issue.request_id!==original.id));
- await refreshPending();
- if(cleanupWarning){
+ let refreshWarning=false;
+ try{await refreshPending()}
+ catch{
+  // A different damaged protected payload must not turn a committed rebase
+  // into an apparent failure. Never leave stale financial details visible.
+  refreshWarning=true;
+  setPendingItems([]);
+  try{setPendingCount(await countPending(userId))}
+  catch{setPendingCount(0)} // Unknown count: no cached details are displayed.
+ }
+ if(refreshWarning){
+  Alert.alert('Änderung vorgemerkt – Warteschlange prüfen','Die Änderung wurde lokal gespeichert. Die vollständige Warteschlange konnte nicht gelesen werden. Es werden keine alten Buchungsdetails angezeigt. Bitte geschützte Offline-Daten prüfen; nicht nochmals neu vormerken.');
+ }else if(cleanupWarning){
   Alert.alert('Änderung vorgemerkt – Bereinigung offen','Die neue Buchung ist bereits lokal gespeichert. Ein Fehler bei der geschützten Bereinigung wird beim nächsten Synchronisieren erneut geprüft. Bitte nicht nochmals neu vormerken.');
  }else{
   Alert.alert('Änderung neu vorgemerkt','Die neue Version wurde lokal gespeichert. Mit „Jetzt synchronisieren“ kannst du sie übertragen; bei erneuter Änderung wird sie wieder als Konflikt behandelt.');
