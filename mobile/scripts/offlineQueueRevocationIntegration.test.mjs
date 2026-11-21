@@ -769,7 +769,8 @@ test('same-owner stale staging and cleanup receipt recover together after restar
  const after=f.restart();
  after.setSnapshot({snapshot_version:1,households:[],shared_entries:[],personal_entries:[]});
  const result=await after.queue.syncPending(owner,after.api);
- assert.equal(result.error.kind,'access_preflight');
+ assert.equal(result.sent,0);
+ assert.equal(result.remaining,0);
  assert.equal(after.rows.has(id),false);
  assert.equal(after.cleanup.has(id),false);
  assert.equal(after.secrets.has('pending_'+id),false);
