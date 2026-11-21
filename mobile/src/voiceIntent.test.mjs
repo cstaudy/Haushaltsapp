@@ -48,3 +48,8 @@ test('multiple spoken amounts require clarification, never choose the first',()=
  assert.deepEqual(parseVoiceIntent('12 Euro und 34 Euro ausgegeben',{now}),{kind:'unknown',reason:'ambiguous_amount'});
  assert.deepEqual(parseVoiceIntent('10 € und 20 € erhalten',{now}),{kind:'unknown',reason:'ambiguous_amount'});
 });
+
+test('three or more decimal places are never silently rounded or truncated',()=>{
+ assert.deepEqual(parseVoiceIntent('12,345 Euro ausgegeben',{now}),{kind:'unknown',reason:'unsupported_amount_format'});
+ assert.deepEqual(parseVoiceIntent('12.345 Euro erhalten',{now}),{kind:'unknown',reason:'unsupported_amount_format'});
+});
