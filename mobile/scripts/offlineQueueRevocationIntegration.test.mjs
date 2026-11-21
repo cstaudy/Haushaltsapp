@@ -13,7 +13,7 @@ const exported=[...imports.matchAll(/^export (?:async )?function (\w+)/gm)].map(
 const code=imports.replace(/^export /gm,'')+'\n;globalThis.__api={'+exported.join(',')+'};';
 function fixture({rows=new Map(),secrets=new Map(),conflicts=new Map(),cleanup=new Map()}={}){
  let snapshot={snapshot_version:1,households:[{id:'A'}],shared_entries:[{household_id:'A',entries:[]}],personal_entries:[]};
- let writes=0,failPost=null,failDeleteAt=null,deleteAttempts=0,failSecretDeleteKey=null,failSecretSetKey=null,failInsertId=null,heldSecretKey=null,releaseHeldSecret=null,heldSecretStarted=null;
+ let writes=0,failPost=null,failDeleteAt=null,deleteAttempts=0,failSecretDeleteKey=null,failSecretSetKey=null,failInsertId=null,failCleanupMarkerDelete=false,heldSecretKey=null,releaseHeldSecret=null,heldSecretStarted=null;
  const SQLite={openDatabaseAsync:async()=>({
   execAsync:async()=>{},
   withTransactionAsync:async fn=>{const beforeRows=new Map(rows),beforeConflicts=new Map(conflicts),beforeCleanup=new Map(cleanup);try{return await fn()}catch(error){rows.clear();for(const [k,v] of beforeRows)rows.set(k,v);conflicts.clear();for(const [k,v] of beforeConflicts)conflicts.set(k,v);cleanup.clear();for(const [k,v] of beforeCleanup)cleanup.set(k,v);throw error}},
@@ -43,7 +43,7 @@ function fixture({rows=new Map(),secrets=new Map(),conflicts=new Map(),cleanup=n
    }
    if(sql.startsWith('DELETE FROM pending_conflicts'))return {changes:0};
    if(sql.startsWith('INSERT OR IGNORE INTO pending_secure_cleanup')){const [request_id,owner]=params;if(!cleanup.has(request_id))cleanup.set(request_id,{request_id,owner});return {changes:1}}
-   if(sql.startsWith('DELETE FROM pending_secure_cleanup')){const [owner,request_id]=params;const item=cleanup.get(request_id);if(item?.owner===owner){cleanup.delete(request_id);return {changes:1}}return {changes:0}}
+   if(sql.startsWith('DELETE FROM pending_secure_cleanup')){if(failCleanupMarkerDelete)throw new Error('simulated cleanup receipt deletion failure');const [owner,request_id]=params;const item=cleanup.get(request_id);if(item?.owner===owner){cleanup.delete(request_id);return {changes:1}}return {changes:0}}
    if(sql.startsWith('INSERT OR IGNORE INTO pending_conflicts')){const [request_id,owner,kind]=params;conflicts.set(request_id,{request_id,owner,kind});return {changes:1}}
    throw Error('Unexpected write: '+sql);
   }
@@ -61,7 +61,7 @@ function fixture({rows=new Map(),secrets=new Map(),conflicts=new Map(),cleanup=n
  const api={getSyncReceipts:async()=>({acknowledged:[]}),getSyncSnapshot:async()=>snapshot,
   addHouseholdEntry:async()=>{writes++;if(failPost)throw failPost},
   addPersonalEntry:async()=>{writes++;if(failPost)throw failPost}};
- return {queue:sandbox.__api,rows,secrets,cleanup,api,setSnapshot:v=>{snapshot=v},setFailure:v=>{failPost=v},setDeleteFailureAt:v=>{failDeleteAt=v},setInsertFailureId:v=>{failInsertId=v},setSecretDeleteFailureKey:v=>{failSecretDeleteKey=v},setSecretSetFailureKey:v=>{failSecretSetKey=v},holdSecretWrite:k=>{heldSecretKey=k;return new Promise(resolve=>{heldSecretStarted=resolve})},releaseSecretWrite:()=>{heldSecretKey=null;releaseHeldSecret?.()},writes:()=>writes,restart:()=>fixture({rows,secrets,conflicts,cleanup})};
+ return {queue:sandbox.__api,rows,secrets,cleanup,api,setSnapshot:v=>{snapshot=v},setFailure:v=>{failPost=v},setDeleteFailureAt:v=>{failDeleteAt=v},setInsertFailureId:v=>{failInsertId=v},setCleanupMarkerDeleteFailure:v=>{failCleanupMarkerDelete=v},setSecretDeleteFailureKey:v=>{failSecretDeleteKey=v},setSecretSetFailureKey:v=>{failSecretSetKey=v},holdSecretWrite:k=>{heldSecretKey=k;return new Promise(resolve=>{heldSecretStarted=resolve})},releaseSecretWrite:()=>{heldSecretKey=null;releaseHeldSecret?.()},writes:()=>writes,restart:()=>fixture({rows,secrets,conflicts,cleanup})};
 }
 const owner='user-synthetic',id='offline_request_1234567890';
 const payload={request_id:id,amount_cents:1234,booked_on:'2026-11-21',visibility:'shared'};
@@ -788,4 +788,40 @@ test('foreign cleanup reservation cannot be swept by staged recovery after resta
  assert.equal(after.cleanup.get(id)?.owner,'other-user-synthetic');
  assert.equal(after.secrets.has('pending_'+id),true);
  assert.equal(after.secrets.has('pending_staging_'+encodeURIComponent(owner)),true);
+});
+
+test('restart after SecureStore deletion but before cleanup receipt deletion is idempotent',async()=>{
+ const f=fixture();
+ f.cleanup.set(id,{request_id:id,owner});
+ f.secrets.set('pending_'+id,JSON.stringify(payload));
+ f.setCleanupMarkerDeleteFailure(true);
+ await assert.rejects(()=>f.queue.reconcileReceipts(owner,f.api));
+ assert.equal(f.rows.has(id),false);
+ assert.equal(f.secrets.has('pending_'+id),false);
+ assert.equal(f.cleanup.get(id)?.owner,owner);
+ const after=f.restart();
+ const confirmed=await after.queue.reconcileReceipts(owner,after.api);
+ assert.equal(confirmed,0);
+ assert.equal(after.cleanup.has(id),false);
+ assert.equal(after.secrets.has('pending_'+id),false);
+ assert.equal(after.writes(),0);
+});
+test('staging marker deletion failure preserves cleanup ownership for retry after restart',async()=>{
+ const f=fixture();
+ f.cleanup.set(id,{request_id:id,owner});
+ f.secrets.set('pending_'+id,JSON.stringify(payload));
+ const stageKey='pending_staging_'+encodeURIComponent(owner);
+ f.secrets.set(stageKey,JSON.stringify({owner,id,kind:'household',householdId:'A',createdAt:'2026-11-21T12:00:00.000Z'}));
+ f.setSecretDeleteFailureKey(stageKey);
+ await assert.rejects(()=>f.queue.reconcileReceipts(owner,f.api));
+ assert.equal(f.rows.has(id),false);
+ assert.equal(f.cleanup.get(id)?.owner,owner);
+ assert.equal(f.secrets.has('pending_'+id),true);
+ assert.equal(f.secrets.has(stageKey),true);
+ const after=f.restart();
+ assert.equal(await after.queue.reconcileReceipts(owner,after.api),0);
+ assert.equal(after.cleanup.has(id),false);
+ assert.equal(after.secrets.has('pending_'+id),false);
+ assert.equal(after.secrets.has(stageKey),false);
+ assert.equal(after.writes(),0);
 });
