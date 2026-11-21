@@ -79,3 +79,12 @@ test('mixed income and expense query requires clarification',()=>{
   kind:'unknown',reason:'ambiguous_query_metric'
  });
 });
+
+test('spoken cents with three digits are rejected instead of silently truncated',()=>{
+ for(const sentence of ['12 Euro 150 Cent ausgegeben','12 Euro und 150 Cent ausgegeben','12 Euro 150 ausgegeben']){
+  assert.deepEqual(parseVoiceIntent(sentence,{now}),{kind:'unknown',reason:'unsupported_amount_format'});
+ }
+ const valid=parseVoiceIntent('12 Euro 50 Cent ausgegeben',{now});
+ assert.equal(valid.kind,'booking_draft');
+ assert.equal(valid.amountCents,1250);
+});
