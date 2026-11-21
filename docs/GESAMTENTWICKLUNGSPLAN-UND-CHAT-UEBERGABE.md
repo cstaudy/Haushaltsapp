@@ -79,5 +79,10 @@ Stand: 21.11.2026 · **Entwicklungsprototyp; keine Freigabe für echte Finanzdat
 - **10/10 isolierte V8-/Quellcode-Integrationsprüfungen bestanden**; vollständiger Node-Testlauf, Expo-Start und echte iOS-/Android-Abnahme **NOT_RUN**.
 - Nächste Integrationsarbeit: Navigation/Haushaltswechsel auf Geräten testen, sichere Kamera-OCR-Engine wählen und serverseitige Konto-/Belegberechtigungen durchgehend anbinden.
 
+## Navigation und Haushaltswechsel – zusätzliche Isolation (21.11.2026)
+- `mobile/App.js`: bestehende Schreibsperre und asynchrone Generationsprüfung beibehalten; weitere Finanzformular-Entwürfe, Händler-Suchergebnisse, Sprachwarnung und Beleg-/Kontoauswahl beim Haushaltswechsel zurücksetzen.
+- `scripts/householdNavigationReset.test.mjs`, `npm run test:household-navigation`: Quellcode-Regressionstests ergänzt. **15/15 relevante Reset-Marker im GitHub-Quellcode verifiziert**; vollständige Node-/Expo-/Geräteprüfung **NOT_RUN**.
+- Verbleibend: A→B→A-Wechsel unter laufenden Abfragen, Offline-Cache und serverseitige Benutzer-/Haushaltsrechte mit zwei Geräten testen. [Navigationsvertrag](funktionen/browser-navigation.md).
+
 ## Nächster Schritt
 Dokumentation und Querverweise abschließend konsolidieren; dann die vollständige Node-/SQLite-/Backend-Suite auf einem verfügbaren Checkout ausführen. GitHub Actions erst nach tatsächlicher Kontingentprüfung und gezielter Workflow-Vereinfachung verwenden.
