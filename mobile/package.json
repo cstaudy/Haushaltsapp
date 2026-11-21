@@ -17,7 +17,8 @@
     "check:build:ios": "node scripts/buildPreflight.mjs ios",
     "check:app-surface": "node scripts/appSurfaceAudit.mjs",
     "test:app-surface": "node --test scripts/appSurfaceAudit.test.mjs",
-    "test:month-range": "node --test src/currentMonthRange.test.mjs"
+    "test:month-range": "node --test src/currentMonthRange.test.mjs",
+    "test:local-dates": "node --test src/currentMonthRange.test.mjs src/localDateKey.test.mjs"
   },
   "dependencies": {
     "expo": "~54.0.0",
