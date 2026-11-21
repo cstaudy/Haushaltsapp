@@ -167,6 +167,10 @@ export async function removePending(owner,id){
  // Keep the cleanup receipt if any later step fails. It is scoped to the
  // original owner, so another account can never sweep this request.
  await d.runAsync('INSERT OR IGNORE INTO pending_secure_cleanup(request_id,owner) VALUES(?,?)',id,owner);
+ // INSERT OR IGNORE must not silently accept a cleanup receipt owned by
+ // another account: refuse to delete the queue row until ownership matches.
+ const cleanup=await d.getFirstAsync('SELECT owner FROM pending_secure_cleanup WHERE request_id=?',id);
+ if(!cleanup||cleanup.owner!==owner)throw new Error('Bereinigungsauftrag gehört zu einem anderen Konto; Warteschlange bleibt erhalten');
  await d.runAsync('DELETE FROM pending WHERE owner=? AND id=?',owner,id);
  await d.runAsync('DELETE FROM pending_conflicts WHERE owner=? AND request_id=?',owner,id);
  await recoverSecureCleanupUnlocked(owner);
