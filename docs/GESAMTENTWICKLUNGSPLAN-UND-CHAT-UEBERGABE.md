@@ -427,6 +427,12 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - `docs/INSTALLIERBARE-APP-BUILD-ABNAHME.md` aktualisiert (Commit `18e1ca4`). Bekannte Blocker: fehlende npm-Lockdatei, fehlende iOS-Bundle-ID und iPhone-Profil mit `distribution: store`. Keine Konfigurationswerte ohne geprüfte Entscheidung geändert.
 - `main` unverändert, keine APK/IPA oder Cloud-Kosten. Nächster Schritt: `cd mobile && npm run test:build && npm run check:build` im Originalcheckout; danach Lockdatei/Build-Blocker beheben.
 
+### V36 – Offline-Build-Vorcheck gegen falsche Lockdatei-Freigabe gehärtet (21.11.2026)
+- `mobile/scripts/buildPreflight.mjs` (Commit `6406f60`) prüft npm-Lockdateien jetzt inhaltlich: gültiges JSON, Lockfile-Version mindestens 2, Root-Paketname/-version und direkte Abhängigkeiten passend zur `package.json`. Eine leere `{}`-Datei gilt nicht mehr als PASS.
+- `mobile/scripts/buildPreflight.test.mjs` (Commit `184cffd`): realistischere synthetische Lockfile-Fixture, vierter Test gegen leere/veraltete Lockdatei. **4 Tests vorgesehen, nicht im Originalcheckout ausgeführt.**
+- `docs/INSTALLIERBARE-APP-BUILD-ABNAHME.md` aktualisiert (Commit `0eb9be8`). Grenzen: statische Lock-Prüfung ersetzt `npm ci`, vollständige Integritäts-/Abhängigkeitsprüfung oder echte APK/IPA-Builds nicht.
+- Lockdatei im Repo fehlt weiterhin, npm-Registry in lokaler Umgebung nicht erreichbar, daher Build BLOCKED; `main` unverändert.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
