@@ -53,3 +53,12 @@ test('three or more decimal places are never silently rounded or truncated',()=>
  assert.deepEqual(parseVoiceIntent('12,345 Euro ausgegeben',{now}),{kind:'unknown',reason:'unsupported_amount_format'});
  assert.deepEqual(parseVoiceIntent('12.345 Euro erhalten',{now}),{kind:'unknown',reason:'unsupported_amount_format'});
 });
+
+test('single fractional digit represents ten cents, not one cent',()=>{
+ const comma=parseVoiceIntent('12,3 Euro ausgegeben',{now});
+ assert.equal(comma.kind,'booking_draft');
+ assert.equal(comma.amountCents,1230);
+ const dot=parseVoiceIntent('12.3 Euro erhalten',{now});
+ assert.equal(dot.kind,'booking_draft');
+ assert.equal(dot.amountCents,1230);
+});
