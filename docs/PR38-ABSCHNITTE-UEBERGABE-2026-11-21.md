@@ -62,3 +62,13 @@ Stand: 21.11.2026. Arbeitsbranch: `plan/phase2-zentrale-speicherung-2026-11-20`.
 - **Einschränkung:** Weder Original-Testdatei aus dem Repository noch App.js-Integration, Expo, Geräte oder Backend vollständig ausgeführt. Kein Release-Nachweis.
 - Vollständiger Checkout war in der isolierten Laufzeit nicht abrufbar: `git ls-remote https://github.com/cstaudy/Haushaltsapp.git HEAD` → Exitcode **128**, DNS-Fehler `Could not resolve host: github.com`. GitHub-Connector-Zugriff für einzelne Dateien funktioniert.
 - **Nächster Schritt:** Vollständigen Checkout in einer geeigneten lokalen Umgebung mit Node 22+ prüfen, Original-Suite ausführen und echte App-Integration testen; keine GitHub Actions.
+
+## Prüfprotokoll 21.11.2026 – Abschnitt C, gemeinsamer Wiederholungslauf
+
+- Zwei zuvor isoliert übertragene Prüfmodule und ihre **separat erstellten** Testskripte gemeinsam unter Node.js **v22.16.0** geprüft.
+- `node --check` für beide Module: Exitcode **0**.
+- `node --test /mnt/data/pr38-audit-check/audit.test.mjs /mnt/data/haushaltsapp_targeted_tests/targeted.test.mjs`: **11 Tests bestanden, 0 fehlgeschlagen, Exitcode 0**; TAP-Gesamtdauer etwa **171 ms**.
+- Teilmengen: 6 Aufbewahrungs-/Referenztests, 5 Generations-/Haushaltswechseltests.
+- Die Prüfungen verwenden **keinen vollständigen GitHub-Checkout und nicht die originalen Repo-Testdateien**; sie sind kein Nachweis für `backend/phase2-check.cjs`, Expo oder Render.
+- Codeinspektion in `mobile/App.js`: `inspectLocalStorage()` liest Dateiverzeichnis, Dokumentpfade und Aufbewahrungsinventar; eine Generationsprüfung vor `setStorageAuditReport` ist vorhanden. Reale Laufzeit-/Gerätewirkung nicht verifiziert.
+- **Nächster Schritt:** Originaltests in vollständiger PR-38-Arbeitskopie ausführen und danach Android/iOS-Prüfung mit fiktiven Daten; Testbelege pro Gate erfassen. Kein GitHub Actions und kein Render-Deploy ohne Freigabe.
