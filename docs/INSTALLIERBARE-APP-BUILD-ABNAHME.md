@@ -29,6 +29,11 @@ Das Hauptprodukt ist eine **installierbare Android-/iPhone-App**, nicht die Brow
 - Die Lockdatei wird nicht nur auf Existenz geprüft: gültiges npm-Lockformat (v2+), Name, Version und direkte Abhängigkeiten müssen mit `package.json` übereinstimmen. Diese statische Prüfung ersetzt **nicht** `npm ci` oder eine Integritäts-/Sicherheitsprüfung aller aufgelösten Pakete.\n- Aufgrund des bekannten Dateibestands sind aktuell mindestens `lockfile`, `ios-bundle-id` und `ios-internal` BLOCKED. Der Vorcheck prüft **nicht**, ob ein Build tatsächlich funktioniert, ob die Signierung gültig ist oder ob die App auf Geräten sicher läuft.
 - Ein bestandener Konfigurationscheck ist nur eine notwendige Vorprüfung, **keine Build- oder Release-Freigabe**.
 
+## Ausgeführter lokaler Vorcheck (21.11.2026)
+- **Tatsächlich ausgeführt:** `node --test buildPreflight.test.mjs` mit aus GitHub rekonstruierten aktuellen Quelltexten; zuerst **FAIL durch Syntaxfehler** im vierten Test, danach korrigiert (Commit `e11d409`) und erneut ausgeführt: **4/4 PASS, 0 FAIL** (Node v22.16.0).
+- **Tatsächlich ausgeführt:** `node mobile/scripts/buildPreflight.mjs` in einer **lokalen Rekonstruktion der aktuellen GitHub-Konfigurationsdateien**. Ergebnis: **3 PASS** (`expo`, `android-package`, `android-preview-apk`), **3 BLOCKED** (`lockfile`, `ios-bundle-id`, `ios-internal`), **Exit-Code 1**.
+- **Einschränkung:** Kein vollständiger Originalcheckout; Konfiguration und Tests wurden lokal aus GitHub-Inhalten nachgebildet. Keine Abhängigkeiten installiert, keine APK/IPA gebaut, keine Geräteprüfung durchgeführt. Original-`npm run test:build` bleibt NOT_RUN.
+
 ## Stufe A – reproduzierbare lokale Vorprüfung (ohne Cloud-Build)
 1. Entwicklungsbranch vollständig auschecken, SHA und sauberen Arbeitsbaum protokollieren.
 2. `cd mobile && npm ci` ausführen; bei fehlender Lockdatei oder Installationsfehler **BLOCKED** dokumentieren, nicht blind Abhängigkeiten aktualisieren.
