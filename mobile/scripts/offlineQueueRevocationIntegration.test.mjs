@@ -605,3 +605,39 @@ test('rebase SQLite delete failure rolls back new row and cleanup receipt',async
  assert.equal(f.cleanup.has(oldId),false);
  assert.equal(f.secrets.has('pending_'+oldId),true);
 });
+
+test('failed rebase leaves durable cleanup for new orphan and restart removes only orphan',async()=>{
+ const f=fixture();
+ const oldId='rebase_old_request_123456789',newId='rebase_new_request_123456789';
+ const original={request_id:oldId,entry_id:'entry-1',changes:{expected_version:1,amount_cents:1234}};
+ const rebased={...original,request_id:newId,changes:{...original.changes,expected_version:2}};
+ await f.queue.enqueuePending(owner,'household_update','A',original);
+ f.setInsertFailureId(newId);
+ await assert.rejects(()=>f.queue.replacePending(owner,oldId,'household_update','A',rebased));
+ assert.equal(f.cleanup.get(newId)?.owner,owner);
+ assert.equal(f.secrets.has('pending_'+newId),true);
+ assert.equal(f.rows.has(oldId),true);
+ const after=f.restart();
+ after.api.getSyncReceipts=async()=>({acknowledged:[]});
+ after.setSnapshot({snapshot_version:1,households:[],shared_entries:[],personal_entries:[]});
+ const result=await after.queue.syncPending(owner,after.api);
+ assert.equal(result.error.kind,'access_preflight');
+ assert.equal(after.cleanup.has(newId),false);
+ assert.equal(after.secrets.has('pending_'+newId),false);
+ assert.equal(after.secrets.has('pending_'+oldId),true);
+ assert.equal(after.rows.has(oldId),true);
+});
+test('successful rebase clears new pre-write cleanup reservation atomically',async()=>{
+ const f=fixture();
+ const oldId='rebase_old_request_123456789',newId='rebase_new_request_123456789';
+ const original={request_id:oldId,entry_id:'entry-1',changes:{expected_version:1,amount_cents:1234}};
+ const rebased={...original,request_id:newId,changes:{...original.changes,expected_version:2}};
+ await f.queue.enqueuePending(owner,'household_update','A',original);
+ await f.queue.replacePending(owner,oldId,'household_update','A',rebased);
+ assert.equal(f.cleanup.has(newId),false);
+ assert.equal(f.cleanup.has(oldId),false);
+ assert.equal(f.rows.has(newId),true);
+ assert.equal(f.rows.has(oldId),false);
+ assert.equal(f.secrets.has('pending_'+newId),true);
+ assert.equal(f.secrets.has('pending_'+oldId),false);
+});
