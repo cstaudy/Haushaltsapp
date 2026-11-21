@@ -28,3 +28,7 @@ test('spoken metric is described without claiming to filter the analysis',()=>{
  assert.match(app,/die Sprachabfrage filtert die anderen Kennzahlen noch nicht/);
  assert.match(app,/onPress=\{\(\)=>setVoiceQueryMetric\(null\)\}/);
 });
+
+test('manually applying a different custom range clears spoken metric focus',()=>{
+ assert.match(app,/setAppliedStart\(customStart\);setAppliedEnd\(customEnd\);setVoiceQueryMetric\(null\)/);
+});
