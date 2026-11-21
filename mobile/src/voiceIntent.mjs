@@ -20,7 +20,9 @@ export function parseVoiceIntent(transcript,{now=new Date()}={}){
   const year=yearMatch?Number(yearMatch[1]):mentions.length&&month>now.getMonth()+1?now.getFullYear()-1:now.getFullYear();
   return {kind:'query',metric:/\beinnahmen\b/.test(t)?'income':'expense',year,month,needsConfirmation:true};
  }
- if(income===expense)return {kind:'unknown',reason:'ambiguous_type'};
+ if(income&&expense)return {kind:'unknown',reason:'ambiguous_type'};
+ const inferredExpense=/\b(?:tanken|tankstelle|benzin|diesel|lebensmittel|einkauf|billa|spar|hofer)\b/.test(t);
+ if(!income&&!expense&&!inferredExpense)return {kind:'unknown',reason:'ambiguous_type'};
  const match=t.match(money);
  if(!match)return {kind:'unknown',reason:'missing_amount'};
  const euros=Number(match[1]),cents=Number(match[2]??match[3]??0);
