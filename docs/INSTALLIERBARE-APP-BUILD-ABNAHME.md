@@ -67,6 +67,11 @@ Das Hauptprodukt ist eine **installierbare Android-/iPhone-App**, nicht die Brow
 - CLI erneut **tatsächlich ausgeführt** (rekonstruierte App-/EAS-Konfiguration): Android → **3 PASS / 1 BLOCKED** (`lockfile`), iOS → **1 PASS / 3 BLOCKED** (`lockfile`, `ios-bundle-id`, `ios-internal`), Gesamt → **3 PASS / 3 BLOCKED**. Jeweils Exit-Code **1** wie vorgesehen.
 - **Einschränkung:** kein vollständiger Originalcheckout, keine Installation von Abhängigkeiten, kein `npm ci`, kein APK-/IPA-Build und kein Gerätetest. Ein PASS bestätigt ausschließlich die synthetischen Unit-Tests des Vorprüfprogramms.
 
+## Fehlende direkte Paketauflösungen blockieren die Lockdatei (21.11.2026)
+- Der Offline-Vorcheck akzeptiert keine rein synthetische Root-only-Lockdatei mehr. Für jedes Paket in `dependencies`, `devDependencies` und `optionalDependencies` muss ein versionierter `packages["node_modules/<name>"]`-Eintrag vorliegen. Diese Prüfung ersetzt **keine** Kontrolle transitiver Auflösungen oder `npm ci`.
+- Test-Fixtures entsprechend erweitert und ein zusätzlicher Negativtest ergänzt. **Tatsächlich ausgeführt:** `node --test /mnt/data/build-preflight-check/mobile/scripts/buildPreflight.test.mjs` → **13/13 PASS, 0 FAIL**, Node v22.16.0, lokal aus GitHub-Dateien rekonstruierte Teststruktur.
+- **Kein vollständiger Checkout**, keine echte npm-Lockdatei, kein `npm ci`, keine APK/IPA, keine Geräteabnahme. Android bleibt wegen fehlender Lockdatei BLOCKED.
+
 ## Stufe A – reproduzierbare lokale Vorprüfung (ohne Cloud-Build)
 1. Entwicklungsbranch vollständig auschecken, SHA und sauberen Arbeitsbaum protokollieren.
 2. `cd mobile && npm ci` ausführen; bei fehlender Lockdatei oder Installationsfehler **BLOCKED** dokumentieren, nicht blind Abhängigkeiten aktualisieren.
