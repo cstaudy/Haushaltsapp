@@ -3,6 +3,7 @@
 import * as SQLite from 'expo-sqlite';
 import * as SecureStore from 'expo-secure-store';
 import {planPendingConflicts} from './phase2ConflictPlanner.mjs';
+import {authorizePendingReplay} from './phase2ReplayAccessGate.mjs';
 import {assertSafeManualRebase} from './phase2ManualRebaseGuard.mjs';
 import {dependentMutationIds} from './phase2ReplayDependencies.mjs';
 import {blockReplayAtConflict} from './phase2ReplayConflictOrder.mjs';
@@ -191,6 +192,18 @@ export async function syncPending(owner,api){
   }
   const pending=await listPending(owner);let sent=0;
   const conflicts=await listSyncConflicts(owner);
+  if(pending.length){
+   // Do not trust a previously cached membership: verify before replaying ANY write.
+   // Keep every queued request intact if offline, unauthorized, or snapshot malformed.
+   let snapshot;
+   try{snapshot=await api.getSyncSnapshot()}catch(error){
+    return {sent:0,remaining:pending.length,conflicts,error:{status:error?.status||null,kind:'access_preflight',request_id:null,message:'Haushaltsberechtigungen konnten nicht geprüft werden. Offline-Aufträge bleiben erhalten.'}};
+   }
+   const access=authorizePendingReplay(snapshot,pending);
+   if(!access.allowed){
+    return {sent:0,remaining:pending.length,conflicts,error:{status:access.reason==='household_access_missing'?403:null,kind:'access_preflight',request_id:null,message:access.reason==='household_access_missing'?'Haushaltszugriff entzogen. Offline-Aufträge bleiben unverändert und werden nicht übertragen.':'Autorisierter Haushalts-Snapshot ungültig. Offline-Aufträge bleiben erhalten.'}};
+   }
+  }
   const knownConflicts=new Set(conflicts.map(issue=>issue.request_id));
   const blockedEntries=new Set();
   // Record every queued mutation's original position. A later edit/delete of
