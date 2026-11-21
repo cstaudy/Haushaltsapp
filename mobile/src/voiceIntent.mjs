@@ -14,6 +14,9 @@ export function parseVoiceIntent(transcript,{now=new Date()}={}){
   if(!/\b(?:ausgaben|ausgegeben|einnahmen|eingenommen)\b/.test(t))return {kind:'unknown',reason:'unsupported_query'};
   const mentions=Object.entries(months).filter(([name])=>new RegExp('\\b'+name+'\\b').test(t));
   if(mentions.length>1)return {kind:'unknown',reason:'ambiguous_month'};
+  // Named month and relative month are two distinct periods unless they agree.
+  if(mentions.length&&/\bdiesen monat\b/.test(t)&&mentions[0][1]!==now.getMonth()+1)
+   return {kind:'unknown',reason:'ambiguous_month'};
   const years=[...t.matchAll(/\b(20\d{2})\b/g)].map(match=>Number(match[1]));
   if(new Set(years).size>1)return {kind:'unknown',reason:'ambiguous_year'};
   const yearMatch=years[0];
