@@ -96,3 +96,10 @@ Stand: 21.11.2026 · Entwicklungsprototyp, keine Produktionsfreigabe
 - Zwei neue Regressionstests in `mobile/scripts/offlineQueueRevocationIntegration.test.mjs` mit zwei synthetischen Konten und persistierten Mock-Stores: Nach Neustart darf `syncPending(ownerA)` nur `ownerA`-IDs beim Receipt-Endpunkt abfragen und weder SQLite-Zeile noch SecureStore-Payload von `ownerB` löschen.
 - Zweiter Test: Ein Receipt für `ownerB`, das bei einer Abfrage für `ownerA` zurückkommt, wird als unbekannte Bestätigung abgewiesen; beide Warteschlangen bleiben bestehen und es erfolgt kein POST.
 - **2/2 gezielte V8-Laufzeitprüfungen bestanden** gegen die produktive `pendingSync.js`- und `phase2ReplayAccessGate.mjs`-Logik. **NOT_RUN:** vollständige Node-Testdateien und echte Geräte-/SQLite-/SecureStore-Integration.
+
+## Receipt-Abgleich über mehrere 100er-Gruppen (21.11.2026)
+
+- **Behobener Fehler** in `mobile/src/pendingSync.js` `reconcileReceiptsUnlocked()`: Früher wurden bestätigte Requests aus der ersten 100er-Gruppe bereits gelöscht, bevor eine spätere Gruppe validiert war. Jetzt werden alle Gruppen zuerst abgefragt und validiert; erst danach werden bestätigte Queue-Einträge entfernt.
+- Drei neue Regressionstests in `mobile/scripts/offlineQueueRevocationIntegration.test.mjs` mit je 101 synthetischen Buchungen: unbekannte Bestätigung in Gruppe 2, Netzwerkfehler in Gruppe 2, vollständig gültige Bestätigungen über beide Gruppen.
+- **3/3 gezielte V8-Laufzeitprüfungen bestanden** mit produktiver Queue- und Access-Gate-Logik: bei ungültiger/fehlender zweiter Antwort bleiben 101/101 Einträge erhalten; bei zwei gültigen Antworten werden 101/101 ohne POST abgeglichen.
+- **Grenze:** Die Änderung garantiert die Validierung aller Gruppen vor der Löschphase, aber keine atomare SQLite-/SecureStore-Löschung bei einem Absturz mitten in dieser Löschphase. Vollständige Node-Tests und Gerätetests bleiben **NOT_RUN**.
