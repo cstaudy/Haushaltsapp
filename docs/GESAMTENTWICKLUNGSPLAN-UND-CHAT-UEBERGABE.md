@@ -433,6 +433,11 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - `docs/INSTALLIERBARE-APP-BUILD-ABNAHME.md` aktualisiert (Commit `0eb9be8`). Grenzen: statische Lock-Prüfung ersetzt `npm ci`, vollständige Integritäts-/Abhängigkeitsprüfung oder echte APK/IPA-Builds nicht.
 - Lockdatei im Repo fehlt weiterhin, npm-Registry in lokaler Umgebung nicht erreichbar, daher Build BLOCKED; `main` unverändert.
 
+### V37 – Build-Vorcheck erstmals mit Node ausgeführt und Syntaxfehler behoben (21.11.2026)
+- Die aktuellen GitHub-Dateien `mobile/scripts/buildPreflight.mjs` und `mobile/scripts/buildPreflight.test.mjs` lokal rekonstruiert und mit Node v22.16.0 **tatsächlich** getestet. Erster Lauf schlug wegen überzähliger Klammer im vierten Test fehl. Fehler auf GitHub behoben (Commit `e11d409`), danach **4/4 PASS, 0 FAIL**.
+- Build-Vorcheck zusätzlich gegen lokal rekonstruierte GitHub-Konfiguration (`package.json`, `app.json`, `eas.json`) ausgeführt: **3 PASS**, **3 BLOCKED** (Lockdatei, iOS-Bundle-ID, internes iPhone-Profil), Exit-Code **1**. Das ist korrektes Blockieren, keine Freigabe.
+- `docs/INSTALLIERBARE-APP-BUILD-ABNAHME.md` aktualisiert (Commit `2c5fab3`). Grenzen: **kein vollständiger Originalcheckout**, kein Original-`npm run test:build`, kein `npm ci`, kein APK/IPA-Build, keine Gerätetests. `main` unverändert.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
