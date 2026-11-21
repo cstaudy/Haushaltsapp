@@ -60,3 +60,8 @@ Status **CODE_FOUND** bedeutet nur Quellcode-Nachweis, nicht funktionsfähige Ge
 - `mobile/scripts/appSurfaceAudit.test.mjs` enthält sechs synthetische, dependency-freie Node-Tests: vollständige Navigations-/Import-Fixierung, fehlender lokaler Import, nicht deklarierte Paketabhängigkeit, fehlender Haupttab, fehlender Renderzweig, fehlende Paketmetadaten (Commit `4b1778e`).
 - Aufruf: `cd mobile && npm run test:app-surface` (Commit `157187e`). Danach im **vollständigen Originalcheckout** `npm run check:app-surface`.
 - **Status: NOT_RUN**. Wegen fehlendem vollständigem Originalcheckout/Netzzugang wurden diese sechs Tests in dieser Arbeitseinheit nicht ausgeführt. Das Prüfwerkzeug ersetzt keinen Expo-Start und keine manuelle Abnahme.
+
+## Erste tatsächliche Regressionstest-Ausführung (21.11.2026)
+- Die GitHub-Versionen von `appSurfaceAudit.mjs` und `appSurfaceAudit.test.mjs` wurden lokal in einer **rekonstruierten, synthetischen Node-Teststruktur** ausgeführt (Node v22.16.0). Der erste Lauf ergab **1/6 PASS, 5/6 FAIL**: `resolve(root,s)` referenzierte eine nicht definierte Variable im lokalen Import-Loop.
+- Fehler in `mobile/scripts/appSurfaceAudit.mjs` behoben: `resolve(root,spec)` (Commit `267fc1b`). **Zweiter Lauf: 6/6 PASS, 0 FAIL, Exit-Code 0**.
+- Wichtig: Das war die Prüfung der sechs Testfixtures, **nicht** `npm run check:app-surface` auf dem vollständigen Originalcheckout, kein Expo-Start und kein E2E-Test. Letztere bleiben NOT_RUN.
