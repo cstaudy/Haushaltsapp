@@ -646,3 +646,9 @@ Die schreibgeschützte Berechnung `phase3LocalFileRetention.mjs` erkennt jetzt a
 Die Schaltfläche `Speicher prüfen (nur lesen)` zeigt die vollständige Diagnose nun als auswählbaren Text in einer zusätzlichen Karte auf der ohnehin scrollbaren Seite `Mein Speicher` statt in einem langen `Alert.alert`-Dialog. Ein Schließen-Link blendet den Bericht aus. Die Anzeige ist an die Haushaltskennung der Prüfung gebunden, sodass nach Haushaltswechsel kein Bericht eines anderen Haushalts angezeigt wird. Vor jeder neuen Prüfung wird der alte Bericht gelöscht; ein Fehler lässt daher keine veraltete Erfolgsmeldung stehen. Fehlermeldungen bleiben Dialoge.
 
 **Offen:** JSX-/Expo-Build und echter Smartphone-Sichttest wurden noch nicht ausgeführt. Insbesondere Lesbarkeit, Scrollen, Haushaltswechsel und Fehlerfall auf einem Testgerät kontrollieren. Keine automatische Löschung, kein Merge oder Deploy.
+
+## Speicherprüfung: parallele Starts verhindert
+
+`mobile/App.js` hält für `inspectLocalStorage` eine synchrone `useRef`-Sperre und den sichtbaren Status `storageAuditBusy`. Ein zweiter Start während einer laufenden Prüfung kehrt sofort zurück. Die Schaltfläche `Speicher prüfen (nur lesen)` ist währenddessen deaktiviert und zeigt `Speicherprüfung läuft …`; `finally` gibt die Sperre nach Erfolg oder Fehler frei. Damit können sich zwei Prüfungen nicht gegenseitig mit veralteten Ergebnissen überschreiben.
+
+**Offen:** Expo-/JSX-Build, kompletter Node-Projektcheck und echter Smartphone-Test. Bei der Geräteabnahme schnelle Mehrfachbetätigung, Fehlerfall und Freigabe der Schaltfläche nach Abschluss kontrollieren. Keine Löschaktivierung, keine GitHub Actions und kein Merge.
