@@ -13,7 +13,7 @@ const exported=[...imports.matchAll(/^export (?:async )?function (\w+)/gm)].map(
 const code=imports.replace(/^export /gm,'')+'\n;globalThis.__api={'+exported.join(',')+'};';
 function fixture({rows=new Map(),secrets=new Map(),conflicts=new Map()}={}){
  let snapshot={snapshot_version:1,households:[{id:'A'}],shared_entries:[{household_id:'A',entries:[]}],personal_entries:[]};
- let writes=0,failPost=null;
+ let writes=0,failPost=null,failDeleteAt=null,deleteAttempts=0;
  const SQLite={openDatabaseAsync:async()=>({
   execAsync:async()=>{},
   getFirstAsync:async(sql,...params)=>{
@@ -32,6 +32,8 @@ function fixture({rows=new Map(),secrets=new Map(),conflicts=new Map()}={}){
     rows.set(id,{id,owner,kind,household_id,payload,created_at});return {changes:1};
    }
    if(sql.startsWith('DELETE FROM pending WHERE owner=?')){
+    deleteAttempts++;
+    if(deleteAttempts===failDeleteAt)throw new Error('simulated SQLite delete failure');
     const [owner,id]=params,old=rows.get(id);if(old?.owner===owner){rows.delete(id);return {changes:1}}return {changes:0};
    }
    if(sql.startsWith('DELETE FROM pending_conflicts'))return {changes:0};
@@ -52,7 +54,7 @@ function fixture({rows=new Map(),secrets=new Map(),conflicts=new Map()}={}){
  const api={getSyncReceipts:async()=>({acknowledged:[]}),getSyncSnapshot:async()=>snapshot,
   addHouseholdEntry:async()=>{writes++;if(failPost)throw failPost},
   addPersonalEntry:async()=>{writes++;if(failPost)throw failPost}};
- return {queue:sandbox.__api,rows,secrets,api,setSnapshot:v=>{snapshot=v},setFailure:v=>{failPost=v},writes:()=>writes,restart:()=>fixture({rows,secrets,conflicts})};
+ return {queue:sandbox.__api,rows,secrets,api,setSnapshot:v=>{snapshot=v},setFailure:v=>{failPost=v},setDeleteFailureAt:v=>{failDeleteAt=v},writes:()=>writes,restart:()=>fixture({rows,secrets,conflicts})};
 }
 const owner='user-synthetic',id='offline_request_1234567890';
 const payload={request_id:id,amount_cents:1234,booked_on:'2026-11-21',visibility:'shared'};
@@ -373,4 +375,26 @@ test('valid receipt batches acknowledge all 101 requests without any POST',async
  assert.equal(await f.queue.countPending(owner),0);
  for(const key of ids)assert.equal(f.secrets.has('pending_'+key),false);
  assert.equal(f.writes(),0);
+});
+
+test('SQLite deletion failure midway through confirmed receipts recovers after module restart without POST',async()=>{
+ const before=fixture();
+ const ids=['receipt_crash_request_0001','receipt_crash_request_0002','receipt_crash_request_0003'];
+ for(const key of ids)await before.queue.enqueuePending(owner,'household','A',{...payload,request_id:key});
+ before.setDeleteFailureAt(2);
+ before.api.getSyncReceipts=async keys=>({acknowledged:[...keys]});
+ const interrupted=await before.queue.syncPending(owner,before.api);
+ assert.equal(interrupted.error.kind,'receipts');
+ assert.equal(await before.queue.countPending(owner),2);
+ assert.equal(before.secrets.has('pending_'+ids[0]),false);
+ for(const key of ids.slice(1))assert.equal(before.secrets.has('pending_'+key),true);
+ const after=before.restart();
+ let posts=0;
+ after.api.getSyncReceipts=async keys=>({acknowledged:[...keys]});
+ after.api.addHouseholdEntry=async()=>{posts++};
+ const recovered=await after.queue.syncPending(owner,after.api);
+ assert.equal(recovered.error,null);
+ assert.equal(await after.queue.countPending(owner),0);
+ assert.equal(posts,0,'confirmed requests must not be re-uploaded after interrupted deletion');
+ for(const key of ids)assert.equal(after.secrets.has('pending_'+key),false);
 });
