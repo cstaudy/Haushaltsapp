@@ -176,3 +176,31 @@ test('staged request with missing protected payload fails closed and preserves r
  assert.equal(await f.queue.countPending(owner),0);
  assert.equal(postCount,0);
 });
+
+test('restart after SQLite insertion but before staging-marker cleanup is idempotent',async()=>{
+ const f=fixture();
+ await f.queue.enqueuePending(owner,'household','A',payload);
+ const marker='pending_staging_'+encodeURIComponent(owner);
+ f.secrets.set(marker,JSON.stringify({owner,id,kind:'household',householdId:'A',createdAt:'2026-11-21T17:00:00.000Z'}));
+ const original=f.secrets.get('pending_'+id);
+ f.setSnapshot({snapshot_version:1,households:[],shared_entries:[],personal_entries:[]});
+ const result=await f.queue.syncPending(owner,f.api);
+ assert.equal(result.error.status,403);
+ assert.equal(await f.queue.countPending(owner),1,'existing SQLite row must not be duplicated');
+ assert.equal(f.secrets.has(marker),false,'consistent staging marker may be cleared');
+ assert.equal(f.secrets.get('pending_'+id),original);
+ assert.equal(f.writes(),0);
+});
+test('conflicting staging metadata fails closed without changing existing queued payload',async()=>{
+ const f=fixture();
+ await f.queue.enqueuePending(owner,'household','A',payload);
+ const marker='pending_staging_'+encodeURIComponent(owner);
+ const original=f.secrets.get('pending_'+id);
+ f.secrets.set(marker,JSON.stringify({owner,id,kind:'personal',householdId:null,createdAt:'2026-11-21T17:00:00.000Z'}));
+ const result=await f.queue.syncPending(owner,f.api);
+ assert.equal(result.error.kind,'receipts');
+ assert.equal(await f.queue.countPending(owner),1);
+ assert.equal(f.secrets.get('pending_'+id),original);
+ assert.equal(f.secrets.has(marker),true);
+ assert.equal(f.writes(),0);
+});
