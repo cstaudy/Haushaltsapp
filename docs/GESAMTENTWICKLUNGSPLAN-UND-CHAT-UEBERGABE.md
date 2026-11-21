@@ -636,6 +636,11 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - `refreshRaceWiring.test.mjs` um Regression für diese 22 Anweisungen erweitert (Commit `02833c4`). In `voiceQueryWiring.test.mjs` veraltete direkte `setReport`-Annahme an `updateIfCurrent(setReport,...)` angepasst (Commit `0b09b34`). **Node-Tests NOT_RUN**, Expo-/SQLite-/Geräte-E2E offen. Abnahmeplan Commit `15e75b9`.
 - Nur Entwicklungsbranch; kein Merge, kein Cloud-Build, keine Veröffentlichung.
 
+### V79 – Haushaltswechsel während Buchung/Umbuchung blockiert (21.11.2026)
+- `mobile/App.js`: `changeHousehold` prüft vor allen Resets, ob `entrySavingRef` oder `transferSavingRef` aktiv sind, und blockiert dann den Wechsel mit Hinweis. Auswahl des bereits aktiven Haushalts ist No-op (Commit `e3e19e6`).
+- Statischer Regressionstest in `refreshRaceWiring.test.mjs` (Commit `cf36034`), Abnahmeplan Commit `30f1ca0`. **Node-Tests NOT_RUN**, Expo-/SQLite-/Geräte-E2E offen. Weitere asynchrone Schreibvorgänge sind von diesem Guard noch nicht erfasst.
+- Nur Entwicklungsbranch; kein Merge, kein Cloud-Build, keine Veröffentlichung.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
