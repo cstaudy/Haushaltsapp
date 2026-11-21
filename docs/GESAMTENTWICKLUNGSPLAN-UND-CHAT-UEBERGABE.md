@@ -331,6 +331,12 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - **Tatsächlich ausgeführt:** drei isolierte Node.js-Prüfungen der neuen Abfrageregel, **3/3 bestanden**. **Nicht ausgeführt:** aktueller vollständiger Parser-Testsatz, kombinierter `npm run test:voice`-Lauf, Expo-Bundle und Gerätetest.
 - Die Monatsabfrage bleibt eine **reine Textvorschau ohne Datenbankzugriff**. Keine Buchungen, kein Mikrofon, `main` unverändert.
 
+### V20 – vollständiger aktueller Parser-Testsatz 15/15 bestanden (21.11.2026)
+- Die **aktuellen GitHub-Inhalte** von `mobile/src/voiceIntent.mjs` und `mobile/src/voiceIntent.test.mjs` lokal unter `/mnt/data/haushalts-voice-current/` rekonstruiert und mit Node.js `v22.16.0` tatsächlich ausgeführt: `node --test /mnt/data/haushalts-voice-current/voiceIntent.test.mjs` → **15 Tests bestanden, 0 fehlgeschlagen, 96,31 ms**.
+- Neu mitgeprüft: Einnahmenabfrage „Zeig mir wie viel ich im November eingenommen habe“ wird als `income` klassifiziert; gleichzeitige Einnahmen-/Ausgabenfrage wird als `ambiguous_query_metric` abgewiesen.
+- **Grenzen:** nur Parser-Dateien lokal rekonstruiert, **kein vollständiger Originalcheckout** (DNS zu github.com im lokalen Testcontainer nicht verfügbar), kein gemeinsamer `npm run test:voice`-Lauf mit Confirmation/Wiring-Tests, kein Expo-Bundle und keine Geräte-E2E-Prüfung. `main` unverändert; Sprachvorschau speichert nichts.
+- Nächste Priorität: Confirmation- und Wiring-Tests im selben rekonstruierten Stand ausführen, danach Originalcheckout/Expo-Build auf geeigneter Laufzeit prüfen.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
