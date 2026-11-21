@@ -62,6 +62,7 @@ const [storageAuditBusy,setStorageAuditBusy]=useState(false);
 const storageAuditBusyRef=useRef(false);
 const storageAuditGenerationRef=useRef(0);
 const reportGenerationRef=useRef(0);
+const merchantSearchGenerationRef=useRef(0);
 const otherFinancialWritesRef=useRef(0);
 const [documentPreview,setDocumentPreview]=useState(null),[storedDocuments,setStoredDocuments]=useState([]),[receiptExpenses,setReceiptExpenses]=useState([]),[documentEntry,setDocumentEntry]=useState('none');
 const [pickedDocument,setPickedDocument]=useState(null),[loanTerm,setLoanTerm]=useState(''),[loanInterest,setLoanInterest]=useState(''),[loanStart,setLoanStart]=useState('');
@@ -84,7 +85,7 @@ async function initializeApp(){
 useEffect(()=>{initializeApp()},[]);
 async function refresh(){if(!household)return;const reportGeneration=++reportGenerationRef.current;const updateIfCurrent=(setter,value)=>{if(reportGeneration===reportGenerationRef.current)setter(value)};try{const loadedReport=await getPeriodReport(household,period,appliedStart,appliedEnd);updateIfCurrent(setReport,{...loadedReport,householdId:household});if(period==='custom')updateIfCurrent(setComparison,await getExpenseComparison(household,appliedStart,appliedEnd,comparisonMode));else updateIfCurrent(setComparison,null);updateIfCurrent(setDetail,await getDetailLevel(household));updateIfCurrent(setAccounts,await listFinancialAccounts(household));updateIfCurrent(setCosts,await listRecurringCosts(household));updateIfCurrent(setLoans,await listLoans(household));updateIfCurrent(setSavingsGoals,await listSavingsGoals(household));updateIfCurrent(setSavingsHistory,await listAllSavingsDeposits(household));updateIfCurrent(setStoredDocuments,await listLocalDocuments(household));updateIfCurrent(setReceiptExpenses,await listReceiptExpenses(household));updateIfCurrent(setBookingJournal,await listBookingJournal(household));updateIfCurrent(setAccountBookingLinks,await listAccountBookingLinks(household));updateIfCurrent(setAccountTransfers,await listAccountTransfers(household));updateIfCurrent(setBalanceAdjustments,await listBalanceAdjustments(household));const jp=await getJointPlan(household);updateIfCurrent(setJointPlan,jp);updateIfCurrent(setMyJointAmount,(jp.myContributionCents/100).toFixed(2).replace('.',','));updateIfCurrent(setPartnerJointAmount,(jp.partnerContributionCents/100).toFixed(2).replace('.',','));const saved=await listEnabledModules(household);updateIfCurrent(setModuleChoices,Object.fromEntries(saved.map(m=>[m.module_key,Boolean(m.enabled)])))}catch(e){if(reportGeneration===reportGenerationRef.current)Alert.alert('Auswertung',e.message)}}
 useEffect(()=>{if(ready)refresh()},[ready,household,period,appliedStart,appliedEnd,comparisonMode]);
-useEffect(()=>{if(!ready)return;let live=true;getDb().then(db=>db.getAllAsync('SELECT * FROM merchants WHERE country=? AND name LIKE ? ORDER BY name LIMIT 25',[country,'%'+search+'%'])).then(rows=>{if(live)setMerchants(rows)}).catch(e=>{if(live)Alert.alert('Geschäfte',e.message)});return()=>{live=false}},[ready,country,search]);
+useEffect(()=>{if(!ready||!household)return;let live=true;const generation=++merchantSearchGenerationRef.current;setMerchants([]);getDb().then(db=>db.getAllAsync('SELECT * FROM merchants WHERE country=? AND name LIKE ? ORDER BY name LIMIT 25',[country,'%'+search+'%'])).then(rows=>{if(live&&generation===merchantSearchGenerationRef.current)setMerchants(rows)}).catch(e=>{if(live&&generation===merchantSearchGenerationRef.current)Alert.alert('Geschäfte',e.message)});return()=>{live=false}},[ready,household,country,search]);
 async function addMerchant(){if(!search.trim())return;otherFinancialWritesRef.current++;try{const db=await getDb();await db.runAsync('INSERT OR IGNORE INTO merchants(name,country) VALUES(?,?)',[search.trim(),country]);const m=await db.getFirstAsync('SELECT * FROM merchants WHERE name=? AND country=?',[search.trim(),country]);setMerchant(m);setSearch('')}catch(e){Alert.alert('Fehler',e.message)}finally{otherFinancialWritesRef.current--}}
 function newOperationKey(){return 'op_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2).padEnd(12,'0')}
 function resetEntryOperation(){accountBookingKeyRef.current=null}
@@ -308,6 +309,9 @@ async function inspectOrphanReceipts(){
  await inspectLocalStorage();
 }
 async function openLocalDocument(item){
+ const selectedHousehold=household;
+ const selectionGeneration=reportGenerationRef.current;
+ const stillCurrent=()=>reportGenerationRef.current===selectionGeneration;
  try{
   if(!household||!Number.isSafeInteger(item?.id)||!safeReceiptName(item.relative_path)||!item.relative_path.startsWith(String(household)+'_'))throw Error('Ungültige Dokumentreferenz');
   const db=await getDb();
@@ -320,9 +324,10 @@ async function openLocalDocument(item){
   const bytes=await new ExpoFile(uri).bytes();
   const digest=Array.from(new Uint8Array(await Crypto.digest(Crypto.CryptoDigestAlgorithm.SHA256,bytes)),v=>v.toString(16).padStart(2,'0')).join('');
   await verifyLocalFileBytes({bytes,mimeType:stored.mime_type,expectedSha256:stored.sha256||digest,hashSha256:async input=>Array.from(new Uint8Array(await Crypto.digest(Crypto.CryptoDigestAlgorithm.SHA256,input)),v=>v.toString(16).padStart(2,'0')).join('')});
+  if(!stillCurrent())return; // Household switched during async file/hash verification.
   if(stored.mime_type==='application/pdf')await Sharing.shareAsync(uri,{mimeType:stored.mime_type});
   else setDocumentPreview({uri,name:stored.name});
- }catch(e){Alert.alert('Dokument öffnen',e.message)}
+ }catch(e){if(stillCurrent())Alert.alert('Dokument öffnen',e.message)}
 }
 async function removeLocalDocument(item,selectedHousehold,selectionGeneration){
  if(reportGenerationRef.current!==selectionGeneration){Alert.alert('Haushalt gewechselt','Bitte das Dokument erneut auswählen.');return;}
@@ -389,6 +394,8 @@ function changeHousehold(next){
  setPartnerJointAmount('');
  setModuleChoices({});
  setVoiceQueryMetric(null);
+ // Invalidate pending merchant queries immediately, even during A → B → A.
+ merchantSearchGenerationRef.current++;
  // Clear additional household-bound form fields and suggestions, not just loaded lists.
  setMerchants([]);
  setEntryType('expense');
