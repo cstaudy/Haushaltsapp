@@ -154,3 +154,10 @@ test('unsafe or mismatched foreign retention paths block local candidates',()=>{
   assert.ok(['incomplete_retention','duplicate_retention'].includes(result.blocked[0].reason));
  }
 });
+
+test('document path prefix must match owning household even when filename is otherwise safe',()=>{
+ const result=run({documents:[{household_id:2,relative_path:'1_1001_abcdef.pdf'}]});
+ assert.deepEqual(result.eligible,[]);
+ assert.deepEqual(result.waiting,[]);
+ assert.deepEqual(result.blocked,[{path:name,reason:'incomplete_references'}]);
+});
