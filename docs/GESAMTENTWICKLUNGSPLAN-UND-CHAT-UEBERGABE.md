@@ -278,6 +278,12 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - **Tatsächlich ausgeführt:** fünf isolierte Node.js-Regelprüfungen der Überpräzisions- und Gruppierungs-Regex (3 abzuweisende und 2 normale Beträge), **5/5 bestanden**. **Nicht ausgeführt:** vollständige aktualisierte `voiceIntent.test.mjs` auf Originaldateien, Expo-Gerätetests und E2E.
 - Die Erkennung ist weiterhin konservativer Prototyp, nicht für automatische Buchungen oder reale Finanzdaten freigegeben. Vollständige Originalcheckout-Tests und robustere Tokenisierung bleiben erforderlich.
 
+### V11 – vollständige Sprachparser-Tests lokal ausgeführt (21.11.2026)
+- `mobile/src/voiceIntent.mjs` und `mobile/src/voiceIntent.test.mjs` anhand der aktuellen GitHub-Dateiinhalte in `/mnt/data/voice-fullcheck/` lokal nachgebildet.
+- **Tatsächlich ausgeführt:** Node.js `v22.16.0`, `node --test /mnt/data/voice-fullcheck/voiceIntent.test.mjs`: **11 Tests bestanden, 0 fehlgeschlagen, 85,35 ms**. Enthalten: Ausgaben, Einnahmen, Monatsfragen, Datumsangaben, mehrdeutige Typen, ausgeschriebene Zahlwörter, kurze Alltagssätze, Gruppierung, mehrere Währungsangaben, drei Nachkommastellen.
+- **Reichweite:** gesamter aktuell im GitHub-Branch vorhandener `voiceIntent.test.mjs`-Testsatz auf manuell nachgebildeten aktuellen Dateien. **Kein Original-GitHub-Checkout**, keine Expo-/React-Native-Ausführung, keine Geräte-E2E-Prüfung, keine Speicherintegration.
+- Nächster Schritt: `voiceBookingConfirmation.test.mjs` mit diesem aktuellen Parserstand ebenfalls ausführen; danach Expo-App-Integration und Geräteprüfung. Keine produktive Freigabe.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
