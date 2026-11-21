@@ -513,6 +513,11 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - **Tatsächlich ausgeführt**: `node --test scripts/buildPreflight.test.mjs` mit Node v22.16.0 in lokal rekonstruierter GitHub-Teststruktur → **14/14 PASS, 0 FAIL, Exit-Code 0**. Build-Abnahme ergänzt (Commit `5d5baac`).
 - Einschränkung: kein vollständiger Originalcheckout, keine echte Lockdatei, kein `npm ci`, kein Expo-/Cloud-Build oder Gerätetest. Android-Build weiterhin BLOCKED; iOS-Bundle-ID weiter offen; `main` unverändert.
 
+### V53 – Mehrdeutige Buchungstage abweisen; Sprachvorschau 33/33 PASS (21.11.2026)
+- `voiceIntent.mjs`: `gestern` und `vorgestern` zusammen führen zu `ambiguous_date`, statt stillschweigend einen Buchungstag auszuwählen (Commit `84cb94d`). Regressionstest (Commit `34086ce`); verständliche Hinweise für mehrdeutiges Jahr/Datum in `voicePreviewMessages.mjs` (Commit `fe329fa`).
+- **Tatsächlich ausgeführt**: alle vier Sprachvorschau-Node-Testdateien mit Node v22.16.0 in lokal rekonstruierter GitHub-Teststruktur → **33/33 PASS, 0 FAIL, Exit-Code 0**. Geräteprotokoll ergänzt (Commit `7321d70`).
+- Einschränkungen: kein vollständiger Originalcheckout, keine Expo-/Mikrofon-/Geräteabnahme, keine automatische Buchung. Android-Lockdatei weiterhin ausstehend, iOS-Bundle-ID offen; keine Veröffentlichung, `main` unverändert.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
