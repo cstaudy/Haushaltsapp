@@ -14,6 +14,7 @@ export function evaluateLocalFileRetention({householdId,filenames,documents,rete
   if(typeof name!=='string')continue;
   fileCounts.set(name,(fileCounts.get(name)||0)+1);
  }
+ const invalidFileInventory=filenames.some(name=>typeof name!=='string');
  const files=new Set(filenames);
  // Count every row first: a later duplicate must invalidate the first candidate too.
  const counts=new Map();
@@ -29,6 +30,7 @@ export function evaluateLocalFileRetention({householdId,filenames,documents,rete
   if(typeof path!=='string'||!SAFE.test(path)||!path.startsWith(prefix)){blocked.push({path:path??null,reason:'invalid_path'});continue}
   if(counts.get(path)!==1){blocked.push({path,reason:'duplicate_retention'});continue}
   if(unknownReferences){blocked.push({path,reason:'incomplete_references'});continue}
+  if(invalidFileInventory){blocked.push({path,reason:'incomplete_file_inventory'});continue}
   if(references.has(path)){blocked.push({path,reason:'referenced'});continue}
   if(fileCounts.get(path)>1){blocked.push({path,reason:'ambiguous_file_inventory'});continue}
   if(!files.has(path)){blocked.push({path,reason:'missing'});continue}
