@@ -14,7 +14,8 @@
     "check:build": "node scripts/buildPreflight.mjs",
     "test:build": "node --test scripts/buildPreflight.test.mjs",
     "check:build:android": "node scripts/buildPreflight.mjs android",
-    "check:build:ios": "node scripts/buildPreflight.mjs ios"
+    "check:build:ios": "node scripts/buildPreflight.mjs ios",
+    "check:app-surface": "node scripts/appSurfaceAudit.mjs"
   },
   "dependencies": {
     "expo": "~54.0.0",
