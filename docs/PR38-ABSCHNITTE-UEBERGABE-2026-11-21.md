@@ -128,3 +128,12 @@ Stand: 21.11.2026. Arbeitsbranch: `plan/phase2-zentrale-speicherung-2026-11-20`.
 - `mobile/src/phase3LocalFileRetention.test.mjs`: Regression für eine solche Haushalts-/Pfadabweichung ergänzt. Commit `0b1f8c2`.
 - **Isolierter Testlauf** unter Node.js v22.16.0: zunächst **24/24 bestanden** einschließlich der sechs ungültigen Fremd-Retention-Pfade aus dem vorigen Abschnitt. Nach der Referenzpräfix-Korrektur **25/25 bestanden**, Exitcode **0**, `node --check` ebenfalls erfolgreich. Testdatei ist ein eigenständiges lokales Skript mit übertragenem Modul, **nicht** die vollständige Original-Test-Suite des Repositorys.
 - **Offen:** Originaltests auf vollständigem Checkout, SQLite-Integration, Expo/Gerätetest, Phase-4-Gates. Kein GitHub Actions, kein Render-Deployment, kein Merge.
+
+## Abschnitt A/C – Grenzwert- und Positivregressionen (21.11.2026)
+
+**Status: Original-Regressionstests erweitert, Ausführung noch offen.**
+
+- `mobile/src/phase3LocalFileRetention.test.mjs`: Zwei zusätzliche Tests im PR-Branch (Commit `efc7dc7`): (1) exakt 30 Tage nach UTC-Zeitstempel wird eine Datei erst am Grenzzeitpunkt und nicht eine Millisekunde früher als Kandidat markiert; (2) vollständig gültige Fremdhaushaltsinventare blockieren keine unabhängigen lokalen Kandidaten.
+- **Grund:** Die bisherigen Sicherheitsregeln müssen nicht nur bei fehlerhaften Inventaren fail-closed sein, sondern auch zulässige Fälle korrekt behandeln. Beide Tests prüfen ausschließlich die lesende Vorschau.
+- **Ausführung:** Die beiden neuen Originaltests wurden hier **noch nicht ausgeführt**; frühere isolierte 25/25-Ergebnisse gelten nicht als Nachweis für diese neuen Tests oder für den aktuellen HEAD.
+- **Nächster Schritt:** Auf vollständigem Checkout unter Node 22+ `node --test mobile/src/phase3LocalFileRetention.test.mjs` ausführen, danach `node backend/phase2-check.cjs`; exakte HEAD-SHA, Exitcode und Logs ergänzen. Keine GitHub Actions, kein Render-Deployment.
