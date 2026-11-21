@@ -28,6 +28,9 @@ export function parseVoiceIntent(transcript,{now=new Date()}={}){
  if(/\b\d{1,3}(?:[.\s]\d{3})+(?:,\d{1,2})?(?=\s*(?:€|euro)\b|\s*€)/i.test(t))return {kind:'unknown',reason:'unsupported_amount_format'};
  // A following amount can otherwise be consumed as supposed cents ("12 Euro und 34 Euro").
  // Count currency markers separately before applying the legacy amount matcher.
+ // Negative monetary amounts must never be silently converted to positive bookings.
+ if(/(?:^|[^\d])[-−]\s*\d+(?:[,.]\d{1,2})?\s*(?:€|euro\b)/i.test(t))
+  return {kind:'unknown',reason:'negative_amount'};
  const currencyMarkers=[...t.matchAll(/€|\beuro\b/gi)];
  if(currencyMarkers.length>1)return {kind:'unknown',reason:'ambiguous_amount'};
  // Reject decimal fractions longer than two digits and currency numbers embedded in larger numbers.
