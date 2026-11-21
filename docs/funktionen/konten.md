@@ -215,3 +215,8 @@ Stand: 21.11.2026 · Entwicklungsprototyp, keine Produktionsfreigabe
 - Der Queue-Testadapter kann nun auch das SQLite-Löschen eines dauerhaften Cleanup-Auftrags gezielt fehlschlagen lassen.
 - Zwei neue Regressionstests: (1) SecureStore-Payload wurde bereits gelöscht, aber SQLite-Cleanup-Auftrag bleibt nach simuliertem Fehler stehen; eine neue Modulinstanz bereinigt den Auftrag ohne erneuten Server-POST. (2) Löschen der eigenen Staging-Markierung schlägt fehl, bevor der verwaiste Payload bereinigt wird; nach Neustart werden Staging und Cleanup abgeschlossen, ohne eine Buchung erneut anzulegen.
 - **53/53 Prüfungen im isolierten V8-Harness bestanden** (49 Queue-Integrationstests, 4 statische UI-Wiring-Checks). Produktive Wiederherstellungslogik blieb unverändert. **NOT_RUN:** regulärer Node-22-Testlauf, echte Expo-SQLite-/SecureStore-Gerätetests.
+
+## Temporäre Request-ID-Sperren nach Fehlern freigeben (21.11.2026)
+
+- Zwei neue Queue-Regressionstests: Ein fehlgeschlagener `enqueuePending()`-SecureStore-Schreibvorgang gibt die laufzeitweite Request-ID-Sperre frei, sodass ein anderes Konto die Kennung danach ohne vorhandene dauerhafte Reservierung verwenden kann. Ein fehlgeschlagener `replacePending()`-SecureStore-Schreibvorgang gibt die temporäre Sperre ebenfalls frei; der bereits persistierte Cleanup-Auftrag verhindert aber weiterhin die Fremdkonto-Übernahme der Kennung.
+- **55/55 Prüfungen im isolierten V8-Harness bestanden** (51 Queue-Integrationstests, 4 statische UI-Wiring-Checks). Keine Produktionsänderung nötig. **NOT_RUN:** regulärer Node-22-Testlauf und echte Expo-SQLite-/SecureStore-Gerätetests.
