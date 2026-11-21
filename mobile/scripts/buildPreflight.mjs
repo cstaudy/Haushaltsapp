@@ -36,10 +36,10 @@ export function checkBuildReadiness(root,{platform='all'}={}){
   try{
    const lock=JSON.parse(readFileSync(selectedLock,'utf8'));
    const rootPackage=lock?.packages?.[''];
-   validLock=(Number.isInteger(lock.lockfileVersion)&&lock.lockfileVersion>=2&&typeof rootPackage==='object'&&rootPackage!==null&&rootPackage.name===pkg.name&&rootPackage.version===pkg.version&&sameDependencies(rootPackage.dependencies,pkg.dependencies)&&sameDependencies(rootPackage.devDependencies,pkg.devDependencies)&&sameDependencies(rootPackage.optionalDependencies,pkg.optionalDependencies));
+   validLock=(Number.isInteger(lock.lockfileVersion)&&lock.lockfileVersion>=2&&typeof rootPackage==='object'&&rootPackage!==null&&rootPackage.name===pkg.name&&rootPackage.version===pkg.version&&sameDependencies(rootPackage.dependencies,pkg.dependencies)&&sameDependencies(rootPackage.devDependencies,pkg.devDependencies)&&sameDependencies(rootPackage.optionalDependencies,pkg.optionalDependencies)&&Object.keys({...pkg.dependencies,...pkg.devDependencies,...pkg.optionalDependencies}).every(name=>{const entry=lock.packages?.['node_modules/'+name];return entry&&typeof entry.version==='string'&&entry.version.length>0;}));
   }catch{validLock=false;}
  }
- add('lockfile',validLock,'Eine gültige npm-Lockdatei (v2+) muss mit Name, Version und direkten/Entwicklungs-/optionalen Abhängigkeiten der package.json übereinstimmen.');
+ add('lockfile',validLock,'npm-Lockdatei (v2+) muss Root-Abhängigkeiten und versionierte Einträge für alle direkten Pakete enthalten; npm ci bleibt erforderlich.');
  add('expo',typeof pkg.dependencies?.expo==='string'&&!!expo?.slug,'Expo-Abhängigkeit und App-Slug müssen vorhanden sein.');
  add('android-package',typeof expo?.android?.package==='string'&&/^[a-zA-Z][\w]*(?:\.[a-zA-Z][\w]*)+$/u.test(expo.android.package),'Android-Paketkennung muss gesetzt sein.');
  add('android-preview-apk',eas?.build?.preview?.distribution==='internal'&&eas?.build?.preview?.android?.buildType==='apk','Internes Android-Preview-Profil muss eine APK vorsehen.');
