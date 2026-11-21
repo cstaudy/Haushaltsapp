@@ -524,6 +524,11 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - Neuer, überprüfbarer Plan mit Funktionsmatrix, Blockern und Reihenfolge: `docs/EINHEITLICHE-APP-ABNAHME-STARTPLAN.md` (Commit `e1d8740`). Empfehlung: **zuerst native App als einheitlichen Android-Testkandidaten stabilisieren**, Browser nur als gleichwertige Zielplattform nach nachgewiesener Web-Portierung der *gleichen* App.
 - **Keine neuen automatisierten Tests oder Gerätebuilds in diesem Schritt**; Code- und Dokumentationsinventur, keine Freigabe. Weiterhin npm-Lockdatei/Originalcheckout/Android-Gerätetest offen; iOS-Bundle-ID/Signierung offen; kein Deploy, kein Merge, keine Kosten.
 
+### V55 – Erster automatischer Strukturcheck der *einen* mobilen App (21.11.2026)
+- `mobile/scripts/appSurfaceAudit.mjs` erstellt (Commit `cabb378`), `npm run check:app-surface` in `mobile/package.json` ergänzt (Commit `3210060`). Prüft 5 Haupttabs, 14 Unterseiten, Renderzweige und direkte lokale/Paketimporte ohne Installation zusätzlicher Pakete.
+- GitHub-Quellcodeinventur: 5 Haupttabs und 14 Unterseiten in `mobile/App.js` gefunden; `database.js`, `SharedHouseholds.js`, `receiptFiles.js` exemplarisch vorhanden. **Vollständiger Check auf Originalcheckout noch NOT_RUN**, keine Behauptung einer laufenden App. Startplan ergänzt (Commit `325458e`).
+- Nächster Schritt: Originalcheckout, `npm run check:app-surface` tatsächlich ausführen, dann Expo-App starten und reale Geräteabnahme vorbereiten. npm-Lockdatei fehlt weiter; kein Build/Deploy, `main` unverändert.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
