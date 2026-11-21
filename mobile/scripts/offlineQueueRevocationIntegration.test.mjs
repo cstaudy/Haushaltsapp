@@ -16,6 +16,7 @@ function fixture({rows=new Map(),secrets=new Map(),conflicts=new Map(),cleanup=n
  let writes=0,failPost=null,failDeleteAt=null,deleteAttempts=0,failSecretDeleteKey=null;
  const SQLite={openDatabaseAsync:async()=>({
   execAsync:async()=>{},
+  withTransactionAsync:async fn=>fn(),
   getFirstAsync:async(sql,...params)=>{
    if(sql.includes('COUNT(*)'))return {total:[...rows.values()].filter(x=>x.owner===params[0]).length};
    if(sql.includes('SELECT owner FROM pending_secure_cleanup WHERE request_id=?'))return cleanup.get(params[0])||null;
@@ -538,4 +539,40 @@ test('other account cannot reuse request ID reserved by cleanup owner',async()=>
  assert.equal(await f.queue.countPending(otherOwner),0);
  assert.equal(f.cleanup.get(id)?.owner,owner);
  assert.equal(f.secrets.has('pending_'+id),false);
+});
+
+test('manual rebase retains owner-bound cleanup receipt if old SecureStore payload cannot be deleted',async()=>{
+ const f=fixture();
+ const oldId='rebase_old_request_123456789',newId='rebase_new_request_123456789';
+ const original={request_id:oldId,entry_id:'entry-1',changes:{expected_version:1,amount_cents:1234}};
+ const rebased={...original,request_id:newId,changes:{...original.changes,expected_version:2}};
+ await f.queue.enqueuePending(owner,'household_update','A',original);
+ f.setSecretDeleteFailureKey('pending_'+oldId);
+ await assert.rejects(()=>f.queue.replacePending(owner,oldId,'household_update','A',rebased));
+ assert.equal(await f.queue.countPending(owner),1);
+ assert.equal(f.rows.has(newId),true);
+ assert.equal(f.rows.has(oldId),false);
+ assert.equal(f.cleanup.get(oldId)?.owner,owner);
+ assert.equal(f.secrets.has('pending_'+oldId),true);
+ const after=f.restart();
+ after.api.getSyncReceipts=async()=>({acknowledged:[]});
+ after.setSnapshot({snapshot_version:1,households:[],shared_entries:[],personal_entries:[]});
+ const result=await after.queue.syncPending(owner,after.api);
+ assert.equal(result.error.kind,'access_preflight');
+ assert.equal(after.cleanup.has(oldId),false);
+ assert.equal(after.secrets.has('pending_'+oldId),false);
+ assert.equal(await after.queue.countPending(owner),1);
+ assert.equal(after.secrets.has('pending_'+newId),true);
+});
+test('manual rebase rejects foreign cleanup receipt for old request before SQLite swap',async()=>{
+ const f=fixture();
+ const oldId='rebase_old_request_123456789',newId='rebase_new_request_123456789';
+ const original={request_id:oldId,entry_id:'entry-1',changes:{expected_version:1,amount_cents:1234}};
+ const rebased={...original,request_id:newId,changes:{...original.changes,expected_version:2}};
+ await f.queue.enqueuePending(owner,'household_update','A',original);
+ f.cleanup.set(oldId,{request_id:oldId,owner:'other-user-synthetic'});
+ await assert.rejects(()=>f.queue.replacePending(owner,oldId,'household_update','A',rebased));
+ assert.equal(f.rows.has(oldId),true);
+ assert.equal(f.secrets.has('pending_'+oldId),true);
+ assert.equal(f.cleanup.get(oldId)?.owner,'other-user-synthetic');
 });
