@@ -1000,3 +1000,23 @@ test('SecureStore deletion failure retains conflict and cleanup ownership until 
  assert.equal((await after.queue.listSyncConflicts(owner)).length,0);
  assert.equal(after.writes(),0);
 });
+
+test('cleanup recovery of one owner cannot delete another account conflict marker',async()=>{
+ const f=fixture();
+ const first='cleanup_owner_conflict_123456789',foreign='foreign_owner_conflict_123456789';
+ await f.queue.enqueuePending(owner,'personal',null,{request_id:first,amount_cents:100});
+ await f.queue.enqueuePending('other-user-synthetic','personal',null,{request_id:foreign,amount_cents:200});
+ f.conflicts.set(first,{request_id:first,owner,kind:'personal'});
+ f.conflicts.set(foreign,{request_id:foreign,owner:'other-user-synthetic',kind:'personal'});
+ f.setConflictDeleteFailure(true);
+ await assert.rejects(()=>f.queue.removePending(owner,first));
+ const after=f.restart();
+ assert.equal(await after.queue.reconcileReceipts(owner,after.api),0);
+ assert.equal(after.conflicts.has(first),false);
+ assert.equal(after.cleanup.has(first),false);
+ assert.equal(after.conflicts.get(foreign)?.owner,'other-user-synthetic');
+ assert.equal(after.rows.get(foreign)?.owner,'other-user-synthetic');
+ assert.equal(after.secrets.has('pending_'+foreign),true);
+ assert.equal((await after.queue.listSyncConflicts('other-user-synthetic')).length,1);
+ assert.equal(after.writes(),0);
+});
