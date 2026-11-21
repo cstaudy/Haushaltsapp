@@ -184,6 +184,12 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - **Priorität:** zuerst Originaltests reproduzierbar ausführen, dann A01/A02 und B01/B02 auf isolierten Testgeräten; Fehler mit exakter SHA dokumentieren. Backup-Restore ist Pflicht-Gate vor Löschung/Migration.
 - **Keine Dateien gelöscht, keine GitHub Actions, kein Merge, kein Render-Deployment.**
 
+### H1.4 – weitere Audit-Regression vorbereitet (21.11.2026)
+- `scripts/audit-repository-hygiene.test.cjs` um **dritten synthetischen Test** erweitert (Commit `366ace6`): drei exakte Duplikatgruppen mit 80, 50 und 0 theoretisch einsparbaren Bytes; erwartet richtige Reihenfolge, Summe 130 Bytes und 7 Dateien.
+- Die vorhandene Sortierformel im Prüfer wurde erneut geprüft und war bereits korrekt. Commit `b3dd22d` entstand durch eine **inhaltlich identische Aktualisierung** des Prüfers (Blob-SHA blieb `10d7c87ddea54d334de783547f1f6a496f4842e4`); **keine funktionale Korrektur behaupten**.
+- **Nachweisgrenze:** Der dritte Test ist auf GitHub angelegt, aber **noch nicht mit Node ausgeführt**. Die früheren 2/2 lokalen Tests bleiben der letzte tatsächliche Testlauf. Kein kompletter Checkout und keine E2E-Ausführung.
+- **Nächster Schritt:** drei Audit-Tests und die Originaltests in vollständigem Checkout ausführen; keine Löschentscheidung vor Datei-Inventar, Referenzprüfung und Restore-Abnahme.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
