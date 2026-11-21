@@ -68,6 +68,9 @@ export function parseVoiceIntent(transcript,{now=new Date()}={}){
  if(cents>99)return {kind:'unknown',reason:'invalid_amount'};
  const amountCents=euros*100+cents;
  if(amountCents<=0)return {kind:'unknown',reason:'invalid_amount'};
+ // Conflicting relative dates must never silently choose one booking day.
+ if(/\bgestern\b/.test(t)&&/\bvorgestern\b/.test(t))
+  return {kind:'unknown',reason:'ambiguous_date'};
  const date=new Date(now.getFullYear(),now.getMonth(),now.getDate());
  if(/\bvorgestern\b/.test(t))date.setDate(date.getDate()-2);
  else if(/\bgestern\b/.test(t))date.setDate(date.getDate()-1);
