@@ -7,10 +7,10 @@ import {checkBuildReadiness} from './buildPreflight.mjs';
 
 function fixture({lock=false,ios=false}={}){
  const root=mkdtempSync(join(tmpdir(),'haushalts-preflight-'));
- writeFileSync(join(root,'package.json'),JSON.stringify({dependencies:{expo:'~54.0.0'}}));
+ writeFileSync(join(root,'package.json'),JSON.stringify({name:'haushaltsapp-start',version:'0.1.0',dependencies:{expo:'~54.0.0'}}));
  writeFileSync(join(root,'app.json'),JSON.stringify({expo:{slug:'haushaltsplaner',android:{package:'app.haushalt.planer'},ios:ios?{bundleIdentifier:'app.haushalt.planer'}:{}}}));
  writeFileSync(join(root,'eas.json'),JSON.stringify({build:{preview:{distribution:'internal',android:{buildType:'apk'}},'iphone-test':{distribution:ios?'internal':'store'}}}));
- if(lock)writeFileSync(join(root,'package-lock.json'),'{}');
+ if(lock)writeFileSync(join(root,'package-lock.json'),JSON.stringify({name:'haushaltsapp-start',version:'0.1.0',lockfileVersion:3,packages:{'':{name:'haushaltsapp-start',version:'0.1.0',dependencies:{expo:'~54.0.0'}}}}));
  return root;
 }
 test('missing lockfile and incomplete iOS configuration block release readiness',()=>{
@@ -36,5 +36,15 @@ test('invalid configuration is blocked without throwing',()=>{
   const result=checkBuildReadiness(root);
   assert.equal(result.ready,false);
   assert.equal(result.findings[0].id,'config');
+ }finally{rmSync(root,{recursive:true,force:true});}
+});
+
+test('empty or outdated lockfiles cannot falsely pass',()=>{
+ const root=fixture({lock:true,ios:true});
+ try{
+  writeFileSync(join(root,'package-lock.json'),'{}');
+  assert.equal(checkBuildReadiness(root).findings[0].status,'BLOCKED');
+  writeFileSync(join(root,'package-lock.json'),JSON.stringify({lockfileVersion:3,packages:{'':{name:'haushaltsapp-start',version:'0.1.0',dependencies:{expo:'~53.0.0'}}}}}));
+  assert.equal(checkBuildReadiness(root).findings[0].status,'BLOCKED');
  }finally{rmSync(root,{recursive:true,force:true});}
 });
