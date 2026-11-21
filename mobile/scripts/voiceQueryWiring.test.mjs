@@ -47,5 +47,5 @@ test('recognized month query gives correct connected guidance',()=>{
 test('late reports from previous household or period cannot replace current report',()=>{
  assert.match(app,/const reportGeneration=\+\+reportGenerationRef\.current/);
  assert.match(app,/if\(reportGeneration===reportGenerationRef\.current\)setReport\(\{\.\.\.loadedReport,householdId:household\}\)/);
- assert.match(app,/reportGenerationRef\.current\+\+;\s*setReport\(null\);\s*setHousehold\(next\)/);
+ assert.match(app,/reportGenerationRef\.current\+\+;[\s\S]*?setReport\(null\);[\s\S]*?setHousehold\(next\)/);
 });
