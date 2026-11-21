@@ -27,7 +27,7 @@ const [incomingInvites,setIncomingInvites]=useState([]);
 const [sharedCompareMode,setSharedCompareMode]=useState('equal');
 const [rangeStart,setRangeStart]=useState('2026-11-01'),[rangeEnd,setRangeEnd]=useState('2026-11-30'),[activeRange,setActiveRange]=useState({start:'2026-11-01',end:'2026-11-30'});
 const [editing,setEditing]=useState(null),[editAmount,setEditAmount]=useState(''),[editDate,setEditDate]=useState(''),[editMerchant,setEditMerchant]=useState(''),[editCategory,setEditCategory]=useState('');
-const personalPending=useRef(null),householdPending=useRef(null),syncLock=useRef(false),selectedRef=useRef(null),blockedConflict=useRef(null);
+const personalPending=useRef(null),householdPending=useRef(null),syncLock=useRef(false),selectedRef=useRef(null),blockedConflict=useRef(null),blockedAccessReplay=useRef(null);
 const api=useMemo(()=>createHouseholdApi(BASE_URL,async()=>token),[token]);
 useEffect(()=>{if(!draft)return;setEntryAmount(draft.amount||'');setEntryName(draft.merchant||'');setEntryCategory(draft.category||'');setEntryPrivate(false);onDraftConsumed()},[draft]);
 useEffect(()=>{let mounted=true;(async()=>{try{const saved=await SecureStore.getItemAsync(SESSION_KEY);if(!saved)return;const restoredApi=createHouseholdApi(BASE_URL,async()=>saved);const identity=await restoredApi.me();const snapshot=await restoredApi.getSyncSnapshot();
@@ -58,6 +58,7 @@ async function clearAccountSession(){
  await SecureStore.deleteItemAsync(SESSION_KEY);
  await SecureStore.deleteItemAsync(LAST_VERIFIED_OWNER_KEY).catch(()=>{});
  setOfflineQueueCount(null);
+ blockedAccessReplay.current=null;
  setToken(null);setEditing(null);personalPending.current=null;householdPending.current=null;
  setHouseholds([]);selectedRef.current=null;setSelected(null);setEntries([]);setMembers([]);
  setPersonalEntries([]);setUserId(null);setPendingCount(0);setPendingItems([]);
@@ -85,7 +86,8 @@ async function reload(){
 }
 async function synchronize(silent=false){
  setPhase2Review(null);
- if(!userId||syncLock.current)return;
+ if(!userId||syncLock.current||(silent&&blockedAccessReplay.current===userId))return;
+ if(!silent)blockedAccessReplay.current=null; // Explicit retry rechecks server authorization.
  // Foreground retries may now safely skip conflicting entries and continue independent writes.
  // Never automatically rebase or discard a stale operation.
  syncLock.current=true;setSyncBusy(true);
@@ -93,6 +95,7 @@ async function synchronize(silent=false){
   // Receipt recovery is part of syncPending's account-locked replay.
   const result=await syncPending(userId,api);
   blockedConflict.current=result.error?.status===409?userId:null;
+  if(result.error?.status===403)blockedAccessReplay.current=userId;
   setSyncConflicts(result.conflicts||[]);
   setSyncIssue(result.error);
   setRecoveryIssue(result.error?.kind==='receipts'&&/Offline-Vormerkung|Geschützte Buchung|Buchungskennung/.test(result.error.message||'')?'Eine unterbrochene Offline-Buchung muss geprüft werden. Bitte keine App-Daten löschen oder die App neu installieren.':null);
