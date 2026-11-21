@@ -149,7 +149,8 @@ export async function replacePending(owner,oldId,kind,householdId,payload){
   const existing=await d.getFirstAsync('SELECT id,kind,household_id FROM pending WHERE id=? AND owner=?',oldId,owner);
   if(!existing||existing.kind!==kind||existing.household_id!==(householdId||null))throw new Error('Auftrag wurde zwischenzeitlich verändert');
   if(await d.getFirstAsync('SELECT id FROM pending WHERE id=?',payload.request_id))throw new Error('Neue Buchungskennung bereits vergeben');
-  if(await d.getFirstAsync('SELECT owner FROM pending_secure_cleanup WHERE request_id=?',payload.request_id))throw new Error('Neue Buchungskennung wartet auf geschützte Bereinigung');
+  const newCleanup=await d.getFirstAsync('SELECT owner FROM pending_secure_cleanup WHERE request_id=?',payload.request_id);
+  if(!newCleanup||newCleanup.owner!==owner)throw new Error('Neue Buchungskennung hat fremden Bereinigungsauftrag');
   // Reserve durable cleanup for the OLD request before its SQLite row vanishes.
   // A failed SecureStore deletion must be recoverable just like receipt cleanup.
   await d.runAsync('INSERT OR IGNORE INTO pending_secure_cleanup(request_id,owner) VALUES(?,?)',oldId,owner);
