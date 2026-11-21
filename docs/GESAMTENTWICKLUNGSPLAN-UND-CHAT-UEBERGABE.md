@@ -319,5 +319,11 @@ Stand: 21.11.2026 · **Entwicklungsprototyp; keine Freigabe für echte Finanzdat
 - **NOT_RUN:** regulärer Node-22-Testlauf und echte Expo-SQLite-/SecureStore-Gerätetests. [Kontenstatus](funktionen/konten.md).
 - Nächster Schritt: `cd mobile && npm run test:offline-rebase` in einem lokalen Node-22-Checkout ausführen; anschließend die Konflikt-/Cleanup-Crash-Grenzen mit Expo SQLite und SecureStore auf einem Testgerät prüfen.
 
+## Kontenübergreifende Konflikt-Isolation bei Cleanup-Recovery (21.11.2026)
+- Neuer Test in `mobile/scripts/offlineQueueRevocationIntegration.test.mjs`: injizierter Konflikt-DELETE-Fehler für Konto A, anschließend Neustart und Recovery. A wird bereinigt, die aktive Buchung und Konfliktmarkierung von Konto B bleiben erhalten; kein Server-POST.
+- **63/63 Prüfungen im isolierten V8-Harness bestanden** (59 Queue-Integrationstests, 4 UI-Wiring-Checks). Keine produktive Codeänderung nötig.
+- **NOT_RUN:** regulärer Node-22-Testlauf und echte Expo-SQLite-/SecureStore-Gerätetests. [Kontenstatus](funktionen/konten.md).
+- Nächster Schritt: `cd mobile && npm run test:offline-rebase` unter Node 22 in einem Checkout ausführen; kontenübergreifende SQLite-/SecureStore-Crash-Recovery auf Testgerät prüfen.
+
 ## Nächster Schritt
 Dokumentation und Querverweise abschließend konsolidieren; dann die vollständige Node-/SQLite-/Backend-Suite auf einem verfügbaren Checkout ausführen. GitHub Actions erst nach tatsächlicher Kontingentprüfung und gezielter Workflow-Vereinfachung verwenden.
