@@ -349,6 +349,11 @@ async function saveSavingsDeposit(){const cents=parseCents(savingsDeposit);if(!s
 function confirmSavingsReversal(item){Alert.alert('Einzahlung zurücknehmen',eur(item.amount_cents)+' vom '+item.booked_on+' für '+item.goal_name+' zurücknehmen? '+(item.source_account_id!=null?'Der Betrag wird dem damaligen Quellkonto wieder gutgeschrieben.':'Es wird kein Konto verändert.'),[{text:'Abbrechen',style:'cancel'},{text:'Zurücknehmen',style:'destructive',onPress:async()=>{try{await reverseSavingsDeposit(household,item.id);await refresh()}catch(e){Alert.alert('Rücknahme',e.message)}}}])}
 async function startDemo(){try{const demoId=await ensureDemoHousehold();const db=await getDb();setHouseholds(await db.getAllAsync('SELECT * FROM households ORDER BY id'));changeHousehold(demoId);navigate('overview');Alert.alert('Demo bereit','Du bist jetzt im lokalen Beispielhaushalt. Alle Beträge sind erfunden. Du kannst oben jederzeit wieder deinen eigenen Haushalt auswählen.')}catch(e){Alert.alert('Demo konnte nicht gestartet werden',e.message)}}
 function changeHousehold(next){
+ if(next===household)return;
+ if(entrySavingRef.current||transferSavingRef.current){
+  Alert.alert('Haushaltswechsel','Eine Buchung oder Umbuchung wird noch gespeichert. Bitte warte, bis der Vorgang abgeschlossen ist.');
+  return;
+ }
  // Invalidate an in-flight storage audit, including A → B → A switches.
  storageAuditGenerationRef.current++;
  // Allow a fresh audit immediately after switching households; old results stay invalid.
