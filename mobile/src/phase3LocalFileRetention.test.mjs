@@ -161,3 +161,26 @@ test('document path prefix must match owning household even when filename is oth
  assert.deepEqual(result.waiting,[]);
  assert.deepEqual(result.blocked,[{path:name,reason:'incomplete_references'}]);
 });
+
+test('30-day cutoff is exact to the millisecond and read-only',()=>{
+ const removed='2026-10-21 12:00:00';
+ const cutoff=Date.parse('2026-11-20T12:00:00Z');
+ const before=run({retention:[row(removed)],now:cutoff-1});
+ assert.deepEqual(before.eligible,[]);
+ assert.deepEqual(before.waiting,[{path:name,days_remaining:1}]);
+ const at=run({retention:[row(removed)],now:cutoff});
+ assert.deepEqual(at.eligible,[name]);
+ assert.deepEqual(at.waiting,[]);
+ assert.equal(at.read_only,true);
+ assert.ok(Object.isFrozen(at.eligible));
+});
+
+test('valid foreign inventories do not suppress unrelated local candidates',()=>{
+ const foreign='2_1000_abcdef.pdf';
+ const result=run({documents:[{household_id:2,relative_path:foreign}],retention:[
+  row('2026-10-20 12:00:00'),
+  {household_id:2,relative_path:foreign,removed_at:'2026-10-20 12:00:00'}
+ ]});
+ assert.deepEqual(result.eligible,[name]);
+ assert.deepEqual(result.blocked,[]);
+});
