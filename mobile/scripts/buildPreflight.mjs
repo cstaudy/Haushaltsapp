@@ -25,15 +25,17 @@ export function checkBuildReadiness(root,{platform='all'}={}){
   return {ready:false,findings:[{id:'config',status:'BLOCKED',detail:'Konfiguration fehlt oder ist ungültiges JSON: '+error.message}]};
  }
  let validLock=false;
- for(const name of ['npm-shrinkwrap.json','package-lock.json']){
-  const file=resolve(root,name);
-  if(!existsSync(file))continue;
+ // npm-shrinkwrap.json takes precedence over package-lock.json in npm.
+ // Never fall back to a valid package-lock if a broken shrinkwrap exists.
+ const shrinkwrap=resolve(root,'npm-shrinkwrap.json');
+ const packageLock=resolve(root,'package-lock.json');
+ const selectedLock=existsSync(shrinkwrap)?shrinkwrap:packageLock;
+ if(existsSync(selectedLock)){
   try{
-   const lock=JSON.parse(readFileSync(file,'utf8'));
+   const lock=JSON.parse(readFileSync(selectedLock,'utf8'));
    const rootPackage=lock?.packages?.[''];
-   validLock=(lock.lockfileVersion>=2&&typeof rootPackage==='object'&&rootPackage!==null&&rootPackage.name===pkg.name&&rootPackage.version===pkg.version&&sameDependencies(rootPackage.dependencies,pkg.dependencies)&&sameDependencies(rootPackage.devDependencies,pkg.devDependencies)&&sameDependencies(rootPackage.optionalDependencies,pkg.optionalDependencies));
+   validLock=(Number.isInteger(lock.lockfileVersion)&&lock.lockfileVersion>=2&&typeof rootPackage==='object'&&rootPackage!==null&&rootPackage.name===pkg.name&&rootPackage.version===pkg.version&&sameDependencies(rootPackage.dependencies,pkg.dependencies)&&sameDependencies(rootPackage.devDependencies,pkg.devDependencies)&&sameDependencies(rootPackage.optionalDependencies,pkg.optionalDependencies));
   }catch{validLock=false;}
-  if(validLock)break;
  }
  add('lockfile',validLock,'Eine gültige npm-Lockdatei (v2+) muss mit Name, Version und direkten/Entwicklungs-/optionalen Abhängigkeiten der package.json übereinstimmen.');
  add('expo',typeof pkg.dependencies?.expo==='string'&&!!expo?.slug,'Expo-Abhängigkeit und App-Slug müssen vorhanden sein.');
