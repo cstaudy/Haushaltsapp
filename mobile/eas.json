@@ -17,7 +17,7 @@
       "distribution": "internal"
     },
     "iphone-test": {
-      "distribution": "store",
+      "distribution": "internal",
       "ios": {
         "resourceClass": "m-medium"
       }
