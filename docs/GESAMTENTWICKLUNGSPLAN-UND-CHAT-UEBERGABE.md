@@ -247,6 +247,12 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - **Reichweite:** lokale Kopie der neuen `voiceBookingConfirmation.mjs` und ihrer fünf Tests, zusammen mit lokal vorhandenem `voiceIntent.mjs`; **kein Original-Checkout, kein iOS-/Android-Gerätetest, keine Datenbankpersistenz, keine vollständige E2E-Abnahme**.
 - Weiterhin offen: tatsächliche UI-Bestätigungsmaske und Anbindung an die bestehende sichere Buchungslogik. Vor einer Integration Originaldateien und relevante Tests auf dem vollständigen Projekt ausführen.
 
+### V6 – editierbare Vorschau für Spracheingabe (21.11.2026)
+- Neue isolierte React-Native-Komponente `mobile/src/VoiceDraftPanel.jsx` (Commit `daf2c8f`): Nutzer kann transkribierten Text eingeben, mit `parseVoiceIntent` auswerten, Betrag/Datum/Kategorie korrigieren und `prepareConfirmedVoiceBooking` zur Prüfung aufrufen.
+- Die Komponente hat **keine Mikrofonanbindung und keine Datenbankpersistenz**. Nur wenn ein Host explizit `onConfirmed` übergibt, wird ein validierter Buchungsdatensatz an diesen Callback weitergegeben; standardmäßig erscheint nur „Speichern ist noch nicht angeschlossen“.
+- **Noch nicht getestet:** React-Native-Rendering, Gerätebedienung, Screenreader, App-Navigation und End-to-End. Nicht in `mobile/App.js` eingebunden. Der zuvor lokal rekonstruierte reine Bestätigungsvalidator hatte 5/5 Tests bestanden; dies beweist keine Funktion dieser neuen UI.
+- Nächste Schritte: Originalcheckout und Expo-Umgebung prüfen; UI-Test/echte Geräteinteraktion; sichere Anbindung an vorhandenen Buchungsdialog nur mit expliziter Nutzerfreigabe; keine stillen Buchungen.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
