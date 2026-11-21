@@ -618,3 +618,19 @@ Die Duplikatzählung in `mobile/src/phase3LocalFileRetention.mjs` umfasst nun **
 `mobile/src/phase3LocalFileRetention.mjs` zählt nun Dateinamen in der übergebenen Original-Dateiliste, bevor ein Aufbewahrungseintrag als `eligible` oder `waiting` klassifiziert wird. Ist derselbe Pfad mehrmals enthalten, wird der Eintrag mit `ambiguous_file_inventory` gesperrt; doppelte, aber nicht betroffene andere Dateinamen ändern die Klassifikation dieses Pfads nicht. Zwei neue Regressionstests wurden eingecheckt.
 
 **Lokal geprüft:** Drei gezielte Node-Tests gegen eine manuell übertragene Version der aktuellen Berechnungslogik bestanden (3/3). Kein vollständiger aktueller Repository-Testlauf, kein Expo-Smartphone-Test. Automatische Löschung deaktiviert, keine GitHub Actions, kein Merge.
+
+## Geräte-Testabschnitte für den nächsten Smartphone-Probelauf
+
+**Nur Testdaten verwenden.** Vor dem ersten Geräteversuch `cd mobile && npm install` und `npm run test:cleanup` mit Node.js 22+ auf einem lokalen Rechner ausführen. Der Befehl umfasst nun auch `phase3LocalFileRetention.test.mjs`; `npm run test:all` bleibt der umfassendere Offline-Node-Projektcheck. Ein erfolgreicher Node-Test ersetzt keinen Expo-Gerätetest.
+
+1. **App-Start und Navigation:** `npm start` in `mobile/`; mit Expo Go auf einem unterstützten Testgerät öffnen. Start, Haushalt-Auswahl und Wechsel zu `Mein Speicher` ohne Absturz prüfen.
+2. **Dokumente:** Nur synthetische PDF-/Bilddateien importieren und die Speicherübersicht erneut öffnen. Keine echten Belege oder Bankdaten verwenden.
+3. **Ordnerdiagnose:** Normalfall mit lesbarem Originalordner prüfen. Fehlender oder beschädigter Ordner darf nicht als sicher leer beziehungsweise als Löschfreigabe dargestellt werden; Fehlerfälle nur in einer isolierten Testinstallation herstellen.
+4. **Aufbewahrung:** 30-Tage-Frist, Sperrgründe und die explizite Meldung `Automatisches Löschen ist noch nicht aktiviert` prüfen. Auch bei erreichten 30 Tagen darf kein Dateilöschvorgang ausgelöst werden.
+5. **Datenkonsistenz:** App neu starten, Testdokumente erneut anzeigen und überprüfen, ob lokale Metadaten stabil bleiben. Backup-/Wiederherstellung und geräteübergreifende Synchronisierung sind getrennte offene Freigabepunkte.
+
+**Abnahmekriterium:** Alle Schritte mit dokumentiertem Gerät, Betriebssystem, Expo-Version und Ergebnis nachvollziehbar bestanden; keine Datenverluste, keine unerwarteten Schreibvorgänge. Bis dahin bleibt PR #38 Entwurf. Kein Merge, keine GitHub Actions, keine produktive Datenbankänderung und keine automatische Löschung.
+
+## Fehlerhafte Dateilisten sperren sämtliche 30-Tage-Kandidaten
+
+Die schreibgeschützte Berechnung `phase3LocalFileRetention.mjs` erkennt jetzt auch nicht-stringförmige Dateilisteinträge und klassifiziert die betroffenen Aufbewahrungseinträge als `incomplete_file_inventory`. Eine unvollständige oder mehrdeutige Inventur darf keine `eligible`-Einträge erzeugen. Zwei zusätzliche Tests wurden eingecheckt und die Aufbewahrungssuite zu `npm run test:cleanup` hinzugefügt. **Die neuen Tests wurden noch nicht ausgeführt.**
