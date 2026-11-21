@@ -508,6 +508,11 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - **Tatsächlich ausgeführt**: lokale Build-Preflight-Unit-Tests **13/13 PASS** (Node v22.16.0). Konfigurationsprüfung mit rekonstruierten `package.json`, `app.json` und geändertem `eas.json` → **BLOCKED**, Exit-Code 1; Status: `ios-internal` PASS, `lockfile` BLOCKED, `ios-bundle-id` BLOCKED. Die lokal ausgeführte Preflight-Skriptkopie hat älteren Detailtext; kein vollständiger Originalcheckout.
 - Build-Abnahme dokumentiert (Commit `40077f1`). Weder `npm ci` noch Expo-/Cloud-Build oder Gerätetest ausgeführt; keine Apple-Bundle-ID geraten, keine Veröffentlichung, `main` unverändert.
 
+### V52 – npm-Lockdatei-Kopf gegen Paketmetadaten prüfen (21.11.2026)
+- Build-Preflight verwirft jetzt npm-Lockdateien, deren Top-Level-`name` oder `version` von `mobile/package.json` abweicht, selbst wenn `packages['']` korrekt ist (Commit `6978d24`). Regressionstest ergänzt (Commit `a903a75`).
+- **Tatsächlich ausgeführt**: `node --test scripts/buildPreflight.test.mjs` mit Node v22.16.0 in lokal rekonstruierter GitHub-Teststruktur → **14/14 PASS, 0 FAIL, Exit-Code 0**. Build-Abnahme ergänzt (Commit `5d5baac`).
+- Einschränkung: kein vollständiger Originalcheckout, keine echte Lockdatei, kein `npm ci`, kein Expo-/Cloud-Build oder Gerätetest. Android-Build weiterhin BLOCKED; iOS-Bundle-ID weiter offen; `main` unverändert.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
