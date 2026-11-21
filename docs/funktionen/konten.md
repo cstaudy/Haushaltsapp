@@ -165,3 +165,9 @@ Stand: 21.11.2026 · Entwicklungsprototyp, keine Produktionsfreigabe
 - `mobile/src/pendingSync.js` `recoverStagedUnlocked(owner)` prüft bei fehlender SQLite-Queue-Zeile vor der Staging-Wiederherstellung, ob `pending_secure_cleanup` die Request-ID reserviert. Bei Kollision wird die Wiederherstellung verweigert, ohne Queue-Zeile oder geschützten Payload zu überschreiben oder den Staging-Marker zu löschen.
 - Zwei neue Tests decken eine Cleanup-Reservierung des gleichen und eines fremden Kontos ab.
 - **39/39 Tests der Integrationstestdatei im isolierten V8-Harness bestanden.** **NOT_RUN:** reguläre Node-22-Tests, echte Expo-SQLite-/SecureStore-/Gerätetests. Bei widersprüchlichen persistierten Markern ist eine explizite Prüfung nötig; die Logik löscht diese Marker nicht automatisch.
+
+## Rebase: SecureStore-Schreib- und Löschfehler nach Neustart (21.11.2026)
+
+- Die SQLite-/SecureStore-Testfixture in `mobile/scripts/offlineQueueRevocationIntegration.test.mjs` kann nun auch einen SecureStore-Schreibfehler für einen ausgewählten Schlüssel injizieren.
+- Zwei zusätzliche Regressionstests: (1) Fehler beim Schreiben des neuen Rebase-Payloads nach persistierter Cleanup-Reservierung: alte Buchung bleibt erhalten, die Reservierung wird nach Modul-Neustart abgearbeitet; (2) Fehler beim Löschen des alten Payloads nach bereits abgeschlossenem SQLite-Tausch: die neue Buchung bleibt erhalten, der alte Payload wird nach Modul-Neustart anhand des kontogebundenen Cleanup-Auftrags gelöscht.
+- **41/41 Tests der Integrationstestdatei im isolierten V8-Harness bestanden.** **NOT_RUN:** regulärer Node-22-Testlauf, echte Expo-SQLite-/SecureStore-Gerätetests. Ein post-commit SecureStore-Fehler lässt `replacePending()` aktuell mit Fehler enden, obwohl der SQLite-Tausch bereits erfolgreich war; der Aufrufer muss bei einem solchen Fehler den Queue-Zustand neu laden statt einen fehlgeschlagenen Tausch anzunehmen.
