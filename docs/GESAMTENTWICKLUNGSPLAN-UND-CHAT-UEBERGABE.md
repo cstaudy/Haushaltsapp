@@ -325,6 +325,12 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - **Teststatus:** Änderung und Test gespeichert, neuer Test **noch nicht ausgeführt**. Die zuvor ausgeführten 13/13 Parser-Tests gelten weiterhin nur für den Parser. Der gemeinsame `npm run test:voice`-Lauf, Expo-Build und Gerätetest stehen aus.
 - Keine Speicheranbindung, kein Mikrofon, keine Änderungen an `main`.
 
+### V19 – Einnahmen-Monatsabfragen richtig erkennen (21.11.2026)
+- `mobile/src/voiceIntent.mjs` (Commit `2536f7e`): `eingenommen` wird bei Monatsfragen jetzt als Einnahmenmetrik erkannt; bei gleichzeitiger Nennung von Einnahmen und Ausgaben wird `unknown/ambiguous_query_metric` zurückgegeben, statt eine Metrik zu erraten.
+- `mobile/src/voiceIntent.test.mjs` (Commit `595eed6`): zwei neue Regressionstests für „Zeig mir wie viel ich im November eingenommen habe“ und „Zeig mir Einnahmen und Ausgaben vom November“.
+- **Tatsächlich ausgeführt:** drei isolierte Node.js-Prüfungen der neuen Abfrageregel, **3/3 bestanden**. **Nicht ausgeführt:** aktueller vollständiger Parser-Testsatz, kombinierter `npm run test:voice`-Lauf, Expo-Bundle und Gerätetest.
+- Die Monatsabfrage bleibt eine **reine Textvorschau ohne Datenbankzugriff**. Keine Buchungen, kein Mikrofon, `main` unverändert.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
