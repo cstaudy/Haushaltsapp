@@ -194,3 +194,7 @@ Status **CODE_FOUND** bedeutet nur Quellcode-Nachweis, nicht funktionsfähige Ge
 ## Demo-Modus meldet keinen erfolgreichen Haushaltswechsel bei laufendem Schreibvorgang (21.11.2026)
 - `mobile/App.js`: `changeHousehold` liefert `true` für unveränderten oder erlaubten Haushalt und `false` bei aktiver Schreibsperre. `startDemo` zeigt „Demo bereit“ nur nach angenommenem Haushaltswechsel (Commit `3c8b72e`).
 - `mobile/scripts/refreshRaceWiring.test.mjs`: statischer Regressionstest für Demo-Erfolgsmeldung und Rückgabewerte (Commit `a7e171a`). 13 gezielte Quellcodeprüfungen für vorherige Guards waren erfolgreich; **Node-Tests NOT_RUN**, Expo-/SQLite-/Geräte-E2E offen.
+
+## Quellcode-Regressionstests gegen aktuellen GitHub-Stand ausgeführt (21.11.2026)
+- `mobile/scripts/refreshRaceWiring.test.mjs`: veraltete Assertion für bestätigte Rücknahmen an die bereits vorhandene Haushaltsgenerationsprüfung angepasst (Commit `edf5636`).
+- Alle **14 Test-Callbacks** der Datei gegen die aktuelle `mobile/App.js` in einem isolierten JavaScript-V8-Harness ausgeführt: **14 bestanden, 0 fehlgeschlagen**. Die Assertions `ok`, `match`, `doesNotMatch` wurden in diesem Harness ausgeführt; **kein regulärer `node --test`-Lauf** und keine Expo-/SQLite-/Geräteabnahme. Als nächstes die tatsächliche Node-Testausführung in einer lokalen Checkout-Umgebung nachholen.
