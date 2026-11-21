@@ -11,6 +11,12 @@ Das Hauptprodukt ist eine **installierbare Android-/iPhone-App**, nicht die Brow
 - `ios-simulator` ist für den Simulator, nicht für ein echtes iPhone. `iphone-test` verwendet aktuell `distribution: store`, also **kein** geeignetes Profil für die hier beabsichtigte interne iPhone-Geräteabnahme. iOS-Signing, Bundle-ID und geeignete interne Verteilung vor einem iPhone-Build gesondert planen.
 - `mobile/package.json`: Expo 54, React Native 0.81.5, `npm run test:voice`; die Vorschau ist textbasiert, ohne Mikrofon oder automatische Speicherung.
 
+## Aktueller Build-Blocker: fehlende Lockdatei
+
+**Am 21.11.2026 direkt im Entwicklungsbranch überprüft:** Weder `mobile/package-lock.json` noch `mobile/npm-shrinkwrap.json`, `mobile/yarn.lock` oder ein Root-`package-lock.json` sind vorhanden. Damit ist `npm ci` im Mobile-Projekt derzeit **BLOCKED**, bevor es überhaupt zu einem reproduzierbaren Build kommen kann. Dies ist eine Quellcode-/Dateibestandsprüfung; `npm ci` wurde nicht ausgeführt.
+
+**Sichere Behebung (noch nicht durchgeführt):** Auf einem Rechner mit funktionierendem npm-Registry-Zugang den Entwicklungsbranch auschecken, im Ordner `mobile` mit passender Node-/npm-Version zunächst `npm install --package-lock-only --ignore-scripts` zur Lockdatei-Erzeugung verwenden, die aufgelösten Abhängigkeiten auf unerwartete Änderungen und bekannte Risiken prüfen, anschließend `npm ci` und die Tests tatsächlich ausführen. Die geprüfte Lockdatei separat committen. Falls die Paketauflösung scheitert, BLOCKED dokumentieren und nicht durch unkontrollierte Paketupdates umgehen.
+
 ## Stufe A – reproduzierbare lokale Vorprüfung (ohne Cloud-Build)
 1. Entwicklungsbranch vollständig auschecken, SHA und sauberen Arbeitsbaum protokollieren.
 2. `cd mobile && npm ci` ausführen; bei fehlender Lockdatei oder Installationsfehler **BLOCKED** dokumentieren, nicht blind Abhängigkeiten aktualisieren.
@@ -32,7 +38,7 @@ Das Hauptprodukt ist eine **installierbare Android-/iPhone-App**, nicht die Brow
 ## Abnahmeprotokoll
 | Prüfpunkt | Status | Nachweis |
 |---|---|---|
-| Vollständiger Originalcheckout + `npm ci` | NOT_RUN | – |
+| Vollständiger Originalcheckout + `npm ci` | BLOCKED | Lockdatei fehlt im GitHub-Branch (21.11.2026) |
 | Original-`npm run test:voice` | NOT_RUN | – |
 | Expo-Start auf echtem Gerät | NOT_RUN | – |
 | Android-APK-Build und Installation ohne Expo Go | NOT_RUN | – |
