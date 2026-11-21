@@ -34,7 +34,7 @@ test('manually applying a different custom range clears spoken metric focus',()=
 });
 
 test('spoken metric total is shown only when the matching report has loaded',()=>{
- assert.match(app,/report\?\.start===appliedStart&&report\?\.end===nextCalendarDay\(appliedEnd\)/);
+ assert.match(app,/report\?\.householdId===household&&report\?\.start===appliedStart&&report\?\.end===nextCalendarDay\(appliedEnd\)/);
  assert.match(app,/eur\(voiceQueryMetric==='income'\?income:expense\)/);
  assert.match(app,/Auswertung wird geladen/);
 });
@@ -42,4 +42,10 @@ test('spoken metric total is shown only when the matching report has loaded',()=
 test('recognized month query gives correct connected guidance',()=>{
  assert.match(panel,/Monatsabfrage erkannt\. Über „Monat in meiner Analyse anzeigen“/);
  assert.doesNotMatch(panel,/Monatsabfrage erkannt\. Die Auswertung ist noch nicht verbunden\./);
+});
+
+test('late reports from previous household or period cannot replace current report',()=>{
+ assert.match(app,/const reportGeneration=\+\+reportGenerationRef\.current/);
+ assert.match(app,/if\(reportGeneration===reportGenerationRef\.current\)setReport\(\{\.\.\.loadedReport,householdId:household\}\)/);
+ assert.match(app,/reportGenerationRef\.current\+\+;\s*setReport\(null\);\s*setHousehold\(next\)/);
 });
