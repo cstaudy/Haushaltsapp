@@ -190,6 +190,12 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - **Nachweisgrenze:** Der dritte Test ist auf GitHub angelegt, aber **noch nicht mit Node ausgeführt**. Die früheren 2/2 lokalen Tests bleiben der letzte tatsächliche Testlauf. Kein kompletter Checkout und keine E2E-Ausführung.
 - **Nächster Schritt:** drei Audit-Tests und die Originaltests in vollständigem Checkout ausführen; keine Löschentscheidung vor Datei-Inventar, Referenzprüfung und Restore-Abnahme.
 
+### H1.5 – drei Audit-Sicherheitstests tatsächlich lokal ausgeführt (21.11.2026)
+- Node.js `v22.16.0`: `node --test /mnt/data/haushaltsapp-audit/scripts/audit-repository-hygiene.test.cjs` → **3/3 PASS, 0 FAIL**, Laufzeit **190,65 ms** (TAP). Dritter Test: korrekte Sortierung der theoretischen Einsparung 80/50/0 Byte, Summe 130 Byte.
+- **Nachweisgrenze:** Die lokalen Skripte wurden aus GitHub-Inhalten rekonstruiert; keine vollständige Git-Checkout-Testsuite. `git ls-remote` erneut geprüft: `Could not resolve host: github.com`.
+- **Keine** End-to-End-Geräteabnahme, keine originalen Backendtests, keine Datei-/Branchlöschung, kein Render/Actions/Merge.
+- **Weiter:** Originalcode vollständig verfügbar machen, `npm test`/Phase-2-Läufer, Datei-SHA-Inventar und danach die priorisierten E2E-Fälle.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
