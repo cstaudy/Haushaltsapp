@@ -60,3 +60,9 @@ Stand: 21.11.2026 · Entwicklungsprototyp, keine Produktionsfreigabe
 - `backend/lost-response-idempotency.test.js` prüft den echten lokalen HTTP-/SQLite-Server mit fiktiver privater Buchung: gleiche `request_id` darf nur eine Buchung erzeugen, geänderte Nutzlast unter derselben ID darf die vorhandene Buchung nicht verändern, und `/sync/receipts` bestätigt den Commit.
 - Testbefehle: `cd mobile && npm run test:lost-response`; `cd backend && npm run test:lost-response`. Backend-Test auch im bestehenden `npm test` enthalten.
 - **Status: NOT_RUN** – keine vollständigen Node-/Backend-/SQLite-/SecureStore-/Expo-/Gerätetests ausgeführt. Mobile SQLite und SecureStore sind In-Memory-Testadapter; der Backend-Test nutzt bei Ausführung eine temporäre lokale Datenbank. Echte Prozessabstürze und ein Gerätetausch sind damit nicht nachgewiesen.
+
+## Gezielte Ausführung der Crash-Recovery-Logik (21.11.2026)
+
+- Der neue mobile Lost-Response-Test hatte einen Fehler im Testadapter: `addHouseholdEntry(householdId,payload)` wurde fälschlich mit nur einem Parameter ausgewertet. Der Test ist auf `(_householdId,payload)` korrigiert.
+- Danach wurden **3/3 gezielte V8-Laufzeitprüfungen** direkt gegen den aktuellen `pendingSync.js`-Funktionskörper ausgeführt: lokale Aufbewahrung nach verlorener Antwort, serverbestätigte Wiederherstellung ohne zweiten POST, Sperre und Aufbewahrung bei entzogenem Zugriff.
+- **Nicht ausgeführt:** die vollständigen `node --test`-Dateien, das Backend mit echter SQLite-Datenbank sowie Expo/SecureStore auf Geräten. Ein Repository-Checkout über GitHub war im Container wegen fehlender DNS-Auflösung nicht möglich. Daher weiterhin keine allgemeine Freigabe oder Behauptung, alle Integrationstests seien bestanden.
