@@ -99,6 +99,10 @@ export async function enqueuePending(owner,kind,householdId,payload){
  if(!/^[A-Za-z0-9_-]{16,100}$/.test(payload.request_id||''))throw new Error('Ungültige Buchungskennung');
  const existing=await d.getFirstAsync('SELECT owner,kind,household_id FROM pending WHERE id=?',payload.request_id);
  if(existing){if(existing.owner!==owner||existing.kind!==kind||existing.household_id!==(householdId||null))throw new Error('Buchungskennung ist bereits anders zugeordnet');const stored=await readPayload({...existing,id:payload.request_id,payload:''});if(JSON.stringify(stored)!==JSON.stringify(payload))throw new Error('Buchungskennung wurde mit anderen Daten verwendet');return;}
+ // A completed request can still have a durable SecureStore cleanup receipt.
+ // Never reuse its global request ID: the protected payload may be an orphan
+ // and a later recovery could otherwise confuse two distinct operations.
+ if(await d.getFirstAsync('SELECT owner FROM pending_secure_cleanup WHERE request_id=?',payload.request_id))throw new Error('Buchungskennung wartet auf geschützte Bereinigung; neue Kennung verwenden');
  const key=secretKey(payload.request_id);
  await SecureStore.setItemAsync(stagingKey(owner),JSON.stringify({owner,id:payload.request_id,kind,householdId:householdId||null,createdAt:new Date().toISOString()}));
  try{await SecureStore.setItemAsync(key,JSON.stringify(payload))}catch(e){await SecureStore.deleteItemAsync(stagingKey(owner)).catch(()=>{});throw e}
@@ -132,6 +136,7 @@ export async function replacePending(owner,oldId,kind,householdId,payload){
   throw new Error('Neuvormerkung darf Buchungsziel und Änderungstyp nicht verändern');
  assertSameRebasedChange(oldPayload,payload);
  if(await d.getFirstAsync('SELECT id FROM pending WHERE id=?',payload.request_id))throw new Error('Neue Buchungskennung bereits vergeben');
+ if(await d.getFirstAsync('SELECT owner FROM pending_secure_cleanup WHERE request_id=?',payload.request_id))throw new Error('Neue Buchungskennung wartet auf geschützte Bereinigung');
  await SecureStore.setItemAsync(secretKey(payload.request_id),JSON.stringify(payload));
  // All pending metadata changes are atomic, including across app restarts.
  await d.withTransactionAsync(async()=>{
