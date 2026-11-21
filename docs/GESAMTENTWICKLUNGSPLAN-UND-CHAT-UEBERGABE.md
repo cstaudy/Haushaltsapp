@@ -681,6 +681,11 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - Gegen die aktuelle GitHub-`mobile/App.js` wurden alle **14 Test-Callbacks** der Testdatei in einem isolierten JavaScript-V8-Harness ausgeführt: **14 bestanden, 0 fehlgeschlagen**. Dies ist **kein regulärer Node-Testlauf**, keine Expo-/SQLite-/Geräteabnahme. Abnahmeplan Commit `eb954e3`.
 - Nur Entwicklungsbranch; kein Merge, kein Cloud-Build, keine Veröffentlichung.
 
+### V88 – Gemeinsame Budgetlöschung und Haushaltsoptionen sperren Wechsel (21.11.2026)
+- `mobile/App.js`: `removeJointCategory`, `toggleModule`, `changeDetail` mit `otherFinancialWritesRef` abgesichert (Commit `a23107e`).
+- `refreshRaceWiring.test.mjs` um einen Test ergänzt (Commit `15e352f`). **15/15 Test-Callbacks bestanden** gegen aktuelle GitHub-`App.js` im isolierten V8-Harness; **kein Node-Testlauf**. Abnahmeplan Commit `48fdba1`. Expo-/SQLite-/Geräte-E2E offen. Weitere ungeschützte asynchrone Pfade prüfen; regulären Node-Testlauf nachholen.
+- Nur Entwicklungsbranch; kein Merge, kein Cloud-Build, keine Veröffentlichung.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
