@@ -408,7 +408,7 @@ test('failed SecureStore cleanup after confirmed receipt leaves orphan but does 
  f.setSecretDeleteFailureKey('pending_'+id);
  f.api.getSyncReceipts=async keys=>({acknowledged:keys.filter(key=>key===id)});
  const result=await f.queue.syncPending(owner,f.api);
- assert.equal(result.error,null,'current implementation suppresses SecureStore cleanup errors');
+ assert.equal(result.error.kind,'receipts','cleanup failure must be visible rather than silently suppressed');
  assert.equal(await f.queue.countPending(owner),0);
  assert.equal(f.secrets.has('pending_'+id),true,'orphan is retained, not silently deleted');
  assert.equal(await f.queue.countPending(otherOwner),1);
