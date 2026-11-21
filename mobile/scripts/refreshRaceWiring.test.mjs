@@ -102,3 +102,17 @@ test('confirmed financial reversals hold household switch lock until refresh fin
  }
  assert.match(app,/if\(entrySavingRef\.current\|\|transferSavingRef\.current\|\|documentImportBusyRef\.current\|\|otherFinancialWritesRef\.current>0\)/);
 });
+
+test('reversal confirmations opened before household change cannot act on a new household',()=>{
+ for(const name of ['confirmVoidBooking','confirmReverseTransfer','confirmSavingsReversal']){
+  const start=app.indexOf('function '+name+'(');
+  const end=app.indexOf('\n',start);
+  const body=app.slice(start,end);
+  assert.ok(start>=0&&end>start,name+' missing');
+  assert.match(body,/const selectedHousehold=household;const selectionGeneration=reportGenerationRef\.current;/);
+  assert.match(body,/onPress:async\(\)=>\{if\(reportGenerationRef\.current!==selectionGeneration\)\{/);
+  assert.ok(body.indexOf('reportGenerationRef.current!==selectionGeneration')<body.indexOf('otherFinancialWritesRef.current++'));
+  assert.match(body,/Bitte den Vorgang im aktuellen Haushalt erneut auswählen/);
+  assert.match(body,/\(selectedHousehold,/);
+ }
+});
