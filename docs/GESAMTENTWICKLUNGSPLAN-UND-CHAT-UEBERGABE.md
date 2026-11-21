@@ -235,6 +235,12 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - **Einschränkung:** Rekonstruktion anhand des aus GitHub gelesenen Codes, **kein originaler GitHub-Checkout**, kein Gerätetest, kein Mikrofon, keine Buchungspersistenz, keine vollständige App-E2E-Abnahme. Dies ersetzt nicht die Tests im Originalprojekt.
 - Nächster Schritt: Originaldateien in vollständigem Checkout testen; mehr Betrags-/Dialekt-/Monatsgrenzen testen; sichere Bestätigungsoberfläche vor jeder Speicherung entwickeln.
 
+### V4 – sichere Bestätigung von Sprach-Buchungsentwürfen (21.11.2026)
+- `mobile/src/voiceBookingConfirmation.mjs` hinzugefügt, Commit `16b0922`: reine Validierung eines `booking_draft`, Typ, ganzzahliger Cent-Betrag, tatsächliches Kalenderdatum, Kategorie und obligatorischer Bestätigungsmarker. `prepareConfirmedVoiceBooking(...,{confirmed:true})` gibt nur einen geprüften Datenvorschlag zurück. **Keine Datenbankaktion, keine Netzwerkaktion, keine Mikrofon- oder UI-Integration**.
+- `mobile/src/voiceBookingConfirmation.test.mjs` hinzugefügt, Commit `e458831`: fünf Tests für Bestätigungspflicht, Zurückweisung von Query-/Unknown-Intents, falsche Beträge, unmögliche Daten, fehlenden Bestätigungsmarker.
+- **Teststatus:** Diese fünf neuen Tests sind noch **nicht ausgeführt**; vorheriger lokaler Parserstand 9/9 bestanden (rekonstruiert, nicht Originalcheckout). Vor App-Integration vollständige Originaltests und echte E2E-Prüfung erforderlich.
+- UX-Nächster Schritt: editierbare Bestätigungsmaske, keine stillen Buchungen; nach Nutzerfreigabe bestehende Buchungslogik anbinden, mit Duplikat-/Fehlerfalltests. Sicherheits- und Backup-Abnahme bleibt vorrangig.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
