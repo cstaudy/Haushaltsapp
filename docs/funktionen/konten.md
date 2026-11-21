@@ -241,3 +241,9 @@ Stand: 21.11.2026 · Entwicklungsprototyp, keine Produktionsfreigabe
 
 - Neuer Queue-Integrationstest: Zwei bereits bestätigte Requests von Konto A, SQLite-Fehler beim Löschen der ersten Cleanup-Markierung und ein unabhängiger Request von Konto B. Nach simulierter neuer Modulinstanz darf die Receipt-Wiederherstellung von Konto B weder den Cleanup-Auftrag noch die aktive Restbuchung von Konto A entfernen. Erst die Wiederherstellung mit Konto A bereinigt beide bestätigten Requests; die Buchung von Konto B bleibt geschützt. Kein neuer Server-Schreibzugriff.
 - **59/59 Prüfungen im isolierten V8-Harness bestanden** (55 Queue-Integrationstests, 4 statische UI-Wiring-Checks). **NOT_RUN:** regulärer Node-22-Lauf und echte Expo-SQLite-/SecureStore-Gerätetests. Keine produktive Codeänderung erforderlich.
+
+## Verwaiste Konfliktmarkierungen nach Queue-Löschung bereinigen (21.11.2026)
+
+- **Produktionsfix:** `recoverSecureCleanupUnlocked(owner)` entfernt bei fehlender aktiver Queue-Zeile neben dem geschützten SecureStore-Inhalt nun auch den kontogebundenen Eintrag aus `pending_conflicts`, **bevor** die dauerhafte Cleanup-Markierung gelöscht wird. Ein Absturz nach dem Entfernen der Queue-Zeile, aber vor dem Löschen des Konflikts, hinterlässt damit nach erfolgreicher Wiederherstellung keine irreführende Konfliktaktion in der UI.
+- Neuer Integrationstest injiziert einen Fehler beim Konflikt-DELETE nach dem Queue-DELETE, startet eine neue Modulinstanz und prüft, dass Konflikt, geschützter Inhalt und Cleanup-Markierung verschwinden, ohne einen Server-POST auszulösen.
+- **60/60 Prüfungen im isolierten V8-Harness bestanden** (56 Queue-Integrationstests, 4 statische UI-Wiring-Checks). **NOT_RUN:** regulärer Node-22-Testlauf und echte Expo-SQLite-/SecureStore-Gerätetests.
