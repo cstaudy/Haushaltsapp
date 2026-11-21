@@ -37,7 +37,9 @@
     "test:authorized-snapshot": "node --test src/authorizedSnapshotGate.test.mjs",
     "test:replay-access": "node --test src/phase2ReplayAccessGate.test.mjs src/authorizedSnapshotGate.test.mjs",
     "test:offline-queue-revocation": "node --test scripts/offlineQueueRevocationIntegration.test.mjs src/phase2ReplayAccessGate.test.mjs",
-    "test:lost-response": "node --test scripts/offlineQueueRevocationIntegration.test.mjs"
+    "test:lost-response": "node --test scripts/offlineQueueRevocationIntegration.test.mjs",
+    "test:rebase-ui": "node --test scripts/rebasePostCommitUiWiring.test.mjs",
+    "test:offline-rebase": "node --test scripts/offlineQueueRevocationIntegration.test.mjs scripts/rebasePostCommitUiWiring.test.mjs src/phase2ReplayAccessGate.test.mjs"
   },
   "dependencies": {
     "expo": "~54.0.0",
