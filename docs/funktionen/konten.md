@@ -146,3 +146,9 @@ Stand: 21.11.2026 · Entwicklungsprototyp, keine Produktionsfreigabe
 - Zusätzlich wird die neue Request-ID auch innerhalb der Rebase-Transaktion auf einen noch offenen Cleanup-Auftrag geprüft.
 - Zwei neue Tests: SecureStore-Löschfehler nach Rebase erhält den alten Cleanup-Auftrag und kann nach Modul-Neustart nachgeholt werden; fremder Cleanup-Auftrag für die alte ID verhindert den SQLite-Tausch.
 - **33/33 Tests der Integrationstestdatei im isolierten V8-Harness bestanden.** **NOT_RUN:** regulärer Node-22-Testlauf und reale Expo-SQLite-/SecureStore-Gerätetests. Die vereinfachte Mock-Transaktion prüft nicht das tatsächliche Rollback-Verhalten von Expo SQLite.
+
+## Rebase-Transaktions-Rollback mit Fehlereinspielung (21.11.2026)
+
+- Die SQLite-Mockfunktion `withTransactionAsync` in `mobile/scripts/offlineQueueRevocationIntegration.test.mjs` sichert jetzt die simulierten Tabellen `pending`, `pending_conflicts` und `pending_secure_cleanup` und stellt sie bei Fehlern innerhalb der Transaktion wieder her.
+- Zwei neue Regressionstests injizieren (1) einen INSERT-Fehler für die neue Rebase-Request-ID und (2) einen DELETE-Fehler für die alte Queue-Zeile. Beide verlangen, dass die alte Queue-Zeile und der geschützte Payload bestehen bleiben und kein alter Cleanup-Auftrag als Transaktionsrest zurückbleibt.
+- **35/35 Tests der Integrationstestdatei im isolierten V8-Harness bestanden.** **NOT_RUN:** regulärer Node-22-Testlauf, echte Expo-SQLite-Transaktions-Rollbacks und Gerätetests. Ein bei einem fehlgeschlagenen Rebase bereits geschriebener neuer SecureStore-Payload wird durch SQLite-Rollback nicht automatisch rückgängig gemacht; dessen Bereinigung bleibt als separater Randfall zu behandeln.
