@@ -18,8 +18,21 @@ test('refresh uses a generation-checked setter for every household data surface'
  }
 });
 test('household switching invalidates pending refresh before changing selection',()=>{
- assert.match(app,/reportGenerationRef\.current\+\+;\s*setReport\(null\);\s*setHousehold\(next\)/);
+ assert.match(app,/reportGenerationRef\.current\+\+;[\s\S]*?setReport\(null\);[\s\S]*?setHousehold\(next\)/);
 });
 test('old failed requests cannot show a misleading alert',()=>{
  assert.match(refresh,/catch\(e\)\{if\(reportGeneration===reportGenerationRef\.current\)Alert\.alert\('Auswertung',e\.message\)\}/);
+});
+
+test('household switch clears prior financial surfaces before selecting the next household',()=>{
+ const start=app.indexOf('function changeHousehold(next)');
+ const end=app.indexOf('function navigate(next)',start);
+ const change=app.slice(start,end);
+ const reset={Report:'null',Comparison:'null',Detail:"'standard'",Accounts:'[]',Costs:'[]',Loans:'[]',SavingsGoals:'[]',SavingsHistory:'[]',StoredDocuments:'[]',ReceiptExpenses:'[]',BookingJournal:'[]',AccountBookingLinks:'[]',AccountTransfers:'[]',BalanceAdjustments:'[]',JointPlan:'null',MyJointAmount:"''",PartnerJointAmount:"''",ModuleChoices:'{}',VoiceQueryMetric:'null',SharedDraft:'null',DocumentPreview:'null'};
+ assert.ok(start>=0&&end>start);
+ for(const [name,value] of Object.entries(reset)){
+  const statement='set'+name+'('+value+');';
+  assert.ok(change.includes(statement),'missing reset: '+statement);
+  assert.ok(change.indexOf(statement)<change.indexOf('setHousehold(next)'),'reset must precede switch: '+statement);
+ }
 });
