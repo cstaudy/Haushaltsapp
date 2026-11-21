@@ -244,5 +244,11 @@ Stand: 21.11.2026 · **Entwicklungsprototyp; keine Freigabe für echte Finanzdat
 - **NOT_RUN:** reguläre Node-22-Suite, echte Expo-SQLite-/SecureStore- und Gerätetests. Folgepunkt: `refreshPending()` entschlüsselt weiterhin alle Queue-Payloads und kann bei anderweitig beschädigter Queue nach erfolgreicher Metadatenbestätigung fehlschlagen. [Kontenstatus](funktionen/konten.md).
 - Nächster Schritt: UI-Refresh nach bestätigtem Rebase robust gegenüber unabhängigen Payload-Fehlern gestalten; Node-22-Tests und Gerätetests nachholen.
 
+## UI-Fallback nach bestätigtem Rebase bei beschädigter Queue (21.11.2026)
+- `mobile/src/SharedHouseholds.js`: Wenn `refreshPending()` nach einem bereits abgeschlossenen Rebase wegen einer anderen unlesbaren Offline-Buchung scheitert, werden alte Queue-Details entfernt. Der offene Zähler wird unabhängig über `countPending(userId)` neu geladen; bei Fehler steht `unbekannt` statt 0. Die Meldung bestätigt die lokale Vormerkung und weist auf die notwendige Prüfung hin.
+- Ein neuer statischer UI-Wiring-Test; **46/46 Prüfungen im isolierten V8-Harness bestanden** (43 Queue-Integrationstests, 3 statische UI-Checks).
+- **NOT_RUN:** reguläre Node-22-Tests, echte React-Native-/Expo-Geräte- und UI-Tests. [Kontenstatus](funktionen/konten.md).
+- Nächster Schritt: echte Node-22-Suite auf Checkout und Geräte-/App-Neustarttests durchführen; UI-Fallback mit absichtlich unlesbarem Testpayload manuell verifizieren.
+
 ## Nächster Schritt
 Dokumentation und Querverweise abschließend konsolidieren; dann die vollständige Node-/SQLite-/Backend-Suite auf einem verfügbaren Checkout ausführen. GitHub Actions erst nach tatsächlicher Kontingentprüfung und gezielter Workflow-Vereinfachung verwenden.
