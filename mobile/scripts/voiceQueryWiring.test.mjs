@@ -16,9 +16,15 @@ test('host validates month query before setting analysis dates',()=>{
  assert.match(app,/setCustomEnd\(range\.end\)/);
  assert.match(app,/setAppliedStart\(range\.start\)/);
  assert.match(app,/setAppliedEnd\(range\.end\)/);
- assert.match(app,/setPeriod\('custom'\);navigate\('analysis'\)/);
+ assert.match(app,/setVoiceQueryMetric\(range\.metric\);setPeriod\('custom'\);navigate\('analysis'\)/);
 });
 test('query action does not save bookings',()=>{
  const segment=app.slice(app.indexOf('<VoiceDraftPanel onQuery='),app.indexOf(' onConfirmed={booking=>',app.indexOf('<VoiceDraftPanel onQuery=')));
  assert.doesNotMatch(segment,/saveEntry\(|saveExpense\(|saveIncome\(/);
+});
+
+test('spoken metric is described without claiming to filter the analysis',()=>{
+ assert.match(app,/Sprachabfrage: \{voiceQueryMetric==='income'/);
+ assert.match(app,/die Sprachabfrage filtert die anderen Kennzahlen noch nicht/);
+ assert.match(app,/onPress=\{\(\)=>setVoiceQueryMetric\(null\)\}/);
 });
