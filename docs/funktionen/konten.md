@@ -90,3 +90,9 @@ Stand: 21.11.2026 · Entwicklungsprototyp, keine Produktionsfreigabe
 - `mobile/scripts/offlineQueueRevocationIntegration.test.mjs` lädt jetzt `phase2ReplayAccessGate.mjs` und verwendet die **produktive** `authorizePendingReplay()` statt einer vereinfachten Testkopie. Damit prüfen Queue-Tests die reale Validierung der serverautorisierten Haushalts-Snapshots.
 - Zwei neue Regressionstests: fehlende `shared_entries`-Gruppe bei bestehender Haushaltsmitgliedschaft und doppelte `households`-ID. In beiden Fällen darf kein POST erfolgen und die Offline-Warteschlange bleibt unverändert.
 - **4/4 gezielte V8-Laufzeitprüfungen bestanden** gegen den echten `pendingSync.js`-Funktionskörper und die echte Gate-Funktion (gültig, unvollständig, doppelt, entzogen). **NOT_RUN:** vollständige Node-Testdateien, echte SQLite-/SecureStore-Persistenz, Backend-Integration und Gerätetests.
+
+## Kontentrennung bei Receipt-Recovery nach Modul-Neustart (21.11.2026)
+
+- Zwei neue Regressionstests in `mobile/scripts/offlineQueueRevocationIntegration.test.mjs` mit zwei synthetischen Konten und persistierten Mock-Stores: Nach Neustart darf `syncPending(ownerA)` nur `ownerA`-IDs beim Receipt-Endpunkt abfragen und weder SQLite-Zeile noch SecureStore-Payload von `ownerB` löschen.
+- Zweiter Test: Ein Receipt für `ownerB`, das bei einer Abfrage für `ownerA` zurückkommt, wird als unbekannte Bestätigung abgewiesen; beide Warteschlangen bleiben bestehen und es erfolgt kein POST.
+- **2/2 gezielte V8-Laufzeitprüfungen bestanden** gegen die produktive `pendingSync.js`- und `phase2ReplayAccessGate.mjs`-Logik. **NOT_RUN:** vollständige Node-Testdateien und echte Geräte-/SQLite-/SecureStore-Integration.
