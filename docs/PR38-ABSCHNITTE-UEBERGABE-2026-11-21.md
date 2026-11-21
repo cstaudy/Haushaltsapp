@@ -137,3 +137,13 @@ Stand: 21.11.2026. Arbeitsbranch: `plan/phase2-zentrale-speicherung-2026-11-20`.
 - **Grund:** Die bisherigen Sicherheitsregeln müssen nicht nur bei fehlerhaften Inventaren fail-closed sein, sondern auch zulässige Fälle korrekt behandeln. Beide Tests prüfen ausschließlich die lesende Vorschau.
 - **Ausführung:** Die beiden neuen Originaltests wurden hier **noch nicht ausgeführt**; frühere isolierte 25/25-Ergebnisse gelten nicht als Nachweis für diese neuen Tests oder für den aktuellen HEAD.
 - **Nächster Schritt:** Auf vollständigem Checkout unter Node 22+ `node --test mobile/src/phase3LocalFileRetention.test.mjs` ausführen, danach `node backend/phase2-check.cjs`; exakte HEAD-SHA, Exitcode und Logs ergänzen. Keine GitHub Actions, kein Render-Deployment.
+
+## Abschnitt A/C – Zeitstempelvalidierung im vollständigen Retention-Inventar (21.11.2026)
+
+**Status: Code und Original-Regressionstest committed; Testausführung ausstehend.**
+
+- `mobile/src/phase3LocalFileRetention.mjs`: `parseRemovalTimestamp()` bündelt die strikte UTC-Zeitstempelprüfung. Fremdhaushalts-Retention-Zeilen mit ungültigem oder fehlendem `removed_at` blockieren lokale Kandidaten mit `incomplete_retention` (Commit `c7c29d5`).
+- Für eigene Retention-Zeilen bleibt die vorhandene Diagnose `invalid_date` erhalten; nur fremde ungültige Zeitstempel werden als unvollständige Gesamtinventur gewertet (Commit `848820f`).
+- `mobile/src/phase3LocalFileRetention.test.mjs`: Original-Regression für `null`, ungültigen Text, unmögliches Datum und falsches ISO-Format in fremden Zeilen sowie die lokale Fehlerdiagnose ergänzt (Commit `82fb67e`).
+- **Verifikation:** `git ls-remote https://github.com/cstaudy/Haushaltsapp.git HEAD` im lokalen Container schlug erneut mit `Could not resolve host: github.com` fehl. Daher kein vollständiger Checkout und **kein** Originaltestlauf. Keine neuen Test-Erfolgszahlen behaupten.
+- **Nächster Schritt:** Originaltests und Backend-Checks in einem vollständigen Checkout unter Node 22+ ausführen; danach SQLite- und Geräteintegration. Keine GitHub Actions, kein Render-Deployment, kein Merge.
