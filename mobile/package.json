@@ -27,7 +27,8 @@
     "test:voice-query": "node --test src/voiceQueryRange.test.mjs src/nextCalendarDay.test.mjs scripts/voiceQueryWiring.test.mjs",
     "test:booking-date": "node --test src/bookingDate.test.mjs",
     "test:refresh-race": "node --test scripts/refreshRaceWiring.test.mjs scripts/householdSwitchRuntime.test.mjs",
-    "test:merchant-lookup": "node --test scripts/merchantLookupWiring.test.mjs"
+    "test:merchant-lookup": "node --test scripts/merchantLookupWiring.test.mjs",
+    "test:offline-core": "node --test scripts/refreshRaceWiring.test.mjs scripts/householdSwitchRuntime.test.mjs scripts/merchantLookupWiring.test.mjs scripts/buildPreflight.test.mjs scripts/localSetupCheck.test.mjs"
   },
   "dependencies": {
     "expo": "~54.0.0",
