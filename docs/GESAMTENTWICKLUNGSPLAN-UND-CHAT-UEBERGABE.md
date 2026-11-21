@@ -257,5 +257,12 @@ Stand: 21.11.2026 · **Entwicklungsprototyp; keine Freigabe für echte Finanzdat
 - **NOT_RUN:** regulärer Node-22-Testlauf und echte Expo-/React-Native-Gerätetests. [Kontenstatus](funktionen/konten.md).
 - Nächster Schritt: `cd mobile && npm run test:offline-rebase` in einem lokalen Checkout unter Node 22 ausführen; danach App-Neustart und beschädigte Test-Payloads auf Testgerät prüfen.
 
+## Kontenübergreifende Request-ID-Schreibsperre (21.11.2026)
+- `mobile/src/pendingSync.js`: neue globale In-Memory-Reservierung `activeRequestWrites` schützt identische SecureStore-Request-IDs bei gleichzeitigem `enqueuePending()` und `replacePending()` verschiedener Konten innerhalb derselben App-Laufzeit.
+- Zwei Regressionstests mit künstlich angehaltenem SecureStore-Schreibvorgang (paralleles Enqueue und Rebase gegen Fremdkonto).
+- **49/49 Prüfungen im isolierten V8-Harness bestanden** (45 Queue-Integrationstests, 4 statische UI-Checks).
+- **NOT_RUN:** regulärer Node-22-Testlauf, echte Expo-SQLite-/SecureStore- und Gerätetests. Die In-Memory-Sperre gilt nicht über Prozessgrenzen oder Neustarts hinweg. [Kontenstatus](funktionen/konten.md).
+- Nächster Schritt: dauerhafte kontenübergreifende Reservierung und Staging-Kollisionen unter realen SQLite-/SecureStore-Fehlergrenzen prüfen; `cd mobile && npm run test:offline-rebase` unter Node 22 auf einem Checkout ausführen.
+
 ## Nächster Schritt
 Dokumentation und Querverweise abschließend konsolidieren; dann die vollständige Node-/SQLite-/Backend-Suite auf einem verfügbaren Checkout ausführen. GitHub Actions erst nach tatsächlicher Kontingentprüfung und gezielter Workflow-Vereinfachung verwenden.
