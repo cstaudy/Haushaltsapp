@@ -36,3 +36,15 @@ test('household switch clears prior financial surfaces before selecting the next
   assert.ok(change.indexOf(statement)<change.indexOf('setHousehold(next)'),'reset must precede switch: '+statement);
  }
 });
+
+test('household switch discards selected IDs, unfinished drafts and opens neutral overview',()=>{
+ const start=app.indexOf('function changeHousehold(next)');
+ const end=app.indexOf('function navigate(next)',start);
+ const change=app.slice(start,end);
+ const reset=["resetEntryOperation();","resetTransferOperation();","setEntryAccount('none');","setEntryReceipt(null);","setMerchant(null);","setSearch('');","setAmount('');","setDescription('');","setEntryDate(date());","setTransferFrom('none');","setTransferTo('none');","setTransferAmount('');","setTransferNote('');","setSavingsSelected(null);","setSavingsSource('manual');","setSavingsDeposit('');","setDocumentEntry('none');","setPickedDocument(null);","setEditingAccount(null);","setEditingCost(null);","setEditingLoan(null);","setPage('overview');"];
+ assert.ok(start>=0&&end>start);
+ for(const statement of reset){
+  assert.ok(change.includes(statement),'missing reset: '+statement);
+  assert.ok(change.indexOf(statement)<change.indexOf('setHousehold(next)'),'reset after household switch: '+statement);
+ }
+});
