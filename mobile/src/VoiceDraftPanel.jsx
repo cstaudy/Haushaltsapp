@@ -55,7 +55,7 @@ export default function VoiceDraftPanel({onConfirmed}){
    <TextInput accessibilityLabel="Buchungsdatum" style={styles.input} value={date} onChangeText={setDate}/>
    <Text>Kategorie (optional)</Text>
    <TextInput accessibilityLabel="Kategorie" style={styles.input} value={category} onChangeText={setCategory}/>
-   <Pressable accessibilityRole="button" style={styles.button} onPress={confirm}><Text style={styles.buttonText}>Geprüften Vorschlag übergeben</Text></Pressable>
+   <Pressable accessibilityRole="button" style={styles.button} onPress={confirm}><Text style={styles.buttonText}>{typeof onConfirmed==='function'?'Geprüften Vorschlag übergeben':'Vorschlag prüfen (ohne Speichern)'}</Text></Pressable>
   </View>}
   {!!message&&<Text accessibilityRole="alert" style={styles.hint}>{message}</Text>}
  </View>;
