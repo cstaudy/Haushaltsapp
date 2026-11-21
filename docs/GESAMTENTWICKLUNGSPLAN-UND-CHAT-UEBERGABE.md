@@ -276,5 +276,11 @@ Stand: 21.11.2026 · **Entwicklungsprototyp; keine Freigabe für echte Finanzdat
 - **NOT_RUN:** regulärer Node-22-Testlauf und echte Expo-SQLite-/SecureStore-/Gerätetests. [Kontenstatus](funktionen/konten.md).
 - Nächster Schritt: `cd mobile && npm run test:offline-rebase` auf einem Node-22-Checkout ausführen und die Löschfehler an den gleichen Crash-Grenzen auf einem Testgerät überprüfen.
 
+## Temporäre Request-ID-Sperren bei Fehlern (21.11.2026)
+- Zwei neue Tests in `mobile/scripts/offlineQueueRevocationIntegration.test.mjs`: Nach fehlgeschlagenem SecureStore-Schreiben beim Enqueue wird die globale Laufzeitsperre freigegeben; nach fehlgeschlagenem Rebase ebenfalls, aber der dauerhafte SQLite-Cleanup-Auftrag schützt die Kennung weiterhin vor einem anderen Konto.
+- **55/55 Prüfungen im isolierten V8-Harness bestanden** (51 Queue-Integrationstests, 4 statische UI-Checks); keine produktive Codeänderung nötig.
+- **NOT_RUN:** regulärer Node-22-Testlauf und echte Expo-/Gerätetests. [Kontenstatus](funktionen/konten.md).
+- Nächster Schritt: `cd mobile && npm run test:offline-rebase` in einem Node-22-Checkout ausführen und Wiederherstellung, SQLite-Transaktionen sowie SecureStore-Löschfehler auf einem Testgerät verifizieren.
+
 ## Nächster Schritt
 Dokumentation und Querverweise abschließend konsolidieren; dann die vollständige Node-/SQLite-/Backend-Suite auf einem verfügbaren Checkout ausführen. GitHub Actions erst nach tatsächlicher Kontingentprüfung und gezielter Workflow-Vereinfachung verwenden.
