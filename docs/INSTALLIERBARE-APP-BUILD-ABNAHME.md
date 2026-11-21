@@ -25,8 +25,8 @@ Das Hauptprodukt ist eine **installierbare Android-/iPhone-App**, nicht die Brow
 
 ## Automatischer Offline-Vorcheck (neu; Testausführung noch offen)
 - Im vollständigen Checkout: `cd mobile && npm run check:build` (nur Node.js-Bordmittel, keine Installation und kein Cloud-Build). Meldet sechs Konfigurationsprüfungen als PASS/BLOCKED und beendet bei Blockern mit Exit-Code 1.
-- `npm run test:build` führt drei synthetische Unit-Tests des Vorchecks aus. **Diese Tests wurden hier noch nicht tatsächlich ausgeführt.**
-- Aufgrund des bekannten Dateibestands sind aktuell mindestens `lockfile`, `ios-bundle-id` und `ios-internal` BLOCKED. Der Vorcheck prüft **nicht**, ob ein Build tatsächlich funktioniert, ob die Signierung gültig ist oder ob die App auf Geräten sicher läuft.
+- `npm run test:build` führt vier synthetische Unit-Tests des Vorchecks aus. **Diese Tests wurden hier noch nicht tatsächlich ausgeführt.**
+- Die Lockdatei wird nicht nur auf Existenz geprüft: gültiges npm-Lockformat (v2+), Name, Version und direkte Abhängigkeiten müssen mit `package.json` übereinstimmen. Diese statische Prüfung ersetzt **nicht** `npm ci` oder eine Integritäts-/Sicherheitsprüfung aller aufgelösten Pakete.\n- Aufgrund des bekannten Dateibestands sind aktuell mindestens `lockfile`, `ios-bundle-id` und `ios-internal` BLOCKED. Der Vorcheck prüft **nicht**, ob ein Build tatsächlich funktioniert, ob die Signierung gültig ist oder ob die App auf Geräten sicher läuft.
 - Ein bestandener Konfigurationscheck ist nur eine notwendige Vorprüfung, **keine Build- oder Release-Freigabe**.
 
 ## Stufe A – reproduzierbare lokale Vorprüfung (ohne Cloud-Build)
