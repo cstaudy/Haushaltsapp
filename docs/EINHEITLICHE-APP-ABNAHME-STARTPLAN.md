@@ -105,3 +105,7 @@ Status **CODE_FOUND** bedeutet nur Quellcode-Nachweis, nicht funktionsfähige Ge
 - Neuer reiner Abgleich `mobile/src/voiceEntryCategory.mjs`: Groß-/Kleinschreibung und Rand-Leerzeichen werden ignoriert, aber nur **eine eindeutige, gültige Hauptkategorie** wird automatisch vorausgewählt. Bei fehlender oder doppelter Kategorie bleibt die Auswahl leer und eine sichtbare Meldung fordert die manuelle Auswahl (Commit `6961fa0`).
 - `mobile/App.js` zeigt die Warnung im echten Buchungsformular und entfernt sie nach manueller Kategorieauswahl bzw. beim Verlassen des Workflows (Commits `21087f7`, `bca3e3f`). Es bleibt bei ausdrücklichem Speichern.
 - Fünf Tests in `mobile/src/voiceEntryCategory.test.mjs` (Commit `dd701ce`), npm-Befehl `test:voice-category` (Commit `63b8030`). **Tatsächlich ausgeführt: 5/5 PASS, 0 FAIL** mit Node in lokal rekonstruierten Modul-/Testdateien. Vollständiger Expo-App- und Geräte-E2E-Test weiterhin NOT_RUN.
+
+## Navigations-Regressionstest nachgeholt (21.11.2026)
+- Die sieben Tests aus `mobile/scripts/appSurfaceAudit.test.mjs` wurden mit Node im lokalen synthetischen Testverzeichnis `/mnt/data/app-surface-run/mobile` ausgeführt. Dafür wurde die bereits auf dem Entwicklungsbranch vorhandene Menü-Reichweitenprüfung samt Testfall in die lokale Testkopie übernommen.
+- **Ergebnis: 7/7 PASS, 0 FAIL, Exit 0**. Einschließlich absichtlich unerreichbar gemachter Unterseite. Dies belegt die statische Testlogik, **nicht** einen vollständigen Checkout, einen Expo-Start oder die tatsächliche Erreichbarkeit jeder Seite auf dem Gerät.
