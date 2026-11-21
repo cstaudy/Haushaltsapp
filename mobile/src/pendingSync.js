@@ -217,6 +217,10 @@ async function recoverSecureCleanupUnlocked(owner){
   const active=await d.getFirstAsync('SELECT id FROM pending WHERE id=?',task.request_id);
   if(active)continue;
   await SecureStore.deleteItemAsync(secretKey(task.request_id));
+  // A crash may occur after the queue row is removed but before its conflict
+  // marker is deleted. Finish both metadata cleanups before releasing the
+  // durable receipt; otherwise the UI can display a phantom conflict.
+  await d.runAsync('DELETE FROM pending_conflicts WHERE owner=? AND request_id=?',owner,task.request_id);
   await d.runAsync('DELETE FROM pending_secure_cleanup WHERE owner=? AND request_id=?',owner,task.request_id);
  }
 }
