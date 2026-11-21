@@ -236,3 +236,8 @@ Stand: 21.11.2026 · Entwicklungsprototyp, keine Produktionsfreigabe
 
 - Neuer Integrationstest über den echten `syncPending()`-Einstiegspunkt: Zwei bereits bestätigte Offline-Requests, injizierter SQLite-Fehler beim Löschen der ersten Cleanup-Markierung. Erwartet wird ein strukturierter Fehler `kind: 'receipts'`, `sent: 0`, ein verbleibender aktiver Auftrag und **kein** neuer Server-Schreibzugriff. Nach simulierter neuer Modulinstanz bereinigt `syncPending()` den verwaisten ersten Auftrag und die zweite bestätigte Buchung vollständig ohne Replay.
 - **58/58 Prüfungen im isolierten V8-Harness bestanden** (54 Queue-Integrationstests, 4 statische UI-Wiring-Checks). **NOT_RUN:** regulärer Node-22-Testlauf und echte Expo-SQLite-/SecureStore-Gerätetests. Keine produktive Codeänderung erforderlich.
+
+## Kontenübergreifende Isolation bei teilweiser Receipt-Bereinigung (21.11.2026)
+
+- Neuer Queue-Integrationstest: Zwei bereits bestätigte Requests von Konto A, SQLite-Fehler beim Löschen der ersten Cleanup-Markierung und ein unabhängiger Request von Konto B. Nach simulierter neuer Modulinstanz darf die Receipt-Wiederherstellung von Konto B weder den Cleanup-Auftrag noch die aktive Restbuchung von Konto A entfernen. Erst die Wiederherstellung mit Konto A bereinigt beide bestätigten Requests; die Buchung von Konto B bleibt geschützt. Kein neuer Server-Schreibzugriff.
+- **59/59 Prüfungen im isolierten V8-Harness bestanden** (55 Queue-Integrationstests, 4 statische UI-Wiring-Checks). **NOT_RUN:** regulärer Node-22-Lauf und echte Expo-SQLite-/SecureStore-Gerätetests. Keine produktive Codeänderung erforderlich.
