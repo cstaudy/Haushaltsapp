@@ -102,3 +102,8 @@ Das Hauptprodukt ist eine **installierbare Android-/iPhone-App**, nicht die Brow
 | Store-Compliance und Freigabe | NOT_RUN | – |
 
 **Freigaberegel:** Kein öffentlicher Release und keine echten Finanzdaten, solange die relevanten Sicherheits-, Integritäts-, Geräte- und Wiederherstellungsprüfungen offen sind.
+
+## iPhone-Testprofil auf interne Verteilung korrigiert (21.11.2026)
+- `mobile/eas.json`: Profil `iphone-test` von `distribution: store` auf `distribution: internal` umgestellt (Commit `1bd39c7`). Das ist **nur eine Konfigurationsänderung**; keine EAS-Cloud-Build-Anfrage, keine Veröffentlichung, keine Signierung.
+- **Tatsächlich ausgeführt:** lokale Node-Build-Preflight-Testdatei aus rekonstruierter GitHub-Struktur → **13/13 PASS**. Zusätzlich Konfigurations-Vorcheck mit lokal rekonstruierter `package.json`, `app.json` und aktualisierter `eas.json` → **BLOCKED (Exit-Code 1)**: npm-Lockdatei fehlt und iOS-Bundle-ID ist nicht gesetzt; `ios-internal` jetzt PASS. Die lokal vorhandene Preflight-Skriptkopie hat einen älteren Detailtext, die geprüften Status-IDs entsprechen der GitHub-Implementierung.
+- **Wichtig:** kein Originalcheckout und kein `npm ci`, Expo-Start, APK/IPA oder Gerätetest. Apple-Bundle-ID und Signierung nur mit späterer bewusster Entscheidung festlegen.
