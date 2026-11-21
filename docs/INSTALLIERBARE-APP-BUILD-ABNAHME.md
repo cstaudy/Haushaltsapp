@@ -1,0 +1,43 @@
+# Installierbare App – Build- und Geräteabnahme
+
+Stand: 21.11.2026 · **NOT_RUN / keine APK oder IPA erstellt**
+
+## Zweck und Grenzen
+Das Hauptprodukt ist eine **installierbare Android-/iPhone-App**, nicht die Browser-Demo. Diese Anleitung beschreibt eine sichere Vorprüfung; sie belegt weder eine fertige Store-App noch eine erfolgreiche Synchronisierung. Nur Entwicklungsbranch `plan/phase2-zentrale-speicherung-2026-11-20`, fiktive Finanzdaten, keine Änderung an `main`. **Keine kostenpflichtigen Cloud-Builds, Store-Uploads oder Deployments ohne ausdrückliche Freigabe.**
+
+## Vorliegende Konfiguration (Quellcodeprüfung, keine Build-Bestätigung)
+- `mobile/app.json`: Expo-App `Haushaltsplaner`, Slug `haushaltsplaner`, Version `0.1.0`, Android-Paket `app.haushalt.planer`; keine explizite iOS-Bundle-ID.
+- `mobile/eas.json`: Profil `preview` setzt `distribution: internal` und Android-`buildType: apk`. Das beschreibt ein potenziell installierbares Android-Artefakt, **aber ein Build wurde nicht gestartet**.
+- `ios-simulator` ist für den Simulator, nicht für ein echtes iPhone. `iphone-test` verwendet aktuell `distribution: store`, also **kein** geeignetes Profil für die hier beabsichtigte interne iPhone-Geräteabnahme. iOS-Signing, Bundle-ID und geeignete interne Verteilung vor einem iPhone-Build gesondert planen.
+- `mobile/package.json`: Expo 54, React Native 0.81.5, `npm run test:voice`; die Vorschau ist textbasiert, ohne Mikrofon oder automatische Speicherung.
+
+## Stufe A – reproduzierbare lokale Vorprüfung (ohne Cloud-Build)
+1. Entwicklungsbranch vollständig auschecken, SHA und sauberen Arbeitsbaum protokollieren.
+2. `cd mobile && npm ci` ausführen; bei fehlender Lockdatei oder Installationsfehler **BLOCKED** dokumentieren, nicht blind Abhängigkeiten aktualisieren.
+3. `npm run test:voice` und vorhandene weitere lokale Testskripte ausführen. PASS/FAIL mit tatsächlichem Log festhalten.
+4. `npx expo start --clear` nur in einer ausdrücklich freigegebenen lokalen Entwicklungsumgebung ausführen; auf echtem Android/iPhone die 17 Fälle aus `docs/SPRACHEINGABE-EXPO-GERAETEABNAHME.md` durchführen.
+5. Expo Go ist **nur Entwicklungs-/Funktionsprüfung**, keine Prüfung einer installierten Standalone-App.
+
+## Stufe B – installierbarer Android-Testbuild (erst nach Freigabe)
+1. Paketkennung, Signierung, App-Icon, Berechtigungen, Backup-Verhalten und Datenschutzhinweise prüfen.
+2. Buildweg, mögliche Kosten, Zugangsdaten und Artefaktverteilung vorab explizit freigeben lassen. `eas build --platform android --profile preview` ist ein **möglicher späterer Befehl**, hier **nicht ausführen**.
+3. APK auf Testgerät installieren, App ohne Expo Go starten, App-Neustart/Offline-Verhalten, Datenspeicherung, Export/Restore und Negativfälle prüfen. Keine echten Finanzdaten.
+4. Crash- und Versionsprotokoll sowie Abnahmeergebnis festhalten. Ein grüner Build allein ist keine Produktfreigabe.
+
+## Stufe C – iPhone und Stores (gesonderte Freigabe)
+- Für echtes iPhone geeignete Bundle-ID, Apple-Signing, Geräteverteilung/TestFlight und Store-Voraussetzungen festlegen; das bestehende `iphone-test`-Profil nicht ungeprüft als internes Testprofil verwenden.
+- Android und iOS getrennt abnehmen. Vor Veröffentlichung: zwei echte Geräte, Zugriffstrennung, Sync-Konflikte, Backup/Restore, Datenschutz und Support.
+- Erst nach stabilem Release freiwillige, nicht manipulative Store-Bewertungen erwägen.
+
+## Abnahmeprotokoll
+| Prüfpunkt | Status | Nachweis |
+|---|---|---|
+| Vollständiger Originalcheckout + `npm ci` | NOT_RUN | – |
+| Original-`npm run test:voice` | NOT_RUN | – |
+| Expo-Start auf echtem Gerät | NOT_RUN | – |
+| Android-APK-Build und Installation ohne Expo Go | NOT_RUN | – |
+| iPhone-Testbuild und Installation | NOT_RUN | – |
+| Zwei-Geräte-Sync + Backup/Restore | NOT_RUN | – |
+| Store-Compliance und Freigabe | NOT_RUN | – |
+
+**Freigaberegel:** Kein öffentlicher Release und keine echten Finanzdaten, solange die relevanten Sicherheits-, Integritäts-, Geräte- und Wiederherstellungsprüfungen offen sind.
