@@ -59,3 +59,8 @@ Nur auf dem Entwicklungsbranch `plan/phase2-zentrale-speicherung-2026-11-20` und
 - Eine Abfrage mit verschiedenen expliziten Jahreszahlen (z. B. `Ausgaben November 2025 und 2026 anzeigen`) wird nun als `unknown / ambiguous_year` abgewiesen, statt das erste Jahr zu übernehmen. Eindeutige Abfragen bleiben unverändert.
 - Ein Regressionstest ergänzt; **18 Parser-Tests definiert**, der neue Test ist **NOT_RUN**. Letzter tatsächlich bestätigter Stand: **17/17 PASS** in lokal rekonstruierter Teststruktur.
 - Geräte- und Mikrofonabnahme V01–V17 weiterhin NOT_RUN; keine automatische Buchung.
+
+## Vollständiger lokaler Node-Testlauf der Sprachvorschau (21.11.2026)
+- **Tatsächlich ausgeführt**, Node v22.16.0, lokal aus den GitHub-Quelldateien rekonstruierte Teststruktur: `node --test src/voiceIntent.test.mjs src/voiceBookingConfirmation.test.mjs src/voicePreviewWiring.test.mjs src/voicePreviewMessages.test.mjs` → **30/30 PASS, 0 FAIL, Exit-Code 0**. Der zuletzt ergänzte Test für widersprüchliche Jahreszahlen ist darin enthalten.
+- Zusätzlich **tatsächlich ausgeführt**: `node --check` für Parser und Parser-Testdatei → Syntax OK. Der separate Build-Vorcheck wurde erneut ausgeführt: **13/13 PASS, Exit-Code 0**.
+- Dies sind Node-Unit-Tests aus **lokal rekonstruierten Dateien**, nicht aus einem vollständigen Originalcheckout; kein Expo-App-Start, keine Mikrofon-/Geräteabnahme. Die Gerätefälle V01–V17 bleiben **NOT_RUN**. Keine Buchung oder Speicherung.
