@@ -284,6 +284,12 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - **Reichweite:** gesamter aktuell im GitHub-Branch vorhandener `voiceIntent.test.mjs`-Testsatz auf manuell nachgebildeten aktuellen Dateien. **Kein Original-GitHub-Checkout**, keine Expo-/React-Native-Ausführung, keine Geräte-E2E-Prüfung, keine Speicherintegration.
 - Nächster Schritt: `voiceBookingConfirmation.test.mjs` mit diesem aktuellen Parserstand ebenfalls ausführen; danach Expo-App-Integration und Geräteprüfung. Keine produktive Freigabe.
 
+### V12 – Bestätigungslogik gegen aktuellen Sprachparser getestet (21.11.2026)
+- `mobile/src/voiceIntent.mjs`, `mobile/src/voiceBookingConfirmation.mjs` und `mobile/src/voiceBookingConfirmation.test.mjs` anhand der aktuellen GitHub-Inhalte lokal in `/mnt/data/haushaltsapp-voice-check/` rekonstruiert.
+- **Tatsächlich ausgeführt:** Node.js `v22.16.0`, `node --test /mnt/data/haushaltsapp-voice-check/voiceBookingConfirmation.test.mjs`: **5 bestanden, 0 fehlgeschlagen, 91,42 ms**. Enthält Bestätigungspflicht, Query-/Unknown-Ablehnung, ungültige Centbeträge, unmögliche Daten und Bestätigungsmarker.
+- **Grenzen:** kein vollständiger Originalcheckout, kein React-Native-UI-Test, kein Gerätetest, keine Datenbank-/Speicheranbindung. Weiterhin nur Entwicklungsprototyp.
+- Nächster Schritt: Expo-App-Integration ohne Buchungspersistenz, danach Geräte- und E2E-Tests vor jeder echten Speicheranbindung.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
