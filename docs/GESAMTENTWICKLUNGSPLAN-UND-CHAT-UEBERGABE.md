@@ -170,5 +170,11 @@ Stand: 21.11.2026 · **Entwicklungsprototyp; keine Freigabe für echte Finanzdat
 - **Bekannte Grenze:** Nach erfolgreichem SQLite-DELETE, aber gescheitertem SecureStore-DELETE, ist ein verwaister geschützter Payload möglich; keine atomare Transaktion über beide Speicher. Echte Geräte-Prozessabstürze und vollständige Node-Suite weiterhin **NOT_RUN**. [Kontenstatus](funktionen/konten.md).
 - Nächster Schritt: gezielte Behandlung/verifizierbare Bereinigung verwaister SecureStore-Payloads prüfen, ohne Queue-Inhalte oder fremde Konten zu gefährden; vollständige Node-22-Suite auf lokalem Checkout ausführen.
 
+## Sichtbarer SecureStore-Cleanup-Fehler nach Receipt (21.11.2026)
+- `mobile/src/pendingSync.js`: `removePending()` verschluckt SecureStore-Löschfehler nicht mehr; Receipt-Abgleich meldet strukturierten Fehler. SQLite-Zeile kann bereits gelöscht sein; verwaister geschützter Payload bleibt erhalten.
+- Neuer Integrationstest mit zwei synthetischen Konten, injiziertem SecureStore-Löschfehler und frischer Modulinstanz. **1/1 gezielte V8-Laufzeitprüfung bestanden**: Fehler sichtbar, fremdes Konto unberührt, kein POST.
+- **Bewusst kein automatisches Orphan-Sweeping** ohne belastbaren kontogebundenen Eigentumsnachweis. Vollständige Node-Suite und echte Geräte-Persistenzprüfungen **NOT_RUN**. [Kontenstatus](funktionen/konten.md).
+- Nächster Schritt: kontogebundene, absturzfeste Cleanup-Metadaten konzipieren und mit Tests absichern; Node-22-Suite lokal ausführen.
+
 ## Nächster Schritt
 Dokumentation und Querverweise abschließend konsolidieren; dann die vollständige Node-/SQLite-/Backend-Suite auf einem verfügbaren Checkout ausführen. GitHub Actions erst nach tatsächlicher Kontingentprüfung und gezielter Workflow-Vereinfachung verwenden.
