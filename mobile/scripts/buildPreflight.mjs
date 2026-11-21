@@ -4,9 +4,11 @@ import {readFileSync,existsSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {resolve,dirname} from 'node:path';
 
-export function checkBuildReadiness(root){
+export function checkBuildReadiness(root,{platform='all'}={}){
+ if(!['all','android','ios'].includes(platform))throw new RangeError('Unbekannte Plattform: '+platform);
  const findings=[];
- function add(id,ok,detail){findings.push({id,status:ok?'PASS':'BLOCKED',detail});}
+ const relevant=id=>platform==='all'||['lockfile','expo'].includes(id)||(platform==='android'?id.startsWith('android-'):id.startsWith('ios-'));
+ function add(id,ok,detail){if(relevant(id))findings.push({id,status:ok?'PASS':'BLOCKED',detail});}
  let pkg,expo,eas;
  try{
   pkg=JSON.parse(readFileSync(resolve(root,'package.json'),'utf8'));
@@ -37,7 +39,12 @@ export function checkBuildReadiness(root){
 const invoked=process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url);
 if(invoked){
  const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
- const result=checkBuildReadiness(root);
+ const platform=process.argv[2]??'all';
+ if(!['all','android','ios'].includes(platform)){
+  console.error('Aufruf: node scripts/buildPreflight.mjs [android|ios|all]');
+  process.exit(2);
+ }
+ const result=checkBuildReadiness(root,{platform});
  for(const x of result.findings)console.log(`[${x.status}] ${x.id}: ${x.detail}`);
  console.log(result.ready?'Konfiguration bereit für weitere Build-Prüfungen.':'Build-Vorprüfung BLOCKED: keine Build-Freigabe.');
  process.exitCode=result.ready?0:1;
