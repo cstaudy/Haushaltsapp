@@ -58,5 +58,10 @@ Stand: 21.11.2026 · **Entwicklungsprototyp; keine Freigabe für echte Finanzdat
 - **13/13 isolierte V8-Prüfungen tatsächlich bestanden**; originale Node-Suite und echte Dateisystem-/SQLite-Geräteabnahme **NOT_RUN**. Automatische Löschung **nicht** aktiviert.
 - Maßgeblicher Funktionsvertrag: [30-Tage-Aufbewahrung](funktionen/aufbewahrung-30-tage.md).
 
+## Sprache – nächster Funktionsbaustein (21.11.2026)
+- `mobile/src/voiceSpeechOutput.mjs`: rein lokale, bestätigungspflichtige Vorbereitung von Monatsausgabe- und Buchungshinweis-Texten, ohne Audio, Mikrofon, Netzwerk oder Datenbankzugriff.
+- `mobile/src/voiceSpeechOutput.test.mjs` und `npm run test:voice-output`; 9/9 isolierte V8-Funktionsprüfungen bestanden. Vollständige Node- und iOS-/Android-Audiotests **NOT_RUN**.
+- Echte Speech-to-Text-/Text-to-Speech-Geräteadapter, Berechtigungen und Start/Stop noch offen. [Aktueller Sprachvertrag](funktionen/sprache.md).
+
 ## Nächster Schritt
 Dokumentation und Querverweise abschließend konsolidieren; dann die vollständige Node-/SQLite-/Backend-Suite auf einem verfügbaren Checkout ausführen. GitHub Actions erst nach tatsächlicher Kontingentprüfung und gezielter Workflow-Vereinfachung verwenden.
