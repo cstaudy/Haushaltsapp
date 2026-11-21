@@ -37,3 +37,12 @@ Stand: 21.11.2026 · Entwicklungsprototyp, keine Produktionsfreigabe
 - `cd backend && npm run test:revocation` führt den Test gezielt aus; er ist auch im bestehenden `npm test` enthalten. Es werden **keine** mobilen Offline-Warteschlangen oder realen Nutzerdaten verwendet.
 - **Status: NOT_RUN.** Ein Checkout des Branches in der Ausführungsumgebung war wegen nicht erreichbarem GitHub-Host nicht möglich. Der Test ist implementiert, aber ein erfolgreiches Testergebnis darf nicht behauptet werden.
 - **Grenze:** Die Offline-Warteschlange wird hier als fiktive HTTP-Wiederholung modelliert, nicht als echte SecureStore-/SQLite-Outbox des Smartphones. Insbesondere müssen die unveränderte Aufbewahrung des fehlgeschlagenen Auftrags und die Wiederaufnahme nach Rechteänderungen separat mit dem mobilen Synchronisierungscode getestet werden. Ein 403 darf niemals zur automatischen Löschung der Warteschlange führen.
+
+## Mobile Offline-Warteschlange: Replay-Berechtigung (21.11.2026)
+
+- `mobile/src/phase2ReplayAccessGate.mjs` prüft einen **frischen Server-Snapshot** vor jeder erneuten Übertragung offener Buchungen. Alle im Stapel enthaltenen gemeinsamen Haushalte müssen im Snapshot eindeutig berechtigt sein; bei unvollständiger Antwort, Netzwerkfehler oder fehlender Mitgliedschaft wird der **gesamte Stapel vor der Übertragung** gestoppt. Keine alten Cache-Mitgliedschaften als Freigabe verwenden.
+- `mobile/src/pendingSync.js`: Der Gate-Aufruf ist in `syncPending()` eingebunden. Bei Sperre bleibt die Queue erhalten; bestätigte frühere Aufträge werden weiterhin nur über die vorhandene sichere Receipt-Wiederherstellung abgeglichen. **Kein automatisches Löschen oder Umschreiben** von Finanzdaten.
+- `mobile/src/SharedHouseholds.js`: Nach 403 wird die automatische Vordergrund-Wiederholung für den angemeldeten Nutzer ausgesetzt; eine explizite manuelle Wiederholung prüft den Server erneut. Kontoabmeldung setzt diese Sperre zurück.
+- `mobile/src/phase2ReplayAccessGate.test.mjs`; `cd mobile && npm run test:replay-access`.
+- **7/7 isolierte V8-Funktionsprüfungen bestanden**; vollständige Node-/Expo-/SQLite-/SecureStore-/Gerätetests **NOT_RUN**.
+- **Grenze:** Die Autorisierung ist ein Vorabcheck, kein atomarer Server-Lock. Der Server muss jede Buchung unabhängig und zum Schreibzeitpunkt prüfen. Wenn Berechtigungen während des Uploads widerrufen werden, kann die bereits erfolgreich gesendete Teilmenge bestehen bleiben; der Rest bleibt in der Queue. Den echten 403-/Offline-/Neustart-Fall mit zwei Geräten prüfen.
