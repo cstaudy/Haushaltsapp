@@ -50,6 +50,7 @@ const [bookingJournal,setBookingJournal]=useState([]);
 const [storageAuditReport,setStorageAuditReport]=useState(null);
 const [storageAuditBusy,setStorageAuditBusy]=useState(false);
 const storageAuditBusyRef=useRef(false);
+const storageAuditGenerationRef=useRef(0);
 const [documentPreview,setDocumentPreview]=useState(null),[storedDocuments,setStoredDocuments]=useState([]),[receiptExpenses,setReceiptExpenses]=useState([]),[documentEntry,setDocumentEntry]=useState('none');
 const [pickedDocument,setPickedDocument]=useState(null),[loanTerm,setLoanTerm]=useState(''),[loanInterest,setLoanInterest]=useState(''),[loanStart,setLoanStart]=useState('');
 const [documentType,setDocumentType]=useState('receipt');
@@ -171,6 +172,7 @@ async function inspectLocalStorage(){
  // Prevent overlapping filesystem checks and stale out-of-order results.
  if(storageAuditBusyRef.current)return;
  storageAuditBusyRef.current=true;
+ const auditGeneration=++storageAuditGenerationRef.current;
  setStorageAuditBusy(true);
  setStorageAuditReport(null);
  try{
@@ -257,9 +259,10 @@ async function inspectLocalStorage(){
     }
    }
   }
+  if(auditGeneration!==storageAuditGenerationRef.current)return;
   setStorageAuditReport({householdId:household,text:
    (folderWarning?'WARNUNG: '+folderWarning+'\\n':'')+'Dateien: '+storageCountLabel(audit.files_found,directoryStatus)+'\\nIn der Datenbank referenziert: '+audit.referenced_files+'\\nOhne Datenbankeintrag: '+storageCountLabel(audit.unreferenced.length,directoryStatus)+'\\nReferenz ohne Datei: '+storageCountLabel(audit.missing.length,directoryStatus)+'\\nMit SHA-256: '+audit.hashed_documents+'\\nOhne SHA-256: '+audit.unhashed_documents+'\\nUngültige Dateipfade: '+audit.invalid_references.length+'\\nHaushaltsfremde Dateipfade: '+audit.foreign_references.length+'\\n30-Tage-Frist erreicht (nur Vorschau): '+storageCountLabel(retentionReport.eligible.length,directoryStatus)+'\\nNoch in Aufbewahrung: '+storageCountLabel(retentionReport.waiting.length,directoryStatus)+'\\nGesperrte Aufräumfälle: '+storageCountLabel(retentionReport.blocked.length,directoryStatus)+'\\nJournalprüfung: '+cleanupSummary+'\\n\\nEs wurde nichts verändert. Automatisches Löschen ist noch nicht aktiviert.'});
- }catch(e){Alert.alert('Speicherprüfung',e.message)}
+ }catch(e){if(auditGeneration===storageAuditGenerationRef.current)Alert.alert('Speicherprüfung',e.message)}
  finally{storageAuditBusyRef.current=false;setStorageAuditBusy(false)}
 }
 async function inspectOrphanReceipts(){
@@ -314,11 +317,17 @@ async function saveSavingsGoal(){const parseOptional=s=>s.trim()?parseCents(s):0
 async function saveSavingsDeposit(){const cents=parseCents(savingsDeposit);if(!savingsSelected||!cents)return Alert.alert('Einzahlung','Bitte ein Sparziel und einen positiven Betrag wählen.');try{if(savingsSource==='manual')await addSavingsDeposit(household,savingsSelected,cents,date());else await transferToSavingsGoal(household,Number(savingsSource),savingsSelected,cents,date());setSavingsDeposit('');await refresh();Alert.alert('Gespeichert',savingsSource==='manual'?'Einzahlung erfasst – ohne Kontostandsänderung.':'Übertrag erfasst – Quellkonto wurde vermindert, Sparziel erhöht. Keine Haushaltsausgabe.')}catch(e){Alert.alert('Einzahlung',e.message)}}
 function confirmSavingsReversal(item){Alert.alert('Einzahlung zurücknehmen',eur(item.amount_cents)+' vom '+item.booked_on+' für '+item.goal_name+' zurücknehmen? '+(item.source_account_id!=null?'Der Betrag wird dem damaligen Quellkonto wieder gutgeschrieben.':'Es wird kein Konto verändert.'),[{text:'Abbrechen',style:'cancel'},{text:'Zurücknehmen',style:'destructive',onPress:async()=>{try{await reverseSavingsDeposit(household,item.id);await refresh()}catch(e){Alert.alert('Rücknahme',e.message)}}}])}
 async function startDemo(){try{const demoId=await ensureDemoHousehold();const db=await getDb();setHouseholds(await db.getAllAsync('SELECT * FROM households ORDER BY id'));setHousehold(demoId);navigate('overview');Alert.alert('Demo bereit','Du bist jetzt im lokalen Beispielhaushalt. Alle Beträge sind erfunden. Du kannst oben jederzeit wieder deinen eigenen Haushalt auswählen.')}catch(e){Alert.alert('Demo konnte nicht gestartet werden',e.message)}}
+function changeHousehold(next){
+ // Invalidate an in-flight storage audit, including A → B → A switches.
+ storageAuditGenerationRef.current++;
+ setStorageAuditReport(null);
+ setHousehold(next);
+}
 function navigate(next){setPage(next)}
 if(!ready)return <SafeAreaView style={styles.root}><Text>Lade Haushaltsplaner …</Text></SafeAreaView>;
 return <SafeAreaView style={styles.root}><StatusBar style="auto"/><ScrollView key={page} style={styles.scroll} contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
 <Text style={styles.title}>Meine Finanzen</Text>
-<Chips items={households.map(h=>[h.id,h.name])} value={household} onChange={setHousehold}/>
+<Chips items={households.map(h=>[h.id,h.name])} value={household} onChange={changeHousehold}/>
 {subPages.includes(page)&&<Pressable accessibilityRole="button" onPress={()=>navigate('more')}><Text style={styles.link}>‹ Zurück zu Mehr</Text></Pressable>}
 {page==='overview'&&<>
 <View style={styles.hero}><Text style={styles.heroEyebrow}>Deine erfassten Kontostände</Text><Text style={styles.heroAmount}>{eur(accounts.reduce((s,a)=>s+a.balance_cents,0))}</Text><Text style={styles.heroNote}>Manueller Stand · keine Live-Bankverbindung</Text><Pressable accessibilityRole="button" onPress={()=>navigate('accounts')} style={styles.heroLink}><Text style={styles.heroLinkText}>Konten ansehen  ›</Text></Pressable></View>
