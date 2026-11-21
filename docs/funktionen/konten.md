@@ -139,3 +139,10 @@ Stand: 21.11.2026 · Entwicklungsprototyp, keine Produktionsfreigabe
 - `mobile/src/pendingSync.js` verhindert in `enqueuePending()` und `replacePending()` die Wiederverwendung einer `request_id`, solange `pending_secure_cleanup` einen offenen Auftrag für diese Kennung enthält. Die Sperre ist kontenübergreifend, weil sowohl SQLite-Primärschlüssel als auch SecureStore-Schlüssel global an der Request-ID hängen.
 - Zwei neue Regressionstests: neues Enqueue mit bereits reservierter Kennung darf den verwaisten geschützten Payload nicht überschreiben; ein anderes Konto darf die Kennung ebenfalls nicht erneut verwenden.
 - **31/31 Tests der Integrationstestdatei im isolierten V8-Harness bestanden**. **NOT_RUN:** regulärer Node-22-Testlauf und echte Expo-SQLite-/SecureStore-Gerätetests.
+
+## Manuelles Rebase: dauerhafter Cleanup-Auftrag für alte Kennung (21.11.2026)
+
+- `mobile/src/pendingSync.js` `replacePending()` legt jetzt **innerhalb der SQLite-Transaktion** einen kontogebundenen `pending_secure_cleanup`-Auftrag für die alte `request_id` an, prüft dessen Eigentümer und entfernt erst danach die alte Queue-Zeile. Nach der Transaktion erfolgt die geschützte Bereinigung über `recoverSecureCleanupUnlocked(owner)` statt über ein stillschweigend ignoriertes SecureStore-DELETE.
+- Zusätzlich wird die neue Request-ID auch innerhalb der Rebase-Transaktion auf einen noch offenen Cleanup-Auftrag geprüft.
+- Zwei neue Tests: SecureStore-Löschfehler nach Rebase erhält den alten Cleanup-Auftrag und kann nach Modul-Neustart nachgeholt werden; fremder Cleanup-Auftrag für die alte ID verhindert den SQLite-Tausch.
+- **33/33 Tests der Integrationstestdatei im isolierten V8-Harness bestanden.** **NOT_RUN:** regulärer Node-22-Testlauf und reale Expo-SQLite-/SecureStore-Gerätetests. Die vereinfachte Mock-Transaktion prüft nicht das tatsächliche Rollback-Verhalten von Expo SQLite.
