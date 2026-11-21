@@ -607,6 +607,10 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - **13/13 PASS**: `voiceQueryRange.test.mjs` (7) und `nextCalendarDay.test.mjs` (6) in lokal rekonstruiertem Node-v22.16.0-Testverzeichnis. Die restlichen statischen Wiring-Tests sind **NOT_RUN**. Keine Expo-/SQLite-/Geräteabnahme. Abnahmeplan aktualisiert (Commit `1bf7f2b`).
 - Nur Entwicklungsbranch; kein Merge, kein Cloud-Build, keine Veröffentlichung.
 
+### V73 – Datumsvalidierung für Sprache und manuelle Buchung vereinheitlicht (21.11.2026)
+- `mobile/src/voiceBookingConfirmation.mjs` nutzt `validBookingDate` aus `bookingDate.mjs`, damit Sprachbestätigung und Buchungsformular dieselben Grenzen (1900–2100, reale Monatslängen) prüfen (Commit `4efb3e3`). `mobile/src/voiceBookingConfirmation.test.mjs` um Grenzfallprüfungen ergänzt (Commit `b831125`). **Tests NOT_RUN**, Expo-/SQLite-/Geräte-E2E offen.
+- Abnahmeplan aktualisiert (Commit `85ba5b6`). Nur Entwicklungsbranch, kein Merge, kein Cloud-Build, keine Veröffentlichung.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
