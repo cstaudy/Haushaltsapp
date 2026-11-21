@@ -100,3 +100,13 @@ Stand: 21.11.2026. Arbeitsbranch: `plan/phase2-zentrale-speicherung-2026-11-20`.
 - `mobile/src/phase3LocalFileRetention.test.mjs`: Regression für Traversal, Großbuchstaben, unerlaubte Erweiterung, eingebettete Traversal-Sequenz und Nullbyte. Commit `6b7cde7`.
 - Lokale isolierte Prüfung des aktualisierten Moduls mit eigenständigem Testskript: `node --check` erfolgreich; `node --test /mnt/data/haushaltsapp_targeted_tests/targeted.test.mjs` → **18/18 bestanden, Exitcode 0**, Node.js v22.16.0. **Nicht** die vollständige Original-Repo-Suite.
 - **Nächster Schritt:** vollständige Originaltests aus einem verifizierten PR-38-Checkout ausführen, inklusive SQLite-Integration und Geräteprüfung. Keine GitHub Actions, kein Render-Deployment.
+
+## Abschnitt B – Busy-State beim Haushaltswechsel (21.11.2026)
+
+**Status: Implementiert, Quelltext-Regression ergänzt, Originaltests/Gerätetest noch nicht ausgeführt.**
+
+- `mobile/App.js`: `changeHousehold(next)` entwertet die laufende Audit-Generation und setzt `storageAuditBusyRef` sowie `storageAuditBusy` zurück, sodass Haushalt B unmittelbar eine neue Prüfung starten kann. Commit `5d0a161`.
+- Das `finally` von `inspectLocalStorage()` setzt Busy-Zustände nur zurück, wenn seine Generation noch aktuell ist. So kann der verspätete Abschluss von Audit A nicht den Busy-Zustand eines laufenden Audits B löschen.
+- `mobile/src/phase3StorageAuditGeneration.test.mjs`: Quelltext-Regression für beide Schutzmechanismen ergänzt. Commit `0d2e331`.
+- **Tests:** Diese neue Regression und die vollständige App-Suite wurden in diesem Abschnitt **nicht ausgeführt**. Kein Nachweis einer realen UI-/Geräteausführung.
+- **Nächster Schritt:** Auf vollständigem Checkout `node --test mobile/src/phase3StorageAuditGeneration.test.mjs` ausführen und auf einem Testgerät A→B→A während einer laufenden Speicherprüfung erproben; Fehlermeldung, Busy-Anzeige und neueren Bericht prüfen.
