@@ -54,3 +54,8 @@ Nur auf dem Entwicklungsbranch `plan/phase2-zentrale-speicherung-2026-11-20` und
 - Textvorschau verwirft nun widersprüchliche Betragsangaben wie `12,34 Euro und 56 Cent ausgegeben` oder `12.50 € 20 Cent erhalten` mit `ambiguous_amount`, statt zusätzliche Cent-Angaben zu ignorieren. `12 Euro und 34 Cent` bleibt erlaubt.
 - **Tatsächlich ausgeführt**: `node --test /mnt/data/haushalts-voice-current/src/voiceIntent.test.mjs` in einer aus GitHub-Quelldateien lokal rekonstruierten Teststruktur, Node v22.16.0 → **17/17 PASS, 0 FAIL**. Kein vollständiger Originalcheckout, kein Mikrofon-/Gerätetest; V01–V17 bleiben NOT_RUN.
 - Keine Speicherung, keine automatische Buchung, keine Freigabe für echte Nutzerdaten.
+
+## Mehrdeutige Jahreszahlen in Auswertungsanfragen (21.11.2026)
+- Eine Abfrage mit verschiedenen expliziten Jahreszahlen (z. B. `Ausgaben November 2025 und 2026 anzeigen`) wird nun als `unknown / ambiguous_year` abgewiesen, statt das erste Jahr zu übernehmen. Eindeutige Abfragen bleiben unverändert.
+- Ein Regressionstest ergänzt; **18 Parser-Tests definiert**, der neue Test ist **NOT_RUN**. Letzter tatsächlich bestätigter Stand: **17/17 PASS** in lokal rekonstruierter Teststruktur.
+- Geräte- und Mikrofonabnahme V01–V17 weiterhin NOT_RUN; keine automatische Buchung.
