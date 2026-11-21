@@ -49,6 +49,7 @@ async function db(){
  if(!connection){connection=SQLite.openDatabaseAsync('haushaltsapp_pending_dev.db').then(async d=>{
   await d.execAsync('CREATE TABLE IF NOT EXISTS pending(id TEXT PRIMARY KEY, owner TEXT NOT NULL, kind TEXT NOT NULL, household_id TEXT, payload TEXT NOT NULL, created_at TEXT NOT NULL)');
   await d.execAsync('CREATE TABLE IF NOT EXISTS pending_conflicts(request_id TEXT PRIMARY KEY, owner TEXT NOT NULL, kind TEXT NOT NULL)');
+  await d.execAsync('CREATE TABLE IF NOT EXISTS pending_secure_cleanup(request_id TEXT PRIMARY KEY, owner TEXT NOT NULL)');
   return d;
  }).catch(e=>{connection=null;throw e})}
  return connection;
@@ -145,9 +146,31 @@ export async function replacePending(owner,oldId,kind,householdId,payload){
  }finally{activeReplacements.delete(owner);notifyOwnerIdle(owner)}
 }
 export async function listPending(owner,{readOnly=false}={}){const d=await db();const rows=await d.getAllAsync('SELECT * FROM pending WHERE owner=? ORDER BY created_at,id',owner);return Promise.all(rows.map(async r=>({...r,payload:await readPayload(r,{readOnly})})))}
-export async function removePending(owner,id){const d=await db();const result=await d.runAsync('DELETE FROM pending WHERE owner=? AND id=?',owner,id);await d.runAsync('DELETE FROM pending_conflicts WHERE owner=? AND request_id=?',owner,id);// Do not silently hide a protected-storage cleanup failure: SQLite is already
- // acknowledged, but the orphan must be surfaced for diagnosis, not guessed away.
- if(result.changes)await SecureStore.deleteItemAsync(secretKey(id));}
+// A durable, owner-bound cleanup receipt is written BEFORE removing the SQLite
+// queue row. A crash between SQLite deletion and SecureStore cleanup is recoverable.
+async function recoverSecureCleanupUnlocked(owner){
+ const d=await db();
+ const tasks=await d.getAllAsync('SELECT request_id FROM pending_secure_cleanup WHERE owner=?',owner);
+ for(const task of tasks){
+  // Never delete a protected payload while its queue row still exists, even if
+  // the cleanup receipt was left behind by a crash before SQLite deletion.
+  const active=await d.getFirstAsync('SELECT id FROM pending WHERE id=?',task.request_id);
+  if(active)continue;
+  await SecureStore.deleteItemAsync(secretKey(task.request_id));
+  await d.runAsync('DELETE FROM pending_secure_cleanup WHERE owner=? AND request_id=?',owner,task.request_id);
+ }
+}
+export async function removePending(owner,id){
+ const d=await db();
+ const existing=await d.getFirstAsync('SELECT id FROM pending WHERE id=? AND owner=?',id,owner);
+ if(!existing)return;
+ // Keep the cleanup receipt if any later step fails. It is scoped to the
+ // original owner, so another account can never sweep this request.
+ await d.runAsync('INSERT OR IGNORE INTO pending_secure_cleanup(request_id,owner) VALUES(?,?)',id,owner);
+ await d.runAsync('DELETE FROM pending WHERE owner=? AND id=?',owner,id);
+ await d.runAsync('DELETE FROM pending_conflicts WHERE owner=? AND request_id=?',owner,id);
+ await recoverSecureCleanupUnlocked(owner);
+}
 // Metadata only: safe to display an offline count without decrypting financial payloads.
 // Phase 2: atomic, read-only conflict review of the current outbox.
 // Reserve the existing per-owner lock before any async SQLite/SecureStore access.
@@ -284,6 +307,7 @@ export async function reconcilePending(owner,personalEntries,householdEntriesByI
 
 async function reconcileReceiptsUnlocked(owner,api){
  await recoverStagedUnlocked(owner);
+ await recoverSecureCleanupUnlocked(owner);
  // Recover committed writes whose HTTP response was lost (including PATCH and DELETE).
  // Only the authenticated user's committed request IDs are acknowledged by the server.
  const pending=await listPending(owner);
