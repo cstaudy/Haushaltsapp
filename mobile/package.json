@@ -23,7 +23,8 @@
     "test:local-setup": "node --test scripts/localSetupCheck.test.mjs",
     "test:startup-recovery": "node --test scripts/startupRecovery.test.mjs",
     "test:voice-entry": "node --test scripts/voiceEntryHandoff.test.mjs",
-    "test:voice-category": "node --test src/voiceEntryCategory.test.mjs"
+    "test:voice-category": "node --test src/voiceEntryCategory.test.mjs",
+    "test:voice-query": "node --test src/voiceQueryRange.test.mjs"
   },
   "dependencies": {
     "expo": "~54.0.0",
