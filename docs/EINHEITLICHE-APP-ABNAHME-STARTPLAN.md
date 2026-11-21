@@ -75,3 +75,8 @@ Status **CODE_FOUND** bedeutet nur Quellcode-Nachweis, nicht funktionsfähige Ge
 - Der Strukturcheck prüft jetzt zusätzlich, dass **alle 14 Unterseiten über das gemeinsame Menü „Mehr“ verlinkt sind** und keine doppelten Menü-IDs vorliegen (Commit `5f99285`). Damit wird eine Lücke zwischen vorhandenem Code und tatsächlicher Menü-Navigation statisch überprüfbar.
 - Regressionstest für eine absichtlich nicht erreichbare Unterseite ergänzt (Commits `6c95740`, `873f661`). Insgesamt nun **sieben** synthetische Testfälle.
 - **Neue Tests NOT_RUN**; bisheriger 6/6-Erfolg bezieht sich nur auf die vorherige Version des Prüfskripts. Ein statisch verlinktes Menü ist kein Nachweis, dass Navigation und Funktion auf dem Handy laufen.
+
+## Erste direkte Funktionskorrektur: Zeitraumfilter (21.11.2026)
+- **Realer App-Fehler behoben:** `mobile/App.js` initialisierte benutzerdefinierte und angewendete Zeiträume bisher starr mit `2026-11-01` bis `2026-11-30`. Jetzt liefert `mobile/src/currentMonthRange.mjs` den **aktuellen lokalen Kalendermonat** des Geräts (Commits `1ba9008`, `f78591f`). Das vermeidet veraltete Startfilter nach dem Monatswechsel.
+- Fünf Tests in `mobile/src/currentMonthRange.test.mjs` für November, Schaltjahr-Februar, normales Februar, Dezember und ungültiges Datum (Commit `1119874`). `npm run test:month-range` ergänzt (Commit `83fa07f`).
+- **Tatsächlicher Testlauf:** Node v22.16.0, lokal aus den neuen Quelldateien rekonstruiert: **5/5 PASS, 0 FAIL, Exit 0**. Kein vollständiger Expo-App-Start, keine SQLite- oder Geräte-E2E-Abnahme. Zeitraumfilter auf dem Handy weiterhin NOT_RUN.
