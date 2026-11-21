@@ -529,6 +529,10 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - GitHub-Quellcodeinventur: 5 Haupttabs und 14 Unterseiten in `mobile/App.js` gefunden; `database.js`, `SharedHouseholds.js`, `receiptFiles.js` exemplarisch vorhanden. **Vollständiger Check auf Originalcheckout noch NOT_RUN**, keine Behauptung einer laufenden App. Startplan ergänzt (Commit `325458e`).
 - Nächster Schritt: Originalcheckout, `npm run check:app-surface` tatsächlich ausführen, dann Expo-App starten und reale Geräteabnahme vorbereiten. npm-Lockdatei fehlt weiter; kein Build/Deploy, `main` unverändert.
 
+### V56 – Strukturcheck gegen Fehlkonfigurationen abgesichert (21.11.2026)
+- Sechs neue, synthetische Node-Regressionstests für den kanonischen App-Strukturcheck in `mobile/scripts/appSurfaceAudit.test.mjs` (Commit `4b1778e`): vollständige Navigation/Imports, fehlender Import, nicht deklarierte Paketabhängigkeit, fehlender Tab, fehlender Renderzweig, fehlende Paketdatei.
+- `npm run test:app-surface` ergänzt (Commit `157187e`), Abnahmeplan aktualisiert (Commit `1286b42`). **Tests NOT_RUN**; kein vollständiger Originalcheckout und kein App-Start. Nächster Schritt: sechs Tests und `npm run check:app-surface` tatsächlich auf Originalcheckout ausführen, Befunde beheben, dann Expo-Gerätetest. Kein Build/Deploy, keine Kosten, `main` unverändert.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
