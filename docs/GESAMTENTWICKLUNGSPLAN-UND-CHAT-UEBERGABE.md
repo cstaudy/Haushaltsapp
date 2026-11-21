@@ -116,5 +116,11 @@ Stand: 21.11.2026 · **Entwicklungsprototyp; keine Freigabe für echte Finanzdat
 - **NOT_RUN:** Kein vollständiger Node-/Expo-/SQLite-/SecureStore-/Gerätetest durchgeführt; alle Testkonten und Finanzdaten sind synthetisch.
 - Nächster Schritt: Test in Node-22-Umgebung ausführen, anschließend Absturz nach Server-Commit vor Antwort und Wiederanlauf auf realen Geräten prüfen. [Kontenstatus](funktionen/konten.md).
 
+## Absturz nach Commit / verlorene Serverantwort (21.11.2026)
+- Mobile `scripts/offlineQueueRevocationIntegration.test.mjs`: Commit trotz verlorener Antwort, sichere Receipt-Wiederherstellung ohne erneuten POST, Receipt-Ausfall und ungültige Receipt-ID. `npm run test:lost-response`.
+- Backend `lost-response-idempotency.test.js`: echte lokale HTTP-/SQLite-Integration mit identischer `request_id`, unveränderter Buchung bei verändertem Payload und Receipt-Abfrage. `npm run test:lost-response`, in Backend-`npm test`.
+- **NOT_RUN:** Kein vollständiger Node-/SQLite-/Expo-/Gerätetest ausgeführt; nur synthetische Daten.
+- Nächster Schritt: beide Tests lokal mit Node 22 ausführen und danach Prozessabsturz/Neustart auf Gerät prüfen. [Kontenstatus](funktionen/konten.md).
+
 ## Nächster Schritt
 Dokumentation und Querverweise abschließend konsolidieren; dann die vollständige Node-/SQLite-/Backend-Suite auf einem verfügbaren Checkout ausführen. GitHub Actions erst nach tatsächlicher Kontingentprüfung und gezielter Workflow-Vereinfachung verwenden.
