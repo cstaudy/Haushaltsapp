@@ -152,3 +152,16 @@ test('camera, photo and document picker results from a previous household are di
   assert.match(body,/catch\(e\)\{if\(reportGenerationRef\.current!==selectionGeneration\)return;Alert\.alert\(/);
  }
 });
+
+test('demo activation reports success only if household switching was accepted',()=>{
+ const demoStart=app.indexOf('async function startDemo()');
+ const switchStart=app.indexOf('function changeHousehold(next)',demoStart);
+ const switchEnd=app.indexOf('function navigate(next)',switchStart);
+ const demo=app.slice(demoStart,switchStart);
+ const change=app.slice(switchStart,switchEnd);
+ assert.match(demo,/if\(!changeHousehold\(demoId\)\)return;/);
+ assert.ok(demo.indexOf('if(!changeHousehold(demoId))return;')<demo.indexOf("Alert.alert('Demo bereit'"));
+ assert.match(change,/if\(next===household\)return true;/);
+ assert.match(change,/Ein Finanzvorgang wird noch gespeichert[\s\S]*?return false;/);
+ assert.match(change,/setHousehold\(next\);\s*return true;/);
+});
