@@ -225,5 +225,11 @@ Stand: 21.11.2026 · **Entwicklungsprototyp; keine Freigabe für echte Finanzdat
 - **NOT_RUN:** regulärer Node-22-Lauf, echte SQLite-/SecureStore-Integration und Gerätetests. Persistierte widersprüchliche Marker bleiben absichtlich erhalten und erfordern Prüfung. [Kontenstatus](funktionen/konten.md).
 - Nächster Schritt: Node-22-Testlauf auf Checkout und reale App-Neustarts/Transaktionsfehler auf Testgerät verifizieren; keine Actions/Deployments ohne Freigabe.
 
+## Rebase-SecureStore-Fehler nach Modul-Neustart getestet (21.11.2026)
+- `mobile/scripts/offlineQueueRevocationIntegration.test.mjs` deckt nun auch den SecureStore-Schreibfehler vor SQLite-Tausch und den SecureStore-Löschfehler nach erfolgreichem SQLite-Tausch ab; beide werden mit frischer Modulinstanz und persistenten Mock-Stores geprüft.
+- **41/41 Tests der Integrationstestdatei im isolierten V8-Harness bestanden.** **NOT_RUN:** regulärer Node-22-Testlauf, reale Expo-SQLite-/SecureStore-Integration und Gerätetests. [Kontenstatus](funktionen/konten.md).
+- Wichtiger Folgepunkt: Ein post-commit SecureStore-Löschfehler wird als `replacePending()`-Fehler sichtbar, obwohl der SQLite-Tausch bereits abgeschlossen ist. Aufrufer-/UI-Verhalten auf mehrdeutige Rebase-Ergebnisse prüfen und Queue-Zustand erneut laden.
+- Nächster Schritt: regulären Node-22-Testlauf im Checkout durchführen und anschließend das UI-Verhalten bei mehrdeutigen post-commit Fehlern absichern.
+
 ## Nächster Schritt
 Dokumentation und Querverweise abschließend konsolidieren; dann die vollständige Node-/SQLite-/Backend-Suite auf einem verfügbaren Checkout ausführen. GitHub Actions erst nach tatsächlicher Kontingentprüfung und gezielter Workflow-Vereinfachung verwenden.
