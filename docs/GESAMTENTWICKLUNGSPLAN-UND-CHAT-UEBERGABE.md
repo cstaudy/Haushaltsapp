@@ -63,5 +63,10 @@ Stand: 21.11.2026 · **Entwicklungsprototyp; keine Freigabe für echte Finanzdat
 - `mobile/src/voiceSpeechOutput.test.mjs` und `npm run test:voice-output`; 9/9 isolierte V8-Funktionsprüfungen bestanden. Vollständige Node- und iOS-/Android-Audiotests **NOT_RUN**.
 - Echte Speech-to-Text-/Text-to-Speech-Geräteadapter, Berechtigungen und Start/Stop noch offen. [Aktueller Sprachvertrag](funktionen/sprache.md).
 
+## OCR und Belegfotos – Funktionsbaustein (21.11.2026)
+- `mobile/src/receiptOcrDraft.mjs`: rein lokale Extraktion von Händler, Datum und eindeutig markiertem Gesamtbetrag aus **bereits erkanntem OCR-Text**, mit expliziter Bestätigung und Haushaltsbindung; **keine Buchung**.
+- `mobile/src/receiptOcrDraft.test.mjs`, `npm run test:ocr` mit bestehendem Belegdateitest. **10/10 isolierte V8-Prüfungen bestanden**; vollständige Node-/Kamera-/OCR-/SQLite-/Gerätetests **NOT_RUN**.
+- Echte native Fotoerfassung, OCR-Engine, Dublettenprüfung, editierbare Vorschau, Rechteprüfung und Backup/Restore fehlen als geprüfte Integration. [Funktionsvertrag](funktionen/belege-ocr.md).
+
 ## Nächster Schritt
 Dokumentation und Querverweise abschließend konsolidieren; dann die vollständige Node-/SQLite-/Backend-Suite auf einem verfügbaren Checkout ausführen. GitHub Actions erst nach tatsächlicher Kontingentprüfung und gezielter Workflow-Vereinfachung verwenden.
