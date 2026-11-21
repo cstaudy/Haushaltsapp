@@ -1,4 +1,5 @@
 import React,{useEffect,useState,useRef} from 'react';
+import {isCurrentStorageAudit} from './src/phase3StorageAuditGeneration.mjs';
 import {SafeAreaView,View,Text,TextInput,Pressable,ScrollView,Alert,StyleSheet,Image} from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import * as DocumentPicker from 'expo-document-picker';
@@ -173,6 +174,7 @@ async function inspectLocalStorage(){
  if(storageAuditBusyRef.current)return;
  storageAuditBusyRef.current=true;
  const auditGeneration=++storageAuditGenerationRef.current;
+ const auditHousehold=household;
  setStorageAuditBusy(true);
  setStorageAuditReport(null);
  try{
@@ -259,10 +261,10 @@ async function inspectLocalStorage(){
     }
    }
   }
-  if(auditGeneration!==storageAuditGenerationRef.current)return;
+  if(!isCurrentStorageAudit({startedGeneration:auditGeneration,currentGeneration:storageAuditGenerationRef.current,startedHousehold:auditHousehold,currentHousehold:household}))return;
   setStorageAuditReport({householdId:household,text:
    (folderWarning?'WARNUNG: '+folderWarning+'\\n':'')+'Dateien: '+storageCountLabel(audit.files_found,directoryStatus)+'\\nIn der Datenbank referenziert: '+audit.referenced_files+'\\nOhne Datenbankeintrag: '+storageCountLabel(audit.unreferenced.length,directoryStatus)+'\\nReferenz ohne Datei: '+storageCountLabel(audit.missing.length,directoryStatus)+'\\nMit SHA-256: '+audit.hashed_documents+'\\nOhne SHA-256: '+audit.unhashed_documents+'\\nUngültige Dateipfade: '+audit.invalid_references.length+'\\nHaushaltsfremde Dateipfade: '+audit.foreign_references.length+'\\n30-Tage-Frist erreicht (nur Vorschau): '+storageCountLabel(retentionReport.eligible.length,directoryStatus)+'\\nNoch in Aufbewahrung: '+storageCountLabel(retentionReport.waiting.length,directoryStatus)+'\\nGesperrte Aufräumfälle: '+storageCountLabel(retentionReport.blocked.length,directoryStatus)+'\\nJournalprüfung: '+cleanupSummary+'\\n\\nEs wurde nichts verändert. Automatisches Löschen ist noch nicht aktiviert.'});
- }catch(e){if(auditGeneration===storageAuditGenerationRef.current)Alert.alert('Speicherprüfung',e.message)}
+ }catch(e){if(isCurrentStorageAudit({startedGeneration:auditGeneration,currentGeneration:storageAuditGenerationRef.current,startedHousehold:auditHousehold,currentHousehold:household}))Alert.alert('Speicherprüfung',e.message)}
  finally{storageAuditBusyRef.current=false;setStorageAuditBusy(false)}
 }
 async function inspectOrphanReceipts(){
