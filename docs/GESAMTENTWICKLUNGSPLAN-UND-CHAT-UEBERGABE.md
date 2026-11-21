@@ -367,6 +367,12 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - Dieselben Dateien zu `/mnt/data/haushalts-voice-current/` (lokal zuvor rekonstruierte aktuelle Parser- und Bestätigungsdateien) hinzugefügt. **Tatsächlich ausgeführt**: `node --test /mnt/data/haushalts-voice-current/*.test.mjs` → **23/23 bestanden, 0 fehlgeschlagen, 113,27 ms** (15 Parser, 5 Bestätigung, 3 Meldungen).
 - **Grenze:** weiterhin nur lokale Rekonstruktion, **nicht** vollständiger GitHub-Checkout. Vier statische Wiring-Tests wurden früher separat mit einem Teil-Auszug von `App.js` bestanden, sind **nicht** Teil dieses 23er-Laufs. `npm run test:voice` im Originalprojekt, Expo-Bundle und Geräteabnahme V01–V14 bleiben offen. Keine Produktivfreigabe, `main` unverändert.
 
+### V26 – gesprochene Centbeträge sicher prüfen (21.11.2026)
+- Parseränderung `04c3046`: `12 Euro 150 Cent` und Varianten werden als `unsupported_amount_format` abgewiesen, statt Centziffern abzuschneiden.
+- Neuer Regressionstest `6487b03`: drei ungültige Varianten sowie `12 Euro 50 Cent` als gültiger Gegenfall (Test Nr. 16).
+- Die neue Regex wurde mit Node.js gegen vier Beispiele geprüft. **Noch nicht ausgeführt:** vollständiger aktueller Parser-Testsatz, gemeinsamer `npm run test:voice`-Lauf, Expo-Bundle und Geräteabnahme. Der frühere 23/23-Lauf bezieht sich auf einen älteren Stand.
+- `main` unverändert; weiterhin keine automatische Sprachbuchung.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
