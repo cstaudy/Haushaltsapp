@@ -135,3 +135,12 @@ test('malformed document household identifiers block all cleanup candidates',()=
   assert.deepEqual(result.blocked,[{path:name,reason:'incomplete_references'}]);
  }
 });
+
+test('unsafe document paths fail closed even if another file appears unreferenced',()=>{
+ for(const relative_path of ['../secret.pdf','1_1000_ABCDEF.pdf','1_1000_abcdef.exe','1_1000_abcdef.pdf/../x','1_1000_abcdef.pdf\u0000']){
+  const result=run({documents:[{household_id:2,relative_path}]});
+  assert.deepEqual(result.eligible,[]);
+  assert.deepEqual(result.waiting,[]);
+  assert.deepEqual(result.blocked,[{path:name,reason:'incomplete_references'}]);
+ }
+});
