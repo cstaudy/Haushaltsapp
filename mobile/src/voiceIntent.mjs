@@ -14,10 +14,12 @@ export function parseVoiceIntent(transcript,{now=new Date()}={}){
   if(!/\b(?:ausgaben|ausgegeben|einnahmen|eingenommen)\b/.test(t))return {kind:'unknown',reason:'unsupported_query'};
   const mentions=Object.entries(months).filter(([name])=>new RegExp('\\b'+name+'\\b').test(t));
   if(mentions.length>1)return {kind:'unknown',reason:'ambiguous_month'};
-  const yearMatch=t.match(/\b(20\d{2})\b/);
+  const years=[...t.matchAll(/\b(20\d{2})\b/g)].map(match=>Number(match[1]));
+  if(new Set(years).size>1)return {kind:'unknown',reason:'ambiguous_year'};
+  const yearMatch=years[0];
   const month=mentions.length?mentions[0][1]:/\bdiesen monat\b/.test(t)?now.getMonth()+1:null;
   if(!month)return {kind:'unknown',reason:'missing_period'};
-  const year=yearMatch?Number(yearMatch[1]):mentions.length&&month>now.getMonth()+1?now.getFullYear()-1:now.getFullYear();
+  const year=yearMatch??(mentions.length&&month>now.getMonth()+1?now.getFullYear()-1:now.getFullYear());
   const asksIncome=/\b(?:einnahmen|eingenommen)\b/.test(t);
   const asksExpense=/\b(?:ausgaben|ausgegeben)\b/.test(t);
   if(asksIncome&&asksExpense)return {kind:'unknown',reason:'ambiguous_query_metric'};
