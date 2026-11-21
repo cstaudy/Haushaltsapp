@@ -22,7 +22,7 @@ export function auditAppSurface(root){
  const imports=[...app.matchAll(/from\s*['"]([^'"]+)['"]/g)].map(m=>m[1]);
  const missing=[];
  for(const spec of imports.filter(s=>s.startsWith('./'))){
-  const full=resolve(root,s);
+  const full=resolve(root,spec);
   const options=extname(full)?[full]:[full+'.js',full+'.jsx',full+'.mjs',resolve(full,'index.js')];
   if(!options.some(existsSync))missing.push(spec);
  }
