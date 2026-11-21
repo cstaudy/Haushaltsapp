@@ -46,3 +46,10 @@ Stand: 21.11.2026 · Entwicklungsprototyp, keine Produktionsfreigabe
 - `mobile/src/phase2ReplayAccessGate.test.mjs`; `cd mobile && npm run test:replay-access`.
 - **7/7 isolierte V8-Funktionsprüfungen bestanden**; vollständige Node-/Expo-/SQLite-/SecureStore-/Gerätetests **NOT_RUN**.
 - **Grenze:** Die Autorisierung ist ein Vorabcheck, kein atomarer Server-Lock. Der Server muss jede Buchung unabhängig und zum Schreibzeitpunkt prüfen. Wenn Berechtigungen während des Uploads widerrufen werden, kann die bereits erfolgreich gesendete Teilmenge bestehen bleiben; der Rest bleibt in der Queue. Den echten 403-/Offline-/Neustart-Fall mit zwei Geräten prüfen.
+
+## Mobile Outbox: SQLite-/SecureStore-Testadapter (21.11.2026)
+
+- `mobile/scripts/offlineQueueRevocationIntegration.test.mjs` lädt den **unveränderten produktiven `pendingSync.js`-Funktionskörper** in einem isolierten Node-VM-Kontext. Expo SQLite und SecureStore werden durch flüchtige In-Memory-Adapter ersetzt; es gibt keine echte Geräte- oder Serververbindung.
+- Vier Szenarien: Rechteentzug vor Upload und wiederholter Start (lokale SQL-Zeile und geschützter Payload bleiben erhalten), HTTP 403 während Upload (keine Löschung), Offline-Fehler beim Autorisierungs-Snapshot (keine Übertragung), Verbindungswiederherstellung mit genau einmal erfolgreichem Upload und danach leerer Warteschlange.
+- `cd mobile && npm run test:offline-queue-revocation` startet den neuen Test zusammen mit dem reinen Replay-Gate-Test.
+- **Status: NOT_RUN** in dieser Umgebung; der Test ist in GitHub hinterlegt, aber nicht als bestanden nachgewiesen. Keine echten Expo-/SecureStore-/SQLite-/Gerätetests durchgeführt. Insbesondere bleiben Absturz zwischen Serverannahme und Antwort sowie tatsächliche Berechtigungsänderung während laufender Uploads für einen späteren Gerätetest offen.
