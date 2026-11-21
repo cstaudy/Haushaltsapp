@@ -68,5 +68,10 @@ Stand: 21.11.2026 · **Entwicklungsprototyp; keine Freigabe für echte Finanzdat
 - `mobile/src/receiptOcrDraft.test.mjs`, `npm run test:ocr` mit bestehendem Belegdateitest. **10/10 isolierte V8-Prüfungen bestanden**; vollständige Node-/Kamera-/OCR-/SQLite-/Gerätetests **NOT_RUN**.
 - Echte native Fotoerfassung, OCR-Engine, Dublettenprüfung, editierbare Vorschau, Rechteprüfung und Backup/Restore fehlen als geprüfte Integration. [Funktionsvertrag](funktionen/belege-ocr.md).
 
+## Private und gemeinsame Konten – Sicherheitsbaustein (21.11.2026)
+- `mobile/src/accountVisibilityGate.mjs`: rein lesender, fail-closed Sichtbarkeitsfilter für Eigentümer-Privatkonten und eindeutig bestätigte Haushaltsmitgliedschaft. **Kein** Ersatz für serverseitige Rechteprüfung.
+- `mobile/src/accountVisibilityGate.test.mjs` und `npm run test:account-visibility` mit vorhandenen Vertragsprüfungen. **12/12 isolierte V8-Prüfungen bestanden**; originale Node-/Backend-/SQLite-/Zweitgerätetests **NOT_RUN**.
+- UI-Integration, aktueller Rechtewiderruf, Offline-Cache-Schutz und echte Ende-zu-Ende-Synchronisierung noch offen. [Funktionsvertrag](funktionen/konten.md).
+
 ## Nächster Schritt
 Dokumentation und Querverweise abschließend konsolidieren; dann die vollständige Node-/SQLite-/Backend-Suite auf einem verfügbaren Checkout ausführen. GitHub Actions erst nach tatsächlicher Kontingentprüfung und gezielter Workflow-Vereinfachung verwenden.
