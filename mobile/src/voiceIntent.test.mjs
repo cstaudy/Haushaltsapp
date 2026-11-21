@@ -68,3 +68,14 @@ test('negative amounts must never become positive booking drafts',()=>{
   assert.deepEqual(parseVoiceIntent(sentence,{now}),{kind:'unknown',reason:'negative_amount'});
  }
 });
+
+test('spoken income query uses income metric, not expenses',()=>{
+ assert.deepEqual(parseVoiceIntent('Zeig mir wie viel ich im November eingenommen habe',{now}),{
+  kind:'query',metric:'income',year:2026,month:11,needsConfirmation:true
+ });
+});
+test('mixed income and expense query requires clarification',()=>{
+ assert.deepEqual(parseVoiceIntent('Zeig mir Einnahmen und Ausgaben vom November',{now}),{
+  kind:'unknown',reason:'ambiguous_query_metric'
+ });
+});
