@@ -52,3 +52,13 @@ Stand: 21.11.2026. Arbeitsbranch: `plan/phase2-zentrale-speicherung-2026-11-20`.
 **Nächste Arbeit:** Abschnitt C beginnen: Originaltests auf vollständigem Checkout ohne Actions ausführen, Fehler gezielt beheben und dieses Dokument um exakte Testergebnisse, Commit-SHA und neue Abschnitte ergänzen. Danach Abschnitt B auf einem echten Gerät prüfen.
 
 **Regel für künftige Übergaben:** Immer zuerst diesen Stand und den aktuellen PR-HEAD lesen; danach jeden neuen Arbeitsabschnitt mit Status, Änderungen, Testbelegen, Einschränkungen und nächstem Schritt fortschreiben.
+
+## Prüfprotokoll 21.11.2026 – Abschnitt C, Teilprüfung Speicherbericht-Generation
+
+- Umgebung: Node.js **v22.16.0**; `node --check` für das isolierte Modul und Testskript jeweils Exitcode **0**.
+- Separat lokal übertragene Kopie von `mobile/src/phase3StorageAuditGeneration.mjs`, nicht vollständiger Checkout; unabhängiges `audit.test.mjs` mit fünf Prüfungen.
+- Ausführung: `node --test /mnt/data/pr38-audit-check/audit.test.mjs` → **5/5 bestanden, 0 fehlgeschlagen, Exitcode 0**.
+- Geprüft: gleiche Haushalts-/Generationskennung, abweichende Generation, anderer Haushalt, A→B→A und ungültige Kennungen.
+- **Einschränkung:** Weder Original-Testdatei aus dem Repository noch App.js-Integration, Expo, Geräte oder Backend vollständig ausgeführt. Kein Release-Nachweis.
+- Vollständiger Checkout war in der isolierten Laufzeit nicht abrufbar: `git ls-remote https://github.com/cstaudy/Haushaltsapp.git HEAD` → Exitcode **128**, DNS-Fehler `Could not resolve host: github.com`. GitHub-Connector-Zugriff für einzelne Dateien funktioniert.
+- **Nächster Schritt:** Vollständigen Checkout in einer geeigneten lokalen Umgebung mit Node 22+ prüfen, Original-Suite ausführen und echte App-Integration testen; keine GitHub Actions.
