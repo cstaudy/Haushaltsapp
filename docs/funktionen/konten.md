@@ -190,3 +190,9 @@ Stand: 21.11.2026 · Entwicklungsprototyp, keine Produktionsfreigabe
 - `mobile/src/SharedHouseholds.js` behandelt einen fehlgeschlagenen `refreshPending()` **nach** erfolgreichem bzw. metadatenbasiert bestätigtem Rebase gesondert: Alte `pendingItems` werden geleert, die kontogebundene Anzahl über `countPending(userId)` erneut abgefragt und bei ebenfalls fehlgeschlagener Metadatenabfrage als `unbekannt` angezeigt. Eine spezifische Meldung bestätigt die lokale Vormerkung und fordert zur Prüfung der Offline-Daten auf, ohne eine zweite Neuvormerkung nahezulegen.
 - Ein zusätzlicher statischer UI-Wiring-Test prüft diesen Fallback.
 - **46/46 Prüfungen im isolierten V8-Harness bestanden** (43 Queue-Integrationstests, 3 statische UI-Wiring-Checks). **NOT_RUN:** reguläre Node-22-Tests und echte Expo-/React-Native-Gerätetests. Die UI-Checks simulieren keine gerenderte Interaktion.
+
+## Rebase-UI: keine veralteten Konfliktaktionen nach fehlgeschlagenem Refresh (21.11.2026)
+
+- Nach einem bereits persistierten Rebase löscht `mobile/src/SharedHouseholds.js` bei fehlgeschlagenem `refreshPending()` zusätzlich zu den alten Buchungsdetails auch `syncConflicts`. Dadurch werden keine veralteten Konfliktaktionen auf Basis eines unvollständig lesbaren Queue-Zustands angeboten. Die Metadatenzählung und die spezifische Warnung bleiben erhalten.
+- `mobile/package.json` bietet nun `npm run test:rebase-ui` und `npm run test:offline-rebase` für den fokussierten Node-22-Testlauf; letzterer umfasst Queue-Integration, UI-Wiring und Replay-Access-Gate.
+- Ein neuer UI-Wiring-Regressionstest; **47/47 Prüfungen im isolierten V8-Harness bestanden** (43 Queue-Integrationstests, 4 statische UI-Wiring-Checks). **NOT_RUN:** regulärer Node-22-Lauf der neuen Skripte und echte Expo-/Gerätetests.
