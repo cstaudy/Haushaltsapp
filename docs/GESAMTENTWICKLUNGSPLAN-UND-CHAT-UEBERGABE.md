@@ -641,6 +641,11 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - Statischer Regressionstest in `refreshRaceWiring.test.mjs` (Commit `cf36034`), Abnahmeplan Commit `30f1ca0`. **Node-Tests NOT_RUN**, Expo-/SQLite-/Geräte-E2E offen. Weitere asynchrone Schreibvorgänge sind von diesem Guard noch nicht erfasst.
 - Nur Entwicklungsbranch; kein Merge, kein Cloud-Build, keine Veröffentlichung.
 
+### V80 – Haushaltswechsel auch während Konto-/Fixkosten-/Budget-/Sparzielschreibvorgängen blockiert (21.11.2026)
+- `mobile/App.js`: neuer `otherFinancialWritesRef` zählt laufende Operationen in `saveAccount`, `saveCost`, `saveBudget`, `saveSavingsGoal`, `saveSavingsDeposit`; `finally` gibt den Guard frei. `changeHousehold` blockiert auch bei diesen laufenden Vorgängen (Commit `c217baa`).
+- Statische Tests `refreshRaceWiring.test.mjs` erweitert und korrigiert (Commits `689a6cf`, `ee37067`). **Node-Tests NOT_RUN**, Expo-/SQLite-/Geräte-E2E offen. Weitere asynchrone Schreibpfade, etwa Darlehen, Dokumente und Stornierungen, separat absichern. Abnahmeplan Commit `fe80ce3`.
+- Nur Entwicklungsbranch; kein Merge, kein Cloud-Build, keine Veröffentlichung.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
