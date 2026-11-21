@@ -161,10 +161,13 @@ async function showRemovedDocuments(){
  try{
   if(!household)throw Error('Bitte zuerst einen Haushalt auswählen');
   const selectedHousehold=household;
+  const selectionGeneration=reportGenerationRef.current;
   const rows=await listLocalDocumentRetention(selectedHousehold);
   const recoverable=rows.filter(x=>x.document_name&&safeReceiptName(x.relative_path)&&x.relative_path.startsWith(selectedHousehold+'_'));
   if(!recoverable.length)return Alert.alert('Wiederherstellung','Keine wiederherstellbaren Dokumente vorhanden.');
   const restore=async item=>{
+   if(reportGenerationRef.current!==selectionGeneration){Alert.alert('Haushalt gewechselt','Bitte die Wiederherstellung erneut auswählen.');return;}
+   otherFinancialWritesRef.current++;
    try{
     if(household!==selectedHousehold)throw Error('Haushalt wurde gewechselt; bitte erneut auswählen');
     const current=await getRetainedDocumentForRestore(selectedHousehold,item.relative_path);
@@ -180,7 +183,7 @@ async function showRemovedDocuments(){
     await restoreLocalDocument(selectedHousehold,item.relative_path,item,digest);
     await refresh();
     Alert.alert('Wiederhergestellt','Das Dokument ist wieder in deiner Liste.');
-   }catch(e){Alert.alert('Wiederherstellung',e.message)}
+   }catch(e){Alert.alert('Wiederherstellung',e.message)}finally{otherFinancialWritesRef.current--}
   };
   const showItem=index=>{
    const item=recoverable[index];
@@ -320,21 +323,23 @@ async function openLocalDocument(item){
   else setDocumentPreview({uri,name:stored.name});
  }catch(e){Alert.alert('Dokument öffnen',e.message)}
 }
-async function removeLocalDocument(item){
+async function removeLocalDocument(item,selectedHousehold,selectionGeneration){
+ if(reportGenerationRef.current!==selectionGeneration){Alert.alert('Haushalt gewechselt','Bitte das Dokument erneut auswählen.');return;}
+ otherFinancialWritesRef.current++;
  try{
-  if(!household||!Number.isSafeInteger(item?.id)||!safeReceiptName(item.relative_path)||!item.relative_path.startsWith(String(household)+'_'))throw Error('Ungültige Dokumentreferenz');
+  if(!selectedHousehold||!Number.isSafeInteger(item?.id)||!safeReceiptName(item.relative_path)||!item.relative_path.startsWith(String(selectedHousehold)+'_'))throw Error('Ungültige Dokumentreferenz');
   const db=await getDb();
-  const stored=await db.getFirstAsync('SELECT id,relative_path FROM local_documents WHERE id=? AND household_id=?',item.id,household);
+  const stored=await db.getFirstAsync('SELECT id,relative_path FROM local_documents WHERE id=? AND household_id=?',item.id,selectedHousehold);
   if(!stored||stored.relative_path!==item.relative_path)throw Error('Dokument wurde bereits verändert');
   // Phase 3: only remove the DB association. Deleting the physical file here
   // would race with concurrent imports and cannot be rolled back with SQLite.
-  const result=await deleteLocalDocument(household,item.id);
+  const result=await deleteLocalDocument(selectedHousehold,item.id);
   if(result.changes!==1)throw Error('Dokument konnte nicht entfernt werden');
   await refresh();
   Alert.alert('Dokument entfernt','Der Eintrag wurde entfernt. Die lokale Datei bleibt mindestens 30 Tage erhalten. Die automatische Löschung ist noch nicht aktiviert.');
- }catch(e){Alert.alert('Dokument entfernen',e.message)}
+ }catch(e){Alert.alert('Dokument entfernen',e.message)}finally{otherFinancialWritesRef.current--}
 }
-function confirmDocumentRemoval(item){Alert.alert('Dokument entfernen','„'+item.name+'“ aus der Dokumentliste entfernen? Die zugeordnete Buchung und die lokale Datei bleiben erhalten.',[{text:'Abbrechen',style:'cancel'},{text:'Entfernen',style:'destructive',onPress:()=>removeLocalDocument(item)}])}
+function confirmDocumentRemoval(item){const selectedHousehold=household;const selectionGeneration=reportGenerationRef.current;Alert.alert('Dokument entfernen','„'+item.name+'“ aus der Dokumentliste entfernen? Die zugeordnete Buchung und die lokale Datei bleiben erhalten.',[{text:'Abbrechen',style:'cancel'},{text:'Entfernen',style:'destructive',onPress:()=>removeLocalDocument(item,selectedHousehold,selectionGeneration)}])}
 async function saveLoan(){const remaining=parseCents(loanRemaining),payment=parseCents(loanPayment);const term=loanTerm.trim()?Number(loanTerm):null,interest=loanInterest.trim()?Number(loanInterest.replace(',','.')):null,start=loanStart.trim()||null;if(term!==null&&(!Number.isInteger(term)||term<1||term>600))return Alert.alert('Laufzeit','Bitte 1 bis 600 Monate eingeben.');if(interest!==null&&(!Number.isFinite(interest)||interest<0||interest>100))return Alert.alert('Zinssatz','Bitte gültigen Jahreszinssatz eingeben.');if(start!==null&&!/^\d{4}-\d{2}-\d{2}$/.test(start))return Alert.alert('Startdatum','Bitte JJJJ-MM-TT eingeben.');otherFinancialWritesRef.current++;try{let loanId=editingLoan;if(editingLoan)await updateLoan(household,editingLoan,loanName,remaining,payment,Number(loanDay),date());else {const result=await addLoan(household,loanName,remaining,payment,Number(loanDay),date());loanId=result.lastInsertRowId}await saveLoanDetails(household,loanId,term,interest,start);cancelEditLoan();await refresh()}catch(e){Alert.alert('Kredit',e.message)}finally{otherFinancialWritesRef.current--}}
 async function saveJointAmounts(){const a=myJointAmount.trim().replace(',','.'),b=partnerJointAmount.trim().replace(',','.');if(!/^\d+(\.\d{1,2})?$/.test(a)||!/^\d+(\.\d{1,2})?$/.test(b))return Alert.alert('Beiträge','Bitte gültige Beträge ab 0 eingeben.');otherFinancialWritesRef.current++;try{await saveJointContributions(household,Math.round(Number(a)*100),Math.round(Number(b)*100));await refresh()}catch(e){Alert.alert('Gemeinsame Planung',e.message)}finally{otherFinancialWritesRef.current--}}
 async function saveJointCategory(){const value=jointBudgetAmount.trim().replace(',','.');if(!jointCategory.trim()||!/^\d+(\.\d{1,2})?$/.test(value))return Alert.alert('Budget','Bitte Kategorie und gültigen Betrag eingeben.');otherFinancialWritesRef.current++;try{await saveJointBudget(household,jointCategory,Math.round(Number(value)*100));setJointCategory('');setJointBudgetAmount('');await refresh()}catch(e){Alert.alert('Budget',e.message)}finally{otherFinancialWritesRef.current--}}
