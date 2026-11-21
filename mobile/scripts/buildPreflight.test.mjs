@@ -117,3 +117,17 @@ test('shrinkwrap precedence rejects stale dependencies despite valid package-loc
   assert.equal(checkBuildReadiness(root,{platform:'android'}).findings[0].status,'BLOCKED');
  }finally{rmSync(root,{recursive:true,force:true});}
 });
+
+test('null or array configurations are blocked without crashing',()=>{
+ const root=fixture({lock:true,ios:true});
+ try{
+  for(const [file,value] of [['package.json','null'],['app.json','{"expo":null}'],['eas.json','[]']]){
+   const original=readFileSync(join(root,file),'utf8');
+   writeFileSync(join(root,file),value);
+   const result=checkBuildReadiness(root,{platform:'android'});
+   assert.equal(result.ready,false);
+   assert.equal(result.findings[0].id,'config');
+   writeFileSync(join(root,file),original);
+  }
+ }finally{rmSync(root,{recursive:true,force:true});}
+});
