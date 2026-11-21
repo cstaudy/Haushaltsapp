@@ -105,5 +105,11 @@ Stand: 21.11.2026 · **Entwicklungsprototyp; keine Freigabe für echte Finanzdat
 - **NOT_RUN:** Checkout des Branches im lokalen Node-Testcontainer scheiterte an DNS/Netzwerkzugriff auf GitHub. Kein behaupteter Testpass, keine Aktionen auf einem echten Backend.
 - Nächster Schritt: Test in verfügbarer Node-22-Umgebung ausführen; anschließend echte mobile Outbox-/SecureStore-Erhaltung bei 403 und zwei Geräte prüfen. [Kontenstatus](funktionen/konten.md).
 
+## Mobile Offline-Replay-Sperre nach Rechteentzug (21.11.2026)
+- `mobile/src/phase2ReplayAccessGate.mjs`: schreibfreier, fail-closed Vorabcheck mit frischem autorisierten Snapshot. `pendingSync.js` stoppt den gesamten offenen Stapel vor Übertragung bei fehlender Mitgliedschaft/ungültigem Snapshot/Netzwerkfehler; Queue bleibt erhalten.
+- `SharedHouseholds.js` pausiert automatische Vordergrund-Retries nach 403 bis zu einer expliziten manuellen Wiederholung oder neuer Anmeldung. `npm run test:replay-access` ergänzt.
+- **7/7 isolierte V8-Prüfungen bestanden**; echte Node-/SQLite-/SecureStore-/Expo-/Gerätetests **NOT_RUN**.
+- Nächster Schritt: echte Outbox-/SecureStore-Integration und Berechtigungswiderruf mitten im Upload testen; Server muss weiterhin jeden Schreibaufruf autorisieren. [Kontenvertrag](funktionen/konten.md).
+
 ## Nächster Schritt
 Dokumentation und Querverweise abschließend konsolidieren; dann die vollständige Node-/SQLite-/Backend-Suite auf einem verfügbaren Checkout ausführen. GitHub Actions erst nach tatsächlicher Kontingentprüfung und gezielter Workflow-Vereinfachung verwenden.
