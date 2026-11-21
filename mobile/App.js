@@ -1,5 +1,6 @@
 import React,{useEffect,useState,useRef} from 'react';
 import VoiceDraftPanel from './src/VoiceDraftPanel';
+import {currentMonthRange} from './src/currentMonthRange.mjs';
 import {isCurrentStorageAudit} from './src/phase3StorageAuditGeneration.mjs';
 import {SafeAreaView,View,Text,TextInput,Pressable,ScrollView,Alert,StyleSheet,Image} from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
@@ -33,7 +34,8 @@ export default function App(){
 const [ready,setReady]=useState(false),[households,setHouseholds]=useState([]),[household,setHousehold]=useState(null);
 const [categories,setCategories]=useState([]),[category,setCategory]=useState(null),[merchants,setMerchants]=useState([]),[merchant,setMerchant]=useState(null),[search,setSearch]=useState(''),[country,setCountry]=useState('AT');
 const [page,setPage]=useState('overview'),[period,setPeriod]=useState('month'),[report,setReport]=useState(null),[detail,setDetail]=useState('standard');
-const [customStart,setCustomStart]=useState('2026-11-01'),[customEnd,setCustomEnd]=useState('2026-11-30'),[appliedStart,setAppliedStart]=useState('2026-11-01'),[appliedEnd,setAppliedEnd]=useState('2026-11-30');
+const [initialMonth]=useState(()=>currentMonthRange());
+const [customStart,setCustomStart]=useState(initialMonth.start),[customEnd,setCustomEnd]=useState(initialMonth.end),[appliedStart,setAppliedStart]=useState(initialMonth.start),[appliedEnd,setAppliedEnd]=useState(initialMonth.end);
 const [savingsHistory,setSavingsHistory]=useState([]);
 const [savingsGoals,setSavingsGoals]=useState([]),[savingsName,setSavingsName]=useState(''),[savingsTarget,setSavingsTarget]=useState(''),[savingsOpening,setSavingsOpening]=useState(''),[savingsMonthly,setSavingsMonthly]=useState(''),[savingsDeposit,setSavingsDeposit]=useState(''),[savingsSelected,setSavingsSelected]=useState(null),[savingsSource,setSavingsSource]=useState('manual');
 const [sharedDraft,setSharedDraft]=useState(null);
