@@ -52,5 +52,11 @@ Stand: 21.11.2026 · **Entwicklungsprototyp; keine Freigabe für echte Finanzdat
 - **Aktueller Bereinigungsbranch:** `chore/docs-consolidation-2026-11-21`, aus `fix/household-category-write-lock-2026-11-21`. `main` unverändert.
 - Historische Entwicklungsberichte und frühere Testzahlen sind in **Git-Commits** nachvollziehbar; sie sind keine aktuellen Testnachweise. Für jeden neuen Schritt nur hier eine kurze Statuszeile und im jeweiligen Testprotokoll das konkrete Ergebnis erfassen.
 
+## 30-Tage-Bereinigung – verbindliche Entscheidung (21.11.2026)
+- **Nur bereits entfernte und nachweislich nicht mehr referenzierte Belegdateien**, frühestens nach 30 × 24 Stunden; **keine** aktive Buchung, Konto-, Haushalts-, Backup- oder Belegdatei löschen.
+- Neu: `mobile/src/phase3CleanupExecutionGate.mjs` plus `.test.mjs`, `npm run test:retention-gate`. Rein lesender, fail-closed Schutz gegen Haushaltswechsel, aktive Schreiber, Backup/Restore, unvollständiges Inventar und fehlende Quarantäne/Journal.
+- **13/13 isolierte V8-Prüfungen tatsächlich bestanden**; originale Node-Suite und echte Dateisystem-/SQLite-Geräteabnahme **NOT_RUN**. Automatische Löschung **nicht** aktiviert.
+- Maßgeblicher Funktionsvertrag: [30-Tage-Aufbewahrung](funktionen/aufbewahrung-30-tage.md).
+
 ## Nächster Schritt
 Dokumentation und Querverweise abschließend konsolidieren; dann die vollständige Node-/SQLite-/Backend-Suite auf einem verfügbaren Checkout ausführen. GitHub Actions erst nach tatsächlicher Kontingentprüfung und gezielter Workflow-Vereinfachung verwenden.
