@@ -573,6 +573,10 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - Fünf Regressionstests `mobile/src/voiceEntryCategory.test.mjs` (Commit `dd701ce`), npm-Skript `test:voice-category` (Commit `63b8030`). **5/5 PASS** mit Node in lokal rekonstruiertem Testverzeichnis. Abnahmeplan aktualisiert (Commit `afbeda6`).
 - Kein Expo-Gerätestart/SQLite-E2E-Test. Nur Entwicklungsbranch, keine Veröffentlichung, kein Merge oder Cloud-Build.
 
+### V66 – Sieben Navigationstests tatsächlich ausgeführt (21.11.2026)
+- Vorhandene `appSurfaceAudit.mjs`-Prüfung inklusive `more-menu-reachability` und Testfall im lokalen synthetischen Node-Testverzeichnis `/mnt/data/app-surface-run/mobile` nachgestellt und ausgeführt: **7/7 PASS, 0 FAIL, Exit 0**. Belegt statische Audit-Tests, nicht Expo-Laufzeit oder vollständigen Repository-Checkout.
+- Abnahmeplan mit Ergebnis und Grenze der Aussage aktualisiert (Commit `8bed3db`). Keine App-Codeänderung in diesem Schritt, nur Testergebnis dokumentiert. Nächster Schritt: vollständige npm-Installation und echter Geräte-E2E-Test, sobald möglich. Keine Veröffentlichung, kein Merge/Build.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
