@@ -89,5 +89,11 @@ Stand: 21.11.2026 · **Entwicklungsprototyp; keine Freigabe für echte Finanzdat
 - `scripts/householdAsyncIsolation.test.mjs` zu `npm run test:household-navigation` hinzugefügt. **8/8 gezielte Quellcodeprüfungen bestanden**; echte Node-/Expo-/SQLite-/Gerätetests **NOT_RUN**.
 - Nächster Schritt: simulierte verzögerte Datenbank-/Dateisystemantworten und vollständige Sitzungs-/Cache-Isolation prüfen. [Navigation](funktionen/browser-navigation.md).
 
+## Verzögerte Abfragen und A→B→A-Laufzeittest (21.11.2026)
+- `mobile/src/householdAsyncReadGate.mjs`: wiederverwendbare Prüfung von Generation und Haushalt vor dem Setzen geladener Daten; `mobile/App.js` nutzt diese für alle `refresh()`-Ergebnisse.
+- `mobile/src/householdAsyncReadGate.test.mjs`: künstlich verzögerte Promise-Antworten für A→B→A und B→A, ungültige Tokens; Teil von `npm run test:household-navigation`.
+- **6/6 isolierte V8-Laufzeitprüfungen bestanden**, inklusive tatsächlich verzögert aufgelöster Promise. **NOT_RUN:** vollständige Node-/SQLite-/Expo-/Gerätetests.
+- Nächste Schritte: reale verzögerte SQLite-Abfragen und Berechtigungswiderruf/Offline-Cache auf Geräten. [Navigationsstatus](funktionen/browser-navigation.md).
+
 ## Nächster Schritt
 Dokumentation und Querverweise abschließend konsolidieren; dann die vollständige Node-/SQLite-/Backend-Suite auf einem verfügbaren Checkout ausführen. GitHub Actions erst nach tatsächlicher Kontingentprüfung und gezielter Workflow-Vereinfachung verwenden.
