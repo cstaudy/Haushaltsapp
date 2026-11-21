@@ -296,6 +296,12 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - **Teststatus:** Änderung im GitHub-Entwicklungsbranch gespeichert; **kein vollständiger React-Native-/Expo-Build, keine Navigation auf realem Gerät, kein E2E-Test** ausgeführt. Vor Nutzungsfreigabe auf Gerät prüfen (Öffnen/Zurück, Eingabe, Korrektur, ungültige Beträge, Screenreader).
 - Nächster Schritt: Expo-Start-/Bundlingtest in vollständigem Checkout; manuelle Geräteabnahme, danach gesonderte Entscheidung zur sicheren Anbindung an bestehende Buchungsmaske. Keine Freigabe für reale Finanzdaten.
 
+### V14 – wiederholbarer Sicherheitstest für mobile Sprachvorschau (21.11.2026)
+- `mobile/src/voicePreviewWiring.test.mjs` (Commit `969ffc2`): drei statische Node.js-Tests für Menüeintrag/Unterseite, fehlenden Buchungs-Callback und fehlende direkte Speicheraufrufe im Sprachpanel sowie klare Kennzeichnung als ungespeicherte Vorschau.
+- `mobile/package.json` (Commit `e58d840`): neuer Befehl `npm run test:voice` startet `voiceIntent.test.mjs`, `voiceBookingConfirmation.test.mjs` und `voicePreviewWiring.test.mjs` gemeinsam.
+- **Teststatus:** neue Wiring-Tests und kombinierter Befehl **noch nicht ausgeführt**; bisher Parser 11/11 und Bestätigung 5/5 jeweils lokal mit rekonstruierten GitHub-Inhalten. Statische Tests sind kein Ersatz für React-Native-Rendering, Bundling oder Gerätetest.
+- Weiterhin kein Mikrofon und keine Buchungspersistenz aus Sprachvorschau; `main` unverändert. Nächster Schritt: vollständigen Originalcheckout beziehen, `npm run test:voice` und Expo-Bundle ausführen, anschließend manuelle Navigation und Eingabe auf echtem Gerät prüfen.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
