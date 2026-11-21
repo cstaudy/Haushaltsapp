@@ -326,3 +326,51 @@ test('receipt returned for another account fails closed and retains both owners'
  assert.equal(f.secrets.has('pending_'+otherId),true);
  assert.equal(f.writes(),0);
 });
+
+test('malformed second receipt batch cannot partially delete first 100 queued requests',async()=>{
+ const f=fixture();
+ const ids=Array.from({length:101},(_,i)=>'receipt_batch_request_'+String(i).padStart(4,'0'));
+ for(const key of ids)await f.queue.enqueuePending(owner,'household','A',{...payload,request_id:key});
+ let calls=0;
+ f.api.getSyncReceipts=async keys=>{
+  calls++;
+  return calls===1?{acknowledged:[...keys]}:{acknowledged:['foreign_receipt_1234567890']};
+ };
+ const result=await f.queue.syncPending(owner,f.api);
+ assert.equal(calls,2);
+ assert.equal(result.error.kind,'receipts');
+ assert.equal(result.sent,0);
+ assert.equal(await f.queue.countPending(owner),101,'all 101 rows must survive an invalid later batch');
+ for(const key of ids)assert.equal(f.secrets.has('pending_'+key),true);
+ assert.equal(f.writes(),0);
+});
+test('receipt outage in second batch retains all 101 queued requests',async()=>{
+ const f=fixture();
+ const ids=Array.from({length:101},(_,i)=>'receipt_batch_request_'+String(i).padStart(4,'0'));
+ for(const key of ids)await f.queue.enqueuePending(owner,'household','A',{...payload,request_id:key});
+ let calls=0;
+ f.api.getSyncReceipts=async keys=>{
+  calls++;
+  if(calls===2)throw new Error('receipt endpoint offline');
+  return {acknowledged:[...keys]};
+ };
+ const result=await f.queue.syncPending(owner,f.api);
+ assert.equal(calls,2);
+ assert.equal(result.error.kind,'receipts');
+ assert.equal(await f.queue.countPending(owner),101);
+ assert.equal(f.writes(),0);
+});
+test('valid receipt batches acknowledge all 101 requests without any POST',async()=>{
+ const f=fixture();
+ const ids=Array.from({length:101},(_,i)=>'receipt_batch_request_'+String(i).padStart(4,'0'));
+ for(const key of ids)await f.queue.enqueuePending(owner,'household','A',{...payload,request_id:key});
+ let calls=0;
+ f.api.getSyncReceipts=async keys=>{calls++;return {acknowledged:[...keys]}};
+ const result=await f.queue.syncPending(owner,f.api);
+ assert.equal(calls,2);
+ assert.equal(result.error,null);
+ assert.equal(result.sent,0);
+ assert.equal(await f.queue.countPending(owner),0);
+ for(const key of ids)assert.equal(f.secrets.has('pending_'+key),false);
+ assert.equal(f.writes(),0);
+});
