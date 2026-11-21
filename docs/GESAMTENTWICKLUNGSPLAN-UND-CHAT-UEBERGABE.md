@@ -194,5 +194,11 @@ Stand: 21.11.2026 · **Entwicklungsprototyp; keine Freigabe für echte Finanzdat
 - **NOT_RUN:** reguläre Node-22-Tests, reale Expo-SQLite-/SecureStore-Persistenz, OS-Prozessabbruch auf Testgerät. [Kontenstatus](funktionen/konten.md).
 - Nächster Schritt: `cd mobile && npm run test:offline-queue-revocation` in einem lokalen Checkout mit Node 22 ausführen; danach auf Testgerät tatsächliche App-Neustarts und Löschfehler prüfen. Keine Actions oder Deployments ohne Freigabe.
 
+## Request-ID-Wiederverwendung während SecureStore-Cleanup gesperrt (21.11.2026)
+- Produktionsänderung in `mobile/src/pendingSync.js`: `enqueuePending()` und `replacePending()` lehnen eine Kennung ab, solange `pending_secure_cleanup` einen offenen Auftrag dazu enthält; verhindert Überschreiben verwaister geschützter Payloads, auch kontenübergreifend.
+- Zwei neue Tests in `mobile/scripts/offlineQueueRevocationIntegration.test.mjs`. **31/31 Integrationstests im isolierten V8-Harness bestanden**.
+- **NOT_RUN:** regulärer Node-22-Testlauf, echte SQLite-/SecureStore-Geräteintegration. [Kontenstatus](funktionen/konten.md).
+- Nächster Schritt: vollständige Node-22-Tests lokal ausführen und SecureStore-/SQLite-Crash-Recovery auf Testgerät prüfen; keine GitHub Actions ohne Freigabe.
+
 ## Nächster Schritt
 Dokumentation und Querverweise abschließend konsolidieren; dann die vollständige Node-/SQLite-/Backend-Suite auf einem verfügbaren Checkout ausführen. GitHub Actions erst nach tatsächlicher Kontingentprüfung und gezielter Workflow-Vereinfachung verwenden.
