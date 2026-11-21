@@ -79,3 +79,8 @@ Nur auf dem Entwicklungsbranch `plan/phase2-zentrale-speicherung-2026-11-20` und
 - **Tatsächlich ausgeführt** mit Node v22.16.0, vier Sprachvorschau-Testdateien gemeinsam: `node --test src/voiceIntent.test.mjs src/voiceBookingConfirmation.test.mjs src/voicePreviewWiring.test.mjs src/voicePreviewMessages.test.mjs` → **32 Tests, 32 PASS, 0 FAIL, Exit-Code 0**.
 - Der Testlauf umfasste die beiden zuletzt ergänzten Regressionstests für doppelte Cent-Angaben und widersprüchliche relative/benannte Monate.
 - **Einschränkung:** lokale Rekonstruktion der GitHub-Quelldateien, kein vollständiger Originalcheckout, keine Expo-Installation, kein Mikrofon-/Gerätetest. V01–V17 bleiben NOT_RUN; keine automatische Buchung.
+
+## Widersprüchliche relative Buchungstage abweisen (21.11.2026)
+- `mobile/src/voiceIntent.mjs`: gleichzeitig `gestern` und `vorgestern` in einer Buchungsäußerung ergibt `unknown / ambiguous_date`, kein stillschweigend gewähltes Datum (Commit `84cb94d`). Regressionstest ergänzt (Commit `34086ce`).
+- `mobile/src/voicePreviewMessages.mjs`: verständliche deutsche Hinweise für `ambiguous_date` und `ambiguous_year` (Commit `fe329fa`).
+- **Tatsächlich ausgeführt:** vier Node-Sprachvorschau-Testdateien gemeinsam in lokal rekonstruierter GitHub-Teststruktur, Node v22.16.0 → **33/33 PASS, 0 FAIL, Exit-Code 0**. Keine Expo-/Geräte-/Mikrofonprüfung; V01–V17 weiterhin NOT_RUN.
