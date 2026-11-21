@@ -18,7 +18,10 @@ export function parseVoiceIntent(transcript,{now=new Date()}={}){
   const month=mentions.length?mentions[0][1]:/\bdiesen monat\b/.test(t)?now.getMonth()+1:null;
   if(!month)return {kind:'unknown',reason:'missing_period'};
   const year=yearMatch?Number(yearMatch[1]):mentions.length&&month>now.getMonth()+1?now.getFullYear()-1:now.getFullYear();
-  return {kind:'query',metric:/\beinnahmen\b/.test(t)?'income':'expense',year,month,needsConfirmation:true};
+  const asksIncome=/\b(?:einnahmen|eingenommen)\b/.test(t);
+  const asksExpense=/\b(?:ausgaben|ausgegeben)\b/.test(t);
+  if(asksIncome&&asksExpense)return {kind:'unknown',reason:'ambiguous_query_metric'};
+  return {kind:'query',metric:asksIncome?'income':'expense',year,month,needsConfirmation:true};
  }
  if(income&&expense)return {kind:'unknown',reason:'ambiguous_type'};
  const inferredExpense=/\b(?:tanken|tankstelle|benzin|diesel|lebensmittel|einkauf|billa|spar|hofer)\b/.test(t);
