@@ -37,8 +37,15 @@ Das Hauptprodukt ist eine **installierbare Android-/iPhone-App**, nicht die Brow
 ## Plattformgetrennte Offline-Prüfung (neu, 21.11.2026)
 - `cd mobile && npm run check:build:android` prüft **nur** gemeinsame Voraussetzungen (gültige npm-Lockdatei, Expo-Konfiguration) und Android-Paket/APK-Profil. Fehlende iOS-Konfiguration verhindert diesen Android-Check **nicht**.
 - `npm run check:build:ios` prüft gemeinsame Voraussetzungen sowie iOS-Bundle-ID und internes iPhone-Profil. `npm run check:build` prüft weiterhin **beide** Plattformen gemeinsam.
-- Drei weitere synthetische Node-Tests für die Plattformtrennung ergänzt: `npm run test:build` umfasst jetzt **7 definierte Tests**. **Die drei neuen Tests und die geänderte CLI wurden noch nicht tatsächlich ausgeführt.**
+- Drei weitere synthetische Node-Tests für die Plattformtrennung ergänzt: `npm run test:build` umfasst jetzt **7 definierte Tests**. **Die sieben Tests und die drei CLI-Modi wurden anschließend in einer lokalen Rekonstruktion tatsächlich ausgeführt (siehe Abschnitt unten).**
 - Aus dem bekannten GitHub-Dateibestand folgt für Android weiterhin mindestens **BLOCKED: lockfile**. Der Android-spezifische Vorcheck ist keine Bestätigung für eine installierbare APK, Signierung oder Datenintegrität.
+
+## Ausführung der Plattformtrennung (21.11.2026)
+- **Tatsächlich ausgeführt** mit Node v22.16.0 und lokal aus GitHub-Dateien rekonstruierter Konfiguration: `node --test mobile/scripts/buildPreflight.test.mjs` → **7/7 PASS, 0 FAIL**.
+- **Tatsächlich ausgeführt**: `node mobile/scripts/buildPreflight.mjs android` → **3 PASS / 1 BLOCKED** (`lockfile`), Exit-Code **1**.
+- **Tatsächlich ausgeführt**: `node mobile/scripts/buildPreflight.mjs ios` → **1 PASS / 3 BLOCKED** (`lockfile`, `ios-bundle-id`, `ios-internal`), Exit-Code **1**.
+- **Tatsächlich ausgeführt**: `node mobile/scripts/buildPreflight.mjs` → **3 PASS / 3 BLOCKED**, Exit-Code **1**.
+- Die GitHub-Quellen wurden in eine lokale Teststruktur übertragen; **kein vollständiger Originalcheckout** und keine Installation von npm-Abhängigkeiten. Der Build bleibt BLOCKED, keine APK/IPA erstellt.
 
 ## Stufe A – reproduzierbare lokale Vorprüfung (ohne Cloud-Build)
 1. Entwicklungsbranch vollständig auschecken, SHA und sauberen Arbeitsbaum protokollieren.
