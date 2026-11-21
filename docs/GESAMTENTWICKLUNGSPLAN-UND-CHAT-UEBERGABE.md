@@ -459,6 +459,11 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - Zwei neue synthetische Regressionstests (Commit `0d17677`); damit **11 Tests definiert**, davon die **4 zuletzt hinzugefügten noch nicht ausgeführt**. Letzter tatsächlich ausgeführter Stand: 7/7 PASS in lokaler Rekonstruktion. Anleitung aktualisiert (Commit `2478c01`).
 - Keine Lockdatei im Entwicklungsbranch, kein `npm ci`, keine APK/IPA, kein Cloud-Build, `main` unverändert.
 
+### V42 – Build-Vorcheck blockiert ungültige JSON-Objektstrukturen (21.11.2026)
+- `mobile/scripts/buildPreflight.mjs` prüft nach JSON-Parsing, dass `package.json`, `app.json.expo` und `eas.json` tatsächlich Objekte und keine `null`-/Array-Werte sind. Bei Fehlern `BLOCKED: config` statt unkontrolliertem Absturz (Commit `bb809b6`).
+- Regressionstest für drei strukturell falsche JSON-Inhalte ergänzt (Commit `d12f5fe`): **12 Tests definiert**, **5 neue seit dem letzten bestätigten 7/7-Lauf noch NOT_RUN**. Abnahme-Dokument aktualisiert (Commit `3612c62`).
+- Android-Build weiterhin durch fehlende Lockdatei blockiert; kein npm ci, keine APK/IPA, keine Cloud-Kosten, `main` unverändert.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
