@@ -253,6 +253,12 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - **Noch nicht getestet:** React-Native-Rendering, Gerätebedienung, Screenreader, App-Navigation und End-to-End. Nicht in `mobile/App.js` eingebunden. Der zuvor lokal rekonstruierte reine Bestätigungsvalidator hatte 5/5 Tests bestanden; dies beweist keine Funktion dieser neuen UI.
 - Nächste Schritte: Originalcheckout und Expo-Umgebung prüfen; UI-Test/echte Geräteinteraktion; sichere Anbindung an vorhandenen Buchungsdialog nur mit expliziter Nutzerfreigabe; keine stillen Buchungen.
 
+### V7 – Sprachvorschau für einfache Monatsfragen ergänzt (21.11.2026)
+- `mobile/src/VoiceDraftPanel.jsx` (Commit `87d9e45`) zeigt nun auch ein erkanntes `query`-Intent als **rein lesende Monatsabfrage-Vorschau** (Einnahmen/Ausgaben, Monat/Jahr). Die Oberfläche lädt **keine** echten Finanzdaten und verändert nichts.
+- Bei `booking_draft` wird der Typ Einnahme/Ausgabe sichtbar angezeigt. Die Schaltfläche heißt nun „Geprüften Vorschlag übergeben“, damit keine erfolgte Speicherung suggeriert wird.
+- **Ungetestet:** Rendering/Navigation auf iOS/Android und Integration in `mobile/App.js`; kein Mikrofon, keine persistente Buchung, keine Datenbankabfrage. Die Codeänderung wurde via GitHub-Connector gespeichert, aber kein neuer Laufzeit- oder Gerätetest ausgeführt.
+- Nächste Priorität: Originalcheckout, React-Native-/Gerätetests, einfache Nutzerführung, sichere Anbindung an vorhandene Buchungsfunktionen nach Prüfung.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
