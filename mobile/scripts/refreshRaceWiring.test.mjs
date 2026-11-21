@@ -57,7 +57,7 @@ test('household switch is blocked during an active booking or transfer write',()
  assert.match(change,/if\(entrySavingRef\.current\|\|transferSavingRef\.current\|\|otherFinancialWritesRef\.current>0\)\{/);
  assert.match(change,/Ein Finanzvorgang wird noch gespeichert/);
  assert.ok(change.indexOf('if(entrySavingRef.current||transferSavingRef.current||otherFinancialWritesRef.current>0)')<change.indexOf('resetEntryOperation()'));
- assert.ok(change.indexOf('if(entrySavingRef.current||transferSavingRef.current)')<change.indexOf('setHousehold(next)'));
+ assert.ok(change.indexOf('if(entrySavingRef.current||transferSavingRef.current||otherFinancialWritesRef.current>0)')<change.indexOf('setHousehold(next)'));
 });
 
 test('additional account, cost, budget and savings writes block household switching',()=>{
