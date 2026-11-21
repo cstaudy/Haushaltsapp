@@ -134,5 +134,11 @@ Stand: 21.11.2026 · **Entwicklungsprototyp; keine Freigabe für echte Finanzdat
 - **Weiter NOT_RUN:** vollständige Node-Testdateien, persistente SQLite-/OS-SecureStore-Gerätetests und echter Prozessneustart.
 - Nächster Schritt: Tests mit lokalem Repository-Checkout unter Node 22 ausführen; danach Geräte-Prozessabsturz an den beiden Speichergrenzen und Neustart mit realem SecureStore testen. [Kontenstatus](funktionen/konten.md).
 
+## Offline-Warteschlange: neue Modulinstanz nach simuliertem Neustart (21.11.2026)
+- `mobile/scripts/offlineQueueRevocationIntegration.test.mjs` unterstützt jetzt `fixture().restart()`: neue Node-VM-Instanz von `pendingSync.js`, aber dieselben flüchtigen SQLite-/SecureStore-Daten.
+- Zwei neue Tests: Staging-Payload vor SQLite-Insert mit bestätigtem Server-Receipt und bereits vorhandene Queue-Zeile mit verlorenem HTTP-Response; beide dürfen keinen neuen POST erzeugen.
+- **NOT_RUN** für die neuen vollständigen Node-Testfälle; kein realer Geräteprozess-Neustart, keine echte SQLite-/SecureStore-Persistenzprüfung. GitHub-Checkout im Container weiterhin nicht erreichbar.
+- Nächster Schritt: vollständige Node-22-Testdatei ausführen und danach echte Geräte-Persistenz und Prozessabbruch prüfen. [Kontenstatus](funktionen/konten.md).
+
 ## Nächster Schritt
 Dokumentation und Querverweise abschließend konsolidieren; dann die vollständige Node-/SQLite-/Backend-Suite auf einem verfügbaren Checkout ausführen. GitHub Actions erst nach tatsächlicher Kontingentprüfung und gezielter Workflow-Vereinfachung verwenden.
