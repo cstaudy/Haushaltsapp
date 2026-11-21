@@ -10,7 +10,7 @@ function fixture({lock=false,ios=false}={}){
  writeFileSync(join(root,'package.json'),JSON.stringify({name:'haushaltsapp-start',version:'0.1.0',dependencies:{expo:'~54.0.0'}}));
  writeFileSync(join(root,'app.json'),JSON.stringify({expo:{slug:'haushaltsplaner',android:{package:'app.haushalt.planer'},ios:ios?{bundleIdentifier:'app.haushalt.planer'}:{}}}));
  writeFileSync(join(root,'eas.json'),JSON.stringify({build:{preview:{distribution:'internal',android:{buildType:'apk'}},'iphone-test':{distribution:ios?'internal':'store'}}}));
- if(lock)writeFileSync(join(root,'package-lock.json'),JSON.stringify({name:'haushaltsapp-start',version:'0.1.0',lockfileVersion:3,packages:{'':{name:'haushaltsapp-start',version:'0.1.0',dependencies:{expo:'~54.0.0'}}}}));
+ if(lock)writeFileSync(join(root,'package-lock.json'),JSON.stringify({name:'haushaltsapp-start',version:'0.1.0',lockfileVersion:3,packages:{'':{name:'haushaltsapp-start',version:'0.1.0',dependencies:{expo:'~54.0.0'}},'node_modules/expo':{version:'54.0.1'}}}));
  return root;
 }
 test('missing lockfile and incomplete iOS configuration block release readiness',()=>{
@@ -81,6 +81,7 @@ test('lockfile dependency order does not affect readiness',()=>{
   writeFileSync(join(root,'package.json'),JSON.stringify(pkg));
   const lock=JSON.parse(readFileSync(join(root,'package-lock.json'),'utf8'));
   lock.packages[''].dependencies={expo:'~54.0.0',react:'19.1.0'};
+  lock.packages['node_modules/react']={version:'19.1.0'};
   writeFileSync(join(root,'package-lock.json'),JSON.stringify(lock));
   assert.equal(checkBuildReadiness(root).findings[0].status,'PASS');
  }finally{rmSync(root,{recursive:true,force:true});}
@@ -94,6 +95,7 @@ test('stale development dependencies block lockfile readiness',()=>{
   assert.equal(checkBuildReadiness(root).findings[0].status,'BLOCKED');
   const lock=JSON.parse(readFileSync(join(root,'package-lock.json'),'utf8'));
   lock.packages[''].devDependencies={typescript:'~5.9.0'};
+  lock.packages['node_modules/typescript']={version:'5.9.1'};
   writeFileSync(join(root,'package-lock.json'),JSON.stringify(lock));
   assert.equal(checkBuildReadiness(root).findings[0].status,'PASS');
  }finally{rmSync(root,{recursive:true,force:true});}
@@ -129,5 +131,15 @@ test('null or array configurations are blocked without crashing',()=>{
    assert.equal(result.findings[0].id,'config');
    writeFileSync(join(root,file),original);
   }
+ }finally{rmSync(root,{recursive:true,force:true});}
+});
+
+test('root-only lockfile cannot masquerade as resolved install',()=>{
+ const root=fixture({lock:true,ios:true});
+ try{
+  const lock=JSON.parse(readFileSync(join(root,'package-lock.json'),'utf8'));
+  delete lock.packages['node_modules/expo'];
+  writeFileSync(join(root,'package-lock.json'),JSON.stringify(lock));
+  assert.equal(checkBuildReadiness(root,{platform:'android'}).findings[0].status,'BLOCKED');
  }finally{rmSync(root,{recursive:true,force:true});}
 });
