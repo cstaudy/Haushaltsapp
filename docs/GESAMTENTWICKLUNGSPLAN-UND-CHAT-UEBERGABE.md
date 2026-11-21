@@ -474,6 +474,11 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - Test-Fixtures erweitert und Regressionstest ergänzt (Commit `615b3e2`). **Tatsächlich mit Node v22.16.0 in lokal rekonstruierter GitHub-Teststruktur ausgeführt: 13/13 PASS, 0 FAIL.** Abnahmeprotokoll aktualisiert (Commit `45ee1d0`).
 - Einschränkung: Prüfung ist weiterhin statisch und nicht vollständig transitiv; `npm ci`/echter Build bleiben erforderlich. Im Entwicklungsbranch fehlt weiterhin die echte Lockdatei. Keine APK/IPA, keine Cloud-Kosten, `main` unverändert.
 
+### V45 – Spracheingabe: widersprüchliche Cent-Beträge sicher ablehnen (21.11.2026)
+- `mobile/src/voiceIntent.mjs` lehnt zusätzliche gesprochene Cent-Angaben nach bereits dezimal beziffertem Eurobetrag ab, z. B. `12,34 Euro und 56 Cent` → `ambiguous_amount` (Commit `41e3d91`).
+- Regressionstest für zwei widersprüchliche Varianten und weiterhin gültiges `12 Euro und 34 Cent` ergänzt (Commit `3c6a73d`). **Tatsächlich ausgeführt** mit Node v22.16.0 in lokal rekonstruierter GitHub-Teststruktur: **17/17 Parser-Tests PASS, 0 FAIL**. Dokumentiert in Geräteabnahme (Commit `7a7ff2d`).
+- Kein Originalcheckout, keine Expo-Geräte-/Mikrofonabnahme, keine automatische Buchung oder Datenänderung. V01–V17 weiter NOT_RUN; Android-Lockdatei weiterhin ausstehend. `main` unverändert.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
