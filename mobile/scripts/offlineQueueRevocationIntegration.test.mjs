@@ -102,3 +102,46 @@ test('temporary disconnect then confirmed retry removes one request exactly once
  const repeat=await f.queue.syncPending(owner,f.api);
  assert.equal(repeat.sent,0);assert.equal(f.writes(),1);
 });
+
+test('server commit followed by lost response is recovered by receipt without duplicate POST',async()=>{
+ const f=fixture();await f.queue.enqueuePending(owner,'household','A',payload);
+ const committed=new Set();
+ let calls=0;
+ f.api.addHouseholdEntry=async p=>{
+  calls++;committed.add(p.request_id);
+  throw new Error('Connection closed after server commit');
+ };
+ f.api.getSyncReceipts=async ids=>({acknowledged:ids.filter(id=>committed.has(id))});
+ const first=await f.queue.syncPending(owner,f.api);
+ assert.equal(first.sent,0);
+ assert.equal(first.error.request_id,id);
+ assert.equal(await f.queue.countPending(owner),1);
+ assert.equal(f.secrets.has('pending_'+id),true);
+ const second=await f.queue.syncPending(owner,f.api);
+ assert.equal(second.sent,0,'receipt recovery is not a new upload');
+ assert.equal(second.error,null);
+ assert.equal(await f.queue.countPending(owner),0);
+ assert.equal(f.secrets.has('pending_'+id),false);
+ assert.equal(calls,1,'same request must not be posted again');
+});
+test('receipt outage preserves ambiguous committed request and blocks replay',async()=>{
+ const f=fixture();await f.queue.enqueuePending(owner,'household','A',payload);
+ let calls=0;
+ f.api.getSyncReceipts=async()=>{throw new Error('receipt service offline')};
+ f.api.addHouseholdEntry=async()=>{calls++};
+ const result=await f.queue.syncPending(owner,f.api);
+ assert.equal(result.error.kind,'receipts');
+ assert.equal(result.sent,0);
+ assert.equal(await f.queue.countPending(owner),1);
+ assert.equal(f.secrets.has('pending_'+id),true);
+ assert.equal(calls,0);
+});
+test('unrequested receipt ID cannot delete queued payload',async()=>{
+ const f=fixture();await f.queue.enqueuePending(owner,'household','A',payload);
+ f.api.getSyncReceipts=async()=>({acknowledged:['foreign_receipt_1234567890']});
+ const result=await f.queue.syncPending(owner,f.api);
+ assert.equal(result.error.kind,'receipts');
+ assert.equal(await f.queue.countPending(owner),1);
+ assert.equal(f.secrets.has('pending_'+id),true);
+ assert.equal(f.writes(),0);
+});
