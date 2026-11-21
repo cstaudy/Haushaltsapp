@@ -32,7 +32,7 @@ export function prepareReceiptOcrDraft(text,{householdId,source='photo'}={}){
  if(distinct.length!==1||candidates.length!==1)return reject('ambiguous_total');
  const foundDates=[...text.matchAll(datePattern)].map(x=>dateOf(Number(x[1]),Number(x[2]),Number(x[3])));
  if(foundDates.length!==1||!foundDates[0])return reject('ambiguous_date');
- const merchant=lines.find(line=>/^[\p{L}][\p{L}\p{N} .&'-]{1,79}$/u.test(line)&&!totalLabel.test(line)&&!/\\b\\d{2}[.\\/-]\\d{2}[.\\/-]20\\d{2}\\b/.test(line))??null;
+ const merchant=lines.find(line=>/^[\p{L}][\p{L}\p{N} .&'-]{1,79}$/u.test(line)&&!totalLabel.test(line)&&!/^\\d{2}[.\\/-]\\d{2}[.\\/-]20\\d{2}$/.test(line))??null;
  if(!merchant)return reject('missing_merchant');
  return Object.freeze({ok:true,kind:'receipt_ocr_draft',householdId,source,merchant,bookedOn:foundDates[0],amountCents:distinct[0],requiresConfirmation:true,readOnly:true});
 }
