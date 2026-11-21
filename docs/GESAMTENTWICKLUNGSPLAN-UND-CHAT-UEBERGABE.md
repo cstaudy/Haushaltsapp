@@ -555,6 +555,10 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - Fünf neue Tests zu Datumsformat, ungültigen Daten und Wien-/New-York-Zeitzonengrenzen (Commit `850373b`), Befehl `npm run test:local-dates` ergänzt (Commit `ae66913`). **10/10 Datumstests PASS, Exit 0** mit Node v22.16.0 auf rekonstruierten Modul-/Testdateien. Abnahmeplan ergänzt (Commit `f0f524c`).
 - Originalcheckout via git scheitert derzeit an DNS `github.com`; kein npm-Install, Expo-Gerätestart, SQLite-E2E oder APK-Build. Weiter nur Entwicklungsbranch, keine Kosten oder Veröffentlichung.
 
+### V62 – Diagnose für echten Expo-Start ergänzt (21.11.2026)
+- `mobile/scripts/localSetupCheck.mjs` prüft vier lokale Startvoraussetzungen (Expo-Einstieg, gültige Lockdatei mit richtigem Projektnamen, installierte Expo-Abhängigkeit, App-Einstieg) und gibt klare BLOCKED-Meldungen (Commit `26ea0ef`). Fünf synthetische Tests hinzugefügt (Commit `d7cb457`), npm-Befehle `check:local-setup` und `test:local-setup` (Commit `c78fe45`). **Tests NOT_RUN**, keine Installation und kein Expo-Start.
+- Abnahmeplan enthält jetzt konkrete lokale Startschritte und die Grenze zwischen Setup-PASS und tatsächlichem Geräte-PASS (Commit `292a24d`). Lockdatei im Projekt weiter offen, kein `npm ci`, keine Geräte-/Browserabnahme. Keine Veröffentlichung, kein Cloud-Build, `main` unverändert.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
