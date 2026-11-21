@@ -1,3 +1,5 @@
+**Aktuelle Ergänzung (21.11.2026, isolierter Entwicklungsbranch):** Auf `fix/household-category-write-lock-2026-11-21` wurden `saveCategory` und `saveCategoryRename` während laufender SQLite- und Kategorie-Reload-Aufrufe gegen Haushaltswechsel gesperrt (`5ee9fb9`); ein neuer statischer Regressionstest ergänzt (`3558b77`). 2/2 direkte GitHub-Quellcodeprüfungen bestanden, **kein regulärer Node-Test** (vollständiger Checkout wegen DNS nicht möglich), keine Geräte-/Expo-Abnahme. Details in `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` (V89). Kein Merge/Deploy.
+
 # Projektübergabe – immer aktuell halten
 
 > **Aktuelle Fortsetzung PR #38 (21.11.2026):** [Abschnittsweise Übergabe und Prüfstand](PR38-ABSCHNITTE-UEBERGABE-2026-11-21.md). Verbindlich: keine GitHub Actions; Render nur nach expliziter Freigabe. Die Einträge unten sind historische Projektprotokolle und keine Freigabe zur Ausführung von Actions.
