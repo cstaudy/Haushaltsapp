@@ -30,6 +30,10 @@ export function parseVoiceIntent(transcript,{now=new Date()}={}){
  // Count currency markers separately before applying the legacy amount matcher.
  const currencyMarkers=[...t.matchAll(/€|\beuro\b/gi)];
  if(currencyMarkers.length>1)return {kind:'unknown',reason:'ambiguous_amount'};
+ // Reject decimal fractions longer than two digits and currency numbers embedded in larger numbers.
+ // Otherwise a partial regex match could silently turn 12,345 into 345 Euro.
+ if(/\d+[,.]\d{3,}(?=\s*(?:euro\b|€))/i.test(t))
+  return {kind:'unknown',reason:'unsupported_amount_format'};
  const matches=[...t.matchAll(new RegExp(money.source,'gi'))];
  if(matches.length>1)return {kind:'unknown',reason:'ambiguous_amount'};
  const match=matches[0];
