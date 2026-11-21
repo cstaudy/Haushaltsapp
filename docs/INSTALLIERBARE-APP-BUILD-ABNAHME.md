@@ -17,6 +17,12 @@ Das Hauptprodukt ist eine **installierbare Android-/iPhone-App**, nicht die Brow
 
 **Sichere Behebung (noch nicht durchgeführt):** Auf einem Rechner mit funktionierendem npm-Registry-Zugang den Entwicklungsbranch auschecken, im Ordner `mobile` mit passender Node-/npm-Version zunächst `npm install --package-lock-only --ignore-scripts` zur Lockdatei-Erzeugung verwenden, die aufgelösten Abhängigkeiten auf unerwartete Änderungen und bekannte Risiken prüfen, anschließend `npm ci` und die Tests tatsächlich ausführen. Die geprüfte Lockdatei separat committen. Falls die Paketauflösung scheitert, BLOCKED dokumentieren und nicht durch unkontrollierte Paketupdates umgehen.
 
+## Tatsächliche lokale Umgebungsprüfung (21.11.2026)
+- `node --version` → **v22.16.0**; `npm --version` → **10.9.2**.
+- `npm ping --fetch-retries=0 --fetch-timeout=5000` → **FAIL**: `getaddrinfo EAI_AGAIN registry.npmjs.org` (DNS/Netzwerkzugriff nicht verfügbar).
+- `npm cache ls expo` und `npm cache ls react-native` → keine zwischengespeicherten Paketdaten. **Keine Lockdatei generiert**, kein `npm ci` ausgeführt, keine APK erstellt.
+- **Wichtig:** Die reinen Node.js-Tests aus `test:voice` benötigen selbst keine installierten Expo-Abhängigkeiten. Auf einem **vollständigen Checkout** kann `cd mobile && npm run test:voice` daher bereits vor `npm ci` ausprobiert werden; danach für reproduzierbare App-Builds weiterhin die Lockdatei und `npm ci` nachholen. Der Lauf im Originalcheckout ist hier weiterhin **NOT_RUN**.
+
 ## Stufe A – reproduzierbare lokale Vorprüfung (ohne Cloud-Build)
 1. Entwicklungsbranch vollständig auschecken, SHA und sauberen Arbeitsbaum protokollieren.
 2. `cd mobile && npm ci` ausführen; bei fehlender Lockdatei oder Installationsfehler **BLOCKED** dokumentieren, nicht blind Abhängigkeiten aktualisieren.
