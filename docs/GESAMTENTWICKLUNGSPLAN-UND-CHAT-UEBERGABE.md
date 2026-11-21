@@ -661,6 +661,11 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - `refreshRaceWiring.test.mjs` um statische Prüfung erweitert (Commit `9de164b`); Abnahmeplan Commit `8b8d9a6`. **Node-Tests NOT_RUN**, Expo-/SQLite-/Geräte-E2E offen. Nächste Priorität: andere Bestätigungsdialoge, Dokument-Lösch-/Wiederherstellungsvorgänge und tatsächlich laufende Gerätetests.
 - Nur Entwicklungsbranch; kein Merge, kein Cloud-Build, keine Veröffentlichung.
 
+### V84 – Dokumententfernung und -wiederherstellung haushaltsgebunden (21.11.2026)
+- `mobile/App.js`: Entfernen/Wiederherstellen lokaler Dokumente prüfen vor Schreibstart die beim Dialogöffnen erfasste Haushaltsgeneration, verwenden die erfasste Haushalts-ID und halten `otherFinancialWritesRef` bis zum Abschluss (Commit `a2fd9d1`).
+- `refreshRaceWiring.test.mjs` um zwei statische Regressionstests erweitert (Commit `edeebad`), Abnahmeplan Commit `e762636`. **Node-Tests NOT_RUN**, Expo-/SQLite-/Geräte-E2E offen. Nächste Priorität: während Haushaltswechsel laufende Datei-/Kamera-Picker und weitere asynchrone Dialoge prüfen.
+- Nur Entwicklungsbranch; kein Merge, kein Cloud-Build, keine Veröffentlichung.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
