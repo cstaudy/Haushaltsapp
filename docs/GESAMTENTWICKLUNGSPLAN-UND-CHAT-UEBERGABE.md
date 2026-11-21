@@ -111,5 +111,10 @@ Stand: 21.11.2026 · **Entwicklungsprototyp; keine Freigabe für echte Finanzdat
 - **7/7 isolierte V8-Prüfungen bestanden**; echte Node-/SQLite-/SecureStore-/Expo-/Gerätetests **NOT_RUN**.
 - Nächster Schritt: echte Outbox-/SecureStore-Integration und Berechtigungswiderruf mitten im Upload testen; Server muss weiterhin jeden Schreibaufruf autorisieren. [Kontenvertrag](funktionen/konten.md).
 
+## Mobile Offline-Outbox-Integration mit simuliertem SQLite/SecureStore (21.11.2026)
+- `mobile/scripts/offlineQueueRevocationIntegration.test.mjs` lädt die echte `pendingSync.js`-Implementierung mit flüchtigen Testadaptern und simuliert Rechteentzug, 403 während Upload, Verbindungsabbruch und erfolgreichen Wiederholungsversuch ohne Doppelübertragung. `npm run test:offline-queue-revocation`.
+- **NOT_RUN:** Kein vollständiger Node-/Expo-/SQLite-/SecureStore-/Gerätetest durchgeführt; alle Testkonten und Finanzdaten sind synthetisch.
+- Nächster Schritt: Test in Node-22-Umgebung ausführen, anschließend Absturz nach Server-Commit vor Antwort und Wiederanlauf auf realen Geräten prüfen. [Kontenstatus](funktionen/konten.md).
+
 ## Nächster Schritt
 Dokumentation und Querverweise abschließend konsolidieren; dann die vollständige Node-/SQLite-/Backend-Suite auf einem verfügbaren Checkout ausführen. GitHub Actions erst nach tatsächlicher Kontingentprüfung und gezielter Workflow-Vereinfachung verwenden.
