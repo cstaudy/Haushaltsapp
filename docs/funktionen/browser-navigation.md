@@ -19,3 +19,10 @@
 - `mobile/scripts/householdAsyncIsolation.test.mjs` ergänzt die vorhandenen Navigations-Regressionstests; `cd mobile && npm run test:household-navigation`.
 - **Prüfstatus:** 8/8 isolierte Quellcodeprüfungen der neuen Schutzstellen bestanden. Die vollständigen Node-, SQLite-, Expo- und A→B→A-Gerätetests wurden **nicht** ausgeführt. Es handelt sich noch nicht um einen Nachweis vollständiger Race-Freiheit oder serverseitiger Zugriffskontrolle.
 - **Offen:** künstlich verzögerte SQLite-/Dateisystemantworten, PDF-Teilen während Kontextwechsel, mehrfacher schneller Seitenwechsel, Server-Sessionwiderruf und Cache-Isolation auf zwei Geräten.
+
+## Verzögerte Antworten – ausführbarer A→B→A-Test (21.11.2026)
+
+- `mobile/src/householdAsyncReadGate.mjs` stellt einen gemeinsamen schreibfreien Read-Commit-Guard bereit: Generation **und** Haushalts-ID müssen beim Übernehmen einer Antwort übereinstimmen. `mobile/App.js` verwendet ihn für alle `refresh()`-Setter (Bericht, Konten, Buchungen, Dokumente usw.).
+- `mobile/src/householdAsyncReadGate.test.mjs` enthält echte verzögerte Promises für A→B→A und B→A, dazu ungültige Tokens und fehlende Callback-/Haushaltsdaten. In `npm run test:household-navigation` eingebunden.
+- **Tatsächlich ausgeführt:** 6/6 isolierte V8-Laufzeitprüfungen am aktuellen GitHub-Modul, darunter eine absichtlich verspätete A-Antwort, bestanden. **Nicht ausgeführt:** komplette `node --test`-Suite, echte SQLite-Abfragen, Expo, iOS/Android oder Backend-Sessiontests. Die Promise-Tests simulieren die Datenbanklatenz; sie ersetzen keinen Gerätetest.
+- **Weiter offen:** zeitverzögerte reale SQLite-Abfragen, Wechsel bei Dokumentfreigabe und Fehlerpfaden, verifizierter Offline-Cache und widerrufene gemeinsame Mitgliedschaften.
