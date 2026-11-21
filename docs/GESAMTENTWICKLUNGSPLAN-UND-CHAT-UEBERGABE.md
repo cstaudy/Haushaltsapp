@@ -616,6 +616,11 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - `mobile/scripts/voiceQueryWiring.test.mjs` mit statischer Regression für Haushaltszuordnung und Generation (Commit `8871ed9`); **Tests NOT_RUN**, Expo-/SQLite-Geräteabnahme offen. Abnahmeplan aktualisiert (Commit `10e4552`). Andere Daten aus `refresh()` sind nicht gegen dieselbe Race Condition abgesichert.
 - Nur Entwicklungsbranch; kein Merge, kein Cloud-Build, keine Veröffentlichung.
 
+### V75 – Alle zentralen Haushalts-Refresh-Daten gegen veraltete Antworten geschützt (21.11.2026)
+- `mobile/App.js` schützt mit `updateIfCurrent` und bestehender `reportGenerationRef` jetzt alle **18 Setter** in `refresh()` vor verspäteten Ergebnissen früherer Haushalts-/Zeitraumabfragen; veraltete Fehlermeldungen werden nicht mehr angezeigt (Commit `b3054b2`).
+- Drei statische Tests in `mobile/scripts/refreshRaceWiring.test.mjs` (Commit `d324523`), npm-Befehl `test:refresh-race` (Commit `39f40bb`). Direkt anhand GitHub-Quellcode geprüft: **18/18** Setter geschützt, 0 ungeschützte. **Node-Tests NOT_RUN**, Expo-/SQLite-/Geräte-E2E offen. Unabhängige Datenladewege außerhalb `refresh()` nicht automatisch abgedeckt. Abnahmeplan Commit `03e90a3`.
+- Nur Entwicklungsbranch, kein Merge, kein Cloud-Build, keine Veröffentlichung.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
