@@ -3,6 +3,8 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 
 > **Zweck:** Verbindlicher, kurzer Einstiegspunkt für jeden neuen Chat. Immer zuerst dieses Dokument und den aktuellen GitHub-Stand lesen. Dieses Dokument ist ein Plan, kein Nachweis bestandener Tests.
 
+> **Dokumentationsbereinigung (21.11.2026):** Aktuelle Übersicht in [docs/README.md](README.md). Frühere Übergabe-/Statusdokumente wurden auf dem separaten Branch `chore/docs-consolidation-2026-11-21` aus dem Arbeitsbaum entfernt, bleiben aber in der Git-Historie. Historische Verweise auf diese Dateinamen in alten Meilensteinen sind **keine** gültigen Links oder aktuellen Arbeitsanweisungen. Alle übrigen technischen Berichte werden erst nach gesonderter Referenz- und Inhaltsprüfung konsolidiert. Keine GitHub Actions, kein Merge oder Deploy.
+
 ## 0. Verbindliche Regeln
 - **Keine GitHub Actions** verwenden, starten oder als Freigabekriterium behandeln. GitHub dient der Versionsverwaltung.
 - **Render nur nach ausdrücklicher, konkreter Zustimmung** für Zielservice, Branch, mögliche Kosten und Testdaten. Keine automatische Bereitstellung aus dieser Planung.
