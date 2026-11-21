@@ -72,3 +72,13 @@ Stand: 21.11.2026. Arbeitsbranch: `plan/phase2-zentrale-speicherung-2026-11-20`.
 - Die Prüfungen verwenden **keinen vollständigen GitHub-Checkout und nicht die originalen Repo-Testdateien**; sie sind kein Nachweis für `backend/phase2-check.cjs`, Expo oder Render.
 - Codeinspektion in `mobile/App.js`: `inspectLocalStorage()` liest Dateiverzeichnis, Dokumentpfade und Aufbewahrungsinventar; eine Generationsprüfung vor `setStorageAuditReport` ist vorhanden. Reale Laufzeit-/Gerätewirkung nicht verifiziert.
 - **Nächster Schritt:** Originaltests in vollständiger PR-38-Arbeitskopie ausführen und danach Android/iOS-Prüfung mit fiktiven Daten; Testbelege pro Gate erfassen. Kein GitHub Actions und kein Render-Deploy ohne Freigabe.
+
+## Abschnitt D – Betriebsweg und Freigabegate konkretisiert (21.11.2026)
+
+**Status: Dokumentation aktualisiert; technische Freigabe weiterhin ausstehend.**
+
+- In `docs/PHASE4-TECHNISCHES-FREIGABEGATE.md` ist Abschnitt 4.5 jetzt verbindlich auf **Tests ohne GitHub Actions** umgestellt (Commit `6ae6b4a`). Der bisherige Hinweis auf Actions-Billing und Reruns ist ersetzt.
+- Für Tests sind vollständiger lokaler Checkout, Node 22+, exakte HEAD-SHA, Exitcodes und Logs erforderlich; einzelne übertragene Module bleiben ausdrücklich Teilnachweise.
+- Render ist **kein automatischer nächster Schritt**: erst nach gesonderter Freigabe von Service, Branch, Test-/Produktionsziel, Auto-Deploy, Datenisolation und Kosten.
+- Die elf Phase-4-Gates bleiben offen. Weder Deployment noch Merge oder Migration wurden durchgeführt.
+- **Nächster Schritt:** Abschnitt C mit Original-Repository-Tests und dokumentierten Logs fortsetzen; erst danach Geräte- und Render-Freigabe prüfen.
