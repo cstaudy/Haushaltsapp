@@ -355,6 +355,13 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - **Keine Geräte-/Expo-Prüfung ausgeführt.** Die bisherigen Node.js-Parser-/Bestätigungs- und statischen Wiring-Tests belegen kein echtes Rendering oder fehlerfreie Installation. Die neue Checkliste ist eine Testvorbereitung, keine bestandene Abnahme.
 - Weiterhin ausschließlich Entwicklungsbranch; keine echten Finanzdaten, kein Mikrofon, keine automatische Sprachbuchung, keine kostenpflichtigen Builds/Deployments. Nächster Schritt: vollständigen Checkout auf geeigneter Laufzeit testen und V01–V14 mit einem Testgerät tatsächlich durchführen.
 
+### V24 – verständliche Rückmeldungen für unklare Spracheingaben (21.11.2026)
+- Neue reine Textfunktion `mobile/src/voicePreviewMessages.mjs` (Commit `34bc0bf`) übersetzt Parser- und Validierungsgründe in konkrete, deutsche Hinweise (z. B. mehrere Beträge, negativer Betrag, fehlender Monat, unmögliches Datum). Unbekannte Gründe erhalten eine neutrale Fallback-Meldung.
+- `mobile/src/VoiceDraftPanel.jsx` (Commit `89efc0a`) nutzt diese Hinweise sowohl bei unbekannten Spracheingaben als auch bei fehlgeschlagener Buchungsentwurfsprüfung. Weiterhin **keine Persistenz, kein Mikrofon, keine echten Monatsdaten**.
+- `mobile/src/voicePreviewMessages.test.mjs` (Commit `a77264b`): drei Testfälle für Geldbeträge, Monats-/Datumsangaben und unbekannte Gründe; `mobile/package.json` (Commit `96a62d5`) nimmt sie in `npm run test:voice` auf.
+- **Teststatus:** neue drei Tests und aktualisierter gemeinsamer Befehl **noch nicht ausgeführt**. Expo-/Geräteabnahme V01–V14 weiter `NOT_RUN`. Die zuvor bestandenen 15 Parser-, 5 Bestätigungs- und 4 statischen Navigationstests gelten für den jeweils damaligen Stand; keine pauschale Freigabe.
+- Nächster Schritt: `npm run test:voice` im vollständigen Checkout und Expo-Gerätetest gemäß `docs/SPRACHEINGABE-EXPO-GERAETEABNAHME.md`. `main` unverändert.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
