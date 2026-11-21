@@ -13,10 +13,10 @@ const exported=[...imports.matchAll(/^export (?:async )?function (\w+)/gm)].map(
 const code=imports.replace(/^export /gm,'')+'\n;globalThis.__api={'+exported.join(',')+'};';
 function fixture({rows=new Map(),secrets=new Map(),conflicts=new Map(),cleanup=new Map()}={}){
  let snapshot={snapshot_version:1,households:[{id:'A'}],shared_entries:[{household_id:'A',entries:[]}],personal_entries:[]};
- let writes=0,failPost=null,failDeleteAt=null,deleteAttempts=0,failSecretDeleteKey=null;
+ let writes=0,failPost=null,failDeleteAt=null,deleteAttempts=0,failSecretDeleteKey=null,failInsertId=null;
  const SQLite={openDatabaseAsync:async()=>({
   execAsync:async()=>{},
-  withTransactionAsync:async fn=>fn(),
+  withTransactionAsync:async fn=>{const beforeRows=new Map(rows),beforeConflicts=new Map(conflicts),beforeCleanup=new Map(cleanup);try{return await fn()}catch(error){rows.clear();for(const [k,v] of beforeRows)rows.set(k,v);conflicts.clear();for(const [k,v] of beforeConflicts)conflicts.set(k,v);cleanup.clear();for(const [k,v] of beforeCleanup)cleanup.set(k,v);throw error}},
   getFirstAsync:async(sql,...params)=>{
    if(sql.includes('COUNT(*)'))return {total:[...rows.values()].filter(x=>x.owner===params[0]).length};
    if(sql.includes('SELECT owner FROM pending_secure_cleanup WHERE request_id=?'))return cleanup.get(params[0])||null;
@@ -33,6 +33,7 @@ function fixture({rows=new Map(),secrets=new Map(),conflicts=new Map(),cleanup=n
   runAsync:async(sql,...params)=>{
    if(sql.startsWith('INSERT INTO pending(')){
     const [id,owner,kind,household_id,payload,created_at]=params;
+    if(id===failInsertId)throw new Error('simulated SQLite insert failure');
     rows.set(id,{id,owner,kind,household_id,payload,created_at});return {changes:1};
    }
    if(sql.startsWith('DELETE FROM pending WHERE owner=?')){
@@ -60,7 +61,7 @@ function fixture({rows=new Map(),secrets=new Map(),conflicts=new Map(),cleanup=n
  const api={getSyncReceipts:async()=>({acknowledged:[]}),getSyncSnapshot:async()=>snapshot,
   addHouseholdEntry:async()=>{writes++;if(failPost)throw failPost},
   addPersonalEntry:async()=>{writes++;if(failPost)throw failPost}};
- return {queue:sandbox.__api,rows,secrets,cleanup,api,setSnapshot:v=>{snapshot=v},setFailure:v=>{failPost=v},setDeleteFailureAt:v=>{failDeleteAt=v},setSecretDeleteFailureKey:v=>{failSecretDeleteKey=v},writes:()=>writes,restart:()=>fixture({rows,secrets,conflicts,cleanup})};
+ return {queue:sandbox.__api,rows,secrets,cleanup,api,setSnapshot:v=>{snapshot=v},setFailure:v=>{failPost=v},setDeleteFailureAt:v=>{failDeleteAt=v},setInsertFailureId:v=>{failInsertId=v},setSecretDeleteFailureKey:v=>{failSecretDeleteKey=v},writes:()=>writes,restart:()=>fixture({rows,secrets,conflicts,cleanup})};
 }
 const owner='user-synthetic',id='offline_request_1234567890';
 const payload={request_id:id,amount_cents:1234,booked_on:'2026-11-21',visibility:'shared'};
@@ -575,4 +576,32 @@ test('manual rebase rejects foreign cleanup receipt for old request before SQLit
  assert.equal(f.rows.has(oldId),true);
  assert.equal(f.secrets.has('pending_'+oldId),true);
  assert.equal(f.cleanup.get(oldId)?.owner,'other-user-synthetic');
+});
+
+test('rebase SQLite insert failure rolls back durable cleanup receipt and preserves original request',async()=>{
+ const f=fixture();
+ const oldId='rebase_old_request_123456789',newId='rebase_new_request_123456789';
+ const original={request_id:oldId,entry_id:'entry-1',changes:{expected_version:1,amount_cents:1234}};
+ const rebased={...original,request_id:newId,changes:{...original.changes,expected_version:2}};
+ await f.queue.enqueuePending(owner,'household_update','A',original);
+ f.setInsertFailureId(newId);
+ await assert.rejects(()=>f.queue.replacePending(owner,oldId,'household_update','A',rebased));
+ assert.equal(f.rows.has(oldId),true);
+ assert.equal(f.rows.has(newId),false);
+ assert.equal(f.cleanup.has(oldId),false,'SQLite transaction must roll back cleanup receipt too');
+ assert.equal(f.secrets.has('pending_'+oldId),true);
+ assert.equal(await f.queue.countPending(owner),1);
+});
+test('rebase SQLite delete failure rolls back new row and cleanup receipt',async()=>{
+ const f=fixture();
+ const oldId='rebase_old_request_123456789',newId='rebase_new_request_123456789';
+ const original={request_id:oldId,entry_id:'entry-1',changes:{expected_version:1,amount_cents:1234}};
+ const rebased={...original,request_id:newId,changes:{...original.changes,expected_version:2}};
+ await f.queue.enqueuePending(owner,'household_update','A',original);
+ f.setDeleteFailureAt(1);
+ await assert.rejects(()=>f.queue.replacePending(owner,oldId,'household_update','A',rebased));
+ assert.equal(f.rows.has(oldId),true);
+ assert.equal(f.rows.has(newId),false);
+ assert.equal(f.cleanup.has(oldId),false);
+ assert.equal(f.secrets.has('pending_'+oldId),true);
 });
