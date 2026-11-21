@@ -353,12 +353,12 @@ const currentTab=subPages.includes(page)?'more':page;
 async function saveSavingsGoal(){const parseOptional=s=>s.trim()?parseCents(s):0;if(!savingsName.trim())return Alert.alert('Sparziel','Bitte einen Namen eingeben.');if([savingsTarget,savingsOpening,savingsMonthly].some(s=>s.trim()&&!parseCents(s)))return Alert.alert('Sparziel','Bitte gültige positive Eurobeträge verwenden.');otherFinancialWritesRef.current++;try{await createSavingsGoal(household,savingsName,parseOptional(savingsTarget),parseOptional(savingsOpening),parseOptional(savingsMonthly));setSavingsName('');setSavingsTarget('');setSavingsOpening('');setSavingsMonthly('');await refresh()}catch(e){Alert.alert('Sparziel',e.message)}finally{otherFinancialWritesRef.current--}}
 async function saveSavingsDeposit(){const cents=parseCents(savingsDeposit);if(!savingsSelected||!cents)return Alert.alert('Einzahlung','Bitte ein Sparziel und einen positiven Betrag wählen.');otherFinancialWritesRef.current++;try{if(savingsSource==='manual')await addSavingsDeposit(household,savingsSelected,cents,date());else await transferToSavingsGoal(household,Number(savingsSource),savingsSelected,cents,date());setSavingsDeposit('');await refresh();Alert.alert('Gespeichert',savingsSource==='manual'?'Einzahlung erfasst – ohne Kontostandsänderung.':'Übertrag erfasst – Quellkonto wurde vermindert, Sparziel erhöht. Keine Haushaltsausgabe.')}catch(e){Alert.alert('Einzahlung',e.message)}finally{otherFinancialWritesRef.current--}}
 function confirmSavingsReversal(item){const selectedHousehold=household;const selectionGeneration=reportGenerationRef.current;Alert.alert('Einzahlung zurücknehmen',eur(item.amount_cents)+' vom '+item.booked_on+' für '+item.goal_name+' zurücknehmen? '+(item.source_account_id!=null?'Der Betrag wird dem damaligen Quellkonto wieder gutgeschrieben.':'Es wird kein Konto verändert.'),[{text:'Abbrechen',style:'cancel'},{text:'Zurücknehmen',style:'destructive',onPress:async()=>{if(reportGenerationRef.current!==selectionGeneration){Alert.alert('Haushalt gewechselt','Bitte den Vorgang im aktuellen Haushalt erneut auswählen.');return;}otherFinancialWritesRef.current++;try{await reverseSavingsDeposit(selectedHousehold,item.id);await refresh()}catch(e){Alert.alert('Rücknahme',e.message)}finally{otherFinancialWritesRef.current--}}}])}
-async function startDemo(){try{const demoId=await ensureDemoHousehold();const db=await getDb();setHouseholds(await db.getAllAsync('SELECT * FROM households ORDER BY id'));changeHousehold(demoId);navigate('overview');Alert.alert('Demo bereit','Du bist jetzt im lokalen Beispielhaushalt. Alle Beträge sind erfunden. Du kannst oben jederzeit wieder deinen eigenen Haushalt auswählen.')}catch(e){Alert.alert('Demo konnte nicht gestartet werden',e.message)}}
+async function startDemo(){try{const demoId=await ensureDemoHousehold();const db=await getDb();setHouseholds(await db.getAllAsync('SELECT * FROM households ORDER BY id'));if(!changeHousehold(demoId))return;navigate('overview');Alert.alert('Demo bereit','Du bist jetzt im lokalen Beispielhaushalt. Alle Beträge sind erfunden. Du kannst oben jederzeit wieder deinen eigenen Haushalt auswählen.')}catch(e){Alert.alert('Demo konnte nicht gestartet werden',e.message)}}
 function changeHousehold(next){
- if(next===household)return;
+ if(next===household)return true;
  if(entrySavingRef.current||transferSavingRef.current||documentImportBusyRef.current||otherFinancialWritesRef.current>0){
   Alert.alert('Haushaltswechsel','Ein Finanzvorgang wird noch gespeichert. Bitte warte, bis der Vorgang abgeschlossen ist.');
-  return;
+  return false;
  }
  // Invalidate an in-flight storage audit, including A → B → A switches.
  storageAuditGenerationRef.current++;
@@ -414,6 +414,7 @@ function changeHousehold(next){
  setEditingLoan(null);
  setPage('overview');
  setHousehold(next);
+ return true;
 }
 function navigate(next){if(next!=='entry')setVoiceCategoryWarning(null);setPage(next)}
 if(!ready)return <SafeAreaView style={[styles.root,{padding:24,justifyContent:'center',gap:12}]}><Text style={styles.title}>Haushaltsplaner</Text>{startupError?<><Text accessibilityRole="alert">Die App konnte nicht gestartet werden: {startupError}</Text><Pressable accessibilityRole="button" disabled={startupBusy} style={styles.button} onPress={initializeApp}><Text style={styles.buttonText}>{startupBusy?'Erneut starten …':'Erneut versuchen'}</Text></Pressable></>:<Text>Lade Haushaltsplaner …</Text>}</SafeAreaView>;
