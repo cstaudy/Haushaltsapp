@@ -357,7 +357,28 @@ function changeHousehold(next){
  setStorageAuditReport(null);
  setStorageAuditError(null);
  reportGenerationRef.current++;
+ // Never display the previous household's financial data while the new one loads.
  setReport(null);
+ setComparison(null);
+ setDetail('standard');
+ setAccounts([]);
+ setCosts([]);
+ setLoans([]);
+ setSavingsGoals([]);
+ setSavingsHistory([]);
+ setStoredDocuments([]);
+ setReceiptExpenses([]);
+ setBookingJournal([]);
+ setAccountBookingLinks([]);
+ setAccountTransfers([]);
+ setBalanceAdjustments([]);
+ setJointPlan(null);
+ setMyJointAmount('');
+ setPartnerJointAmount('');
+ setModuleChoices({});
+ setVoiceQueryMetric(null);
+ setSharedDraft(null);
+ setDocumentPreview(null);
  setHousehold(next);
 }
 function navigate(next){if(next!=='entry')setVoiceCategoryWarning(null);setPage(next)}
