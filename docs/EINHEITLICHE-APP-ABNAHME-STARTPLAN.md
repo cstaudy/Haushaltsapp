@@ -202,3 +202,9 @@ Status **CODE_FOUND** bedeutet nur Quellcode-Nachweis, nicht funktionsfähige Ge
 ## Haushaltswechsel bei gemeinsamen Budget- und Einstellungsschreibvorgängen sperren (21.11.2026)
 - `mobile/App.js`: `removeJointCategory`, `toggleModule` und `changeDetail` verwenden nun `otherFinancialWritesRef` mit `finally`-Freigabe, sodass laufende gemeinsame Budgetlöschung und haushaltsbezogene Einstellungen den Haushaltswechsel blockieren (Commit `a23107e`).
 - `mobile/scripts/refreshRaceWiring.test.mjs`: neue statische Regression für diese drei Schreibpfade (Commit `15e352f`). Alle **15 Test-Callbacks** der aktuellen Datei gegen aktuelle GitHub-`App.js` im isolierten JavaScript-V8-Harness ausgeführt: **15 bestanden, 0 fehlgeschlagen**. **Kein regulärer `node --test`-Lauf**, keine Expo-/SQLite-/Geräte-E2E.
+
+## Kategorienschreibvorgänge halten Haushaltssperre (21.11.2026)
+- `mobile/App.js`: `saveCategory` und `saveCategoryRename` halten die bestehende `otherFinancialWritesRef`-Sperre vom ersten asynchronen DB-Zugriff bis nach `listCategories()` (Commit `5ee9fb9`, separater Branch `fix/household-category-write-lock-2026-11-21`). Bei laufendem Schreiben wird der Haushaltswechsel wie für andere Finanzänderungen blockiert.
+- `mobile/scripts/refreshRaceWiring.test.mjs`: ein weiterer Test für beide Kategorie-Funktionen, Sperrreihenfolge und `finally` (Commit `3558b77`). Datei nun 16 Test-Callbacks, **nicht als Node-Test ausgeführt**.
+- Zwei gezielte Checks direkt auf der im GitHub-Branch gespeicherten App-Datei: **2/2 SOURCE_CHECK_PASS**. **NODE NOT_RUN**, **SQLITE NOT_RUN**, **EXPO NOT_RUN**, **GERÄTE-E2E NOT_RUN**.
+- Testweg blockiert: in der verfügbaren Node-22.16.0-Umgebung schlägt `git ls-remote` wegen GitHub-DNS fehl. Nächster regulärer Test im vollständigen Checkout: `cd mobile && npm run test:refresh-race` sowie `npm run test:all`. Kein Merge, Deploy oder Live-Dateneingriff.
