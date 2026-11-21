@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtempSync,writeFileSync,rmSync} from 'node:fs';
+import {mkdtempSync,writeFileSync,readFileSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {checkBuildReadiness} from './buildPreflight.mjs';
@@ -71,4 +71,30 @@ test('unknown platform cannot silently pass',()=>{
  const root=fixture({lock:true,ios:true});
  try{assert.throws(()=>checkBuildReadiness(root,{platform:'windows'}),RangeError);}
  finally{rmSync(root,{recursive:true,force:true});}
+});
+
+test('lockfile dependency order does not affect readiness',()=>{
+ const root=fixture({lock:true,ios:true});
+ try{
+  const pkg=JSON.parse(readFileSync(join(root,'package.json'),'utf8'));
+  pkg.dependencies={react:'19.1.0',expo:'~54.0.0'};
+  writeFileSync(join(root,'package.json'),JSON.stringify(pkg));
+  const lock=JSON.parse(readFileSync(join(root,'package-lock.json'),'utf8'));
+  lock.packages[''].dependencies={expo:'~54.0.0',react:'19.1.0'};
+  writeFileSync(join(root,'package-lock.json'),JSON.stringify(lock));
+  assert.equal(checkBuildReadiness(root).findings[0].status,'PASS');
+ }finally{rmSync(root,{recursive:true,force:true});}
+});
+test('stale development dependencies block lockfile readiness',()=>{
+ const root=fixture({lock:true,ios:true});
+ try{
+  const pkg=JSON.parse(readFileSync(join(root,'package.json'),'utf8'));
+  pkg.devDependencies={typescript:'~5.9.0'};
+  writeFileSync(join(root,'package.json'),JSON.stringify(pkg));
+  assert.equal(checkBuildReadiness(root).findings[0].status,'BLOCKED');
+  const lock=JSON.parse(readFileSync(join(root,'package-lock.json'),'utf8'));
+  lock.packages[''].devDependencies={typescript:'~5.9.0'};
+  writeFileSync(join(root,'package-lock.json'),JSON.stringify(lock));
+  assert.equal(checkBuildReadiness(root).findings[0].status,'PASS');
+ }finally{rmSync(root,{recursive:true,force:true});}
 });
