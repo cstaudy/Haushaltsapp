@@ -6,7 +6,7 @@ import {voicePreviewErrorMessage} from './voicePreviewMessages.mjs';
 
 // A safe preview for transcribed text. Deliberately NO microphone and NO database write.
 // The host must explicitly supply onConfirmed to process a validated booking.
-export default function VoiceDraftPanel({onConfirmed}){
+export default function VoiceDraftPanel({onConfirmed,onQuery}){
  const [transcript,setTranscript]=useState('');
  const [draft,setDraft]=useState(null);
  const [amount,setAmount]=useState('');
@@ -46,7 +46,7 @@ export default function VoiceDraftPanel({onConfirmed}){
   {draft?.kind==='query'&&<View accessibilityLabel="Erkannte Monatsabfrage" style={styles.summary}>
    <Text style={styles.title}>Monatsübersicht</Text>
    <Text>{draft.metric==='income'?'Einnahmen':'Ausgaben'} · {String(draft.month).padStart(2,'0')}/{draft.year}</Text>
-   <Text style={styles.hint}>Nur Vorschau. Es werden keine Finanzdaten abgefragt oder verändert.</Text>
+   {typeof onQuery==='function'?<Pressable accessibilityRole="button" style={styles.button} onPress={()=>onQuery(draft)}><Text style={styles.buttonText}>Monat in meiner Analyse anzeigen</Text></Pressable>:<Text style={styles.hint}>Nur Vorschau. Es werden keine Finanzdaten abgefragt oder verändert.</Text>}
   </View>}
   {draft?.kind==='booking_draft'&&<View>
    <Text style={styles.hint}>{draft.type==='income'?'Einnahme':'Ausgabe'} · Bitte vor Übernahme korrigieren:</Text>
