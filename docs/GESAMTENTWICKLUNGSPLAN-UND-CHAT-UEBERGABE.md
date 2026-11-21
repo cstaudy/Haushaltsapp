@@ -264,5 +264,11 @@ Stand: 21.11.2026 · **Entwicklungsprototyp; keine Freigabe für echte Finanzdat
 - **NOT_RUN:** regulärer Node-22-Testlauf, echte Expo-SQLite-/SecureStore- und Gerätetests. Die In-Memory-Sperre gilt nicht über Prozessgrenzen oder Neustarts hinweg. [Kontenstatus](funktionen/konten.md).
 - Nächster Schritt: dauerhafte kontenübergreifende Reservierung und Staging-Kollisionen unter realen SQLite-/SecureStore-Fehlergrenzen prüfen; `cd mobile && npm run test:offline-rebase` unter Node 22 auf einem Checkout ausführen.
 
+## Staging-/Cleanup-Kollision nach Neustart wiederherstellbar (21.11.2026)
+- `mobile/src/pendingSync.js`: Eine alte Staging-Markierung blockiert die eigene dauerhafte SecureStore-Bereinigung nicht mehr, wenn keine aktive Queue-Zeile existiert und der Cleanup-Auftrag demselben Konto gehört. Die Staging-Markierung wird entfernt, die geschützte Bereinigung folgt im regulären Wiederherstellungslauf. Fremde Cleanup-Reservierungen bleiben strikt gesperrt.
+- Bestehenden Test angepasst und zwei neue Neustart-Regressionstests ergänzt: **51/51 Prüfungen im isolierten V8-Harness bestanden** (47 Queue-Integrationstests, 4 UI-Wiring-Checks).
+- **NOT_RUN:** regulärer Node-22-Testlauf und echte Expo-SQLite-/SecureStore-Gerätetests. [Kontenstatus](funktionen/konten.md).
+- Nächster Schritt: `cd mobile && npm run test:offline-rebase` im Node-22-Checkout ausführen und Crash-Grenzen bei Staging-/Cleanup-Marker-Löschung mit echter Expo-SQLite-/SecureStore-Instanz auf Testgerät prüfen.
+
 ## Nächster Schritt
 Dokumentation und Querverweise abschließend konsolidieren; dann die vollständige Node-/SQLite-/Backend-Suite auf einem verfügbaren Checkout ausführen. GitHub Actions erst nach tatsächlicher Kontingentprüfung und gezielter Workflow-Vereinfachung verwenden.
