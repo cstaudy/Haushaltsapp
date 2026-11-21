@@ -145,7 +145,9 @@ export async function replacePending(owner,oldId,kind,householdId,payload){
  }finally{activeReplacements.delete(owner);notifyOwnerIdle(owner)}
 }
 export async function listPending(owner,{readOnly=false}={}){const d=await db();const rows=await d.getAllAsync('SELECT * FROM pending WHERE owner=? ORDER BY created_at,id',owner);return Promise.all(rows.map(async r=>({...r,payload:await readPayload(r,{readOnly})})))}
-export async function removePending(owner,id){const d=await db();const result=await d.runAsync('DELETE FROM pending WHERE owner=? AND id=?',owner,id);await d.runAsync('DELETE FROM pending_conflicts WHERE owner=? AND request_id=?',owner,id);if(result.changes)await SecureStore.deleteItemAsync(secretKey(id)).catch(()=>{});}
+export async function removePending(owner,id){const d=await db();const result=await d.runAsync('DELETE FROM pending WHERE owner=? AND id=?',owner,id);await d.runAsync('DELETE FROM pending_conflicts WHERE owner=? AND request_id=?',owner,id);// Do not silently hide a protected-storage cleanup failure: SQLite is already
+ // acknowledged, but the orphan must be surfaced for diagnosis, not guessed away.
+ if(result.changes)await SecureStore.deleteItemAsync(secretKey(id));}
 // Metadata only: safe to display an offline count without decrypting financial payloads.
 // Phase 2: atomic, read-only conflict review of the current outbox.
 // Reserve the existing per-owner lock before any async SQLite/SecureStore access.
