@@ -190,3 +190,7 @@ Status **CODE_FOUND** bedeutet nur Quellcode-Nachweis, nicht funktionsfähige Ge
 ## Kamera-, Foto- und Dateipicker nach Haushaltswechsel entwerten (21.11.2026)
 - `mobile/App.js`: `chooseDocument` und `chooseEntryReceipt` erfassen vor dem asynchronen Picker-Aufruf `reportGenerationRef.current`. Bei später eintreffendem Picker-Ergebnis nach Haushaltswechsel wird `setPickedDocument` bzw. `setEntryReceipt` nicht mehr ausgeführt. Auch verspätete Picker-Fehlermeldungen werden nicht mehr angezeigt (Commit `226267b`).
 - `mobile/scripts/refreshRaceWiring.test.mjs`: statischer Regressionstest für beide Picker-Pfade (Commit `68ce635`). **Node-Tests NOT_RUN**; Expo-/SQLite-/Geräte-E2E offen. Native Picker-Lebenszyklen müssen auf einem echten Gerät geprüft werden.
+
+## Demo-Modus meldet keinen erfolgreichen Haushaltswechsel bei laufendem Schreibvorgang (21.11.2026)
+- `mobile/App.js`: `changeHousehold` liefert `true` für unveränderten oder erlaubten Haushalt und `false` bei aktiver Schreibsperre. `startDemo` zeigt „Demo bereit“ nur nach angenommenem Haushaltswechsel (Commit `3c8b72e`).
+- `mobile/scripts/refreshRaceWiring.test.mjs`: statischer Regressionstest für Demo-Erfolgsmeldung und Rückgabewerte (Commit `a7e171a`). 13 gezielte Quellcodeprüfungen für vorherige Guards waren erfolgreich; **Node-Tests NOT_RUN**, Expo-/SQLite-/Geräte-E2E offen.
