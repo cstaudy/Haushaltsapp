@@ -146,5 +146,11 @@ Stand: 21.11.2026 · **Entwicklungsprototyp; keine Freigabe für echte Finanzdat
 - **NOT_RUN:** vollständiger Node-Testlauf und echte Expo-/SQLite-/SecureStore-Geräteprüfungen. GitHub-Checkout aus Container weiterhin wegen DNS nicht verfügbar.
 - Nächster Schritt: vollständige Node-22-Suite ausführen und anschließend tatsächlichen Prozessabbruch und Wiederherstellung auf Testgerät prüfen. [Kontenstatus](funktionen/konten.md).
 
+## Echte Replay-Berechtigungsprüfung im Queue-Integrationstest (21.11.2026)
+- `mobile/scripts/offlineQueueRevocationIntegration.test.mjs` verwendet jetzt die produktive `authorizePendingReplay()` aus `phase2ReplayAccessGate.mjs` statt eines vereinfachten Stubs.
+- Zwei neue Tests für unvollständige `shared_entries` und doppelte Haushaltsmitgliedschaften. **4/4 isolierte V8-Laufzeitprüfungen bestanden** (gültig, unvollständig, doppelt, Zugriff entzogen), jeweils gegen produktive Queue- und Gate-Funktionen.
+- **NOT_RUN:** komplette Node-Testdateien, echte SQLite-/SecureStore-/Backend-Integration und Geräteprüfungen. [Kontenstatus](funktionen/konten.md).
+- Nächster Schritt: Node-22-Suite auf lokalem Checkout ausführen und bei echten OS-Neustarts Persistenz und fail-closed Verhalten nachweisen.
+
 ## Nächster Schritt
 Dokumentation und Querverweise abschließend konsolidieren; dann die vollständige Node-/SQLite-/Backend-Suite auf einem verfügbaren Checkout ausführen. GitHub Actions erst nach tatsächlicher Kontingentprüfung und gezielter Workflow-Vereinfachung verwenden.
