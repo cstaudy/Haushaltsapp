@@ -20,10 +20,17 @@ test('reject malformed, negative, fractional and huge cent amounts',()=>{
   assert.equal(validateVoiceBookingDraft({...draft,amountCents}).reason,'invalid_amount');
 });
 test('reject impossible dates and malformed categories',()=>{
- for(const bookedOn of ['2026-02-30','2026-13-01','2026-11-1','today'])
+ for(const bookedOn of ['2026-02-30','2026-13-01','2026-11-1','today','0000-01-01','1899-12-31','2101-01-01'])
   assert.equal(validateVoiceBookingDraft({...draft,bookedOn}).reason,'invalid_date');
  assert.equal(validateVoiceBookingDraft({...draft,category:{name:'food'}}).reason,'invalid_category');
 });
 test('never accept a draft that has lost its confirmation marker',()=>{
  assert.equal(validateVoiceBookingDraft({...draft,needsConfirmation:false}).reason,'confirmation_required');
+});
+
+test('voice confirmation uses the same year bounds as the booking form',()=>{
+ for(const bookedOn of ['1900-01-01','2100-12-31','2028-02-29'])
+  assert.equal(validateVoiceBookingDraft({...draft,bookedOn}).ok,true);
+ for(const bookedOn of ['0000-01-01','1899-12-31','2101-01-01','2027-02-29'])
+  assert.equal(validateVoiceBookingDraft({...draft,bookedOn}).reason,'invalid_date');
 });
