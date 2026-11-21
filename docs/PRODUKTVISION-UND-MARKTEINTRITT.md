@@ -47,6 +47,26 @@ Eine alltagstaugliche, verständliche und vertrauenswürdige Finanz-App für Ein
 - Geräte-E2E, Last-/Fehler-/Offline-Tests, Release-/Rollback-Plan, Support-Prozess.
 - Sicherheitsprüfung und juristische Prüfung vor öffentlichem Verkauf; keine absolute Sicherheitsgarantie.
 
+## Installierbare App und freiwillige Store-Bewertungen (Zielbild, noch nicht umgesetzt)
+
+**Produktentscheidung:** Android- und iPhone-App sind die Hauptprodukte. Die Browser-Demo ist ergänzend und kein Ersatz für die native Geräteabnahme. Expo ist das Entwicklungswerkzeug; ein späterer Store-Build soll ohne Expo Go nutzbar sein. Zuerst interner Android-Testbuild, dann iOS-Testbuild; Veröffentlichung jeweils erst nach Freigabe.
+
+### Release-Gates vor öffentlicher Veröffentlichung
+1. **Technik:** reproduzierbarer Originalcheckout, `npm ci`, vollständige Tests, installierbarer Android-/iOS-Build und dokumentierte Tests auf echten Geräten.
+2. **Finanzdaten:** Centgenauigkeit, keine Duplikate/Verluste, sichere Wiederherstellung und Gerätewechsel; Zwei-Geräte-Synchronisierung samt Offline-/Konfliktfällen nachgewiesen.
+3. **Privatsphäre:** Datenerfassung und -übertragung dokumentiert, verständliche Datenschutzhinweise, Datenlöschung/Export, Berechtigungen und externe Dienste geprüft.
+4. **Betrieb:** Crash-/Fehlerkanal mit datensparsamer Diagnose, Supportkontakt, Release-/Rollback-Prozess, Store-Metadaten, Altersfreigabe und Plattformanforderungen geprüft.
+5. **Freigabe:** ausdrückliche Entscheidung für Beta bzw. öffentlichen Store-Release; keine automatische Veröffentlichung und keine bezahlten Dienste ohne Zustimmung.
+
+### Feedback und Bewertung – fair und freiwillig
+- **Während interner Tests:** in der App einen freiwilligen, datensparsamen Weg für Problemberichte und Verbesserungsvorschläge vorsehen. Keine Finanzbuchungen oder sensiblen Inhalte automatisch an Support senden.
+- **Erst nach stabilem öffentlichem Release:** optional die offiziellen systemeigenen In-App-Review-Mechanismen von Apple bzw. Google verwenden; ihre Verfügbarkeit und aktuellen Regeln vor Implementierung prüfen.
+- **Keine Manipulation:** nicht nur zufriedene Personen ansprechen, keine Gegenleistung für Bewertungen, keine vorgegebene Sternezahl, keine wiederholten Pop-ups oder Blockade des Arbeitsablaufs.
+- **Auslöser:** höchstens nach einer freiwillig abgeschlossenen, störungsfreien Nutzungssituation; nie beim Onboarding, bei Fehlern, nach Datenverlust, während einer Buchung oder direkt nach einer sensiblen Finanzaktion.
+- **Messung:** freiwillige Rückmeldungen kategorisieren (Fehler, Verständlichkeit, Wunsch), priorisieren und mit Versionen/behobenen Problemen verknüpfen. Keine Erfolgsmeldung oder „Bewertung abgegeben“ annehmen, wenn die Store-API keine Bestätigung liefert.
+
+**Nicht implementiert:** Store-Review-Prompt, Telemetrie, Support-Upload, öffentlicher Release. Die Entscheidung ist eine Roadmap und ausdrücklich kein Sicherheits- oder Marktreife-Nachweis.
+
 ## Nächste konkrete Schritte
 1. Die vorhandenen Originaltests und das E2E-Abnahmeprotokoll ausführen; keine Produktfreigabe vor belastbaren Ergebnissen.
 2. Den neuen Sprachparser mit synthetischen Fällen testen; Mikrofon und Bestätigung erst danach integrieren.
