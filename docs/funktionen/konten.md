@@ -109,3 +109,9 @@ Stand: 21.11.2026 · Entwicklungsprototyp, keine Produktionsfreigabe
 - Neuer Test in `mobile/scripts/offlineQueueRevocationIntegration.test.mjs`: Der SQLite-Adapter wirft gezielt beim zweiten `DELETE FROM pending` einen Fehler, nachdem der erste bestätigte Auftrag gelöscht wurde. Eine **frische VM-Modulinstanz** verwendet anschließend dieselben persistierten Mock-Stores und gleicht die verbleibenden Server-Receipts ohne erneuten POST ab.
 - **1/1 gezielte V8-Laufzeitprüfung bestanden** mit produktiver Queue- und Access-Gate-Logik: nach Fehler 2/3 Aufträge vorhanden, nach Neustart 0/3, keine doppelte Übertragung.
 - **Grenzen:** Die Löschphase ist weiterhin keine atomare Transaktion über SQLite und OS-SecureStore; ein SecureStore-Löschfehler nach erfolgreichem SQLite-DELETE kann einen verwaisten geschützten Payload hinterlassen. Der Test simuliert keinen echten OS-Prozessabbruch. Vollständige Node-Suite und Gerätetests bleiben **NOT_RUN**.
+
+## SecureStore-Löschfehler nach SQLite-Bestätigung sichtbar machen (21.11.2026)
+
+- `mobile/src/pendingSync.js` `removePending()` verschluckt Fehler von `SecureStore.deleteItemAsync()` nach erfolgreichem SQLite-DELETE nicht mehr. Beim Receipt-Abgleich wird der Fehler strukturiert als `kind:'receipts'` sichtbar; die bestehende SQLite-Löschung wird dabei nicht zurückgerollt.
+- Neuer Regressionstest in `mobile/scripts/offlineQueueRevocationIntegration.test.mjs`: injizierter SecureStore-Löschfehler für Konto A, danach frische Modulinstanz; verwaister Payload bleibt nachweisbar, Konto B und dessen geschützter Payload bleiben unverändert, kein erneuter POST.
+- **1/1 gezielte V8-Laufzeitprüfung bestanden** mit produktiver Queue-/Access-Gate-Logik. **Kein automatisches Orphan-Sweeping:** Ohne persistierten, kontogebundenen Eigentumsnachweis wäre das Löschen möglicherweise unsicher. Vollständige Node-Suite und Geräteprüfungen weiterhin **NOT_RUN**.
