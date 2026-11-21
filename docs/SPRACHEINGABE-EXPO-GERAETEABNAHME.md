@@ -6,7 +6,7 @@ Nur auf dem Entwicklungsbranch `plan/phase2-zentrale-speicherung-2026-11-20` und
 
 ## Vorbereitung und Ausführung
 1. Den Entwicklungsbranch auf einem Rechner mit Node.js, npm und Internetzugriff vollständig auschecken. Commit-SHA notieren; `main` nicht verändern.
-2. Im Ordner `mobile`: `npm ci` ausführen, danach `npm run test:voice`. Testergebnis und Versionsangaben dokumentieren. Falls die Lockdatei fehlt oder `npm ci` scheitert: **BLOCKED**, nicht stillschweigend andere Abhängigkeiten installieren.
+2. Im Ordner `mobile` zuerst `npm run test:voice` ausführen: Die vier Voice-Testsuiten verwenden Node.js-Bordmittel und können im vollständigen Originalcheckout **auch ohne installierte Expo-Pakete** laufen. Ergebnis und Versionen dokumentieren. Für Expo-Start/Build danach `npm ci` ausführen. **Derzeit fehlt `mobile/package-lock.json`: Expo-Start/Build daher BLOCKED**, bis eine geprüfte Lockdatei erstellt wurde. Einen erfolgreichen Voice-Testlauf nicht als erfolgreiche Expo-Abnahme werten; keine stillschweigenden Abhängigkeitsupdates.
 3. `npx expo start --clear` starten und auf einem kompatiblen Testgerät in Expo Go oder einer freigegebenen lokalen Entwicklungsumgebung öffnen. Keine kostenpflichtigen Cloud-Builds oder Deployments auslösen.
 4. Bei Bundle-Fehlern Stacktrace und Commit-SHA dokumentieren, **FAIL/BLOCKED** statt Freigabe.
 5. Testhaushalt mit fiktiven Daten verwenden; Journal/Kontostände vor und nach jeder Vorschau vergleichen.
