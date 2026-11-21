@@ -241,6 +241,12 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - **Teststatus:** Diese fünf neuen Tests sind noch **nicht ausgeführt**; vorheriger lokaler Parserstand 9/9 bestanden (rekonstruiert, nicht Originalcheckout). Vor App-Integration vollständige Originaltests und echte E2E-Prüfung erforderlich.
 - UX-Nächster Schritt: editierbare Bestätigungsmaske, keine stillen Buchungen; nach Nutzerfreigabe bestehende Buchungslogik anbinden, mit Duplikat-/Fehlerfalltests. Sicherheits- und Backup-Abnahme bleibt vorrangig.
 
+### V5 – Bestätigungsprüfung lokal ausgeführt (21.11.2026)
+- **Tatsächlich ausgeführt:** Node.js `v22.16.0`, `node --test /mnt/data/voice-confirmation-check/voiceBookingConfirmation.test.mjs`; **5/5 Tests bestanden, 0 fehlgeschlagen, 84,72 ms**.
+- Geprüft: ausdrückliche Bestätigung, Ablehnung von `query`/`unknown`, negative/gebrochene/zu hohe Cent-Beträge, unmögliche Datumsangaben, ungültige Kategorie und fehlender Bestätigungsmarker.
+- **Reichweite:** lokale Kopie der neuen `voiceBookingConfirmation.mjs` und ihrer fünf Tests, zusammen mit lokal vorhandenem `voiceIntent.mjs`; **kein Original-Checkout, kein iOS-/Android-Gerätetest, keine Datenbankpersistenz, keine vollständige E2E-Abnahme**.
+- Weiterhin offen: tatsächliche UI-Bestätigungsmaske und Anbindung an die bestehende sichere Buchungslogik. Vor einer Integration Originaldateien und relevante Tests auf dem vollständigen Projekt ausführen.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
