@@ -74,3 +74,8 @@ Nur auf dem Entwicklungsbranch `plan/phase2-zentrale-speicherung-2026-11-20` und
 - Auswertungsanfragen mit benanntem Monat und `diesen Monat` werden als `unknown / ambiguous_month` abgewiesen, wenn die beiden Monate voneinander abweichen. Bei Übereinstimmung bleibt die Anfrage gültig.
 - Ein Regressionstest ergänzt: **32 Sprachvorschau-Tests definiert**, die beiden neuen Tests seit dem bestätigten 30/30-Lauf sind **NOT_RUN**. Letzter tatsächlich bestätigter Stand: **30/30 PASS** in lokal rekonstruierter Teststruktur.
 - Kein Originalcheckout, keine Mikrofon-/Geräteabnahme; V01–V17 bleiben NOT_RUN.
+
+## Erneuter vollständiger Node-Testlauf: 32/32 PASS (21.11.2026)
+- **Tatsächlich ausgeführt** mit Node v22.16.0, vier Sprachvorschau-Testdateien gemeinsam: `node --test src/voiceIntent.test.mjs src/voiceBookingConfirmation.test.mjs src/voicePreviewWiring.test.mjs src/voicePreviewMessages.test.mjs` → **32 Tests, 32 PASS, 0 FAIL, Exit-Code 0**.
+- Der Testlauf umfasste die beiden zuletzt ergänzten Regressionstests für doppelte Cent-Angaben und widersprüchliche relative/benannte Monate.
+- **Einschränkung:** lokale Rekonstruktion der GitHub-Quelldateien, kein vollständiger Originalcheckout, keine Expo-Installation, kein Mikrofon-/Gerätetest. V01–V17 bleiben NOT_RUN; keine automatische Buchung.
