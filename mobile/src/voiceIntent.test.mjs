@@ -124,3 +124,12 @@ test('named month conflicting with this month is not silently selected',()=>{
  assert.equal(valid.kind,'query');
  assert.equal(valid.month,11);
 });
+
+test('contradictory relative booking dates require clarification',()=>{
+ assert.deepEqual(parseVoiceIntent('Gestern und vorgestern 12 Euro ausgegeben',{now}),{
+  kind:'unknown',reason:'ambiguous_date'
+ });
+ const valid=parseVoiceIntent('Gestern 12 Euro ausgegeben',{now});
+ assert.equal(valid.kind,'booking_draft');
+ assert.equal(valid.bookedOn,'2026-11-20');
+});
