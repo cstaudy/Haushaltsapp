@@ -874,3 +874,25 @@ test('rebase cleanup marker DELETE failure rolls back swap and restart clears ne
  assert.equal(after.secrets.has('pending_'+oldId),true);
  assert.equal(after.writes(),0);
 });
+
+test('cleanup failure after first acknowledged receipt resumes remaining receipts without replay',async()=>{
+ const f=fixture();
+ const first='receipt_cleanup_first_123456789',second='receipt_cleanup_second_123456789';
+ await f.queue.enqueuePending(owner,'personal',null,{request_id:first,amount_cents:100});
+ await f.queue.enqueuePending(owner,'personal',null,{request_id:second,amount_cents:200});
+ f.api.getSyncReceipts=async ids=>({acknowledged:ids});
+ f.setCleanupMarkerDeleteFailure(true);
+ await assert.rejects(()=>f.queue.reconcileReceipts(owner,f.api));
+ assert.equal(f.rows.has(first),false);
+ assert.equal(f.cleanup.get(first)?.owner,owner);
+ assert.equal(f.rows.get(second)?.owner,owner);
+ assert.equal(f.secrets.has('pending_'+first),false);
+ const after=f.restart();
+ after.api.getSyncReceipts=async ids=>({acknowledged:ids});
+ assert.equal(await after.queue.reconcileReceipts(owner,after.api),1);
+ assert.equal(after.rows.size,0);
+ assert.equal(after.cleanup.size,0);
+ assert.equal(after.secrets.has('pending_'+first),false);
+ assert.equal(after.secrets.has('pending_'+second),false);
+ assert.equal(after.writes(),0);
+});
