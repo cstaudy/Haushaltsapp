@@ -30,3 +30,10 @@ Stand: 21.11.2026 · Entwicklungsprototyp, keine Produktionsfreigabe
 - `mobile/src/authorizedSnapshotGate.test.mjs`, `cd mobile && npm run test:authorized-snapshot`.
 - **8/8 isolierte V8-Laufzeitprüfungen bestanden**. Vollständiger Node-/Backend-/SQLite-/Gerätetest **NOT_RUN**.
 - **Wichtig:** Der Server muss Rechte weiterhin bei jedem Abruf und Schreibvorgang prüfen. Ein Rechteentzug wird clientseitig erst beim nächsten gültigen Server-Snapshot erkannt. Offline keine unbekannten/alten Mitgliedschaften als gültig behandeln. Ausstehende Offline-Buchungen **nicht** automatisch löschen oder an unberechtigte Haushalte übertragen.
+
+## Backend-Integration: Entzug vor Offline-Wiederholung (21.11.2026)
+
+- `backend/revoked-offline-replay.test.js` prüft mit **zwei fiktiven Konten**, echter lokaler HTTP-API und temporärer SQLite-Datenbank: Einladung und Beitritt, private Buchung, vorgemerkte gemeinsame HTTP-Nutzlast, Mitgliedschaftsentzug, wiederholte gemeinsame POST-Versuche mit **403**, unveränderte gemeinsame Serverbuchungen und einen bereinigten Snapshot für das entfernte Mitglied.
+- `cd backend && npm run test:revocation` führt den Test gezielt aus; er ist auch im bestehenden `npm test` enthalten. Es werden **keine** mobilen Offline-Warteschlangen oder realen Nutzerdaten verwendet.
+- **Status: NOT_RUN.** Ein Checkout des Branches in der Ausführungsumgebung war wegen nicht erreichbarem GitHub-Host nicht möglich. Der Test ist implementiert, aber ein erfolgreiches Testergebnis darf nicht behauptet werden.
+- **Grenze:** Die Offline-Warteschlange wird hier als fiktive HTTP-Wiederholung modelliert, nicht als echte SecureStore-/SQLite-Outbox des Smartphones. Insbesondere müssen die unveränderte Aufbewahrung des fehlgeschlagenen Auftrags und die Wiederaufnahme nach Rechteänderungen separat mit dem mobilen Synchronisierungscode getestet werden. Ein 403 darf niemals zur automatischen Löschung der Warteschlange führen.
