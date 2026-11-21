@@ -48,3 +48,27 @@ test('empty or outdated lockfiles cannot falsely pass',()=>{
   assert.equal(checkBuildReadiness(root).findings[0].status,'BLOCKED');
  }finally{rmSync(root,{recursive:true,force:true});}
 });
+
+test('Android gate is independent of unfinished iPhone configuration',()=>{
+ const root=fixture({lock:true,ios:false});
+ try{
+  const android=checkBuildReadiness(root,{platform:'android'});
+  assert.equal(android.ready,true);
+  assert.deepEqual(android.findings.map(x=>x.id),['lockfile','expo','android-package','android-preview-apk']);
+  assert.equal(checkBuildReadiness(root,{platform:'ios'}).ready,false);
+  assert.equal(checkBuildReadiness(root).ready,false);
+ }finally{rmSync(root,{recursive:true,force:true});}
+});
+test('Android remains blocked without a valid lockfile',()=>{
+ const root=fixture({lock:false,ios:true});
+ try{
+  const android=checkBuildReadiness(root,{platform:'android'});
+  assert.equal(android.ready,false);
+  assert.deepEqual(android.findings.filter(x=>x.status==='BLOCKED').map(x=>x.id),['lockfile']);
+ }finally{rmSync(root,{recursive:true,force:true});}
+});
+test('unknown platform cannot silently pass',()=>{
+ const root=fixture({lock:true,ios:true});
+ try{assert.throws(()=>checkBuildReadiness(root,{platform:'windows'}),RangeError);}
+ finally{rmSync(root,{recursive:true,force:true});}
+});
