@@ -110,3 +110,14 @@ test('malformed retention row blocks candidates in either row order',()=>{
   assert.deepEqual(result.blocked,[{path:name,reason:'incomplete_retention'}]);
  }
 });
+
+
+test('empty or whitespace-only document references fail closed for all candidates',()=>{
+ for(const relative_path of ['', ' ', '\t', '\n']){
+  const result=run({documents:[{household_id:2,relative_path}]});
+  assert.deepEqual(result.eligible,[]);
+  assert.deepEqual(result.waiting,[]);
+  assert.deepEqual(result.blocked,[{path:name,reason:'incomplete_references'}]);
+  assert.equal(result.read_only,true);
+ }
+});
