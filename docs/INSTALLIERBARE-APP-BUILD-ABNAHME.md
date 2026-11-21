@@ -34,6 +34,12 @@ Das Hauptprodukt ist eine **installierbare Android-/iPhone-App**, nicht die Brow
 - **Tatsächlich ausgeführt:** `node mobile/scripts/buildPreflight.mjs` in einer **lokalen Rekonstruktion der aktuellen GitHub-Konfigurationsdateien**. Ergebnis: **3 PASS** (`expo`, `android-package`, `android-preview-apk`), **3 BLOCKED** (`lockfile`, `ios-bundle-id`, `ios-internal`), **Exit-Code 1**.
 - **Einschränkung:** Kein vollständiger Originalcheckout; Konfiguration und Tests wurden lokal aus GitHub-Inhalten nachgebildet. Keine Abhängigkeiten installiert, keine APK/IPA gebaut, keine Geräteprüfung durchgeführt. Original-`npm run test:build` bleibt NOT_RUN.
 
+## Plattformgetrennte Offline-Prüfung (neu, 21.11.2026)
+- `cd mobile && npm run check:build:android` prüft **nur** gemeinsame Voraussetzungen (gültige npm-Lockdatei, Expo-Konfiguration) und Android-Paket/APK-Profil. Fehlende iOS-Konfiguration verhindert diesen Android-Check **nicht**.
+- `npm run check:build:ios` prüft gemeinsame Voraussetzungen sowie iOS-Bundle-ID und internes iPhone-Profil. `npm run check:build` prüft weiterhin **beide** Plattformen gemeinsam.
+- Drei weitere synthetische Node-Tests für die Plattformtrennung ergänzt: `npm run test:build` umfasst jetzt **7 definierte Tests**. **Die drei neuen Tests und die geänderte CLI wurden noch nicht tatsächlich ausgeführt.**
+- Aus dem bekannten GitHub-Dateibestand folgt für Android weiterhin mindestens **BLOCKED: lockfile**. Der Android-spezifische Vorcheck ist keine Bestätigung für eine installierbare APK, Signierung oder Datenintegrität.
+
 ## Stufe A – reproduzierbare lokale Vorprüfung (ohne Cloud-Build)
 1. Entwicklungsbranch vollständig auschecken, SHA und sauberen Arbeitsbaum protokollieren.
 2. `cd mobile && npm ci` ausführen; bei fehlender Lockdatei oder Installationsfehler **BLOCKED** dokumentieren, nicht blind Abhängigkeiten aktualisieren.
