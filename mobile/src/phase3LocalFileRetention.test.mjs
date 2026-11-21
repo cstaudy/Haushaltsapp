@@ -73,3 +73,23 @@ test('unrelated duplicate filesystem names do not suppress a valid candidate',()
  const result=run({filenames:[name,'2_1000_abcdef.pdf','2_1000_abcdef.pdf']});
  assert.deepEqual(result.eligible,[name]);
 });
+
+test('malformed filesystem inventory blocks every candidate, regardless of ordering',()=>{
+ for(const filenames of [[name,null],[null,name],[name,{name}],[name,undefined]]){
+  const result=run({filenames});
+  assert.deepEqual(result.eligible,[]);
+  assert.deepEqual(result.waiting,[]);
+  assert.deepEqual(result.blocked,[{path:name,reason:'incomplete_file_inventory'}]);
+ }
+});
+test('malformed file inventory cannot hide a second valid retention candidate',()=>{
+ const second='1_1001_abcdef.pdf';
+ const result=run({filenames:[name,second,42],retention:[
+  row('2026-10-20 12:00:00'),
+  {household_id:1,relative_path:second,removed_at:'2026-10-20 12:00:00'}
+ ]});
+ assert.deepEqual(result.eligible,[]);
+ assert.deepEqual(result.waiting,[]);
+ assert.equal(result.blocked.length,2);
+ assert.ok(result.blocked.every(item=>item.reason==='incomplete_file_inventory'));
+});
