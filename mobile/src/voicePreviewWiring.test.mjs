@@ -21,3 +21,12 @@ test('the preview explicitly tells users no data will be saved',()=>{
 test('preview action explicitly says it does not save without a callback',()=>{
  assert.match(panel,/typeof onConfirmed==='function'\?'Geprüften Vorschlag übergeben':'Vorschlag prüfen \(ohne Speichern\)'/);
 });
+
+test('voice preview caps input length to the parser limit',()=>{
+ assert.match(panel,/multiline maxLength=\{500\} value=\{transcript\}/);
+});
+test('editing corrected booking fields clears old validation feedback',()=>{
+ for(const [field,setter] of [['amount','setAmount'],['date','setDate'],['category','setCategory']]){
+  assert.ok(panel.includes(`value={${field}} onChangeText={value=>{${setter}(value);setMessage('');}}`),`${field} must clear stale feedback`);
+ }
+});
