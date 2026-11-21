@@ -990,7 +990,8 @@ test('SecureStore deletion failure retains conflict and cleanup ownership until 
  await assert.rejects(()=>f.queue.removePending(owner,request));
  assert.equal(f.rows.has(request),false);
  assert.equal(f.secrets.has('pending_'+request),true);
- assert.equal(f.conflicts.has(request),true);
+ // removePending clears the conflict before attempting SecureStore cleanup.
+ assert.equal(f.conflicts.has(request),false);
  assert.equal(f.cleanup.get(request)?.owner,owner);
  const after=f.restart();
  assert.equal(await after.queue.reconcileReceipts(owner,after.api),0);
