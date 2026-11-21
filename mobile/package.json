@@ -35,7 +35,8 @@
     "test:account-visibility": "node --test src/accountVisibilityGate.test.mjs src/phase3CentralAccounts.test.mjs src/phase3HouseholdMapping.test.mjs",
     "test:household-navigation": "node --test scripts/householdNavigationReset.test.mjs scripts/receiptOcrWiring.test.mjs scripts/householdAsyncIsolation.test.mjs src/householdAsyncReadGate.test.mjs",
     "test:authorized-snapshot": "node --test src/authorizedSnapshotGate.test.mjs",
-    "test:replay-access": "node --test src/phase2ReplayAccessGate.test.mjs src/authorizedSnapshotGate.test.mjs"
+    "test:replay-access": "node --test src/phase2ReplayAccessGate.test.mjs src/authorizedSnapshotGate.test.mjs",
+    "test:offline-queue-revocation": "node --test scripts/offlineQueueRevocationIntegration.test.mjs src/phase2ReplayAccessGate.test.mjs"
   },
   "dependencies": {
     "expo": "~54.0.0",
