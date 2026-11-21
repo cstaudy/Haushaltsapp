@@ -503,6 +503,11 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - **Tatsächlich ausgeführt**: vier Node-Testdateien (`voiceIntent`, `voiceBookingConfirmation`, `voicePreviewWiring`, `voicePreviewMessages`) gemeinsam mit Node v22.16.0 in lokal rekonstruierter GitHub-Teststruktur → **32/32 PASS, 0 FAIL, Exit-Code 0**. Beide neuen Regressionstests aus V48/V49 enthalten.
 - Geräteabnahmeprotokoll aktualisiert (Commit `9cc679a`). Einschränkung: kein vollständiger Originalcheckout, kein Expo-/Mikrofon-/Smartphone-Test; V01–V17 weiter NOT_RUN. Keine automatische Buchung oder Datenänderung. Android-Lockdatei weiterhin ausstehend; `main` unverändert.
 
+### V51 – iPhone-Testverteilung korrigiert; Build-Vorcheck weiter BLOCKED (21.11.2026)
+- `mobile/eas.json`: `iphone-test.distribution` von `store` auf `internal` geändert, damit ein künftiger iPhone-Gerätetest nicht versehentlich als Store-Verteilung konfiguriert ist (Commit `1bd39c7`). Kein Build ausgelöst.
+- **Tatsächlich ausgeführt**: lokale Build-Preflight-Unit-Tests **13/13 PASS** (Node v22.16.0). Konfigurationsprüfung mit rekonstruierten `package.json`, `app.json` und geändertem `eas.json` → **BLOCKED**, Exit-Code 1; Status: `ios-internal` PASS, `lockfile` BLOCKED, `ios-bundle-id` BLOCKED. Die lokal ausgeführte Preflight-Skriptkopie hat älteren Detailtext; kein vollständiger Originalcheckout.
+- Build-Abnahme dokumentiert (Commit `40077f1`). Weder `npm ci` noch Expo-/Cloud-Build oder Gerätetest ausgeführt; keine Apple-Bundle-ID geraten, keine Veröffentlichung, `main` unverändert.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
