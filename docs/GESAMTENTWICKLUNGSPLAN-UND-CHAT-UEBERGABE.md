@@ -1,0 +1,125 @@
+# Haushalts-App – Gesamtentwicklungsplan und Chat-Übergabe
+Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
+
+> **Zweck:** Verbindlicher, kurzer Einstiegspunkt für jeden neuen Chat. Immer zuerst dieses Dokument und den aktuellen GitHub-Stand lesen. Dieses Dokument ist ein Plan, kein Nachweis bestandener Tests.
+
+## 0. Verbindliche Regeln
+- **Keine GitHub Actions** verwenden, starten oder als Freigabekriterium behandeln. GitHub dient der Versionsverwaltung.
+- **Render nur nach ausdrücklicher, konkreter Zustimmung** für Zielservice, Branch, mögliche Kosten und Testdaten. Keine automatische Bereitstellung aus dieser Planung.
+- **Keine echten Finanzdaten** für Tests, keine produktive Migration, kein Merge, kein Löschen von Belegen, keine neuen kostenpflichtigen Dienste ohne Zustimmung.
+- Bestehende Daten niemals stillschweigend migrieren, überschreiben oder vermischen. Vor jeder riskanten Änderung: Backup, Restore-Plan und Rückweg.
+- **Implementiert ≠ getestet ≠ auf main ≠ freigegeben.** Jeden Status separat dokumentieren.
+
+## 1. Projekt und Ausgangslage
+- Repository: https://github.com/cstaudy/Haushaltsapp
+- Produktziel: private und gemeinsame Haushaltsplanung auf iPhone/Android; keine Banking-App, keine Überweisungen, keine automatische Bankanbindung.
+- `main`: bisheriger freigegebener Entwicklungsstand; README bezeichnet das Produkt als **Entwicklungsprototyp, nicht für echte Finanzdaten freigegeben**.
+- Expo-App `mobile/`: lokale SQLite-Datenbank, Einnahmen/Ausgaben, Kategorien, Budgets, Fixkosten/Abos, Sparziele, Buchungsjournal, Umbuchungs-/Storno-Logik, Foto/PDF-Belege und Demo-Haushalt im Quellcode vorhanden.
+- Browser-Demo `public-demo/`: auf Render veröffentlicht; Browser-Lokalspeicher/IndexedDB, **kein Login und kein zentraler Sync**.
+- Backend `backend/`: Entwicklungsserver mit Benutzern, Haushalten, Berechtigungen, Snapshot, Versionsschutz und Request-Deduplizierung; kein abgenommener Produktions-Sync-Server.
+- Drei getrennte Datenwelten: Browser, mobile SQLite/Dateien, Backend SQLite. Keine automatische Datenzusammenführung.
+- Entwicklungsarbeiten liegen teils außerhalb `main` (u. a. PR #38: https://github.com/cstaudy/Haushaltsapp/pull/38, Draft). Vor Änderungen aktuelle Branches/Commits prüfen.
+- Render: `haushaltsplaner-vorschau` auf `main`, Auto-Deploy **an**; `haushaltsplaner-phase1-test` auf separatem Testbranch, Auto-Deploy **aus**. Hauptvorschau nicht für Experimente verwenden. Vorhandene Postgres-Datenbank `cfs-zockt-db` gehört zu anderem Projekt und ist tabu.
+
+## 2. Funktions- und Nachweisregister
+| Bereich | Implementierungsstand | Nachweis-/Produktstatus | Nächster Schritt |
+|---|---|---|---|
+| Einnahmen, Ausgaben, Journal | In mobiler App vorhanden | Vollständige Geräte-/SQLite-Abnahme offen | CRUD, Neustart, Rundung, Storno testen |
+| Kategorien, Monatsbudgets | Vorhanden | End-to-End-Abnahme offen | Monatswechsel, Grenzen, Summen prüfen |
+| Fixkosten, Abos | Vorhanden | Ablaufprüfung offen | Wiederholung, Fälligkeit, Ausnahmen |
+| Konten, Umbuchungen | Vorhanden | Integrationsprüfung offen | Salden, Gegenbuchung, Storno |
+| Sparziele | Vorhanden | Persistenzprüfung offen | Speichern/Neustart/Restore |
+| Foto-/PDF-Belege | Lokal vorhanden | Datei-/Geräteprüfung offen | Größen, Hash, fehlende Dateien, Restore |
+| Demo-Haushalt | Vorhanden | Isolation unter Wechseln offen | A→B→A und laufende Audits |
+| Browser-Demo | Render-Veröffentlichung vorhanden | Kein Produkt-Sync, iPhone-Bedienung nicht vollständig abgenommen | Nur Demo, getrennt halten |
+| Backup-Export | iPhone→iCloud Drive laut Projektübergabe bestätigt | **Kein vollständiger Zweitgeräte-Restore bestätigt** | End-to-End-Restore mit Prüfsummen |
+| Recovery/Backup-Tests | 222/222 Phase-1-Tests und 15/15 Backend-Tests auf isoliertem Render-Testbranch dokumentiert | Kein Beweis echter Safari-/Zweitgeräte-Wiederherstellung oder aktueller main-Abnahme | Reale Browser-/Gerätefälle |
+| Backend/Benutzer/Rechte | Entwicklungsbausteine vorhanden | Produktionshärtung/Integration offen | Negative ACL- und Sitzungstests |
+| Offline-Outbox/Konflikte | Entwicklungsbausteine vorhanden | Zwei-Geräte-End-to-End offen | Offline→Online, Konflikt, Rechteentzug |
+| Zentraler Sync | Teilweise vorbereitet | Nicht produktiv freigegeben | Erst Buchungen, dann weitere Entitäten |
+| Native iPhone-/Android-App | Expo-Quellcode vorhanden | Kein bestätigter TestFlight-/Android-Pilotbuild | Installierbare Testbuilds |
+| Gesamt-Release | Freigabegates definiert | Nicht freigegeben | Nachweise pro Gate sammeln |
+
+## 3. Aktuelle Blockaden mit Umgehung
+| ID | Blockade | Risiko | Sichere Lösung | Erledigt, wenn |
+|---|---|---|---|---|
+| B01 | GitHub Actions unbrauchbar/unerwünscht | Fehlende CI-Protokolle | Node 22+ lokal; Render nur mit Freigabe | Vollständige Testlogs ohne Actions |
+| B02 | Container-Checkout via GitHub-DNS fehlgeschlagen | Keine Original-Gesamtsuite | Vollständigen Checkout auf Rechner mit GitHub-Zugriff; Connector für Codeprüfung | `node backend/phase2-check.cjs` Exit 0 auf exakter SHA |
+| B03 | Verstreute Branches und Testnachweise | Unklar, was in main ist | Branch-/PR-/Commit-Matrix erstellen | Jedes Feature mit main/branch/teststatus erfasst |
+| B04 | Drei unabhängige Datenwelten | Datenverlust beim Mischen | Mobile App als Hauptprodukt; explizites ID-Mapping, Dry-Run, keine automatische Migration | Sync-Contract und Migrationstest bestanden |
+| B05 | Restore auf zweitem Gerät nicht bestätigt | Backup eventuell unbrauchbar | Synthetische Testdaten sichern, anderes Gerät/Profil, vollständiger Vergleich | Wiederherstellung inkl. Bilder/Dokumente + Neustart protokolliert |
+| B06 | Keine native Geräteabnahme | Dateisystem-/OS-Fehler unentdeckt | Expo-Entwicklungsbuild, iPhone und Android testen | Kernabläufe auf beiden Geräten bestanden |
+| B07 | Backend nicht produktionsgehärtet | Berechtigungs-/Betriebsrisiko | ACL, TLS, Session, Versionierung, Backup, Monitoring, Löschkonzept prüfen | Sicherheits- und Betriebsabnahme |
+| B08 | Ungeklärte Legacy-DELETE-Kompatibilität | Alte Clients umgehen Versionsschutz | Aufrufer inventarisieren, Opt-in-Guard testen, Migrationsplan | Alte/neue Clients sicher getestet |
+| B09 | Retention/Dateibereinigung | Irreversibler Dateiverlust | Nur read-only Audit, automatische Löschung gesperrt | Restore + Inventar + manuelle Freigabe |
+| B10 | Haupt-Render-Dienst deployt `main` automatisch | Unerwünschter Rollout bei main-Commit | Dokumentation/Code auf separatem Branch; main nur nach bewusster Freigabe | Deploymentpfad kontrolliert |
+| B11 | Sehr lange historische Dokumentation | Fehlende Übersicht | Dieses Kurzregister + pro Abschnitt Nachweise | Nächster Chat kann ohne Rückfragen beginnen |
+
+## 4. Abarbeitungsplan (Reihenfolge, Abnahmekriterien)
+### P0 – Bestandsaufnahme und Testbarkeit (zuerst)
+- [ ] **P0.1** Aktuelle `main`-SHA, offene PRs/Branches und Render-Services lesen; jede relevante Funktion main/branch zuordnen.
+- [ ] **P0.2** Reproduzierbaren vollständigen Checkout sicherstellen; Node-Version und Abhängigkeiten erfassen. Bei fehlendem Checkout als Blockade dokumentieren, nicht simulierte Tests als Originalsuite ausgeben.
+- [ ] **P0.3** Originaltests: `cd backend && npm test` für `main`; auf passendem Entwicklungsbranch `node backend/phase2-check.cjs`; Log, Exitcode, SHA sichern.
+- [ ] **P0.4** Fehler nach Schwere sortieren (Datenverlust/Sicherheit > Kernfunktion > Komfort). Pro Änderung Regressionstest und Übergabe.
+- **Abnahme:** aktuelle Branch-Matrix und reproduzierbare Originaltestprotokolle; keine ungeklärten kritischen Datenverlustrisiken.
+
+### P1 – Lokale Kern-App stabilisieren
+- [ ] **P1.1** Einnahmen/Ausgaben, Kategorien, Budgets, Fixkosten, Konten, Umbuchungen, Sparziele mit synthetischen Daten prüfen.
+- [ ] **P1.2** SQLite-Integrität, Neustart, Fehlerfälle, doppelte Buchungen und Cent-Rundung prüfen.
+- [ ] **P1.3** Demo-Haushalt und Haushaltswechsel mit laufenden Hintergrundprüfungen testen.
+- [ ] **P1.4** Foto/PDF-Anhänge, Dateifehler, Rechte und fehlende Dateien prüfen.
+- **Abnahme:** Kernabläufe auf installiertem Entwicklungsbuild mit protokolliertem Ergebnis.
+
+### P2 – Backup und Wiederherstellung abschließen (vor Migration/Löschung)
+- [ ] **P2.1** Backup-Matrix erstellen: Browser-Demo (lokal/IndexedDB), mobile SQLite, Belegdateien, Offline-Outbox, Backend-Entwicklungsdaten; pro Speicher: was wird tatsächlich exportiert?
+- [ ] **P2.2** Testbackup mit fiktiven Haushalten/Buchungen/Fotos/PDFs erstellen; Speicherort und Prüfsumme erfassen.
+- [ ] **P2.3** Restore auf getrenntem Gerät/Testprofil durchführen; Vorher/Nachher-Zahlen, Datei-Hashes und Neustart prüfen.
+- [ ] **P2.4** Unterbrechung, beschädigte Datei, zu wenig Speicher und Wiederholung testen; Originalzustand muss geschützt bleiben.
+- [ ] **P2.5** Wiederherstellungsanleitung und manuelle Rückfalloption dokumentieren.
+- **Abnahme:** wiederholbarer, nachgewiesener vollständiger Restore; **kein** automatisches Löschen aktivieren.
+
+### P3 – Native Geräte und Benutzer
+- [ ] **P3.1** iOS-/Android-Testbuild und Testgeräte festlegen; Kosten/Accounts vorab klären.
+- [ ] **P3.2** Offline-Start, Berechtigungen, App-Neustart, Dateizugriff, Speicherplatz testen.
+- [ ] **P3.3** Zwei getrennte Konten, private vs. gemeinsame Daten und Rechteentzug prüfen.
+- **Abnahme:** dokumentierte Geräte- und Berechtigungstests mit synthetischen Daten.
+
+### P4 – Gemeinsamer Haushalt und Sync
+- [ ] **P4.1** Zunächst nur gemeinsame/persönliche Buchungen über gesicherte API, explizites Haushaltsmapping.
+- [ ] **P4.2** Zwei-Geräte-Szenario: anlegen → offline ändern → online → Konflikt → manuell entscheiden → Quittung nach Antwortverlust → Rechteentzug → Neustart.
+- [ ] **P4.3** Legacy-DELETE und Versionskontrolle absichern.
+- [ ] **P4.4** Erst danach Konten, Budgets und Belege einzeln planen; keine stille Datenmigration.
+- **Abnahme:** nachvollziehbarer Zwei-Geräte-Test ohne Datenverlust oder Berechtigungsleck.
+
+### P5 – Sicherheit, Betrieb, Veröffentlichung
+- [ ] **P5.1** HTTPS, Sessions, ACL, Logs ohne Finanzdaten, Backups, Lösch- und Wiederherstellungskonzept.
+- [ ] **P5.2** Render-Ziel, Branch, Auto-Deploy, Kosten und Datenisolation vor jeder Änderung prüfen.
+- [ ] **P5.3** Testprotokolle und Freigabegates gegen aktuelle Commit-SHA prüfen.
+- [ ] **P5.4** Erst nach ausdrücklicher Zustimmung Merge/Deployment/Release.
+- **Abnahme:** technische Gates mit extern prüfbaren Nachweisen und ausdrücklicher Freigabe.
+
+## 5. Standardprozess für jeden Arbeitsabschnitt
+1. Aktuelles `main`, relevante Entwicklungsbranch-SHA und dieses Dokument lesen.
+2. **Genau ein kleines Arbeitspaket** auswählen; Ziel, Risiko, Dateien und Abnahme nennen.
+3. Erst lesend untersuchen; vor Änderungen Daten-/Deploy-Auswirkungen prüfen.
+4. Code und passende Regressionstests auf **separatem Entwicklungsbranch** committen; niemals automatisch nach `main`.
+5. Tatsächliche Tests ausführen; dokumentieren: Datum, Branch, volle SHA, Befehl, Node-Version, Exitcode, Anzahl Tests, Logort. Nicht ausgeführte Tests explizit kennzeichnen.
+6. Dieses Dokument unter **Abschnitt 6** fortschreiben; Status des Arbeitspakets aktualisieren. Bestehende Detailprotokolle verlinken statt kopieren.
+7. Kurze Übergabe: Erledigt, offen, Blocker, nächster exakter Schritt. Kein Merge/Deploy ohne Freigabe.
+
+## 6. Laufendes Arbeitsjournal
+| Datum | Paket | Status | Nachweis/Änderung | Nächster Schritt |
+|---|---|---|---|---|
+| 21.11.2026 | Gesamtinventur/Plan | **Plan erstellt; Umsetzung offen** | main-README, Projektübergabe, Render-Dienste, Phase-2-/Phase-4-Dokumente geprüft; keine Tests/Deployments durch diesen Schritt | P0.1 Branch-/Feature-Matrix und P0.2 vollständigen Checkout vorbereiten |
+
+**Statuswörter:** `offen`, `in Arbeit`, `blockiert`, `implementiert/ungetestet`, `getestet`, `abgenommen`. Keine unbewiesenen grünen Status.
+
+## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
+> Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
+
+## 8. Referenzen
+- `README.md`, `docs/ENTWICKLUNGSPLAN.md`, `docs/UEBERGABE.md` (historische Detailchronik; GitHub-Actions-Verweise sind **nicht** aktuell verbindlich).
+- `docs/PHASE2-IST-INVENTUR-DATEN-SYNC.md`
+- `docs/PHASE1-RENDER-BACKUP-TESTS.md`
+- `docs/PHASE4-TECHNISCHES-FREIGABEGATE.md`
+- `docs/PR38-ABSCHNITTE-UEBERGABE-2026-11-21.md` (nur Teilprojekt)
