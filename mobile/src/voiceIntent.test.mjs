@@ -31,3 +31,10 @@ test('invalid transcript and multiple months rejected',()=>{
  assert.equal(parseVoiceIntent(' ',{now}).kind,'unknown');
  assert.equal(parseVoiceIntent('Ausgaben November und Dezember anzeigen',{now}).reason,'ambiguous_month');
 });
+
+test('short natural expense without explicit verb is accepted',()=>{
+ const x=parseVoiceIntent('35 Euro Tanken',{now});
+ assert.equal(x.kind,'booking_draft');assert.equal(x.type,'expense');
+ assert.equal(x.amountCents,3500);assert.equal(x.category,'Mobilität');
+ assert.equal(x.needsConfirmation,true);
+});
