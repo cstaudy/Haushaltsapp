@@ -592,6 +592,11 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - Acht Tests `mobile/src/bookingDate.test.mjs` (Commit `ca28c29`), npm-Befehl `test:booking-date` (Commit `1efcb13`). **8/8 PASS** mit Node v22.16.0 in lokaler rekonstruierter Testkopie, nicht Expo/SQLite. Abnahmeplan aktualisiert (Commit `aac5b6a`).
 - `mobile/src/database.js`-Import von `localDateKey` auf dem Entwicklungsbranch erneut verifiziert: vorhanden. Kein Geräte-/Browser-E2E-Test; kein Merge/Cloud-Build/Deploy.
 
+### V70 – Sprachübergabe-Regressionstests repariert und veraltete Analysekennzeichnung behoben (21.11.2026)
+- `mobile/scripts/voiceEntryHandoff.test.mjs` auf aktuellen `onQuery`/ `onConfirmed`-Aufbau, `matchVoiceEntryCategory` und `validBookingDate` angepasst (Commit `8d46dee`). Die zuvor veralteten Testanker hätten falsche Negativbefunde geliefert.
+- `mobile/App.js`: nach manuellem Anwenden eines anderen Custom-Zeitraums `setVoiceQueryMetric(null)` (Commit `6211efb`), statischer Test ergänzt (Commit `866c890`). Acht direkt gegen aktuelle GitHub-Appquellen ausgewertete Struktur-Assertions **8/8 PASS**. Nicht als Node-Testlauf oder Expo-Abnahme ausgeben. Abnahmeplan aktualisiert (Commit `d78d7f4`).
+- Vollständige `npm run test:voice-entry` und `npm run test:voice-query` sowie Geräte-/SQLite-E2E weiterhin NOT_RUN. Nur Entwicklungsbranch, kein Merge, kein Cloud-Build oder Deploy.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
