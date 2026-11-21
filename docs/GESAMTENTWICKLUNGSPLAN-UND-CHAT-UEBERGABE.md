@@ -154,6 +154,14 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 |---|---|---|---|
 | 21.11.2026 | GitHub-Hygiene-Ersterhebung | **Teilweise erledigt** | 40 Branches, ein offener Draft-PR, lange historische Dokumente und main-Sicherheitsmerges identifiziert. Keine Dubletten oder Löschkandidaten abschließend bewiesen; **keine Dateien/Branches gelöscht**. |
 
+### H1.1 – ausführbares, schreibgeschütztes Inventarwerkzeug (21.11.2026)
+- **Umgesetzt:** `scripts/audit-repository-hygiene.cjs` (Commit `4277f3e`): rekursives SHA-256-Inventar des Arbeitsbaums, exakte Duplikatgruppen, theoretische Arbeitsbaum-Einsparung, 25 größte Textdokumente, Lesefehler; ignoriert `.git`, `node_modules` und generierte Build-Ordner; folgt keinen Symlinks; **keine Änderungen oder Löschungen**.
+- **README aktualisiert** (Commit `f83f3fe`): aktuelle Gesamtübergabe als Einstieg, historische Protokolle als Referenz, keine GitHub-Actions-Empfehlung, Befehl für Audit.
+- **Aufruf im vollständigen Checkout:** `node scripts/audit-repository-hygiene.cjs > hygiene-report.json`. JSON-Bericht nicht ungeprüft committen. Ergebnisse müssen auf exakter Branch-SHA protokolliert werden.
+- **Verifikation:** Quelltext via GitHub-Connector geladen und JavaScript-Parserprüfung bestanden. **Kein Node-Lauf über das vollständige Repository** und daher noch **keine nachgewiesenen Dubletten oder tatsächlichen Speichergewinne**.
+- **Nächster Schritt:** Vollständigen Checkout ermöglichen, Audit ausführen, SHA-identische Kandidaten mit Aufrufern und Backup-/Restore-Kompatibilität abgleichen; anschließend Originaltests und E2E-Testmatrix.
+- **Keine Dateien oder Branches gelöscht, keine Render-Änderung, kein Merge.**
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
