@@ -43,3 +43,8 @@ test('grouped currency must not be silently truncated to a smaller amount',()=>{
  assert.deepEqual(parseVoiceIntent('1.234,56 Euro ausgegeben',{now}),{kind:'unknown',reason:'unsupported_amount_format'});
  assert.deepEqual(parseVoiceIntent('2 345 Euro Gehalt erhalten',{now}),{kind:'unknown',reason:'unsupported_amount_format'});
 });
+
+test('multiple spoken amounts require clarification, never choose the first',()=>{
+ assert.deepEqual(parseVoiceIntent('12 Euro und 34 Euro ausgegeben',{now}),{kind:'unknown',reason:'ambiguous_amount'});
+ assert.deepEqual(parseVoiceIntent('10 € und 20 € erhalten',{now}),{kind:'unknown',reason:'ambiguous_amount'});
+});
