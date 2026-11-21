@@ -236,3 +236,34 @@ test('fresh module instance retains committed-but-unacknowledged request without
  assert.equal(await after.queue.countPending(owner),0);
  assert.equal(postCount,0);
 });
+
+test('existing SQLite row without SecureStore payload retains staging marker after restart',async()=>{
+ const before=fixture();
+ await before.queue.enqueuePending(owner,'household','A',payload);
+ const marker='pending_staging_'+encodeURIComponent(owner);
+ before.secrets.set(marker,JSON.stringify({owner,id,kind:'household',householdId:'A',createdAt:'2026-11-21T17:00:00.000Z'}));
+ before.secrets.delete('pending_'+id);
+ const after=before.restart();
+ let posts=0;
+ after.api.addHouseholdEntry=async()=>{posts++};
+ const result=await after.queue.syncPending(owner,after.api);
+ assert.equal(result.error.kind,'receipts');
+ assert.equal(await after.queue.countPending(owner),1);
+ assert.equal(after.secrets.has(marker),true,'recovery marker must survive missing protected payload');
+ assert.equal(posts,0);
+});
+test('existing SQLite row with wrong SecureStore request ID retains staging marker',async()=>{
+ const before=fixture();
+ await before.queue.enqueuePending(owner,'household','A',payload);
+ const marker='pending_staging_'+encodeURIComponent(owner);
+ before.secrets.set(marker,JSON.stringify({owner,id,kind:'household',householdId:'A',createdAt:'2026-11-21T17:00:00.000Z'}));
+ before.secrets.set('pending_'+id,JSON.stringify({...payload,request_id:'other_request_1234567890'}));
+ const after=before.restart();
+ let posts=0;
+ after.api.addHouseholdEntry=async()=>{posts++};
+ const result=await after.queue.syncPending(owner,after.api);
+ assert.equal(result.error.kind,'receipts');
+ assert.equal(await after.queue.countPending(owner),1);
+ assert.equal(after.secrets.has(marker),true);
+ assert.equal(posts,0);
+});
