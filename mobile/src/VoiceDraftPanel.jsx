@@ -19,7 +19,7 @@ export default function VoiceDraftPanel({onConfirmed,onQuery}){
   setAmount(result.kind==='booking_draft'?(result.amountCents/100).toFixed(2).replace('.',','):'');
   setDate(result.kind==='booking_draft'?result.bookedOn:'');
   setCategory(result.kind==='booking_draft'?(result.category||''):'');
-  setMessage(result.kind==='booking_draft'?'Bitte Angaben kontrollieren.':result.kind==='query'?'Monatsabfrage erkannt. Die Auswertung ist noch nicht verbunden.':voicePreviewErrorMessage(result.reason));
+  setMessage(result.kind==='booking_draft'?'Bitte Angaben kontrollieren.':result.kind==='query'?(typeof onQuery==='function'?'Monatsabfrage erkannt. Über „Monat in meiner Analyse anzeigen“ kannst du die lokale Auswertung öffnen.':'Monatsabfrage erkannt. Die Auswertung ist in dieser Vorschau nicht verbunden.'):voicePreviewErrorMessage(result.reason));
  }
  function confirm(){
   if(!draft||draft.kind!=='booking_draft')return;
