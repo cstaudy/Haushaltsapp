@@ -640,3 +640,9 @@ Die schreibgeschützte Berechnung `phase3LocalFileRetention.mjs` erkennt jetzt a
 `phase3LocalFileRetention.mjs` validiert jetzt vor der Klassifikation alle Aufbewahrungszeilen auf vorhandenes Objekt, gültige positive Integer-Haushaltskennung und String-Dateipfad. Ist auch nur eine Zeile unvollständig, erhält jeder sonst verarbeitbare lokale Aufbewahrungseintrag den Sperrgrund `incomplete_retention` und kann nicht als `eligible` oder `waiting` ausgegeben werden. Hintergrund: Eine fehlerhafte Zeile könnte eine weitere Referenz auf denselben Pfad verbergen. Zwei neue Regressionstests behandeln fehlerhafte Zeilentypen und die Reihenfolge.
 
 **Status:** Code und Tests in PR #38 eingecheckt, aber diese neuen Tests noch nicht ausgeführt. Ein vollständiger Projekt-Testlauf aus aktuellem Checkout sowie Expo-Gerätetests bleiben offen. Kein Merge, keine GitHub Actions, keine automatische Löschung.
+
+## Smartphone-Oberfläche: Speicherbericht direkt auf der Seite
+
+Die Schaltfläche `Speicher prüfen (nur lesen)` zeigt die vollständige Diagnose nun als auswählbaren Text in einer zusätzlichen Karte auf der ohnehin scrollbaren Seite `Mein Speicher` statt in einem langen `Alert.alert`-Dialog. Ein Schließen-Link blendet den Bericht aus. Die Anzeige ist an die Haushaltskennung der Prüfung gebunden, sodass nach Haushaltswechsel kein Bericht eines anderen Haushalts angezeigt wird. Vor jeder neuen Prüfung wird der alte Bericht gelöscht; ein Fehler lässt daher keine veraltete Erfolgsmeldung stehen. Fehlermeldungen bleiben Dialoge.
+
+**Offen:** JSX-/Expo-Build und echter Smartphone-Sichttest wurden noch nicht ausgeführt. Insbesondere Lesbarkeit, Scrollen, Haushaltswechsel und Fehlerfall auf einem Testgerät kontrollieren. Keine automatische Löschung, kein Merge oder Deploy.
