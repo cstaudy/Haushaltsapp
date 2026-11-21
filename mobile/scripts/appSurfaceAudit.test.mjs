@@ -15,7 +15,7 @@ import {View} from 'react-native';
 import helper from './src/helper';
 const mainTabs=${JSON.stringify(tabs.map(x=>[x,x,'*']))};
 const subPages=${JSON.stringify(pages)};
-const moreMenu={[[${pages.map(p=>`['${p}','icon','${p}','test']`).join(',')}].filter(([id])=>true)};
+const moreMenu={[${['journal',...pages.filter(p=>p!=='journal')].map(p=>`['${p}','icon','${p}','test']`).join(',')}].filter(([id])=>true)};
 function App(){const page='overview'; return ${[...tabs,...pages].map(p=>`page==='${p}'`).join(' || ')};}
 `;
  writeFileSync(join(root,'App.js'),app);
