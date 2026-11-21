@@ -176,3 +176,16 @@ test('joint budget removal and household preferences hold the switch lock',()=>{
   assert.match(body,/finally\{otherFinancialWritesRef\.current--\}/);
  }
 });
+
+test('category create and rename hold the switch lock through category reload',()=>{
+ for(const name of ['saveCategory','saveCategoryRename']){
+  const start=app.indexOf('async function '+name+'()');
+  const end=app.indexOf('\n',start);
+  const body=app.slice(start,end);
+  assert.ok(start>=0&&end>start,name+' missing');
+  assert.match(body,/otherFinancialWritesRef\.current\+\+;try\{/);
+  assert.match(body,/finally\{otherFinancialWritesRef\.current--\}/);
+  assert.ok(body.indexOf('otherFinancialWritesRef.current++')<body.indexOf('await '),name+' lock too late');
+  assert.ok(body.indexOf('await listCategories()')<body.indexOf('finally{otherFinancialWritesRef.current--}'),name+' lock released before categories reload');
+ }
+});
