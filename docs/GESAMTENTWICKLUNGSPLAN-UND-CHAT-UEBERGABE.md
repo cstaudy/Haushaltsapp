@@ -550,6 +550,11 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - Fünf neue Regressionstests und Skript `npm run test:month-range` (Commits `1119874`, `83fa07f`); **5/5 PASS** mit Node v22.16.0 in lokal rekonstruierter Teststruktur, Exit 0. Dokumentation ergänzt (Commit `dafaf58`).
 - Wichtig: **Kein vollständiger Expo-Start, kein APK-/iOS-Build und keine Geräte-/Browser-E2E-Abnahme**. npm-Lockdatei/Installation weiterhin offen. Keine Änderungen an `main`, kein Deploy/Cloud-Build/Kosten.
 
+### V61 – Lokale Datumsgrenzen der SQLite-App korrigiert (21.11.2026)
+- Echten Datenbank-Logikfehler korrigiert: `today()` und `iso()` in `mobile/src/database.js` benutzten UTC-Datumsanteile; jetzt lokale Kalendertage über `mobile/src/localDateKey.mjs` (Commits `b58f2c3`, `3bf93c9`).
+- Fünf neue Tests zu Datumsformat, ungültigen Daten und Wien-/New-York-Zeitzonengrenzen (Commit `850373b`), Befehl `npm run test:local-dates` ergänzt (Commit `ae66913`). **10/10 Datumstests PASS, Exit 0** mit Node v22.16.0 auf rekonstruierten Modul-/Testdateien. Abnahmeplan ergänzt (Commit `f0f524c`).
+- Originalcheckout via git scheitert derzeit an DNS `github.com`; kein npm-Install, Expo-Gerätestart, SQLite-E2E oder APK-Build. Weiter nur Entwicklungsbranch, keine Kosten oder Veröffentlichung.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
