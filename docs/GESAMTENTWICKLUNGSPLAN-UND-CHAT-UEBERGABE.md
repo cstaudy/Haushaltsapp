@@ -84,5 +84,10 @@ Stand: 21.11.2026 · **Entwicklungsprototyp; keine Freigabe für echte Finanzdat
 - `scripts/householdNavigationReset.test.mjs`, `npm run test:household-navigation`: Quellcode-Regressionstests ergänzt. **15/15 relevante Reset-Marker im GitHub-Quellcode verifiziert**; vollständige Node-/Expo-/Geräteprüfung **NOT_RUN**.
 - Verbleibend: A→B→A-Wechsel unter laufenden Abfragen, Offline-Cache und serverseitige Benutzer-/Haushaltsrechte mit zwei Geräten testen. [Navigationsvertrag](funktionen/browser-navigation.md).
 
+## Asynchrone A→B→A-Haushaltswechsel (21.11.2026)
+- `mobile/App.js`: Händler-Suchergebnisse generationengebunden und sofortige Invalidierung bei Haushaltswechsel; Belegdatei-Öffnung prüft vor Vorschau/Teilen erneut die aktuelle Generation.
+- `scripts/householdAsyncIsolation.test.mjs` zu `npm run test:household-navigation` hinzugefügt. **8/8 gezielte Quellcodeprüfungen bestanden**; echte Node-/Expo-/SQLite-/Gerätetests **NOT_RUN**.
+- Nächster Schritt: simulierte verzögerte Datenbank-/Dateisystemantworten und vollständige Sitzungs-/Cache-Isolation prüfen. [Navigation](funktionen/browser-navigation.md).
+
 ## Nächster Schritt
 Dokumentation und Querverweise abschließend konsolidieren; dann die vollständige Node-/SQLite-/Backend-Suite auf einem verfügbaren Checkout ausführen. GitHub Actions erst nach tatsächlicher Kontingentprüfung und gezielter Workflow-Vereinfachung verwenden.
