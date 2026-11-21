@@ -29,3 +29,13 @@ test('household setter is not bypassed outside initialization and central switch
  assert.equal(directCalls.length,2,'unexpected direct household setter bypasses audit invalidation');
  assert.match(app,/function changeHousehold\(next\)\{[\s\S]*?storageAuditGenerationRef\.current\+\+;[\s\S]*?setHousehold\(next\)/);
 });
+
+test('household switch unlocks a new audit and stale completion cannot unlock it',()=>{
+ const app=readFileSync(new URL('../App.js',import.meta.url),'utf8');
+ const switchHandler=app.match(/function changeHousehold\(next\)\{[\s\S]*?\n\}/)?.[0];
+ assert.ok(switchHandler);
+ assert.match(switchHandler,/storageAuditGenerationRef\.current\+\+;[\s\S]*?storageAuditBusyRef\.current=false;[\s\S]*?setStorageAuditBusy\(false\)/);
+ const audit=app.match(/async function inspectLocalStorage\(\)\{[\s\S]*?\n\}/)?.[0];
+ assert.ok(audit);
+ assert.match(audit,/finally\s*\{[\s\S]*?if\(storageAuditGenerationRef\.current===auditGeneration\)\s*\{[\s\S]*?storageAuditBusyRef\.current=false;[\s\S]*?setStorageAuditBusy\(false\)/);
+});
