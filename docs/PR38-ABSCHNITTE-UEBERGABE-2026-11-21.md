@@ -110,3 +110,12 @@ Stand: 21.11.2026. Arbeitsbranch: `plan/phase2-zentrale-speicherung-2026-11-20`.
 - `mobile/src/phase3StorageAuditGeneration.test.mjs`: Quelltext-Regression für beide Schutzmechanismen ergänzt. Commit `0d2e331`.
 - **Tests:** Diese neue Regression und die vollständige App-Suite wurden in diesem Abschnitt **nicht ausgeführt**. Kein Nachweis einer realen UI-/Geräteausführung.
 - **Nächster Schritt:** Auf vollständigem Checkout `node --test mobile/src/phase3StorageAuditGeneration.test.mjs` ausführen und auf einem Testgerät A→B→A während einer laufenden Speicherprüfung erproben; Fehlermeldung, Busy-Anzeige und neueren Bericht prüfen.
+
+## Abschnitt A – fremde Retention-Inventare fail-closed prüfen (21.11.2026)
+
+**Status: Implementierung und Regression committed; Testausführung noch offen.**
+
+- `mobile/src/phase3LocalFileRetention.mjs`: `invalidRetentionInventory` erkennt jetzt zusätzlich unsichere Dateinamen und Pfade, deren Präfix nicht zur `household_id` der Retention-Zeile passt. Solche Einträge sperren lokale Kandidaten als `incomplete_retention`; echte Pfadduplikate bleiben mit `duplicate_retention` blockiert. Commit `dcf5bb0`.
+- `mobile/src/phase3LocalFileRetention.test.mjs`: sechs ungültige Fremdpfade einschließlich Traversal, leerer Pfade, unerlaubter Erweiterung und Haushaltspräfix-Kollision getestet werden sollen. Commit `d4d05d8`.
+- **Noch nicht ausgeführt:** neuer Regressionstest, vollständige Original-Node-Suite, SQLite-/Expo-Integration und Geräteprüfung. Keine Aussage über bestandene Tests in diesem Abschnitt.
+- **Nächster Schritt:** auf vollständigem Checkout Originaltests unter Node 22+ ausführen und protokollieren. Keine GitHub Actions, kein Render-Deployment, kein Merge.
