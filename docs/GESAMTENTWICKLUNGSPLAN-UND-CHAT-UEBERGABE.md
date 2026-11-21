@@ -259,6 +259,13 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - **Ungetestet:** Rendering/Navigation auf iOS/Android und Integration in `mobile/App.js`; kein Mikrofon, keine persistente Buchung, keine Datenbankabfrage. Die Codeänderung wurde via GitHub-Connector gespeichert, aber kein neuer Laufzeit- oder Gerätetest ausgeführt.
 - Nächste Priorität: Originalcheckout, React-Native-/Gerätetests, einfache Nutzerführung, sichere Anbindung an vorhandene Buchungsfunktionen nach Prüfung.
 
+### V8 – Mehrfachbeträge in Sprachsätzen defensiv abweisen (21.11.2026)
+- Sicherheitslücke bei Sprachentwürfen: Ein Satz mit zwei Geldbeträgen (z. B. `12 Euro und 34 Euro ausgegeben`) hätte bislang nur den ersten Betrag übernommen.
+- `mobile/src/voiceIntent.mjs` prüft jetzt alle erkennbaren Geldbeträge; bei mehr als einem Treffer Rückgabe `unknown/ambiguous_amount`, **keine Buchungsvorlage**. Commit `5e23616`.
+- `mobile/src/voiceIntent.test.mjs`: Regressionstest für zwei Euro-Angaben in ausgeschriebener Form und mit €-Zeichen. Commit `8c6fa24`.
+- **Tests dieser Änderung nicht ausgeführt.** Zuletzt 9/9 Parser- und 5/5 Bestätigungs-Tests nur mit lokal rekonstruierten Kopien; kein Originalcheckout und keine mobile E2E-Abnahme.
+- Weitere Randfälle: Geldbeträge in Nebensätzen, Gruppierung, ausgeschriebene Zahlen und Mehrfachbuchungen; bewusst nachfragen statt still raten. Keine produktive Freigabe.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
