@@ -18,7 +18,7 @@ import {isCleanupAuditStillCurrent} from './src/phase3CleanupAuditRecheck.mjs';
 import {receiptLocalName,validateReceiptSize,safeReceiptName} from './src/receiptFiles';
 import {StatusBar} from 'expo-status-bar';
 import SharedHouseholds from './src/SharedHouseholds';
-import {getDb,initDatabase,migrateV02,saveExpense,saveIncome,upsertBudget,getPeriodReport,getExpenseComparison,getDetailLevel,setDetailLevel,listFinancialAccounts,addFinancialAccount,listRecurringCosts,addRecurringCost,listLoans,addLoan,updateFinancialAccount,updateRecurringCost,updateLoan,listCategories,addCategory,renameCategory,listEnabledModules,setModuleEnabled,ensureLoanDetails,saveLoanDetails,getJointPlan,saveJointContributions,saveJointBudget,deleteJointBudget,listSavingsGoals,createSavingsGoal,addSavingsDeposit,transferToSavingsGoal,reverseSavingsDeposit,listAllSavingsDeposits,listLocalDocuments,listAllLocalDocumentPaths,listLocalDocumentRetention,readLocalCleanupAuditInventory,getRetainedDocumentForRestore,restoreLocalDocument,addLocalDocument,deleteLocalDocument,listReceiptExpenses,saveExpenseWithReceipt,listBookingJournal,voidBooking,saveAccountLinkedBooking,listAccountBookingLinks,voidAccountLinkedBooking,transferBetweenAccounts,listAccountTransfers,reverseAccountTransfer,listBalanceAdjustments,ensureDemoHousehold} from './src/database';
+import {getDb,initDatabase,migrateV02,saveExpense,saveIncome,upsertBudget,getPeriodReport,getExpenseComparison,getDetailLevel,setDetailLevel,listFinancialAccounts,addFinancialAccount,listRecurringCosts,addRecurringCost,listLoans,addLoan,updateFinancialAccount,updateRecurringCost,updateLoan,listCategories,addCategory,renameCategory,listEnabledModules,setModuleEnabled,ensureLoanDetails,saveLoanDetails,getJointPlan,saveJointContributions,saveJointBudget,deleteJointBudget,listSavingsGoals,createSavingsGoal,addSavingsDeposit,transferToSavingsGoal,reverseSavingsDeposit,listAllSavingsDeposits,listLocalDocuments,listAllLocalDocumentPaths,listLocalDocumentRetention,listAllLocalDocumentRetention,readLocalCleanupAuditInventory,getRetainedDocumentForRestore,restoreLocalDocument,addLocalDocument,deleteLocalDocument,listReceiptExpenses,saveExpenseWithReceipt,listBookingJournal,voidBooking,saveAccountLinkedBooking,listAccountBookingLinks,voidAccountLinkedBooking,transferBetweenAccounts,listAccountTransfers,reverseAccountTransfer,listBalanceAdjustments,ensureDemoHousehold} from './src/database';
 const eur=c=>(c/100).toLocaleString('de-AT',{style:'currency',currency:'EUR'});
 const date=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const parseCents=s=>{const v=String(s||'').trim().replace(',','.');if(!/^\d+(\.\d{1,2})?$/.test(v))return 0;const [euros,decimals='']=v.split('.');const result=Number(euros)*100+Number(decimals.padEnd(2,'0'));return Number.isSafeInteger(result)&&result>0?result:0};
@@ -190,7 +190,8 @@ async function inspectLocalStorage(){
   const folderWarning=directoryStatus.warning;
   const documents=await listLocalDocuments(household);
   const audit=auditLocalReceiptInventory({householdId:household,filenames,documents});
-  const retention=await listLocalDocumentRetention(household);
+  // Use every household's retention row to detect shared-path collisions.
+  const retention=await listAllLocalDocumentRetention();
   const allReferences=await listAllLocalDocumentPaths();
   const retentionReport=evaluateLocalFileRetention({householdId:household,filenames,documents:allReferences,retention,now:Date.now()});
   const cleanupInventory=await readLocalCleanupAuditInventory(household);
