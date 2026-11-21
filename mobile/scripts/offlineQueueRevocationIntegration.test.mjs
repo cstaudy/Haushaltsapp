@@ -1,0 +1,90 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+
+// Exercise the REAL pendingSync implementation with isolated, in-memory SQLite
+// and SecureStore adapters. No device data, external network or Expo runtime.
+const source=readFileSync(new URL('../src/pendingSync.js',import.meta.url),'utf8');
+const imports=source.replace(/^import .*;\s*$/gm,'');
+const exported=[...imports.matchAll(/^export (?:async )?function (\w+)/gm)].map(m=>m[1]);
+const code=imports.replace(/^export /gm,'')+'\n;globalThis.__api={'+exported.join(',')+'};';
+function fixture(){
+ const rows=new Map(), secrets=new Map(),conflicts=new Map();
+ let snapshot={snapshot_version:1,households:[{id:'A'}],shared_entries:[{household_id:'A',entries:[]}],personal_entries:[]};
+ let writes=0,failPost=null;
+ const SQLite={openDatabaseAsync:async()=>({
+  execAsync:async()=>{},
+  getFirstAsync:async(sql,...params)=>{
+   if(sql.includes('COUNT(*)'))return {total:[...rows.values()].filter(x=>x.owner===params[0]).length};
+   if(sql.includes('FROM pending WHERE id=?'))return rows.get(params[0])||null;
+   return null;
+  },
+  getAllAsync:async(sql,...params)=>{
+   if(sql.includes('FROM pending_conflicts'))return [...conflicts.values()].filter(x=>x.owner===params[0]);
+   if(sql.includes('FROM pending WHERE owner=?'))return [...rows.values()].filter(x=>x.owner===params[0]).sort((a,b)=>a.created_at.localeCompare(b.created_at));
+   throw Error('Unexpected query: '+sql);
+  },
+  runAsync:async(sql,...params)=>{
+   if(sql.startsWith('INSERT INTO pending(')){
+    const [id,owner,kind,household_id,payload,created_at]=params;
+    rows.set(id,{id,owner,kind,household_id,payload,created_at});return {changes:1};
+   }
+   if(sql.startsWith('DELETE FROM pending WHERE owner=?')){
+    const [owner,id]=params,old=rows.get(id);if(old?.owner===owner){rows.delete(id);return {changes:1}}return {changes:0};
+   }
+   if(sql.startsWith('DELETE FROM pending_conflicts'))return {changes:0};
+   if(sql.startsWith('INSERT OR IGNORE INTO pending_conflicts')){const [request_id,owner,kind]=params;conflicts.set(request_id,{request_id,owner,kind});return {changes:1}}
+   throw Error('Unexpected write: '+sql);
+  }
+ })};
+ const SecureStore={
+  getItemAsync:async k=>secrets.get(k)??null,
+  setItemAsync:async(k,v)=>{secrets.set(k,v)},
+  deleteItemAsync:async k=>{secrets.delete(k)}
+ };
+ const sandbox={SQLite,SecureStore,console,Map,Set,Promise,Date,JSON,Error,Object,Array,Number,String,RegExp,
+  planPendingConflicts:()=>({}),authorizePendingReplay:(s,p)=>{
+   if(!s||s.snapshot_version!==1||!Array.isArray(s.households)||!Array.isArray(s.shared_entries))return {allowed:false,reason:'invalid_snapshot'};
+   const allowed=new Set(s.households.map(h=>h.id));
+   return p.some(x=>x.kind.startsWith('household')&&!allowed.has(x.household_id))?{allowed:false,reason:'household_access_missing'}:{allowed:true};
+  },
+  assertSafeManualRebase:()=>{},dependentMutationIds:()=>[],blockReplayAtConflict:()=>false,assertSameRebasedChange:()=>{}
+ };
+ vm.runInNewContext(code,sandbox,{filename:'pendingSync.js'});
+ const api={getSyncReceipts:async()=>({acknowledged:[]}),getSyncSnapshot:async()=>snapshot,
+  addHouseholdEntry:async()=>{writes++;if(failPost)throw failPost},
+  addPersonalEntry:async()=>{writes++;if(failPost)throw failPost}};
+ return {queue:sandbox.__api,rows,secrets,api,setSnapshot:v=>{snapshot=v},setFailure:v=>{failPost=v},writes:()=>writes};
+}
+const owner='user-synthetic',id='offline_request_1234567890';
+const payload={request_id:id,amount_cents:1234,booked_on:'2026-11-21',visibility:'shared'};
+test('revoked membership retains SQLite row and SecureStore payload, including restart-style retry',async()=>{
+ const f=fixture();await f.queue.enqueuePending(owner,'household','A',payload);
+ const original=f.secrets.get('pending_'+id);
+ f.setSnapshot({snapshot_version:1,households:[],shared_entries:[],personal_entries:[]});
+ for(let n=0;n<2;n++){
+  const result=await f.queue.syncPending(owner,f.api);
+  assert.equal(result.error.status,403);assert.equal(result.sent,0);
+  assert.equal(await f.queue.countPending(owner),1);
+  assert.equal(f.secrets.get('pending_'+id),original);
+ }
+ assert.equal(f.writes(),0);
+});
+test('server 403 during upload preserves original request and does not auto-delete',async()=>{
+ const f=fixture();await f.queue.enqueuePending(owner,'household','A',payload);
+ f.setFailure({status:403,message:'Access revoked during upload'});
+ const result=await f.queue.syncPending(owner,f.api);
+ assert.equal(result.error.status,403);assert.equal(result.sent,0);
+ assert.equal(await f.queue.countPending(owner),1);
+ assert.equal(f.secrets.has('pending_'+id),true);
+ assert.equal(f.writes(),1);
+});
+test('lost connection during preflight preserves payload and sends no writes',async()=>{
+ const f=fixture();await f.queue.enqueuePending(owner,'household','A',payload);
+ f.api.getSyncSnapshot=async()=>{throw new Error('offline')};
+ const result=await f.queue.syncPending(owner,f.api);
+ assert.equal(result.error.kind,'access_preflight');
+ assert.equal(await f.queue.countPending(owner),1);
+ assert.equal(f.writes(),0);
+});
