@@ -231,3 +231,8 @@ Stand: 21.11.2026 · Entwicklungsprototyp, keine Produktionsfreigabe
 
 - Neuer Queue-Regressionstest: Zwei Serverbestätigungen werden vor dem lokalen Löschen validiert. Ein injizierter SQLite-Fehler beim Löschen der ersten Cleanup-Markierung lässt den ersten Auftrag ohne Queue-Zeile, aber mit dauerhaftem Cleanup-Auftrag zurück; der zweite Auftrag bleibt in der Queue. Nach simulierter neuer Modulinstanz werden die verwaiste erste Markierung und die bestätigte zweite Buchung ohne erneuten POST entfernt.
 - **57/57 Prüfungen im isolierten V8-Harness bestanden** (53 Queue-Integrationstests, 4 statische UI-Wiring-Checks). **NOT_RUN:** regulärer Node-22-Lauf und Expo-SQLite-/SecureStore-Gerätetests. Keine produktive Codeänderung erforderlich.
+
+## Sync-Fehlerdarstellung bei teilweise bereinigten Serverbestätigungen (21.11.2026)
+
+- Neuer Integrationstest über den echten `syncPending()`-Einstiegspunkt: Zwei bereits bestätigte Offline-Requests, injizierter SQLite-Fehler beim Löschen der ersten Cleanup-Markierung. Erwartet wird ein strukturierter Fehler `kind: 'receipts'`, `sent: 0`, ein verbleibender aktiver Auftrag und **kein** neuer Server-Schreibzugriff. Nach simulierter neuer Modulinstanz bereinigt `syncPending()` den verwaisten ersten Auftrag und die zweite bestätigte Buchung vollständig ohne Replay.
+- **58/58 Prüfungen im isolierten V8-Harness bestanden** (54 Queue-Integrationstests, 4 statische UI-Wiring-Checks). **NOT_RUN:** regulärer Node-22-Testlauf und echte Expo-SQLite-/SecureStore-Gerätetests. Keine produktive Codeänderung erforderlich.
