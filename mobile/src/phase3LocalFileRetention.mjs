@@ -36,7 +36,7 @@ export function evaluateLocalFileRetention({householdId,filenames,documents,rete
   !Number.isSafeInteger(item.household_id)||item.household_id<=0||
   typeof item.relative_path!=='string'||!SAFE.test(item.relative_path)||
   !item.relative_path.startsWith(item.household_id+'_')||
-  !Number.isFinite(parseRemovalTimestamp(item.removed_at)));
+  (item.household_id!==householdId&&!Number.isFinite(parseRemovalTimestamp(item.removed_at))));
  const eligible=[],waiting=[],blocked=[];
  for(const item of retention){
   if(item?.household_id!==householdId)continue;
