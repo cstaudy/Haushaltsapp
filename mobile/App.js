@@ -268,7 +268,13 @@ async function inspectLocalStorage(){
   setStorageAuditReport({householdId:household,text:
    (folderWarning?'WARNUNG: '+folderWarning+'\\n':'')+'Dateien: '+storageCountLabel(audit.files_found,directoryStatus)+'\\nIn der Datenbank referenziert: '+audit.referenced_files+'\\nOhne Datenbankeintrag: '+storageCountLabel(audit.unreferenced.length,directoryStatus)+'\\nReferenz ohne Datei: '+storageCountLabel(audit.missing.length,directoryStatus)+'\\nMit SHA-256: '+audit.hashed_documents+'\\nOhne SHA-256: '+audit.unhashed_documents+'\\nUngültige Dateipfade: '+audit.invalid_references.length+'\\nHaushaltsfremde Dateipfade: '+audit.foreign_references.length+'\\n30-Tage-Frist erreicht (nur Vorschau): '+storageCountLabel(retentionReport.eligible.length,directoryStatus)+'\\nNoch in Aufbewahrung: '+storageCountLabel(retentionReport.waiting.length,directoryStatus)+'\\nGesperrte Aufräumfälle: '+storageCountLabel(retentionReport.blocked.length,directoryStatus)+'\\nJournalprüfung: '+cleanupSummary+'\\n\\nEs wurde nichts verändert. Automatisches Löschen ist noch nicht aktiviert.'});
  }catch(e){if(isCurrentStorageAudit({startedGeneration:auditGeneration,currentGeneration:storageAuditGenerationRef.current,startedHousehold:auditHousehold,currentHousehold:household}))setStorageAuditError({householdId:auditHousehold,message:String(e?.message||'Unbekannter Prüfungsfehler')})}
- finally{storageAuditBusyRef.current=false;setStorageAuditBusy(false)}
+ finally{
+  // A stale audit must not clear the busy flag of a newer household audit.
+  if(storageAuditGenerationRef.current===auditGeneration){
+   storageAuditBusyRef.current=false;
+   setStorageAuditBusy(false);
+  }
+ }
 }
 async function inspectOrphanReceipts(){
  // The old one-tap deletion was unsafe: a file could be created or referenced
@@ -325,6 +331,9 @@ async function startDemo(){try{const demoId=await ensureDemoHousehold();const db
 function changeHousehold(next){
  // Invalidate an in-flight storage audit, including A → B → A switches.
  storageAuditGenerationRef.current++;
+ // Allow a fresh audit immediately after switching households; old results stay invalid.
+ storageAuditBusyRef.current=false;
+ setStorageAuditBusy(false);
  setStorageAuditReport(null);
  setStorageAuditError(null);
  setHousehold(next);
