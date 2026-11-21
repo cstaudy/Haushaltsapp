@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {validBookingDate} from './bookingDate.mjs';
+test('ordinary local booking date',()=>assert.equal(validBookingDate('2026-11-21'),true));
+test('leap year February 29',()=>assert.equal(validBookingDate('2028-02-29'),true));
+test('non-leap year February 29 rejected',()=>assert.equal(validBookingDate('2027-02-29'),false));
+test('invalid day in April rejected',()=>assert.equal(validBookingDate('2026-04-31'),false));
+test('year below database range rejected',()=>assert.equal(validBookingDate('0000-01-01'),false));
+test('year above database range rejected',()=>assert.equal(validBookingDate('2101-01-01'),false));
+test('valid range boundaries',()=>{assert.equal(validBookingDate('1900-01-01'),true);assert.equal(validBookingDate('2100-12-31'),true);});
+test('malformed and non-string dates rejected',()=>{for(const x of ['2026-1-01','2026-00-01','2026-13-01','2026-11-00','2026-11-21T00:00:00Z',null,42])assert.equal(validBookingDate(x),false);});
