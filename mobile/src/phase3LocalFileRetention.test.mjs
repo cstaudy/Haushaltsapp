@@ -184,3 +184,14 @@ test('valid foreign inventories do not suppress unrelated local candidates',()=>
  assert.deepEqual(result.eligible,[name]);
  assert.deepEqual(result.blocked,[]);
 });
+
+test('invalid foreign retention timestamps fail closed without changing local date diagnostics',()=>{
+ const foreign='2_1000_abcdef.pdf';
+ for(const removed_at of [null,'garbage','2026-02-30 12:00:00','2026-10-20T12:00:00Z']){
+  const result=run({retention:[row('2026-10-20 12:00:00'),{household_id:2,relative_path:foreign,removed_at}]});
+  assert.deepEqual(result.eligible,[]);
+  assert.deepEqual(result.waiting,[]);
+  assert.deepEqual(result.blocked,[{path:name,reason:'incomplete_retention'}]);
+ }
+ assert.deepEqual(run({retention:[row('garbage')]}).blocked,[{path:name,reason:'invalid_date'}]);
+});
