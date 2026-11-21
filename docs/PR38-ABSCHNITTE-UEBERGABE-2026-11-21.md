@@ -82,3 +82,12 @@ Stand: 21.11.2026. Arbeitsbranch: `plan/phase2-zentrale-speicherung-2026-11-20`.
 - Render ist **kein automatischer nächster Schritt**: erst nach gesonderter Freigabe von Service, Branch, Test-/Produktionsziel, Auto-Deploy, Datenisolation und Kosten.
 - Die elf Phase-4-Gates bleiben offen. Weder Deployment noch Merge oder Migration wurden durchgeführt.
 - **Nächster Schritt:** Abschnitt C mit Original-Repository-Tests und dokumentierten Logs fortsetzen; erst danach Geräte- und Render-Freigabe prüfen.
+
+## Abschnitt A – zusätzliche Fail-Closed-Absicherung (21.11.2026)
+
+**Status: Code und Repository-Regressionstest ergänzt; isolierter lokaler Teiltest bestanden, vollständige Originalsuite offen.**
+
+- `mobile/src/phase3LocalFileRetention.mjs`: ungültige `household_id`-Werte im Dokumentreferenzinventar (fehlend, Null, 0, negativ, Zeichenfolge, nicht sichere Ganzzahl) sowie ungültige Zeilentypen werden als `incomplete_references` gesperrt. Commit `1ed24d8`.
+- `mobile/src/phase3LocalFileRetention.test.mjs`: Regressionen für ungültige Haushalts-IDs und Zeilentypen ergänzt. Commit `c1a4e3e`.
+- Isolierte lokale Überprüfung mit übertragenem Modul und eigenständigem Testskript: `node --check` erfolgreich; `node --test /mnt/data/haushaltsapp_targeted_tests/targeted.test.mjs` → **13/13 bestanden, Exitcode 0**, Node.js v22.16.0. Dies ist **kein** vollständiger Lauf der Original-Repo-Testdatei; die dort zusätzlich erfassten ungültigen Zeilentypen wurden in diesem isolierten Lauf nicht separat geprüft.
+- **Nächster Schritt:** Abschnitt C: Originaltestdateien auf vollständigem Checkout ausführen; mit fiktiven SQLite-Daten prüfen, ob unvollständige `local_documents`-Datensätze korrekt blockiert werden. Kein GitHub Actions, kein Render-Deployment.
