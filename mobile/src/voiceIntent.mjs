@@ -44,6 +44,10 @@ export function parseVoiceIntent(transcript,{now=new Date()}={}){
  // Never silently discard the additional cents (e.g. "12,34 Euro und 56 Cent").
  if(/\b\d+[,.]\d{1,2}\s*(?:€|euro)\s+(?:und\s+)?\d{1,2}\s*cent\b/i.test(t))
   return {kind:'unknown',reason:'ambiguous_amount'};
+ // Two spoken cent amounts are ambiguous, even with only one Euro marker.
+ // Example: "12 Euro 34 Cent und 20 Cent" must not become 12.34.
+ if([...t.matchAll(/\b\d+\s*cent\b/g)].length>1)
+  return {kind:'unknown',reason:'ambiguous_amount'};
  const currencyMarkers=[...t.matchAll(/€|\beuro\b/gi)];
  if(currencyMarkers.length>1)return {kind:'unknown',reason:'ambiguous_amount'};
  // Reject decimal fractions longer than two digits and currency numbers embedded in larger numbers.
