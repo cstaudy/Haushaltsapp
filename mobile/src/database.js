@@ -1,3 +1,4 @@
+import {ALL_RETENTION_PATHS_SQL} from './phase3RetentionInventoryQuery.mjs';
 import {readCleanupAuditRows} from './phase3CleanupAuditRead.mjs';
 import {hasValidCleanupFileMetadata} from './phase3CleanupFileMetadata.mjs';
 import {verifiedRestoreHash} from './phase3VerifiedRestoreHash.mjs';
@@ -225,7 +226,7 @@ export async function listAllLocalDocumentRetention(){
  const db=await ensureDocumentsTable();
  await ensureLocalDocumentRetentionTable(db);
  // Read-only global inventory: cross-household path collisions must be visible to the preview.
- return db.getAllAsync('SELECT household_id,relative_path,removed_at FROM local_document_retention ORDER BY household_id,relative_path');
+ return db.getAllAsync(ALL_RETENTION_PATHS_SQL);
 }
 export async function listLocalDocumentRetention(householdId){
  const db=await ensureDocumentsTable();
