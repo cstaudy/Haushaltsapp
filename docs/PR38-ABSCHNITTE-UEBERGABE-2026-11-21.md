@@ -1,0 +1,54 @@
+# PR #38 – Abschnittsweise Entwicklung und Übergabe
+
+Stand: 21.11.2026. Arbeitsbranch: `plan/phase2-zentrale-speicherung-2026-11-20`. PR: https://github.com/cstaudy/Haushaltsapp/pull/38
+
+## Verbindliche Arbeitsregeln
+
+- **Keine GitHub Actions** ausführen, starten, erneut starten oder als Voraussetzung planen. Historische Workflow-Verweise in älteren Dokumenten sind keine Handlungsanweisung.
+- GitHub für Quellcode und PR. Tests lokal/offline oder in einer ausdrücklich freigegebenen Umgebung. Render ausschließlich nach gesonderter Freigabe; keine automatischen oder produktiven Deployments.
+- Keine produktiven Finanzdaten, keine echte Migration, keine automatische Dateilöschung, kein Merge ohne explizite Freigabe.
+- Jeder Abschnitt erhält Code-/Dokumentations-Commit, Testumfang und Ergebnis; **nicht ausgeführt** niemals als **bestanden** ausgeben.
+
+## Abschnitt A – Aufbewahrungsprüfung und Referenzinventar
+
+**Status: Code umgesetzt; gezielte isolierte Prüfungen bestanden; vollständige Projekttests offen.**
+
+- `mobile/src/phase3LocalFileRetention.mjs`: leere und reine Whitespace-Dokumentpfade gelten als unvollständige Referenzinventur; fail-closed statt potenziell falscher Dateifreigabe. Commit `e50def9`.
+- `mobile/src/phase3LocalFileRetention.test.mjs`: vier Regressionen für `''`, Leerzeichen, Tab und Zeilenumbruch. Commit `e0e8b5a`.
+- Ein **separat erstelltes lokales Testskript** mit einer übertragenen Kopie des Prüfmoduls lief unter Node.js mit **6/6 bestanden, Exitcode 0** (vier Whitespace-Fälle, gültiger Kandidat, haushaltsübergreifende Kollision). Das war **nicht** der originale Repository-Testlauf; keine Build- oder Gerätefreigabe daraus ableiten.
+- **Offen:** Originaltests auf vollständigem Checkout unter Node 22+ ausführen und Logs/HEAD-SHA sichern.
+
+## Abschnitt B – Haushaltswechsel und asynchrone Speicherberichte
+
+**Status: Code umgesetzt; Regressionstests ergänzt, noch nicht ausgeführt.**
+
+- `mobile/App.js`: Demo-Haushaltswechsel verwendet `changeHousehold(demoId)` statt direktem `setHousehold(demoId)`, damit laufende Speicherprüfungen entwertet werden. Commit `05cd118`.
+- `mobile/src/phase3StorageAuditGeneration.test.mjs`: Regression für Demo-Wechsel (`1acb13a`) und Schutz vor künftigem Umgehen der zentralen Wechselroutine (`7276ad6`).
+- **Offen:** Originaltests ausführen; tatsächlichen A→B→A-Wechsel während laufender Dateiinventur auf Smartphone prüfen; Fehler- und Ladezustände verifizieren.
+
+## Abschnitt C – Integration und lokale Testausführung
+
+**Status: offen; nicht als erfolgreich getestet dokumentieren.**
+
+1. Vollständigen PR-38-Checkout und genaue 40-stellige HEAD-SHA ermitteln.
+2. Ohne GitHub Actions lokal: `node --test mobile/src/phase3LocalFileRetention.test.mjs mobile/src/phase3RetentionInventoryQuery.test.mjs mobile/src/phase3StorageAuditGeneration.test.mjs`.
+3. Danach `node backend/phase2-check.cjs` ausführen, Testprotokoll und Exitcode dokumentieren.
+4. Prüfen, ob `mobile/App.js` tatsächlich die globale Dokumentreferenz- und Retention-Inventur liest, und ob alle Fehlerzustände ausschließlich lesend bleiben.
+5. Expo-Build und iOS-/Android-Geräteprüfung gesondert; bis dahin **nicht freigegeben**.
+
+## Abschnitt D – Render und Freigabe
+
+**Status: nicht begonnen; keine Bereitstellung genehmigt.**
+
+- Render nur für vom Nutzer konkret freigegebene Test- oder Bereitstellungsschritte.
+- Vor jedem Render-Schritt Zielservice, Branch, Auto-Deploy-Verhalten, Umgebungsvariablen, Kosten und Datenisolation prüfen.
+- Kein Merge nach `main`, keine Migration und kein produktiver Sync aus dieser Übergabe ableiten.
+- Die elf Gates in `docs/PHASE4-TECHNISCHES-FREIGABEGATE.md` bleiben offen, solange kein belegbarer vollständiger Nachweis vorliegt.
+
+## Übergabeprotokoll / nächste Fortsetzung
+
+**Zuletzt dokumentierter Schritt:** Abschnittsstruktur in `docs/UEBERGABE.md` verlinkt; keine Render- oder Actions-Ausführung. Die bisherigen Code-Commits stehen auf dem PR-38-Branch.
+
+**Nächste Arbeit:** Abschnitt C beginnen: Originaltests auf vollständigem Checkout ohne Actions ausführen, Fehler gezielt beheben und dieses Dokument um exakte Testergebnisse, Commit-SHA und neue Abschnitte ergänzen. Danach Abschnitt B auf einem echten Gerät prüfen.
+
+**Regel für künftige Übergaben:** Immer zuerst diesen Stand und den aktuellen PR-HEAD lesen; danach jeden neuen Arbeitsabschnitt mit Status, Änderungen, Testbelegen, Einschränkungen und nächstem Schritt fortschreiben.
