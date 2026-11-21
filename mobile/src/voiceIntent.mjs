@@ -26,6 +26,10 @@ export function parseVoiceIntent(transcript,{now=new Date()}={}){
  // Never silently interpret a grouped amount (e.g. 1.234,56) as 234,56.
  // A later release can normalize locale-formatted amounts explicitly.
  if(/\b\d{1,3}(?:[.\s]\d{3})+(?:,\d{1,2})?(?=\s*(?:€|euro)\b|\s*€)/i.test(t))return {kind:'unknown',reason:'unsupported_amount_format'};
+ // A following amount can otherwise be consumed as supposed cents ("12 Euro und 34 Euro").
+ // Count currency markers separately before applying the legacy amount matcher.
+ const currencyMarkers=[...t.matchAll(/€|\beuro\b/gi)];
+ if(currencyMarkers.length>1)return {kind:'unknown',reason:'ambiguous_amount'};
  const matches=[...t.matchAll(new RegExp(money.source,'gi'))];
  if(matches.length>1)return {kind:'unknown',reason:'ambiguous_amount'};
  const match=matches[0];
