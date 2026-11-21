@@ -3,6 +3,7 @@ import * as SecureStore from 'expo-secure-store';
 import * as Crypto from 'expo-crypto';
 import {View,Text,TextInput,Pressable,Alert,StyleSheet,AppState} from 'react-native';
 import {createHouseholdApi} from './householdApi';
+import {validateAuthorizedSnapshot,reconcileAuthorizedSelection} from './authorizedSnapshotGate.mjs';
 import {assertSafeManualRebase} from './phase2ManualRebaseGuard.mjs';
 import {enqueuePending,replacePending,discardPending,listPending,countPending,listSyncConflicts,syncPending,reconcilePending,reconcileReceipts,reviewPendingConflicts} from './pendingSync';
 const BASE_URL=process.env.EXPO_PUBLIC_API_URL||'http://127.0.0.1:8787';
@@ -30,14 +31,10 @@ const personalPending=useRef(null),householdPending=useRef(null),syncLock=useRef
 const api=useMemo(()=>createHouseholdApi(BASE_URL,async()=>token),[token]);
 useEffect(()=>{if(!draft)return;setEntryAmount(draft.amount||'');setEntryName(draft.merchant||'');setEntryCategory(draft.category||'');setEntryPrivate(false);onDraftConsumed()},[draft]);
 useEffect(()=>{let mounted=true;(async()=>{try{const saved=await SecureStore.getItemAsync(SESSION_KEY);if(!saved)return;const restoredApi=createHouseholdApi(BASE_URL,async()=>saved);const identity=await restoredApi.me();const snapshot=await restoredApi.getSyncSnapshot();
- if(snapshot.snapshot_version!==1||!Array.isArray(snapshot.households)||!Array.isArray(snapshot.personal_entries)||!Array.isArray(snapshot.shared_entries))throw new Error('Unbekanntes Synchronisierungsformat');
- const allowed=new Set(snapshot.households.map(h=>h.id));
- const byHousehold=Object.create(null);
- for(const group of snapshot.shared_entries){
-  if(!allowed.has(group.household_id)||!Array.isArray(group.entries)||Object.hasOwn(byHousehold,group.household_id))throw new Error('Ungültige Haushaltsdaten vom Server');
-  byHousehold[group.household_id]=group.entries;
- }
- if(snapshot.households.some(h=>!Object.hasOwn(byHousehold,h.id)))throw new Error('Unvollständiger Haushalts-Snapshot');
+ const validated=validateAuthorizedSnapshot(snapshot);
+ if(!validated.ok)throw new Error('Ungültiger autorisierter Haushalts-Snapshot: '+validated.reason);
+ const allowed=new Set(validated.allowedHouseholdIds);
+ const byHousehold=validated.byHousehold;
  // The authorized snapshot establishes identity and access. A temporary receipt
  // outage must not turn a valid session into a failed login or erase queued writes.
  let receiptIssue=null;
@@ -72,21 +69,18 @@ async function reload(){
  // Fetch all authorized lists in one server-side permission-checked snapshot.
  // Never merge a removed household with cached entries from a prior membership.
  const snapshot=await api.getSyncSnapshot();
- if(snapshot.snapshot_version!==1||!Array.isArray(snapshot.households)||!Array.isArray(snapshot.personal_entries)||!Array.isArray(snapshot.shared_entries))throw new Error('Unbekanntes Synchronisierungsformat');
- const allowed=new Set(snapshot.households.map(h=>h.id));
- const byHousehold=Object.create(null);
- for(const group of snapshot.shared_entries){
-  if(!allowed.has(group.household_id)||!Array.isArray(group.entries)||Object.hasOwn(byHousehold,group.household_id))throw new Error('Ungültige Haushaltsdaten vom Server');
-  byHousehold[group.household_id]=group.entries;
- }
- if(snapshot.households.some(h=>!Object.hasOwn(byHousehold,h.id)))throw new Error('Unvollständiger Haushalts-Snapshot');
+ const validated=validateAuthorizedSnapshot(snapshot);
+ if(!validated.ok)throw new Error('Ungültiger autorisierter Haushalts-Snapshot: '+validated.reason);
+ const allowed=new Set(validated.allowedHouseholdIds);
+ const byHousehold=validated.byHousehold;
  if(userId)await reconcilePending(userId,snapshot.personal_entries,byHousehold);
  setHouseholds(snapshot.households);setPersonalEntries(snapshot.personal_entries);
  // A review of another household must also disappear immediately when membership is revoked.
  setConflictReview(review=>review?.householdId&&!allowed.has(review.householdId)?null:review);
- if(selectedRef.current&&!allowed.has(selectedRef.current)){
-  selectedRef.current=null;setSelected(null);setEntries([]);setMembers([]);setConflictReview(null);
- }else if(selectedRef.current)setEntries(byHousehold[selectedRef.current]);
+ const selection=reconcileAuthorizedSelection(selectedRef.current,validated);
+ if(selection.revoked){
+  selectedRef.current=null;setSelected(null);setEntries([]);setMembers([]);setConflictReview(null);setEditing(null);
+ }else if(selection.selectedId)setEntries(selection.entries);
  await refreshPending();
 }
 async function synchronize(silent=false){
