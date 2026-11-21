@@ -57,6 +57,11 @@ Das Hauptprodukt ist eine **installierbare Android-/iPhone-App**, nicht die Brow
 - Zwei synthetische Regressionstests hinzugefügt: ungültiges Shrinkwrap-JSON und veraltete Shrinkwrap-Abhängigkeiten bei gültiger Package-Lockdatei. Damit sind **11 Tests definiert**. **Die vier seit dem letzten ausgeführten 7/7-Lauf ergänzten Tests sind noch NOT_RUN**.
 - Der tatsächliche Installations-/Buildnachweis steht weiterhin aus. Diese Prüfung führt **kein** `npm ci` aus.
 
+## Ungültige JSON-Strukturen sicher blockieren (21.11.2026)
+- Der Vorcheck weist `null`, Arrays und fehlende Expo-Objekte in den drei Konfigurationsdateien jetzt als **BLOCKED: config** zurück, statt bei späterem Eigenschaftszugriff unkontrolliert abzustürzen.
+- Ein weiterer synthetischer Regressionstest prüft `package.json = null`, `app.json.expo = null` und `eas.json = []`. Insgesamt sind **12 Tests definiert**; **5 neue Tests seit dem letzten tatsächlich ausgeführten 7/7-Lauf sind noch NOT_RUN**.
+- Für eine neue Testbestätigung im vollständigen Checkout: `cd mobile && npm run test:build`; danach `npm run check:build:android` (wegen fehlender Lockdatei weiterhin erwarteter Exit-Code 1).
+
 ## Stufe A – reproduzierbare lokale Vorprüfung (ohne Cloud-Build)
 1. Entwicklungsbranch vollständig auschecken, SHA und sauberen Arbeitsbaum protokollieren.
 2. `cd mobile && npm ci` ausführen; bei fehlender Lockdatei oder Installationsfehler **BLOCKED** dokumentieren, nicht blind Abhängigkeiten aktualisieren.
