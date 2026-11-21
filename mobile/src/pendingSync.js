@@ -11,6 +11,14 @@ import {assertSameRebasedChange} from './phase2RebasePayloadGuard.mjs';
 let connection;
 const activeSyncs=new Map();
 const activeReplacements=new Set();
+// SecureStore keys are global to this app, not scoped by account. Serialize
+// writers for the same request ID across owners within one JS runtime.
+const activeRequestWrites=new Set();
+function reserveRequestWrite(id){
+ if(activeRequestWrites.has(id))throw new Error('Buchungskennung wird bereits bearbeitet; bitte erneut versuchen');
+ activeRequestWrites.add(id);
+}
+function releaseRequestWrite(id){activeRequestWrites.delete(id)}
 const pendingWriteWaiters=new Map();
 const ownerIdleWaiters=new Map();
 function notifyOwnerIdle(owner){const waiters=ownerIdleWaiters.get(owner);if(waiters){ownerIdleWaiters.delete(owner);for(const wake of waiters)wake()}}
@@ -97,7 +105,11 @@ export async function enqueuePending(owner,kind,householdId,payload){
  const gate=new Promise(resolve=>{finish=resolve});
  activeReplacements.add(owner);
  pendingWriteWaiters.set(owner,gate);
+ let reservedId=null;
  try{
+ if(!/^[A-Za-z0-9_-]{16,100}$/.test(payload?.request_id||''))throw new Error('Ungültige Buchungskennung');
+ reserveRequestWrite(payload.request_id);
+ reservedId=payload.request_id;
  await recoverStagedUnlocked(owner);
  const d=await db();
  if(!/^[A-Za-z0-9_-]{16,100}$/.test(payload.request_id||''))throw new Error('Ungültige Buchungskennung');
@@ -114,7 +126,7 @@ export async function enqueuePending(owner,kind,householdId,payload){
   await d.runAsync("INSERT INTO pending(id,owner,kind,household_id,payload,created_at) VALUES(?,?,?,?,?,?)",payload.request_id,owner,kind,householdId||null,'',new Date().toISOString());
   await SecureStore.deleteItemAsync(stagingKey(owner));
  }catch(e){throw e} // Keep staging metadata for recovery after an ambiguous write.
- }finally{activeReplacements.delete(owner);pendingWriteWaiters.delete(owner);finish();notifyOwnerIdle(owner)}
+ }finally{if(reservedId)releaseRequestWrite(reservedId);activeReplacements.delete(owner);pendingWriteWaiters.delete(owner);finish();notifyOwnerIdle(owner)}
 }
 // Rebase is a local queue edit, never a server write. Reject it while replay is active.
 // The new secure payload is written before the metadata swap. A crash before the
@@ -122,7 +134,11 @@ export async function enqueuePending(owner,kind,householdId,payload){
 export async function replacePending(owner,oldId,kind,householdId,payload){
  if(activeSyncs.has(owner)||activeReplacements.has(owner))throw new Error('Synchronisierung oder Bearbeitung läuft. Bitte danach erneut versuchen.');
  activeReplacements.add(owner);
+ let reservedId=null;
  try{
+ if(!/^[A-Za-z0-9_-]{16,100}$/.test(payload?.request_id||'')||payload.request_id===oldId)throw new Error('Ungültige neue Buchungskennung');
+ reserveRequestWrite(payload.request_id);
+ reservedId=payload.request_id;
  const d=await db();
  // Check dependent operations while holding the same owner lock as replay and enqueue.
  // UI-only validation is not sufficient: the queue may change while fetching a snapshot.
@@ -168,7 +184,7 @@ export async function replacePending(owner,oldId,kind,householdId,payload){
   await d.runAsync('DELETE FROM pending_conflicts WHERE owner=? AND request_id=?',owner,oldId);
  });
  await recoverSecureCleanupUnlocked(owner);
- }finally{activeReplacements.delete(owner);notifyOwnerIdle(owner)}
+ }finally{if(reservedId)releaseRequestWrite(reservedId);activeReplacements.delete(owner);notifyOwnerIdle(owner)}
 }
 // Metadata-only check for ambiguous post-commit manual rebase failures.
 // Never require decoding unrelated protected queue payloads to establish
