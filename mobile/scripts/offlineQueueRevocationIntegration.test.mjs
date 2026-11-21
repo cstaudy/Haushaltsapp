@@ -706,3 +706,28 @@ test('rebase cleanup deletion failure after committed swap survives restart',asy
  assert.equal(after.secrets.has('pending_'+newId),true);
  assert.equal(after.rows.has(newId),true);
 });
+
+test('metadata-only rebase inspection detects committed swap despite unrelated unreadable payload',async()=>{
+ const f=fixture();
+ const oldId='rebase_old_request_123456789',newId='rebase_new_request_123456789';
+ const original={request_id:oldId,entry_id:'entry-1',changes:{expected_version:1,amount_cents:1234}};
+ const rebased={...original,request_id:newId,changes:{...original.changes,expected_version:2}};
+ await f.queue.enqueuePending(owner,'household_update','A',original);
+ await f.queue.enqueuePending(owner,'personal',null,{request_id:'unreadable_request_123456789'});
+ f.secrets.delete('pending_unreadable_request_123456789');
+ f.setSecretDeleteFailureKey('pending_'+oldId);
+ await assert.rejects(()=>f.queue.replacePending(owner,oldId,'household_update','A',rebased));
+ await assert.rejects(()=>f.queue.listPending(owner));
+ const status=await f.queue.inspectRebaseCommit(owner,oldId,newId);
+ assert.equal(status.committed,true);
+ assert.equal(status.oldPresent,false);
+ assert.equal(status.newPresent,true);
+});
+test('metadata-only rebase inspection never treats a foreign account row as committed',async()=>{
+ const f=fixture();
+ const oldId='rebase_old_request_123456789',newId='rebase_new_request_123456789';
+ await f.queue.enqueuePending('other-user-synthetic','personal',null,{request_id:newId});
+ const status=await f.queue.inspectRebaseCommit(owner,oldId,newId);
+ assert.equal(status.committed,false);
+ assert.equal(status.newPresent,false);
+});
