@@ -38,6 +38,10 @@ export function parseVoiceIntent(transcript,{now=new Date()}={}){
  // Example: "12 Euro 150 Cent" must never become 12.15 Euro.
  if(/\beuro\s+(?:und\s+)?\d{3,}(?:\s+cent\b|\b)/i.test(t))
   return {kind:'unknown',reason:'unsupported_amount_format'};
+ // Decimal euros followed by a second spoken cent amount are contradictory.
+ // Never silently discard the additional cents (e.g. "12,34 Euro und 56 Cent").
+ if(/\b\d+[,.]\d{1,2}\s*(?:€|euro)\s+(?:und\s+)?\d{1,2}\s*cent\b/i.test(t))
+  return {kind:'unknown',reason:'ambiguous_amount'};
  const currencyMarkers=[...t.matchAll(/€|\beuro\b/gi)];
  if(currencyMarkers.length>1)return {kind:'unknown',reason:'ambiguous_amount'};
  // Reject decimal fractions longer than two digits and currency numbers embedded in larger numbers.
