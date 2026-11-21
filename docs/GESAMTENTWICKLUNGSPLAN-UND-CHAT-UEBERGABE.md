@@ -656,6 +656,11 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - `refreshRaceWiring.test.mjs` um statische Prüfungen dieser drei Callback-Pfade erweitert (Commit `6e4e6fa`); Abnahmeplan Commit `00c5c7e`. **Node-Tests NOT_RUN**, Expo-/SQLite-/Geräte-E2E offen. Nächste Priorität: vor Haushaltswechsel geöffnete Bestätigungsdialoge und Dokument-Lösch-/Wiederherstellungsoperationen prüfen.
 - Nur Entwicklungsbranch; kein Merge, kein Cloud-Build, keine Veröffentlichung.
 
+### V83 – Stornierungsdialoge nach Haushaltswechsel ungültig (21.11.2026)
+- `mobile/App.js`: die drei Bestätigungsdialoge für Buchungsstornierung, Umbuchungsrücknahme und Sparziel-Einzahlungsrücknahme speichern beim Öffnen Haushalts-ID und `reportGenerationRef.current`; beim Bestätigen wird eine zwischenzeitlich geänderte Generation erkannt und der Vorgang ohne DB-Schreibzugriff abgebrochen (Commit `bfef527`).
+- `refreshRaceWiring.test.mjs` um statische Prüfung erweitert (Commit `9de164b`); Abnahmeplan Commit `8b8d9a6`. **Node-Tests NOT_RUN**, Expo-/SQLite-/Geräte-E2E offen. Nächste Priorität: andere Bestätigungsdialoge, Dokument-Lösch-/Wiederherstellungsvorgänge und tatsächlich laufende Gerätetests.
+- Nur Entwicklungsbranch; kein Merge, kein Cloud-Build, keine Veröffentlichung.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
