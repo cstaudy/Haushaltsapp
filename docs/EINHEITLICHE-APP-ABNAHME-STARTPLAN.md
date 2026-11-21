@@ -55,3 +55,8 @@ Status **CODE_FOUND** bedeutet nur Quellcode-Nachweis, nicht funktionsfähige Ge
 - Neuer statischer Quellcodecheck `mobile/scripts/appSurfaceAudit.mjs` (Commit `cabb378`), ausführbar mit `cd mobile && npm run check:app-surface` (Skript in `mobile/package.json`, Commit `3210060`). Ohne npm-Pakete ausführbar, sobald der vollständige Checkout vorhanden ist.
 - Prüft fünf Haupttabs, 14 deklarierte Unterseiten, deren `page === ...`-Renderzweige, lokale `App.js`-Importdateien und direkte Paketimporte. **Kein** Nachweis der Bedienbarkeit, Funktionslogik, Speicherpersistenz oder Web-Kompatibilität.
 - **Noch nicht ausgeführt auf vollständigem Originalcheckout.** Die Inventur der `App.js`-Navigation ergab 5 Haupttabs und 14 Unterseiten; drei exemplarisch geprüfte lokale Imports (`database.js`, `SharedHouseholds.js`, `receiptFiles.js`) existieren. Das vollständige Audit-Ergebnis bleibt NOT_RUN bis zum Originalcheckout.
+
+## Regressionstests für den Strukturcheck (21.11.2026)
+- `mobile/scripts/appSurfaceAudit.test.mjs` enthält sechs synthetische, dependency-freie Node-Tests: vollständige Navigations-/Import-Fixierung, fehlender lokaler Import, nicht deklarierte Paketabhängigkeit, fehlender Haupttab, fehlender Renderzweig, fehlende Paketmetadaten (Commit `4b1778e`).
+- Aufruf: `cd mobile && npm run test:app-surface` (Commit `157187e`). Danach im **vollständigen Originalcheckout** `npm run check:app-surface`.
+- **Status: NOT_RUN**. Wegen fehlendem vollständigem Originalcheckout/Netzzugang wurden diese sechs Tests in dieser Arbeitseinheit nicht ausgeführt. Das Prüfwerkzeug ersetzt keinen Expo-Start und keine manuelle Abnahme.
