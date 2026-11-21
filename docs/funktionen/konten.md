@@ -53,3 +53,10 @@ Stand: 21.11.2026 · Entwicklungsprototyp, keine Produktionsfreigabe
 - Vier Szenarien: Rechteentzug vor Upload und wiederholter Start (lokale SQL-Zeile und geschützter Payload bleiben erhalten), HTTP 403 während Upload (keine Löschung), Offline-Fehler beim Autorisierungs-Snapshot (keine Übertragung), Verbindungswiederherstellung mit genau einmal erfolgreichem Upload und danach leerer Warteschlange.
 - `cd mobile && npm run test:offline-queue-revocation` startet den neuen Test zusammen mit dem reinen Replay-Gate-Test.
 - **Status: NOT_RUN** in dieser Umgebung; der Test ist in GitHub hinterlegt, aber nicht als bestanden nachgewiesen. Keine echten Expo-/SecureStore-/SQLite-/Gerätetests durchgeführt. Insbesondere bleiben Absturz zwischen Serverannahme und Antwort sowie tatsächliche Berechtigungsänderung während laufender Uploads für einen späteren Gerätetest offen.
+
+## Absturz nach Server-Commit vor HTTP-Bestätigung (21.11.2026)
+
+- `mobile/scripts/offlineQueueRevocationIntegration.test.mjs` enthält jetzt zusätzlich einen simulierten Server-Commit mit **verlorener HTTP-Antwort**. Der erste Versuch lässt die Buchung lokal stehen; beim nächsten `syncPending()` wird die bestätigte `request_id` per Receipt abgeglichen und der Auftrag entfernt, ohne erneut einen POST zu senden. Weitere Fälle: Receipt-Dienst nicht erreichbar und fremde Bestätigungskennung (kein lokales Löschen).
+- `backend/lost-response-idempotency.test.js` prüft den echten lokalen HTTP-/SQLite-Server mit fiktiver privater Buchung: gleiche `request_id` darf nur eine Buchung erzeugen, geänderte Nutzlast unter derselben ID darf die vorhandene Buchung nicht verändern, und `/sync/receipts` bestätigt den Commit.
+- Testbefehle: `cd mobile && npm run test:lost-response`; `cd backend && npm run test:lost-response`. Backend-Test auch im bestehenden `npm test` enthalten.
+- **Status: NOT_RUN** – keine vollständigen Node-/Backend-/SQLite-/SecureStore-/Expo-/Gerätetests ausgeführt. Mobile SQLite und SecureStore sind In-Memory-Testadapter; der Backend-Test nutzt bei Ausführung eine temporäre lokale Datenbank. Echte Prozessabstürze und ein Gerätetausch sind damit nicht nachgewiesen.
