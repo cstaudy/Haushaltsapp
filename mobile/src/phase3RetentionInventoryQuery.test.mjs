@@ -27,3 +27,21 @@ test('unrelated household retention row does not block local candidate',()=>{
   assert.deepEqual(preview(db).eligible,[path]);
  }finally{db.close()}
 });
+
+test('malformed row from another household blocks an otherwise eligible local file',()=>{
+ const db=setup();try{
+  db.prepare('INSERT INTO local_document_retention VALUES(?,?,?)').run(null,'unknown.pdf','2026-10-01 12:00:00');
+  const report=preview(db);
+  assert.deepEqual(report.eligible,[]);
+  assert.deepEqual(report.blocked,[{path,reason:'incomplete_retention'}]);
+ }finally{db.close()}
+});
+test('global SQLite preview does not modify retention rows',()=>{
+ const db=setup();try{
+  const before=db.prepare('SELECT * FROM local_document_retention').all();
+  const totalBefore=db.prepare('SELECT total_changes() AS n').get().n;
+  preview(db);
+  assert.deepEqual(db.prepare('SELECT * FROM local_document_retention').all(),before);
+  assert.equal(db.prepare('SELECT total_changes() AS n').get().n,totalBefore);
+ }finally{db.close()}
+});
