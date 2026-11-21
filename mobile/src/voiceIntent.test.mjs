@@ -1,0 +1,33 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {parseVoiceIntent} from './voiceIntent.mjs';
+const now=new Date(2026,10,21,12);
+test('German expense transcription produces a draft, never a booking',()=>{
+ assert.deepEqual(parseVoiceIntent('Gestern 23 Euro 50 beim Spar für Lebensmittel ausgegeben',{now}),{
+  kind:'booking_draft',type:'expense',amountCents:2350,bookedOn:'2026-11-20',category:'Lebensmittel',
+  transcript:'Gestern 23 Euro 50 beim Spar für Lebensmittel ausgegeben',needsConfirmation:true});
+});
+test('income with comma cents and relative day',()=>{
+ const x=parseVoiceIntent('Vorgestern 1200,75 Euro Gehalt erhalten',{now});
+ assert.equal(x.kind,'booking_draft');assert.equal(x.type,'income');assert.equal(x.amountCents,120075);
+ assert.equal(x.bookedOn,'2026-11-19');
+});
+test('simple month query returns structured read-only intent',()=>{
+ assert.deepEqual(parseVoiceIntent('Zeig mir meine Ausgaben vom November',{now}),{
+  kind:'query',metric:'expense',year:2026,month:11,needsConfirmation:true});
+});
+test('future named month means previous year when no year given',()=>{
+ const x=parseVoiceIntent('Zeig mir meine Ausgaben vom Dezember',{now});
+ assert.equal(x.year,2025);assert.equal(x.month,12);
+});
+test('ambiguous type and missing amount are rejected',()=>{
+ assert.equal(parseVoiceIntent('100 Euro eingenommen und ausgegeben',{now}).kind,'unknown');
+ assert.equal(parseVoiceIntent('Ich habe beim Spar ausgegeben',{now}).reason,'missing_amount');
+});
+test('never guesses amounts from unsupported spoken number words',()=>{
+ assert.equal(parseVoiceIntent('fünfundzwanzig Euro ausgegeben',{now}).kind,'unknown');
+});
+test('invalid transcript and multiple months rejected',()=>{
+ assert.equal(parseVoiceIntent(' ',{now}).kind,'unknown');
+ assert.equal(parseVoiceIntent('Ausgaben November und Dezember anzeigen',{now}).reason,'ambiguous_month');
+});
