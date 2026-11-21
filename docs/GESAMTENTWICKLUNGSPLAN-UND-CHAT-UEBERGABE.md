@@ -176,5 +176,11 @@ Stand: 21.11.2026 · **Entwicklungsprototyp; keine Freigabe für echte Finanzdat
 - **Bewusst kein automatisches Orphan-Sweeping** ohne belastbaren kontogebundenen Eigentumsnachweis. Vollständige Node-Suite und echte Geräte-Persistenzprüfungen **NOT_RUN**. [Kontenstatus](funktionen/konten.md).
 - Nächster Schritt: kontogebundene, absturzfeste Cleanup-Metadaten konzipieren und mit Tests absichern; Node-22-Suite lokal ausführen.
 
+## Dauerhafte, kontogebundene SecureStore-Cleanup-Aufträge (21.11.2026)
+- `mobile/src/pendingSync.js`: neue Tabelle `pending_secure_cleanup(request_id,owner)`; Cleanup-Auftrag vor SQLite-DELETE, owner-scoped Wiederaufnahme zu Beginn des Receipt-Abgleichs, SecureStore-DELETE nur wenn keine SQLite-Zeile mit derselben Request-ID mehr existiert.
+- Zwei neue Integrationstests: Wiederaufnahme nach SecureStore-Fehler und Modul-Neustart; Schutz noch aktiver Queue-Einträge.
+- **26/26 Tests der Integrationstestdatei in isoliertem V8-Harness bestanden** mit tatsächlichem Testquelltext und produktiven Queue-/Access-Gate-Funktionen. **NOT_RUN:** regulärer `node --test`-Lauf, reale SQLite-/SecureStore-/Expo-Integration und Geräteprüfungen. [Kontenstatus](funktionen/konten.md).
+- Nächster Schritt: vollständige Node-22-Suite auf lokalem Checkout, dann Geräte-Neustart und Wiederaufnahme nach SecureStore-Löschfehler testen.
+
 ## Nächster Schritt
 Dokumentation und Querverweise abschließend konsolidieren; dann die vollständige Node-/SQLite-/Backend-Suite auf einem verfügbaren Checkout ausführen. GitHub Actions erst nach tatsächlicher Kontingentprüfung und gezielter Workflow-Vereinfachung verwenden.
