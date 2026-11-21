@@ -302,6 +302,12 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - **Teststatus:** neue Wiring-Tests und kombinierter Befehl **noch nicht ausgeführt**; bisher Parser 11/11 und Bestätigung 5/5 jeweils lokal mit rekonstruierten GitHub-Inhalten. Statische Tests sind kein Ersatz für React-Native-Rendering, Bundling oder Gerätetest.
 - Weiterhin kein Mikrofon und keine Buchungspersistenz aus Sprachvorschau; `main` unverändert. Nächster Schritt: vollständigen Originalcheckout beziehen, `npm run test:voice` und Expo-Bundle ausführen, anschließend manuelle Navigation und Eingabe auf echtem Gerät prüfen.
 
+### V15 – Dezimalstelle bei Eurobeträgen korrigiert (21.11.2026)
+- Fehler: `12,3 Euro` wurde als 12,03 € statt 12,30 € interpretiert. `mobile/src/voiceIntent.mjs` (Commit `8856907`) ergänzt beim Dezimalanteil eine fehlende zweite Nachkommastelle (`padEnd(2,'0')`), während `Euro 50` weiter als 50 Cent behandelt wird.
+- `mobile/src/voiceIntent.test.mjs` (Commit `1bb3748`) enthält einen neuen Test für `12,3 Euro` und `12.3 Euro`.
+- **Tatsächlich ausgeführt:** vier isolierte Node.js-Regelprüfungen mit dem Geldregex und der neuen Cent-Berechnung: `12,3`→1230, `12.3`→1230, `12,34`→1234, `23 Euro 50`→2350; **4/4 bestanden**.
+- **Nicht ausgeführt:** der neue vollständige Parser-Testsatz (`voiceIntent.test.mjs`), `npm run test:voice` im Originalcheckout und Expo-/Gerätetests. Die UI bleibt nicht persistent, kein Mikrofon, `main` unverändert.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
