@@ -19,6 +19,9 @@ export function auditAppSurface(root){
  add('subpages',subpages.every(t=>subNames.includes(t))&&new Set(subNames).size===subNames.length,'Fourteen known secondary pages declared exactly once');
  const rendered=new Set([...app.matchAll(/page\s*===\s*['"]([^'"]+)['"]/g)].map(m=>m[1]));
  add('rendered-pages',[...tabs,...subpages].every(p=>rendered.has(p)),'Every declared canonical page has a conditional render branch');
+ const moreMenu=app.match(/\{\[\['journal',[\s\S]*?\.filter\(\(\[id\]\)=>/);
+ const menuIds=moreMenu?[...moreMenu[0].matchAll(/\[\s*['"]([^'"]+)['"]\s*,/g)].map(m=>m[1]):[];
+ add('more-menu-reachability',subpages.every(p=>menuIds.includes(p))&&new Set(menuIds).size===menuIds.length,'All fourteen secondary pages are linked from the More menu without duplicate IDs');
  const imports=[...app.matchAll(/from\s*['"]([^'"]+)['"]/g)].map(m=>m[1]);
  const missing=[];
  for(const spec of imports.filter(s=>s.startsWith('./'))){
