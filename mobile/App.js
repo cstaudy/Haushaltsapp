@@ -379,6 +379,29 @@ function changeHousehold(next){
  setVoiceQueryMetric(null);
  setSharedDraft(null);
  setDocumentPreview(null);
+ // Selected IDs and drafts belong to the previous household; never reuse them.
+ resetEntryOperation();
+ resetTransferOperation();
+ setEntryAccount('none');
+ setEntryReceipt(null);
+ setMerchant(null);
+ setSearch('');
+ setAmount('');
+ setDescription('');
+ setEntryDate(date());
+ setTransferFrom('none');
+ setTransferTo('none');
+ setTransferAmount('');
+ setTransferNote('');
+ setSavingsSelected(null);
+ setSavingsSource('manual');
+ setSavingsDeposit('');
+ setDocumentEntry('none');
+ setPickedDocument(null);
+ setEditingAccount(null);
+ setEditingCost(null);
+ setEditingLoan(null);
+ setPage('overview');
  setHousehold(next);
 }
 function navigate(next){if(next!=='entry')setVoiceCategoryWarning(null);setPage(next)}
