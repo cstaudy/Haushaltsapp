@@ -676,3 +676,9 @@ Die neue reine Funktion `phase3StorageAuditGeneration.mjs` entscheidet anhand vo
 Die aktuelle reine Prüffunktion `phase3StorageAuditGeneration.mjs` und ihre drei Tests wurden lokal unter Node.js **v22.16.0** ausgeführt: `node --test phase3StorageAuditGeneration.test.mjs` → **3 bestanden, 0 fehlgeschlagen**. Getestet: gleiche Generation und Haushalt, abweichende Generation, anderer Haushalt, A → B → A sowie fehlende/ungültige Kennungen. Der Test erfolgte in einem temporären Verzeichnis mit den übertragenen Dateiinhalten, nicht als vollständiger GitHub-Checkout. Expo-Build, UI-Gerätetest und der vollständige Projektcheck bleiben offen.
 
 PR #38 wurde erneut kontrolliert: **open, draft, unmerged**. Es wurden keine GitHub Actions ausgelöst.
+
+## Speicherdiagnose: Fehlermeldungen auf der scrollbaren Seite
+
+Fehler aus `inspectLocalStorage` erscheinen jetzt als auswählbarer Text in einer eigenen Karte unter `Mein Speicher`, nicht mehr als flüchtiger `Alert.alert`-Dialog. Der Fehler ist an den geprüften Haushalt gebunden und wird beim Haushaltswechsel oder beim nächsten Prüfstart gelöscht. Ein neuer Prüfstart löscht auch den bisherigen Erfolgsbericht; Fehler und Erfolg können daher nicht gleichzeitig als Ergebnis derselben Prüfung stehen. Die Generationsprüfung verhindert weiterhin verspätete Fehlermeldungen nach Haushaltswechsel.
+
+**Geräteabnahme:** 1. Erfolgreiche Speicherprüfung zeigt vollständigen Bericht. 2. Isoliert provozierter Lesefehler zeigt eine Fehlerkarte und keinen alten Bericht. 3. Erneute Prüfung entfernt die Fehlerkarte. 4. Wechsel A → B → A während einer laufenden Prüfung zeigt weder fremde noch veraltete Ergebnisse. **Noch nicht ausgeführt:** Expo-Build und Geräteprüfung. Automatisches Löschen bleibt deaktiviert.
