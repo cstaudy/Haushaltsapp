@@ -26,7 +26,8 @@
     "test:voice-category": "node --test src/voiceEntryCategory.test.mjs",
     "test:voice-query": "node --test src/voiceQueryRange.test.mjs src/nextCalendarDay.test.mjs scripts/voiceQueryWiring.test.mjs",
     "test:booking-date": "node --test src/bookingDate.test.mjs",
-    "test:refresh-race": "node --test scripts/refreshRaceWiring.test.mjs"
+    "test:refresh-race": "node --test scripts/refreshRaceWiring.test.mjs",
+    "test:merchant-lookup": "node --test scripts/merchantLookupWiring.test.mjs"
   },
   "dependencies": {
     "expo": "~54.0.0",
