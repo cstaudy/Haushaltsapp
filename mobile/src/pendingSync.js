@@ -82,8 +82,16 @@ async function recoverStagedUnlocked(owner){
  }else{
   // A stale staging marker must never resurrect an ID reserved for cleanup,
   // including an orphaned payload left by an interrupted manual rebase.
-  if(await d.getFirstAsync('SELECT owner FROM pending_secure_cleanup WHERE request_id=?',stage.id))
-   throw new Error('Offline-Vormerkung kollidiert mit geschützter Bereinigung; Warteschlange unverändert');
+  const cleanup=await d.getFirstAsync('SELECT owner FROM pending_secure_cleanup WHERE request_id=?',stage.id);
+  if(cleanup){
+   if(cleanup.owner!==owner)throw new Error('Offline-Vormerkung kollidiert mit fremder geschützter Bereinigung; Warteschlange unverändert');
+   // Same-owner cleanup reservation takes precedence over stale staging.
+   // No queue row exists, so the cleanup receipt owns the orphaned secret.
+   // Clear only this owner's staging marker; normal cleanup will delete the
+   // orphaned secret after recovery proceeds. Never resurrect the request.
+   await SecureStore.deleteItemAsync(stagingKey(owner));
+   return false;
+  }
   const secret=await SecureStore.getItemAsync(secretKey(stage.id));
   if(!secret)throw new Error('Offline-Vormerkung unvollständig; bitte prüfen');
   await readPayload({id:stage.id,owner,payload:''});
