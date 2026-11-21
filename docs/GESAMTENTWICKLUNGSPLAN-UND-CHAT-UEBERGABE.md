@@ -206,5 +206,12 @@ Stand: 21.11.2026 · **Entwicklungsprototyp; keine Freigabe für echte Finanzdat
 - **33/33 Tests der Integrationstestdatei im isolierten V8-Harness bestanden.** **NOT_RUN:** regulärer Node-22-Lauf, echte SQLite-Transaktions-Rollbacks und Geräte-/SecureStore-Tests. [Kontenstatus](funktionen/konten.md).
 - Nächster Schritt: echte Node-22-Tests auf Checkout ausführen, anschließend SQLite-Rollback- und SecureStore-Neustartszenarien auf Testgerät prüfen.
 
+## Rebase-Transaktions-Rollback simuliert (21.11.2026)
+- `mobile/scripts/offlineQueueRevocationIntegration.test.mjs`: `withTransactionAsync`-Mock führt bei Fehlern Rollback der simulierten SQLite-Tabellen `pending`, `pending_conflicts`, `pending_secure_cleanup` durch.
+- Zwei neue Tests injizieren SQLite-INSERT- und DELETE-Fehler während manueller Rebase-Transaktion. Alte Queue-Zeile und SecureStore-Payload bleiben erhalten; kein verwaister alter Cleanup-Auftrag.
+- **35/35 Tests der Integrationstestdatei im isolierten V8-Harness bestanden.** **NOT_RUN:** regulärer Node-22-Testlauf, echte Expo-SQLite-Transaktions- und Gerätetests.
+- Offener Randfall: Bei fehlgeschlagenem Rebase kann der neue SecureStore-Payload bereits geschrieben sein, obwohl die SQLite-Transaktion zurückrollt. Sichere Bereinigung/Recovery dafür gesondert planen. [Kontenstatus](funktionen/konten.md).
+- Nächster Schritt: neuen SecureStore-Payload bei abgebrochenem Rebase absturzsicher behandeln; danach reguläre Node-22- und Gerätetests.
+
 ## Nächster Schritt
 Dokumentation und Querverweise abschließend konsolidieren; dann die vollständige Node-/SQLite-/Backend-Suite auf einem verfügbaren Checkout ausführen. GitHub Actions erst nach tatsächlicher Kontingentprüfung und gezielter Workflow-Vereinfachung verwenden.
