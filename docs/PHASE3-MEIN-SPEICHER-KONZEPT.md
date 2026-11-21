@@ -652,3 +652,9 @@ Die Schaltfläche `Speicher prüfen (nur lesen)` zeigt die vollständige Diagnos
 `mobile/App.js` hält für `inspectLocalStorage` eine synchrone `useRef`-Sperre und den sichtbaren Status `storageAuditBusy`. Ein zweiter Start während einer laufenden Prüfung kehrt sofort zurück. Die Schaltfläche `Speicher prüfen (nur lesen)` ist währenddessen deaktiviert und zeigt `Speicherprüfung läuft …`; `finally` gibt die Sperre nach Erfolg oder Fehler frei. Damit können sich zwei Prüfungen nicht gegenseitig mit veralteten Ergebnissen überschreiben.
 
 **Offen:** Expo-/JSX-Build, kompletter Node-Projektcheck und echter Smartphone-Test. Bei der Geräteabnahme schnelle Mehrfachbetätigung, Fehlerfall und Freigabe der Schaltfläche nach Abschluss kontrollieren. Keine Löschaktivierung, keine GitHub Actions und kein Merge.
+
+## Ausgeführter Aufbewahrungstest – 21.11.2026
+
+Die aktuelle Logik aus `mobile/src/phase3LocalFileRetention.mjs` und alle 20 Testfälle aus `mobile/src/phase3LocalFileRetention.test.mjs` wurden manuell in ein lokales temporäres Node.js-Testverzeichnis übertragen. `node --check` der Berechnungsdatei erfolgreich; `node --test phase3LocalFileRetention.test.mjs` unter Node.js v22.16.0: **20 bestanden, 0 fehlgeschlagen**. Abgedeckt: 30-Tage-Frist, Referenzen, fehlerhafte Zeitstempel, Haushaltskonflikte, doppelte Aufbewahrungszeilen, doppelte Dateinamen, fehlerhafte Dateilisten und fehlerhafte Aufbewahrungszeilen.
+
+**Aussagegrenze:** Der Test lief gegen manuell übertragene Inhalte, nicht gegen einen vollständigen aktuellen GitHub-Checkout. Expo-Build, vollständige Projekttests und Smartphone-Test sind weiterhin offen. Kein Merge, keine GitHub Actions und keine automatische Löschung.
