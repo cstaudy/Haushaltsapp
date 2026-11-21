@@ -1,0 +1,52 @@
+# Eine vollständige Haushaltsapp testen – technischer Startplan
+Stand: 21.11.2026 · Entwicklungsbranch `plan/phase2-zentrale-speicherung-2026-11-20` · **Inventur, keine Abnahmefreigabe**
+
+## Ziel / verbindliche Definition
+Eine zusammenhängende Test-App auf dem Handy (Computer optional), mit derselben Navigation, denselben Haushalten und demselben lokalen Datenbestand für alle verfügbaren Funktionen. Keine eigenständigen Demo-Nachbauten als Ersatz. Nur synthetische Daten. Fehlende Funktionen sichtbar als BLOCKED/NOT_IMPLEMENTED dokumentieren, nicht vortäuschen.
+
+## Quellcode-Befund (GitHub, lesend)
+- **Kanonische Oberfläche:** `mobile/App.js` (Expo/React Native). Haupttabs: Start, Konten, Analyse, Fixkosten, Mehr. Unterseiten: Buchung, Journal, Budgets, Einstellungen, gemeinsamer Haushalt, Kredite, Einrichtung, Dokumente, Speicher, Kategorien, Module, Gemeinschaftsplanung, Sparziele, Sprach-Textvorschau.
+- **Kanonischer lokaler Datenzugriff:** `mobile/src/database` über `expo-sqlite`; Start initialisiert und migriert lokale SQLite-Datenbank. Für Belege verwendet die App native Expo-Datei-, Picker-, Crypto- und Sharing-APIs. `SharedHouseholds` verwendet zusätzlich einen Entwicklungsserver und ist nicht als produktive Zwei-Geräte-Synchronisierung freigegeben.
+- **Separate Browseroberfläche:** `docs/browser-test/index.html` verwendet `localStorage`, eigene Datenmodelle und fünf Tabs (Übersicht, Konten, Buchungen, Abos & Fixkosten, Kategorien). Sie ist **nicht** dieselbe App und nicht dieselbe Datenbank. Laut README existiert zusätzlich `public-demo/` als öffentliche statische Vorschau. Keines dieser Angebote gilt als Vollabnahme.
+- **Browser als Ausführungsziel:** In `mobile/package.json` sind `react-native-web`, `react-dom` und `@expo/metro-runtime` nicht als direkte Abhängigkeiten aufgeführt; ein funktionierender Expo-Web-Start ist nicht nachgewiesen. `expo-sqlite`, `expo-file-system`, Dokument-/Bildauswahl, SecureStore und weitere native Funktionen benötigen jeweils einen geprüften Webpfad oder eine ausdrücklich begrenzte Alternative. Ein bloßes `expo start --web` beweist keine Parität.
+- **Installierbare App:** Android-Preview-Profil für interne APK vorhanden; reale npm-Lockdatei fehlt. iPhone-Testprofil intern, aber Bundle-ID/Signierung offen. Kein bestätigter Gerätebuild.
+- **Vorhandene automatische Teiltests:** zuletzt 33/33 Sprachvorschau und 14/14 Build-Preflight in lokal rekonstruierter Teststruktur; **keine** vollständige App-Abnahme.
+
+## Funktionsmatrix für eine *einzige* App
+Status **CODE_FOUND** bedeutet nur Quellcode-Nachweis, nicht funktionsfähige Geräteabnahme.
+
+| Bereich | Quelle/Navigation | Status | Erste Abnahme |
+|---|---|---|---|
+| Start / Haushaltswechsel | App.js / Start | CODE_FOUND | Wechsel zwischen Privat/Demo, Daten strikt getrennt |
+| Konten und Salden | App.js / Konten | CODE_FOUND | Anfangssaldo, Buchung, Storno, Korrektur |
+| Einnahmen / Ausgaben | App.js / Mehr → Buchung | CODE_FOUND | Centgenau, Speichern genau einmal |
+| Analyse / Zeitraum | App.js / Analyse | CODE_FOUND | Summen und Monatswechsel |
+| Budgets / Kategorien | App.js / Mehr | CODE_FOUND | Budgetgrenzen, Kategorien ändern |
+| Fixkosten / Abos | App.js / Fixkosten, Module | CODE_FOUND | Planung nicht doppelt buchen |
+| Sparziele / Kredite | App.js / Mehr | CODE_FOUND | Einzahlungen, Restschulden |
+| Journal / Umbuchungen | App.js / Mehr, Konten | CODE_FOUND | Umbuchung saldenneutral, Storno |
+| Dokumente / Belege | App.js / Mehr | CODE_FOUND | JPG/PDF, Neustart, Integrität |
+| Module / Einstellungen | App.js / Mehr | CODE_FOUND | Ausblenden ohne Datenverlust |
+| Gemeinsamer Online-Haushalt | SharedHouseholds / Mehr | CODE_FOUND; SERVER_REQUIRED | getrennte Zugriffe, Offline-Konflikte; nicht ohne isolierten Server |
+| Sprach-Textvorschau | VoiceDraftPanel / Mehr | CODE_FOUND; PREVIEW_ONLY | Vorschlag/Bestätigung ohne Buchung; kein Mikrofon |
+| Backup und Restore | E2E-Protokoll B01–B06 | NOT_VERIFIED | vollständiger Export, Import, beschädigtes Backup |
+| Eine einzige Browser-App | Mobile-Web-Build | BLOCKED / NOT_VERIFIED | dieselbe App, keine getrennten Speicherinseln |
+| Installierbare Android-Test-App | EAS preview | BLOCKED | echte Lockdatei, npm ci, APK, Gerätetest |
+
+## Technische Entscheidung
+**Primärweg:** vollständige native Expo-App als eine Test-App auf Android; iPhone danach. Der Browser ist nur dann gleichwertiger Abnahmekanal, wenn die *kanonische* mobile App nach Web-Portierung samt Speicher-/Datei-/Sicherheitsprüfungen läuft. Die bestehende Browser-Demo wird nicht durch Nachprogrammieren zum vermeintlichen Volltest erhoben.
+
+## Konkrete Arbeitspakete in Reihenfolge
+1. **Originalcheckout und reproduzierbare Installation:** echte Lockdatei aus npm-Registry generieren, `npm ci`, Originaltests und Expo-Konfigurationscheck. Kein Lockfile erfinden. Falls Registry nicht erreichbar: BLOCKED dokumentieren.
+2. **App-Start und Navigationsinventur:** jeden Haupttab und jede Unterseite auf *derselben* Expo-App öffnen, JS-/Import-/Startfehler beheben; fehlende oder funktionslose Bereiche in obiger Matrix als FAIL markieren.
+3. **Lokale Kernabnahme:** synthetische Haushalte, Konten, Einnahmen/Ausgaben, Budgets, Fixkosten, Journal, Umbuchung/Storno, Sparziele, Kredite, Dokumente. Nach jeder Aktion App neu starten und Daten prüfen.
+4. **Speicher-/Restore-Gate:** B01–B06; ohne verifizierten Restore keine vollständige Freigabe.
+5. **Mehrbenutzer separat innerhalb derselben App:** isolierter Backend-Testserver, Testnutzer A/B, Datenschutz-/Konfliktfälle D01–D06. Keine Behauptung produktiver Synchronisierung.
+6. **Browser-Parität nur bei Bedarf:** Expo-Web-Abhängigkeiten installieren, Web-Kompatibilität der nativen Module nachweisen, persistente SQLite-/Datei-/SecureStore-Strategie implementieren und identische Funktionsmatrix erneut abnehmen. Kein zweiter unabhängiger Funktionsnachbau.
+7. **Geräteabnahme:** Android-APK intern bauen und A01–A08 ausführen; iPhone mit festgelegter Bundle-ID/Signierung nachziehen. Keine Cloud-Builds ohne Freigabe.
+
+## Startfreigabe und Nachweise
+- Für **Code-Inventur und lokale Tests** ist kein kostenpflichtiger Dienst erforderlich.
+- **Noch nicht durchgeführt:** Originalcheckout mit `npm ci`, App-Start auf Handy/Computer, Browser-Parität, vollständige E2E-Tests, echter APK-/IPA-Build.
+- Alle Fälle mit Branch+SHA, Gerät/OS, Soll/Ist, PASS/FAIL/BLOCKED und Beleg in `docs/E2E-ABNAHME-TESTPROTOKOLL.md` erfassen.
+- Keine echten Finanzdaten, kein Merge nach `main`, kein Deployment, keine Cloud-Build-Kosten oder Veröffentlichung ohne ausdrückliche Zustimmung.
