@@ -6,6 +6,8 @@ import vm from 'node:vm';
 // Exercise the REAL pendingSync implementation with isolated, in-memory SQLite
 // and SecureStore adapters. No device data, external network or Expo runtime.
 const source=readFileSync(new URL('../src/pendingSync.js',import.meta.url),'utf8');
+const accessGateSource=readFileSync(new URL('../src/phase2ReplayAccessGate.mjs',import.meta.url),'utf8');
+const authorizePendingReplay=vm.runInNewContext(accessGateSource.replace(/^export /gm,'')+'\n;authorizePendingReplay');
 const imports=source.replace(/^import .*;\s*$/gm,'');
 const exported=[...imports.matchAll(/^export (?:async )?function (\w+)/gm)].map(m=>m[1]);
 const code=imports.replace(/^export /gm,'')+'\n;globalThis.__api={'+exported.join(',')+'};';
@@ -43,11 +45,7 @@ function fixture({rows=new Map(),secrets=new Map(),conflicts=new Map()}={}){
   deleteItemAsync:async k=>{secrets.delete(k)}
  };
  const sandbox={SQLite,SecureStore,console,Map,Set,Promise,Date,JSON,Error,Object,Array,Number,String,RegExp,
-  planPendingConflicts:()=>({}),authorizePendingReplay:(s,p)=>{
-   if(!s||s.snapshot_version!==1||!Array.isArray(s.households)||!Array.isArray(s.shared_entries))return {allowed:false,reason:'invalid_snapshot'};
-   const allowed=new Set(s.households.map(h=>h.id));
-   return p.some(x=>x.kind.startsWith('household')&&!allowed.has(x.household_id))?{allowed:false,reason:'household_access_missing'}:{allowed:true};
-  },
+  planPendingConflicts:()=>({}),authorizePendingReplay,
   assertSafeManualRebase:()=>{},dependentMutationIds:()=>[],blockReplayAtConflict:()=>false,assertSameRebasedChange:()=>{}
  };
  vm.runInNewContext(code,sandbox,{filename:'pendingSync.js'});
