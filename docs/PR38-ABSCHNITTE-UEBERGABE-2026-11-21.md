@@ -119,3 +119,12 @@ Stand: 21.11.2026. Arbeitsbranch: `plan/phase2-zentrale-speicherung-2026-11-20`.
 - `mobile/src/phase3LocalFileRetention.test.mjs`: sechs ungültige Fremdpfade einschließlich Traversal, leerer Pfade, unerlaubter Erweiterung und Haushaltspräfix-Kollision getestet werden sollen. Commit `d4d05d8`.
 - **Noch nicht ausgeführt:** neuer Regressionstest, vollständige Original-Node-Suite, SQLite-/Expo-Integration und Geräteprüfung. Keine Aussage über bestandene Tests in diesem Abschnitt.
 - **Nächster Schritt:** auf vollständigem Checkout Originaltests unter Node 22+ ausführen und protokollieren. Keine GitHub Actions, kein Render-Deployment, kein Merge.
+
+## Abschnitt A – Referenzpräfix und gezielter Testlauf (21.11.2026)
+
+**Status: Sicherheitskorrektur committed; isolierte gezielte Tests bestanden; Original-Repository-Suite offen.**
+
+- `mobile/src/phase3LocalFileRetention.mjs`: Ein formal gültiger Dokumentpfad, dessen numerisches Präfix nicht zur `household_id` des Dokuments passt, sperrt jetzt die gesamte Kandidatenprüfung mit `incomplete_references`. Commit `51e8a99`.
+- `mobile/src/phase3LocalFileRetention.test.mjs`: Regression für eine solche Haushalts-/Pfadabweichung ergänzt. Commit `0b1f8c2`.
+- **Isolierter Testlauf** unter Node.js v22.16.0: zunächst **24/24 bestanden** einschließlich der sechs ungültigen Fremd-Retention-Pfade aus dem vorigen Abschnitt. Nach der Referenzpräfix-Korrektur **25/25 bestanden**, Exitcode **0**, `node --check` ebenfalls erfolgreich. Testdatei ist ein eigenständiges lokales Skript mit übertragenem Modul, **nicht** die vollständige Original-Test-Suite des Repositorys.
+- **Offen:** Originaltests auf vollständigem Checkout, SQLite-Integration, Expo/Gerätetest, Phase-4-Gates. Kein GitHub Actions, kein Render-Deployment, kein Merge.
