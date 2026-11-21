@@ -106,3 +106,12 @@ test('conflicting query years are not silently reduced to the first year',()=>{
  assert.equal(valid.kind,'query');
  assert.equal(valid.year,2025);
 });
+
+test('two spoken cent amounts cannot silently discard the second one',()=>{
+ for(const sentence of ['12 Euro 34 Cent und 20 Cent ausgegeben','12 Euro und 34 Cent plus 20 Cent erhalten']){
+  assert.deepEqual(parseVoiceIntent(sentence,{now}),{kind:'unknown',reason:'ambiguous_amount'});
+ }
+ const valid=parseVoiceIntent('12 Euro 34 Cent ausgegeben',{now});
+ assert.equal(valid.kind,'booking_draft');
+ assert.equal(valid.amountCents,1234);
+});
