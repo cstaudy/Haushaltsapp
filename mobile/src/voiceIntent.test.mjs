@@ -38,3 +38,8 @@ test('short natural expense without explicit verb is accepted',()=>{
  assert.equal(x.amountCents,3500);assert.equal(x.category,'Mobilität');
  assert.equal(x.needsConfirmation,true);
 });
+
+test('grouped currency must not be silently truncated to a smaller amount',()=>{
+ assert.deepEqual(parseVoiceIntent('1.234,56 Euro ausgegeben',{now}),{kind:'unknown',reason:'unsupported_amount_format'});
+ assert.deepEqual(parseVoiceIntent('2 345 Euro Gehalt erhalten',{now}),{kind:'unknown',reason:'unsupported_amount_format'});
+});
