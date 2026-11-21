@@ -30,7 +30,8 @@
     "test:merchant-lookup": "node --test scripts/merchantLookupWiring.test.mjs",
     "test:offline-core": "node --test scripts/refreshRaceWiring.test.mjs scripts/householdSwitchRuntime.test.mjs scripts/merchantLookupWiring.test.mjs scripts/buildPreflight.test.mjs scripts/localSetupCheck.test.mjs",
     "test:retention-gate": "node --test src/phase3LocalFileRetention.test.mjs src/phase3CleanupAuthorization.test.mjs src/phase3CleanupExecutionGate.test.mjs",
-    "test:voice-output": "node --test src/voiceSpeechOutput.test.mjs"
+    "test:voice-output": "node --test src/voiceSpeechOutput.test.mjs",
+    "test:ocr": "node --test src/receiptOcrDraft.test.mjs tests/receiptFiles.test.cjs"
   },
   "dependencies": {
     "expo": "~54.0.0",
