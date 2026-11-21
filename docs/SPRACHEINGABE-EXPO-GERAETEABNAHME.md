@@ -64,3 +64,8 @@ Nur auf dem Entwicklungsbranch `plan/phase2-zentrale-speicherung-2026-11-20` und
 - **Tatsächlich ausgeführt**, Node v22.16.0, lokal aus den GitHub-Quelldateien rekonstruierte Teststruktur: `node --test src/voiceIntent.test.mjs src/voiceBookingConfirmation.test.mjs src/voicePreviewWiring.test.mjs src/voicePreviewMessages.test.mjs` → **30/30 PASS, 0 FAIL, Exit-Code 0**. Der zuletzt ergänzte Test für widersprüchliche Jahreszahlen ist darin enthalten.
 - Zusätzlich **tatsächlich ausgeführt**: `node --check` für Parser und Parser-Testdatei → Syntax OK. Der separate Build-Vorcheck wurde erneut ausgeführt: **13/13 PASS, Exit-Code 0**.
 - Dies sind Node-Unit-Tests aus **lokal rekonstruierten Dateien**, nicht aus einem vollständigen Originalcheckout; kein Expo-App-Start, keine Mikrofon-/Geräteabnahme. Die Gerätefälle V01–V17 bleiben **NOT_RUN**. Keine Buchung oder Speicherung.
+
+## Wiederholte Cent-Angaben blockieren (21.11.2026)
+- Mehrere ausdrücklich genannte Cent-Beträge in einer Buchungsäußerung, etwa `12 Euro 34 Cent und 20 Cent ausgegeben`, ergeben nun `unknown / ambiguous_amount` statt eines möglicherweise falschen Entwurfs. Einzelne Cent-Angaben bleiben erlaubt.
+- Ein zusätzlicher Regressionstest ergänzt: **31 Sprachvorschau-Tests definiert**, der neue Test ist **NOT_RUN**. Letzter tatsächlich ausgeführter Stand: **30/30 PASS** in lokal rekonstruierter GitHub-Teststruktur.
+- Keine automatische Speicherung, keine Geräte- oder Mikrofonabnahme; V01–V17 weiterhin NOT_RUN.
