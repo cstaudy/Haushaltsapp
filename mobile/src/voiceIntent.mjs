@@ -34,6 +34,10 @@ export function parseVoiceIntent(transcript,{now=new Date()}={}){
  // Negative monetary amounts must never be silently converted to positive bookings.
  if(/(?:^|[^\d])[-−]\s*\d+(?:[,.]\d{1,2})?\s*(?:€|euro\b)/i.test(t))
   return {kind:'unknown',reason:'negative_amount'};
+ // Spoken cents with 3+ digits must not be partially read as two digits.
+ // Example: "12 Euro 150 Cent" must never become 12.15 Euro.
+ if(/\beuro\s+(?:und\s+)?\d{3,}(?:\s+cent\b|\b)/i.test(t))
+  return {kind:'unknown',reason:'unsupported_amount_format'};
  const currencyMarkers=[...t.matchAll(/€|\beuro\b/gi)];
  if(currencyMarkers.length>1)return {kind:'unknown',reason:'ambiguous_amount'};
  // Reject decimal fractions longer than two digits and currency numbers embedded in larger numbers.
