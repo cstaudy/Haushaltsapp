@@ -27,7 +27,9 @@ export function evaluateLocalFileRetention({householdId,filenames,documents,rete
  }
  // Unknown retention rows may conceal a second record for the same file.
  const invalidRetentionInventory=retention.some(item=>!item||typeof item!=='object'||Array.isArray(item)||
-  !Number.isSafeInteger(item.household_id)||item.household_id<=0||typeof item.relative_path!=='string');
+  !Number.isSafeInteger(item.household_id)||item.household_id<=0||
+  typeof item.relative_path!=='string'||!SAFE.test(item.relative_path)||
+  !item.relative_path.startsWith(item.household_id+'_'));
  const eligible=[],waiting=[],blocked=[];
  for(const item of retention){
   if(item?.household_id!==householdId)continue;
