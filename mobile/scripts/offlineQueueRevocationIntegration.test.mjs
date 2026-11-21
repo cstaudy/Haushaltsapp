@@ -13,7 +13,7 @@ const exported=[...imports.matchAll(/^export (?:async )?function (\w+)/gm)].map(
 const code=imports.replace(/^export /gm,'')+'\n;globalThis.__api={'+exported.join(',')+'};';
 function fixture({rows=new Map(),secrets=new Map(),conflicts=new Map(),cleanup=new Map()}={}){
  let snapshot={snapshot_version:1,households:[{id:'A'}],shared_entries:[{household_id:'A',entries:[]}],personal_entries:[]};
- let writes=0,failPost=null,failDeleteAt=null,deleteAttempts=0,failSecretDeleteKey=null,failSecretSetKey=null,failInsertId=null;
+ let writes=0,failPost=null,failDeleteAt=null,deleteAttempts=0,failSecretDeleteKey=null,failSecretSetKey=null,failInsertId=null,heldSecretKey=null,releaseHeldSecret=null,heldSecretStarted=null;
  const SQLite={openDatabaseAsync:async()=>({
   execAsync:async()=>{},
   withTransactionAsync:async fn=>{const beforeRows=new Map(rows),beforeConflicts=new Map(conflicts),beforeCleanup=new Map(cleanup);try{return await fn()}catch(error){rows.clear();for(const [k,v] of beforeRows)rows.set(k,v);conflicts.clear();for(const [k,v] of beforeConflicts)conflicts.set(k,v);cleanup.clear();for(const [k,v] of beforeCleanup)cleanup.set(k,v);throw error}},
@@ -50,7 +50,7 @@ function fixture({rows=new Map(),secrets=new Map(),conflicts=new Map(),cleanup=n
  })};
  const SecureStore={
   getItemAsync:async k=>secrets.get(k)??null,
-  setItemAsync:async(k,v)=>{if(k===failSecretSetKey)throw new Error('simulated SecureStore write failure');secrets.set(k,v)},
+  setItemAsync:async(k,v)=>{if(k===failSecretSetKey)throw new Error('simulated SecureStore write failure');if(k===heldSecretKey){heldSecretStarted?.();await new Promise(resolve=>{releaseHeldSecret=resolve})}secrets.set(k,v)},
   deleteItemAsync:async k=>{if(k===failSecretDeleteKey)throw new Error('simulated SecureStore deletion failure');secrets.delete(k)}
  };
  const sandbox={SQLite,SecureStore,console,Map,Set,Promise,Date,JSON,Error,Object,Array,Number,String,RegExp,
@@ -61,7 +61,7 @@ function fixture({rows=new Map(),secrets=new Map(),conflicts=new Map(),cleanup=n
  const api={getSyncReceipts:async()=>({acknowledged:[]}),getSyncSnapshot:async()=>snapshot,
   addHouseholdEntry:async()=>{writes++;if(failPost)throw failPost},
   addPersonalEntry:async()=>{writes++;if(failPost)throw failPost}};
- return {queue:sandbox.__api,rows,secrets,cleanup,api,setSnapshot:v=>{snapshot=v},setFailure:v=>{failPost=v},setDeleteFailureAt:v=>{failDeleteAt=v},setInsertFailureId:v=>{failInsertId=v},setSecretDeleteFailureKey:v=>{failSecretDeleteKey=v},setSecretSetFailureKey:v=>{failSecretSetKey=v},writes:()=>writes,restart:()=>fixture({rows,secrets,conflicts,cleanup})};
+ return {queue:sandbox.__api,rows,secrets,cleanup,api,setSnapshot:v=>{snapshot=v},setFailure:v=>{failPost=v},setDeleteFailureAt:v=>{failDeleteAt=v},setInsertFailureId:v=>{failInsertId=v},setSecretDeleteFailureKey:v=>{failSecretDeleteKey=v},setSecretSetFailureKey:v=>{failSecretSetKey=v},holdSecretWrite:k=>{heldSecretKey=k;return new Promise(resolve=>{heldSecretStarted=resolve})},releaseSecretWrite:()=>{heldSecretKey=null;releaseHeldSecret?.()},writes:()=>writes,restart:()=>fixture({rows,secrets,conflicts,cleanup})};
 }
 const owner='user-synthetic',id='offline_request_1234567890';
 const payload={request_id:id,amount_cents:1234,booked_on:'2026-11-21',visibility:'shared'};
@@ -731,4 +731,32 @@ test('metadata-only rebase inspection never treats a foreign account row as comm
  const status=await f.queue.inspectRebaseCommit(owner,oldId,newId);
  assert.equal(status.committed,false);
  assert.equal(status.newPresent,false);
+});
+
+test('simultaneous cross-account enqueue cannot overwrite global SecureStore request ID',async()=>{
+ const f=fixture();
+ const same='concurrent_request_123456789';
+ const started=f.holdSecretWrite('pending_'+same);
+ const first=f.queue.enqueuePending(owner,'personal',null,{request_id:same,amount_cents:111});
+ await started;
+ await assert.rejects(()=>f.queue.enqueuePending('other-user-synthetic','personal',null,{request_id:same,amount_cents:222}));
+ f.releaseSecretWrite();
+ await first;
+ assert.equal(f.rows.get(same)?.owner,owner);
+ assert.equal(JSON.parse(f.secrets.get('pending_'+same)).amount_cents,111);
+});
+test('simultaneous rebase and foreign enqueue cannot share a new global SecureStore request ID',async()=>{
+ const f=fixture();
+ const oldId='rebase_old_request_123456789',newId='rebase_new_request_123456789';
+ const original={request_id:oldId,entry_id:'entry-1',changes:{expected_version:1,amount_cents:1234}};
+ const rebased={...original,request_id:newId,changes:{...original.changes,expected_version:2}};
+ await f.queue.enqueuePending(owner,'household_update','A',original);
+ const started=f.holdSecretWrite('pending_'+newId);
+ const first=f.queue.replacePending(owner,oldId,'household_update','A',rebased);
+ await started;
+ await assert.rejects(()=>f.queue.enqueuePending('other-user-synthetic','personal',null,{request_id:newId,amount_cents:222}));
+ f.releaseSecretWrite();
+ await first;
+ assert.equal(f.rows.get(newId)?.owner,owner);
+ assert.equal(JSON.parse(f.secrets.get('pending_'+newId)).entry_id,'entry-1');
 });
