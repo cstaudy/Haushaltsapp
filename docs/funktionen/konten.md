@@ -128,3 +128,8 @@ Stand: 21.11.2026 · Entwicklungsprototyp, keine Produktionsfreigabe
 - `mobile/src/pendingSync.js` `removePending()`: Nach `INSERT OR IGNORE` in `pending_secure_cleanup` wird der tatsächlich persistierte `owner` nochmals abgefragt. Ist der Auftrag nicht vorhanden oder gehört er einem anderen Konto, erfolgt **kein SQLite-DELETE** der Buchung. Damit wird ein möglicher Konflikt der global eindeutigen `request_id` nicht stillschweigend akzeptiert.
 - Neuer Regressionstest in `mobile/scripts/offlineQueueRevocationIntegration.test.mjs`: künstlich kollidierender Cleanup-Auftrag eines anderen Kontos führt zu `kind:'receipts'`, die Queue-Zeile und der SecureStore-Payload bleiben erhalten, kein POST.
 - **27/27 Tests der Integrationstestdatei im isolierten V8-Harness bestanden** mit tatsächlichem Testquelltext und produktiven Queue-/Access-Gate-Funktionen. **NOT_RUN:** regulärer Node-22-Testlauf, reale SQLite-/SecureStore- und Gerätetests.
+
+## Zusätzliche Absturzgrenzen und kontoübergreifende Cleanup-Isolation (21.11.2026)
+
+- Zwei weitere Regressionstests in `mobile/scripts/offlineQueueRevocationIntegration.test.mjs`: (1) injizierter SQLite-DELETE-Fehler nach persistiertem Cleanup-Auftrag, frische Modulinstanz schützt vorhandene Queue-Zeile und Payload, spätere gültige Receipt-Bestätigung schließt den Vorgang ab; (2) fremdes Konto kann bei fehlgeschlagener Receipt-Abfrage den verwaisten Cleanup-Auftrag des ursprünglichen Kontos nicht abarbeiten.
+- **29/29 Tests der Integrationstestdatei im isolierten V8-Harness bestanden** mit produktiver Queue-/Gate-Logik. **NOT_RUN:** reguläre Node-22-Suite, reale SQLite-/SecureStore-Integration und OS-Prozessabbruch auf Testgerät. Kein GitHub-Action-Lauf ausgelöst.
