@@ -220,3 +220,9 @@ Stand: 21.11.2026 · Entwicklungsprototyp, keine Produktionsfreigabe
 
 - Zwei neue Queue-Regressionstests: Ein fehlgeschlagener `enqueuePending()`-SecureStore-Schreibvorgang gibt die laufzeitweite Request-ID-Sperre frei, sodass ein anderes Konto die Kennung danach ohne vorhandene dauerhafte Reservierung verwenden kann. Ein fehlgeschlagener `replacePending()`-SecureStore-Schreibvorgang gibt die temporäre Sperre ebenfalls frei; der bereits persistierte Cleanup-Auftrag verhindert aber weiterhin die Fremdkonto-Übernahme der Kennung.
 - **55/55 Prüfungen im isolierten V8-Harness bestanden** (51 Queue-Integrationstests, 4 statische UI-Wiring-Checks). Keine Produktionsänderung nötig. **NOT_RUN:** regulärer Node-22-Testlauf und echte Expo-SQLite-/SecureStore-Gerätetests.
+
+## Rebase-Rollback bei Fehler der Cleanup-Marker-Löschung (21.11.2026)
+
+- Ein neuer Queue-Integrationstest injiziert einen SQLite-Fehler beim `DELETE FROM pending_secure_cleanup` innerhalb des manuellen Rebase-Transaktionsblocks. Der simulierte Rollback erhält die alte Queue-Zeile und deren geschützten Inhalt, legt keine neue Queue-Zeile an und bewahrt die zuvor persistierte Cleanup-Reservierung für den neuen verwaisten SecureStore-Inhalt.
+- Eine neue Modulinstanz kann den neuen verwaisten Inhalt bereinigen, ohne die alte aktive Buchung oder den Server anzutasten.
+- **56/56 Prüfungen im isolierten V8-Harness bestanden** (52 Queue-Integrationstests, 4 statische UI-Wiring-Checks). **NOT_RUN:** regulärer Node-22-Lauf und echte Expo-SQLite-/SecureStore-Gerätetests; insbesondere die simulierte SQLite-Rollback-Semantik muss noch auf einem Testgerät verifiziert werden.
