@@ -291,22 +291,24 @@ async function reconcileReceiptsUnlocked(owner,api){
  for(const item of pending){if(dependent.has(item.id)){
   await (await db()).runAsync('INSERT OR IGNORE INTO pending_conflicts(request_id,owner,kind) VALUES(?,?,?)',item.id,owner,item.kind);
  }}
- let acknowledged=0;
+ // Validate EVERY receipt batch before deleting any queued request. Otherwise a
+ // malformed or unavailable later batch could partially acknowledge this owner.
+ const confirmed=[];
  for(let offset=0;offset<pending.length;offset+=100){
   const batch=pending.slice(offset,offset+100);
   const receipt=await api.getSyncReceipts(batch.map(item=>item.id));
   if(!receipt||!Array.isArray(receipt.acknowledged))throw new Error('Ungültige Synchronisierungsbestätigung');
-  // Validate the entire response before removing anything. A malformed later ID
-  // must not partially acknowledge a batch or hide an unconfirmed write.
+  // Reject malformed or foreign IDs before accepting this batch.
   const requested=new Set(batch.map(item=>item.id));
   const seen=new Set();
   for(const id of receipt.acknowledged){
    if(typeof id!=='string'||!requested.has(id)||seen.has(id))throw new Error('Unbekannte Synchronisierungsbestätigung');
    seen.add(id);
   }
-  for(const id of seen){await removePending(owner,id);acknowledged++}
+  confirmed.push(...seen);
  }
- return acknowledged;
+ for(const id of confirmed)await removePending(owner,id);
+ return confirmed.length;
 }
 
 // Explicit receipt recovery (e.g. session restore) uses the same per-account lock.
