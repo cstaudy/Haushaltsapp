@@ -896,3 +896,27 @@ test('cleanup failure after first acknowledged receipt resumes remaining receipt
  assert.equal(after.secrets.has('pending_'+second),false);
  assert.equal(after.writes(),0);
 });
+
+test('sync reports receipt-cleanup failure without replay and resumes after restart',async()=>{
+ const f=fixture();
+ const first='sync_cleanup_first_123456789',second='sync_cleanup_second_123456789';
+ await f.queue.enqueuePending(owner,'personal',null,{request_id:first,amount_cents:100});
+ await f.queue.enqueuePending(owner,'personal',null,{request_id:second,amount_cents:200});
+ f.api.getSyncReceipts=async ids=>({acknowledged:ids});
+ f.setCleanupMarkerDeleteFailure(true);
+ const blocked=await f.queue.syncPending(owner,f.api);
+ assert.equal(blocked.sent,0);
+ assert.equal(blocked.remaining,1);
+ assert.equal(blocked.error.kind,'receipts');
+ assert.equal(f.writes(),0);
+ assert.equal(f.cleanup.get(first)?.owner,owner);
+ assert.equal(f.rows.get(second)?.owner,owner);
+ const after=f.restart();
+ after.api.getSyncReceipts=async ids=>({acknowledged:ids});
+ const recovered=await after.queue.syncPending(owner,after.api);
+ assert.equal(recovered.sent,0);
+ assert.equal(recovered.remaining,0);
+ assert.equal(after.rows.size,0);
+ assert.equal(after.cleanup.size,0);
+ assert.equal(after.writes(),0);
+});
