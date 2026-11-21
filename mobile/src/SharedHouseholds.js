@@ -156,11 +156,27 @@ async function applyReviewedConflict(){
  const next={request_id:Crypto.randomUUID(),entry_id:original.payload.entry_id,changes};
  // Replace queue metadata atomically; do not risk duplicate queued edits after a crash.
  // A fresh request ID is mandatory because the server deduplicates committed requests.
- await replacePending(userId,original.id,original.kind,original.household_id,next);
+ let cleanupWarning=null;
+ try{
+  await replacePending(userId,original.id,original.kind,original.household_id,next);
+ }catch(error){
+  // SecureStore cleanup can fail AFTER SQLite has committed the new request.
+  // Re-read the authoritative queue instead of treating every exception as
+  // a failed rebase (which could prompt a second, duplicate manual change).
+  const actual=await listPending(userId);
+  const newRow=actual.find(item=>item.id===next.request_id&&item.owner===userId);
+  const oldRow=actual.find(item=>item.id===original.id&&item.owner===userId);
+  if(!newRow||oldRow)throw error;
+  cleanupWarning=error;
+ }
  blockedConflict.current=null;
  setConflictReview(null);setSyncConflicts(items=>items.filter(issue=>issue.request_id!==original.id));
  await refreshPending();
- Alert.alert('Änderung neu vorgemerkt','Die neue Version wurde lokal gespeichert. Mit „Jetzt synchronisieren“ kannst du sie übertragen; bei erneuter Änderung wird sie wieder als Konflikt behandelt.');
+ if(cleanupWarning){
+  Alert.alert('Änderung vorgemerkt – Bereinigung offen','Die neue Buchung ist bereits lokal gespeichert. Ein Fehler bei der geschützten Bereinigung wird beim nächsten Synchronisieren erneut geprüft. Bitte nicht nochmals neu vormerken.');
+ }else{
+  Alert.alert('Änderung neu vorgemerkt','Die neue Version wurde lokal gespeichert. Mit „Jetzt synchronisieren“ kannst du sie übertragen; bei erneuter Änderung wird sie wieder als Konflikt behandelt.');
+ }
 }
 async function discardConflict(item){
  // A destructive local-only action requires confirmation and must not race replay.
