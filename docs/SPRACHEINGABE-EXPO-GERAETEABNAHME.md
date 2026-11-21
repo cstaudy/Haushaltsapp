@@ -69,3 +69,8 @@ Nur auf dem Entwicklungsbranch `plan/phase2-zentrale-speicherung-2026-11-20` und
 - Mehrere ausdrücklich genannte Cent-Beträge in einer Buchungsäußerung, etwa `12 Euro 34 Cent und 20 Cent ausgegeben`, ergeben nun `unknown / ambiguous_amount` statt eines möglicherweise falschen Entwurfs. Einzelne Cent-Angaben bleiben erlaubt.
 - Ein zusätzlicher Regressionstest ergänzt: **31 Sprachvorschau-Tests definiert**, der neue Test ist **NOT_RUN**. Letzter tatsächlich ausgeführter Stand: **30/30 PASS** in lokal rekonstruierter GitHub-Teststruktur.
 - Keine automatische Speicherung, keine Geräte- oder Mikrofonabnahme; V01–V17 weiterhin NOT_RUN.
+
+## Konflikt zwischen Monatsname und „diesen Monat“ (21.11.2026)
+- Auswertungsanfragen mit benanntem Monat und `diesen Monat` werden als `unknown / ambiguous_month` abgewiesen, wenn die beiden Monate voneinander abweichen. Bei Übereinstimmung bleibt die Anfrage gültig.
+- Ein Regressionstest ergänzt: **32 Sprachvorschau-Tests definiert**, die beiden neuen Tests seit dem bestätigten 30/30-Lauf sind **NOT_RUN**. Letzter tatsächlich bestätigter Stand: **30/30 PASS** in lokal rekonstruierter Teststruktur.
+- Kein Originalcheckout, keine Mikrofon-/Geräteabnahme; V01–V17 bleiben NOT_RUN.
