@@ -597,6 +597,11 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - `mobile/App.js`: nach manuellem Anwenden eines anderen Custom-Zeitraums `setVoiceQueryMetric(null)` (Commit `6211efb`), statischer Test ergänzt (Commit `866c890`). Acht direkt gegen aktuelle GitHub-Appquellen ausgewertete Struktur-Assertions **8/8 PASS**. Nicht als Node-Testlauf oder Expo-Abnahme ausgeben. Abnahmeplan aktualisiert (Commit `d78d7f4`).
 - Vollständige `npm run test:voice-entry` und `npm run test:voice-query` sowie Geräte-/SQLite-E2E weiterhin NOT_RUN. Nur Entwicklungsbranch, kein Merge, kein Cloud-Build oder Deploy.
 
+### V71 – Sprach-Monatsabfrage zeigt passenden Betrag mit Ladeabsicherung (21.11.2026)
+- `mobile/App.js`: ausgewählte Sprachmetrik (Einnahmen/Ausgaben) jetzt als Summe in der Analyse sichtbar, aber erst wenn Start- und exklusives Enddatum des geladenen Berichts mit dem gewählten Monat übereinstimmen (Commit `bba4b7c`). Keine DB-Schreiboperation, kein exklusiver Metrikfilter für die übrige Analyse.
+- `mobile/src/nextCalendarDay.mjs` (Commit `4e128f8`) und sechs Tests (Commit `fc5dbc3`); statische Verdrahtungstests erweitert (Commit `862e04c`); `test:voice-query` aktualisiert (Commit `093231b`). **Neue Tests NOT_RUN**, Expo-/Geräte-E2E offen. Abnahmeplan aktualisiert (Commit `e01f9c5`).
+- Ausschließlich Entwicklungsbranch, kein Merge, kein Cloud-Build, keine Veröffentlichung.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
