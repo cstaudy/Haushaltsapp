@@ -166,6 +166,8 @@ async function showRemovedDocuments(){
  }catch(e){Alert.alert('Wiederherstellung',e.message)}
 }
 async function inspectLocalStorage(){
+ // Never leave an old success report visible after a failed refresh.
+ setStorageAuditReport(null);
  try{
   if(!household)throw Error('Bitte zuerst einen Haushalt auswählen');
   const folder=FileSystem.documentDirectory+'receipts/';
