@@ -50,3 +50,8 @@ Status **CODE_FOUND** bedeutet nur Quellcode-Nachweis, nicht funktionsfähige Ge
 - **Noch nicht durchgeführt:** Originalcheckout mit `npm ci`, App-Start auf Handy/Computer, Browser-Parität, vollständige E2E-Tests, echter APK-/IPA-Build.
 - Alle Fälle mit Branch+SHA, Gerät/OS, Soll/Ist, PASS/FAIL/BLOCKED und Beleg in `docs/E2E-ABNAHME-TESTPROTOKOLL.md` erfassen.
 - Keine echten Finanzdaten, kein Merge nach `main`, kein Deployment, keine Cloud-Build-Kosten oder Veröffentlichung ohne ausdrückliche Zustimmung.
+
+## Erster technischer Prüfautomat (21.11.2026)
+- Neuer statischer Quellcodecheck `mobile/scripts/appSurfaceAudit.mjs` (Commit `cabb378`), ausführbar mit `cd mobile && npm run check:app-surface` (Skript in `mobile/package.json`, Commit `3210060`). Ohne npm-Pakete ausführbar, sobald der vollständige Checkout vorhanden ist.
+- Prüft fünf Haupttabs, 14 deklarierte Unterseiten, deren `page === ...`-Renderzweige, lokale `App.js`-Importdateien und direkte Paketimporte. **Kein** Nachweis der Bedienbarkeit, Funktionslogik, Speicherpersistenz oder Web-Kompatibilität.
+- **Noch nicht ausgeführt auf vollständigem Originalcheckout.** Die Inventur der `App.js`-Navigation ergab 5 Haupttabs und 14 Unterseiten; drei exemplarisch geprüfte lokale Imports (`database.js`, `SharedHouseholds.js`, `receiptFiles.js`) existieren. Das vollständige Audit-Ergebnis bleibt NOT_RUN bis zum Originalcheckout.
