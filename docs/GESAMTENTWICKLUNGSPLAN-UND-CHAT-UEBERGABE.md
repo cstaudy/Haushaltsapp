@@ -237,5 +237,12 @@ Stand: 21.11.2026 · **Entwicklungsprototyp; keine Freigabe für echte Finanzdat
 - **NOT_RUN:** reguläre Node-22-Tests, echte Expo-/React-Native-Geräte- und UI-Tests. [Kontenstatus](funktionen/konten.md).
 - Nächster Schritt: `node --test scripts/rebasePostCommitUiWiring.test.mjs scripts/offlineQueueRevocationIntegration.test.mjs` in einem lokalen Checkout mit Node 22 ausführen; anschließend echte post-commit SecureStore-Fehler auf Testgerät prüfen.
 
+## Metadatenbasierte Rebase-Bestätigung (21.11.2026)
+- `mobile/src/pendingSync.js` stellt `inspectRebaseCommit(owner,oldId,newId)` bereit: kontogebundene SQLite-Abfrage ohne SecureStore-Entschlüsselung anderer Queue-Payloads.
+- `mobile/src/SharedHouseholds.js` nutzt die Prüfung nach einem mehrdeutigen Rebase-Fehler; bei unklaren Metadaten bleibt der ursprüngliche Fehler maßgeblich.
+- Zwei neue Queue-Tests und aktualisierte UI-Wiring-Checks: **45/45 Prüfungen im isolierten V8-Harness bestanden** (43 Queue-Integrationstests, 2 statische UI-Checks).
+- **NOT_RUN:** reguläre Node-22-Suite, echte Expo-SQLite-/SecureStore- und Gerätetests. Folgepunkt: `refreshPending()` entschlüsselt weiterhin alle Queue-Payloads und kann bei anderweitig beschädigter Queue nach erfolgreicher Metadatenbestätigung fehlschlagen. [Kontenstatus](funktionen/konten.md).
+- Nächster Schritt: UI-Refresh nach bestätigtem Rebase robust gegenüber unabhängigen Payload-Fehlern gestalten; Node-22-Tests und Gerätetests nachholen.
+
 ## Nächster Schritt
 Dokumentation und Querverweise abschließend konsolidieren; dann die vollständige Node-/SQLite-/Backend-Suite auf einem verfügbaren Checkout ausführen. GitHub Actions erst nach tatsächlicher Kontingentprüfung und gezielter Workflow-Vereinfachung verwenden.
