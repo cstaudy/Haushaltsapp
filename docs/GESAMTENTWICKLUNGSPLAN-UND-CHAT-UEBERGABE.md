@@ -464,6 +464,11 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - Regressionstest für drei strukturell falsche JSON-Inhalte ergänzt (Commit `d12f5fe`): **12 Tests definiert**, **5 neue seit dem letzten bestätigten 7/7-Lauf noch NOT_RUN**. Abnahme-Dokument aktualisiert (Commit `3612c62`).
 - Android-Build weiterhin durch fehlende Lockdatei blockiert; kein npm ci, keine APK/IPA, keine Cloud-Kosten, `main` unverändert.
 
+### V43 – Build-Vorcheck vollständig erneut ausgeführt: 12/12 PASS (21.11.2026)
+- Mit Node v22.16.0 in einer aus aktuellen GitHub-Quelldateien lokal rekonstruierten Teststruktur **tatsächlich** `node --test mobile/scripts/buildPreflight.test.mjs` ausgeführt: **12 PASS, 0 FAIL**. Die zuvor noch nicht ausgeführten fünf Regressionstests sind nun geprüft.
+- Die drei CLI-Modi **tatsächlich** erneut ausgeführt: Android 3 PASS / 1 BLOCKED (fehlende Lockdatei), iOS 1 PASS / 3 BLOCKED (Lockdatei, Bundle-ID, internes Profil), Gesamt 3 PASS / 3 BLOCKED; jeweils Exit-Code 1. Abnahmeprotokoll aktualisiert (Commit `9a87234`).
+- Einschränkung: **kein vollständiger Originalcheckout**; keine npm-Installation, keine APK/IPA, keine Cloud-Kosten, kein Gerätetest. Fehlende echte Lockdatei bleibt Android-Blocker. `main` unverändert.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
