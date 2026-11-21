@@ -415,6 +415,12 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - **Nächster Schritt:** auf einem Rechner mit npm-Registry-Zugang im Entwicklungsbranch `cd mobile && npm install --package-lock-only --ignore-scripts`, Abhängigkeitsauflösung prüfen, Lockdatei committen, dann `npm ci` und Tests wirklich ausführen. Keine ungeprüften Paketupdates, Cloud-Builds oder Store-Aktionen.
 - `main` unverändert; keine APK/IPA erstellt.
 
+### V34 – npm-Zugang tatsächlich geprüft; Voice-Tests vor Installation möglich (21.11.2026)
+- Lokale Laufzeit **tatsächlich** geprüft: Node v22.16.0, npm 10.9.2. `npm ping --fetch-retries=0 --fetch-timeout=5000` scheitert mit `EAI_AGAIN registry.npmjs.org`; npm-Cache enthält keine Expo-/React-Native-Pakete. Keine seriöse Lockdatei-Generierung möglich, `npm ci` und App-Build bleiben BLOCKED.
+- `docs/INSTALLIERBARE-APP-BUILD-ABNAHME.md` dokumentiert Befund und konkrete Befehle (Commit `b5b547c`).
+- `docs/SPRACHEINGABE-EXPO-GERAETEABNAHME.md` verbessert (Commit `871856f`): `npm run test:voice` verwendet nur Node-Bordmittel und kann auf einem vollständigen Checkout **vor** `npm ci` ausgeführt werden. Das ist keine Freigabe für Expo/Build. **Originalcheckout-Lauf weiterhin NOT_RUN**.
+- Keine Lockdatei erfunden, keine Cloud-Kosten, keine APK/IPA, keine Änderung an `main`.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
