@@ -825,3 +825,29 @@ test('staging marker deletion failure preserves cleanup ownership for retry afte
  assert.equal(after.secrets.has(stageKey),false);
  assert.equal(after.writes(),0);
 });
+
+test('failed enqueue releases global request-ID lock for another account',async()=>{
+ const f=fixture();
+ const shared='failed_enqueue_lock_123456789';
+ f.setSecretSetFailureKey('pending_'+shared);
+ await assert.rejects(()=>f.queue.enqueuePending(owner,'personal',null,{request_id:shared,amount_cents:100}));
+ f.setSecretSetFailureKey(null);
+ await f.queue.enqueuePending('other-user-synthetic','personal',null,{request_id:shared,amount_cents:200});
+ assert.equal(f.rows.get(shared)?.owner,'other-user-synthetic');
+ assert.equal(JSON.parse(f.secrets.get('pending_'+shared)).amount_cents,200);
+});
+test('failed rebase releases global request-ID lock without stealing durable cleanup',async()=>{
+ const f=fixture();
+ const oldId='failed_rebase_old_123456789',newId='failed_rebase_new_123456789';
+ const original={request_id:oldId,entry_id:'entry-1',changes:{expected_version:1,amount_cents:1234}};
+ const rebased={...original,request_id:newId,changes:{...original.changes,expected_version:2}};
+ await f.queue.enqueuePending(owner,'household_update','A',original);
+ f.setSecretSetFailureKey('pending_'+newId);
+ await assert.rejects(()=>f.queue.replacePending(owner,oldId,'household_update','A',rebased));
+ f.setSecretSetFailureKey(null);
+ // Runtime lock was released; the durable cleanup receipt, not the lock,
+ // must prevent another owner from taking the failed rebase's request ID.
+ await assert.rejects(()=>f.queue.enqueuePending('other-user-synthetic','personal',null,{request_id:newId}));
+ assert.equal(f.cleanup.get(newId)?.owner,owner);
+ assert.equal(f.rows.get(oldId)?.owner,owner);
+});
