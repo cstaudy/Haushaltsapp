@@ -21,6 +21,8 @@ export function checkBuildReadiness(root,{platform='all'}={}){
   pkg=JSON.parse(readFileSync(resolve(root,'package.json'),'utf8'));
   expo=JSON.parse(readFileSync(resolve(root,'app.json'),'utf8')).expo;
   eas=JSON.parse(readFileSync(resolve(root,'eas.json'),'utf8'));
+  if(!pkg||typeof pkg!=='object'||Array.isArray(pkg)||!expo||typeof expo!=='object'||Array.isArray(expo)||!eas||typeof eas!=='object'||Array.isArray(eas))
+   throw new TypeError('package.json, app.json (expo) und eas.json benötigen JSON-Objekte');
  }catch(error){
   return {ready:false,findings:[{id:'config',status:'BLOCKED',detail:'Konfiguration fehlt oder ist ungültiges JSON: '+error.message}]};
  }
