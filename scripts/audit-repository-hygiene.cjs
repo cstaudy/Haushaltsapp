@@ -40,11 +40,11 @@ const documentation = entries.filter(f=>/\.(md|mdx|txt)$/i.test(f.path))
   .sort((a,b)=>b.bytes-a.bytes);
 // Report repeated long lines in Markdown without treating them as safe-to-delete.
 const longLineOwners = new Map();
-for (const file of documentation.filter(f=>/\\.md$/i.test(f.path))) {
+for (const file of documentation.filter(f=>/\.md$/i.test(f.path))) {
   let content;
   try { content = fs.readFileSync(path.join(root, file.path), 'utf8'); }
   catch (error) { errors.push({ path: file.path, error: error.code }); continue; }
-  for (const line of new Set(content.split(/\\r?\\n/).map(x=>x.trim()).filter(x=>x.length>=80))) {
+  for (const line of new Set(content.split(/\r?\n/).map(x=>x.trim()).filter(x=>x.length>=80))) {
     const key = crypto.createHash('sha256').update(line).digest('hex');
     const item = longLineOwners.get(key) || { characters: line.length, paths: [] };
     item.paths.push(file.path);
