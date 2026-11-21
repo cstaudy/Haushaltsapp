@@ -196,3 +196,10 @@ Stand: 21.11.2026 · Entwicklungsprototyp, keine Produktionsfreigabe
 - Nach einem bereits persistierten Rebase löscht `mobile/src/SharedHouseholds.js` bei fehlgeschlagenem `refreshPending()` zusätzlich zu den alten Buchungsdetails auch `syncConflicts`. Dadurch werden keine veralteten Konfliktaktionen auf Basis eines unvollständig lesbaren Queue-Zustands angeboten. Die Metadatenzählung und die spezifische Warnung bleiben erhalten.
 - `mobile/package.json` bietet nun `npm run test:rebase-ui` und `npm run test:offline-rebase` für den fokussierten Node-22-Testlauf; letzterer umfasst Queue-Integration, UI-Wiring und Replay-Access-Gate.
 - Ein neuer UI-Wiring-Regressionstest; **47/47 Prüfungen im isolierten V8-Harness bestanden** (43 Queue-Integrationstests, 4 statische UI-Wiring-Checks). **NOT_RUN:** regulärer Node-22-Lauf der neuen Skripte und echte Expo-/Gerätetests.
+
+## Parallele kontenübergreifende Schreibvorgänge mit gleicher Request-ID (21.11.2026)
+
+- `mobile/src/pendingSync.js` führt eine laufzeitweite `activeRequestWrites`-Reservierung für SecureStore-Request-IDs ein. `enqueuePending()` und `replacePending()` reservieren ihre neue Kennung synchron, bevor sie auf SQLite oder SecureStore warten, und geben sie im `finally` wieder frei. Ein zweiter gleichzeitiger Schreibvorgang eines anderen Kontos mit derselben Kennung wird abgewiesen, statt den globalen SecureStore-Schlüssel zu überschreiben.
+- Zwei neue Tests halten einen SecureStore-Schreibvorgang künstlich offen und prüfen die Ablehnung einer gleichzeitigen Fremdkonto-Vormerkung sowie einer Fremdkonto-Vormerkung während eines manuellen Rebase.
+- **49/49 Prüfungen im isolierten V8-Harness bestanden** (45 Queue-Integrationstests, 4 statische UI-Wiring-Checks). **NOT_RUN:** reguläre Node-22-Tests, echte Expo-/Gerätetests.
+- Grenze: Die Sperre gilt nur innerhalb einer JS-Laufzeit. Ein Prozessneustart oder getrennte Prozesse teilen diese In-Memory-Sperre nicht; persistente SQLite-/Staging-/Cleanup-Marker und reale SQLite-Eindeutigkeit müssen separat auf einem Gerät überprüft werden.
