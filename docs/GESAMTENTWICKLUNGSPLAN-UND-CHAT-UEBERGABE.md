@@ -164,5 +164,11 @@ Stand: 21.11.2026 · **Entwicklungsprototyp; keine Freigabe für echte Finanzdat
 - **NOT_RUN:** komplette Node-Tests und echte SQLite-/SecureStore-Gerätetests. Löschphase ist nicht als atomare Mehrspeicher-Transaktion garantiert. [Kontenstatus](funktionen/konten.md).
 - Nächster Schritt: vollständige Node-22-Tests ausführen und Löschphasen-Crash/Neustart auf Testgerät überprüfen.
 
+## Unterbrochene SQLite-Löschung beim Receipt-Abgleich (21.11.2026)
+- Neuer Integrationstest mit injiziertem SQLite-DELETE-Fehler beim zweiten von drei bestätigten Requests und anschließender frischer VM-Modulinstanz mit denselben Mock-Stores.
+- **1/1 gezielte V8-Laufzeitprüfung bestanden:** zwei Requests bleiben nach Fehler erhalten; beim Neustart werden sie anhand der Server-Receipts ohne POST abgeglichen.
+- **Bekannte Grenze:** Nach erfolgreichem SQLite-DELETE, aber gescheitertem SecureStore-DELETE, ist ein verwaister geschützter Payload möglich; keine atomare Transaktion über beide Speicher. Echte Geräte-Prozessabstürze und vollständige Node-Suite weiterhin **NOT_RUN**. [Kontenstatus](funktionen/konten.md).
+- Nächster Schritt: gezielte Behandlung/verifizierbare Bereinigung verwaister SecureStore-Payloads prüfen, ohne Queue-Inhalte oder fremde Konten zu gefährden; vollständige Node-22-Suite auf lokalem Checkout ausführen.
+
 ## Nächster Schritt
 Dokumentation und Querverweise abschließend konsolidieren; dann die vollständige Node-/SQLite-/Backend-Suite auf einem verfügbaren Checkout ausführen. GitHub Actions erst nach tatsächlicher Kontingentprüfung und gezielter Workflow-Vereinfachung verwenden.
