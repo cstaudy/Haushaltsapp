@@ -18,6 +18,7 @@ function fixture({rows=new Map(),secrets=new Map(),conflicts=new Map(),cleanup=n
   execAsync:async()=>{},
   getFirstAsync:async(sql,...params)=>{
    if(sql.includes('COUNT(*)'))return {total:[...rows.values()].filter(x=>x.owner===params[0]).length};
+   if(sql.includes('SELECT owner FROM pending_secure_cleanup WHERE request_id=?'))return cleanup.get(params[0])||null;
    if(sql.includes('FROM pending WHERE id=? AND owner=?'))return rows.get(params[0])?.owner===params[1]?rows.get(params[0]):null;
    if(sql.includes('FROM pending WHERE id=?'))return rows.get(params[0])||null;
    return null;
@@ -458,5 +459,18 @@ test('cleanup receipt cannot delete protected payload while SQLite row remains',
  assert.equal(f.cleanup.has(id),true);
  assert.equal(f.secrets.has('pending_'+id),true);
  assert.equal(await f.queue.countPending(owner),1);
+ assert.equal(f.writes(),0);
+});
+
+test('foreign-owned cleanup receipt blocks acknowledgement without deleting active queue row',async()=>{
+ const f=fixture();
+ await f.queue.enqueuePending(owner,'household','A',payload);
+ f.cleanup.set(id,{request_id:id,owner:'other-user-synthetic'});
+ f.api.getSyncReceipts=async keys=>({acknowledged:[...keys]});
+ const result=await f.queue.syncPending(owner,f.api);
+ assert.equal(result.error.kind,'receipts');
+ assert.equal(await f.queue.countPending(owner),1);
+ assert.equal(f.secrets.has('pending_'+id),true);
+ assert.equal(f.cleanup.get(id)?.owner,'other-user-synthetic');
  assert.equal(f.writes(),0);
 });
