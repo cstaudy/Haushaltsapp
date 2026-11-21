@@ -484,6 +484,11 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - Regressionstest für zwei verschiedene Jahre sowie gültige eindeutige Jahresangabe ergänzt (Commit `b2c314d`). **18 Parser-Tests definiert, neuer Test NOT_RUN**; letzter bestätigter Stand **17/17 PASS** in lokal rekonstruierter GitHub-Teststruktur. Geräteprotokoll aktualisiert (Commit `206d975`).
 - Kein vollständiger Checkout, kein Mikrofon-/Gerätetest, keine Speicherung. Android-Lockdatei weiter ausstehend; `main` unverändert.
 
+### V47 – Vollständige lokale Node-Testserie der Sprachvorschau: 30/30 PASS (21.11.2026)
+- **Tatsächlich ausgeführt** mit Node v22.16.0 in lokal aus GitHub-Quelldateien rekonstruierten Dateien: alle vier Sprachvorschau-Testdateien gemeinsam (`voiceIntent`, `voiceBookingConfirmation`, `voicePreviewWiring`, `voicePreviewMessages`) → **30/30 PASS, 0 FAIL, Exit-Code 0**. Der neue Test für mehrdeutige Jahre aus V46 ist damit ausgeführt.
+- **Tatsächlich ausgeführt:** Build-Vorcheck-Tests erneut **13/13 PASS**, Exit-Code 0. Parser- und Parser-Test-Syntaxcheck OK. Geräteabnahme dokumentiert (Commit `62c1a4f`).
+- Einschränkung: kein vollständiger Originalcheckout, kein Expo-Start oder echtes Mikrofon-/Smartphone-Gerät; V01–V17 bleiben NOT_RUN. Keine App-Veröffentlichung, keine Cloud-Kosten, `main` unverändert. Echte Android-Lockdatei weiterhin ausstehend.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
