@@ -70,3 +70,8 @@ Status **CODE_FOUND** bedeutet nur Quellcode-Nachweis, nicht funktionsfähige Ge
 - **Tatsächlich lesend gegen den Entwicklungsbranch geprüft:** `mobile/App.js`, `mobile/package.json` und die 13 unmittelbar aus `App.js` referenzierten lokalen Quelldateien. Ergebnis: **5/5 Haupttabs vorhanden, 14/14 Unterseiten deklariert und mit `page === ...`-Anzeigezweig versehen, 13/13 direkte lokale Importdateien vorhanden, 0 fehlende direkt deklarierte externe Pakete**.
 - Die Quellcodeprüfung wurde über GitHub-Dateiabrufe und eine strukturelle Auswertung durchgeführt, **nicht** durch Ausführen von `npm run check:app-surface` in einem vollständigen lokalen Checkout. Daher nur **SOURCE_CHECK_PASS**, kein Geräte-/Browser- oder Funktions-PASS. Transitive Imports, JSX-Kompilierung, Laufzeit, SQLite und Datenpersistenz sind damit ausdrücklich **nicht** geprüft.
 - Nächste harte Hürde: vollständiger Originalcheckout mit realer Lockdatei und `npm ci`, anschließend Expo-Start auf einem Gerät; erst dann können A01–A08 und die übrige Funktionsmatrix als E2E-Abnahme bewertet werden.
+
+## Erreichbarkeit der Unterseiten (21.11.2026)
+- Der Strukturcheck prüft jetzt zusätzlich, dass **alle 14 Unterseiten über das gemeinsame Menü „Mehr“ verlinkt sind** und keine doppelten Menü-IDs vorliegen (Commit `5f99285`). Damit wird eine Lücke zwischen vorhandenem Code und tatsächlicher Menü-Navigation statisch überprüfbar.
+- Regressionstest für eine absichtlich nicht erreichbare Unterseite ergänzt (Commits `6c95740`, `873f661`). Insgesamt nun **sieben** synthetische Testfälle.
+- **Neue Tests NOT_RUN**; bisheriger 6/6-Erfolg bezieht sich nur auf die vorherige Version des Prüfskripts. Ein statisch verlinktes Menü ist kein Nachweis, dass Navigation und Funktion auf dem Handy laufen.
