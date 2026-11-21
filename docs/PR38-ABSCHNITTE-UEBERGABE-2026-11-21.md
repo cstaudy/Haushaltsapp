@@ -91,3 +91,12 @@ Stand: 21.11.2026. Arbeitsbranch: `plan/phase2-zentrale-speicherung-2026-11-20`.
 - `mobile/src/phase3LocalFileRetention.test.mjs`: Regressionen für ungültige Haushalts-IDs und Zeilentypen ergänzt. Commit `c1a4e3e`.
 - Isolierte lokale Überprüfung mit übertragenem Modul und eigenständigem Testskript: `node --check` erfolgreich; `node --test /mnt/data/haushaltsapp_targeted_tests/targeted.test.mjs` → **13/13 bestanden, Exitcode 0**, Node.js v22.16.0. Dies ist **kein** vollständiger Lauf der Original-Repo-Testdatei; die dort zusätzlich erfassten ungültigen Zeilentypen wurden in diesem isolierten Lauf nicht separat geprüft.
 - **Nächster Schritt:** Abschnitt C: Originaltestdateien auf vollständigem Checkout ausführen; mit fiktiven SQLite-Daten prüfen, ob unvollständige `local_documents`-Datensätze korrekt blockiert werden. Kein GitHub Actions, kein Render-Deployment.
+
+## Abschnitt A – Pfadvalidierung globaler Dokumentreferenzen (21.11.2026)
+
+**Status: Code und Regressionstest committed; gezielte isolierte Prüfung bestanden, vollständige Originalsuite offen.**
+
+- `mobile/src/phase3LocalFileRetention.mjs`: Die globale Dokumentreferenzinventur wird jetzt bei Pfaden gesperrt, die nicht dem sicheren Dateinamensmuster entsprechen (`incomplete_references`), statt lediglich leere Pfade zurückzuweisen. Commit `abd6708`.
+- `mobile/src/phase3LocalFileRetention.test.mjs`: Regression für Traversal, Großbuchstaben, unerlaubte Erweiterung, eingebettete Traversal-Sequenz und Nullbyte. Commit `6b7cde7`.
+- Lokale isolierte Prüfung des aktualisierten Moduls mit eigenständigem Testskript: `node --check` erfolgreich; `node --test /mnt/data/haushaltsapp_targeted_tests/targeted.test.mjs` → **18/18 bestanden, Exitcode 0**, Node.js v22.16.0. **Nicht** die vollständige Original-Repo-Suite.
+- **Nächster Schritt:** vollständige Originaltests aus einem verifizierten PR-38-Checkout ausführen, inklusive SQLite-Integration und Geräteprüfung. Keine GitHub Actions, kein Render-Deployment.
