@@ -265,3 +265,25 @@ test('existing SQLite row with wrong SecureStore request ID retains staging mark
  assert.equal(after.secrets.has(marker),true);
  assert.equal(posts,0);
 });
+
+test('real access gate rejects incomplete household snapshot without sending queued writes',async()=>{
+ const f=fixture();
+ await f.queue.enqueuePending(owner,'household','A',payload);
+ f.setSnapshot({snapshot_version:1,households:[{id:'A'}],shared_entries:[],personal_entries:[]});
+ const result=await f.queue.syncPending(owner,f.api);
+ assert.equal(result.error.kind,'access_preflight');
+ assert.equal(result.sent,0);
+ assert.equal(await f.queue.countPending(owner),1);
+ assert.equal(f.secrets.has('pending_'+id),true);
+ assert.equal(f.writes(),0);
+});
+test('real access gate rejects duplicate household membership records before replay',async()=>{
+ const f=fixture();
+ await f.queue.enqueuePending(owner,'household','A',payload);
+ f.setSnapshot({snapshot_version:1,households:[{id:'A'},{id:'A'}],shared_entries:[{household_id:'A',entries:[]}],personal_entries:[]});
+ const result=await f.queue.syncPending(owner,f.api);
+ assert.equal(result.error.kind,'access_preflight');
+ assert.equal(result.sent,0);
+ assert.equal(await f.queue.countPending(owner),1);
+ assert.equal(f.writes(),0);
+});
