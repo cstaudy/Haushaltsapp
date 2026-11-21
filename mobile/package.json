@@ -12,7 +12,9 @@
     "test:storage": "node --test src/phase3LocalFileRetention.test.mjs src/phase3StorageDirectoryStatus.test.mjs src/phase3StorageAuditGeneration.test.mjs src/phase3RetentionInventoryQuery.test.mjs",
     "test:voice": "node --test src/voiceIntent.test.mjs src/voiceBookingConfirmation.test.mjs src/voicePreviewWiring.test.mjs src/voicePreviewMessages.test.mjs",
     "check:build": "node scripts/buildPreflight.mjs",
-    "test:build": "node --test scripts/buildPreflight.test.mjs"
+    "test:build": "node --test scripts/buildPreflight.test.mjs",
+    "check:build:android": "node scripts/buildPreflight.mjs android",
+    "check:build:ios": "node scripts/buildPreflight.mjs ios"
   },
   "dependencies": {
     "expo": "~54.0.0",
