@@ -252,3 +252,8 @@ Stand: 21.11.2026 · Entwicklungsprototyp, keine Produktionsfreigabe
 
 - Zwei neue Queue-Regressionstests: (1) Fehler beim Löschen der dauerhaften Cleanup-Markierung **nach** erfolgreicher Konflikt- und SecureStore-Bereinigung; nach simulierter neuer Modulinstanz ist die erneute Bereinigung idempotent. (2) SecureStore-Löschfehler beim regulären `removePending()`: Konfliktmarkierung ist bereits entfernt, geschützter Inhalt und dauerhafter Cleanup-Auftrag bleiben bis zur Wiederherstellung bestehen. Beide Fälle werden ohne neuen Server-POST abgeschlossen.
 - **62/62 Prüfungen im isolierten V8-Harness bestanden** (58 Queue-Integrationstests, 4 statische UI-Wiring-Checks). **NOT_RUN:** regulärer Node-22-Testlauf und echte Expo-SQLite-/SecureStore-Gerätetests. Keine weitere produktive Codeänderung erforderlich.
+
+## Fremdkonto-Konflikte bei Crash-Recovery schützen (21.11.2026)
+
+- Neuer Queue-Integrationstest: Konto A hat nach einem injizierten Fehler beim Konflikt-DELETE eine verwaiste Cleanup-Markierung. Nach simulierter neuer Modulinstanz darf die Wiederherstellung von A nur dessen verwaiste Konfliktmarkierung, Secret und Cleanup-Auftrag entfernen. Eine aktive Buchung und Konfliktmarkierung von Konto B bleiben unverändert und sichtbar. Kein erneuter Server-POST.
+- **63/63 Prüfungen im isolierten V8-Harness bestanden** (59 Queue-Integrationstests, 4 statische UI-Wiring-Checks). **NOT_RUN:** regulärer Node-22-Testlauf und echte Expo-SQLite-/SecureStore-Gerätetests. Keine produktive Codeänderung erforderlich.
