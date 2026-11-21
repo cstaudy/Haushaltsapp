@@ -140,5 +140,11 @@ Stand: 21.11.2026 · **Entwicklungsprototyp; keine Freigabe für echte Finanzdat
 - **NOT_RUN** für die neuen vollständigen Node-Testfälle; kein realer Geräteprozess-Neustart, keine echte SQLite-/SecureStore-Persistenzprüfung. GitHub-Checkout im Container weiterhin nicht erreichbar.
 - Nächster Schritt: vollständige Node-22-Testdatei ausführen und danach echte Geräte-Persistenz und Prozessabbruch prüfen. [Kontenstatus](funktionen/konten.md).
 
+## Staging-Marker bei fehlendem SecureStore-Payload geschützt (21.11.2026)
+- Produktionskorrektur in `mobile/src/pendingSync.js`: `recoverStagedUnlocked()` validiert bei bereits vorhandener SQLite-Zeile jetzt ebenfalls den geschützten Payload samt `request_id`, bevor der Staging-Marker entfernt wird.
+- Zwei neue Tests mit frischer Modulinstanz in `mobile/scripts/offlineQueueRevocationIntegration.test.mjs`: fehlender und widersprüchlicher SecureStore-Inhalt. **3/3 gezielte V8-Prüfungen bestanden** (inklusive gültiger Wiederherstellung).
+- **NOT_RUN:** vollständiger Node-Testlauf und echte Expo-/SQLite-/SecureStore-Geräteprüfungen. GitHub-Checkout aus Container weiterhin wegen DNS nicht verfügbar.
+- Nächster Schritt: vollständige Node-22-Suite ausführen und anschließend tatsächlichen Prozessabbruch und Wiederherstellung auf Testgerät prüfen. [Kontenstatus](funktionen/konten.md).
+
 ## Nächster Schritt
 Dokumentation und Querverweise abschließend konsolidieren; dann die vollständige Node-/SQLite-/Backend-Suite auf einem verfügbaren Checkout ausführen. GitHub Actions erst nach tatsächlicher Kontingentprüfung und gezielter Workflow-Vereinfachung verwenden.
