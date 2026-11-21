@@ -37,3 +37,16 @@ test('does not follow symlinks outside audit root',()=>{
   assert.equal(report.errors.length,0);
  }finally{fs.rmSync(dir,{recursive:true,force:true})}
 });
+
+test('sorts duplicate groups by recoverable bytes and handles empty files',()=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'haushalts-audit-order-'));
+ try{
+  for(const name of ['large-a.txt','large-b.txt'])fs.writeFileSync(path.join(dir,name),'L'.repeat(80));
+  for(const name of ['small-a.txt','small-b.txt','small-c.txt'])fs.writeFileSync(path.join(dir,name),'S'.repeat(25));
+  for(const name of ['empty-a.txt','empty-b.txt'])fs.writeFileSync(path.join(dir,name),'');
+  const report=JSON.parse(execFileSync(process.execPath,[script,dir],{encoding:'utf8'}));
+  assert.deepEqual(report.exactDuplicateGroups.map(g=>g.bytesPerFile*(g.paths.length-1)),[80,50,0]);
+  assert.equal(report.theoreticalDuplicateWorkingTreeBytes,130);
+  assert.equal(report.fileCount,7);
+ }finally{fs.rmSync(dir,{recursive:true,force:true})}
+});
