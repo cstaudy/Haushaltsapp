@@ -16,7 +16,7 @@ Stand: 21.11.2026 · Projekt: gesamte Haushaltsapp · **Status: noch nicht durch
 - Belege: kleines JPG und PDF mit zuvor lokal dokumentierten SHA-256-Werten. Kein echtes Dokument.
 - Erwartete Salden **nur bei Buchungsmodell mit Anfangssalden**: Giro 1.462,66 EUR; Bargeld 125,00 EUR; Gesamt 1.587,66 EUR. Umbuchung verändert Gesamtsaldo nicht. Fixkostenplanung darf nicht automatisch als Ausgabe zählen, solange keine Buchung erfolgt.
 
-**Ergänzende Sprachvorschau-Abnahme:** [14 konkrete Expo-/Geräteprüffälle V01–V14](SPRACHEINGABE-EXPO-GERAETEABNAHME.md), alle derzeit `NOT_RUN`. Diese Tests müssen zusätzlich zu A01–A08 auf den vorgesehenen Geräten ausgeführt werden; statische Node.js-Tests gelten nicht als Geräteabnahme.
+**Ergänzende Sprachvorschau-Abnahme:** [17 konkrete Expo-/Geräteprüffälle V01–V17](SPRACHEINGABE-EXPO-GERAETEABNAHME.md), alle derzeit `NOT_RUN`. Diese Tests müssen zusätzlich zu A01–A08 auf den vorgesehenen Geräten ausgeführt werden; statische Node.js-Tests gelten nicht als Geräteabnahme.
 
 ## A – Lokale mobile App (iOS/Android)
 | ID | Schritte | Erwartung | Status |
