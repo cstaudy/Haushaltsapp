@@ -25,10 +25,16 @@ test('query action does not save bookings',()=>{
 
 test('spoken metric is described without claiming to filter the analysis',()=>{
  assert.match(app,/Sprachabfrage: \{voiceQueryMetric==='income'/);
- assert.match(app,/die Sprachabfrage filtert die anderen Kennzahlen noch nicht/);
+ assert.match(app,/Die übrigen Kennzahlen bleiben sichtbar/);
  assert.match(app,/onPress=\{\(\)=>setVoiceQueryMetric\(null\)\}/);
 });
 
 test('manually applying a different custom range clears spoken metric focus',()=>{
  assert.match(app,/setAppliedStart\(customStart\);setAppliedEnd\(customEnd\);setVoiceQueryMetric\(null\)/);
+});
+
+test('spoken metric total is shown only when the matching report has loaded',()=>{
+ assert.match(app,/report\?\.start===appliedStart&&report\?\.end===nextCalendarDay\(appliedEnd\)/);
+ assert.match(app,/eur\(voiceQueryMetric==='income'\?income:expense\)/);
+ assert.match(app,/Auswertung wird geladen/);
 });
