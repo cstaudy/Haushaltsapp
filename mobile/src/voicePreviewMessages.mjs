@@ -4,6 +4,8 @@ const reasons={
  invalid_date:'Bitte ein gültiges Datum im Format JJJJ-MM-TT eingeben.',
  unsupported_query:'Bitte ausdrücklich nach Einnahmen oder Ausgaben fragen.',
  ambiguous_month:'Bitte nur einen Monat nennen.',
+ ambiguous_year:'Bitte nur ein Jahr nennen.',
+ ambiguous_date:'Bitte nur einen Buchungstag nennen.',
  missing_period:'Bitte einen Monat oder „diesen Monat“ nennen.',
  ambiguous_query_metric:'Bitte getrennt nach Einnahmen oder Ausgaben fragen.',
  ambiguous_type:'Bitte sagen, ob es eine Einnahme oder Ausgabe war.',
