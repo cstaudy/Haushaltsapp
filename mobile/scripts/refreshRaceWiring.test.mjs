@@ -48,3 +48,14 @@ test('household switch discards selected IDs, unfinished drafts and opens neutra
   assert.ok(change.indexOf(statement)<change.indexOf('setHousehold(next)'),'reset after household switch: '+statement);
  }
 });
+
+test('household switch is blocked during an active booking or transfer write',()=>{
+ const start=app.indexOf('function changeHousehold(next)');
+ const end=app.indexOf('function navigate(next)',start);
+ const change=app.slice(start,end);
+ assert.match(change,/if\(next===household\)return/);
+ assert.match(change,/if\(entrySavingRef\.current\|\|transferSavingRef\.current\)\{/);
+ assert.match(change,/Eine Buchung oder Umbuchung wird noch gespeichert/);
+ assert.ok(change.indexOf('if(entrySavingRef.current||transferSavingRef.current)')<change.indexOf('resetEntryOperation()'));
+ assert.ok(change.indexOf('if(entrySavingRef.current||transferSavingRef.current)')<change.indexOf('setHousehold(next)'));
+});
