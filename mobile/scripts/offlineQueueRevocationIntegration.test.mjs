@@ -145,3 +145,34 @@ test('unrequested receipt ID cannot delete queued payload',async()=>{
  assert.equal(f.secrets.has('pending_'+id),true);
  assert.equal(f.writes(),0);
 });
+
+test('restart recovers SecureStore staging after crash before SQLite insertion, then receipt removes it once',async()=>{
+ const f=fixture();
+ // Persisted by enqueuePending before SQLite insertion; simulates process death at that boundary.
+ f.secrets.set('pending_staging_'+encodeURIComponent(owner),JSON.stringify({
+  owner,id,kind:'household',householdId:'A',createdAt:'2026-11-21T17:00:00.000Z'
+ }));
+ f.secrets.set('pending_'+id,JSON.stringify(payload));
+ let postCount=0;
+ f.api.getSyncReceipts=async ids=>({acknowledged:ids.filter(key=>key===id)});
+ f.api.addHouseholdEntry=async()=>{postCount++};
+ const result=await f.queue.syncPending(owner,f.api);
+ assert.equal(result.sent,0);
+ assert.equal(result.error,null);
+ assert.equal(await f.queue.countPending(owner),0);
+ assert.equal(f.secrets.has('pending_'+id),false);
+ assert.equal(f.secrets.has('pending_staging_'+encodeURIComponent(owner)),false);
+ assert.equal(postCount,0,'already committed staged request must never be uploaded again');
+});
+test('staged request with missing protected payload fails closed and preserves recovery marker',async()=>{
+ const f=fixture();
+ const marker='pending_staging_'+encodeURIComponent(owner);
+ f.secrets.set(marker,JSON.stringify({owner,id,kind:'household',householdId:'A',createdAt:'2026-11-21T17:00:00.000Z'}));
+ let postCount=0;
+ f.api.addHouseholdEntry=async()=>{postCount++};
+ const result=await f.queue.syncPending(owner,f.api);
+ assert.equal(result.error.kind,'receipts');
+ assert.equal(f.secrets.has(marker),true);
+ assert.equal(await f.queue.countPending(owner),0);
+ assert.equal(postCount,0);
+});
