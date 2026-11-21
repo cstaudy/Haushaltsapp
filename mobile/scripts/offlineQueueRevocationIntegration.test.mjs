@@ -13,7 +13,7 @@ const exported=[...imports.matchAll(/^export (?:async )?function (\w+)/gm)].map(
 const code=imports.replace(/^export /gm,'')+'\n;globalThis.__api={'+exported.join(',')+'};';
 function fixture({rows=new Map(),secrets=new Map(),conflicts=new Map()}={}){
  let snapshot={snapshot_version:1,households:[{id:'A'}],shared_entries:[{household_id:'A',entries:[]}],personal_entries:[]};
- let writes=0,failPost=null,failDeleteAt=null,deleteAttempts=0;
+ let writes=0,failPost=null,failDeleteAt=null,deleteAttempts=0,failSecretDeleteKey=null;
  const SQLite={openDatabaseAsync:async()=>({
   execAsync:async()=>{},
   getFirstAsync:async(sql,...params)=>{
@@ -44,7 +44,7 @@ function fixture({rows=new Map(),secrets=new Map(),conflicts=new Map()}={}){
  const SecureStore={
   getItemAsync:async k=>secrets.get(k)??null,
   setItemAsync:async(k,v)=>{secrets.set(k,v)},
-  deleteItemAsync:async k=>{secrets.delete(k)}
+  deleteItemAsync:async k=>{if(k===failSecretDeleteKey)throw new Error('simulated SecureStore deletion failure');secrets.delete(k)}
  };
  const sandbox={SQLite,SecureStore,console,Map,Set,Promise,Date,JSON,Error,Object,Array,Number,String,RegExp,
   planPendingConflicts:()=>({}),authorizePendingReplay,
@@ -54,7 +54,7 @@ function fixture({rows=new Map(),secrets=new Map(),conflicts=new Map()}={}){
  const api={getSyncReceipts:async()=>({acknowledged:[]}),getSyncSnapshot:async()=>snapshot,
   addHouseholdEntry:async()=>{writes++;if(failPost)throw failPost},
   addPersonalEntry:async()=>{writes++;if(failPost)throw failPost}};
- return {queue:sandbox.__api,rows,secrets,api,setSnapshot:v=>{snapshot=v},setFailure:v=>{failPost=v},setDeleteFailureAt:v=>{failDeleteAt=v},writes:()=>writes,restart:()=>fixture({rows,secrets,conflicts})};
+ return {queue:sandbox.__api,rows,secrets,api,setSnapshot:v=>{snapshot=v},setFailure:v=>{failPost=v},setDeleteFailureAt:v=>{failDeleteAt=v},setSecretDeleteFailureKey:v=>{failSecretDeleteKey=v},writes:()=>writes,restart:()=>fixture({rows,secrets,conflicts})};
 }
 const owner='user-synthetic',id='offline_request_1234567890';
 const payload={request_id:id,amount_cents:1234,booked_on:'2026-11-21',visibility:'shared'};
@@ -397,4 +397,25 @@ test('SQLite deletion failure midway through confirmed receipts recovers after m
  assert.equal(await after.queue.countPending(owner),0);
  assert.equal(posts,0,'confirmed requests must not be re-uploaded after interrupted deletion');
  for(const key of ids)assert.equal(after.secrets.has('pending_'+key),false);
+});
+
+test('failed SecureStore cleanup after confirmed receipt leaves orphan but does not affect other account',async()=>{
+ const f=fixture();
+ const otherOwner='other-user-synthetic';
+ const otherId='other_offline_request_1234567890';
+ await f.queue.enqueuePending(owner,'household','A',payload);
+ await f.queue.enqueuePending(otherOwner,'household','A',{...payload,request_id:otherId});
+ f.setSecretDeleteFailureKey('pending_'+id);
+ f.api.getSyncReceipts=async keys=>({acknowledged:keys.filter(key=>key===id)});
+ const result=await f.queue.syncPending(owner,f.api);
+ assert.equal(result.error,null,'current implementation suppresses SecureStore cleanup errors');
+ assert.equal(await f.queue.countPending(owner),0);
+ assert.equal(f.secrets.has('pending_'+id),true,'orphan is retained, not silently deleted');
+ assert.equal(await f.queue.countPending(otherOwner),1);
+ assert.equal(f.secrets.has('pending_'+otherId),true);
+ assert.equal(f.writes(),0);
+ const after=f.restart();
+ assert.equal(await after.queue.countPending(owner),0);
+ assert.equal(after.secrets.has('pending_'+id),true,'restart cannot infer safe orphan ownership');
+ assert.equal(await after.queue.countPending(otherOwner),1);
 });
