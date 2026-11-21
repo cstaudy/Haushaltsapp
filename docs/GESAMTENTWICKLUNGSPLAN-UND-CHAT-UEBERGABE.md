@@ -568,6 +568,11 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - Fünf statische Regressionstests `mobile/scripts/voiceEntryHandoff.test.mjs`, `npm run test:voice-entry` (Commits `bf12e67`, `10c38da`), Abnahmeplan ergänzt (Commit `746cec8`). **Tests NOT_RUN**, keine vollständige App-Ausführung oder SQLite-E2E-Abnahme. Nächster Schritt: Tests im Originalcheckout, dann Expo-Gerätetest mit ausdrücklichem Speichern.
 - Ausschließlich Entwicklungsbranch, keine Änderung an main, keine Veröffentlichung oder kostenpflichtigen Builds.
 
+### V65 – Sprachkategorien sicher und sichtbar ins Buchungsformular (21.11.2026)
+- Neuer `mobile/src/voiceEntryCategory.mjs`-Abgleich mit eindeutigem Match und Warnung bei unbekannten/doppelten Kategorien (Commit `6961fa0`). `mobile/App.js` zeigt Warnung, räumt sie bei Kategorieauswahl/Verlassen auf (Commits `21087f7`, `bca3e3f`).
+- Fünf Regressionstests `mobile/src/voiceEntryCategory.test.mjs` (Commit `dd701ce`), npm-Skript `test:voice-category` (Commit `63b8030`). **5/5 PASS** mit Node in lokal rekonstruiertem Testverzeichnis. Abnahmeplan aktualisiert (Commit `afbeda6`).
+- Kein Expo-Gerätestart/SQLite-E2E-Test. Nur Entwicklungsbranch, keine Veröffentlichung, kein Merge oder Cloud-Build.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
