@@ -9,8 +9,7 @@ const source=readFileSync(new URL('../src/pendingSync.js',import.meta.url),'utf8
 const imports=source.replace(/^import .*;\s*$/gm,'');
 const exported=[...imports.matchAll(/^export (?:async )?function (\w+)/gm)].map(m=>m[1]);
 const code=imports.replace(/^export /gm,'')+'\n;globalThis.__api={'+exported.join(',')+'};';
-function fixture(){
- const rows=new Map(), secrets=new Map(),conflicts=new Map();
+function fixture({rows=new Map(),secrets=new Map(),conflicts=new Map()}={}){
  let snapshot={snapshot_version:1,households:[{id:'A'}],shared_entries:[{household_id:'A',entries:[]}],personal_entries:[]};
  let writes=0,failPost=null;
  const SQLite={openDatabaseAsync:async()=>({
@@ -55,7 +54,7 @@ function fixture(){
  const api={getSyncReceipts:async()=>({acknowledged:[]}),getSyncSnapshot:async()=>snapshot,
   addHouseholdEntry:async()=>{writes++;if(failPost)throw failPost},
   addPersonalEntry:async()=>{writes++;if(failPost)throw failPost}};
- return {queue:sandbox.__api,rows,secrets,api,setSnapshot:v=>{snapshot=v},setFailure:v=>{failPost=v},writes:()=>writes};
+ return {queue:sandbox.__api,rows,secrets,api,setSnapshot:v=>{snapshot=v},setFailure:v=>{failPost=v},writes:()=>writes,restart:()=>fixture({rows,secrets,conflicts})};
 }
 const owner='user-synthetic',id='offline_request_1234567890';
 const payload={request_id:id,amount_cents:1234,booked_on:'2026-11-21',visibility:'shared'};
@@ -203,4 +202,37 @@ test('conflicting staging metadata fails closed without changing existing queued
  assert.equal(f.secrets.get('pending_'+id),original);
  assert.equal(f.secrets.has(marker),true);
  assert.equal(f.writes(),0);
+});
+
+test('fresh module instance after process death recovers staged request using persistent mock stores',async()=>{
+ const before=fixture();
+ const marker='pending_staging_'+encodeURIComponent(owner);
+ before.secrets.set(marker,JSON.stringify({owner,id,kind:'household',householdId:'A',createdAt:'2026-11-21T17:00:00.000Z'}));
+ before.secrets.set('pending_'+id,JSON.stringify(payload));
+ // Restart creates a NEW module VM, with only SQLite and SecureStore data retained.
+ const after=before.restart();
+ assert.notEqual(after.queue,before.queue);
+ let postCount=0;
+ after.api.getSyncReceipts=async keys=>({acknowledged:keys.filter(key=>key===id)});
+ after.api.addHouseholdEntry=async()=>{postCount++};
+ const result=await after.queue.syncPending(owner,after.api);
+ assert.equal(result.error,null);
+ assert.equal(await after.queue.countPending(owner),0);
+ assert.equal(after.secrets.has(marker),false);
+ assert.equal(after.secrets.has('pending_'+id),false);
+ assert.equal(postCount,0);
+});
+test('fresh module instance retains committed-but-unacknowledged request without duplicate upload',async()=>{
+ const before=fixture();
+ await before.queue.enqueuePending(owner,'household','A',payload);
+ const committed=new Set([id]);
+ const after=before.restart();
+ assert.notEqual(after.queue,before.queue);
+ let postCount=0;
+ after.api.getSyncReceipts=async keys=>({acknowledged:keys.filter(key=>committed.has(key))});
+ after.api.addHouseholdEntry=async()=>{postCount++};
+ const result=await after.queue.syncPending(owner,after.api);
+ assert.equal(result.error,null);
+ assert.equal(await after.queue.countPending(owner),0);
+ assert.equal(postCount,0);
 });
