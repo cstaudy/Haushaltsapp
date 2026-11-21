@@ -634,3 +634,9 @@ Die Duplikatzählung in `mobile/src/phase3LocalFileRetention.mjs` umfasst nun **
 ## Fehlerhafte Dateilisten sperren sämtliche 30-Tage-Kandidaten
 
 Die schreibgeschützte Berechnung `phase3LocalFileRetention.mjs` erkennt jetzt auch nicht-stringförmige Dateilisteinträge und klassifiziert die betroffenen Aufbewahrungseinträge als `incomplete_file_inventory`. Eine unvollständige oder mehrdeutige Inventur darf keine `eligible`-Einträge erzeugen. Zwei zusätzliche Tests wurden eingecheckt und die Aufbewahrungssuite zu `npm run test:cleanup` hinzugefügt. **Die neuen Tests wurden noch nicht ausgeführt.**
+
+## Unvollständige Aufbewahrungsinventur blockiert sämtliche Kandidaten
+
+`phase3LocalFileRetention.mjs` validiert jetzt vor der Klassifikation alle Aufbewahrungszeilen auf vorhandenes Objekt, gültige positive Integer-Haushaltskennung und String-Dateipfad. Ist auch nur eine Zeile unvollständig, erhält jeder sonst verarbeitbare lokale Aufbewahrungseintrag den Sperrgrund `incomplete_retention` und kann nicht als `eligible` oder `waiting` ausgegeben werden. Hintergrund: Eine fehlerhafte Zeile könnte eine weitere Referenz auf denselben Pfad verbergen. Zwei neue Regressionstests behandeln fehlerhafte Zeilentypen und die Reihenfolge.
+
+**Status:** Code und Tests in PR #38 eingecheckt, aber diese neuen Tests noch nicht ausgeführt. Ein vollständiger Projekt-Testlauf aus aktuellem Checkout sowie Expo-Gerätetests bleiben offen. Kein Merge, keine GitHub Actions, keine automatische Löschung.
