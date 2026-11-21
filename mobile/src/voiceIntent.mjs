@@ -23,6 +23,9 @@ export function parseVoiceIntent(transcript,{now=new Date()}={}){
  if(income&&expense)return {kind:'unknown',reason:'ambiguous_type'};
  const inferredExpense=/\b(?:tanken|tankstelle|benzin|diesel|lebensmittel|einkauf|billa|spar|hofer)\b/.test(t);
  if(!income&&!expense&&!inferredExpense)return {kind:'unknown',reason:'ambiguous_type'};
+ // Never silently interpret a grouped amount (e.g. 1.234,56) as 234,56.
+ // A later release can normalize locale-formatted amounts explicitly.
+ if(/\b\d{1,3}(?:[.\s]\d{3})+(?:,\d{1,2})?(?=\s*(?:€|euro)\b|\s*€)/i.test(t))return {kind:'unknown',reason:'unsupported_amount_format'};
  const match=t.match(money);
  if(!match)return {kind:'unknown',reason:'missing_amount'};
  const euros=Number(match[1]),cents=Number(match[2]??match[3]??0);
