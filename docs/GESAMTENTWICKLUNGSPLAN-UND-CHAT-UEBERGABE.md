@@ -110,9 +110,16 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 ## 6. Laufendes Arbeitsjournal
 | Datum | Paket | Status | Nachweis/Änderung | Nächster Schritt |
 |---|---|---|---|---|
-| 21.11.2026 | Gesamtinventur/Plan | **Plan erstellt; Umsetzung offen** | main-README, Projektübergabe, Render-Dienste, Phase-2-/Phase-4-Dokumente geprüft; keine Tests/Deployments durch diesen Schritt | P0.1 Branch-/Feature-Matrix und P0.2 vollständigen Checkout vorbereiten |
+| 21.11.2026 | P0.1 GitHub-Abgleich | **Teilweise erledigt; Rest offen** | GitHub-Compare: 546 Commits voraus, 19 hinter main; main SHA `9879af2`, PR #38 Draft. Keine Tests oder Deployments | 19 main-Commits und weitere PRs inventarisieren; P0.2 Testweg herstellen |
 
 **Statuswörter:** `offen`, `in Arbeit`, `blockiert`, `implementiert/ungetestet`, `getestet`, `abgenommen`. Keine unbewiesenen grünen Status.
+
+### P0.1 – tatsächlicher GitHub-Abgleich (21.11.2026)
+- **Ergebnis:** `main` und der Entwicklungsbranch sind `diverged`: GitHub-Compare meldet `ahead_by: 546`, `behind_by: 19`; aktuelle `main`-SHA `9879af238f99f9fac96539868bd289cad2564dc6`, Merge-Base `fada3da70591b34dc1f3d5cf236e721a606d3ff1`. Der Entwicklungsbranch darf **nicht ungeprüft** mit `main` zusammengeführt werden.
+- **Tatsächlich nachgewiesene Feature-Zuordnung:** `main` enthält Expo/SQLite-Kernfunktionen und Browser-Demo (siehe `README.md`); der Entwicklungsbranch ergänzt Phase-2-/3-Module, `backend/phase2-check.cjs`, Retention-/Audit-Tests und das vorliegende Plan-Dokument. Die vollständige Branch-/Feature-Matrix und die Inventur aller offenen PRs sind noch **offen**.
+- **Zusätzliche Blockade B12:** Die große Divergenz (546/19 Commits) erschwert risikolose Integration. **Lösung:** vor einem Merge erst die 19 `main`-Commits einzeln nach Relevanz prüfen, danach Änderungen in kleine thematische Integrationspakete aufteilen; jeweils Originaltests und Datenmigrationsrisiken prüfen. Keine pauschale Zusammenführung.
+- **Nachweis:** GitHub-Connector `compare_commits(main, plan/phase2-zentrale-speicherung-2026-11-20)` und `get_pr_info(#38)`; PR #38 ist offen, Draft, nicht gemergt. **Keine Tests ausgeführt und keine Render-Änderung vorgenommen.**
+- **Nächster Schritt:** P0.1 fortsetzen: offene PRs und die 19 `main`-Commits inventarisieren, daraus eine priorisierte Integrationsmatrix erstellen. Parallel P0.2: vollständigen Checkout/Testweg ermöglichen.
 
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
