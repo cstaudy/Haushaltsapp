@@ -8,7 +8,8 @@ export function evaluateLocalFileRetention({householdId,filenames,documents,rete
  // Fail closed: malformed document records cannot prove that a file is unused.
  const unknownReferences=documents.some(d=>!d||typeof d!=='object'||Array.isArray(d)||
   !Number.isSafeInteger(d.household_id)||d.household_id<=0||
-  typeof d.relative_path!=='string'||!SAFE.test(d.relative_path));
+  typeof d.relative_path!=='string'||!SAFE.test(d.relative_path)||
+  !d.relative_path.startsWith(d.household_id+'_'));
  const references=new Set(documents.filter(d=>typeof d?.relative_path==='string').map(d=>d.relative_path));
  // Directory listings must contain unambiguous names before any candidate is shown.
  const fileCounts=new Map();
