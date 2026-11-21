@@ -421,6 +421,12 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - `docs/SPRACHEINGABE-EXPO-GERAETEABNAHME.md` verbessert (Commit `871856f`): `npm run test:voice` verwendet nur Node-Bordmittel und kann auf einem vollständigen Checkout **vor** `npm ci` ausgeführt werden. Das ist keine Freigabe für Expo/Build. **Originalcheckout-Lauf weiterhin NOT_RUN**.
 - Keine Lockdatei erfunden, keine Cloud-Kosten, keine APK/IPA, keine Änderung an `main`.
 
+### V35 – automatischer Offline-Build-Vorcheck (21.11.2026)
+- `mobile/scripts/buildPreflight.mjs` neu (Commit `b694b0a`): prüft ohne Expo/npm-Installation sechs Konfigurationspunkte (Lockdatei, Expo/Slug, Android-Paket, internes Android-APK-Profil, iOS-Bundle-ID, internes iPhone-Profil). Gibt PASS/BLOCKED und Exit-Code 1 bei Blockern zurück. **Kein** Build, keine Netzwerkanfrage.
+- `mobile/scripts/buildPreflight.test.mjs` neu (Commit `06d5347`): drei synthetische Node-Tests für Blocker, vollständige Fixture und defektes JSON. `mobile/package.json` hat `npm run check:build` und `npm run test:build` (Commit `d573bf8`). **Tests und Script im Originalcheckout noch nicht ausgeführt.**
+- `docs/INSTALLIERBARE-APP-BUILD-ABNAHME.md` aktualisiert (Commit `18e1ca4`). Bekannte Blocker: fehlende npm-Lockdatei, fehlende iOS-Bundle-ID und iPhone-Profil mit `distribution: store`. Keine Konfigurationswerte ohne geprüfte Entscheidung geändert.
+- `main` unverändert, keine APK/IPA oder Cloud-Kosten. Nächster Schritt: `cd mobile && npm run test:build && npm run check:build` im Originalcheckout; danach Lockdatei/Build-Blocker beheben.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
