@@ -2,6 +2,16 @@
 
 **Aktueller Arbeitsstand:** Entwicklungsprototyp, keine Freigabe für echte Finanzdaten. Die drei Datenwelten (Browser-Demo, Mobile-SQLite, Backend-SQLite) sind getrennt. Keine GitHub Actions, kein Deploy, kein Merge nach `main` ohne ausdrückliche Freigabe.
 
+## Themenordner – zentrale Navigation
+
+- [Planung und aktueller Status](planung/README.md)
+- [Architektur, Backend, Datensicherheit](architektur/README.md)
+- [Tests und Abnahme](tests/README.md)
+- [Installation und Geräte](anleitungen/README.md)
+- [Funktionen: Browser, 30 Tage, Sprache, OCR, Konten](funktionen/README.md)
+
+Die Themenordner bündeln den **aktuellen Einstieg**. Bestehende technische Fachdateien liegen vorerst an ihren bisherigen Pfaden, damit Links, Render-/Browser-Testpfade und GitHub-Verweise nicht versehentlich brechen. Physisches Verschieben erfolgt erst nach Link-/Deployment-Prüfung.
+
 ## Verbindliche Dokumente
 
 | Thema | Einzige aktuelle Referenz |
