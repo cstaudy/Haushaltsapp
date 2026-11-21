@@ -454,6 +454,11 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - Zwei neue Tests für umsortierte Abhängigkeiten und veraltete Dev-Abhängigkeiten (Commit `0f9766e`); jetzt **9 Tests definiert**, davon **7 zuvor tatsächlich in lokaler Rekonstruktion bestanden**, die **2 neuen noch NOT_RUN**.
 - `docs/INSTALLIERBARE-APP-BUILD-ABNAHME.md` ergänzt (Commit `886d22d`). Statische Root-Prüfung ersetzt keine vollständige Lockdatei-Integritätsprüfung oder `npm ci`. Fehlende echte Lockdatei bleibt Android-Blocker; keine APK/IPA, keine Cloud-Kosten, `main` unverändert.
 
+### V41 – npm-Shrinkwrap-Priorität im Build-Vorcheck korrigiert (21.11.2026)
+- `mobile/scripts/buildPreflight.mjs` berücksichtigt nun, dass npm bei beiden vorhandenen Dateien `npm-shrinkwrap.json` gegenüber `package-lock.json` bevorzugt. Defekte/veraltete Shrinkwrap-Dateien blockieren deshalb auch bei gültiger Package-Lockdatei; keine falsche PASS-Freigabe (Commit `1ebe158`).
+- Zwei neue synthetische Regressionstests (Commit `0d17677`); damit **11 Tests definiert**, davon die **4 zuletzt hinzugefügten noch nicht ausgeführt**. Letzter tatsächlich ausgeführter Stand: 7/7 PASS in lokaler Rekonstruktion. Anleitung aktualisiert (Commit `2478c01`).
+- Keine Lockdatei im Entwicklungsbranch, kein `npm ci`, keine APK/IPA, kein Cloud-Build, `main` unverändert.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
