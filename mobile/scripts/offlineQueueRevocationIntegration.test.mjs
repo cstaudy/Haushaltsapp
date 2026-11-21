@@ -11,7 +11,7 @@ const authorizePendingReplay=vm.runInNewContext(accessGateSource.replace(/^expor
 const imports=source.replace(/^import .*;\s*$/gm,'');
 const exported=[...imports.matchAll(/^export (?:async )?function (\w+)/gm)].map(m=>m[1]);
 const code=imports.replace(/^export /gm,'')+'\n;globalThis.__api={'+exported.join(',')+'};';
-function fixture({rows=new Map(),secrets=new Map(),conflicts=new Map()}={}){
+function fixture({rows=new Map(),secrets=new Map(),conflicts=new Map(),cleanup=new Map()}={}){
  let snapshot={snapshot_version:1,households:[{id:'A'}],shared_entries:[{household_id:'A',entries:[]}],personal_entries:[]};
  let writes=0,failPost=null,failDeleteAt=null,deleteAttempts=0,failSecretDeleteKey=null;
  const SQLite={openDatabaseAsync:async()=>({
@@ -19,10 +19,12 @@ function fixture({rows=new Map(),secrets=new Map(),conflicts=new Map()}={}){
   getFirstAsync:async(sql,...params)=>{
    if(sql.includes('COUNT(*)'))return {total:[...rows.values()].filter(x=>x.owner===params[0]).length};
    if(sql.includes('FROM pending WHERE id=?'))return rows.get(params[0])||null;
+   if(sql.includes('FROM pending WHERE id=? AND owner=?'))return rows.get(params[0])?.owner===params[1]?rows.get(params[0]):null;
    return null;
   },
   getAllAsync:async(sql,...params)=>{
    if(sql.includes('FROM pending_conflicts'))return [...conflicts.values()].filter(x=>x.owner===params[0]);
+   if(sql.includes('FROM pending_secure_cleanup'))return [...cleanup.values()].filter(x=>x.owner===params[0]);
    if(sql.includes('FROM pending WHERE owner=?'))return [...rows.values()].filter(x=>x.owner===params[0]).sort((a,b)=>a.created_at.localeCompare(b.created_at));
    throw Error('Unexpected query: '+sql);
   },
@@ -37,6 +39,8 @@ function fixture({rows=new Map(),secrets=new Map(),conflicts=new Map()}={}){
     const [owner,id]=params,old=rows.get(id);if(old?.owner===owner){rows.delete(id);return {changes:1}}return {changes:0};
    }
    if(sql.startsWith('DELETE FROM pending_conflicts'))return {changes:0};
+   if(sql.startsWith('INSERT OR IGNORE INTO pending_secure_cleanup')){const [request_id,owner]=params;if(!cleanup.has(request_id))cleanup.set(request_id,{request_id,owner});return {changes:1}}
+   if(sql.startsWith('DELETE FROM pending_secure_cleanup')){const [owner,request_id]=params;const item=cleanup.get(request_id);if(item?.owner===owner){cleanup.delete(request_id);return {changes:1}}return {changes:0}}
    if(sql.startsWith('INSERT OR IGNORE INTO pending_conflicts')){const [request_id,owner,kind]=params;conflicts.set(request_id,{request_id,owner,kind});return {changes:1}}
    throw Error('Unexpected write: '+sql);
   }
@@ -54,7 +58,7 @@ function fixture({rows=new Map(),secrets=new Map(),conflicts=new Map()}={}){
  const api={getSyncReceipts:async()=>({acknowledged:[]}),getSyncSnapshot:async()=>snapshot,
   addHouseholdEntry:async()=>{writes++;if(failPost)throw failPost},
   addPersonalEntry:async()=>{writes++;if(failPost)throw failPost}};
- return {queue:sandbox.__api,rows,secrets,api,setSnapshot:v=>{snapshot=v},setFailure:v=>{failPost=v},setDeleteFailureAt:v=>{failDeleteAt=v},setSecretDeleteFailureKey:v=>{failSecretDeleteKey=v},writes:()=>writes,restart:()=>fixture({rows,secrets,conflicts})};
+ return {queue:sandbox.__api,rows,secrets,cleanup,api,setSnapshot:v=>{snapshot=v},setFailure:v=>{failPost=v},setDeleteFailureAt:v=>{failDeleteAt=v},setSecretDeleteFailureKey:v=>{failSecretDeleteKey=v},writes:()=>writes,restart:()=>fixture({rows,secrets,conflicts,cleanup})};
 }
 const owner='user-synthetic',id='offline_request_1234567890';
 const payload={request_id:id,amount_cents:1234,booked_on:'2026-11-21',visibility:'shared'};
@@ -416,6 +420,43 @@ test('failed SecureStore cleanup after confirmed receipt leaves orphan but does 
  assert.equal(f.writes(),0);
  const after=f.restart();
  assert.equal(await after.queue.countPending(owner),0);
- assert.equal(after.secrets.has('pending_'+id),true,'restart cannot infer safe orphan ownership');
+ assert.equal(after.secrets.has('pending_'+id),true,'recovery only runs during authenticated receipt sync');
  assert.equal(await after.queue.countPending(otherOwner),1);
+});
+
+test('owner-bound cleanup receipt survives SecureStore failure and is retried after restart',async()=>{
+ const before=fixture();
+ const otherOwner='other-user-synthetic',otherId='other_offline_request_1234567890';
+ await before.queue.enqueuePending(owner,'household','A',payload);
+ await before.queue.enqueuePending(otherOwner,'household','A',{...payload,request_id:otherId});
+ before.setSecretDeleteFailureKey('pending_'+id);
+ before.api.getSyncReceipts=async keys=>({acknowledged:keys.filter(key=>key===id)});
+ const first=await before.queue.syncPending(owner,before.api);
+ assert.equal(first.error.kind,'receipts');
+ assert.equal(before.cleanup.get(id)?.owner,owner);
+ assert.equal(before.secrets.has('pending_'+id),true);
+ const after=before.restart();
+ let posts=0;
+ after.api.getSyncReceipts=async()=>({acknowledged:[]});
+ after.api.addHouseholdEntry=async()=>{posts++};
+ const second=await after.queue.syncPending(owner,after.api);
+ assert.equal(second.error,null);
+ assert.equal(after.cleanup.has(id),false);
+ assert.equal(after.secrets.has('pending_'+id),false);
+ assert.equal(await after.queue.countPending(otherOwner),1);
+ assert.equal(after.secrets.has('pending_'+otherId),true);
+ assert.equal(posts,0);
+});
+test('cleanup receipt cannot delete protected payload while SQLite row remains',async()=>{
+ const f=fixture();
+ await f.queue.enqueuePending(owner,'household','A',payload);
+ f.cleanup.set(id,{request_id:id,owner});
+ f.api.getSyncReceipts=async()=>({acknowledged:[]});
+ f.setSnapshot({snapshot_version:1,households:[],shared_entries:[],personal_entries:[]});
+ const result=await f.queue.syncPending(owner,f.api);
+ assert.equal(result.error.kind,'access_preflight');
+ assert.equal(f.cleanup.has(id),true);
+ assert.equal(f.secrets.has('pending_'+id),true);
+ assert.equal(await f.queue.countPending(owner),1);
+ assert.equal(f.writes(),0);
 });
