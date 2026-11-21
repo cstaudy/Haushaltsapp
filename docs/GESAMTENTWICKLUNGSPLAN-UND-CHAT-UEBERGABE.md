@@ -444,6 +444,11 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - Drei zusätzliche synthetische Tests (Commit `d2e4275`), damit jetzt **7 Tests definiert** sind. Die **drei neuen Tests/CLI noch nicht ausgeführt**; die vorherigen vier waren nach Korrektur in lokaler Rekonstruktion 4/4 PASS. Anleitung aktualisiert (Commit `f1b096e`).
 - Android bleibt wegen fehlender geprüfter npm-Lockdatei BLOCKED; keine APK/IPA, kein Cloud-Build, `main` unverändert.
 
+### V39 – Plattform-Vorcheck ausgeführt: 7/7 PASS, Android korrekt BLOCKED (21.11.2026)
+- Aus aktuellen GitHub-Quelltexten lokal rekonstruierte Build-Vorcheck-Dateien mit Node v22.16.0 **tatsächlich ausgeführt**: `node --test mobile/scripts/buildPreflight.test.mjs` → **7/7 PASS**.
+- CLI **tatsächlich ausgeführt**: `android` → 3 PASS / 1 BLOCKED (Lockdatei); `ios` → 1 PASS / 3 BLOCKED (Lockdatei, Bundle-ID, internes Profil); `all` → 3 PASS / 3 BLOCKED. Alle drei mit Exit-Code 1, wie beabsichtigt.
+- Testprotokoll in `docs/INSTALLIERBARE-APP-BUILD-ABNAHME.md` aktualisiert (Commit `22328f7`). Einschränkung: lokale Rekonstruktion, **kein vollständiger Originalcheckout**, kein npm ci, kein APK/IPA-Build, kein Geräte- oder Synchronisationstest. `main` unverändert.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
