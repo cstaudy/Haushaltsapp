@@ -517,5 +517,5 @@ test('another owner sync cannot sweep orphaned cleanup receipt',async()=>{
  assert.equal(after.cleanup.get(id)?.owner,owner);
  assert.equal(after.secrets.has('pending_'+id),true);
  assert.equal(await after.queue.countPending(otherOwner),1);
- assert.equal(after.writes(),1,'other owner may replay its own unacknowledged request only');
+ assert.equal(after.writes(),0,'other owner recovery must not upload the orphaned request');
 });
