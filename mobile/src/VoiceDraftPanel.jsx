@@ -40,7 +40,7 @@ export default function VoiceDraftPanel({onConfirmed}){
  return <View style={styles.panel}>
   <Text style={styles.title}>Buchung aus Sprache vorbereiten</Text>
   <Text style={styles.hint}>Erkannten Text einfügen oder eingeben. Mikrofon folgt später.</Text>
-  <TextInput accessibilityLabel="Erkannter Text" style={styles.input} multiline value={transcript}
+  <TextInput accessibilityLabel="Erkannter Text" style={styles.input} multiline maxLength={500} value={transcript}
    onChangeText={value=>{setTranscript(value);setDraft(null);setMessage('');}} placeholder="z. B. Gestern 23 Euro 50 beim Spar ausgegeben"/>
   <Pressable accessibilityRole="button" style={styles.button} onPress={recognize}><Text style={styles.buttonText}>Text auswerten</Text></Pressable>
   {draft?.kind==='query'&&<View accessibilityLabel="Erkannte Monatsabfrage" style={styles.summary}>
@@ -51,11 +51,11 @@ export default function VoiceDraftPanel({onConfirmed}){
   {draft?.kind==='booking_draft'&&<View>
    <Text style={styles.hint}>{draft.type==='income'?'Einnahme':'Ausgabe'} · Bitte vor Übernahme korrigieren:</Text>
    <Text>Betrag in Euro</Text>
-   <TextInput accessibilityLabel="Betrag in Euro" style={styles.input} keyboardType="decimal-pad" value={amount} onChangeText={setAmount}/>
+   <TextInput accessibilityLabel="Betrag in Euro" style={styles.input} keyboardType="decimal-pad" value={amount} onChangeText={value=>{setAmount(value);setMessage('');}}/>
    <Text>Datum (JJJJ-MM-TT)</Text>
-   <TextInput accessibilityLabel="Buchungsdatum" style={styles.input} value={date} onChangeText={setDate}/>
+   <TextInput accessibilityLabel="Buchungsdatum" style={styles.input} value={date} onChangeText={value=>{setDate(value);setMessage('');}}/>
    <Text>Kategorie (optional)</Text>
-   <TextInput accessibilityLabel="Kategorie" style={styles.input} value={category} onChangeText={setCategory}/>
+   <TextInput accessibilityLabel="Kategorie" style={styles.input} value={category} onChangeText={value=>{setCategory(value);setMessage('');}}/>
    <Pressable accessibilityRole="button" style={styles.button} onPress={confirm}><Text style={styles.buttonText}>{typeof onConfirmed==='function'?'Geprüften Vorschlag übergeben':'Vorschlag prüfen (ohne Speichern)'}</Text></Pressable>
   </View>}
   {!!message&&<Text accessibilityRole="alert" style={styles.hint}>{message}</Text>}
