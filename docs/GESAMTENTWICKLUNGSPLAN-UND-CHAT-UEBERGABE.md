@@ -282,5 +282,11 @@ Stand: 21.11.2026 · **Entwicklungsprototyp; keine Freigabe für echte Finanzdat
 - **NOT_RUN:** regulärer Node-22-Testlauf und echte Expo-/Gerätetests. [Kontenstatus](funktionen/konten.md).
 - Nächster Schritt: `cd mobile && npm run test:offline-rebase` in einem Node-22-Checkout ausführen und Wiederherstellung, SQLite-Transaktionen sowie SecureStore-Löschfehler auf einem Testgerät verifizieren.
 
+## Rebase-Transaktionsrollback bei Cleanup-Marker-Fehler (21.11.2026)
+- Ein neuer Regressionstest injiziert einen SQLite-Fehler beim Entfernen der neuen Cleanup-Reservierung innerhalb der Rebase-Transaktion. Erwartet: Rollback erhält den alten aktiven Auftrag, neue Queue-Zeile fehlt, neuer verwaister SecureStore-Inhalt bleibt durch dauerhaften Cleanup-Auftrag geschützt und wird nach simuliertem Neustart bereinigt, ohne Server-POST.
+- **56/56 Prüfungen im isolierten V8-Harness bestanden** (52 Queue-Integrationstests, 4 statische UI-Wiring-Checks); keine produktive Codeänderung erforderlich.
+- **NOT_RUN:** regulärer Node-22-Testlauf und echte Expo-SQLite-/SecureStore-Gerätetests. [Kontenstatus](funktionen/konten.md).
+- Nächster Schritt: `cd mobile && npm run test:offline-rebase` auf einem lokalen Node-22-Checkout und anschließende SQLite-Rollback-/SecureStore-Crash-Tests auf Testgerät.
+
 ## Nächster Schritt
 Dokumentation und Querverweise abschließend konsolidieren; dann die vollständige Node-/SQLite-/Backend-Suite auf einem verfügbaren Checkout ausführen. GitHub Actions erst nach tatsächlicher Kontingentprüfung und gezielter Workflow-Vereinfachung verwenden.
