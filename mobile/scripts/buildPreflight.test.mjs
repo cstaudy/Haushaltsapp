@@ -44,7 +44,7 @@ test('empty or outdated lockfiles cannot falsely pass',()=>{
  try{
   writeFileSync(join(root,'package-lock.json'),'{}');
   assert.equal(checkBuildReadiness(root).findings[0].status,'BLOCKED');
-  writeFileSync(join(root,'package-lock.json'),JSON.stringify({lockfileVersion:3,packages:{'':{name:'haushaltsapp-start',version:'0.1.0',dependencies:{expo:'~53.0.0'}}}}}));
+  writeFileSync(join(root,'package-lock.json'),JSON.stringify({lockfileVersion:3,packages:{'':{name:'haushaltsapp-start',version:'0.1.0',dependencies:{expo:'~53.0.0'}}}}));
   assert.equal(checkBuildReadiness(root).findings[0].status,'BLOCKED');
  }finally{rmSync(root,{recursive:true,force:true});}
 });
