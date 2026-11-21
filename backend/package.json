@@ -4,8 +4,9 @@
   "private": true,
   "scripts": {
     "start": "node server.js",
-    "test": "node --test test.js pilot.test.js pilot-config.test.js browser-origin.test.js session-security.test.js snapshot.test.js concurrent-changes.test.js creation-ack.test.js sync-receipts.test.js phase2-snapshot-contract.test.js sqlite-environment.test.js",
-    "test:sqlite": "node --test sqlite-environment.test.js"
+    "test": "node --test test.js pilot.test.js pilot-config.test.js browser-origin.test.js session-security.test.js snapshot.test.js concurrent-changes.test.js creation-ack.test.js sync-receipts.test.js phase2-snapshot-contract.test.js sqlite-environment.test.js revoked-offline-replay.test.js",
+    "test:sqlite": "node --test sqlite-environment.test.js",
+    "test:revocation": "node --test revoked-offline-replay.test.js"
   },
   "engines": {
     "node": ">=22"
