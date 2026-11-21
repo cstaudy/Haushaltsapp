@@ -337,6 +337,12 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - **Grenzen:** nur Parser-Dateien lokal rekonstruiert, **kein vollständiger Originalcheckout** (DNS zu github.com im lokalen Testcontainer nicht verfügbar), kein gemeinsamer `npm run test:voice`-Lauf mit Confirmation/Wiring-Tests, kein Expo-Bundle und keine Geräte-E2E-Prüfung. `main` unverändert; Sprachvorschau speichert nichts.
 - Nächste Priorität: Confirmation- und Wiring-Tests im selben rekonstruierten Stand ausführen, danach Originalcheckout/Expo-Build auf geeigneter Laufzeit prüfen.
 
+### V21 – aktueller Parser und Bestätigungslogik gemeinsam getestet (21.11.2026)
+- `/mnt/data/haushalts-voice-current/`: aktuelle zuvor aus GitHub rekonstruierte Parser- und Parser-Testdateien mit `voiceBookingConfirmation.mjs` und `voiceBookingConfirmation.test.mjs` aus dem zuvor aus GitHub rekonstruierten Bestätigungstestsatz zusammengeführt.
+- **Tatsächlich ausgeführt:** Node.js `v22.16.0`, `node --test /mnt/data/haushalts-voice-current/voiceIntent.test.mjs /mnt/data/haushalts-voice-current/voiceBookingConfirmation.test.mjs`: **20 Tests bestanden, 0 fehlgeschlagen, 98,31 ms** (15 Parser, 5 Bestätigung).
+- Versuch eines vollständigen Original-GitHub-Checkouts per `git clone` schlug fehl: `Could not resolve host: github.com`. **Kein Originalcheckout, kein `npm run test:voice` mit Wiring-Tests, kein Expo-Bundle, kein Gerätetest.**
+- Nächster Schritt: vier statische `voicePreviewWiring.test.mjs`-Tests gegen `mobile/App.js` und `VoiceDraftPanel.jsx` im selben Stand ausführen; danach vollständigen Expo-Build in einer Umgebung mit Repositoryzugriff prüfen. Keine Produktivfreigabe, keine automatische Buchung.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
