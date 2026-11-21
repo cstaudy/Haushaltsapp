@@ -25,7 +25,9 @@ test('SQLite persists synthetic cents exactly after close and reopen',()=>fixtur
  }finally{db.close()}
  const reopened=open(file);
  try{
-  assert.deepEqual(reopened.prepare('SELECT amount_cents,household_id FROM entries').get(),{amount_cents:1234,household_id:1});
+  const row=reopened.prepare('SELECT amount_cents,household_id FROM entries').get();
+  assert.equal(row.amount_cents,1234);
+  assert.equal(row.household_id,1);
  }finally{reopened.close()}
 }));
 test('SQLite rollback leaves no partial financial write',()=>fixture(file=>{
