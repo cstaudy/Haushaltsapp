@@ -66,6 +66,10 @@ async function recoverStagedUnlocked(owner){
  const existing=await d.getFirstAsync('SELECT owner,kind,household_id FROM pending WHERE id=?',stage.id);
  if(existing){
   if(existing.owner!==owner||existing.kind!==stage.kind||existing.household_id!==stage.householdId)throw new Error('Offline-Vormerkung hat widersprüchliche Metadaten');
+  // A crash may have happened after SQLite insertion but before SecureStore
+  // finished. Do not clear the recovery marker until the protected payload
+  // is present and matches the persisted request ID.
+  await readPayload({id:stage.id,owner,payload:''});
  }else{
   const secret=await SecureStore.getItemAsync(secretKey(stage.id));
   if(!secret)throw new Error('Offline-Vormerkung unvollständig; bitte prüfen');
