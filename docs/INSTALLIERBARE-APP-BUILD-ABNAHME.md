@@ -52,6 +52,11 @@ Das Hauptprodukt ist eine **installierbare Android-/iPhone-App**, nicht die Brow
 - Zwei zusätzliche synthetische Tests für Schlüsselreihenfolge und veraltete Entwicklungsabhängigkeiten ergänzt. Damit sind **9 Tests definiert**. **Die zwei neuen Tests wurden noch nicht ausgeführt**; zuletzt waren 7/7 in der lokalen Rekonstruktion erfolgreich.
 - Weiterhin gilt: Ein statisch passender Root-Eintrag belegt **nicht** die Vollständigkeit aller transitiven Paketauflösungen. Erst `npm ci` und die nachfolgenden Tests können den tatsächlichen Installationsweg prüfen.
 
+## npm-Shrinkwrap-Vorrang korrekt berücksichtigt (21.11.2026)
+- npm verwendet bei gleichzeitiger Existenz `npm-shrinkwrap.json` vorrangig vor `package-lock.json`. Der Offline-Vorcheck prüft jetzt **nur die von npm bevorzugte Datei**. Eine defekte oder veraltete Shrinkwrap-Datei darf nicht durch eine gültige `package-lock.json` verdeckt werden.
+- Zwei synthetische Regressionstests hinzugefügt: ungültiges Shrinkwrap-JSON und veraltete Shrinkwrap-Abhängigkeiten bei gültiger Package-Lockdatei. Damit sind **11 Tests definiert**. **Die vier seit dem letzten ausgeführten 7/7-Lauf ergänzten Tests sind noch NOT_RUN**.
+- Der tatsächliche Installations-/Buildnachweis steht weiterhin aus. Diese Prüfung führt **kein** `npm ci` aus.
+
 ## Stufe A – reproduzierbare lokale Vorprüfung (ohne Cloud-Build)
 1. Entwicklungsbranch vollständig auschecken, SHA und sauberen Arbeitsbaum protokollieren.
 2. `cd mobile && npm ci` ausführen; bei fehlender Lockdatei oder Installationsfehler **BLOCKED** dokumentieren, nicht blind Abhängigkeiten aktualisieren.
