@@ -226,3 +226,8 @@ Stand: 21.11.2026 · Entwicklungsprototyp, keine Produktionsfreigabe
 - Ein neuer Queue-Integrationstest injiziert einen SQLite-Fehler beim `DELETE FROM pending_secure_cleanup` innerhalb des manuellen Rebase-Transaktionsblocks. Der simulierte Rollback erhält die alte Queue-Zeile und deren geschützten Inhalt, legt keine neue Queue-Zeile an und bewahrt die zuvor persistierte Cleanup-Reservierung für den neuen verwaisten SecureStore-Inhalt.
 - Eine neue Modulinstanz kann den neuen verwaisten Inhalt bereinigen, ohne die alte aktive Buchung oder den Server anzutasten.
 - **56/56 Prüfungen im isolierten V8-Harness bestanden** (52 Queue-Integrationstests, 4 statische UI-Wiring-Checks). **NOT_RUN:** regulärer Node-22-Lauf und echte Expo-SQLite-/SecureStore-Gerätetests; insbesondere die simulierte SQLite-Rollback-Semantik muss noch auf einem Testgerät verifiziert werden.
+
+## Teilweise lokale Bereinigung mehrerer bestätigter Buchungen (21.11.2026)
+
+- Neuer Queue-Regressionstest: Zwei Serverbestätigungen werden vor dem lokalen Löschen validiert. Ein injizierter SQLite-Fehler beim Löschen der ersten Cleanup-Markierung lässt den ersten Auftrag ohne Queue-Zeile, aber mit dauerhaftem Cleanup-Auftrag zurück; der zweite Auftrag bleibt in der Queue. Nach simulierter neuer Modulinstanz werden die verwaiste erste Markierung und die bestätigte zweite Buchung ohne erneuten POST entfernt.
+- **57/57 Prüfungen im isolierten V8-Harness bestanden** (53 Queue-Integrationstests, 4 statische UI-Wiring-Checks). **NOT_RUN:** regulärer Node-22-Lauf und Expo-SQLite-/SecureStore-Gerätetests. Keine produktive Codeänderung erforderlich.
