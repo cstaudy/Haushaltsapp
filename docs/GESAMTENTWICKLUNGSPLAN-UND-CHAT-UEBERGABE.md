@@ -479,6 +479,11 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - Regressionstest für zwei widersprüchliche Varianten und weiterhin gültiges `12 Euro und 34 Cent` ergänzt (Commit `3c6a73d`). **Tatsächlich ausgeführt** mit Node v22.16.0 in lokal rekonstruierter GitHub-Teststruktur: **17/17 Parser-Tests PASS, 0 FAIL**. Dokumentiert in Geräteabnahme (Commit `7a7ff2d`).
 - Kein Originalcheckout, keine Expo-Geräte-/Mikrofonabnahme, keine automatische Buchung oder Datenänderung. V01–V17 weiter NOT_RUN; Android-Lockdatei weiterhin ausstehend. `main` unverändert.
 
+### V46 – Spracheingabe: widersprüchliche Abfragejahre abweisen (21.11.2026)
+- `mobile/src/voiceIntent.mjs` verwirft Auswertungsanfragen mit verschiedenen expliziten Jahreszahlen, statt das erste Jahr stillschweigend zu verwenden (`ambiguous_year`; Commit `c6c4160`).
+- Regressionstest für zwei verschiedene Jahre sowie gültige eindeutige Jahresangabe ergänzt (Commit `b2c314d`). **18 Parser-Tests definiert, neuer Test NOT_RUN**; letzter bestätigter Stand **17/17 PASS** in lokal rekonstruierter GitHub-Teststruktur. Geräteprotokoll aktualisiert (Commit `206d975`).
+- Kein vollständiger Checkout, kein Mikrofon-/Gerätetest, keine Speicherung. Android-Lockdatei weiter ausstehend; `main` unverändert.
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
