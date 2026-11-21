@@ -13,7 +13,7 @@ const exported=[...imports.matchAll(/^export (?:async )?function (\w+)/gm)].map(
 const code=imports.replace(/^export /gm,'')+'\n;globalThis.__api={'+exported.join(',')+'};';
 function fixture({rows=new Map(),secrets=new Map(),conflicts=new Map(),cleanup=new Map()}={}){
  let snapshot={snapshot_version:1,households:[{id:'A'}],shared_entries:[{household_id:'A',entries:[]}],personal_entries:[]};
- let writes=0,failPost=null,failDeleteAt=null,deleteAttempts=0,failSecretDeleteKey=null,failInsertId=null;
+ let writes=0,failPost=null,failDeleteAt=null,deleteAttempts=0,failSecretDeleteKey=null,failSecretSetKey=null,failInsertId=null;
  const SQLite={openDatabaseAsync:async()=>({
   execAsync:async()=>{},
   withTransactionAsync:async fn=>{const beforeRows=new Map(rows),beforeConflicts=new Map(conflicts),beforeCleanup=new Map(cleanup);try{return await fn()}catch(error){rows.clear();for(const [k,v] of beforeRows)rows.set(k,v);conflicts.clear();for(const [k,v] of beforeConflicts)conflicts.set(k,v);cleanup.clear();for(const [k,v] of beforeCleanup)cleanup.set(k,v);throw error}},
@@ -50,7 +50,7 @@ function fixture({rows=new Map(),secrets=new Map(),conflicts=new Map(),cleanup=n
  })};
  const SecureStore={
   getItemAsync:async k=>secrets.get(k)??null,
-  setItemAsync:async(k,v)=>{secrets.set(k,v)},
+  setItemAsync:async(k,v)=>{if(k===failSecretSetKey)throw new Error('simulated SecureStore write failure');secrets.set(k,v)},
   deleteItemAsync:async k=>{if(k===failSecretDeleteKey)throw new Error('simulated SecureStore deletion failure');secrets.delete(k)}
  };
  const sandbox={SQLite,SecureStore,console,Map,Set,Promise,Date,JSON,Error,Object,Array,Number,String,RegExp,
@@ -61,7 +61,7 @@ function fixture({rows=new Map(),secrets=new Map(),conflicts=new Map(),cleanup=n
  const api={getSyncReceipts:async()=>({acknowledged:[]}),getSyncSnapshot:async()=>snapshot,
   addHouseholdEntry:async()=>{writes++;if(failPost)throw failPost},
   addPersonalEntry:async()=>{writes++;if(failPost)throw failPost}};
- return {queue:sandbox.__api,rows,secrets,cleanup,api,setSnapshot:v=>{snapshot=v},setFailure:v=>{failPost=v},setDeleteFailureAt:v=>{failDeleteAt=v},setInsertFailureId:v=>{failInsertId=v},setSecretDeleteFailureKey:v=>{failSecretDeleteKey=v},writes:()=>writes,restart:()=>fixture({rows,secrets,conflicts,cleanup})};
+ return {queue:sandbox.__api,rows,secrets,cleanup,api,setSnapshot:v=>{snapshot=v},setFailure:v=>{failPost=v},setDeleteFailureAt:v=>{failDeleteAt=v},setInsertFailureId:v=>{failInsertId=v},setSecretDeleteFailureKey:v=>{failSecretDeleteKey=v},setSecretSetFailureKey:v=>{failSecretSetKey=v},writes:()=>writes,restart:()=>fixture({rows,secrets,conflicts,cleanup})};
 }
 const owner='user-synthetic',id='offline_request_1234567890';
 const payload={request_id:id,amount_cents:1234,booked_on:'2026-11-21',visibility:'shared'};
@@ -662,4 +662,47 @@ test('staged recovery rejects cleanup reservation belonging to another account',
  await assert.rejects(()=>f.queue.recoverStagedPending(owner));
  assert.equal(f.rows.has(id),false);
  assert.equal(f.cleanup.get(id)?.owner,'other-user-synthetic');
+});
+
+test('rebase SecureStore write failure leaves recoverable reservation and original active row',async()=>{
+ const f=fixture();
+ const oldId='rebase_old_request_123456789',newId='rebase_new_request_123456789';
+ const original={request_id:oldId,entry_id:'entry-1',changes:{expected_version:1,amount_cents:1234}};
+ const rebased={...original,request_id:newId,changes:{...original.changes,expected_version:2}};
+ await f.queue.enqueuePending(owner,'household_update','A',original);
+ f.setSecretSetFailureKey('pending_'+newId);
+ await assert.rejects(()=>f.queue.replacePending(owner,oldId,'household_update','A',rebased));
+ assert.equal(f.cleanup.get(newId)?.owner,owner);
+ assert.equal(f.rows.has(oldId),true);
+ assert.equal(f.rows.has(newId),false);
+ assert.equal(f.secrets.has('pending_'+oldId),true);
+ const after=f.restart();
+ after.api.getSyncReceipts=async()=>({acknowledged:[]});
+ after.setSnapshot({snapshot_version:1,households:[],shared_entries:[],personal_entries:[]});
+ const result=await after.queue.syncPending(owner,after.api);
+ assert.equal(result.error.kind,'access_preflight');
+ assert.equal(after.cleanup.has(newId),false);
+ assert.equal(after.secrets.has('pending_'+oldId),true);
+ assert.equal(after.rows.has(oldId),true);
+});
+test('rebase cleanup deletion failure after committed swap survives restart',async()=>{
+ const f=fixture();
+ const oldId='rebase_old_request_123456789',newId='rebase_new_request_123456789';
+ const original={request_id:oldId,entry_id:'entry-1',changes:{expected_version:1,amount_cents:1234}};
+ const rebased={...original,request_id:newId,changes:{...original.changes,expected_version:2}};
+ await f.queue.enqueuePending(owner,'household_update','A',original);
+ f.setSecretDeleteFailureKey('pending_'+oldId);
+ await assert.rejects(()=>f.queue.replacePending(owner,oldId,'household_update','A',rebased));
+ assert.equal(f.rows.has(oldId),false);
+ assert.equal(f.rows.has(newId),true);
+ assert.equal(f.cleanup.get(oldId)?.owner,owner);
+ const after=f.restart();
+ after.api.getSyncReceipts=async()=>({acknowledged:[]});
+ after.setSnapshot({snapshot_version:1,households:[],shared_entries:[],personal_entries:[]});
+ const result=await after.queue.syncPending(owner,after.api);
+ assert.equal(result.error.kind,'access_preflight');
+ assert.equal(after.cleanup.has(oldId),false);
+ assert.equal(after.secrets.has('pending_'+oldId),false);
+ assert.equal(after.secrets.has('pending_'+newId),true);
+ assert.equal(after.rows.has(newId),true);
 });
