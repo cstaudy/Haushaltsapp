@@ -231,5 +231,11 @@ Stand: 21.11.2026 · **Entwicklungsprototyp; keine Freigabe für echte Finanzdat
 - Wichtiger Folgepunkt: Ein post-commit SecureStore-Löschfehler wird als `replacePending()`-Fehler sichtbar, obwohl der SQLite-Tausch bereits abgeschlossen ist. Aufrufer-/UI-Verhalten auf mehrdeutige Rebase-Ergebnisse prüfen und Queue-Zustand erneut laden.
 - Nächster Schritt: regulären Node-22-Testlauf im Checkout durchführen und anschließend das UI-Verhalten bei mehrdeutigen post-commit Fehlern absichern.
 
+## UI behandelt mehrdeutige Rebase-Ergebnisse (21.11.2026)
+- `mobile/src/SharedHouseholds.js` liest nach `replacePending()`-Fehler die lokale Queue erneut. Wenn die neue Request-ID persistiert ist und die alte fehlt, wird die Konfliktansicht aktualisiert und die Nutzerin/der Nutzer über die noch offene SecureStore-Bereinigung informiert, ohne fälschlich einen gescheiterten Rebase anzunehmen.
+- Neue `mobile/scripts/rebasePostCommitUiWiring.test.mjs` mit zwei statischen UI-Wiring-Checks; **2/2 im isolierten V8-Harness bestanden**. Bestehende 41 Queue-Integrationstests nicht erneut ausgeführt.
+- **NOT_RUN:** reguläre Node-22-Tests, echte Expo-/React-Native-Geräte- und UI-Tests. [Kontenstatus](funktionen/konten.md).
+- Nächster Schritt: `node --test scripts/rebasePostCommitUiWiring.test.mjs scripts/offlineQueueRevocationIntegration.test.mjs` in einem lokalen Checkout mit Node 22 ausführen; anschließend echte post-commit SecureStore-Fehler auf Testgerät prüfen.
+
 ## Nächster Schritt
 Dokumentation und Querverweise abschließend konsolidieren; dann die vollständige Node-/SQLite-/Backend-Suite auf einem verfügbaren Checkout ausführen. GitHub Actions erst nach tatsächlicher Kontingentprüfung und gezielter Workflow-Vereinfachung verwenden.
