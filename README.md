@@ -18,7 +18,7 @@ Klare Trennung von Kontoständen, tatsächlich gebuchten Geldbewegungen, Verpfli
 - Foto-/PDF-Belege an Buchungen; keine automatische Texterkennung.
 - Getrennter lokaler Beispielhaushalt über **Mehr → Demo-Haushalt öffnen**.
 - Vorgangsschlüssel für ausgewählte Buchungen und Umbuchungen; kein vollständiger Duplikatschutz für alle Wege.
-- Automatisierte Cent-Rechen-, Beleg- und Datenbank-Schutzprüfungen in [GitHub Actions](.github/workflows/mobile-unit-tests.yml).
+- Cent-Rechen-, Beleg- und Datenbank-Schutzprüfungen sind als lokale Tests vorhanden; GitHub Actions werden für dieses Projekt nicht verwendet.
 
 ## Ausprobieren
 
@@ -26,7 +26,7 @@ Die **öffentliche, rein statische Beispiel-Demo** ist unter [haushaltsplaner-vo
 
 ## Dokumentation
 
-**Bei jedem Entwicklungsschritt fortschreiben:** [Projektübergabe](docs/UEBERGABE.md) und [Entwicklungsplan](docs/ENTWICKLUNGSPLAN.md). Diese beiden Dateien ermöglichen den direkten Wiedereinstieg in einem neuen Chat.
+**Aktueller Einstieg für jeden neuen Chat:** [Gesamtentwicklungsplan und Chat-Übergabe](docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md). Die [historische Projektübergabe](docs/UEBERGABE.md) und der [historische Entwicklungsplan](docs/ENTWICKLUNGSPLAN.md) bleiben als Referenz erhalten, sind aber nicht der aktuelle Aufgabenstatus.
 
 - [Finanzmodell und Architektur](docs/finanzmodell-und-produktarchitektur.md)
 - [Produktprinzipien und Qualitätskriterien](docs/produktprinzipien-und-qualitaetskriterien.md)
@@ -40,3 +40,19 @@ SQLite-Integrationstests, bestätigter iPhone-Build, geräteübergreifende Synch
 ## Sicherheit
 
 Keine echten Bank- oder Finanzdaten für Tests verwenden. Keine Passwörter, Tokens oder Umgebungsdateien mit Geheimnissen committen.
+
+## Lokale Tests ohne GitHub Actions
+
+Voraussetzung: **Node.js 22 oder neuer** und ein lokaler Checkout des Repository-Branches. Im Verzeichnis `mobile/`:
+
+```bash
+npm run test:cleanup  # Vier Node-Suiten: Audit, Recheck, SQLite und asynchroner Inventurleser
+npm run test:all      # Vollständiger bestehender Backend-/Mobile-Testläufer
+```
+
+Die Testläufe sind lokal und starten keine GitHub Actions. `test:cleanup` verwendet `node:sqlite` und **keine** Expo-SQLite-Gerätelaufzeit. Ein erfolgreicher Node-Testlauf ist deshalb noch keine Smartphone-Freigabe. Die automatische Löschung lokaler Dokumente nach 30 Tagen ist weiterhin deaktiviert.
+
+
+## Schreibgeschützte GitHub-Hygieneprüfung
+
+Mit Node.js 22+ im vollständigen Checkout: `node scripts/audit-repository-hygiene.cjs > hygiene-report.json`. Das Skript listet byteidentische Dateien anhand SHA-256 und die größten Textdokumente; es löscht nichts. Der Bericht allein beweist **nicht**, dass Duplikate ungenutzt sind. Vor einer Bereinigung Aufrufer, Restore-Kompatibilität und Tests prüfen. Die JSON-Ausgabe lokal behalten und nicht ungeprüft committen.

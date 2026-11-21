@@ -1,0 +1,61 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {resolve,dirname} from 'node:path';
+import {fileURLToPath} from 'node:url';
+const app=readFileSync(resolve(dirname(fileURLToPath(import.meta.url)),'../App.js'),'utf8');
+const start=app.indexOf('async function refresh(){');
+const end=app.indexOf('useEffect(()=>{if(ready)refresh()',start);
+const refresh=app.slice(start,end);
+const guarded=['Report','Comparison','Detail','Accounts','Costs','Loans','SavingsGoals','SavingsHistory','StoredDocuments','ReceiptExpenses','BookingJournal','AccountBookingLinks','AccountTransfers','BalanceAdjustments','JointPlan','MyJointAmount','PartnerJointAmount','ModuleChoices'];
+test('refresh uses a generation-checked setter for every household data surface',()=>{
+ assert.ok(start>=0&&end>start);
+ assert.match(refresh,/const reportGeneration=\+\+reportGenerationRef\.current/);
+ assert.match(refresh,/const updateIfCurrent=\(setter,value\)=>\{if\(reportGeneration===reportGenerationRef\.current\)setter\(value\)\}/);
+ for(const name of guarded){
+  assert.match(refresh,new RegExp('updateIfCurrent\\(set'+name+'\\,'));
+  assert.doesNotMatch(refresh,new RegExp('(?<!updateIfCurrent\\()set'+name+'\\('));
+ }
+});
+test('household switching invalidates pending refresh before changing selection',()=>{
+ assert.match(app,/reportGenerationRef\.current\+\+;[\s\S]*?setReport\(null\);[\s\S]*?setHousehold\(next\)/);
+});
+test('old failed requests cannot show a misleading alert',()=>{
+ assert.match(refresh,/catch\(e\)\{if\(reportGeneration===reportGenerationRef\.current\)Alert\.alert\('Auswertung',e\.message\)\}/);
+});
+
+test('household switch clears prior financial surfaces before selecting the next household',()=>{
+ const start=app.indexOf('function changeHousehold(next)');
+ const end=app.indexOf('function navigate(next)',start);
+ const change=app.slice(start,end);
+ const reset={Report:'null',Comparison:'null',Detail:"'standard'",Accounts:'[]',Costs:'[]',Loans:'[]',SavingsGoals:'[]',SavingsHistory:'[]',StoredDocuments:'[]',ReceiptExpenses:'[]',BookingJournal:'[]',AccountBookingLinks:'[]',AccountTransfers:'[]',BalanceAdjustments:'[]',JointPlan:'null',MyJointAmount:"''",PartnerJointAmount:"''",ModuleChoices:'{}',VoiceQueryMetric:'null',SharedDraft:'null',DocumentPreview:'null'};
+ assert.ok(start>=0&&end>start);
+ for(const [name,value] of Object.entries(reset)){
+  const statement='set'+name+'('+value+');';
+  assert.ok(change.includes(statement),'missing reset: '+statement);
+  assert.ok(change.indexOf(statement)<change.indexOf('setHousehold(next)'),'reset must precede switch: '+statement);
+ }
+});
+
+test('household switch discards selected IDs, unfinished drafts and opens neutral overview',()=>{
+ const start=app.indexOf('function changeHousehold(next)');
+ const end=app.indexOf('function navigate(next)',start);
+ const change=app.slice(start,end);
+ const reset=["resetEntryOperation();","resetTransferOperation();","setEntryAccount('none');","setEntryReceipt(null);","setMerchant(null);","setSearch('');","setAmount('');","setDescription('');","setEntryDate(date());","setTransferFrom('none');","setTransferTo('none');","setTransferAmount('');","setTransferNote('');","setSavingsSelected(null);","setSavingsSource('manual');","setSavingsDeposit('');","setDocumentEntry('none');","setPickedDocument(null);","setEditingAccount(null);","setEditingCost(null);","setEditingLoan(null);","setPage('overview');"];
+ assert.ok(start>=0&&end>start);
+ for(const statement of reset){
+  assert.ok(change.includes(statement),'missing reset: '+statement);
+  assert.ok(change.indexOf(statement)<change.indexOf('setHousehold(next)'),'reset after household switch: '+statement);
+ }
+});
+
+test('household switch is blocked during an active booking or transfer write',()=>{
+ const start=app.indexOf('function changeHousehold(next)');
+ const end=app.indexOf('function navigate(next)',start);
+ const change=app.slice(start,end);
+ assert.match(change,/if\(next===household\)return/);
+ assert.match(change,/if\(entrySavingRef\.current\|\|transferSavingRef\.current\)\{/);
+ assert.match(change,/Eine Buchung oder Umbuchung wird noch gespeichert/);
+ assert.ok(change.indexOf('if(entrySavingRef.current||transferSavingRef.current)')<change.indexOf('resetEntryOperation()'));
+ assert.ok(change.indexOf('if(entrySavingRef.current||transferSavingRef.current)')<change.indexOf('setHousehold(next)'));
+});

@@ -2,6 +2,11 @@
 // This does not encrypt the app's other SQLite databases or the backend.
 import * as SQLite from 'expo-sqlite';
 import * as SecureStore from 'expo-secure-store';
+import {planPendingConflicts} from './phase2ConflictPlanner.mjs';
+import {assertSafeManualRebase} from './phase2ManualRebaseGuard.mjs';
+import {dependentMutationIds} from './phase2ReplayDependencies.mjs';
+import {blockReplayAtConflict} from './phase2ReplayConflictOrder.mjs';
+import {assertSameRebasedChange} from './phase2RebasePayloadGuard.mjs';
 let connection;
 const activeSyncs=new Map();
 const activeReplacements=new Set();
@@ -22,10 +27,11 @@ async function waitForOwner(owner){
 }
 
 const secretKey=id=>'pending_'+id; // Preserve the full request ID; no key collisions from normalization.
-async function readPayload(row){
+async function readPayload(row,{readOnly=false}={}){
  const key=secretKey(row.id);
  let secret=await SecureStore.getItemAsync(key);
  if(!secret&&row.payload){
+  if(readOnly)throw new Error('Ältere Offline-Buchung muss zuerst sicher übernommen werden; keine Prüfung möglich');
   // Upgrade legacy development entries: secure write first, then erase plaintext.
   await SecureStore.setItemAsync(key,row.payload);
   await (await db()).runAsync("UPDATE pending SET payload='' WHERE id=? AND owner=? AND payload<>''",row.id,row.owner);
@@ -104,9 +110,21 @@ export async function replacePending(owner,oldId,kind,householdId,payload){
  activeReplacements.add(owner);
  try{
  const d=await db();
+ // Check dependent operations while holding the same owner lock as replay and enqueue.
+ // UI-only validation is not sufficient: the queue may change while fetching a snapshot.
+ assertSafeManualRebase(await listPending(owner),oldId);
  if(!/^[A-Za-z0-9_-]{16,100}$/.test(payload.request_id||'')||payload.request_id===oldId)throw new Error('Ungültige neue Buchungskennung');
  const original=await d.getFirstAsync('SELECT * FROM pending WHERE id=? AND owner=?',oldId,owner);
  if(!original||original.kind!==kind||original.household_id!==(householdId||null))throw new Error('Ursprünglicher Auftrag nicht mehr vorhanden');
+ const oldPayload=await readPayload(original);
+ // A rebase may update the expected version, but must never silently redirect
+ // an approved edit to another entry or turn it into a different operation.
+ if(!['personal_update','household_update'].includes(kind)||!payload||typeof payload!=='object'||Array.isArray(payload)||
+    typeof payload.entry_id!=='string'||payload.entry_id!==oldPayload.entry_id||
+    !payload.changes||typeof payload.changes!=='object'||Array.isArray(payload.changes)||
+    !Number.isSafeInteger(payload.changes.expected_version)||payload.changes.expected_version<1)
+  throw new Error('Neuvormerkung darf Buchungsziel und Änderungstyp nicht verändern');
+ assertSameRebasedChange(oldPayload,payload);
  if(await d.getFirstAsync('SELECT id FROM pending WHERE id=?',payload.request_id))throw new Error('Neue Buchungskennung bereits vergeben');
  await SecureStore.setItemAsync(secretKey(payload.request_id),JSON.stringify(payload));
  // All pending metadata changes are atomic, including across app restarts.
@@ -121,9 +139,26 @@ export async function replacePending(owner,oldId,kind,householdId,payload){
  await SecureStore.deleteItemAsync(secretKey(oldId)).catch(()=>{});
  }finally{activeReplacements.delete(owner);notifyOwnerIdle(owner)}
 }
-export async function listPending(owner){const d=await db();const rows=await d.getAllAsync('SELECT * FROM pending WHERE owner=? ORDER BY created_at,id',owner);return Promise.all(rows.map(async r=>({...r,payload:await readPayload(r)})))}
+export async function listPending(owner,{readOnly=false}={}){const d=await db();const rows=await d.getAllAsync('SELECT * FROM pending WHERE owner=? ORDER BY created_at,id',owner);return Promise.all(rows.map(async r=>({...r,payload:await readPayload(r,{readOnly})})))}
 export async function removePending(owner,id){const d=await db();const result=await d.runAsync('DELETE FROM pending WHERE owner=? AND id=?',owner,id);await d.runAsync('DELETE FROM pending_conflicts WHERE owner=? AND request_id=?',owner,id);if(result.changes)await SecureStore.deleteItemAsync(secretKey(id)).catch(()=>{});}
 // Metadata only: safe to display an offline count without decrypting financial payloads.
+// Phase 2: atomic, read-only conflict review of the current outbox.
+// Reserve the existing per-owner lock before any async SQLite/SecureStore access.
+// This does not acknowledge, rebase, discard, or transmit any pending request.
+export async function reviewPendingConflicts(owner,snapshot){
+ if(typeof owner!=='string'||!owner.trim())throw new Error('Angemeldetes Konto fehlt');
+ if(activeSyncs.has(owner)||activeReplacements.has(owner))throw new Error('Synchronisierung oder Bearbeitung läuft. Bitte danach erneut versuchen.');
+ activeReplacements.add(owner);
+ try{
+  // A read-only review must not recover staging markers or alter SQLite/SecureStore.
+  // An incomplete staged write means the visible queue may be incomplete: fail closed.
+  if(await SecureStore.getItemAsync(stagingKey(owner)))throw new Error('Offline-Vormerkung muss zuerst wiederhergestellt werden; keine Prüfung möglich');
+  const pending=await listPending(owner,{readOnly:true});
+  const review=planPendingConflicts(snapshot,pending);
+  // Do not expose decrypted payloads or personal transaction details to the UI.
+  return {mode:review.mode,decisions:review.decisions,ready:review.ready,conflicts:review.conflicts,blocked:review.blocked,pending:pending.length};
+ }finally{activeReplacements.delete(owner);notifyOwnerIdle(owner)}
+}
 export async function countPending(owner){const d=await db();const row=await d.getFirstAsync('SELECT COUNT(*) AS total FROM pending WHERE owner=?',owner);return row?.total||0;}
 export async function listSyncConflicts(owner){
  const d=await db();
@@ -140,7 +175,7 @@ export async function discardPending(owner,id){
   const existing=await d.getFirstAsync('SELECT id FROM pending WHERE id=? AND owner=?',id,owner);
   if(!existing)throw new Error('Der offene Auftrag ist nicht mehr vorhanden');
   await removePending(owner,id);
- }finally{activeReplacements.delete(owner)}
+ }finally{activeReplacements.delete(owner);notifyOwnerIdle(owner)}
 }
 export async function syncPending(owner,api){
  // Share an in-flight promise for the same account to avoid concurrent replay.
@@ -158,14 +193,25 @@ export async function syncPending(owner,api){
   const conflicts=await listSyncConflicts(owner);
   const knownConflicts=new Set(conflicts.map(issue=>issue.request_id));
   const blockedEntries=new Set();
-  for(const item of pending){if(knownConflicts.has(item.id)&&item.payload.entry_id){
-   const prefix=item.kind.startsWith('personal')?'personal:':'household:'+(item.household_id||'')+':';
-   blockedEntries.add(prefix+item.payload.entry_id);
-  }}
+  // Record every queued mutation's original position. A later edit/delete of
+  // the same entry must not replay automatically after an earlier write changes
+  // its server version (even when that earlier write succeeded in this run).
+  const seenMutations=new Set();
+  // Never pre-block an entry because a LATER queued mutation is in conflict.
+  // Only a conflict already encountered in queue order may block successors.
   for(const item of pending){
    const target=item.kind.startsWith('personal')?'personal:':'household:'+(item.household_id||'')+':';
    const entryKey=item.payload.entry_id?target+item.payload.entry_id:null;
-   if(knownConflicts.has(item.id)||(entryKey&&blockedEntries.has(entryKey)))continue;
+   const mutation=['personal_update','personal_delete','household_update','household_delete'].includes(item.kind);
+   if(mutation&&entryKey){
+    if(seenMutations.has(entryKey)&&!knownConflicts.has(item.id)){
+     await (await db()).runAsync('INSERT OR IGNORE INTO pending_conflicts(request_id,owner,kind) VALUES(?,?,?)',item.id,owner,item.kind);
+     knownConflicts.add(item.id);
+     conflicts.push({status:409,request_id:item.id,kind:item.kind,message:'Frühere Offline-Änderung derselben Buchung zuerst klären'});
+    }
+    seenMutations.add(entryKey);
+   }
+   if(blockReplayAtConflict(item,entryKey,knownConflicts,blockedEntries))continue;
    try{
     if(item.kind==='personal')await api.addPersonalEntry(item.payload);
     else if(item.kind==='household')await api.addHouseholdEntry(item.household_id,item.payload);
@@ -193,7 +239,7 @@ export async function syncPending(owner,api){
   return {sent,remaining:pending.length-sent,conflicts,error:conflicts[0]||null};
  })();
  activeSyncs.set(owner,task);
- try{return await task}finally{activeSyncs.delete(owner)}
+ try{return await task}finally{activeSyncs.delete(owner);notifyOwnerIdle(owner)}
 }
 
 export async function reconcilePending(owner,personalEntries,householdEntriesById){
@@ -214,7 +260,7 @@ export async function reconcilePending(owner,personalEntries,householdEntriesByI
   }
  }
  return acknowledged;
- }finally{activeReplacements.delete(owner)}
+ }finally{activeReplacements.delete(owner);notifyOwnerIdle(owner)}
 }
 
 async function reconcileReceiptsUnlocked(owner,api){
@@ -222,6 +268,12 @@ async function reconcileReceiptsUnlocked(owner,api){
  // Recover committed writes whose HTTP response was lost (including PATCH and DELETE).
  // Only the authenticated user's committed request IDs are acknowledged by the server.
  const pending=await listPending(owner);
+ // Preserve dependency history BEFORE removing receipts. Otherwise an earlier
+ // committed update disappears and its later stale update can replay on restart.
+ const dependent=new Set(dependentMutationIds(pending));
+ for(const item of pending){if(dependent.has(item.id)){
+  await (await db()).runAsync('INSERT OR IGNORE INTO pending_conflicts(request_id,owner,kind) VALUES(?,?,?)',item.id,owner,item.kind);
+ }}
  let acknowledged=0;
  for(let offset=0;offset<pending.length;offset+=100){
   const batch=pending.slice(offset,offset+100);
@@ -246,5 +298,5 @@ export async function reconcileReceipts(owner,api){
  if(activeSyncs.has(owner)||activeReplacements.has(owner))throw new Error('Synchronisierung oder Bearbeitung läuft. Bitte danach erneut versuchen.');
  const task=reconcileReceiptsUnlocked(owner,api);
  activeSyncs.set(owner,task);
- try{return await task}finally{activeSyncs.delete(owner)}
+ try{return await task}finally{activeSyncs.delete(owner);notifyOwnerIdle(owner)}
 }

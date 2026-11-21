@@ -2,6 +2,18 @@
 
 Node.js 22+ (eingebaute `node:sqlite`-Datenbank, keine zusätzlichen npm-Abhängigkeiten).
 
+## Phase-2-Tests ohne GitHub Actions
+
+Mit vollständigem Checkout und Node.js 22+ vom Repository-Stammverzeichnis aus:
+
+```bash
+node backend/phase2-check.cjs
+```
+
+Der Starter führt alle zehn Backend-HTTP-/SQLite-Tests und dreizehn mobile Phase-2-/Phase-3-Node-Vertragstestdateien aus, ohne GitHub Actions, zusätzliche npm-Pakete oder Produktivzugriff. Jeder Backend-Test verwendet eine eigene temporäre SQLite-Datei. Ein Exitcode ungleich 0 bedeutet, dass die Prüfung **nicht bestanden** ist. Die Geräteabnahme und Sicherheitsfreigabe bleiben separat nötig.
+
+Siehe `docs/PHASE2-ABSCHLUSS-PHASE3-START.md` für Freigabegates und den priorisierten Phase-3-Startplan.
+
 ## Lokal starten
 
 ```bash

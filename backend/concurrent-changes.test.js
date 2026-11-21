@@ -39,9 +39,59 @@ test('two devices: stale edits and deletes never overwrite newer versions; retri
    const rebased={request_id:id(),expected_version:2,amount_cents:3000};
    assert.equal((await call('PATCH',endpoint,deviceB,rebased)).status,200,'explicitly rebased change accepted');
    assert.equal((await call('PATCH',endpoint,deviceB,rebased)).status,200,'rebase retry is idempotent');
-   const deletion={request_id:id(),expected_version:3};
-   assert.equal((await call('POST',endpoint+'/delete',deviceA,deletion)).status,200);
-   assert.equal((await call('POST',endpoint+'/delete',deviceA,deletion)).status,200,'lost delete response safe to retry');
+   // Backward compatibility remains explicit when strict mode is disabled.
+   // Use a separate entry so the concurrent versioned-delete scenario stays intact.
+   const legacyCreateKey=id();
+   const legacyMade=await call('POST',url,deviceA,{
+    request_id:legacyCreateKey,amount_cents:1111,booked_on:'2026-11-19',merchant:'Legacy compatibility',
+    ...(kind==='shared'?{visibility:'shared'}:{})
+   });
+   assert.equal(legacyMade.status,201);
+   const previousLegacyFlag=process.env.PHASE2_REQUIRE_VERSIONED_DELETES;
+   process.env.PHASE2_REQUIRE_VERSIONED_DELETES='0';
+   try{
+    assert.equal((await call('DELETE',url+'/'+legacyMade.data.id,deviceA)).status,200,'legacy DELETE stays compatible when strict mode is off');
+    assert.equal((await call('DELETE',url+'/'+legacyMade.data.id,deviceA)).status,404,'legacy DELETE is not idempotent when strict mode is off');
+   }finally{
+    if(previousLegacyFlag===undefined)delete process.env.PHASE2_REQUIRE_VERSIONED_DELETES;
+    else process.env.PHASE2_REQUIRE_VERSIONED_DELETES=previousLegacyFlag;
+   }
+   entries=(await call('GET',listing,deviceB)).data;
+   assert.equal(entries.some(e=>e.id===legacyMade.data.id),false,'legacy compatibility deletion removed only its target');
+   assert.equal(entries.find(e=>e.id===entryId).version,3,'legacy compatibility deletion did not change concurrent entry');
+   const legacyReceipts=await call('POST','/sync/receipts',deviceB,{request_ids:[legacyCreateKey]});
+   assert.equal(legacyReceipts.status,200);
+   assert.deepEqual(legacyReceipts.data.acknowledged,[legacyCreateKey],'creation receipt survives legacy deletion for second device');
+   // Optional Phase-2 strict mode rejects both legacy direct DELETE routes.
+   // Versioned POST /delete remains available in the same mode.
+   const previousStrict=process.env.PHASE2_REQUIRE_VERSIONED_DELETES;
+   process.env.PHASE2_REQUIRE_VERSIONED_DELETES='1';
+   try{
+    assert.equal((await call('DELETE',endpoint,deviceA)).status,409,'unversioned legacy DELETE must be rejected');
+    entries=(await call('GET',listing,deviceB)).data;
+    assert.equal(entries.find(e=>e.id===entryId).amount_cents,3000,'rejected legacy DELETE must preserve data');
+    assert.equal(entries.find(e=>e.id===entryId).version,3,'rejected legacy DELETE must preserve version');
+    const staleStrictDelete={request_id:id(),expected_version:2};
+    assert.equal((await call('POST',endpoint+'/delete',deviceB,staleStrictDelete)).status,409,'strict mode still rejects stale versioned deletes');
+    entries=(await call('GET',listing,deviceA)).data;
+    assert.equal(entries.find(e=>e.id===entryId).version,3,'stale strict-mode delete must not change version');
+    assert.deepEqual((await call('POST','/sync/receipts',deviceB,{request_ids:[staleStrictDelete.request_id]})).data.acknowledged,[],'rejected strict-mode delete has no success receipt for the same account');
+    const deletion={request_id:id(),expected_version:3};
+    assert.equal((await call('POST',endpoint+'/delete',deviceA,deletion)).status,200,'versioned delete works with strict mode enabled');
+    assert.equal((await call('POST',endpoint+'/delete',deviceA,deletion)).status,200,'lost delete response safe to retry in strict mode');
+    assert.equal((await call('POST',endpoint+'/delete',deviceA,{...deletion,expected_version:2})).status,409,'reused delete request ID cannot change expected version');
+    const receipts=await call('POST','/sync/receipts',deviceA,{
+     request_ids:[staleStrictDelete.request_id,deletion.request_id]
+    });
+    assert.equal(receipts.status,200);
+    assert.deepEqual(receipts.data.acknowledged,[deletion.request_id],'only committed strict-mode delete has a receipt');
+    const secondSessionReceipts=await call('POST','/sync/receipts',deviceB,{request_ids:[staleStrictDelete.request_id,deletion.request_id]});
+    assert.equal(secondSessionReceipts.status,200);
+    assert.deepEqual(secondSessionReceipts.data.acknowledged,[deletion.request_id],'both sessions of same account see only committed delete receipt');
+   }finally{
+    if(previousStrict===undefined)delete process.env.PHASE2_REQUIRE_VERSIONED_DELETES;
+    else process.env.PHASE2_REQUIRE_VERSIONED_DELETES=previousStrict;
+   }
    assert.equal((await call('PATCH',endpoint,deviceB,{request_id:id(),expected_version:3,amount_cents:7000})).status,404);
    entries=(await call('GET',listing,deviceB)).data;
    assert.equal(entries.some(e=>e.id===entryId),false,'deleted entry never reappears');

@@ -1,9 +1,15 @@
+import {ALL_RETENTION_PATHS_SQL} from './phase3RetentionInventoryQuery.mjs';
+import {readCleanupAuditRows} from './phase3CleanupAuditRead.mjs';
+import {hasValidCleanupFileMetadata} from './phase3CleanupFileMetadata.mjs';
+import {verifiedRestoreHash} from './phase3VerifiedRestoreHash.mjs';
+import {sameRetentionSnapshot} from './phase3RetentionSnapshot.mjs';
 import {checkedBalanceChange} from './moneyRules';
+import {localDateKey} from './localDateKey.mjs';
 import * as SQLite from 'expo-sqlite';
 let dbPromise;
 export const getDb=()=>dbPromise||(dbPromise=SQLite.openDatabaseAsync('haushaltsplaner.db'));
-const today=()=>new Date().toISOString().slice(0,10);
-const iso=d=>d.toISOString().slice(0,10);
+const today=()=>localDateKey();
+const iso=localDateKey;
 const startOf=(period)=>{const d=new Date();d.setHours(0,0,0,0);if(period==='month')d.setDate(1);else d.setDate(d.getDate()-({week:6,two_weeks:13,four_weeks:27}[period]||6));return iso(d)};
 const endOf=()=>{const d=new Date();d.setDate(d.getDate()+1);return iso(d)};
 export async function initDatabase(){const db=await getDb();await db.execAsync(`PRAGMA foreign_keys=ON;
@@ -166,10 +172,153 @@ export async function listAllSavingsDeposits(householdId){const db=await ensureS
 
 
 // Dokument-Metadaten; Dateiinhalte werden im privaten App-Dateiverzeichnis gespeichert.
-async function ensureDocumentsTable(){const db=await getDb();await db.execAsync("CREATE TABLE IF NOT EXISTS local_documents(id INTEGER PRIMARY KEY,household_id INTEGER NOT NULL,name TEXT NOT NULL,mime_type TEXT NOT NULL,document_type TEXT NOT NULL,relative_path TEXT NOT NULL,created_on TEXT NOT NULL,entry_id INTEGER)");return db}
+async function ensureDocumentsTable(){const db=await getDb();await db.execAsync("CREATE TABLE IF NOT EXISTS local_documents(id INTEGER PRIMARY KEY,household_id INTEGER NOT NULL,name TEXT NOT NULL,mime_type TEXT NOT NULL,document_type TEXT NOT NULL,relative_path TEXT NOT NULL,created_on TEXT NOT NULL,entry_id INTEGER)");const columns=await db.getAllAsync('PRAGMA table_info(local_documents)');if(!columns.some(column=>column.name==='sha256'))await db.execAsync('ALTER TABLE local_documents ADD COLUMN sha256 TEXT');return db}
 export async function listLocalDocuments(householdId){const db=await ensureDocumentsTable();return db.getAllAsync('SELECT * FROM local_documents WHERE household_id=? ORDER BY id DESC',householdId)}
-export async function addLocalDocument(householdId,name,mimeType,documentType,relativePath,entryId=null){if(!name?.trim()||!relativePath?.trim()||!['application/pdf','image/jpeg','image/png'].includes(mimeType))throw Error('Dokument ungültig');const db=await ensureDocumentsTable();if(entryId!=null){const entry=await db.getFirstAsync('SELECT id FROM entries WHERE id=? AND household_id=?',entryId,householdId);if(!entry)throw Error('Buchung nicht gefunden')}return db.runAsync("INSERT INTO local_documents(household_id,name,mime_type,document_type,relative_path,created_on,entry_id) VALUES(?,?,?,?,?,date('now'),?)",householdId,name.trim(),mimeType,documentType,relativePath,entryId)}
-export async function deleteLocalDocument(householdId,id){const db=await ensureDocumentsTable();return db.runAsync('DELETE FROM local_documents WHERE household_id=? AND id=?',householdId,id)}
+export async function addLocalDocument(householdId,name,mimeType,documentType,relativePath,entryId=null,sha256=null){
+ if(!Number.isSafeInteger(householdId)||householdId<=0||!name?.trim()||!relativePath?.trim()||!['application/pdf','image/jpeg','image/png'].includes(mimeType))throw Error('Dokument ungültig');
+ if(sha256!==null&&!/^[a-f0-9]{64}$/.test(sha256))throw Error('Ungültige Dokument-Prüfsumme');
+ const db=await ensureDocumentsTable();
+ await ensureLocalCleanupJournal(db);
+ let result;
+ await db.withExclusiveTransactionAsync(async tx=>{
+  const pending=await tx.getFirstAsync('SELECT id FROM local_cleanup_journal WHERE relative_path=? LIMIT 1',relativePath);
+  if(pending)throw Error('Datei ist für Bereinigung vorgemerkt');
+  if(entryId!=null){
+   const entry=await tx.getFirstAsync('SELECT id FROM entries WHERE id=? AND household_id=?',entryId,householdId);
+   if(!entry)throw Error('Buchung nicht gefunden');
+  }
+  result=await tx.runAsync("INSERT INTO local_documents(household_id,name,mime_type,document_type,relative_path,created_on,entry_id,sha256) VALUES(?,?,?,?,?,date('now'),?,?)",householdId,name.trim(),mimeType,documentType,relativePath,entryId,sha256);
+ });
+ return result;
+}
+async function ensureLocalDocumentRetentionTable(db){
+ await db.execAsync("CREATE TABLE IF NOT EXISTS local_document_retention(id INTEGER PRIMARY KEY,household_id INTEGER NOT NULL,relative_path TEXT NOT NULL,removed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,UNIQUE(household_id,relative_path))");
+ const columns=await db.getAllAsync('PRAGMA table_info(local_document_retention)');
+ for(const [column,type] of [['document_name','TEXT'],['mime_type','TEXT'],['document_type','TEXT'],['entry_id','INTEGER'],['sha256','TEXT']]){
+  if(!columns.some(c=>c.name===column))await db.execAsync('ALTER TABLE local_document_retention ADD COLUMN '+column+' '+type);
+ }
+}
+// Durable cleanup intent only. No file is moved or deleted by these functions.
+async function ensureLocalCleanupJournal(db){
+ await db.execAsync("CREATE TABLE IF NOT EXISTS local_cleanup_journal(id INTEGER PRIMARY KEY,household_id INTEGER NOT NULL,relative_path TEXT NOT NULL,removed_at TEXT NOT NULL,sha256 TEXT,state TEXT NOT NULL CHECK(state IN ('planned','quarantined','purged')),created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,UNIQUE(household_id,relative_path))");
+ const columns=await db.getAllAsync('PRAGMA table_info(local_cleanup_journal)');
+ for(const [column,type] of [['document_name','TEXT'],['mime_type','TEXT'],['document_type','TEXT'],['entry_id','INTEGER'],['snapshot_complete','INTEGER NOT NULL DEFAULT 0']]){
+  if(!columns.some(c=>c.name===column))await db.execAsync('ALTER TABLE local_cleanup_journal ADD COLUMN '+column+' '+type);
+ }
+}
+export async function listLocalCleanupJournal(householdId){
+ if(!Number.isSafeInteger(householdId)||householdId<=0)throw Error('Ungültiger Haushalt');
+ const db=await ensureDocumentsTable();
+ await ensureLocalCleanupJournal(db);
+ return db.getAllAsync('SELECT id,household_id,relative_path,removed_at,sha256,document_name,mime_type,document_type,entry_id,snapshot_complete,state,created_at FROM local_cleanup_journal WHERE household_id=? ORDER BY id',householdId);
+}
+// One consistent, read-only SQLite snapshot for the crash-recovery audit.
+// This deliberately returns references and journal rows across all households,
+// because a file path can be shared even when the UI is scoped to one household.
+export async function readLocalCleanupAuditInventory(householdId){
+ if(!Number.isSafeInteger(householdId)||householdId<=0)throw Error('Ungültiger Haushalt');
+ const db=await ensureDocumentsTable();
+ await ensureLocalDocumentRetentionTable(db);
+ await ensureLocalCleanupJournal(db);
+ let inventory;
+ await db.withExclusiveTransactionAsync(async tx=>{
+  inventory=await readCleanupAuditRows(tx,householdId);
+ });
+ return inventory;
+}
+export async function planLocalCleanup(householdId,relativePath,expectedSnapshot){
+ if(!Number.isSafeInteger(householdId)||householdId<=0||typeof relativePath!=='string'||!/^([1-9]\d*)_\d+_[a-z0-9]{6,40}\.(?:pdf|jpg|png)$/.test(relativePath)||!relativePath.startsWith(householdId+'_'))
+  throw Error('Ungültiger Bereinigungspfad');
+ const db=await ensureDocumentsTable();
+ await ensureLocalDocumentRetentionTable(db);
+ await ensureLocalCleanupJournal(db);
+ await db.withExclusiveTransactionAsync(async tx=>{
+  const retention=await tx.getFirstAsync('SELECT household_id,relative_path,removed_at,document_name,mime_type,document_type,entry_id,sha256 FROM local_document_retention WHERE household_id=? AND relative_path=?',householdId,relativePath);
+  if(!sameRetentionSnapshot(retention,expectedSnapshot))throw Error('Aufbewahrungsdaten wurden verändert');
+  if(!hasValidCleanupFileMetadata(relativePath,retention.sha256,retention.mime_type))
+   throw Error('Ungültige Prüfsumme oder Dateityp für Bereinigung');
+  // A path collision across households must be rejected at planning time,
+  // not only discovered later by the read-only recovery audit.
+  const pathOwners=await tx.getAllAsync('SELECT household_id FROM local_document_retention WHERE relative_path=?',relativePath);
+  if(pathOwners.length!==1||pathOwners[0].household_id!==householdId)
+   throw Error('Mehrdeutige haushaltsübergreifende Aufbewahrungsdaten');
+
+  const timestamp=typeof retention.removed_at==='string'&&/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(retention.removed_at)?Date.parse(retention.removed_at.replace(' ','T')+'Z'):NaN;
+  if(!Number.isFinite(timestamp)||new Date(timestamp).toISOString().slice(0,19).replace('T',' ')!==retention.removed_at||timestamp>Date.now()-30*86400000)
+   throw Error('30-Tage-Aufbewahrung noch nicht sicher abgelaufen');
+  const reference=await tx.getFirstAsync('SELECT id FROM local_documents WHERE relative_path=? LIMIT 1',relativePath);
+  if(reference)throw Error('Datei wird weiterhin verwendet');
+  const existing=await tx.getFirstAsync('SELECT id FROM local_cleanup_journal WHERE relative_path=? LIMIT 1',relativePath);
+  if(existing)throw Error('Bereinigung ist bereits vorgemerkt');
+  await tx.runAsync("INSERT INTO local_cleanup_journal(household_id,relative_path,removed_at,sha256,document_name,mime_type,document_type,entry_id,snapshot_complete,state) VALUES(?,?,?,?,?,?,?,?,1,'planned')",householdId,relativePath,retention.removed_at,retention.sha256,retention.document_name,retention.mime_type,retention.document_type,retention.entry_id);
+ });
+ return {state:'planned',read_only_file:true};
+}
+export async function deleteLocalDocument(householdId,id){
+ const db=await ensureDocumentsTable();
+ await ensureLocalDocumentRetentionTable(db);
+ let removed=false;
+ await db.withExclusiveTransactionAsync(async tx=>{
+  const document=await tx.getFirstAsync('SELECT relative_path,name,mime_type,document_type,entry_id,sha256 FROM local_documents WHERE id=? AND household_id=?',id,householdId);
+  if(!document)return;
+  const result=await tx.runAsync('DELETE FROM local_documents WHERE id=? AND household_id=?',id,householdId);
+  if(result.changes!==1)throw Error('Dokument konnte nicht entfernt werden');
+  // A file shared by another document is still active: never start its cleanup clock.
+  const stillUsed=await tx.getFirstAsync('SELECT id FROM local_documents WHERE relative_path=? LIMIT 1',document.relative_path);
+  if(!stillUsed){
+   await tx.runAsync("INSERT INTO local_document_retention(household_id,relative_path,removed_at,document_name,mime_type,document_type,entry_id,sha256) VALUES(?,?,CURRENT_TIMESTAMP,?,?,?,?,?) ON CONFLICT(household_id,relative_path) DO UPDATE SET removed_at=CURRENT_TIMESTAMP,document_name=excluded.document_name,mime_type=excluded.mime_type,document_type=excluded.document_type,entry_id=excluded.entry_id,sha256=excluded.sha256",householdId,document.relative_path,document.name,document.mime_type,document.document_type,document.entry_id,document.sha256);
+  }
+  removed=true;
+ });
+ return {changes:removed?1:0};
+}
+export async function listAllLocalDocumentPaths(){
+ const db=await ensureDocumentsTable();
+ return db.getAllAsync('SELECT household_id,relative_path FROM local_documents');
+}
+export async function listAllLocalDocumentRetention(){
+ const db=await ensureDocumentsTable();
+ await ensureLocalDocumentRetentionTable(db);
+ // Read-only global inventory: cross-household path collisions must be visible to the preview.
+ return db.getAllAsync(ALL_RETENTION_PATHS_SQL);
+}
+export async function listLocalDocumentRetention(householdId){
+ const db=await ensureDocumentsTable();
+ await ensureLocalDocumentRetentionTable(db);
+ return db.getAllAsync('SELECT household_id,relative_path,removed_at,document_name,mime_type,document_type,entry_id,sha256 FROM local_document_retention WHERE household_id=? ORDER BY removed_at',householdId);
+}
+export async function getRetainedDocumentForRestore(householdId,relativePath){
+ if(!Number.isSafeInteger(householdId)||householdId<=0||typeof relativePath!=='string'||!/^([1-9]\d*)_\d+_[a-z0-9]{6,40}\.(?:pdf|jpg|png)$/.test(relativePath)||!relativePath.startsWith(householdId+'_'))throw Error('Ungültiger Wiederherstellungspfad');
+ const db=await ensureDocumentsTable();
+ await ensureLocalDocumentRetentionTable(db);
+ return db.getFirstAsync('SELECT household_id,relative_path,removed_at,document_name,mime_type,document_type,entry_id,sha256 FROM local_document_retention WHERE household_id=? AND relative_path=?',householdId,relativePath);
+}
+export async function restoreLocalDocument(householdId,relativePath,expectedSnapshot,verifiedSha256){
+ if(!Number.isSafeInteger(householdId)||householdId<=0||typeof relativePath!=='string'||!/^([1-9]\d*)_\d+_[a-z0-9]{6,40}\.(?:pdf|jpg|png)$/.test(relativePath)||!relativePath.startsWith(householdId+'_'))throw Error('Ungültiger Wiederherstellungspfad');
+ verifiedRestoreHash(expectedSnapshot?.sha256,verifiedSha256);
+ const db=await ensureDocumentsTable();
+ await ensureLocalDocumentRetentionTable(db);
+ await ensureLocalCleanupJournal(db);
+ let restored=false;
+ await db.withExclusiveTransactionAsync(async tx=>{
+  const old=await tx.getFirstAsync('SELECT * FROM local_document_retention WHERE household_id=? AND relative_path=?',householdId,relativePath);
+  if(!sameRetentionSnapshot(old,expectedSnapshot))throw Error('Dokumentdaten wurden zwischen Prüfung und Wiederherstellung geändert');
+  if(!old||!old.document_name||!['application/pdf','image/jpeg','image/png'].includes(old.mime_type)||!['receipt','invoice','insurance','other'].includes(old.document_type))throw Error('Keine wiederherstellbaren Dokumentdaten vorhanden');
+  if(old.sha256!==null&&!/^[a-f0-9]{64}$/.test(old.sha256))throw Error('Ungültige gespeicherte Prüfsumme');
+  if(old.document_name.length>255)throw Error('Dokumentname zu lang');
+  // A planned cleanup is a durable lock: recovery must cancel it before restoring.
+  const pending=await tx.getFirstAsync("SELECT id FROM local_cleanup_journal WHERE relative_path=? AND state IN ('planned','quarantined','purged') LIMIT 1",relativePath);
+  if(pending)throw Error('Datei ist für eine Bereinigung vorgemerkt; zuerst Bereinigung prüfen');
+  const existing=await tx.getFirstAsync('SELECT id FROM local_documents WHERE relative_path=?',relativePath);
+  if(existing)throw Error('Datei ist bereits einem Dokument zugeordnet');
+  let entryId=old.entry_id;
+  if(entryId!==null){const entry=await tx.getFirstAsync('SELECT id FROM entries WHERE id=? AND household_id=?',entryId,householdId);if(!entry)entryId=null}
+  await tx.runAsync("INSERT INTO local_documents(household_id,name,mime_type,document_type,relative_path,created_on,entry_id,sha256) VALUES(?,?,?,?,?,date('now'),?,?)",householdId,old.document_name,old.mime_type,old.document_type,relativePath,entryId,verifiedSha256);
+  await tx.runAsync('DELETE FROM local_document_retention WHERE household_id=? AND relative_path=?',householdId,relativePath);
+  restored=true;
+ });
+ return restored;
+}
 export async function listReceiptExpenses(householdId){const db=await getDb();return db.getAllAsync("SELECT id,booked_on,amount_cents,description FROM entries WHERE household_id=? AND kind='expense' ORDER BY booked_on DESC,id DESC LIMIT 40",householdId)}
 
 
@@ -178,13 +327,17 @@ export async function saveExpenseWithReceipt({householdId,merchantId,amountCents
  if(!Number.isSafeInteger(amountCents)||amountCents<=0||!validReportDate(date))throw Error('Ausgabenbetrag oder Datum ungültig');
  if(!allocations?.length||allocations.some(a=>!Number.isSafeInteger(a.amountCents)||a.amountCents<=0||!Number.isSafeInteger(a.categoryId)||a.categoryId<=0)||!Number.isSafeInteger(allocations.reduce((sum,a)=>sum+a.amountCents,0))||allocations.reduce((sum,a)=>sum+a.amountCents,0)!==amountCents)throw Error('Kategorien müssen dem Gesamtbetrag entsprechen');
  if(!receipt?.name?.trim()||!receipt?.relativePath?.trim()||!['application/pdf','image/jpeg','image/png'].includes(receipt.mimeType))throw Error('Beleg ungültig');
+ if(!/^[a-f0-9]{64}$/.test(receipt.sha256??''))throw Error('Beleg-Prüfsumme fehlt oder ist ungültig');
  const db=await ensureDocumentsTable();
+ await ensureLocalCleanupJournal(db);
  let entryId;
  await db.withExclusiveTransactionAsync(async tx=>{
+  const pending=await tx.getFirstAsync('SELECT id FROM local_cleanup_journal WHERE relative_path=? LIMIT 1',receipt.relativePath);
+  if(pending)throw Error('Beleg ist für Bereinigung vorgemerkt');
   const result=await tx.runAsync("INSERT INTO entries(household_id,kind,merchant_id,amount_cents,booked_on,description) VALUES(?,'expense',?,?,?,?)",householdId,merchantId||null,amountCents,date,description||'');
   entryId=result.lastInsertRowId;
   for(const a of allocations)await tx.runAsync('INSERT INTO allocations(entry_id,category_id,amount_cents) VALUES(?,?,?)',entryId,a.categoryId,a.amountCents);
-  await tx.runAsync("INSERT INTO local_documents(household_id,name,mime_type,document_type,relative_path,created_on,entry_id) VALUES(?,?,?,?,?,date('now'),?)",householdId,receipt.name.trim(),receipt.mimeType,'receipt',receipt.relativePath,entryId);
+  await tx.runAsync("INSERT INTO local_documents(household_id,name,mime_type,document_type,relative_path,created_on,entry_id,sha256) VALUES(?,?,?,?,?,date('now'),?,?)",householdId,receipt.name.trim(),receipt.mimeType,'receipt',receipt.relativePath,entryId,receipt.sha256);
  });
  return entryId;
 }
@@ -223,7 +376,8 @@ export async function saveAccountLinkedBooking({householdId,accountId,kind,amoun
  if(!Number.isSafeInteger(householdId)||householdId<=0||!Number.isSafeInteger(accountId)||accountId<=0||!['income','expense'].includes(kind)||!Number.isSafeInteger(amountCents)||amountCents<=0||!validReportDate(date))throw Error('Buchungsdaten ungültig');
  if(kind==='expense'&&(!Number.isSafeInteger(categoryId)||categoryId<=0))throw Error('Bitte eine gültige Kategorie wählen');
  if(receipt&&(!receipt.name?.trim()||!receipt.relativePath?.trim()||!['application/pdf','image/jpeg','image/png'].includes(receipt.mimeType)))throw Error('Beleg ungültig');
- const db=await ensureAccountBookingTable();let entryId;
+ if(receipt&&!/^[a-f0-9]{64}$/.test(receipt.sha256??''))throw Error('Beleg-Prüfsumme fehlt oder ist ungültig');
+ const db=await ensureAccountBookingTable();await ensureLocalCleanupJournal(db);let entryId;
  const signature=bookingSignature([accountId,kind,amountCents,date,description||'',merchantId||null,categoryId||null,receipt?.relativePath||null]);
  await db.withExclusiveTransactionAsync(async(tx)=>{
   if(operationKey){const existing=await existingOperation(tx,householdId,'account_booking',operationKey,signature);if(existing!==null){entryId=existing;return}}
@@ -234,7 +388,11 @@ export async function saveAccountLinkedBooking({householdId,accountId,kind,amoun
   const entry=await tx.runAsync("INSERT INTO entries(household_id,kind,merchant_id,amount_cents,booked_on,description) VALUES(?,?,?,?,?,?)",householdId,kind,kind==='expense'?(merchantId||null):null,amountCents,date,description||'');
   entryId=entry.lastInsertRowId;
   if(kind==='expense')await tx.runAsync('INSERT INTO allocations(entry_id,category_id,amount_cents) VALUES(?,?,?)',entryId,categoryId,amountCents);
-  if(receipt)await tx.runAsync("INSERT INTO local_documents(household_id,name,mime_type,document_type,relative_path,created_on,entry_id) VALUES(?,?,?,?,?,date('now'),?)",householdId,receipt.name.trim(),receipt.mimeType,'receipt',receipt.relativePath,entryId);
+  if(receipt){
+   const pending=await tx.getFirstAsync('SELECT id FROM local_cleanup_journal WHERE relative_path=? LIMIT 1',receipt.relativePath);
+   if(pending)throw Error('Beleg ist für Bereinigung vorgemerkt');
+  }
+  if(receipt)await tx.runAsync("INSERT INTO local_documents(household_id,name,mime_type,document_type,relative_path,created_on,entry_id,sha256) VALUES(?,?,?,?,?,date('now'),?,?)",householdId,receipt.name.trim(),receipt.mimeType,'receipt',receipt.relativePath,entryId,receipt.sha256);
   await tx.runAsync('INSERT INTO account_booking_links(entry_id,household_id,account_id,delta_cents) VALUES(?,?,?,?)',entryId,householdId,accountId,delta);
   const update=await tx.runAsync('UPDATE financial_accounts SET balance_cents=?,as_of=? WHERE id=? AND household_id=?',next,date,accountId,householdId);
   if(update.changes!==1)throw Error('Kontostand konnte nicht aktualisiert werden');
