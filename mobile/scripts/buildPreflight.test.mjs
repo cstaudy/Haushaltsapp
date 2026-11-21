@@ -143,3 +143,21 @@ test('root-only lockfile cannot masquerade as resolved install',()=>{
   assert.equal(checkBuildReadiness(root,{platform:'android'}).findings[0].status,'BLOCKED');
  }finally{rmSync(root,{recursive:true,force:true});}
 });
+
+test('stale top-level lock metadata blocks even when root package entry matches',()=>{
+ const root=fixture({lock:true,ios:true});
+ try{
+  const path=join(root,'package-lock.json');
+  const lock=JSON.parse(readFileSync(path,'utf8'));
+  lock.version='0.0.1';
+  writeFileSync(path,JSON.stringify(lock));
+  assert.equal(checkBuildReadiness(root,{platform:'android'}).findings[0].status,'BLOCKED');
+  lock.version='0.1.0';
+  lock.name='another-app';
+  writeFileSync(path,JSON.stringify(lock));
+  assert.equal(checkBuildReadiness(root,{platform:'android'}).findings[0].status,'BLOCKED');
+  lock.name='haushaltsapp-start';
+  writeFileSync(path,JSON.stringify(lock));
+  assert.equal(checkBuildReadiness(root,{platform:'android'}).findings[0].status,'PASS');
+ }finally{rmSync(root,{recursive:true,force:true});}
+});
