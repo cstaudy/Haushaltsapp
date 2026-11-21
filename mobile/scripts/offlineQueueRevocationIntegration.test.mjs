@@ -13,7 +13,7 @@ const exported=[...imports.matchAll(/^export (?:async )?function (\w+)/gm)].map(
 const code=imports.replace(/^export /gm,'')+'\n;globalThis.__api={'+exported.join(',')+'};';
 function fixture({rows=new Map(),secrets=new Map(),conflicts=new Map(),cleanup=new Map()}={}){
  let snapshot={snapshot_version:1,households:[{id:'A'}],shared_entries:[{household_id:'A',entries:[]}],personal_entries:[]};
- let writes=0,failPost=null,failDeleteAt=null,deleteAttempts=0,failSecretDeleteKey=null,failSecretSetKey=null,failInsertId=null,failCleanupMarkerDelete=false,heldSecretKey=null,releaseHeldSecret=null,heldSecretStarted=null;
+ let writes=0,failPost=null,failDeleteAt=null,deleteAttempts=0,failSecretDeleteKey=null,failSecretSetKey=null,failInsertId=null,failCleanupMarkerDelete=false,failConflictDelete=false,heldSecretKey=null,releaseHeldSecret=null,heldSecretStarted=null;
  const SQLite={openDatabaseAsync:async()=>({
   execAsync:async()=>{},
   withTransactionAsync:async fn=>{const beforeRows=new Map(rows),beforeConflicts=new Map(conflicts),beforeCleanup=new Map(cleanup);try{return await fn()}catch(error){rows.clear();for(const [k,v] of beforeRows)rows.set(k,v);conflicts.clear();for(const [k,v] of beforeConflicts)conflicts.set(k,v);cleanup.clear();for(const [k,v] of beforeCleanup)cleanup.set(k,v);throw error}},
@@ -41,7 +41,7 @@ function fixture({rows=new Map(),secrets=new Map(),conflicts=new Map(),cleanup=n
     if(deleteAttempts===failDeleteAt)throw new Error('simulated SQLite delete failure');
     const [owner,id]=params,old=rows.get(id);if(old?.owner===owner){rows.delete(id);return {changes:1}}return {changes:0};
    }
-   if(sql.startsWith('DELETE FROM pending_conflicts'))return {changes:0};
+   if(sql.startsWith('DELETE FROM pending_conflicts')){if(failConflictDelete)throw new Error('simulated conflict marker deletion failure');const [owner,request_id]=params;const item=conflicts.get(request_id);if(item?.owner===owner){conflicts.delete(request_id);return {changes:1}}return {changes:0}}
    if(sql.startsWith('INSERT OR IGNORE INTO pending_secure_cleanup')){const [request_id,owner]=params;if(!cleanup.has(request_id))cleanup.set(request_id,{request_id,owner});return {changes:1}}
    if(sql.startsWith('DELETE FROM pending_secure_cleanup')){if(failCleanupMarkerDelete)throw new Error('simulated cleanup receipt deletion failure');const [owner,request_id]=params;const item=cleanup.get(request_id);if(item?.owner===owner){cleanup.delete(request_id);return {changes:1}}return {changes:0}}
    if(sql.startsWith('INSERT OR IGNORE INTO pending_conflicts')){const [request_id,owner,kind]=params;conflicts.set(request_id,{request_id,owner,kind});return {changes:1}}
@@ -61,7 +61,7 @@ function fixture({rows=new Map(),secrets=new Map(),conflicts=new Map(),cleanup=n
  const api={getSyncReceipts:async()=>({acknowledged:[]}),getSyncSnapshot:async()=>snapshot,
   addHouseholdEntry:async()=>{writes++;if(failPost)throw failPost},
   addPersonalEntry:async()=>{writes++;if(failPost)throw failPost}};
- return {queue:sandbox.__api,rows,secrets,cleanup,api,setSnapshot:v=>{snapshot=v},setFailure:v=>{failPost=v},setDeleteFailureAt:v=>{failDeleteAt=v},setInsertFailureId:v=>{failInsertId=v},setCleanupMarkerDeleteFailure:v=>{failCleanupMarkerDelete=v},setSecretDeleteFailureKey:v=>{failSecretDeleteKey=v},setSecretSetFailureKey:v=>{failSecretSetKey=v},holdSecretWrite:k=>{heldSecretKey=k;return new Promise(resolve=>{heldSecretStarted=resolve})},releaseSecretWrite:()=>{heldSecretKey=null;releaseHeldSecret?.()},writes:()=>writes,restart:()=>fixture({rows,secrets,conflicts,cleanup})};
+ return {queue:sandbox.__api,rows,secrets,cleanup,conflicts,api,setSnapshot:v=>{snapshot=v},setFailure:v=>{failPost=v},setDeleteFailureAt:v=>{failDeleteAt=v},setInsertFailureId:v=>{failInsertId=v},setCleanupMarkerDeleteFailure:v=>{failCleanupMarkerDelete=v},setConflictDeleteFailure:v=>{failConflictDelete=v},setSecretDeleteFailureKey:v=>{failSecretDeleteKey=v},setSecretSetFailureKey:v=>{failSecretSetKey=v},holdSecretWrite:k=>{heldSecretKey=k;return new Promise(resolve=>{heldSecretStarted=resolve})},releaseSecretWrite:()=>{heldSecretKey=null;releaseHeldSecret?.()},writes:()=>writes,restart:()=>fixture({rows,secrets,conflicts,cleanup})};
 }
 const owner='user-synthetic',id='offline_request_1234567890';
 const payload={request_id:id,amount_cents:1234,booked_on:'2026-11-21',visibility:'shared'};
@@ -942,5 +942,24 @@ test('foreign account sync cannot complete another owner cleanup after partial r
  assert.equal(after.cleanup.has(first),false);
  assert.equal(after.rows.has(second),false);
  assert.equal(after.rows.get(foreign)?.owner,'other-user-synthetic');
+ assert.equal(after.writes(),0);
+});
+
+test('restart clears orphaned conflict after failure between queue deletion and conflict deletion',async()=>{
+ const f=fixture();
+ const request='orphan_conflict_request_123456789';
+ await f.queue.enqueuePending(owner,'personal',null,{request_id:request,amount_cents:100});
+ f.conflicts.set(request,{request_id:request,owner,kind:'personal'});
+ f.setConflictDeleteFailure(true);
+ await assert.rejects(()=>f.queue.removePending(owner,request));
+ assert.equal(f.rows.has(request),false);
+ assert.equal(f.cleanup.get(request)?.owner,owner);
+ assert.equal(f.conflicts.has(request),true);
+ const after=f.restart();
+ assert.equal(await after.queue.reconcileReceipts(owner,after.api),0);
+ assert.equal(after.cleanup.has(request),false);
+ assert.equal(after.conflicts.has(request),false);
+ assert.equal(after.secrets.has('pending_'+request),false);
+ assert.equal((await after.queue.listSyncConflicts(owner)).length,0);
  assert.equal(after.writes(),0);
 });
