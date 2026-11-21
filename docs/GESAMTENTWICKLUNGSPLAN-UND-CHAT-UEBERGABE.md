@@ -177,6 +177,13 @@ Stand: 21.11.2026 · Geltungsbereich: gesamtes Projekt, nicht nur PR #38
 - **Checkout-Blockade:** `git ls-remote` am 21.11.2026 erneut geprüft, weiterhin `Could not resolve host: github.com`. Der gesamte Dateibaum konnte noch nicht gehasht werden.
 - **Nächster Schritt:** Prüfer + Originaltests im vollständigen Checkout ausführen, die Dublettenliste auf tatsächliche Verwendung prüfen und eine kleine sichere Bereinigung vorbereiten. Backup-/Migrationsdateien bis zum Restore-Nachweis nicht entfernen. Kein Render, kein Merge, keine Löschung.
 
+### E1.1 – konkrete End-to-End-Testfälle vorbereitet (21.11.2026)
+- **Neu:** `docs/E2E-ABNAHME-TESTPROTOKOLL.md`, Commit `d1e6f6f`, mit **24** getrennten Testfällen: A01–A08 mobile SQLite-App, B01–B06 Backup/Restore, C01–C04 Browser-Demo, D01–D06 Backend/Zwei-Nutzer-Sync. Jeder Fall hat Schritte, Sollzustand und initial `NOT_RUN`.
+- **Bestehende Tests lesend auf `main` geprüft:** `backend/test.js` (HTTP/Einladung/ACL), `backend/snapshot.test.js` (private/gemeinsame Snapshot-Sichtbarkeit), `backend/sync-receipts.test.js` (Quittungen/Antwortverlust) und `mobile/package.json` (Expo-Startskripte, kein natives E2E-Testskript).
+- **Kein Testlauf behauptet:** Original-Backendtests und alle 24 E2E-Fälle weiterhin offen; vollständiger Checkout derzeit blockiert.
+- **Priorität:** zuerst Originaltests reproduzierbar ausführen, dann A01/A02 und B01/B02 auf isolierten Testgeräten; Fehler mit exakter SHA dokumentieren. Backup-Restore ist Pflicht-Gate vor Löschung/Migration.
+- **Keine Dateien gelöscht, keine GitHub Actions, kein Merge, kein Render-Deployment.**
+
 ## 7. Neuer Chat: sofortiger Arbeitsauftrag (kopierbar)
 > Arbeite am Gesamtprojekt `cstaudy/Haushaltsapp` weiter. Lies zuerst `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` im Branch `plan/phase2-zentrale-speicherung-2026-11-20` und prüfe danach den aktuellen `main`-Stand, offene Entwicklungsbranches und das Arbeitsjournal. Setze das **erste noch offene Paket** aus P0–P5 um, dokumentiere reale Tests mit exakter SHA und schreibe das Journal nach jedem Abschnitt fort. **Keine GitHub Actions; Render nur nach meiner ausdrücklichen Freigabe; kein Merge, Deploy, produktive Migration, automatische Löschung oder Kosten ohne Zustimmung.** Unterscheide strikt implementiert, getestet und abgenommen. Starte mit P0.1/P0.2, wenn kein neuerer dokumentierter Stand vorliegt.
 
