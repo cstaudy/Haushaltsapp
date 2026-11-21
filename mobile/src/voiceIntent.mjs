@@ -1,0 +1,35 @@
+// Conservative, offline-first parser for German voice transcription.
+// No microphone, network, persistence, or automatic booking.
+const months={januar:1,februar:2,maerz:3,märz:3,april:4,mai:5,juni:6,juli:7,august:8,september:9,oktober:10,november:11,dezember:12};
+const money=/(?:^|[^\d])(\d{1,7})(?:[,.](\d{1,2})|\s+euro(?:\s+(?:und\s+)?(\d{1,2})(?:\s+cent)?)?|\s*€)(?=\D|$)/i;
+const iso=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+export function parseVoiceIntent(transcript,{now=new Date()}={}){
+ if(typeof transcript!=='string'||!transcript.trim()||transcript.length>500)return {kind:'unknown',reason:'invalid_transcript'};
+ if(!(now instanceof Date)||Number.isNaN(now.getTime()))return {kind:'unknown',reason:'invalid_date'};
+ const t=transcript.trim().toLocaleLowerCase('de-AT');
+ const query=/\b(?:zeig(?:e)?(?:\s+mir)?|wie viel|wieviel|übersicht|auswertung)\b/.test(t);
+ const income=/\b(?:einnahme|eingenommen|erhalten|verdient|gehalt)\b/.test(t);
+ const expense=/\b(?:ausgabe|ausgegeben|bezahlt|gekauft|gekostet)\b/.test(t);
+ if(query){
+  if(!/\b(?:ausgaben|ausgegeben|einnahmen|eingenommen)\b/.test(t))return {kind:'unknown',reason:'unsupported_query'};
+  const mentions=Object.entries(months).filter(([name])=>new RegExp('\\b'+name+'\\b').test(t));
+  if(mentions.length>1)return {kind:'unknown',reason:'ambiguous_month'};
+  const yearMatch=t.match(/\b(20\d{2})\b/);
+  const month=mentions.length?mentions[0][1]:/\bdiesen monat\b/.test(t)?now.getMonth()+1:null;
+  if(!month)return {kind:'unknown',reason:'missing_period'};
+  const year=yearMatch?Number(yearMatch[1]):mentions.length&&month>now.getMonth()+1?now.getFullYear()-1:now.getFullYear();
+  return {kind:'query',metric:/\beinnahmen\b/.test(t)?'income':'expense',year,month,needsConfirmation:true};
+ }
+ if(income===expense)return {kind:'unknown',reason:'ambiguous_type'};
+ const match=t.match(money);
+ if(!match)return {kind:'unknown',reason:'missing_amount'};
+ const euros=Number(match[1]),cents=Number(match[2]??match[3]??0);
+ if(cents>99)return {kind:'unknown',reason:'invalid_amount'};
+ const amountCents=euros*100+cents;
+ if(amountCents<=0)return {kind:'unknown',reason:'invalid_amount'};
+ const date=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+ if(/\bvorgestern\b/.test(t))date.setDate(date.getDate()-2);
+ else if(/\bgestern\b/.test(t))date.setDate(date.getDate()-1);
+ const category=/\b(?:lebensmittel|einkauf|billa|spar|hofer)\b/.test(t)?'Lebensmittel':/\b(?:tanken|tankstelle|benzin|diesel)\b/.test(t)?'Mobilität':null;
+ return {kind:'booking_draft',type:income?'income':'expense',amountCents,bookedOn:iso(date),category,transcript:transcript.trim(),needsConfirmation:true};
+}
