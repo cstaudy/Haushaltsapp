@@ -70,11 +70,12 @@ test('SQLite: posting validation, rollback, journal void and account guard',asyn
  const repeatedBooking=await db.saveAccountLinkedBooking({householdId,accountId:account.lastInsertRowId,kind:'expense',amountCents:2000,date,categoryId,operationKey:'sqlite_test_0001'});
  assert.equal(repeatedBooking,entryId,'repeated request must return the original entry');
  assert.equal((await adapter.getFirstAsync('SELECT balance_cents FROM financial_accounts WHERE id=?',account.lastInsertRowId)).balance_cents,48000);
- await assert.rejects(db.saveAccountLinkedBooking({householdId,accountId:account.lastInsertRowId,kind:'expense',amountCents:2500,date,categoryId,operationKey:'sqlite_test_0001'}),/Vorgangsschlüssel/);
+ await assert.rejects(db.saveAccountLinkedBooking({householdId,accountId:account.lastInsertRowId,kind:'expense',amountCents:2500,date,categoryId,operationKey:'sqlite_test_0001'}),/VorgangsschlÃ¼ssel/);
  await db.voidAccountLinkedBooking(householdId,entryId);
  assert.equal((await adapter.getFirstAsync('SELECT balance_cents FROM financial_accounts WHERE id=?',account.lastInsertRowId)).balance_cents,50000);
  await assert.rejects(db.voidAccountLinkedBooking(householdId,entryId));
  const transferAccount=await adapter.runAsync('INSERT INTO financial_accounts(household_id,name,balance_cents,as_of) VALUES(?,?,?,?)',householdId,'Zielkonto',10000,date);
+ await db.listAccountTransfers(householdId);
  sqlite.exec('CREATE TRIGGER reject_test_transfer BEFORE INSERT ON account_transfers BEGIN SELECT RAISE(ABORT, \'simulated transfer failure\'); END');
  await assert.rejects(db.transferBetweenAccounts(householdId,account.lastInsertRowId,transferAccount.lastInsertRowId,3000,date,'Test','sqlite_transfer_fail'),/simulated transfer failure/);
  assert.equal((await adapter.getFirstAsync('SELECT balance_cents FROM financial_accounts WHERE id=?',account.lastInsertRowId)).balance_cents,50000,'failed transfer must restore source');
@@ -86,9 +87,10 @@ test('SQLite: posting validation, rollback, journal void and account guard',asyn
  const repeated=await db.transferBetweenAccounts(householdId,account.lastInsertRowId,transferAccount.lastInsertRowId,3000,date,'Test','sqlite_transfer_01');
  assert.equal(repeated,transferId);
  assert.equal((await adapter.getFirstAsync('SELECT balance_cents FROM financial_accounts WHERE id=?',account.lastInsertRowId)).balance_cents,47000);
- await assert.rejects(db.transferBetweenAccounts(householdId,account.lastInsertRowId,transferAccount.lastInsertRowId,4000,date,'Test','sqlite_transfer_01'),/Vorgangsschlüssel/);
+ await assert.rejects(db.transferBetweenAccounts(householdId,account.lastInsertRowId,transferAccount.lastInsertRowId,4000,date,'Test','sqlite_transfer_01'),/VorgangsschlÃ¼ssel/);
  assert.equal((await adapter.getFirstAsync('SELECT balance_cents FROM financial_accounts WHERE id=?',transferAccount.lastInsertRowId)).balance_cents,13000);
  await db.reverseAccountTransfer(householdId,transferId);
  assert.equal((await adapter.getFirstAsync('SELECT balance_cents FROM financial_accounts WHERE id=?',account.lastInsertRowId)).balance_cents,50000);
  await assert.rejects(db.reverseAccountTransfer(householdId,transferId));
 });
+
