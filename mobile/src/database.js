@@ -306,7 +306,7 @@ export async function reverseAccountTransfer(householdId,transferId){
 // Revisionsspur fÃ¼r manuelle Kontostandskorrekturen; ohne kÃ¼nstliche Einnahme/Ausgabe.
 async function ensureBalanceAdjustments(){const db=await ensureAccountTransferTable();await db.execAsync("CREATE TABLE IF NOT EXISTS account_balance_adjustments(id INTEGER PRIMARY KEY,household_id INTEGER NOT NULL,account_id INTEGER NOT NULL,old_balance_cents INTEGER NOT NULL,new_balance_cents INTEGER NOT NULL,changed_on TEXT NOT NULL,note TEXT NOT NULL DEFAULT '')");return db}
 export async function reconcileAccountBalance(householdId,accountId,newBalanceCents,changedOn,note=''){
- if(!Number.isSafeInteger(newBalanceCents)||!validReportDate(changedOn))throw Error('Kontostand oder Datum ungÃ¼ltig');
+ if(!validHouseholdId(householdId)||!Number.isSafeInteger(accountId)||accountId<=0||!Number.isSafeInteger(newBalanceCents)||!validReportDate(changedOn))throw Error('Kontostand, Konto oder Haushalt ungÃ¼ltig');
  const db=await ensureBalanceAdjustments();
  await db.withExclusiveTransactionAsync(async tx=>{
   const old=await tx.getFirstAsync('SELECT balance_cents FROM financial_accounts WHERE household_id=? AND id=?',householdId,accountId);
