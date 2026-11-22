@@ -150,3 +150,8 @@ Abschluss: Dateien/Commit, Ergebnis, Sicherheitsfolgen, offene Risiken, nächste
 Der Integrationsbranch enthält gezielt isolierte Phase-2-/Phase-3-Vertragsmodule und synthetische Testdateien. Diese Bausteine sind noch kein Nachweis für produktive Synchronisierung, native OCR/Sprachaufnahme, Zwei-Geräte-Restore oder aktive Bereinigung. Große Änderungen an `App.js`, Backend, Abhängigkeiten und CI wurden bis zum lokalen Volltest nicht übernommen. Siehe `docs/KONSOLIDIERUNGSBERICHT-2026-11-22.md`.
 
 Teststatus des Konsolidierungsschritts: Repository-/Ref-Inventar **PASS**; lokaler Modul-/Backend-/Expo-/Gerätetest **BLOCKED/NOT_RUN**, weil der Integrationsbranch in dieser Umgebung nicht als vollständiger Git-Checkout verfügbar ist. Keine Funktion darf deshalb als produktionsreif gelten.
+
+
+## Konsolidierungsfortschritt 2026-11-23
+
+Read-only Backup-Preflight, SQLite-Leseadapter und Belegdatei-Leseadapter sind als isolierte mobile Module ergänzt. Sie prüfen Inventare, Haushaltstrennung, sichere Pfade, Symlink-Ausschluss, Größen und Hashes, schreiben nicht und setzen `can_restore:false`. Mobile 249/249, Backend 15/15 und Browser/Security/Recovery 485/485 Tests bestanden. Expo-, native Geräte-, echter Dateisystem- und Absturztest bleiben offen; produktiver Export/Restore ist nicht freigegeben.
