@@ -316,3 +316,21 @@ Teststatus:
 - NOT_RUN — Expo/Metro, native SQLite, Android/iOS, echter Symlink-/Dateisystemtest, harte Absturz-/Wiederaufnahmeprüfung; TCP/443 bleibt blockiert.
 
 Offen bis zur einsatzfähigen mobilen App: Expo-Abhängigkeiten installieren, Metro und native SQLite auf Gerät/Emulator prüfen, Expo-Diagnose nur nach realem Dateisystemadapter aktivieren, echte aber weiterhin synthetische Backup-Preflight-Integration testen und danach einen separat freigegebenen journalisierten Restore entwerfen. Kein produktiver Restore oder automatisches Löschen ist freigegeben.
+
+
+## Native Testvorbereitung und Expo-Dateisicherheit (2026-11-23)
+
+Die Expo-Brücke wurde sicherheitsseitig korrigiert. Sie setzt `isSymlink:false` nicht mehr implizit voraus, sondern verweigert die Prüfung fail-closed, sofern der injizierte Adapter nicht ausdrücklich `symlinkSafeRead:true` nachweist. Jeder Pfad wird ausschließlich als relativer Pfad unter dem freigegebenen `receipts/`-Root gelesen; Traversal, Backslashes, doppelte Pfade, fehlende Dateien, Größenabweichungen und Symlinks werden abgewiesen. Die Brücke führt weiterhin keine Schreib-, Lösch-, Import- oder Restore-Operation aus.
+
+Die konkrete Anleitung `mobile/NATIVE-TEST-VORBEREITUNG.md` dokumentiert npm-Installation, Expo-Konfigurationsprüfung, Metro-Start sowie Android-/iOS-Testabläufe. Sie weist ausdrücklich darauf hin, dass Metro kein Gerätetest ist und native PASS-Meldungen nur mit echtem Emulator-/Geräteprotokoll zulässig sind. Die Expo-Versionen bleiben laut `mobile/package.json` auf SDK 54 / React Native 0.81.5 / Expo SQLite 16.0.10; kein Upgrade wurde durchgeführt.
+
+App-Navigation und die Verbindungen zu Haushalten, Konten, Budgets, Buchungen, Belegen und SharedHouseholds wurden geprüft. Es wurde keine zusätzliche ungetestete Backup-/Restore-Aktion aktiviert. Offline-Sync und Recovery bleiben unverändert; vorhandene Idempotenz-, Sperr-, Konflikt- und Journalregeln sind durch die bestehende Vertragssuite abgedeckt.
+
+Teststatus:
+- PASS — `node --test mobile/src/*.test.mjs mobile/tests/*.test.cjs` — 251/251, Exit 0.
+- PASS — `npm.cmd test` im Backend — 15/15, Exit 0.
+- PASS — `node --test tests/*.test.cjs scripts/*.test.cjs` — 485/485, Exit 0.
+- Gesamt: 751/751 PASS.
+- NOT_RUN — Expo-Installation/Metro, native SQLite, Android/iOS, echter Symlink-/Dateisystemtest und Absturz-/Wiederaufnahmeprüfung; TCP/443 bleibt blockiert.
+
+Ein sicherer erster Gerätetest nach Freigabe der Netzwerkumgebung: `npm.cmd install --no-audit --no-fund`, danach `npx.cmd --no-install expo install --check`, `npx.cmd --no-install expo config`, `npm.cmd start -- --clear` und erst anschließend `npm.cmd run android` auf einem synthetischen Testhaushalt. Auf macOS analog `npm run ios` im Simulator.
