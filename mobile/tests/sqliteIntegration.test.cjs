@@ -32,6 +32,20 @@ test('SQLite: posting validation, rollback, journal void and account guard',asyn
  const householdId=(await adapter.getFirstAsync('SELECT id FROM households LIMIT 1')).id;
  const categoryId=(await adapter.getFirstAsync('SELECT id FROM categories LIMIT 1')).id;
  const date=new Date().toISOString().slice(0,10);
+ const budgetRowCountBefore=(await adapter.getFirstAsync('SELECT COUNT(*) count FROM budgets')).count;
+ await db.upsertBudget({householdId,categoryId,period:'month',amountCents:0});
+ assert.equal((await adapter.getFirstAsync('SELECT amount_cents FROM budgets WHERE household_id=? AND category_id=? AND period=?',householdId,categoryId,'month')).amount_cents,0);
+ for(const invalid of [
+  {householdId:0,categoryId,period:'month',amountCents:100},
+  {householdId:'1',categoryId,period:'month',amountCents:100},
+  {householdId:999999,categoryId,period:'month',amountCents:100},
+  {householdId,categoryId:0,period:'month',amountCents:100},
+  {householdId,categoryId:999999,period:'month',amountCents:100},
+  {householdId,categoryId,period:'invalid',amountCents:100},
+  {householdId,categoryId,period:'month',amountCents:-1},
+  {householdId,categoryId,period:'month',amountCents:Number.MAX_SAFE_INTEGER+1}
+ ]) await assert.rejects(db.upsertBudget(invalid));
+ assert.equal((await adapter.getFirstAsync('SELECT COUNT(*) count FROM budgets')).count,budgetRowCountBefore+1);
  for(const bad of [0,-1,1.5,Number.MAX_SAFE_INTEGER+1]){
   await assert.rejects(db.saveIncome({householdId,amountCents:bad,date}));
   await assert.rejects(db.saveExpense({householdId,amountCents:bad,date,allocations:[{categoryId,amountCents:bad}]}));
