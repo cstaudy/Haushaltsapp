@@ -170,3 +170,8 @@ Die Expo-Backup-Diagnose verweigert jetzt fail-closed, wenn Symlink-Sicherheit n
 ## Abschlussprüfung 2026-11-23
 
 Keine weitere Funktionsentwicklung vor nativer Abnahme. Bekannte Sicherheits- und Integrationsbereiche sind statisch bzw. mit synthetischen Tests geprüft; Expo-, Geräte-, Dateisystem- und Absturztests bleiben offen. PR #43 bleibt Draft; technische Mergefreigabe ist wegen fehlender nativer Nachweise nicht erteilt.
+
+
+## Phase-2-Fortschritt 2026-11-23
+
+Ein isolierter Vertrag für gemeinsame Ausgaben wurde ergänzt: Erfasser/Zahler, vollständige gegenseitige Freigaben und optionale Prozentaufteilung werden getrennt und ohne automatische Zahlungsforderung berechnet. Produktive Backend-/App-Anbindung und native Zwei-Personen-Abnahme bleiben offen. Teststand: Mobile 256/256, Backend 15/15, Browser 485/485 PASS.
