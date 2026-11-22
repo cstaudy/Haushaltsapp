@@ -266,3 +266,35 @@ Teststatus:
 - NOT_RUN — Expo/Metro sowie Android-/iOS-Gerätetests; TCP/443 bleibt blockiert.
 
 Nächster kleiner Integrationsschritt: einen read-only nativen Adapter für SQLite-/Belegdatei-Inventare unter synthetischen Testdaten anbinden, ohne Restore-Freigabe.
+
+
+## Mehrfachauftrag: Read-only Backup-Integration und PR-Inventur (2026-11-23)
+
+### Umgesetzt
+
+Neu hinzugefügt wurden `mobile/src/backupReadAdapters.mjs`, `mobile/src/backupReadAdapters.test.mjs`, `mobile/src/backupPreflightAdapters.mjs` und `mobile/src/backupPreflightAdapters.test.mjs`. Der SQLite-Adapter liest ausschließlich Haushalts- und Belegmetadaten per `SELECT`; der Dateiadapter verwendet ausschließlich injizierte `lstat`-/Byte-Leseadapter und verweigert unsichere Pfade, Traversal, Symlinks, fehlende Dateien, Größenabweichungen und Dateien außerhalb des 15-MiB-Limits. Die Adapter verbinden sich mit dem bestehenden Preflight; es gibt keinen Schreibzugriff, keinen Restore und keine App.js-Anbindung. Das Ergebnis bleibt `read_only:true`, `can_restore:false`.
+
+Offline-Sync und Recovery wurden überprüft. Die vorhandenen Module besitzen bereits kontobezogene Sperren, idempotente Vorgangsschlüssel, abhängige Konfliktprüfung, Staging-Marker und fail-closed Recovery-/Journal-Gates. In diesem Durchlauf wurde keine neue, reproduzierte Lücke behoben; ein echter Expo-/Geräte- oder harter Prozessabsturztest bleibt offen.
+
+### Teststatus
+
+- PASS — `node --test mobile/src/*.test.mjs mobile/tests/*.test.cjs` — 249/249, Exit 0.
+- PASS — `npm.cmd test` im Backend — 15/15, Exit 0.
+- PASS — `node --test tests/*.test.cjs scripts/*.test.cjs` — 485/485, Exit 0.
+- Gesamt: 749/749 PASS (Ausgangsstand 746 + 3 neue Adaptertests).
+- NOT_RUN — Expo/Metro, native SQLite auf Android/iOS, echte Dateisystem-/Symlinktests und echte Absturz-/Wiederaufnahmeprüfung; TCP/443 bleibt blockiert.
+
+### Offene-Pull-Request-Inventur gegen den Integrationsbranch
+
+| PR | Inhalt/Status gegenüber Integration | Empfehlung |
+|---|---|---|
+| #6 | Dashboard-UI-Änderungen nicht als separat geprüfte Integration übernommen; native UI-Abnahme fehlt. | Nicht automatisch übernehmen; UI später gezielt vergleichen. |
+| #32 | Browser-Speicher-/Rollback-Schutz ist funktional durch die vorhandenen Browsertests und den konsolidierten Stand abgedeckt. | Keine isolierte Übernahme nötig; offen lassen. |
+| #33 | Sparziel-/Transfer-Idempotenz und exklusive Transaktionen sind im Integrationsstand vorhanden und durch Mobile-Tests abgedeckt. | Keine Duplikatübernahme. |
+| #34 | Sparziel-Schema-Migration ist nicht als produktive Migration ausgeführt; Geräteprüfung fehlt. | Nicht automatisch übernehmen; separat freigeben/testen. |
+| #35 | Browser-Backup-Commit-/Rollback-Schutz ist durch die konsolidierte Browser-/Recovery-Suite abgedeckt; kein nativer Restore. | Keine Duplikatübernahme. |
+| #38 | Phase-2-Vertragsmodule und Planungsdokumentation teilweise im Integrationsstand; zentrale produktive Synchronisierung/Migration fehlt. | Weiter als Referenz verwenden, nicht mergen. |
+| #42 | Masterplan-Dokumentation ist in der Konsolidierung berücksichtigt; kein Code. | Dokumentationsduplikat, nicht separat mergen. |
+| #43 | Aktiver Integrationsbranch; Kontenvalidierung, Preflight und Adapter ergänzt, 749 Tests PASS. | Als maßgeblichen Draft weiterführen. |
+
+Die PR-Übersicht basiert auf Branch-/PR-Beschreibungen und dem lokalen konsolidierten Quellstand. Ein vollständiger Bytevergleich jedes PR-Branches gegen den Integrationsbranch war wegen fehlendem lokalem Git-Checkout und blockiertem HTTPS nicht möglich; deshalb wurden keine unsicheren oder nicht eindeutig prüfbaren Änderungen übernommen.
