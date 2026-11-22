@@ -120,3 +120,23 @@ Ein vollständiger lokaler Checkout und die geforderten 22 Modul-Testläufe blei
 ## Aktueller Freigabestatus
 
 Die Konsolidierung ist **nicht abgeschlossen**. Vor weiteren App-/Backend-Integrationen erforderlich: sicherer Git-Zugriff oder bereitgestellte Git-fähige Entwicklungsumgebung, vollständiger Checkout des oben genannten SHA, Ausführung der 22 `mobile/src/*.test.mjs`-Tests, Backend-/Browsertests auf genau diesem Checkout und Expo-/SQLite-Preflight.
+
+## Reparaturlauf der bereinigten ZIP-Arbeitsfassung
+
+Arbeitsgrundlage: `Haushaltsapp-konsolidiert-bereinigt/Haushaltsapp-konsolidiert` (kein Git-Checkout, keine Git-Historie).
+
+**Reproduzierte Fehler:**
+1. `phase3CleanupAuthorization.mjs` fehlte.
+2. `phase3RetentionSnapshot.mjs` fehlte als Importabhängigkeit.
+3. `bookingDate.mjs` fehlte.
+4. Cleanup-Test erwartete bei unvollständigem Referenzinventar unsicher `referenced` statt fail-closed `incomplete_references`.
+5. Retention-Test enthielt dieselbe veraltete Erwartung.
+
+**Korrekturen:** Fehlende reine Validierungsmodule ergänzt; bei leerem Dateiinventar liefert die Autorisierung jetzt `missing`, bei mehrfacher Datei `ambiguous_file_inventory`; unvollständige Dokumentreferenzen bleiben sicher `incomplete_references`. Keine automatische Löschung und keine Sicherheitsabschwächung.
+
+**Tatsächliche Tests nach Reparatur:**
+- `node --test mobile/src/*.test.mjs`: **PASS**, 221/221, Exit 0. Die vorherige Angabe 204 entstand, weil fehlende Imports drei Testdateien vorzeitig abbrachen.
+- `backend\\> npm.cmd test`: **PASS**, 15/15, Exit 0.
+- `node --test tests/*.test.cjs scripts/*.test.cjs`: **PASS**, 485/485, Exit 0.
+
+Die fünf gemeldeten Mobile-Fehler sind damit in der ZIP-Arbeitsfassung behoben und die geprüften Änderungen wurden auf PR-Branch übertragen. Expo-/SQLite-Preflight und echte Geräteabnahmen bleiben offen.
