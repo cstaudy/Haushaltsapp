@@ -413,3 +413,17 @@ Regression auf dem verfügbaren Snapshot:
 - BLOCKED/NOT_RUN — vollständiger Branch-Checkout auf lokalem Git, Expo/Metro, native Android/iOS, echter Zwei-Geräte-Restore/Sync, native OCR/Sprache und Cleanup-E2E.
 
 Keine neuen Produktfunktionen oder produktiven Datenpfade wurden in diesem Durchlauf aktiviert.
+
+
+## Phase 2 – gemeinsame Ausgabenregeln (2026-11-23)
+
+Neu hinzugefügt: `mobile/src/sharedFinanceRules.mjs` und `mobile/src/sharedFinanceRules.test.mjs`. Der isolierte, plattformunabhängige Vertrag trennt Erfasser und tatsächlichen Zahler, verlangt Haushaltsmitgliedschaft, lässt nur vollständig freigegebene gemeinsame Einträge in bestätigte Summen einfließen und berechnet eine optionale feste Prozentaufteilung ausschließlich als Ziel-/Differenzwerte. Es entsteht kein automatischer Zahlungsauftrag und keine automatische Schuld.
+
+Die Regel verarbeitet keine privaten Details außerhalb des übergebenen Datensatzes und mutiert weder Eingaben noch Mitglieder. Eine produktive Backend-/App-Anbindung ist bewusst noch nicht erfolgt; dafür fehlen ein versioniertes Schema für Zahler, Freigaben und Aufteilung sowie Backend-Contract-Tests und native Zwei-Personen-Abnahme.
+
+Teststatus nach dem Schritt:
+- PASS — `node --test mobile/src/*.test.mjs mobile/tests/*.test.cjs` — 256/256, Exit 0.
+- PASS — `npm.cmd test` im Backend — 15/15, Exit 0.
+- PASS — `node --test tests/*.test.cjs scripts/*.test.cjs` — 485/485, Exit 0.
+- Gesamt: 756/756 PASS.
+- NOT_RUN/BLOCKED — produktive gemeinsame Backend-Anbindung, Expo/Metro, native Android/iOS, Zwei-Personen-Sync/Restore.
