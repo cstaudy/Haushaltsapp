@@ -16,7 +16,7 @@ Die Themenordner bündeln den **aktuellen Einstieg**. Bestehende technische Fach
 
 | Thema | Einzige aktuelle Referenz |
 |---|---|
-| Gesamtplan, aktueller Status, Risiken und nächste Schritte | [Gesamtentwicklungsplan](GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md) |
+| Verbindliche sieben Codex-Phasen und Chat-Übergabe | [Codex-Masterplan](CODEX-MASTERPLAN-7-PHASEN-UND-CHAT-UEBERGABE.md) |\n| Technischer Ist-Stand, Risiken und Testergebnisse | [Gesamtentwicklungsplan](GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md) |
 | Produktgrenzen und Architektur | [Produktprinzipien](produktprinzipien-und-qualitaetskriterien.md) · [Finanzmodell](finanzmodell-und-produktarchitektur.md) |
 | Backend-/Sync-Verträge | [API-Vertrag](API-VERTRAG-V1.md) · [Konten und Sync](ARCHITEKTUR-KONTEN-UND-SYNC.md) |
 | Automatisierte Node-, Backend- und SQLite-Tests | [Offline-Testumgebung](TESTUMGEBUNG-OFFLINE-NODE-SQLITE-BACKEND.md) |
@@ -25,7 +25,7 @@ Die Themenordner bündeln den **aktuellen Einstieg**. Bestehende technische Fach
 | Sprachfunktionen auf Geräten | [Sprach-Abnahme](SPRACHEINGABE-EXPO-GERAETEABNAHME.md) |
 | Bestehende Browser-Testoberflächen | [browser-test/](browser-test/) · [demo/](demo/) (Assets, keine überflüssigen Berichte) |
 
-## Bereinigungsstand
+## Aktuelle Bereinigung (22.11.2026)\n- Der siebenphasige Codex-Masterplan ist der **verbindliche Einstieg für neue Arbeiten und Chats**. Der Gesamtentwicklungsplan dokumentiert weiter den technischen Ist-Stand.\n- Der ältere vierphasige `VEROEFFENTLICHUNGSFAHRPLAN.md` ist **als Arbeitsreihenfolge überholt**. Seine Issue-Verknüpfungen (#28–#31 und #7) sind noch nicht in das neue Tracking überführt; daher bis zur Referenz-/Issue-Prüfung nicht löschen.\n- Weitere Dokumente nur löschen, wenn Inhalt und eingehende Links vollständig geprüft und nötige einzigartige Informationen übernommen sind. Code, Testfixtures, Belege, Browser-Assets und sicherheitsrelevante Verträge niemals als bloße Alt-Dokumentation entfernen.\n\n## Bereinigungsstand
 - Historische Phase-1-Testjournale und Phase-2-Übergabeberichte wurden aus dem aktuellen Branch entfernt; ihre früheren Fassungen bleiben in Git erhalten.
 - Die zwei technischen Phase-1-Speicherverträge bleiben vorerst, weil sie sicherheitsrelevante Grenzen beschreiben. `PHASE3-MEIN-SPEICHER-KONZEPT.md` und `VEREINFACHUNG-PRIVAT-UND-MONATSDATEIEN.md` wurden auf die aktuellen Vertragsregeln gekürzt.
 - Aktuelle, eigenständige Architektur-, Produkt- und Abnahmeunterlagen bleiben erhalten. `docs/browser-test/` und `docs/demo/` sind **ausführbare Browser-Assets**, keine überflüssigen Textberichte.
