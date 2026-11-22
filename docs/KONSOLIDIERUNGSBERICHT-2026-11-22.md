@@ -386,3 +386,30 @@ Erforderlich sind netzwerkfähiger HTTPS-Zugriff auf npm/Expo, Node/npm, install
 - NOT_RUN — Expo/Metro/native Android/iOS, echter Symlink-/Dateisystemtest und echter Wiederanlauf.
 
 Der aktuelle Branch enthält keine durch diese Prüfung verursachte Regression. Technische Mergebarkeit wird von GitHub nicht mit vollständiger nativer Abnahme gleichgesetzt; PR #43 bleibt daher ohne Mergefreigabe nach `main`.
+
+
+## Masterplan-Gesamtprüfung (2026-11-23)
+
+Die verbindlichen Quellen `CODEX-MASTERPLAN-7-PHASEN-UND-CHAT-UEBERGABE.md`, `GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md`, `finanzzentrale-anforderungen.md` und die Fachverträge wurden gegen den aktuellen konsolidierten Snapshot geprüft. Die Phasen werden nicht als abgeschlossen ausgegeben, wenn nur Vertragsmodule oder isolierte Node-Tests vorliegen.
+
+Phasenstatus:
+
+1. **Phase 1 – teilweise abgeschlossen:** Sicherheitsmodule, lokale Snapshot-Regression und read-only Backup-Preflight vorhanden; vollständiger Git-Checkout, Lock-/Expo-Installation, verifizierter Vollbackup mit Belegbytes und zweites Gerät fehlen.
+2. **Phase 2 – teilweise:** lokale Finanzfunktionen, Konten, Buchungen, Budgets, Sparziele, Belege und Navigation vorhanden und synthetisch getestet; vollständige gemeinsame Haushaltsfreigaben, Zahler-/Kostenaufteilung, native UI-Abnahme und Design-E2E fehlen.
+3. **Phase 3 – vorbereitet:** Offline-Verträge, Idempotenz, Konflikt-/Recovery-Gates und read-only Preflight vorhanden; Verschlüsselung, echter Export/Import, Zwei-Geräte-Sync, Neon-Architektur und produktiver Restore fehlen.
+4. **Phase 4 – vorbereitet:** OCR-/Dateiverträge und lokale Belegprüfung vorhanden; native Kamera-, PDF- und OCR-Lauf mit Gerät fehlt.
+5. **Phase 5 – vorbereitet:** textbasierte Sprachverträge vorhanden; native Mikrofon-/TTS-Adapter, Berechtigungen und Gerätestests fehlen.
+6. **Phase 6 – Schutzmodule vorhanden:** 30-Tage-Regeln, Quarantäne-/Journal-/Recovery-Gates getestet; automatische Bereinigung bleibt deaktiviert, echtes SQLite-/Dateisystem-E2E fehlt.
+7. **Phase 7 – offen:** vollständige Android-/iOS-, Accessibility-, E2E-, Beta- und Release-Abnahme nicht durchgeführt.
+
+Private Datenpfade und Backend-Rechte-/Haushaltstests bestehen synthetisch; ein vollständiger nativer gemeinsamer Zwei-Personen-Haushalt mit Offline, Neustart und Restore wurde nicht ausgeführt und wird daher als NOT_RUN/BLOCKED geführt.
+
+Regression auf dem verfügbaren Snapshot:
+
+- PASS — `node --test mobile/src/*.test.mjs mobile/tests/*.test.cjs` — 251/251, Exit 0.
+- PASS — `npm.cmd test` im Backend — 15/15, Exit 0.
+- PASS — `node --test tests/*.test.cjs scripts/*.test.cjs` — 485/485, Exit 0.
+- Gesamt: 751/751 PASS.
+- BLOCKED/NOT_RUN — vollständiger Branch-Checkout auf lokalem Git, Expo/Metro, native Android/iOS, echter Zwei-Geräte-Restore/Sync, native OCR/Sprache und Cleanup-E2E.
+
+Keine neuen Produktfunktionen oder produktiven Datenpfade wurden in diesem Durchlauf aktiviert.
