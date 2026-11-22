@@ -192,3 +192,17 @@ Die Ursache ist damit eine Kombination aus lokaler Pfad-/ACL-Sperre und blockier
 - Syntax-/Importprüfung der geänderten Datenbankdatei: **PASS**.
 
 Expo-/Metro-/native SQLite-Tests bleiben wegen allgemeiner TCP/443-Sperre und fehlender Expo-Abhängigkeiten NOT_RUN.
+
+## Sichere Budget-Integration
+
+Geprüfte Lücke: `upsertBudget` schrieb bisher ohne Vorabprüfung von Haushalts-ID, Kategorie-ID, Zeitraum oder Centbetrag. Die Datenbanktabelle hatte für diese Beziehungen keine ausreichende fachliche Validierung.
+
+Umsetzung in `mobile/src/database.js`:
+- positive sichere Haushalts-ID, positive sichere Kategorie-ID und erlaubte Zeiträume (`week`, `two_weeks`, `four_weeks`, `month`, `custom`) geprüft;
+- nichtnegative sichere Centbeträge geprüft;
+- Haushalt und Kategorie vor dem Schreibzugriff per SELECT verifiziert;
+- bestehendes UPSERT und Fremdschlüssel-/Transaktionsverhalten nicht umstrukturiert.
+
+Regressionen in `mobile/tests/sqliteIntegration.test.cjs`: gültiger Nullbetrag, ungültige/fehlende Haushalte, ungültige Kategorien, Zeitraum- und Betragsgrenzen sowie unveränderte Zeilenanzahl.
+
+Testlauf nach Integration: `node --test mobile/src/*.test.mjs mobile/tests/*.test.cjs` **PASS 241/241**, Exit 0. Zusammen mit Backend 15/15 und Browser 485/485 bleiben **741/741 PASS**.
