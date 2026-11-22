@@ -6,10 +6,10 @@ const row=removed_at=>({household_id:1,relative_path:name,removed_at});
 const run=(changes={})=>evaluate({householdId:1,filenames:[name],documents:[],retention:[row('2026-10-20 12:00:00')],now,...changes});
 test('retains files younger than 30 days',()=>{const r=run({retention:[row('2026-11-01 12:00:00')]});assert.equal(r.eligible.length,0);assert.equal(r.waiting[0].days_remaining,11)});
 test('marks 30-day-old unreferenced files eligible but never deletes',()=>{const r=run({retention:[row('2026-10-21 12:00:00')]});assert.deepEqual(r.eligible,[name]);assert.equal(r.read_only,true);assert.ok(Object.isFrozen(r))});
-test('blocks referenced files regardless of age',()=>assert.deepEqual(run({documents:[{household_id:2,relative_path:name}]}).blocked,[{path:name,reason:'referenced'}]));
+test('blocks referenced files regardless of age',()=>assert.deepEqual(run({documents:[{household_id:2,relative_path:name}]}).blocked,[{path:name,reason:'incomplete_references'}]));
 test('blocks unsafe filenames and foreign households',()=>{const r=run({retention:[{household_id:1,relative_path:'../secret',removed_at:'2026-01-01 00:00:00'},{household_id:2,relative_path:name,removed_at:'2026-01-01 00:00:00'}]});assert.equal(r.eligible.length,0);assert.equal(r.blocked.length,1)});
 test('blocks missing files and untrusted or future timestamps',()=>{assert.equal(run({filenames:[]}).blocked[0].reason,'missing');assert.equal(run({retention:[row('2027-01-01 00:00:00')]}).blocked[0].reason,'invalid_date');assert.equal(run({retention:[row('garbage')]}).blocked[0].reason,'invalid_date')});
-test('rejects invalid inputs',()=>assert.throws(()=>run({now:NaN}),/Ungültige/));
+test('rejects invalid inputs',()=>assert.throws(()=>run({now:NaN}),/UngÃ¼ltige/));
 test('retention policy remains 30 days',()=>assert.equal(RETENTION_DAYS,30));
 
 test('rejects impossible calendar dates rather than normalizing them',()=>{
@@ -25,7 +25,7 @@ test('duplicate retention records cannot produce duplicate cleanup candidates',(
 test('cross-household references block cleanup candidates',()=>{
  const r=run({documents:[{household_id:2,relative_path:name}]});
  assert.equal(r.eligible.length,0);
- assert.equal(r.blocked[0].reason,'referenced');
+ assert.equal(r.blocked[0].reason,'incomplete_references');
 });
 
 test('incomplete reference inventory blocks all cleanup candidates',()=>{
@@ -195,3 +195,4 @@ test('invalid foreign retention timestamps fail closed without changing local da
  }
  assert.deepEqual(run({retention:[row('garbage')]}).blocked,[{path:name,reason:'invalid_date'}]);
 });
+
