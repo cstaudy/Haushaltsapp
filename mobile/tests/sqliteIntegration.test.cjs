@@ -77,6 +77,12 @@ test('SQLite: posting validation, rollback, journal void and account guard',asyn
 
  await assert.rejects(db.voidBooking(householdId,expense.id));
  const account=await adapter.runAsync('INSERT INTO financial_accounts(household_id,name,balance_cents,as_of) VALUES(?,?,?,?)',householdId,'Testkonto',50000,date);
+ const accountCountBefore=(await adapter.getFirstAsync('SELECT COUNT(*) count FROM financial_accounts')).count;
+ const accountInput={name:'Neues Konto',balanceCents:-2500,asOf:date,bankName:'Testbank'};
+ const validAccount=await db.addFinancialAccount(householdId,accountInput.name,accountInput.balanceCents,accountInput.asOf,accountInput.bankName);
+ assert.equal((await adapter.getFirstAsync('SELECT household_id,balance_cents,bank_name FROM financial_accounts WHERE id=?',validAccount.lastInsertRowId)).household_id,householdId);
+ for(const args of [[0,'UngÃ¼ltig',100,date,''],['1','UngÃ¼ltig',100,date,''],[999999,'UngÃ¼ltig',100,date,''],[householdId,'UngÃ¼ltig',100,'2026-02-30',''],[householdId,'UngÃ¼ltig',Number.MAX_SAFE_INTEGER+1,date,'']]) await assert.rejects(db.addFinancialAccount(...args));
+ assert.equal((await adapter.getFirstAsync('SELECT COUNT(*) count FROM financial_accounts')).count,accountCountBefore+1);
  for(const args of [['1',account.lastInsertRowId,51000,date],[householdId,'1',51000,date],[0,account.lastInsertRowId,51000,date],[householdId,999999,51000,date]]) await assert.rejects(db.reconcileAccountBalance(...args),/Kontostand|Konto|Haushalt/);
  assert.equal((await adapter.getFirstAsync('SELECT balance_cents FROM financial_accounts WHERE id=?',account.lastInsertRowId)).balance_cents,50000);
  await assert.rejects(db.saveAccountLinkedBooking({householdId,accountId:String(account.lastInsertRowId),kind:'expense',amountCents:2000,date,categoryId}));
