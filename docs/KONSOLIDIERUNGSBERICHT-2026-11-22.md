@@ -245,3 +245,24 @@ Teststatus:
 - PASS — `node --test tests/*.test.cjs scripts/*.test.cjs` — 485/485, Exit 0.
 - Gesamt: 741/741 PASS.
 - NOT_RUN — Expo/Metro sowie Android-/iOS-Gerätetests; TCP/443 bleibt blockiert.
+
+
+## Read-only Mobile-Backup-Preflight (2026-11-22)
+
+Neu: `mobile/src/backupPreflight.mjs` mit `preflightMobileBackup(...)` und `mobile/src/backupPreflight.test.mjs`. Das Modul ist Expo-unabhängig und führt ausschließlich Prüfungen an übergebenen Manifest-, SQLite- und Dateiinventaren sowie Dateibytes aus. Es enthält keine SQLite-, Expo-, Datei-Schreib- oder Restore-Operation.
+
+Geprüft werden Manifestversion und Struktur, eindeutige Haushalte und Dokumente, Haushaltstrennung, sichere relative Pfade ohne Traversal, Größenlimits, SHA-256-Formate, tatsächliche Hashwerte über einen injizierten Adapter sowie fehlende, doppelte, unerwartete und unvollständige Inventare. Fehler brechen fail-closed ab. Das Ergebnis ist ausdrücklich `read_only:true` und `can_restore:false`.
+
+Die fünf neuen synthetischen Tests prüfen gültiges vollständiges Inventar, fehlende/unerwartete/duplizierte Dateien, manipulierte Bytes und Hashes, Traversal, unbekannte Manifestversion, unvollständiges SQLite-Inventar, fremde Haushalte und unveränderte Eingaben.
+
+Grenzen: Der Preflight exportiert keine SQLite-Daten, liest kein Expo-Dateiverzeichnis selbst, kopiert keine Belegbytes und ist nicht an `App.js` angeschlossen. Für eine native Anbindung fehlen später read-only SQLite-/Datei-Adapter, ein kanonisches Backup-Paketformat und ein anschließender journalisierter Restore. Die bestehende Recovery bleibt unverändert.
+
+Teststatus:
+
+- PASS — `node --test mobile/src/*.test.mjs mobile/tests/*.test.cjs` — 246/246, Exit 0 (241 bisherige + 5 neue Tests).
+- PASS — `npm.cmd test` im Backend — 15/15, Exit 0.
+- PASS — `node --test tests/*.test.cjs scripts/*.test.cjs` — 485/485, Exit 0.
+- Gesamt: 746/746 PASS.
+- NOT_RUN — Expo/Metro sowie Android-/iOS-Gerätetests; TCP/443 bleibt blockiert.
+
+Nächster kleiner Integrationsschritt: einen read-only nativen Adapter für SQLite-/Belegdatei-Inventare unter synthetischen Testdaten anbinden, ohne Restore-Freigabe.
