@@ -334,3 +334,23 @@ Teststatus:
 - NOT_RUN — Expo-Installation/Metro, native SQLite, Android/iOS, echter Symlink-/Dateisystemtest und Absturz-/Wiederaufnahmeprüfung; TCP/443 bleibt blockiert.
 
 Ein sicherer erster Gerätetest nach Freigabe der Netzwerkumgebung: `npm.cmd install --no-audit --no-fund`, danach `npx.cmd --no-install expo install --check`, `npx.cmd --no-install expo config`, `npm.cmd start -- --clear` und erst anschließend `npm.cmd run android` auf einem synthetischen Testhaushalt. Auf macOS analog `npm run ios` im Simulator.
+
+
+## Abschlussprüfung vor weiterer Entwicklung (2026-11-23)
+
+Es wurden keine neuen Produktfunktionen begonnen. Die bekannten offenen Bereiche wurden gegen den Integrationsstand geprüft. Git ist lokal weiterhin nicht verfügbar; Branch- und PR-Vergleiche erfolgten über die GitHub-Referenzen. PR #43 ist offen, Draft und mergeable laut GitHub-Metadaten; lokaler nativer Nachweis fehlt weiterhin.
+
+Die Expo-Dateibrücke verweigert jetzt jede Prüfung ohne expliziten Symlink-Sicherheitsnachweis und begrenzt Pfade auf den Beleg-Root. Haushaltstrennung, Konten, Buchungen, Budgets, Sparziele, Offline-Queue und Recovery wurden erneut geprüft; vorhandene Tests decken Idempotenz, Konfliktabhängigkeiten, Haushaltssperren, Journal und Rollback ab. Es wurde kein weiterer nachweisbarer Fehler mit sicherem Änderungsumfang gefunden.
+
+PR-Status: #6 UI/PDF-Divergenz, nicht übernommen; #32 Browser-Speicherschutz bereits abgedeckt; #33 Sparziel-/Transfer-Idempotenz enthalten; #34 Migration nicht freigegeben; #35 Browser-Backup-Rollback abgedeckt; #38 umfangreiche, teilweise redundante Phase-2-/Phase-3-Verträge, nicht unbesehen übernommen; #42 Dokumentationsplan berücksichtigt; #43 maßgeblicher Draft. Keine PRs wurden gemergt oder geschlossen. Konfliktauflösung durch automatische Merges wurde nicht durchgeführt.
+
+Commit-/PR-Nachweis: PR-Head #43 laut GitHub API `8dfea354f0bdf23fb5dadf786390077850213b44`. Ein lokaler Git-Commit-SHA kann wegen fehlender Git-Installation nicht angegeben werden.
+
+Teststatus:
+- PASS — `node --test mobile/src/*.test.mjs mobile/tests/*.test.cjs` — 251/251, Exit 0.
+- PASS — `npm.cmd test` im Backend — 15/15, Exit 0.
+- PASS — `node --test tests/*.test.cjs scripts/*.test.cjs` — 485/485, Exit 0.
+- Gesamt: 751/751 PASS.
+- NOT_RUN — Expo-/Metro-Start, native SQLite, Android/iOS, echter Symlink-/Dateisystemlauf und Absturz-/Wiederaufnahmeprüfung; TCP/443 blockiert die Installation.
+
+Technische Mergefähigkeit: GitHub meldet PR #43 derzeit als mergeable, aber die technische Abnahme ist nicht vollständig, weil native Tests, Expo-Installation und ein echter Dateisystem-/Recovery-Lauf fehlen. Daher keine Freigabeempfehlung für einen Merge nach `main`.
