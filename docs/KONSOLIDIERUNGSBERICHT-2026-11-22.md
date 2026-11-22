@@ -156,3 +156,15 @@ Arbeitsfassung: `Haushaltsapp-konsolidiert-bereinigt/Haushaltsapp-konsolidiert`.
 - Expo Metro/Bundler, Android/iOS, native SQLite: **NOT_RUN** wegen fehlender installierter Expo-Abhängigkeiten und Geräte.
 
 Geänderte Reparaturdateien auf dem Integrationsbranch: `phase3RetentionSnapshot.mjs`, `phase3CleanupAuthorization.mjs`, `bookingDate.mjs`, zwei Cleanup-Tests sowie `mobile/tests/databaseGuards.test.cjs` und `sqliteIntegration.test.cjs`. Keine produktiven Daten, Migrationen oder automatische Löschung aktiviert.
+
+## npm-/Expo-Blocker-Folgelauf
+
+- Ursprünglicher npm-Cache: `C:\\Users\\cstau\\AppData\\Local\\npm-cache`; `npm cache verify` scheitert mit EPERM beim Erzeugen von `_cacache`.
+- Benutzerprofil-`.npmrc` ist ebenfalls nicht beschreibbar; `npm config set cache ... --location=user` scheitert mit EPERM.
+- OneDrive-Projektordner ist nicht beschreibbar; Schreibprobe scheitert mit UnauthorizedAccess.
+- Registry-DNS für `registry.npmjs.org` funktioniert; HTTPS-HEAD und npm-Registryzugriff scheitern mit Verbindungsfehler/EACCES. Kein Proxy ist konfiguriert. TLS-Prüfung wurde nicht deaktiviert.
+- Temporäre Kopie außerhalb OneDrive unter `%TEMP%\\haushaltsapp-mobile-preflight` wurde erstellt; temporärer npm-Cache ist beschreibbar und `npm cache verify` PASS.
+- `npm.cmd install --no-audit --no-fund` in der Temp-Kopie: **BLOCKED**, keine `node_modules`, keine Lockdatei.
+- `npx.cmd --no-install expo install --check` und `npx.cmd --no-install expo config`: **NOT_RUN/BLOCKED**, Expo ist nicht lokal installiert.
+
+Die Ursache ist damit eine Kombination aus lokaler Pfad-/ACL-Sperre und blockiertem Registry-HTTPS-Zugriff, nicht ein nachgewiesener Dependency-Konflikt.
