@@ -1,0 +1,145 @@
+# Haushaltsapp – verbindlicher Codex-Masterplan in sieben Phasen
+
+**Stand:** 22.11.2026 · **Status:** Arbeits- und Übergabeplan, **keine** Produkt-/Daten-/Deploymentfreigabe.  
+**Repository:** `cstaudy/Haushaltsapp` · **Planungsbranch:** `plan/codex-sieben-phasen-2026-11-22`  
+**Wichtige Quelle:** `docs/GESAMTENTWICKLUNGSPLAN-UND-CHAT-UEBERGABE.md` (Stand 21.11.2026), `docs/finanzzentrale-anforderungen.md`, `docs/PRODUKTVISION-UND-MARKTEINTRITT.md`, `docs/E2E-ABNAHME-TESTPROTOKOLL.md` und die Fachverträge in `docs/funktionen/`.
+
+> **Priorität des Auftraggebers:** Zuerst die Haushaltsapp mit sämtlichen Funktionen, Sicherungen, einheitlichem Design und nachweisbarer Datenintegrität fertig entwickeln; danach erst Beta, Veröffentlichung und kommerzielle Schritte. Codex setzt diesen Plan in kleinen, überprüfbaren Aufträgen um. Dieser Text dient auch als Einstieg für einen neuen Chat.
+
+## 0. Verbindliche Arbeitsregeln für Codex und neue Chats
+
+1. **Zuerst lesen, dann handeln.** Lies dieses Dokument, den aktuellen Gesamtentwicklungsplan, die Funktionsverträge, `docs/finanzzentrale-anforderungen.md` und das E2E-Protokoll. Vergleiche den Plan mit dem tatsächlichen Branch-/Commitstand; Dokumentation ist kein Beweis für funktionierenden Code.
+2. **Keine stillen Änderungen:** kein Merge nach `main`, kein Deploy/Render/Neon-Migrationslauf, keine GitHub Actions, keine kostenpflichtigen Builds, keine produktiven Datenzugriffe und keine echte Dateilöschung ohne ausdrückliche separate Freigabe. Vor jedem größeren Umbau Sicherung, Rückweg und isolierte Tests.
+3. **Nur synthetische Finanz-/Belegdaten** in Entwicklung und Tests. Keine Zugangsdaten, Tokens, vollständigen Backups, privaten Belegbilder oder Finanzdaten in Git, Issues, PR-Logs oder Screenshots.
+4. **Phasen sind Arbeitspakete, keine Freigaben.** Je Aufgabe festhalten: Ausgangs-Commit-SHA, betroffene Dateien, Sicherheitsrisiko, Änderung, Tests mit realem Exit-Code, Ergebnis (PASS/FAIL/BLOCKED/NOT_RUN), offene Punkte und nächster Schritt.
+5. **Echte Nachweise statt Annahmen:** Quellcodeprüfung ≠ Node-Test ≠ SQLite-/Backend-Integration ≠ Expo-Build ≠ Android-/iOS-Gerätetest. Tests nie als bestanden bezeichnen, wenn sie nicht ausgeführt wurden.
+6. **Datenwelten getrennt:** `mobile/` (Expo/React Native + SQLite), `public-demo/` (Browser/LocalStorage/IndexedDB), `backend/` (Entwicklungs-API) sind derzeit keine einheitliche produktive Datenwelt. Keine Migration aus Browser/Backend in die App ohne geprüfte Importverträge.
+7. **Neon für die Haushaltsapp nur separat planen.** CFS-Zockt und dessen Render→Neon-Migration sind ein anderes Projekt; niemals die CFS-Zockt-Datenbank als Haushaltsapp-Datenbank verwenden.
+8. **Dokumentationspflege:** Dieses Dokument ist die verbindliche Codex-Arbeitsreihenfolge; der bestehende Gesamtentwicklungsplan bleibt Quelle für technischen Ist-Stand und Testergebnisse. Bei Konflikten erst abgleichen, keine zwei widersprüchlichen Wahrheiten pflegen. Änderungen am Masterplan nur bewusst und nachvollziehbar.
+
+## Phase 1 – Bestand sichern und Entwicklungsbasis stabilisieren
+
+**Ziel:** Reproduzierbarer, sicherer Ausgangspunkt, bevor Funktionen umgebaut werden.
+
+**Codex-Aufgaben:**
+- Repo-/Branch-/PR-Inventar, aktuelle SHAs, Navigation, Abhängigkeiten, Datenmodelle, Testbefehle und offene Blocker prüfen; keine alten Branches oder Dateien vorschnell löschen.
+- Versionskontrollierte Quelltexte und Dokumentation von **echten Nutzerdaten** unterscheiden. Git ist Quellcode-Historie, kein Backup von SQLite, IndexedDB, Belegdateien oder Datenbankinhalten.
+- Sicherungsinventar je Datenwelt: mobile SQLite **plus** Originalfotos/PDFs/Metadaten, Browser LocalStorage **plus** IndexedDB-Blobs, Backend-SQLite. Unabhängige verschlüsselte Exporte, Hashes, Versionen, Speicherorte und Wiederherstellungsweg definieren.
+- Fehlende/inkonsistente Lockdatei und reproduzierbaren Node-/Expo-Build ohne ungeprüfte Paketupdates klären; Originaltests lokal ausführen, nicht GitHub Actions.
+- Erste funktionsfähige Android-Test-App auf dem vollständigen Originalcheckout starten; UI-Navigation, Persistenz und Fehlermeldungen prüfen.
+- Backup-/Restore-Basistests B01–B06 vorbereiten und auf zweitem Gerät/Testprofil durchführen.
+
+**Abnahme:** Ausgangs-SHA und Abhängigkeitsstand dokumentiert; Teststatus reproduzierbar; verifizierbare Backup-Datei **inklusive** Belegbytes; beschädigter Restore verändert Bestandsdaten nicht; kein stiller Datenverlust. Falls nicht möglich: BLOCKED mit konkretem Grund.
+
+## Phase 2 – Finanzfunktionen und einheitliches Design fertigstellen
+
+**Ziel:** Eine einzige benutzbare native Haushaltsapp, nicht mehrere Demo-Oberflächen.
+
+**Codex-Aufgaben:**
+- Bestehende fünf Hauptbereiche **Start, Konten, Analyse, Fixkosten, Mehr** als UX-Ziel prüfen und die tatsächlich implementierte Navigation daran ausrichten, ohne funktionierende Bereiche zu verlieren.
+- Start/Dashboard: Ist-Kontostände, verfügbare Mittel, kommende Fälligkeiten, gebucht vs. geplant vs. Prognose, deutliche Aktion „Neue Buchung“.
+- Einnahmen/Ausgaben, Centgenauigkeit, Journal, Storno, Umbuchungen, Anfangssalden, Kategorien und Unterkategorien, Splitbuchungen, Budgets, Sparziele, Fixkosten und Kreditmodell konsistent integrieren.
+- Private/gemeinsame Haushalte, individuelle Kategorien, Haushaltswechsel und Sichtbarkeitsregeln; keine Datenvermischung bei verzögerten Antworten.
+- UI-Designsystem konkretisieren: Typografie, Abstände, Farb-/Kontrastregeln, helle/dunkle Darstellung nach Entscheidung, Buttons, Fehler-/Leer-/Ladezustände, deutsche Texte, große lesbare Beträge, barrierearme Bedienung; Screens für Android und iPhone abgleichen.
+- Benutzerabläufe vom Onboarding bis Buchung/Beleg/Analyse anhand eines einheitlichen Testdatensatzes durchspielen.
+
+**Abnahme:** A01–A08 auf Android, anschließend iOS; korrekte Salden, keine Doppelzählung von Transfers/Fixkosten, keine Doppelbuchung bei Doppeltipp, kein Verlust beim Neustart.
+
+## Phase 3 – Verschlüsselung, Backup/Restore, Konten, Sync und Neon
+
+**Ziel:** Verlässlicher Gerätewechsel und optionaler gemeinsamer Haushalt bei Offline-Fähigkeit.
+
+**Codex-Aufgaben:**
+- Lokale SQLite-Daten und Dateiablage gegen Verlust/Manipulation absichern; Schlüsselablage, verschlüsseltes Backup, Backup-Versionierung, Integritätsprüfung, Wiederherstellung mit falschem Passwort/defekten Dateien und Recovery nach Absturz.
+- Lokalen Export/Import und Restore **inklusive vollständiger Belegbytes** auf zweitem Gerät verifizieren; keine bloße JSON-Metadatenkopie als Vollbackup bezeichnen.
+- Neon-Zielarchitektur **für Haushaltsapp separat** entwerfen: PostgreSQL-Schema, Migrationen, Rollen/Haushalts-ACL, Transport/TLS, minimale Berechtigungen, Test-/Produktivtrennung. Kein Neon-Projekt oder kostenpflichtiger Dienst ohne Freigabe erstellen.
+- Belegbytes gehören in einen dafür geeigneten geschützten Dateispeicher, Neon hält Zuordnung/Metadaten/Hashes; private Daten dürfen nicht über öffentliche URLs zugänglich sein.
+- Offline-Outbox, idempotente Schreiboperationen, Konfliktauflösung, Rechteentzug, sichere Sessions, Haushaltstrennung, Zwei-Geräte-Sync und vollständigen Wiederanlauf nach Netzwerk-/App-Abbruch testen.
+- Datenexport, Konto-/Haushaltslöschung und Backup-Aufbewahrung transparent und getrennt von der 30-Tage-Belegbereinigung spezifizieren.
+
+**Abnahme:** B01–B06 und D01–D06, realer Zwei-Geräte-Restore/Sync mit synthetischen Belegen, offline/online, Rechteentzug und Konflikten; keine Freigabe allein aus isolierten JS-Tests.
+
+## Phase 4 – Kamera, OCR und universeller Dokumentenimport
+
+**Ziel:** Fotos, Kassenbons, Rechnungen und PDFs werden lokal/datenschutzbewusst erkannt und als **editierbarer Vorschlag** angeboten.
+
+**Codex-Aufgaben:**
+- Kamera, Galerie und Dateiimport (PDF/JPEG/PNG; weitere Formate nach Prüfung), sichere private Dateikopie, Dateisignatur/MIME/Größe, SHA-256, Haushalts-/Rechtebindung und sichere Pfade.
+- Native OCR-Engine auf Android/iOS auswählen und Datenschutz-/Offline-Verhalten dokumentieren; **vorhandener** `receiptOcrDraft.mjs` verarbeitet bisher nur bereits erkannten Text.
+- Händler, Datum, eindeutig markierte Gesamtsumme, Steuer und möglichst Positionen erkennen; Rechnungen/Verträge nur nach dokumenttypabhängigen Regeln; bei Mehrdeutigkeit „unbekannt“ statt erfundener Werte.
+- Originalbild neben editierbaren Feldern, Dublettenprüfung, nachvollziehbare Korrektur und **explizite** Buchungsbestätigung. OCR selbst speichert keine Buchung.
+- Belegdatei und Buchung erst nach autorisierter, konsistenter Transaktion verknüpfen; Backup/Restore und Offline-Sync der Binärdateien prüfen.
+
+**Abnahme:** Echte Kamera-/PDF-/OCR-Tests mit fiktiven Dokumenten, schlechte Bilder, mehrseitige PDFs, doppelte Beträge, Haushaltswechsel, Neustart, Restore und Dubletten.
+
+## Phase 5 – Echte Spracheingabe und sichere Sprachausgabe
+
+**Ziel:** Verständliche gesprochene Buchungsvorschläge und auf Wunsch vorgelesene Finanzzusammenfassungen.
+
+**Codex-Aufgaben:**
+- Vorhandene `VoiceDraftPanel.jsx`, `voiceIntent.mjs`, `voiceBookingConfirmation.mjs`, `voiceQueryRange.mjs`, `voiceSpeechOutput.mjs` als Grundlage verwenden; sie ersetzen **keinen** Mikrofon-/Lautsprecheradapter.
+- Native Speech-to-Text-/Text-to-Speech-Adapter, Berechtigungen, Start/Stop/Abbruch, Audiofokus, Hintergrundverhalten und de-DE/de-AT testen. Offline-Fallback und Einwilligung bei externer Verarbeitung klären.
+- Beispiele: „12 Euro 34 für Lebensmittel ausgeben“ → **prüfbarer Entwurf**; „Wie viel habe ich diesen Monat ausgegeben?“ → bestätigte Monatsauswertung, kurz und verständlich zusammengefasst.
+- Keine heimliche Aufnahme, keine automatische Buchung, keine ungefragte Wiedergabe sensibler Beträge. Für private Betragsausgabe zusätzliche Bestätigung und expliziter „Vorlesen“-Knopf.
+- Keine Erfolgsmeldung vor tatsächlich erfolgreicher SQLite-/Servertransaktion; unklare Erkennung verlangt Korrektur.
+
+**Abnahme:** V01–V17 plus echte Mikrofon-/TTS-Gerätetests auf Android/iPhone, Zahlen-/Datums-/Dialektfälle, Abbruch, Offline, Datenschutz und Haushaltswechsel.
+
+## Phase 6 – Sichere automatische 30-Tage-Bereinigung
+
+**Verbindliche Produktregel:** **Nur bereits entfernte, vollständig nicht mehr referenzierte lokale Belegdateien** frühestens **30 × 24 Stunden nach dokumentiertem UTC-Entfernungszeitpunkt** bereinigen. **Nie** aktive Belege, Buchungen, Konten, Haushalte, Benutzer, Backups oder gemeinsame Daten allein wegen ihres Alters löschen. Das ist **keine** allgemeine „Fotos nach 30 Tagen löschen“-Funktion.
+
+**Codex-Aufgaben:**
+- Vorhandene `phase3LocalFileRetention.mjs`, `phase3CleanupAuthorization.mjs`, `phase3CleanupExecutionGate.mjs`, Recovery-/Journalmodule und `docs/funktionen/aufbewahrung-30-tage.md` beibehalten und auf echte SQLite-/Dateisystemadapter abbilden.
+- Eine gemeinsame serialisierte Sperre für Schreiben, Backup/Restore, Import und Cleanup; Inventar/Rechte/Referenzen/UTC-Zeit vor **jedem** Schritt erneut verifizieren.
+- Dauerhaftes Journal, geprüfte private Quarantäne, Integritäts-/Hashkontrolle, Absturz-Recovery, Wiederherstellung bei erneut auftauchender Referenz und getrennte Freigabe zur endgültigen Löschung.
+- Grenztests 30 Tage ± 1 ms, falsche Uhrzeit, Duplikate, aktive/fremde Referenzen, Haushaltwechsel, Rechteentzug, paralleler Import, unvollständiges Inventar, fehlender Speicher, App-Abbruch.
+- Bis vollständige E2E-Abnahme und ausdrückliche Freigabe vorliegen: **Automatik deaktiviert lassen; keine echten Dateien löschen.**
+
+**Abnahme:** Tests auf echten Android-/iOS-Dateisystemen und SQLite, reproduzierbare Wiederherstellung, keinerlei aktive oder fremde Dateien betroffen.
+
+## Phase 7 – Designabnahme, Gesamt-E2E, Beta und Release
+
+**Ziel:** Erst veröffentlichen, wenn die gesamte App einschließlich Sicherungen zuverlässig funktioniert.
+
+**Codex-Aufgaben:**
+- Alle fünf Tabs und Unterseiten in **derselben** installierbaren Android-App, anschließend iPhone-App testen; keine Browser-Demo als Ersatz.
+- Gesamtregression A01–A08, B01–B06, C01–C04 **separat für Browser**, D01–D06, V01–V17, OCR-/Cleanup-Tests, Accessibility, schwache Geräte, Offline, App-Kill, Wiederanlauf.
+- Datenschutz-/Berechtigungsprüfung, minimale Telemetrie ohne Finanzinhalte, Support, Fehlerkanal, Release-/Rollback-Konzept, Store-/Signierungsanforderungen.
+- Interne Beta nur mit ausdrücklicher Freigabe; öffentliche Veröffentlichung, Pricing und kostenpflichtige Dienste erst nach gesonderter Entscheidung.
+
+**Abnahme:** Keine offenen kritischen Datenverlust-/Datenschutzfehler; getesteter Restore auf anderem Gerät; dokumentierter Build/Commit/Testnachweis; manuelle Freigabe durch Auftraggeber.
+
+## Codex-Auftragsvorlage (für jeden kleinen Umsetzungsschritt)
+
+```text
+Projekt: cstaudy/Haushaltsapp
+Verbindlicher Plan: docs/CODEX-MASTERPLAN-7-PHASEN-UND-CHAT-UEBERGABE.md
+Aktuelle Phase / Unteraufgabe: [Phase X / konkrete Aufgabe]
+Ausgangsbranch und vollständige SHA: [ermitteln]
+Ziel: [ein überprüfbares Ergebnis]
+Vorher lesen: Masterplan, Gesamtentwicklungsplan, zuständigen Fachvertrag und betroffene Originaldateien.
+Grenzen: nur synthetische Daten; kein main-Merge, Deploy, GitHub Actions, kostenpflichtiger Build, Migration oder echte Löschung ohne separate Freigabe.
+Umsetzung: minimal, rückbaubar, keine funktionalen Regressionen.
+Tests: konkrete Befehle tatsächlich ausführen; PASS/FAIL/BLOCKED/NOT_RUN getrennt berichten.
+Abschluss: Dateien/Commit, Ergebnis, Sicherheitsfolgen, offene Risiken, nächste kleine Aufgabe.
+```
+
+## Übergabe an einen neuen Chat – zuerst lesen
+
+**Nutzerziel:** Eine vollständige private/gemeinsame Haushaltsapp für Android und iPhone mit Finanzdashboard, Sicherungen und Gerätewechsel, OCR-Belegfotos, Spracheingabe, sicherer Sprachausgabe, 30-Tage-Bereinigung ausschließlich verwaister Belegdateien, einheitlichem Design und später optionaler Neon-Synchronisierung. Erst fertig entwickeln und abnehmen, **dann** veröffentlichen.
+
+**Ist-Stand laut GitHub-Dokumentation vom 21.11.2026 (kein neuer Laufzeitnachweis):**
+- `mobile/` Expo/React Native + SQLite mit zahlreichen Funktionen; native vollständige Geräteabnahme offen.
+- `public-demo/` Browserdaten sind separat und **nicht** automatisch mit `mobile/` synchronisiert.
+- `backend/` Entwicklungs-API und Rechte-/Sync-Bausteine; keine bestätigte produktionsreife Ende-zu-Ende-Synchronisierung.
+- Backup-/Restore-Code und isolierte Tests vorhanden, **B01–B06 auf zweitem Gerät NOT_RUN**.
+- OCR: manuelle Vorschau aus bereits erkanntem Text, **kein nachgewiesener nativer Kamera-OCR-Lauf**.
+- Sprache: textbasierte Entwürfe und TTS-Textvorbereitung, **kein echtes Mikrofon/Audio**.
+- 30-Tage-Cleanup: reine Schutz-/Prüfbausteine, **automatische Dateilöschung deaktiviert**.
+- Build-/Lockdatei-/iOS-Signierungsfragen und reguläre Node-/Expo-/Gerätetests offen; GitHub Actions bewusst nicht auslösen.
+- Die sieben Phasen sind ein **geplanter Arbeitsablauf**, nicht sieben erledigte Meilensteine.
+
+**Nächster Codex-Auftrag:** Phase 1, Teil 1: aktuellen Branch/Commit, vollständigen Test-/Buildstatus und Backup-Inventar **lesend** erfassen; die größten P0-Blocker mit konkreten Nachweisen benennen. Keine Daten verändern. Danach erst Freigabe für gezielte Korrekturen einholen.
+
+**Weitergabe:** In einem neuen Chat den Link zu diesem Dokument und die zuletzt bearbeitete Commit-SHA angeben. Bei Widerspruch immer zuerst den aktuellen GitHub-Stand prüfen, nicht die Chat-Zusammenfassung als Codebeweis behandeln.
