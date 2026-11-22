@@ -160,3 +160,8 @@ Read-only Backup-Preflight, SQLite-Leseadapter und Belegdatei-Leseadapter sind a
 ## Fortschritt 2026-11-23 – read-only Expo-Diagnose
 
 Die Backup-Prüfung besitzt jetzt SQLite-, generische Datei- und vorbereitete Expo-Leseadapter. Alle Adapter sind schreibfrei; `can_restore:false`. Mobile 250/250, Backend 15/15 und Browser 485/485 bestehen. App.js bleibt ohne aktive Backup-Diagnoseaktion, bis Expo-/native Laufzeit und ein realer Hash-/Dateisystemtest verfügbar sind. Offline-Sync und Recovery bleiben getrennte, nicht produktiv synchronisierte Datenwelten.
+
+
+## Fortschritt 2026-11-23 – Native Testvorbereitung
+
+Die Expo-Backup-Diagnose verweigert jetzt fail-closed, wenn Symlink-Sicherheit nicht nachgewiesen ist, und begrenzt Lesezugriffe auf den freigegebenen Beleg-Root. Eine native Testanleitung ist unter `mobile/NATIVE-TEST-VORBEREITUNG.md` dokumentiert. Mobile 251/251, Backend 15/15 und Browser 485/485 PASS; native Tests bleiben NOT_RUN wegen TCP/443.
