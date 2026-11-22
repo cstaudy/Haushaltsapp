@@ -36,6 +36,8 @@ test('SQLite: posting validation, rollback, journal void and account guard',asyn
   await assert.rejects(db.saveIncome({householdId,amountCents:bad,date}));
   await assert.rejects(db.saveExpense({householdId,amountCents:bad,date,allocations:[{categoryId,amountCents:bad}]}));
  }
+ await assert.rejects(db.saveIncome({householdId:0,amountCents:100,date}),/Haushalt/);
+ await assert.rejects(db.saveExpense({householdId:'1',amountCents:100,date,allocations:[{categoryId,amountCents:100}]}),/Haushalt/);
  await assert.rejects(db.saveIncome({householdId,amountCents:100,date:'2026-02-30'}));
  await db.saveIncome({householdId,amountCents:12000,date,description:'Testlohn'});
  assert.equal((await adapter.getFirstAsync("SELECT COUNT(*) count FROM entries WHERE kind='income'")).count,1);
