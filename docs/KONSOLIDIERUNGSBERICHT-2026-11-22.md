@@ -224,3 +224,24 @@ Teststatus nach Änderung:
 - NOT_RUN — Expo/Metro sowie Android-/iOS-Gerätetests; TCP/443 bleibt blockiert.
 
 Nächster kleiner Schritt: `updateFinancialAccount` mit expliziten ID- und Haushaltstypprüfungen ergänzen, falls der Fachvertrag diese API-Grenze verlangt; die bestehende Transaktion und das Korrekturjournal bleiben dabei unverändert.
+
+
+## Kontenverwaltung abgeschlossen und Backup/Restore-Bestandsaufnahme (2026-11-22)
+
+`listFinancialAccounts` validiert nun die Haushalts-ID als positive sichere Ganzzahl. `updateFinancialAccount` validiert zusätzlich Haushalts- und Konto-ID vor der exklusiven Transaktion. Die haushaltsgebundene SELECT-/UPDATE-Logik, die Kontostandskorrektur und das Journal `account_balance_adjustments` bleiben erhalten.
+
+Synthetische Regressionen prüfen getrennte Kontolisten für zwei Haushalte, ungültige IDs, Fremdhaushaltsänderungen, unveränderte Salden und unveränderte Journalzeilen nach abgewiesenen Änderungen. Eine gültige Kontenänderung erzeugt weiterhin genau eine Journalzeile.
+
+Backup/Restore-Bestand: In `mobile/` existiert derzeit kein produktiv an die Expo-App angeschlossener SQLite-Export-/Importpfad. Die SQLite-Datenbank und die Belegmetadaten (`local_documents`) liegen getrennt von den Originaldateien unter dem Expo-Dateiverzeichnis; Dateireferenzen werden über `relative_path` geführt. Vorhandene Backup-/Restore-Module befinden sich überwiegend im isolierten `public-demo/`-Bereich mit adapterbasierten, read-only Previews, Manifest-/Hashprüfung, Journal, Staging und Recovery-Gates. Sie sind nicht automatisch ein vollständiges natives SQLite-plus-Belegbytes-Backup.
+
+Damit sind folgende Grenzen ausdrücklich offen: native Export-/Importverkabelung, vollständige Belegbytes im Paket, produktive Integritätsprüfung vor SQLite-Restore, Überschreibschutz im mobilen Datenbestand und echte native Absturz-/Wiederaufnahmeprüfung. Die isolierten Module weisen beschädigte oder unvollständige Snapshots fail-closed zurück und schützen offene Journale bzw. Staging gegen direkte Überschreibung; ihre App-Integration ist jedoch noch nicht nachgewiesen.
+
+Kleine nächste Verbesserung: einen rein lesenden mobilen Backup-Manifest-Preflight definieren, der SQLite-Schema/Haushaltsinventar und alle zugehörigen `local_documents.relative_path`-Dateien mit Hashen abgleicht, ohne Restore oder Dateiänderung auszuführen. Erst danach sollte ein schreibender, journalisierter Restore integriert werden.
+
+Teststatus:
+
+- PASS — `node --test mobile/src/*.test.mjs mobile/tests/*.test.cjs` — 241/241, Exit 0.
+- PASS — `npm.cmd test` im Backend — 15/15, Exit 0.
+- PASS — `node --test tests/*.test.cjs scripts/*.test.cjs` — 485/485, Exit 0.
+- Gesamt: 741/741 PASS.
+- NOT_RUN — Expo/Metro sowie Android-/iOS-Gerätetests; TCP/443 bleibt blockiert.
