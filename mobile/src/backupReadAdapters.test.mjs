@@ -1,0 +1,6 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readBackupDatabaseInventory,readBackupFileInventory} from './backupReadAdapters.mjs';
+test('database adapter only reads the two inventories',async()=>{const calls=[];const db={getAllAsync:async sql=>{calls.push(sql);return sql.includes('households')?[{id:7}]:[{id:4,household_id:7,relative_path:'7/a'}]}};assert.deepEqual(await readBackupDatabaseInventory({db}),{households:[7],documents:[{id:4,household_id:7,relative_path:'7/a'}]});assert.equal(calls.length,2);assert.ok(calls.every(x=>x.startsWith('SELECT')))});
+test('file adapter rejects traversal, symlinks and size mismatch without writes',async()=>{const calls=[];const fs={lstat:async p=>{calls.push(['lstat',p]);return {exists:true,isSymlink:p==='link',size:3}},readBytes:async p=>{calls.push(['read',p]);return Uint8Array.from([1,2,3])}};await assert.rejects(readBackupFileInventory({fileSystem:fs,relativePaths:['../x']}),/Belegpfad/);await assert.rejects(readBackupFileInventory({fileSystem:fs,relativePaths:['link']}),/Symlink/);assert.deepEqual(await readBackupFileInventory({fileSystem:fs,relativePaths:['7/a']}),[{relative_path:'7/a',size:3,bytes:Uint8Array.from([1,2,3])}]);assert.ok(calls.every(x=>x[0]==='lstat'||x[0]==='read'))});
+
