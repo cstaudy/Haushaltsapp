@@ -140,3 +140,19 @@ Arbeitsgrundlage: `Haushaltsapp-konsolidiert-bereinigt/Haushaltsapp-konsolidiert
 - `node --test tests/*.test.cjs scripts/*.test.cjs`: **PASS**, 485/485, Exit 0.
 
 Die fünf gemeldeten Mobile-Fehler sind damit in der ZIP-Arbeitsfassung behoben und die geprüften Änderungen wurden auf PR-Branch übertragen. Expo-/SQLite-Preflight und echte Geräteabnahmen bleiben offen.
+
+## Mobile-App-/SQLite-Preflight
+
+Arbeitsfassung: `Haushaltsapp-konsolidiert-bereinigt/Haushaltsapp-konsolidiert`.
+
+- Expo SDK-Konfiguration: **PASS** – `app.json` lesbar, Expo SDK-/React-Native-Versionen im `package.json` geprüft.
+- Expo-Abhängigkeiten: **BLOCKED** – `npm.cmd install --no-audit --no-fund --verbose` scheitert beim npm-Cache/Registry-Zugriff mit EPERM/EACCES; keine `node_modules`, keine Lockdatei erzeugt.
+- Mobile-Vertragstests: **PASS**, `node --test mobile/src/*.test.mjs`, 221/221, Exit 0.
+- SQLite-/Mobile-Tests vor Reparatur: 17/20 PASS, 3 FAIL.
+- Reparaturen: Guards auf Funktionsgrenzen begrenzt; synthetische SQLite-Fixture erzeugt `account_transfers` vor Triggeranlage.
+- SQLite-/Mobile-Tests nach Reparatur: **PASS**, `node --test mobile/tests/*.test.cjs`, 20/20, Exit 0.
+- Backend: **PASS**, `backend\\> npm.cmd test`, 15/15, Exit 0.
+- Browser-/Security-/Recovery: **PASS**, `node --test tests/*.test.cjs scripts/*.test.cjs`, 485/485, Exit 0.
+- Expo Metro/Bundler, Android/iOS, native SQLite: **NOT_RUN** wegen fehlender installierter Expo-Abhängigkeiten und Geräte.
+
+Geänderte Reparaturdateien auf dem Integrationsbranch: `phase3RetentionSnapshot.mjs`, `phase3CleanupAuthorization.mjs`, `bookingDate.mjs`, zwei Cleanup-Tests sowie `mobile/tests/databaseGuards.test.cjs` und `sqliteIntegration.test.cjs`. Keine produktiven Daten, Migrationen oder automatische Löschung aktiviert.
