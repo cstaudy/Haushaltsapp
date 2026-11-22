@@ -19,53 +19,54 @@ CREATE TABLE IF NOT EXISTS loans(id INTEGER PRIMARY KEY,household_id INTEGER NOT
 CREATE TABLE IF NOT EXISTS settings(household_id INTEGER PRIMARY KEY,detail TEXT NOT NULL DEFAULT 'standard');`);
 if(!(await db.getAllAsync('PRAGMA table_info(financial_accounts)')).some(c=>c.name==='bank_name'))await db.execAsync("ALTER TABLE financial_accounts ADD COLUMN bank_name TEXT NOT NULL DEFAULT ''");
 if(!(await db.getFirstAsync('SELECT id FROM households LIMIT 1')))await db.runAsync('INSERT INTO households(name) VALUES(?)','Mein Haushalt');
-for(const name of ["Wohnen","Lebensmittel","Haushalt & Drogerie","Mobilität","Gesundheit","Versicherungen","Kommunikation & Internet","Abonnements","Freizeit","Kleidung","Familie & Kinder","Haustiere","Kredite & Raten","Sparen & Rücklagen","Bildung & Beruf","Geschenke & Spenden"])await db.runAsync('INSERT OR IGNORE INTO categories(name,parent_id) VALUES(?,NULL)',name);
+for(const name of ["Wohnen","Lebensmittel","Haushalt & Drogerie","MobilitÃ¤t","Gesundheit","Versicherungen","Kommunikation & Internet","Abonnements","Freizeit","Kleidung","Familie & Kinder","Haustiere","Kredite & Raten","Sparen & RÃ¼cklagen","Bildung & Beruf","Geschenke & Spenden"])await db.runAsync('INSERT OR IGNORE INTO categories(name,parent_id) VALUES(?,NULL)',name);
 }
 export async function migrateV02(){const db=await getDb();await db.runAsync("DELETE FROM categories WHERE name='Sonstiges' AND id NOT IN (SELECT category_id FROM allocations UNION SELECT category_id FROM budgets UNION SELECT category_id FROM recurring_costs) AND id NOT IN (SELECT parent_id FROM categories WHERE parent_id IS NOT NULL)");return true}
-export async function saveIncome({householdId,amountCents,date,description}){if(!Number.isSafeInteger(amountCents)||amountCents<=0||!validReportDate(date))throw Error('Einnahmenbetrag oder Datum ungültig');const db=await getDb();await db.runAsync("INSERT INTO entries(household_id,kind,amount_cents,booked_on,description) VALUES(?,'income',?,?,?)",householdId,amountCents,date,description||'')}
-export async function saveExpense({householdId,merchantId,amountCents,date,description,allocations}){if(!Number.isSafeInteger(amountCents)||amountCents<=0||!validReportDate(date))throw Error('Ausgabenbetrag oder Datum ungültig');if(!allocations?.length||allocations.some(a=>!Number.isSafeInteger(a.amountCents)||a.amountCents<=0||!Number.isSafeInteger(a.categoryId)||a.categoryId<=0)||!Number.isSafeInteger(allocations.reduce((sum,a)=>sum+a.amountCents,0))||allocations.reduce((sum,a)=>sum+a.amountCents,0)!==amountCents)throw Error('Kategorien müssen dem Gesamtbetrag entsprechen');const db=await getDb();await db.withExclusiveTransactionAsync(async tx=>{const result=await tx.runAsync("INSERT INTO entries(household_id,kind,merchant_id,amount_cents,booked_on,description) VALUES(?,'expense',?,?,?,?)",householdId,merchantId||null,amountCents,date,description||'');for(const a of allocations)await tx.runAsync('INSERT INTO allocations(entry_id,category_id,amount_cents) VALUES(?,?,?)',result.lastInsertRowId,a.categoryId,a.amountCents)})}
+function validHouseholdId(value){return Number.isSafeInteger(value)&&value>0}
+export async function saveIncome({householdId,amountCents,date,description}){if(!validHouseholdId(householdId)||!Number.isSafeInteger(amountCents)||amountCents<=0||!validReportDate(date))throw Error('Einnahmenbetrag oder Haushalt ungÃ¼ltig');const db=await getDb();await db.runAsync("INSERT INTO entries(household_id,kind,amount_cents,booked_on,description) VALUES(?,'income',?,?,?)",householdId,amountCents,date,description||'')}
+export async function saveExpense({householdId,merchantId,amountCents,date,description,allocations}){if(!validHouseholdId(householdId)||!Number.isSafeInteger(amountCents)||amountCents<=0||!validReportDate(date))throw Error('Ausgabenbetrag oder Haushalt ungÃ¼ltig');if(!allocations?.length||allocations.some(a=>!Number.isSafeInteger(a.amountCents)||a.amountCents<=0||!Number.isSafeInteger(a.categoryId)||a.categoryId<=0)||!Number.isSafeInteger(allocations.reduce((sum,a)=>sum+a.amountCents,0))||allocations.reduce((sum,a)=>sum+a.amountCents,0)!==amountCents)throw Error('Kategorien mÃ¼ssen dem Gesamtbetrag entsprechen');const db=await getDb();await db.withExclusiveTransactionAsync(async tx=>{const result=await tx.runAsync("INSERT INTO entries(household_id,kind,merchant_id,amount_cents,booked_on,description) VALUES(?,'expense',?,?,?,?)",householdId,merchantId||null,amountCents,date,description||'');for(const a of allocations)await tx.runAsync('INSERT INTO allocations(entry_id,category_id,amount_cents) VALUES(?,?,?)',result.lastInsertRowId,a.categoryId,a.amountCents)})}
 export async function upsertBudget({householdId,categoryId,period,amountCents}){const db=await getDb();await db.runAsync('INSERT INTO budgets(household_id,category_id,period,amount_cents) VALUES(?,?,?,?) ON CONFLICT(household_id,category_id,period) DO UPDATE SET amount_cents=excluded.amount_cents',householdId,categoryId,period,amountCents)}
-export async function getExpenseComparison(householdId,start,end,comparisonMode='equal'){if(!validReportDate(start)||!validReportDate(end)||start>end)throw Error('Ungültiger Vergleichszeitraum');const day=s=>Date.UTC(...s.split('-').map((v,i)=>i===1?Number(v)-1:Number(v)));const duration=Math.round((day(end)-day(start))/86400000)+1;let previousEnd=new Date(day(start)-86400000).toISOString().slice(0,10);let previousStart=new Date(day(start)-duration*86400000).toISOString().slice(0,10);if(comparisonMode==='calendar'){const [y,m,d]=start.split('-').map(Number);const [ey,em,ed]=end.split('-').map(Number);if(d!==1||ed!==new Date(Date.UTC(ey,em,0)).getUTCDate()||y!==ey||m!==em)throw Error('Für den Monatsvergleich bitte einen vollständigen Kalendermonat auswählen');previousStart=new Date(Date.UTC(y,m-2,1)).toISOString().slice(0,10);previousEnd=new Date(Date.UTC(y,m-1,0)).toISOString().slice(0,10)}const db=await getDb();async function summarize(from,to){const totals=await db.getFirstAsync("SELECT COALESCE(SUM(amount_cents),0) cents,COUNT(*) count FROM entries WHERE household_id=? AND kind='expense' AND booked_on>=? AND booked_on<=?",householdId,from,to);const categories=await db.getAllAsync("SELECT c.name,SUM(a.amount_cents) cents FROM entries e JOIN allocations a ON a.entry_id=e.id JOIN categories c ON c.id=a.category_id WHERE e.household_id=? AND e.kind='expense' AND e.booked_on>=? AND e.booked_on<=? GROUP BY c.id,c.name",householdId,from,to);return {cents:totals?.cents||0,count:totals?.count||0,categories}}const current=await summarize(start,end),previous=await summarize(previousStart,previousEnd);const names=[...new Set([...current.categories,...previous.categories].map(c=>c.name))].sort((a,b)=>a.localeCompare(b,'de'));return {start,end,previousStart,previousEnd,comparisonMode,current,previous,categories:names.map(name=>({name,currentCents:current.categories.find(c=>c.name===name)?.cents||0,previousCents:previous.categories.find(c=>c.name===name)?.cents||0}))}}
+export async function getExpenseComparison(householdId,start,end,comparisonMode='equal'){if(!validReportDate(start)||!validReportDate(end)||start>end)throw Error('UngÃ¼ltiger Vergleichszeitraum');const day=s=>Date.UTC(...s.split('-').map((v,i)=>i===1?Number(v)-1:Number(v)));const duration=Math.round((day(end)-day(start))/86400000)+1;let previousEnd=new Date(day(start)-86400000).toISOString().slice(0,10);let previousStart=new Date(day(start)-duration*86400000).toISOString().slice(0,10);if(comparisonMode==='calendar'){const [y,m,d]=start.split('-').map(Number);const [ey,em,ed]=end.split('-').map(Number);if(d!==1||ed!==new Date(Date.UTC(ey,em,0)).getUTCDate()||y!==ey||m!==em)throw Error('FÃ¼r den Monatsvergleich bitte einen vollstÃ¤ndigen Kalendermonat auswÃ¤hlen');previousStart=new Date(Date.UTC(y,m-2,1)).toISOString().slice(0,10);previousEnd=new Date(Date.UTC(y,m-1,0)).toISOString().slice(0,10)}const db=await getDb();async function summarize(from,to){const totals=await db.getFirstAsync("SELECT COALESCE(SUM(amount_cents),0) cents,COUNT(*) count FROM entries WHERE household_id=? AND kind='expense' AND booked_on>=? AND booked_on<=?",householdId,from,to);const categories=await db.getAllAsync("SELECT c.name,SUM(a.amount_cents) cents FROM entries e JOIN allocations a ON a.entry_id=e.id JOIN categories c ON c.id=a.category_id WHERE e.household_id=? AND e.kind='expense' AND e.booked_on>=? AND e.booked_on<=? GROUP BY c.id,c.name",householdId,from,to);return {cents:totals?.cents||0,count:totals?.count||0,categories}}const current=await summarize(start,end),previous=await summarize(previousStart,previousEnd);const names=[...new Set([...current.categories,...previous.categories].map(c=>c.name))].sort((a,b)=>a.localeCompare(b,'de'));return {start,end,previousStart,previousEnd,comparisonMode,current,previous,categories:names.map(name=>({name,currentCents:current.categories.find(c=>c.name===name)?.cents||0,previousCents:previous.categories.find(c=>c.name===name)?.cents||0}))}}
 export async function getDetailLevel(householdId){const db=await getDb();return (await db.getFirstAsync('SELECT detail FROM settings WHERE household_id=?',householdId))?.detail||'standard'}
 export async function setDetailLevel(householdId,detail){const db=await getDb();await db.runAsync('INSERT INTO settings(household_id,detail) VALUES(?,?) ON CONFLICT(household_id) DO UPDATE SET detail=excluded.detail',householdId,detail)}
 export function validReportDate(value){if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;const [y,m,d]=value.split('-').map(Number);return y>=1900&&y<=2100&&m>=1&&m<=12&&d>=1&&d<=new Date(Date.UTC(y,m,0)).getUTCDate()}
-export async function getPeriodReport(householdId,period,customStart=null,customEnd=null){let start,end;if(period==='custom'){if(!validReportDate(customStart)||!validReportDate(customEnd)||customStart>customEnd)throw Error('Ungültiger Auswertungszeitraum');start=customStart;const [y,m,d]=customEnd.split('-').map(Number);end=new Date(Date.UTC(y,m-1,d+1)).toISOString().slice(0,10)}else{start=startOf(period);end=endOf()}const db=await getDb();
+export async function getPeriodReport(householdId,period,customStart=null,customEnd=null){let start,end;if(period==='custom'){if(!validReportDate(customStart)||!validReportDate(customEnd)||customStart>customEnd)throw Error('UngÃ¼ltiger Auswertungszeitraum');start=customStart;const [y,m,d]=customEnd.split('-').map(Number);end=new Date(Date.UTC(y,m-1,d+1)).toISOString().slice(0,10)}else{start=startOf(period);end=endOf()}const db=await getDb();
 const totals=await db.getAllAsync('SELECT kind,SUM(amount_cents) cents FROM entries WHERE household_id=? AND booked_on>=? AND booked_on<? GROUP BY kind',householdId,start,end);
 const categories=await db.getAllAsync("SELECT c.id,c.name,SUM(a.amount_cents) cents FROM entries e JOIN allocations a ON a.entry_id=e.id JOIN categories c ON c.id=a.category_id WHERE e.household_id=? AND e.booked_on>=? AND e.booked_on<? AND e.kind='expense' GROUP BY c.id,c.name ORDER BY cents DESC",householdId,start,end);
-const merchants=await db.getAllAsync("SELECT COALESCE(m.name,'Ohne Geschäft') name,SUM(e.amount_cents) cents FROM entries e LEFT JOIN merchants m ON m.id=e.merchant_id WHERE e.household_id=? AND e.booked_on>=? AND e.booked_on<? AND e.kind='expense' GROUP BY m.id ORDER BY cents DESC",householdId,start,end);
+const merchants=await db.getAllAsync("SELECT COALESCE(m.name,'Ohne GeschÃ¤ft') name,SUM(e.amount_cents) cents FROM entries e LEFT JOIN merchants m ON m.id=e.merchant_id WHERE e.household_id=? AND e.booked_on>=? AND e.booked_on<? AND e.kind='expense' GROUP BY m.id ORDER BY cents DESC",householdId,start,end);
 const budgets=await db.getAllAsync("SELECT b.id,b.amount_cents,c.name category_name,COALESCE((SELECT SUM(a.amount_cents) FROM allocations a JOIN entries e ON e.id=a.entry_id WHERE e.household_id=b.household_id AND e.kind='expense' AND a.category_id=b.category_id AND e.booked_on>=? AND e.booked_on<?),0) spent_cents FROM budgets b JOIN categories c ON c.id=b.category_id WHERE b.household_id=? AND b.period=? ORDER BY c.name",start,end,householdId,period);
 return {start,end,totals,categories,merchants,budgets}}
 
 export async function listFinancialAccounts(householdId){return (await getDb()).getAllAsync('SELECT * FROM financial_accounts WHERE household_id=? ORDER BY name,id',householdId)}
-export async function addFinancialAccount(householdId,name,balanceCents,asOf,bankName=''){if(!name?.trim()||!Number.isSafeInteger(balanceCents)||!/^\\d{4}-\\d{2}-\\d{2}$/.test(asOf)||typeof bankName!=='string'||bankName.length>120)throw Error('Kontodaten ungültig');return (await getDb()).runAsync('INSERT INTO financial_accounts(household_id,name,balance_cents,as_of,bank_name) VALUES(?,?,?,?,?)',householdId,name.trim(),balanceCents,asOf,bankName.trim())}
+export async function addFinancialAccount(householdId,name,balanceCents,asOf,bankName=''){if(!name?.trim()||!Number.isSafeInteger(balanceCents)||!/^\\d{4}-\\d{2}-\\d{2}$/.test(asOf)||typeof bankName!=='string'||bankName.length>120)throw Error('Kontodaten ungÃ¼ltig');return (await getDb()).runAsync('INSERT INTO financial_accounts(household_id,name,balance_cents,as_of,bank_name) VALUES(?,?,?,?,?)',householdId,name.trim(),balanceCents,asOf,bankName.trim())}
 export async function listRecurringCosts(householdId){return (await getDb()).getAllAsync('SELECT r.*,c.name category_name FROM recurring_costs r LEFT JOIN categories c ON c.id=r.category_id WHERE r.household_id=? ORDER BY r.day_of_month,r.name',householdId)}
-export async function addRecurringCost(householdId,name,amountCents,dayOfMonth,categoryId){if(!name?.trim()||!Number.isSafeInteger(amountCents)||amountCents<=0||!Number.isInteger(dayOfMonth)||dayOfMonth<1||dayOfMonth>31)throw Error('Fixkostendaten ungültig');return (await getDb()).runAsync('INSERT INTO recurring_costs(household_id,name,amount_cents,day_of_month,category_id) VALUES(?,?,?,?,?)',householdId,name.trim(),amountCents,dayOfMonth,categoryId||null)}
+export async function addRecurringCost(householdId,name,amountCents,dayOfMonth,categoryId){if(!name?.trim()||!Number.isSafeInteger(amountCents)||amountCents<=0||!Number.isInteger(dayOfMonth)||dayOfMonth<1||dayOfMonth>31)throw Error('Fixkostendaten ungÃ¼ltig');return (await getDb()).runAsync('INSERT INTO recurring_costs(household_id,name,amount_cents,day_of_month,category_id) VALUES(?,?,?,?,?)',householdId,name.trim(),amountCents,dayOfMonth,categoryId||null)}
 
 export async function listLoans(householdId){return (await getDb()).getAllAsync('SELECT * FROM loans WHERE household_id=? ORDER BY name,id',householdId)}
-export async function addLoan(householdId,name,remainingCents,monthlyPaymentCents,dayOfMonth,asOf){if(!name?.trim()||!Number.isSafeInteger(remainingCents)||remainingCents<0||!Number.isSafeInteger(monthlyPaymentCents)||monthlyPaymentCents<=0||!Number.isInteger(dayOfMonth)||dayOfMonth<1||dayOfMonth>31||!/^\d{4}-\d{2}-\d{2}$/.test(asOf))throw Error('Kreditdaten ungültig');return (await getDb()).runAsync('INSERT INTO loans(household_id,name,remaining_cents,monthly_payment_cents,day_of_month,as_of) VALUES(?,?,?,?,?,?)',householdId,name.trim(),remainingCents,monthlyPaymentCents,dayOfMonth,asOf)}
+export async function addLoan(householdId,name,remainingCents,monthlyPaymentCents,dayOfMonth,asOf){if(!name?.trim()||!Number.isSafeInteger(remainingCents)||remainingCents<0||!Number.isSafeInteger(monthlyPaymentCents)||monthlyPaymentCents<=0||!Number.isInteger(dayOfMonth)||dayOfMonth<1||dayOfMonth>31||!/^\d{4}-\d{2}-\d{2}$/.test(asOf))throw Error('Kreditdaten ungÃ¼ltig');return (await getDb()).runAsync('INSERT INTO loans(household_id,name,remaining_cents,monthly_payment_cents,day_of_month,as_of) VALUES(?,?,?,?,?,?)',householdId,name.trim(),remainingCents,monthlyPaymentCents,dayOfMonth,asOf)}
 
-export async function updateFinancialAccount(householdId,id,name,balanceCents,asOf,bankName=''){if(typeof bankName!=='string'||bankName.length>120)throw Error('Bankname ungültig');if(!name?.trim()||!Number.isSafeInteger(balanceCents)||!validReportDate(asOf))throw Error('Kontodaten ungültig');const db=await ensureBalanceAdjustments();await db.withExclusiveTransactionAsync(async tx=>{const old=await tx.getFirstAsync('SELECT balance_cents FROM financial_accounts WHERE id=? AND household_id=?',id,householdId);if(!old)throw Error('Konto nicht gefunden');if(old.balance_cents!==balanceCents)await tx.runAsync('INSERT INTO account_balance_adjustments(household_id,account_id,old_balance_cents,new_balance_cents,changed_on,note) VALUES(?,?,?,?,?,?)',householdId,id,old.balance_cents,balanceCents,asOf,'Manuelle Kontostandskorrektur');await tx.runAsync('UPDATE financial_accounts SET name=?,balance_cents=?,as_of=?,bank_name=? WHERE id=? AND household_id=?',name.trim(),balanceCents,asOf,bankName.trim(),id,householdId)})}
-export async function updateRecurringCost(householdId,id,name,amountCents,dayOfMonth,categoryId){if(!name?.trim()||!Number.isSafeInteger(amountCents)||amountCents<=0||!Number.isInteger(dayOfMonth)||dayOfMonth<1||dayOfMonth>31)throw Error('Fixkostendaten ungültig');const r=await (await getDb()).runAsync('UPDATE recurring_costs SET name=?,amount_cents=?,day_of_month=?,category_id=? WHERE id=? AND household_id=?',name.trim(),amountCents,dayOfMonth,categoryId||null,id,householdId);if(!r.changes)throw Error('Fixkosten nicht gefunden')}
-export async function updateLoan(householdId,id,name,remainingCents,monthlyPaymentCents,dayOfMonth,asOf){if(!name?.trim()||!Number.isSafeInteger(remainingCents)||remainingCents<0||!Number.isSafeInteger(monthlyPaymentCents)||monthlyPaymentCents<=0||!Number.isInteger(dayOfMonth)||dayOfMonth<1||dayOfMonth>31||!/^\d{4}-\d{2}-\d{2}$/.test(asOf))throw Error('Kreditdaten ungültig');const r=await (await getDb()).runAsync('UPDATE loans SET name=?,remaining_cents=?,monthly_payment_cents=?,day_of_month=?,as_of=? WHERE id=? AND household_id=?',name.trim(),remainingCents,monthlyPaymentCents,dayOfMonth,asOf,id,householdId);if(!r.changes)throw Error('Kredit nicht gefunden')}
+export async function updateFinancialAccount(householdId,id,name,balanceCents,asOf,bankName=''){if(typeof bankName!=='string'||bankName.length>120)throw Error('Bankname ungÃ¼ltig');if(!name?.trim()||!Number.isSafeInteger(balanceCents)||!validReportDate(asOf))throw Error('Kontodaten ungÃ¼ltig');const db=await ensureBalanceAdjustments();await db.withExclusiveTransactionAsync(async tx=>{const old=await tx.getFirstAsync('SELECT balance_cents FROM financial_accounts WHERE id=? AND household_id=?',id,householdId);if(!old)throw Error('Konto nicht gefunden');if(old.balance_cents!==balanceCents)await tx.runAsync('INSERT INTO account_balance_adjustments(household_id,account_id,old_balance_cents,new_balance_cents,changed_on,note) VALUES(?,?,?,?,?,?)',householdId,id,old.balance_cents,balanceCents,asOf,'Manuelle Kontostandskorrektur');await tx.runAsync('UPDATE financial_accounts SET name=?,balance_cents=?,as_of=?,bank_name=? WHERE id=? AND household_id=?',name.trim(),balanceCents,asOf,bankName.trim(),id,householdId)})}
+export async function updateRecurringCost(householdId,id,name,amountCents,dayOfMonth,categoryId){if(!name?.trim()||!Number.isSafeInteger(amountCents)||amountCents<=0||!Number.isInteger(dayOfMonth)||dayOfMonth<1||dayOfMonth>31)throw Error('Fixkostendaten ungÃ¼ltig');const r=await (await getDb()).runAsync('UPDATE recurring_costs SET name=?,amount_cents=?,day_of_month=?,category_id=? WHERE id=? AND household_id=?',name.trim(),amountCents,dayOfMonth,categoryId||null,id,householdId);if(!r.changes)throw Error('Fixkosten nicht gefunden')}
+export async function updateLoan(householdId,id,name,remainingCents,monthlyPaymentCents,dayOfMonth,asOf){if(!name?.trim()||!Number.isSafeInteger(remainingCents)||remainingCents<0||!Number.isSafeInteger(monthlyPaymentCents)||monthlyPaymentCents<=0||!Number.isInteger(dayOfMonth)||dayOfMonth<1||dayOfMonth>31||!/^\d{4}-\d{2}-\d{2}$/.test(asOf))throw Error('Kreditdaten ungÃ¼ltig');const r=await (await getDb()).runAsync('UPDATE loans SET name=?,remaining_cents=?,monthly_payment_cents=?,day_of_month=?,as_of=? WHERE id=? AND household_id=?',name.trim(),remainingCents,monthlyPaymentCents,dayOfMonth,asOf,id,householdId);if(!r.changes)throw Error('Kredit nicht gefunden')}
 
 export async function listCategories(){return (await getDb()).getAllAsync('SELECT id,name,parent_id FROM categories ORDER BY CASE WHEN parent_id IS NULL THEN 0 ELSE 1 END,name,id')}
-export async function addCategory(name,parentId=null){const trimmed=name?.trim();if(!trimmed||trimmed.length>80||trimmed.toLocaleLowerCase('de-AT')==='sonstiges')throw Error('Bitte einen konkreten Kategorienamen (1–80 Zeichen) eingeben');const db=await getDb();if(parentId!==null){const parent=await db.getFirstAsync('SELECT id,parent_id FROM categories WHERE id=?',parentId);if(!parent||parent.parent_id!==null)throw Error('Bitte eine Hauptkategorie wählen')}const existing=await db.getFirstAsync('SELECT id FROM categories WHERE name=? AND parent_id IS ?',trimmed,parentId);if(existing)throw Error('Diese Kategorie existiert bereits');return db.runAsync('INSERT INTO categories(name,parent_id) VALUES(?,?)',trimmed,parentId)}
+export async function addCategory(name,parentId=null){const trimmed=name?.trim();if(!trimmed||trimmed.length>80||trimmed.toLocaleLowerCase('de-AT')==='sonstiges')throw Error('Bitte einen konkreten Kategorienamen (1â€“80 Zeichen) eingeben');const db=await getDb();if(parentId!==null){const parent=await db.getFirstAsync('SELECT id,parent_id FROM categories WHERE id=?',parentId);if(!parent||parent.parent_id!==null)throw Error('Bitte eine Hauptkategorie wÃ¤hlen')}const existing=await db.getFirstAsync('SELECT id FROM categories WHERE name=? AND parent_id IS ?',trimmed,parentId);if(existing)throw Error('Diese Kategorie existiert bereits');return db.runAsync('INSERT INTO categories(name,parent_id) VALUES(?,?)',trimmed,parentId)}
 
-export async function renameCategory(id,name){const trimmed=typeof name==='string'?name.trim():'';if(!Number.isInteger(id)||id<=0||!trimmed||trimmed.length>80||trimmed.toLocaleLowerCase('de-AT')==='sonstiges')throw Error('Bitte einen konkreten Kategorienamen (1–80 Zeichen) eingeben');const db=await getDb();const current=await db.getFirstAsync('SELECT id,parent_id FROM categories WHERE id=?',id);if(!current)throw Error('Kategorie nicht gefunden');const duplicate=await db.getFirstAsync('SELECT id FROM categories WHERE name=? AND parent_id IS ? AND id<>?',trimmed,current.parent_id,id);if(duplicate)throw Error('Diese Kategorie existiert bereits');await db.runAsync('UPDATE categories SET name=? WHERE id=?',trimmed,id)}
+export async function renameCategory(id,name){const trimmed=typeof name==='string'?name.trim():'';if(!Number.isInteger(id)||id<=0||!trimmed||trimmed.length>80||trimmed.toLocaleLowerCase('de-AT')==='sonstiges')throw Error('Bitte einen konkreten Kategorienamen (1â€“80 Zeichen) eingeben');const db=await getDb();const current=await db.getFirstAsync('SELECT id,parent_id FROM categories WHERE id=?',id);if(!current)throw Error('Kategorie nicht gefunden');const duplicate=await db.getFirstAsync('SELECT id FROM categories WHERE name=? AND parent_id IS ? AND id<>?',trimmed,current.parent_id,id);if(duplicate)throw Error('Diese Kategorie existiert bereits');await db.runAsync('UPDATE categories SET name=? WHERE id=?',trimmed,id)}
 
 export async function listEnabledModules(householdId){const db=await getDb();await db.execAsync('CREATE TABLE IF NOT EXISTS household_modules (household_id INTEGER NOT NULL, module_key TEXT NOT NULL, enabled INTEGER NOT NULL CHECK(enabled IN (0,1)), PRIMARY KEY(household_id,module_key))');return db.getAllAsync('SELECT module_key,enabled FROM household_modules WHERE household_id=?',[householdId])}
 export async function setModuleEnabled(householdId,moduleKey,enabled){const allowed=['accounts','loans','fixed','budgets','shopping','goals','family','pets','vehicles','subscriptions','documents'];if(!allowed.includes(moduleKey))throw Error('Unbekannter Bereich');const db=await getDb();await db.execAsync('CREATE TABLE IF NOT EXISTS household_modules (household_id INTEGER NOT NULL, module_key TEXT NOT NULL, enabled INTEGER NOT NULL CHECK(enabled IN (0,1)), PRIMARY KEY(household_id,module_key))');await db.runAsync('INSERT INTO household_modules(household_id,module_key,enabled) VALUES(?,?,?) ON CONFLICT(household_id,module_key) DO UPDATE SET enabled=excluded.enabled',[householdId,moduleKey,enabled?1:0])}
 
 export async function ensureLoanDetails(){const db=await getDb();for(const [name,type] of [['term_months','INTEGER'],['annual_interest_percent','REAL'],['start_date','TEXT']]){try{await db.execAsync('ALTER TABLE loans ADD COLUMN '+name+' '+type)}catch(e){if(!String(e.message).includes('duplicate column name'))throw e}}}
-export async function saveLoanDetails(householdId,id,termMonths,interestPercent,startDate){if(termMonths!==null&&(!Number.isInteger(termMonths)||termMonths<1||termMonths>600))throw Error('Laufzeit muss 1 bis 600 Monate betragen');if(interestPercent!==null&&(!Number.isFinite(interestPercent)||interestPercent<0||interestPercent>100))throw Error('Zinssatz ungültig');if(startDate!==null&&!/^\d{4}-\d{2}-\d{2}$/.test(startDate))throw Error('Startdatum ungültig');await ensureLoanDetails();const r=await (await getDb()).runAsync('UPDATE loans SET term_months=?,annual_interest_percent=?,start_date=? WHERE id=? AND household_id=?',termMonths,interestPercent,startDate,id,householdId);if(!r.changes)throw Error('Kredit nicht gefunden')}
+export async function saveLoanDetails(householdId,id,termMonths,interestPercent,startDate){if(termMonths!==null&&(!Number.isInteger(termMonths)||termMonths<1||termMonths>600))throw Error('Laufzeit muss 1 bis 600 Monate betragen');if(interestPercent!==null&&(!Number.isFinite(interestPercent)||interestPercent<0||interestPercent>100))throw Error('Zinssatz ungÃ¼ltig');if(startDate!==null&&!/^\d{4}-\d{2}-\d{2}$/.test(startDate))throw Error('Startdatum ungÃ¼ltig');await ensureLoanDetails();const r=await (await getDb()).runAsync('UPDATE loans SET term_months=?,annual_interest_percent=?,start_date=? WHERE id=? AND household_id=?',termMonths,interestPercent,startDate,id,householdId);if(!r.changes)throw Error('Kredit nicht gefunden')}
 
 export async function getJointPlan(householdId){const db=await getDb();await db.execAsync("CREATE TABLE IF NOT EXISTS joint_plan (household_id INTEGER PRIMARY KEY, my_contribution_cents INTEGER NOT NULL DEFAULT 0, partner_contribution_cents INTEGER NOT NULL DEFAULT 0); CREATE TABLE IF NOT EXISTS joint_plan_budgets (household_id INTEGER NOT NULL, category TEXT NOT NULL, amount_cents INTEGER NOT NULL, PRIMARY KEY(household_id,category))");const plan=await db.getFirstAsync('SELECT * FROM joint_plan WHERE household_id=?',householdId);const budgets=await db.getAllAsync('SELECT category,amount_cents FROM joint_plan_budgets WHERE household_id=? ORDER BY category',householdId);return {myContributionCents:plan?.my_contribution_cents||0,partnerContributionCents:plan?.partner_contribution_cents||0,budgets}}
-export async function saveJointContributions(householdId,mine,partner){if(![mine,partner].every(n=>Number.isSafeInteger(n)&&n>=0))throw Error('Beiträge ungültig');await getJointPlan(householdId);return (await getDb()).runAsync('INSERT INTO joint_plan(household_id,my_contribution_cents,partner_contribution_cents) VALUES(?,?,?) ON CONFLICT(household_id) DO UPDATE SET my_contribution_cents=excluded.my_contribution_cents,partner_contribution_cents=excluded.partner_contribution_cents',householdId,mine,partner)}
-export async function saveJointBudget(householdId,category,cents){const name=category?.trim();if(!name||name.length>80||!Number.isSafeInteger(cents)||cents<0)throw Error('Budget ungültig');await getJointPlan(householdId);return (await getDb()).runAsync('INSERT INTO joint_plan_budgets(household_id,category,amount_cents) VALUES(?,?,?) ON CONFLICT(household_id,category) DO UPDATE SET amount_cents=excluded.amount_cents',householdId,name,cents)}
+export async function saveJointContributions(householdId,mine,partner){if(![mine,partner].every(n=>Number.isSafeInteger(n)&&n>=0))throw Error('BeitrÃ¤ge ungÃ¼ltig');await getJointPlan(householdId);return (await getDb()).runAsync('INSERT INTO joint_plan(household_id,my_contribution_cents,partner_contribution_cents) VALUES(?,?,?) ON CONFLICT(household_id) DO UPDATE SET my_contribution_cents=excluded.my_contribution_cents,partner_contribution_cents=excluded.partner_contribution_cents',householdId,mine,partner)}
+export async function saveJointBudget(householdId,category,cents){const name=category?.trim();if(!name||name.length>80||!Number.isSafeInteger(cents)||cents<0)throw Error('Budget ungÃ¼ltig');await getJointPlan(householdId);return (await getDb()).runAsync('INSERT INTO joint_plan_budgets(household_id,category,amount_cents) VALUES(?,?,?) ON CONFLICT(household_id,category) DO UPDATE SET amount_cents=excluded.amount_cents',householdId,name,cents)}
 export async function deleteJointBudget(householdId,category){await getJointPlan(householdId);return (await getDb()).runAsync('DELETE FROM joint_plan_budgets WHERE household_id=? AND category=?',householdId,category)}
 
 
-// Sparziele: ausschließlich eingezahlte Beträge; keine Depotbewertung oder Konsumausgabe.
+// Sparziele: ausschlieÃŸlich eingezahlte BetrÃ¤ge; keine Depotbewertung oder Konsumausgabe.
 let savingsSchemaPromise=null;
 async function ensureSavingsTables(){
  if(savingsSchemaPromise)return savingsSchemaPromise;
@@ -78,7 +79,7 @@ async function ensureSavingsTables(){
   }
   // Migration erst als erfolgreich betrachten, wenn das erforderliche Feld existiert.
   const verified=await db.getAllAsync("PRAGMA table_info(savings_deposits)");
-  if(!verified.some(x=>x.name==='source_account_id'))throw Error('Sparziel-Migration unvollständig');
+  if(!verified.some(x=>x.name==='source_account_id'))throw Error('Sparziel-Migration unvollstÃ¤ndig');
   return db;
  })();
  savingsSchemaPromise=pending;
@@ -88,12 +89,12 @@ async function ensureSavingsTables(){
  }
 }
 export async function listSavingsGoals(householdId){const db=await ensureSavingsTables();return db.getAllAsync("SELECT g.*,COALESCE((SELECT SUM(d.amount_cents) FROM savings_deposits d WHERE d.goal_id=g.id),0) deposited_cents FROM savings_goals g WHERE g.household_id=? ORDER BY g.id DESC",householdId)}
-export async function createSavingsGoal(householdId,name,targetCents,openingCents,monthlyPlanCents){if(!name?.trim()||name.trim().length>100||![targetCents,openingCents,monthlyPlanCents].every(n=>Number.isSafeInteger(n)&&n>=0))throw Error('Sparziel prüfen');const db=await ensureSavingsTables();return db.runAsync("INSERT INTO savings_goals(household_id,name,target_cents,opening_cents,monthly_plan_cents,created_on) VALUES(?,?,?,?,?,date('now'))",householdId,name.trim(),targetCents,openingCents,monthlyPlanCents)}
-// Auch manuelle Sparzieleinzahlungen können mit einem stabilen Vorgangsschlüssel wiederholt werden.
-// Schlüssel und Einzahlung werden in derselben SQLite-Transaktion gespeichert.
+export async function createSavingsGoal(householdId,name,targetCents,openingCents,monthlyPlanCents){if(!name?.trim()||name.trim().length>100||![targetCents,openingCents,monthlyPlanCents].every(n=>Number.isSafeInteger(n)&&n>=0))throw Error('Sparziel prÃ¼fen');const db=await ensureSavingsTables();return db.runAsync("INSERT INTO savings_goals(household_id,name,target_cents,opening_cents,monthly_plan_cents,created_on) VALUES(?,?,?,?,?,date('now'))",householdId,name.trim(),targetCents,openingCents,monthlyPlanCents)}
+// Auch manuelle Sparzieleinzahlungen kÃ¶nnen mit einem stabilen VorgangsschlÃ¼ssel wiederholt werden.
+// SchlÃ¼ssel und Einzahlung werden in derselben SQLite-Transaktion gespeichert.
 export async function addSavingsDeposit(householdId,goalId,amountCents,bookedOn,operationKey=null){
- if(operationKey!==null&&!validOperationKey(operationKey))throw Error('Ungültiger Vorgangsschlüssel');
- if(!Number.isSafeInteger(householdId)||householdId<=0||!Number.isSafeInteger(goalId)||goalId<=0||!Number.isSafeInteger(amountCents)||amountCents<=0||!validReportDate(bookedOn))throw Error('Einzahlung prüfen');
+ if(operationKey!==null&&!validOperationKey(operationKey))throw Error('UngÃ¼ltiger VorgangsschlÃ¼ssel');
+ if(!Number.isSafeInteger(householdId)||householdId<=0||!Number.isSafeInteger(goalId)||goalId<=0||!Number.isSafeInteger(amountCents)||amountCents<=0||!validReportDate(bookedOn))throw Error('Einzahlung prÃ¼fen');
  const db=await ensureSavingsTables();
  if(operationKey)await ensureIdempotencyTable();
  const signature=bookingSignature([goalId,amountCents,bookedOn]);
@@ -114,13 +115,13 @@ export async function addSavingsDeposit(householdId,goalId,amountCents,bookedOn,
 export async function listSavingsDeposits(householdId,goalId){const db=await ensureSavingsTables();return db.getAllAsync('SELECT d.* FROM savings_deposits d JOIN savings_goals g ON g.id=d.goal_id WHERE g.household_id=? AND g.id=? ORDER BY d.booked_on DESC,d.id DESC',householdId,goalId)}
 
 
-// Optionaler Transfer aus einem lokal geführten Konto in ein Sparziel.
-// Transaktion stellt sicher, dass Kontostand und Einzahlung nur gemeinsam geändert werden.
-// Optionaler stabiler Vorgangsschlüssel schützt Wiederholungen nach verlorenem Antwortsignal.
-// Ohne Schlüssel bleibt das alte Verhalten aus Kompatibilitätsgründen erhalten.
+// Optionaler Transfer aus einem lokal gefÃ¼hrten Konto in ein Sparziel.
+// Transaktion stellt sicher, dass Kontostand und Einzahlung nur gemeinsam geÃ¤ndert werden.
+// Optionaler stabiler VorgangsschlÃ¼ssel schÃ¼tzt Wiederholungen nach verlorenem Antwortsignal.
+// Ohne SchlÃ¼ssel bleibt das alte Verhalten aus KompatibilitÃ¤tsgrÃ¼nden erhalten.
 export async function transferToSavingsGoal(householdId,accountId,goalId,amountCents,bookedOn,operationKey=null){
- if(operationKey!==null&&!validOperationKey(operationKey))throw Error('Ungültiger Vorgangsschlüssel');
- if(!Number.isSafeInteger(householdId)||householdId<=0||!Number.isSafeInteger(accountId)||accountId<=0||!Number.isSafeInteger(goalId)||goalId<=0||!Number.isSafeInteger(amountCents)||amountCents<=0||!validReportDate(bookedOn))throw Error('Übertrag prüfen');
+ if(operationKey!==null&&!validOperationKey(operationKey))throw Error('UngÃ¼ltiger VorgangsschlÃ¼ssel');
+ if(!Number.isSafeInteger(householdId)||householdId<=0||!Number.isSafeInteger(accountId)||accountId<=0||!Number.isSafeInteger(goalId)||goalId<=0||!Number.isSafeInteger(amountCents)||amountCents<=0||!validReportDate(bookedOn))throw Error('Ãœbertrag prÃ¼fen');
  const db=await ensureSavingsTables();
  if(operationKey)await ensureIdempotencyTable();
  const signature=bookingSignature([accountId,goalId,amountCents,bookedOn]);
@@ -134,7 +135,7 @@ export async function transferToSavingsGoal(householdId,accountId,goalId,amountC
   const goal=await tx.getFirstAsync('SELECT id FROM savings_goals WHERE id=? AND household_id=?',goalId,householdId);
   if(!account||!goal)throw Error('Konto oder Sparziel nicht gefunden');
   const nextBalance=checkedBalanceChange(account.balance_cents,amountCents,'out');
-  if(nextBalance<0)throw Error('Übertrag würde das Quellkonto ins Minus bringen. Bitte Kontostand prüfen; Überziehung wird hier nicht automatisch erlaubt.');
+  if(nextBalance<0)throw Error('Ãœbertrag wÃ¼rde das Quellkonto ins Minus bringen. Bitte Kontostand prÃ¼fen; Ãœberziehung wird hier nicht automatisch erlaubt.');
   const updated=await tx.runAsync('UPDATE financial_accounts SET balance_cents=balance_cents-?,as_of=? WHERE id=? AND household_id=? AND balance_cents>=?',amountCents,bookedOn,accountId,householdId,amountCents);
   if(updated.changes!==1)throw Error('Kontostand konnte nicht aktualisiert werden');
   const deposit=await tx.runAsync('INSERT INTO savings_deposits(goal_id,amount_cents,booked_on,source_account_id) VALUES(?,?,?,?)',goalId,amountCents,bookedOn,accountId);
@@ -144,7 +145,7 @@ export async function transferToSavingsGoal(householdId,accountId,goalId,amountC
  return depositId;
 }
 
-// Nur vollständige Rücknahme; bei Kontoüberträgen wird der Betrag atomar zurückgebucht.
+// Nur vollstÃ¤ndige RÃ¼cknahme; bei KontoÃ¼bertrÃ¤gen wird der Betrag atomar zurÃ¼ckgebucht.
 export async function reverseSavingsDeposit(householdId,depositId){
  const db=await ensureSavingsTables();
  await db.withExclusiveTransactionAsync(async tx=>{
@@ -152,13 +153,13 @@ export async function reverseSavingsDeposit(householdId,depositId){
   if(!d)throw Error('Einzahlung nicht gefunden');
   if(d.source_account_id!=null){
    const account=await tx.getFirstAsync('SELECT id FROM financial_accounts WHERE id=? AND household_id=?',d.source_account_id,householdId);
-   if(!account)throw Error('Quellkonto fehlt; Rücknahme nicht möglich');
+   if(!account)throw Error('Quellkonto fehlt; RÃ¼cknahme nicht mÃ¶glich');
    const balance=await tx.getFirstAsync('SELECT balance_cents FROM financial_accounts WHERE id=? AND household_id=?',d.source_account_id,householdId);
    checkedBalanceChange(balance.balance_cents,d.amount_cents,'in');
    await tx.runAsync('UPDATE financial_accounts SET balance_cents=balance_cents+? WHERE id=? AND household_id=?',d.amount_cents,d.source_account_id,householdId);
   }
   const result=await tx.runAsync('DELETE FROM savings_deposits WHERE id=?',depositId);
-  if(result.changes!==1)throw Error('Einzahlung konnte nicht zurückgenommen werden');
+  if(result.changes!==1)throw Error('Einzahlung konnte nicht zurÃ¼ckgenommen werden');
  });
 }
 
@@ -168,16 +169,16 @@ export async function listAllSavingsDeposits(householdId){const db=await ensureS
 // Dokument-Metadaten; Dateiinhalte werden im privaten App-Dateiverzeichnis gespeichert.
 async function ensureDocumentsTable(){const db=await getDb();await db.execAsync("CREATE TABLE IF NOT EXISTS local_documents(id INTEGER PRIMARY KEY,household_id INTEGER NOT NULL,name TEXT NOT NULL,mime_type TEXT NOT NULL,document_type TEXT NOT NULL,relative_path TEXT NOT NULL,created_on TEXT NOT NULL,entry_id INTEGER)");return db}
 export async function listLocalDocuments(householdId){const db=await ensureDocumentsTable();return db.getAllAsync('SELECT * FROM local_documents WHERE household_id=? ORDER BY id DESC',householdId)}
-export async function addLocalDocument(householdId,name,mimeType,documentType,relativePath,entryId=null){if(!name?.trim()||!relativePath?.trim()||!['application/pdf','image/jpeg','image/png'].includes(mimeType))throw Error('Dokument ungültig');const db=await ensureDocumentsTable();if(entryId!=null){const entry=await db.getFirstAsync('SELECT id FROM entries WHERE id=? AND household_id=?',entryId,householdId);if(!entry)throw Error('Buchung nicht gefunden')}return db.runAsync("INSERT INTO local_documents(household_id,name,mime_type,document_type,relative_path,created_on,entry_id) VALUES(?,?,?,?,?,date('now'),?)",householdId,name.trim(),mimeType,documentType,relativePath,entryId)}
+export async function addLocalDocument(householdId,name,mimeType,documentType,relativePath,entryId=null){if(!name?.trim()||!relativePath?.trim()||!['application/pdf','image/jpeg','image/png'].includes(mimeType))throw Error('Dokument ungÃ¼ltig');const db=await ensureDocumentsTable();if(entryId!=null){const entry=await db.getFirstAsync('SELECT id FROM entries WHERE id=? AND household_id=?',entryId,householdId);if(!entry)throw Error('Buchung nicht gefunden')}return db.runAsync("INSERT INTO local_documents(household_id,name,mime_type,document_type,relative_path,created_on,entry_id) VALUES(?,?,?,?,?,date('now'),?)",householdId,name.trim(),mimeType,documentType,relativePath,entryId)}
 export async function deleteLocalDocument(householdId,id){const db=await ensureDocumentsTable();return db.runAsync('DELETE FROM local_documents WHERE household_id=? AND id=?',householdId,id)}
 export async function listReceiptExpenses(householdId){const db=await getDb();return db.getAllAsync("SELECT id,booked_on,amount_cents,description FROM entries WHERE household_id=? AND kind='expense' ORDER BY booked_on DESC,id DESC LIMIT 40",householdId)}
 
 
 // Eine Ausgabe und genau ein Beleg-Datensatz in derselben SQLite-Transaktion.
 export async function saveExpenseWithReceipt({householdId,merchantId,amountCents,date,description,allocations,receipt}){
- if(!Number.isSafeInteger(amountCents)||amountCents<=0||!validReportDate(date))throw Error('Ausgabenbetrag oder Datum ungültig');
- if(!allocations?.length||allocations.some(a=>!Number.isSafeInteger(a.amountCents)||a.amountCents<=0||!Number.isSafeInteger(a.categoryId)||a.categoryId<=0)||!Number.isSafeInteger(allocations.reduce((sum,a)=>sum+a.amountCents,0))||allocations.reduce((sum,a)=>sum+a.amountCents,0)!==amountCents)throw Error('Kategorien müssen dem Gesamtbetrag entsprechen');
- if(!receipt?.name?.trim()||!receipt?.relativePath?.trim()||!['application/pdf','image/jpeg','image/png'].includes(receipt.mimeType))throw Error('Beleg ungültig');
+ if(!Number.isSafeInteger(amountCents)||amountCents<=0||!validReportDate(date))throw Error('Ausgabenbetrag oder Datum ungÃ¼ltig');
+ if(!allocations?.length||allocations.some(a=>!Number.isSafeInteger(a.amountCents)||a.amountCents<=0||!Number.isSafeInteger(a.categoryId)||a.categoryId<=0)||!Number.isSafeInteger(allocations.reduce((sum,a)=>sum+a.amountCents,0))||allocations.reduce((sum,a)=>sum+a.amountCents,0)!==amountCents)throw Error('Kategorien mÃ¼ssen dem Gesamtbetrag entsprechen');
+ if(!receipt?.name?.trim()||!receipt?.relativePath?.trim()||!['application/pdf','image/jpeg','image/png'].includes(receipt.mimeType))throw Error('Beleg ungÃ¼ltig');
  const db=await ensureDocumentsTable();
  let entryId;
  await db.withExclusiveTransactionAsync(async tx=>{
@@ -190,9 +191,9 @@ export async function saveExpenseWithReceipt({householdId,merchantId,amountCents
 }
 
 
-// Buchungsjournal: Stornierte Buchungen bleiben nachvollziehbar, zählen aber nicht in Berichten.
+// Buchungsjournal: Stornierte Buchungen bleiben nachvollziehbar, zÃ¤hlen aber nicht in Berichten.
 export async function listBookingJournal(householdId,limit=100){
- if(!Number.isInteger(limit)||limit<1||limit>500)throw Error('Ungültige Anzahl');
+ if(!Number.isInteger(limit)||limit<1||limit>500)throw Error('UngÃ¼ltige Anzahl');
  const db=await ensureDocumentsTable();
  return db.getAllAsync("SELECT e.id,e.kind,e.amount_cents,e.booked_on,e.description,m.name merchant_name,COALESCE((SELECT GROUP_CONCAT(c.name, ', ') FROM allocations a JOIN categories c ON c.id=a.category_id WHERE a.entry_id=e.id),'') category_names,(SELECT COUNT(*) FROM local_documents d WHERE d.entry_id=e.id AND d.household_id=e.household_id) receipt_count FROM entries e LEFT JOIN merchants m ON m.id=e.merchant_id WHERE e.household_id=? ORDER BY e.booked_on DESC,e.id DESC LIMIT ?",householdId,limit);
 }
@@ -203,26 +204,26 @@ export async function voidBooking(householdId,entryId){
   if(!entry)throw Error('Buchung nicht gefunden');
   if(!['expense','income'].includes(entry.kind))throw Error('Buchung wurde bereits storniert oder kann nicht storniert werden');
   const linked=await tx.getFirstAsync('SELECT entry_id FROM account_booking_links WHERE entry_id=? AND household_id=?',entryId,householdId);
-  if(linked)throw Error('Kontogebundene Buchung muss über die Kontostornierung rückgängig gemacht werden');
+  if(linked)throw Error('Kontogebundene Buchung muss Ã¼ber die Kontostornierung rÃ¼ckgÃ¤ngig gemacht werden');
   const result=await tx.runAsync('UPDATE entries SET kind=? WHERE id=? AND household_id=? AND kind=?','void_'+entry.kind,entryId,householdId,entry.kind);
   if(result.changes!==1)throw Error('Stornierung konnte nicht abgeschlossen werden');
  });
 }
 
 
-// Wiederholbare Buchungsvorgänge: der Schlüssel ist pro Haushalt und Vorgangsart eindeutig.
+// Wiederholbare BuchungsvorgÃ¤nge: der SchlÃ¼ssel ist pro Haushalt und Vorgangsart eindeutig.
 async function ensureIdempotencyTable(){const db=await getDb();await db.execAsync("CREATE TABLE IF NOT EXISTS booking_operation_keys(household_id INTEGER NOT NULL,operation_type TEXT NOT NULL,operation_key TEXT NOT NULL,payload_signature TEXT NOT NULL,result_id INTEGER NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(household_id,operation_type,operation_key))");return db}
 function validOperationKey(key){return typeof key==='string'&&/^[a-zA-Z0-9_-]{12,100}$/.test(key)}
 function bookingSignature(values){return JSON.stringify(values)}
-async function existingOperation(tx,householdId,type,key,signature){const row=await tx.getFirstAsync('SELECT result_id,payload_signature FROM booking_operation_keys WHERE household_id=? AND operation_type=? AND operation_key=?',householdId,type,key);if(row&&row.payload_signature!==signature)throw Error('Vorgangsschlüssel wurde für andere Daten verwendet');return row?.result_id??null}
+async function existingOperation(tx,householdId,type,key,signature){const row=await tx.getFirstAsync('SELECT result_id,payload_signature FROM booking_operation_keys WHERE household_id=? AND operation_type=? AND operation_key=?',householdId,type,key);if(row&&row.payload_signature!==signature)throw Error('VorgangsschlÃ¼ssel wurde fÃ¼r andere Daten verwendet');return row?.result_id??null}
 async function recordOperation(tx,householdId,type,key,signature,resultId){await tx.runAsync('INSERT INTO booking_operation_keys(household_id,operation_type,operation_key,payload_signature,result_id) VALUES(?,?,?,?,?)',householdId,type,key,signature,resultId)}
-// Optionales Kontojournal. Alte Buchungen ohne Kontozuordnung bleiben unverändert.
+// Optionales Kontojournal. Alte Buchungen ohne Kontozuordnung bleiben unverÃ¤ndert.
 async function ensureAccountBookingTable(){const db=await ensureDocumentsTable();await ensureIdempotencyTable();await db.execAsync("CREATE TABLE IF NOT EXISTS account_booking_links(entry_id INTEGER PRIMARY KEY,household_id INTEGER NOT NULL,account_id INTEGER NOT NULL,delta_cents INTEGER NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,voided_at TEXT)");return db}
 export async function saveAccountLinkedBooking({householdId,accountId,kind,amountCents,date,description,merchantId,categoryId,receipt=null,operationKey=null}){
- if(operationKey!==null&&!validOperationKey(operationKey))throw Error('Ungültiger Vorgangsschlüssel');
- if(!Number.isSafeInteger(householdId)||householdId<=0||!Number.isSafeInteger(accountId)||accountId<=0||!['income','expense'].includes(kind)||!Number.isSafeInteger(amountCents)||amountCents<=0||!validReportDate(date))throw Error('Buchungsdaten ungültig');
- if(kind==='expense'&&(!Number.isSafeInteger(categoryId)||categoryId<=0))throw Error('Bitte eine gültige Kategorie wählen');
- if(receipt&&(!receipt.name?.trim()||!receipt.relativePath?.trim()||!['application/pdf','image/jpeg','image/png'].includes(receipt.mimeType)))throw Error('Beleg ungültig');
+ if(operationKey!==null&&!validOperationKey(operationKey))throw Error('UngÃ¼ltiger VorgangsschlÃ¼ssel');
+ if(!Number.isSafeInteger(householdId)||householdId<=0||!Number.isSafeInteger(accountId)||accountId<=0||!['income','expense'].includes(kind)||!Number.isSafeInteger(amountCents)||amountCents<=0||!validReportDate(date))throw Error('Buchungsdaten ungÃ¼ltig');
+ if(kind==='expense'&&(!Number.isSafeInteger(categoryId)||categoryId<=0))throw Error('Bitte eine gÃ¼ltige Kategorie wÃ¤hlen');
+ if(receipt&&(!receipt.name?.trim()||!receipt.relativePath?.trim()||!['application/pdf','image/jpeg','image/png'].includes(receipt.mimeType)))throw Error('Beleg ungÃ¼ltig');
  const db=await ensureAccountBookingTable();let entryId;
  const signature=bookingSignature([accountId,kind,amountCents,date,description||'',merchantId||null,categoryId||null,receipt?.relativePath||null]);
  await db.withExclusiveTransactionAsync(async(tx)=>{
@@ -256,7 +257,7 @@ export async function voidAccountLinkedBooking(householdId,entryId){
   const a=await tx.runAsync('UPDATE financial_accounts SET balance_cents=? WHERE id=? AND household_id=?',next,link.account_id,householdId);
   const l=await tx.runAsync('UPDATE account_booking_links SET voided_at=CURRENT_TIMESTAMP WHERE entry_id=? AND voided_at IS NULL',entryId);
   const e=await tx.runAsync('UPDATE entries SET kind=? WHERE id=? AND household_id=? AND kind=?','void_'+entry.kind,entryId,householdId,entry.kind);
-  if(a.changes!==1||l.changes!==1||e.changes!==1)throw Error('Stornierung unvollständig');
+  if(a.changes!==1||l.changes!==1||e.changes!==1)throw Error('Stornierung unvollstÃ¤ndig');
  });
 }
 
@@ -264,8 +265,8 @@ export async function voidAccountLinkedBooking(householdId,entryId){
 // Kontoumbuchungen sind keine Einnahmen oder Konsumausgaben.
 async function ensureAccountTransferTable(){const db=await ensureAccountBookingTable();await db.execAsync("CREATE TABLE IF NOT EXISTS account_transfers(id INTEGER PRIMARY KEY,household_id INTEGER NOT NULL,from_account_id INTEGER NOT NULL,to_account_id INTEGER NOT NULL,amount_cents INTEGER NOT NULL,booked_on TEXT NOT NULL,note TEXT NOT NULL DEFAULT '',voided_at TEXT)");return db}
 export async function transferBetweenAccounts(householdId,fromId,toId,amountCents,bookedOn,note='',operationKey=null){
- if(operationKey!==null&&!validOperationKey(operationKey))throw Error('Ungültiger Vorgangsschlüssel');
- if(!Number.isSafeInteger(householdId)||householdId<=0||!Number.isSafeInteger(fromId)||fromId<=0||!Number.isSafeInteger(toId)||toId<=0||!Number.isSafeInteger(amountCents)||amountCents<=0||fromId===toId||!validReportDate(bookedOn))throw Error('Ungültige Umbuchung');
+ if(operationKey!==null&&!validOperationKey(operationKey))throw Error('UngÃ¼ltiger VorgangsschlÃ¼ssel');
+ if(!Number.isSafeInteger(householdId)||householdId<=0||!Number.isSafeInteger(fromId)||fromId<=0||!Number.isSafeInteger(toId)||toId<=0||!Number.isSafeInteger(amountCents)||amountCents<=0||fromId===toId||!validReportDate(bookedOn))throw Error('UngÃ¼ltige Umbuchung');
  const db=await ensureAccountTransferTable();let transferId;
  const signature=bookingSignature([fromId,toId,amountCents,bookedOn,String(note||'').slice(0,500)]);
  await db.withExclusiveTransactionAsync(async(tx)=>{
@@ -302,10 +303,10 @@ export async function reverseAccountTransfer(householdId,transferId){
 }
 
 
-// Revisionsspur für manuelle Kontostandskorrekturen; ohne künstliche Einnahme/Ausgabe.
+// Revisionsspur fÃ¼r manuelle Kontostandskorrekturen; ohne kÃ¼nstliche Einnahme/Ausgabe.
 async function ensureBalanceAdjustments(){const db=await ensureAccountTransferTable();await db.execAsync("CREATE TABLE IF NOT EXISTS account_balance_adjustments(id INTEGER PRIMARY KEY,household_id INTEGER NOT NULL,account_id INTEGER NOT NULL,old_balance_cents INTEGER NOT NULL,new_balance_cents INTEGER NOT NULL,changed_on TEXT NOT NULL,note TEXT NOT NULL DEFAULT '')");return db}
 export async function reconcileAccountBalance(householdId,accountId,newBalanceCents,changedOn,note=''){
- if(!Number.isSafeInteger(newBalanceCents)||!validReportDate(changedOn))throw Error('Kontostand oder Datum ungültig');
+ if(!Number.isSafeInteger(newBalanceCents)||!validReportDate(changedOn))throw Error('Kontostand oder Datum ungÃ¼ltig');
  const db=await ensureBalanceAdjustments();
  await db.withExclusiveTransactionAsync(async tx=>{
   const old=await tx.getFirstAsync('SELECT balance_cents FROM financial_accounts WHERE household_id=? AND id=?',householdId,accountId);
@@ -318,17 +319,17 @@ export async function reconcileAccountBalance(householdId,accountId,newBalanceCe
 export async function listBalanceAdjustments(householdId){const db=await ensureBalanceAdjustments();return db.getAllAsync('SELECT x.*,a.name account_name FROM account_balance_adjustments x JOIN financial_accounts a ON a.id=x.account_id WHERE x.household_id=? ORDER BY x.id DESC LIMIT 100',householdId)}
 
 
-// Lokaler, vollständig getrennter Beispielhaushalt: kein Login, keine echten Bankdaten.
+// Lokaler, vollstÃ¤ndig getrennter Beispielhaushalt: kein Login, keine echten Bankdaten.
 export async function ensureDemoHousehold(){
  const db=await getDb();let id;
  await db.withExclusiveTransactionAsync(async tx=>{
-  const found=await tx.getFirstAsync("SELECT id FROM households WHERE name='Demo · Beispielhaushalt' ORDER BY id LIMIT 1");
+  const found=await tx.getFirstAsync("SELECT id FROM households WHERE name='Demo Â· Beispielhaushalt' ORDER BY id LIMIT 1");
   if(found){id=found.id;return}
-  const h=await tx.runAsync("INSERT INTO households(name) VALUES('Demo · Beispielhaushalt')");id=h.lastInsertRowId;
+  const h=await tx.runAsync("INSERT INTO households(name) VALUES('Demo Â· Beispielhaushalt')");id=h.lastInsertRowId;
   await tx.runAsync('INSERT INTO financial_accounts(household_id,name,balance_cents,as_of) VALUES(?,?,?,?)',id,'Demo-Girokonto',185430,today());
   await tx.runAsync('INSERT INTO financial_accounts(household_id,name,balance_cents,as_of) VALUES(?,?,?,?)',id,'Demo-Sparkonto',350000,today());
-  const categories=await tx.getAllAsync("SELECT id,name FROM categories WHERE name IN ('Lebensmittel','Wohnen','Mobilität')");const categoryId=Object.fromEntries(categories.map(x=>[x.name,x.id]));
-  for(const [label,amount,category] of [['Supermarkt',4850,'Lebensmittel'],['Miete',79000,'Wohnen'],['Öffis',3650,'Mobilität']]){
+  const categories=await tx.getAllAsync("SELECT id,name FROM categories WHERE name IN ('Lebensmittel','Wohnen','MobilitÃ¤t')");const categoryId=Object.fromEntries(categories.map(x=>[x.name,x.id]));
+  for(const [label,amount,category] of [['Supermarkt',4850,'Lebensmittel'],['Miete',79000,'Wohnen'],['Ã–ffis',3650,'MobilitÃ¤t']]){
    const e=await tx.runAsync("INSERT INTO entries(household_id,kind,amount_cents,booked_on,description) VALUES(?,'expense',?,?,?)",id,amount,today(),'Demo: '+label);
    if(categoryId[category])await tx.runAsync('INSERT INTO allocations(entry_id,category_id,amount_cents) VALUES(?,?,?)',e.lastInsertRowId,categoryId[category],amount);
   }
@@ -338,3 +339,4 @@ export async function ensureDemoHousehold(){
  });
  return id;
 }
+
