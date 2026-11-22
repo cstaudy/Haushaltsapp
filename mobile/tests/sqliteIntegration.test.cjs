@@ -77,6 +77,8 @@ test('SQLite: posting validation, rollback, journal void and account guard',asyn
 
  await assert.rejects(db.voidBooking(householdId,expense.id));
  const account=await adapter.runAsync('INSERT INTO financial_accounts(household_id,name,balance_cents,as_of) VALUES(?,?,?,?)',householdId,'Testkonto',50000,date);
+ for(const args of [['1',account.lastInsertRowId,51000,date],[householdId,'1',51000,date],[0,account.lastInsertRowId,51000,date],[householdId,999999,51000,date]]) await assert.rejects(db.reconcileAccountBalance(...args),/Kontostand|Konto|Haushalt/);
+ assert.equal((await adapter.getFirstAsync('SELECT balance_cents FROM financial_accounts WHERE id=?',account.lastInsertRowId)).balance_cents,50000);
  await assert.rejects(db.saveAccountLinkedBooking({householdId,accountId:String(account.lastInsertRowId),kind:'expense',amountCents:2000,date,categoryId}));
  await assert.rejects(db.saveAccountLinkedBooking({householdId,accountId:account.lastInsertRowId,kind:'expense',amountCents:2000,date,categoryId:'1'}));
  const entryId=await db.saveAccountLinkedBooking({householdId,accountId:account.lastInsertRowId,kind:'expense',amountCents:2000,date,categoryId,operationKey:'sqlite_test_0001'});
