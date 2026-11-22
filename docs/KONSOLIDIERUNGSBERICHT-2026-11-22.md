@@ -298,3 +298,21 @@ Offline-Sync und Recovery wurden überprüft. Die vorhandenen Module besitzen be
 | #43 | Aktiver Integrationsbranch; Kontenvalidierung, Preflight und Adapter ergänzt, 749 Tests PASS. | Als maßgeblichen Draft weiterführen. |
 
 Die PR-Übersicht basiert auf Branch-/PR-Beschreibungen und dem lokalen konsolidierten Quellstand. Ein vollständiger Bytevergleich jedes PR-Branches gegen den Integrationsbranch war wegen fehlendem lokalem Git-Checkout und blockiertem HTTPS nicht möglich; deshalb wurden keine unsicheren oder nicht eindeutig prüfbaren Änderungen übernommen.
+
+
+## App-/Expo-Diagnose und PR-Vergleich (2026-11-23)
+
+Die read-only Expo-Brücke `mobile/src/backupExpoReadAdapter.mjs` liest ausschließlich `getInfoAsync` und Base64-Dateibytes über injizierte Expo-Adapter. Sie bietet keine Schreib-, Lösch-, Import- oder Restore-Funktion. Der allgemeine Dateiadapter lehnt nun zusätzlich doppelte relative Pfade bereits vor dem Dateizugriff ab. `App.js` wurde nicht mit einer aktiven Diagnoseaktion verbunden, weil dafür Expo-/native Laufzeit und ein geprüfter Hashadapter fehlen; dadurch bleibt keine ungetestete Funktion produktiv erreichbar.
+
+Navigation und App-Verbindungen wurden statisch geprüft: lokale Buchungen, Haushaltsauswahl, Konten, Belege und `SharedHouseholds` sind verbunden; die lokale SQLite-Welt und Online-/Offline-Sync bleiben ausdrücklich getrennte Datenwelten. Die vorhandenen Offline-Sync-Sperren, Idempotenzschlüssel, Konfliktabhängigkeiten und Recovery-Gates wurden nicht verändert.
+
+Direkter GitHub-Branchvergleich gegen den Integrationsbranch (kein lokaler Git-Checkout verfügbar): #6 diverged +30/-663 Commits und enthält vorwiegend Dashboard/PDF-/Browseränderungen; #32 +9/-452 mit Browser-Speicherschutz; #33 +10/-452 mit Sparziel-Idempotenz; #34 +3/-452 mit Schema-Migration; #35 +6/-452 mit Browser-Backup-Rollback; #38 +877/-110 mit umfangreichen Phase-2-/Phase-3-Verträgen; #42 +1200/-110 mit Masterplandokumentation; #43 ist der Integrationsbranch selbst. Wegen Divergenzen, fehlendem byteweisen lokalen Checkout und Sicherheitsgrenzen wurden keine PRs automatisch gemergt, geschlossen oder unbesehen übernommen.
+
+Teststatus:
+- PASS — `node --test mobile/src/*.test.mjs mobile/tests/*.test.cjs` — 250/250, Exit 0.
+- PASS — `npm.cmd test` im Backend — 15/15, Exit 0.
+- PASS — `node --test tests/*.test.cjs scripts/*.test.cjs` — 485/485, Exit 0.
+- Gesamt: 750/750 PASS (749 bisherige + 1 neuer Expo-Adaptertest).
+- NOT_RUN — Expo/Metro, native SQLite, Android/iOS, echter Symlink-/Dateisystemtest, harte Absturz-/Wiederaufnahmeprüfung; TCP/443 bleibt blockiert.
+
+Offen bis zur einsatzfähigen mobilen App: Expo-Abhängigkeiten installieren, Metro und native SQLite auf Gerät/Emulator prüfen, Expo-Diagnose nur nach realem Dateisystemadapter aktivieren, echte aber weiterhin synthetische Backup-Preflight-Integration testen und danach einen separat freigegebenen journalisierten Restore entwerfen. Kein produktiver Restore oder automatisches Löschen ist freigegeben.
