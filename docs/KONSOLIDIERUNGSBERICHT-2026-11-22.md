@@ -354,3 +354,35 @@ Teststatus:
 - NOT_RUN — Expo-/Metro-Start, native SQLite, Android/iOS, echter Symlink-/Dateisystemlauf und Absturz-/Wiederaufnahmeprüfung; TCP/443 blockiert die Installation.
 
 Technische Mergefähigkeit: GitHub meldet PR #43 derzeit als mergeable, aber die technische Abnahme ist nicht vollständig, weil native Tests, Expo-Installation und ein echter Dateisystem-/Recovery-Lauf fehlen. Daher keine Freigabeempfehlung für einen Merge nach `main`.
+
+
+## Endgültige PR-/Head-Prüfung (2026-11-23)
+
+### Neuer PR-Head
+
+Der aktuelle GitHub-Head von PR #43 ist `2146b4ba019c54a6c5d695d5e8db51cd4020850f`. Gegenüber `8dfea354f0bdf23fb5dadf786390077850213b44` liegen genau zwei zusätzliche Commits und ausschließlich zwei Dokumentänderungen vor: `docs/CODEX-MASTERPLAN-7-PHASEN-UND-CHAT-UEBERGABE.md` (+5) und `docs/KONSOLIDIERUNGSBERICHT-2026-11-22.md` (+20). Es wurde kein Code geändert; die Regression wurde erneut ausgeführt.
+
+### Datei-/Funktionsmatrix der offenen PRs
+
+- **#6** — `.github/workflows/project-quality.yml`, `public-demo/index.html`, `public-demo/pdf-browser-extract.mjs`, PDF-/Statement-Skripte, Service Worker, Render-/PWA-Skripte und mehrere Dokumente. Diese Änderungen sind gegenüber dem Integrationsbranch divergent (+30/-672), betreffen überwiegend Browser/PDF/UI und enthalten Workflow-/Renderänderungen. Keine Übernahme in den mobilen Integrationsbranch; konkrete native Haushaltsfunktionen fehlen nicht nachweisbar.
+- **#32** — `public-demo/atomic-preview-save.js`, Browser-UI/Service Worker und `scripts/atomic-preview-save.test.cjs`. Browser-Schutz ist im konsolidierten Browser-/Recovery-Teststand enthalten; keine mobile Übernahme erforderlich.
+- **#33** — `mobile/App.js`, `mobile/src/database.js`, `scripts/savings-transfer-idempotency.test.cjs`. Sparziel-/Transfer-Idempotenz und exklusive Transaktionen sind im aktuellen Code/Tests enthalten; eine erneute Übernahme würde Duplikate/Konflikte erzeugen.
+- **#34** — `mobile/src/database.js`, `scripts/savings-schema-migration.test.cjs`. Additive Schemaänderung/Migration bleibt bewusst nicht produktiv freigegeben; native SQLite-Abnahme fehlt.
+- **#35** — `public-demo/backup-import-commit.js`, Browser-UI/Service Worker und Tests. Browser-Rollback ist abgedeckt; keine Aussage für natives SQLite/Expo.
+- **#38** — sehr großer divergentet Branch (+877/-119), darunter `backend/phase2-snapshot-contract.test.js`, `mobile/pendingSync.js`, `mobile/App.js`, zahlreiche Phase-2/3-Vertragsmodule und Test-/Dokumentdateien. Die isolierten Vertragsmodule, Konflikt-/Mapping-/Preflight-Module sind im Integrationsstand teilweise bereits vorhanden; zentrale Synchronisierung, Migration, neue App-Oberfläche und Workflow-Dateien wurden nicht unbesehen übernommen.
+- **#42** — ausschließlich Masterplan-/Übergabedokumentation; im Integrationsbericht/Masterplan berücksichtigt, kein zusätzlicher Code.
+- **#43** — aktueller Integrationsbranch. Der Head-Vergleich zeigt seit `8dfea...` nur Dokumentänderungen; keine ungetestete Implementierung.
+
+### Native Voraussetzungen
+
+Erforderlich sind netzwerkfähiger HTTPS-Zugriff auf npm/Expo, Node/npm, installierte SDK-54-Abhängigkeiten, Android SDK/ADB plus Emulator oder USB-Gerät bzw. macOS/Xcode für iOS, Expo-Dateisystemadapter mit nachgewiesener Symlink-Sicherheit sowie ein kontrollierter synthetischer Wiederanlauf-Test mit isoliertem Journal. Keine dieser Voraussetzungen wurde durch Sicherheitsumgehungen hergestellt.
+
+### Regression
+
+- PASS — `node --test mobile/src/*.test.mjs mobile/tests/*.test.cjs` — 251/251, Exit 0.
+- PASS — `npm.cmd test` — 15/15, Exit 0.
+- PASS — `node --test tests/*.test.cjs scripts/*.test.cjs` — 485/485, Exit 0.
+- Gesamt: 751/751 PASS.
+- NOT_RUN — Expo/Metro/native Android/iOS, echter Symlink-/Dateisystemtest und echter Wiederanlauf.
+
+Der aktuelle Branch enthält keine durch diese Prüfung verursachte Regression. Technische Mergebarkeit wird von GitHub nicht mit vollständiger nativer Abnahme gleichgesetzt; PR #43 bleibt daher ohne Mergefreigabe nach `main`.
