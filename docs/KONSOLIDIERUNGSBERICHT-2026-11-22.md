@@ -68,3 +68,24 @@ Native Geräteabnahme, vollständige Offline-/SQLite-/Backend-Integration, Zwei-
 ## Nächster Codex-Auftrag
 
 Einen vollständigen Checkout dieses Integrationsbranches in einer Git-fähigen Umgebung herstellen, `npm test`/projektspezifische Teststarter und gezielte `node --test mobile/src/*.test.mjs`-Läufe tatsächlich ausführen, Ergebnisse mit Exit-Codes dokumentieren und erst danach die großen `App.js`-/Backend-Integrationen einzeln prüfen.
+
+## Nachträglicher lokaler Testlauf der vorhandenen Arbeitskopie
+
+Ausgeführt am 22.11.2026 mit Node.js über `npm.cmd` bzw. `node`:
+
+- `backend\> npm.cmd test`: **PASS**, 15/15 Tests, Exit-Code 0.
+- `node --test tests/*.test.cjs scripts/*.test.cjs`: **PASS**, 485/485 Tests, Exit-Code 0.
+- `npm test` direkt: **FAIL/ENVIRONMENT** – PowerShell ExecutionPolicy blockiert `npm.ps1`; derselbe Test wurde anschließend mit `npm.cmd` erfolgreich ausgeführt.
+
+Einschränkung: Die Arbeitskopie ist kein vollständiger Git-Checkout des Integrationsbranches. Deshalb sind diese Tests ein belastbarer Snapshot-/Regressionstest, aber kein Beweis, dass alle 47 PR-Commits gemeinsam gebaut und getestet wurden. Mobile-Expo-Tests, neue `mobile/src/*.test.mjs`-Verträge, SQLite-Integration und Geräteabnahmen bleiben **BLOCKED/NOT_RUN**.
+
+## Gesamtauftrag – Phasenstatus
+
+- Teil A Konsolidierung: **in Arbeit**, isolierte Verträge übernommen; große App-/Backend-Integration offen.
+- Phase 1: **teilweise** – Browser-/Backend-Sicherheits- und Recovery-Suites bestanden, vollständiger Branchcheckout/Backup-Gerätetest offen.
+- Phase 2: **teilweise** – Vertragsmodule vorhanden; native UI-/Finanz-/Designintegration offen.
+- Phase 3: **teilweise** – read-only Verträge vorhanden; echte verschlüsselte Sync-/Neon-/Geräteintegration offen.
+- Phase 4: **Vorbereitung** – OCR-Vertrag vorhanden; native Kamera/PDF/OCR offen.
+- Phase 5: **Vorbereitung** – Sprachverträge vorhanden; Mikrofon/TTS-Adapter offen.
+- Phase 6: **Schutzmodule** – Automatik weiterhin deaktiviert; echte Dateisystem-E2E offen.
+- Phase 7: **nicht begonnen** – Gesamt-E2E, Beta und Release offen.
