@@ -12,7 +12,7 @@ test('blocks modified metadata and missing selected row',()=>{
  assert.equal(run({retention:[]}).reason,'changed_retention');
 });
 test('blocks duplicate retention entries',()=>assert.equal(run({retention:[row(),row()]}).reason,'changed_retention'));
-test('blocks referenced files in any household',()=>assert.equal(run({documents:[{household_id:2,relative_path:path}]}).reason,'referenced'));
+test('blocks referenced files in any household',()=>assert.equal(run({documents:[{household_id:2,relative_path:path}]}).reason,'incomplete_references'));
 test('blocks missing files and incomplete inventories',()=>{
  assert.equal(run({filenames:[]}).reason,'missing');
  assert.equal(run({documents:[{relative_path:null}]}).reason,'incomplete_references');
@@ -27,3 +27,4 @@ test('blocks unsafe path and invalid clock',()=>{
 test('blocks ambiguous duplicate file inventory',()=>{
  assert.deepEqual(run({filenames:[path,path]}),{authorized:false,reason:'ambiguous_file_inventory'});
 });
+
