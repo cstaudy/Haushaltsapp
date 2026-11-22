@@ -165,3 +165,8 @@ Die Backup-Prüfung besitzt jetzt SQLite-, generische Datei- und vorbereitete Ex
 ## Fortschritt 2026-11-23 – Native Testvorbereitung
 
 Die Expo-Backup-Diagnose verweigert jetzt fail-closed, wenn Symlink-Sicherheit nicht nachgewiesen ist, und begrenzt Lesezugriffe auf den freigegebenen Beleg-Root. Eine native Testanleitung ist unter `mobile/NATIVE-TEST-VORBEREITUNG.md` dokumentiert. Mobile 251/251, Backend 15/15 und Browser 485/485 PASS; native Tests bleiben NOT_RUN wegen TCP/443.
+
+
+## Abschlussprüfung 2026-11-23
+
+Keine weitere Funktionsentwicklung vor nativer Abnahme. Bekannte Sicherheits- und Integrationsbereiche sind statisch bzw. mit synthetischen Tests geprüft; Expo-, Geräte-, Dateisystem- und Absturztests bleiben offen. PR #43 bleibt Draft; technische Mergefreigabe ist wegen fehlender nativer Nachweise nicht erteilt.
