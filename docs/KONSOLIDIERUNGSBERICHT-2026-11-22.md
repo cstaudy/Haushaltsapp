@@ -89,3 +89,18 @@ Einschränkung: Die Arbeitskopie ist kein vollständiger Git-Checkout des Integr
 - Phase 5: **Vorbereitung** – Sprachverträge vorhanden; Mikrofon/TTS-Adapter offen.
 - Phase 6: **Schutzmodule** – Automatik weiterhin deaktiviert; echte Dateisystem-E2E offen.
 - Phase 7: **nicht begonnen** – Gesamt-E2E, Beta und Release offen.
+
+
+## Umgebungs- und Testprüfung (Folgelauf)
+
+- Checkoutprüfung: **BLOCKED** – `.git` fehlt im geöffneten Ordner; es handelt sich um eine entpackte Snapshot-Kopie.
+- `git`: **NOT_FOUND**; Git-Installation über Chocolatey scheiterte wegen fehlender administrativer Rechte.
+- `node --version`: **v24.19.0** – verfügbar.
+- `npm.cmd --version`: **11.17.0** – verfügbar; `npm.ps1` wird durch PowerShell-ExecutionPolicy blockiert.
+- `expo`: **NOT_FOUND**; mobile Dependencies/Expo-Laufzeit sind nicht als installiert verifiziert.
+- `node --test mobile/src/*.test.mjs`: Exit 0, aber **NOT_RUN** – lokale Kopie enthält 0 passende Testdateien.
+- `backend\\> npm.cmd test`: **PASS**, 15/15, Exit 0.
+- `node --test tests/*.test.cjs scripts/*.test.cjs`: **PASS**, 485/485, Exit 0.
+- Expo-Konfiguration: `mobile/app.json` lesbar; Name `Haushaltsplaner`, Slug `haushaltsplaner`. Kein Expo-Build ausgeführt.
+
+Die 22 PR-Testdateien liegen nur auf dem GitHub-Integrationsbranch und konnten ohne vollständigen lokalen Checkout nicht mit Node ausgeführt werden. Keine PASS-Aussage für diese 22 Tests.
