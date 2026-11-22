@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const source=fs.readFileSync(path.join(__dirname,'../src/database.js'),'utf8');
-function body(name){const start=source.indexOf('export async function '+name+'(');assert.notEqual(start,-1,'Missing '+name);const end=source.indexOf('\n}\n',start);assert.notEqual(end,-1,'Missing function end '+name);return source.slice(start,end+3)}
+function body(name){const start=source.indexOf('export async function '+name+'(');assert.notEqual(start,-1,'Missing '+name);const next=source.slice(start+1).search(/\nexport (?:async )?function /);const end=next<0?source.length:start+1+next;return source.slice(start,end)}
 test('ordinary journal void refuses account-linked bookings',()=>{
  const fn=body('voidBooking');
  assert.match(fn,/SELECT entry_id FROM account_booking_links/);
@@ -51,3 +51,4 @@ test('account-linked postings and transfers reject nonnumeric account identifier
  for(const expression of ['Number.isSafeInteger(householdId)','Number.isSafeInteger(accountId)'])assert.ok(booking.includes(expression));
  for(const expression of ['Number.isSafeInteger(householdId)','Number.isSafeInteger(fromId)','Number.isSafeInteger(toId)'])assert.ok(transfer.includes(expression));
 });
+
