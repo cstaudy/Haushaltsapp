@@ -206,3 +206,21 @@ Umsetzung in `mobile/src/database.js`:
 Regressionen in `mobile/tests/sqliteIntegration.test.cjs`: gültiger Nullbetrag, ungültige/fehlende Haushalte, ungültige Kategorien, Zeitraum- und Betragsgrenzen sowie unveränderte Zeilenanzahl.
 
 Testlauf nach Integration: `node --test mobile/src/*.test.mjs mobile/tests/*.test.cjs` **PASS 241/241**, Exit 0. Zusammen mit Backend 15/15 und Browser 485/485 bleiben **741/741 PASS**.
+
+## Kontenverwaltung und Haushaltstrennung (2026-11-22)
+
+Geprüft wurden `addFinancialAccount`, `updateFinancialAccount` und `listFinancialAccounts`. Die Lese- und Änderungsabfragen filtern nach `household_id`; `updateFinancialAccount` verwendet weiterhin eine exklusive Transaktion und schreibt Kontostandskorrekturen in das Journal. Eine bestätigte Lücke bestand in `addFinancialAccount`: Haushalts-ID und Haushaltsexistenz wurden vor dem INSERT nicht geprüft, und das Datum wurde nicht mit `validReportDate` validiert.
+
+Korrektur: `addFinancialAccount` akzeptiert nur positive sichere Haushalts-IDs, prüft den Haushalt vor dem INSERT und verwendet `validReportDate`. Positive, negative und null Centbeträge bleiben zulässig, sofern sie sichere Ganzzahlen sind. Abgewiesene ungültige, fremde oder nicht vorhandene Haushalte sowie ungültige Kalenderdaten erzeugen keine neue Datenbankzeile.
+
+Neue synthetische Regressionen prüfen erfolgreiche Kontoanlage, negative Salden, ungültige/fehlende Haushalte, ungültige Kalenderdaten, Betragsgrenzen und unveränderte Zeilenanzahl. Keine produktive Migration oder echte Daten wurde verwendet.
+
+Teststatus nach Änderung:
+
+- PASS — `node --test mobile/src/*.test.mjs mobile/tests/*.test.cjs` — 241/241, Exit 0.
+- PASS — `npm.cmd test` im Backend — 15/15, Exit 0.
+- PASS — `node --test tests/*.test.cjs scripts/*.test.cjs` — 485/485, Exit 0.
+- Gesamt: 741/741 PASS; neue Prüfungen sind in der bestehenden SQLite-Integrationstestdatei enthalten.
+- NOT_RUN — Expo/Metro sowie Android-/iOS-Gerätetests; TCP/443 bleibt blockiert.
+
+Nächster kleiner Schritt: `updateFinancialAccount` mit expliziten ID- und Haushaltstypprüfungen ergänzen, falls der Fachvertrag diese API-Grenze verlangt; die bestehende Transaktion und das Korrekturjournal bleiben dabei unverändert.
