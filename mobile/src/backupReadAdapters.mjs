@@ -11,8 +11,11 @@ export async function readBackupDatabaseInventory({db}={}){
 export async function readBackupFileInventory({fileSystem,relativePaths}={}){
  if(!fileSystem||typeof fileSystem.lstat!=='function'||typeof fileSystem.readBytes!=='function'||!Array.isArray(relativePaths))throw Error('Datei-Leseadapter fehlt');
  const result=[];
+ const seen=new Set();
  for(const relativePath of relativePaths){
   if(typeof relativePath!=='string'||!SAFE.test(relativePath)||relativePath.includes('..')||relativePath.includes('\\'))throw Error('Unsicherer Belegpfad');
+  if(seen.has(relativePath))throw Error('Doppelter Belegpfad');
+  seen.add(relativePath);
   const info=await fileSystem.lstat(relativePath);
   if(!info||info.exists!==true||info.isSymlink===true)throw Error('Belegdatei fehlt oder ist Symlink');
   const bytes=await fileSystem.readBytes(relativePath);
