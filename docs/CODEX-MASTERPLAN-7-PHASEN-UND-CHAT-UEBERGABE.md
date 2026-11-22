@@ -155,3 +155,8 @@ Teststatus des Konsolidierungsschritts: Repository-/Ref-Inventar **PASS**; lokal
 ## Konsolidierungsfortschritt 2026-11-23
 
 Read-only Backup-Preflight, SQLite-Leseadapter und Belegdatei-Leseadapter sind als isolierte mobile Module ergänzt. Sie prüfen Inventare, Haushaltstrennung, sichere Pfade, Symlink-Ausschluss, Größen und Hashes, schreiben nicht und setzen `can_restore:false`. Mobile 249/249, Backend 15/15 und Browser/Security/Recovery 485/485 Tests bestanden. Expo-, native Geräte-, echter Dateisystem- und Absturztest bleiben offen; produktiver Export/Restore ist nicht freigegeben.
+
+
+## Fortschritt 2026-11-23 – read-only Expo-Diagnose
+
+Die Backup-Prüfung besitzt jetzt SQLite-, generische Datei- und vorbereitete Expo-Leseadapter. Alle Adapter sind schreibfrei; `can_restore:false`. Mobile 250/250, Backend 15/15 und Browser 485/485 bestehen. App.js bleibt ohne aktive Backup-Diagnoseaktion, bis Expo-/native Laufzeit und ein realer Hash-/Dateisystemtest verfügbar sind. Offline-Sync und Recovery bleiben getrennte, nicht produktiv synchronisierte Datenwelten.
