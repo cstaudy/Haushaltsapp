@@ -104,3 +104,19 @@ Einschränkung: Die Arbeitskopie ist kein vollständiger Git-Checkout des Integr
 - Expo-Konfiguration: `mobile/app.json` lesbar; Name `Haushaltsplaner`, Slug `haushaltsplaner`. Kein Expo-Build ausgeführt.
 
 Die 22 PR-Testdateien liegen nur auf dem GitHub-Integrationsbranch und konnten ohne vollständigen lokalen Checkout nicht mit Node ausgeführt werden. Keine PASS-Aussage für diese 22 Tests.
+
+## Checkout-Prüfung – Folgelauf
+
+Geprüfter lokaler Ordner: `C:\\Users\\cstau\\OneDrive\\Desktop\\Haushaltsapp-main\\Haushaltsapp-main`
+
+- `.git`: **nicht vorhanden**; Ordner ist kein vollständiger Git-Checkout.
+- Geprüfte Git-Pfade: Program Files, Program Files (x86), lokales AppData, Scoop und Chocolatey: **kein git.exe gefunden**.
+- VS Code/GitHub Desktop-Pfade und GitForWindows-Registry: **nicht gefunden**.
+- Uncommitted-Dateien: konnten nicht per `git status` inventarisiert werden, weil Git fehlt. Der Ordner wird deshalb nicht überschrieben.
+- GitHub-Branch-SHA: `integration/complete-haushaltsapp-consolidation` @ `45de3f04d19015e5215d4dd7915fa5eed4c444f5` (API-verifiziert).
+
+Ein vollständiger lokaler Checkout und die geforderten 22 Modul-Testläufe bleiben **BLOCKED**. Es wurde kein unsicherer Download und keine systemweite Installation durchgeführt. Die bisherigen PASS-Ergebnisse (Backend 15/15, Snapshot-Browser-/Security-/Recovery-Suite 485/485) stammen aus der entpackten Arbeitskopie und sind nicht als Test des Branch-SHA auszugeben.
+
+## Aktueller Freigabestatus
+
+Die Konsolidierung ist **nicht abgeschlossen**. Vor weiteren App-/Backend-Integrationen erforderlich: sicherer Git-Zugriff oder bereitgestellte Git-fähige Entwicklungsumgebung, vollständiger Checkout des oben genannten SHA, Ausführung der 22 `mobile/src/*.test.mjs`-Tests, Backend-/Browsertests auf genau diesem Checkout und Expo-/SQLite-Preflight.
