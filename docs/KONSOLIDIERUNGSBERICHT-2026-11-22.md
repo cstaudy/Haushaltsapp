@@ -168,3 +168,27 @@ Geänderte Reparaturdateien auf dem Integrationsbranch: `phase3RetentionSnapshot
 - `npx.cmd --no-install expo install --check` und `npx.cmd --no-install expo config`: **NOT_RUN/BLOCKED**, Expo ist nicht lokal installiert.
 
 Die Ursache ist damit eine Kombination aus lokaler Pfad-/ACL-Sperre und blockiertem Registry-HTTPS-Zugriff, nicht ein nachgewiesener Dependency-Konflikt.
+
+## Registry-Analyse und erste App-Integration
+
+**Netzwerkbefund:** HTTPS ist allgemein blockiert, nicht nur npm. PowerShell-HEAD auf Microsoft, npm Registry und GitHub: Verbindungsfehler. Node HTTPS auf denselben Zielen: `EACCES connect ...:443`. DNS für registry.npmjs.org funktioniert. WinHTTP: DirectAccess, kein Proxy. Firewallprofile waren in der eingeschränkten Umgebung nicht auslesbar. TLS-/Sicherheitsprüfungen wurden nicht deaktiviert.
+
+**Integrationsmatrix:**
+
+| Funktion | Vorhandenes Modul | Tatsächlich angeschlossen | Fehlende Umsetzung | Testnachweis |
+|---|---|---|---|---|
+| Buchungen | `database.js`, `saveIncome/saveExpense/saveAccountLinkedBooking` | Ja, `App.js` ruft sie auf | Server-/Expo-E2E offen | SQLite + Guards PASS |
+| Haushalte | `SharedHouseholds.js`, `pendingSync.js`, Backend-Snapshot/ACL | Teilweise angeschlossen | vollständiger nativer Sync-E2E offen | Vertrags-/Backendtests PASS |
+| Konten/Budgets | `database.js`, App-Formulare | Ja, lokale Funktionen | native Geräteabnahme offen | SQLite PASS |
+| Backup/Restore | Browser-Recoverymodule, lokale Dokument-/DB-Funktionen | Browser vollständig, Mobile nur teilweise | nativer Gerätewechsel offen | Browser 485 PASS |
+| Offline-Sync | `pendingSync.js`, Backend-Receipts | Entwicklungsoberfläche angeschlossen | echte Zwei-Geräte-Abnahme offen | Vertrags-/Backendtests PASS |
+| Belege | `receiptFiles.js`, App-Dateikopie, `database.js` | lokale Speicherung/Zuordnung angeschlossen | native Kamera/OCR/Sync offen | Receipt-/Recoverytests PASS |
+
+**Erste Integration:** `saveIncome` und `saveExpense` validieren jetzt die Haushalts-ID als positive sichere Ganzzahl, bevor SQLite beschrieben wird. Die bestehende exklusive Transaktionslogik bleibt erhalten. Zwei synthetische SQLite-Regressionsfälle wurden ergänzt.
+
+**Tests nach Integration:**
+- `node --test mobile/src/*.test.mjs mobile/tests/*.test.cjs`: **PASS**, 241/241, Exit 0.
+- Zusammen mit Backend 15/15 und Browser/Security/Recovery 485/485 ergibt dies weiterhin **741 Tests PASS**.
+- Syntax-/Importprüfung der geänderten Datenbankdatei: **PASS**.
+
+Expo-/Metro-/native SQLite-Tests bleiben wegen allgemeiner TCP/443-Sperre und fehlender Expo-Abhängigkeiten NOT_RUN.
