@@ -6,41 +6,65 @@
 
 ## Ergebnis
 
-Der Integrationsbranch basiert direkt auf dem aktuellen `main`. Übernommen wurde ausschließlich der verbindliche 7-Phasen-Masterplan als Arbeits- und Übergabedokument. Es wurden keine produktiven Daten, Render-/Neon-Ressourcen, Backups oder Branches verändert.
+PR #43 enthält nun neben Masterplan und Ausgangsbericht isolierte technische Vertragsbausteine und deren synthetische Testdateien. Keine Änderungen an `main`, produktiven Daten, Render/Neon, Backups, Deployments oder GitHub Actions.
 
-## Bestandsaufnahme
+## Branch- und PR-Befund
 
-Untersuchte relevante PRs: #6, #32, #33, #34, #35, #36, #38, #39, #40, #41 und #42. PR #36 sowie die nachfolgenden Korrekturen #39–#41 sind im Stand von `main` enthalten. PR #42 liefert den verbindlichen Masterplan; dessen Dokument wurde gezielt übernommen.
+Untersuchte PRs: #6, #32–#35, #36, #38–#42. PR #36 und Korrekturen #39–#41 sind in `main` enthalten; sie wurden nicht erneut übernommen.
 
-Branchvergleich gegen `main`:
-- `plan/codex-sieben-phasen-2026-11-22`: stark divergiert (1.200 Commits ahead, 19 behind); enthält neben Planung umfangreiche unbestätigte Phase-2/3-Vorarbeiten und weitreichende Dokumentlöschungen.
-- `plan/phase2-zentrale-speicherung-2026-11-20`: stark divergiert (877 Commits ahead, 19 behind); enthält vorbereitete, nicht vollständig ausgeführte Verträge/Tests.
-- `integration/phase1-data-safety`: identisch in der Dateibasis zu `main` (0 commits ahead).
-- Weitere Feature-/Fix-/Release-Branches wurden als historische Entwicklungsstände erkannt und nicht pauschal übernommen.
+Vergleich gegen `main`:
+- `plan/phase2-zentrale-speicherung-2026-11-20`: 877 Commits ahead/19 behind, 129 geänderte Dateien.
+- `chore/docs-consolidation-2026-11-21`: 1.198 commits ahead/19 behind, 228 geänderte Dateien, darunter 69 Löschungen.
+- `plan/codex-sieben-phasen-2026-11-22`: 1.200 commits ahead/19 behind, 229 geänderte Dateien.
+- `integration/phase1-data-safety`: 0 commits ahead, daher keine zusätzliche technische Entwicklung.
 
-## Bewusst nicht übernommen
+## Technische Klassifikation und Übernahme
 
-Die stark divergierten Plan-Branches wurden nicht vollständig gemergt. Gründe: möglicher Verlust neuerer `main`-Korrekturen, unbestätigte Integrations-/Geräte-/Backend-Tests, große Dokumentlöschungen und unklare Überschneidungen. Einzelne technische Vorarbeiten bleiben für spätere, gezielte Phase-Aufträge zu prüfen.
+**Bereits enthalten**
+- PR-36-Sicherheits-/Atomic-Save-Stand und die Folgekorrekturen aus #39–#41.
+- Bestehende Browser-, Backend- und Mobile-Struktur auf `main`.
+
+**Sicher übernehmbar – übernommen**
+- `mobile/src/readOnlySyncPreview.mjs`
+- Phase-2-Konflikt-/Rebase-/Replay-Verträge: `phase2ConflictPlanner`, `phase2ManualRebaseGuard`, `phase2RebasePayloadGuard`, `phase2ReplayConflictOrder`, `phase2ReplayDependencies`
+- Phase-3-Verträge: `phase3HouseholdMapping`, `phase3CentralAccounts`, `phase3MonthlyBudgets`, `phase3ReceiptMetadata`, `phase3BackupImportPreview`, `phase3MigrationDryRun`, `phase3MigrationDestination`
+- Retention-/Cleanup-Gates: `phase3LocalFileRetention`, `phase3CleanupAuthorization`, `phase3CleanupExecutionGate`, `phase3CleanupJournalPolicy`, `phase3CleanupRecovery`
+- Reine OCR-/Sprachverträge: `receiptOcrDraft`, `voiceIntent`, `voiceBookingConfirmation`, `voiceQueryRange`
+- Zu jedem übernommenen Modul wurde die gleichnamige `.test.mjs`-Datei übernommen.
+
+Diese Module sind Verträge/Vorschauen und aktivieren weder automatische Synchronisierung, native OCR/Mikrofon, Dateilöschung noch Migration.
+
+**Anzupassen – nicht übernommen**
+- `mobile/App.js`, `mobile/src/SharedHouseholds.js`, `mobile/src/database.js`, `mobile/src/pendingSync.js`: große, divergierende Änderungen mit Integrationsrisiko gegenüber #36/#39–#41.
+- `backend/server.js`, `backend/package.json` und Backend-Contract-Tests: benötigen vollständigen lokalen SQLite-/HTTP-Lauf.
+- `mobile/package.json`, `eas.json`, Workflow-Dateien: Dependency-/Buildänderungen ohne lokalen reproduzierbaren Build.
+
+**Derzeit blockiert**
+- Vollständiger Backend-/SQLite-/Expo-/Geräteabgleich.
+- Zwei-Geräte-Restore/Sync, native OCR, echte Mikrofon-/TTS-Adapter und E2E-Cleanup.
+
+**Veraltet bzw. nicht sicher als Löschung belegt**
+- Die 69 Dokumentlöschungen des Docs-Consolidation-Branches. Sie wurden nicht übernommen, weil die Dateien historische und sicherheitsrelevante Nachweise enthalten können.
 
 ## Dokumentationsbereinigung
 
-Keine bestehende Dokumentationsdatei wurde gelöscht. Damit bleiben historische Testnachweise, Produktvision, Architekturunterlagen und Übergaben nachvollziehbar. Die bewusst hinzugefügte Masterplan-Datei ersetzt keine Nachweise; sie definiert nur die verbindliche Reihenfolge und Sicherheitsgrenzen.
+Keine bestehende Dokumentationsdatei wurde gelöscht. Eine Löschung ist erst nach Einzelprüfung von Inhalt, Referenzen und Ersatzstelle zulässig. Der Masterplan und alle historischen Nachweise bleiben erhalten.
 
-## Teststatus
+## Tests
 
-- Repository- und Branch-Inventar: **PASS** (GitHub-API-Leselauf).
-- PR-/Branchvergleich: **PASS** (GitHub-API-Leselauf).
-- Lokale Testausführung: **BLOCKED** – die Arbeitskopie enthält kein verfügbares `git`/ `gh` im PATH und ist kein vollständiger Git-Checkout; daher wurde kein lokaler Test als bestanden behauptet.
-- Android-/iOS-Gerätetest: **NOT_RUN**.
-- Render-/Neon-/GitHub-Actions-Läufe: **NOT_RUN**.
+- GitHub-Branch-/PR-Inventar: **PASS** – API-Leselauf tatsächlich ausgeführt.
+- Refvergleiche: **PASS** – API-Vergleiche tatsächlich ausgeführt.
+- Lokaler Syntax-/Unit-Test der neu übernommenen Dateien: **BLOCKED** – kein vollständiger Checkout des Integrationsbranches verfügbar; `git` fehlt lokal. Die vorhandene lokale Snapshot-Kopie wurde nicht als Branchstand ausgegeben.
+- Backend-/SQLite-/Expo-Tests: **NOT_RUN**.
+- Android-/iOS-Gerätetests: **NOT_RUN**.
+- Render-/Neon-/GitHub-Actions: **NOT_RUN**.
+
+Keine ungetestete Funktion wird als fertig oder produktionsreif gemeldet.
 
 ## Offene Risiken
 
-- Native Geräteabnahme, vollständige Offline-/SQLite-/Backend-Integration und Zwei-Geräte-Restore sind offen.
-- OCR und Sprache sind laut Masterplan nicht als produktionsreif nachgewiesen.
-- Automatische 30-Tage-Bereinigung bleibt deaktiviert.
-- Der Integrationsbranch benötigt vor Merge eine lokale Vollprüfung in einem vollständigen Checkout.
+Native Geräteabnahme, vollständige Offline-/SQLite-/Backend-Integration, Zwei-Geräte-Restore, echte OCR-/Sprachadapter und Cleanup-E2E bleiben offen. Automatische 30-Tage-Bereinigung bleibt deaktiviert.
 
 ## Nächster Codex-Auftrag
 
-Phase 1, Teil 1: vollständigen Checkout lokal herstellen bzw. verwenden, Test-/Buildstatus lesend erfassen und Backup-Inventar sowie P0-Blocker mit konkreten Nachweisen dokumentieren. Keine Daten ändern, keine Actions/Deployments auslösen und nicht nach `main` mergen.
+Einen vollständigen Checkout dieses Integrationsbranches in einer Git-fähigen Umgebung herstellen, `npm test`/projektspezifische Teststarter und gezielte `node --test mobile/src/*.test.mjs`-Läufe tatsächlich ausführen, Ergebnisse mit Exit-Codes dokumentieren und erst danach die großen `App.js`-/Backend-Integrationen einzeln prüfen.
