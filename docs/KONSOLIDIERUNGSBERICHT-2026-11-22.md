@@ -427,3 +427,19 @@ Teststatus nach dem Schritt:
 - PASS — `node --test tests/*.test.cjs scripts/*.test.cjs` — 485/485, Exit 0.
 - Gesamt: 756/756 PASS.
 - NOT_RUN/BLOCKED — produktive gemeinsame Backend-Anbindung, Expo/Metro, native Android/iOS, Zwei-Personen-Sync/Restore.
+
+
+## Phase 2 – versionierter Vertrag gemeinsame Buchungen (2026-11-23)
+
+`sharedFinanceRules.mjs` wurde korrigiert: Kalenderdaten werden tatsächlich geprüft, Prozentaufteilungen verteilen Rest-Cents deterministisch und die Zielwerte summieren sich exakt zum Gesamtbetrag. `reviseSharedExpense` leert bei jeder Änderung bestehende Freigaben und erhöht die Version.
+
+Neu im Backend: `backend/shared-finance-contract.js` mit Vertragsversion 1 und Tests. Der Vertrag prüft Haushalt, request_id, beteiligte Mitglieder, Erfasser, tatsächlichen Zahler, Datum, Sichtbarkeit, Freigaben und optionale Prozentaufteilung. Der Baustein ist absichtlich side-effect-frei: keine SQLite-Tabelle, keine Migration und keine produktive Endpoint-Aktivierung.
+
+Damit sind die Fachregeln und der Backend-Vertrag synthetisch nachgewiesen; die produktive Server-/SQLite-/App-UI-Anbindung, Freigabe-/Korrektur-Endpoints und gemeinsame Auswertung bleiben der nächste Integrationsschritt, weil dafür ein versioniertes Persistenzschema und vollständige Backend-Rechte-/Konflikttests erforderlich sind.
+
+Tests:
+- PASS — `node --test mobile/src/*.test.mjs mobile/tests/*.test.cjs` — 259/259, Exit 0.
+- PASS — `npm.cmd test` im Backend — 19/19, Exit 0 (15 bisherige + 4 Vertragsprüfungen).
+- PASS — `node --test tests/*.test.cjs scripts/*.test.cjs` — 485/485, Exit 0.
+- Gesamt: 763/763 PASS.
+- NOT_RUN/BLOCKED — produktive gemeinsame UI-/SQLite-/Endpoint-Anbindung, Expo/Metro, native Android/iOS, Zwei-Personen-Sync/Restore.
