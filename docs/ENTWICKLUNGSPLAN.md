@@ -1232,3 +1232,12 @@ Status: Browserhash-/IndexedDB-Test **BLOCKED/NOT_RUN**. Es wurde kein Browser-P
 - Spezifische Negativassertions prüfen Manifestabweichungen, fehlende Payloaddateien, Abbruch, Lesefehler, wiederverwendete Async-Quellen, Chunkmanifestbindung, Ciphertextauthentifizierung und falsche Containerbindung. Kein fehlerhafter Container wird zurückgegeben.
 - E2E-Harness: **4/4 PASS**. Vollständiger verfügbarer Backup-v4-/Security-/Recovery-Lauf einschließlich Harness: **292/292 PASS**, Exit-Code 0. `node --check` bestanden.
 - Speichergrenze: Der Referenzoracle und die Verifikation erzeugen absichtlich vollständige Testpuffer. Im Streamingpfad bleiben `encrypted[]`, Containerassemblierung und die bestehende vollpuffernde Verifikation bestehen. Es wurde keine produktive Streamingintegration vorgenommen; `production_ready: false` bleibt bestehen.
+
+## Phase 1.5d - Kontrollierte Integration des internen verschlüsselten Browser-v4-Exports (2026-11-23)
+
+- `exportEncryptedBrowser()` verwendet jetzt verpflichtend den explizit injizierten `backup-v4-payload-stream-serializer.js` und `backup-v4-async-chunk-adapter.js`. Fehlende oder unvollständige Streamingabhängigkeiten werden fail-closed abgewiesen; der alte vollpuffernde `wirePayload()`-Pfad ist dort nicht mehr erreichbar.
+- `exportBrowser()` erstellt weiterhin den Snapshot und das inkrementelle Binary-Manifest. Der Serializer erzeugt in beiden Durchläufen dieselben kanonischen Payloadbytes aus den Snapshot-Referenzen und prüft Foto-/Dokumentbytes, Größen, IDs, Typen und Dokumentmetadaten jeweils gegen das ursprüngliche Manifest.
+- Der erste Adapterdurchlauf erstellt das Chunkmanifest. Der zweite Durchlauf prüft jeden Chunk vor AES-GCM gegen Index, Größe und SHA-256; bestehende AAD-/Containerbindungen und Nonce-Erzeugung bleiben unverändert. Manipulationen, Quellenänderungen, Abbruch und Lesefehler liefern keinen Container.
+- Nachweis: Browser-Export-Integration **16/16 PASS**, Streaming-E2E **4/4 PASS**, gesamter verfügbarer Backup-v4-/Security-/Recovery-Lauf **292/292 PASS**, jeweils Exit-Code 0; Syntax- und Diffprüfungen bestanden.
+- Die E2E-Referenz ist test-only und nicht Teil des Produktionspfads. Vollständige Puffer bleiben in `encrypted[]`, der Containerassemblierung und `verifyEncryptedBrowser()`; Snapshots, JSON-/Base64-Verifikation und weitere Adapterpuffer bestehen ebenfalls. Daher bleibt `production_ready: false`.
+- Echte Browser-, Expo-, Hermes-, Android- und iOS-Gerätetests wurden in diesem Arbeitspaket nicht ausgeführt und bleiben **NOT_RUN**; Argon2id bleibt **BLOCKED**.

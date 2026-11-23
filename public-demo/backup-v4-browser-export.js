@@ -24,32 +24,7 @@
   return value;
  }
  function count(value){return value===null?0:1}
- const encodeBytes=b=>{let s='';for(const x of b)s+=String.fromCharCode(x);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
  const decodeBytes=s=>{if(typeof s!=='string'||!/^[A-Za-z0-9_-]*$/.test(s)||s.length%4===1)throw Error('Ungültige Nutzdaten');const raw=atob(s.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-s.length%4)%4));return Uint8Array.from(raw,c=>c.charCodeAt(0))};
- const jsonBytes=value=>new TextEncoder().encode(JSON.stringify(value));
- function payloadGroups(payload){
-  if(!payload||payload.source!=='browser'||!Array.isArray(payload.files))throw Error('Browser-Backupnutzdaten ungültig');
-  const photos=[],documents=[];
-  for(const file of payload.files){
-   if(!file||!['photo','document'].includes(file.kind)||!Number.isSafeInteger(file.size)||file.size<1||typeof file.type!=='string')throw Error('Binärpayload ungültig');
-   const bytes=decodeBytes(file.bytes);
-   if(bytes.byteLength!==file.size)throw Error('Binärpayload-Größe stimmt nicht');
-   const blob={type:file.type,size:bytes.byteLength,slice:(start,end)=>({arrayBuffer:async()=>bytes.slice(start,end).buffer}),arrayBuffer:async()=>bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength)};
-   if(file.kind==='photo')photos.push({id:file.id,blob});
-   else {if(!file.metadata||typeof file.metadata!=='object')throw Error('Dokumentmetadaten fehlen');documents.push({id:file.id,blob,metadata:file.metadata});}
-  }
-  return {photos,documents};
- }
- async function wirePayload(snapshot,manifest){
-  const files=[];
-  for(const item of snapshot.photos){const bytes=new Uint8Array(await item.blob.arrayBuffer());files.push({kind:'photo',id:item.id,type:item.blob.type,size:bytes.byteLength,bytes:encodeBytes(bytes)})}
-  for(const item of snapshot.documents){const sourceBlob=item.file||item.blob;if(!sourceBlob)throw Error('Dokumentdatei fehlt');const metadata=item.metadata||{id:item.id,name:item.name,size:item.size,month:item.month,createdAt:item.createdAt};const bytes=new Uint8Array(await sourceBlob.arrayBuffer());const documentMetadata={id:metadata.id,name:metadata.name,size:metadata.size,month:metadata.month,createdAt:metadata.createdAt};files.push({kind:'document',id:item.id,type:sourceBlob.type,size:bytes.byteLength,metadata:documentMetadata,bytes:encodeBytes(bytes)})}
-  const payload={format:'haushaltsapp-browser-v4-payload',version:1,source:'browser',household:snapshot.household.localStorage,store_inventory:snapshot.store_inventory,binary_manifest:snapshot.manifest,files};
-  try { await manifest.verify(snapshot.manifest,payloadGroups(payload)); }
-  catch(e){const error=Error('Binärpayload stimmt nicht mit dem Manifest überein');error.cause=e;throw error}
-  return payload;
- }
- function split(bytes,size){const out=[];for(let i=0;i<bytes.length;i+=size)out.push(bytes.slice(i,i+size));return out}
  async function exportBrowser(options={}){
   const {a,manifest,crypto}=config(options);
   const household=await a.household.snapshot();
@@ -74,15 +49,20 @@
   if(Object.keys(inventory).sort().join(',')!==REQUIRED.slice().sort().join(','))throw Error('Erwartete Datenbereiche fehlen');
   return Object.freeze({format:FORMAT,version:VERSION,source:'browser',source_complete:true,ready_for_user_export:false,requiresEncryption:true,encryption:{mode:'not-integrated',reason:'AES-256-GCM noch nicht implementiert'},household:{localStorage:household,data:current,previous,archive},photos,documents,manifest:binaryManifest,store_inventory:inventory,integrity:{algorithm:'SHA-256',file_manifest_verified:true}});
  }
- async function exportEncryptedBrowser({key,adapters,manifest,crypto,chunks}={}){
+ function streamingConfig(options={}){
+  const streaming=options.streaming||{};
+  if(!streaming.serializer||typeof streaming.serializer.serialize!=='function')throw Error('Streamingserializer fehlt');
+  if(!streaming.adapter||typeof streaming.adapter.encryptTwoPass!=='function')throw Error('Streaming-Chunkadapter fehlt');
+  return {serializer:streaming.serializer,adapter:streaming.adapter};
+ }
+ async function exportEncryptedBrowser({key,adapters,manifest,crypto,chunks,streaming}={}){
   if(!key||key.type!=='secret'||key.extractable!==false)throw Error('Nicht exportierbarer Test-CryptoKey erforderlich');
   if(!chunks||typeof chunks.manifest!=='function'||typeof chunks.encryptChunks!=='function'||typeof chunks.assemble!=='function')throw Error('Chunkadapter fehlt');
   if(!manifest||typeof manifest.verify!=='function')throw Error('Manifestverifikation fehlt');
+  const {serializer,adapter}=streamingConfig({streaming});
   const snapshot=await exportBrowser({adapters,manifest,crypto});
-  const wire=jsonBytes(await wirePayload(snapshot,manifest));
-  const plainChunks=split(wire,chunks.MAX_CHUNK),chunkManifest=await chunks.manifest({chunks:plainChunks,source:'browser',containerId:'browser_v4_test'}),encrypted=[];
-  for await(const item of chunks.encryptChunks({key,manifest:chunkManifest,chunks:plainChunks}))encrypted.push(item);
-  return Object.freeze({format:'haushaltsapp-browser-backup-v4-encrypted',version:1,source:'browser',source_complete:snapshot.source_complete,verified:false,ready_for_user_export:false,production_ready:false,requiresPasswordKdf:true,buffering:'adapter-snapshot-not-streaming',chunk_container:chunks.assemble(chunkManifest,encrypted)});
+  const chunkContainer=await adapter.encryptTwoPass({key,sourceFactory:()=>serializer.serialize(snapshot),source:'browser',containerId:'browser_v4_test'});
+  return Object.freeze({format:'haushaltsapp-browser-backup-v4-encrypted',version:1,source:'browser',source_complete:snapshot.source_complete,verified:false,ready_for_user_export:false,production_ready:false,requiresPasswordKdf:true,buffering:'streaming-source-encrypted-array-buffered',chunk_container:chunkContainer});
  }
  async function verifyEncryptedBrowser({key,container,chunks,manifest,crypto,stage}={}){
   if(!key||key.type!=='secret'||key.extractable!==false)throw Error('Nicht exportierbarer Test-CryptoKey erforderlich');

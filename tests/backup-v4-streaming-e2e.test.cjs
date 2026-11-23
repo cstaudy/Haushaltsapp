@@ -25,11 +25,19 @@ async function key(){return webcrypto.subtle.generateKey({name:'AES-GCM',length:
 function outer(chunkContainer){return {format:'haushaltsapp-browser-backup-v4-encrypted',version:1,source:'browser',source_complete:true,verified:false,ready_for_user_export:false,production_ready:false,requiresPasswordKdf:true,chunk_container:chunkContainer}}
 async function decryptChunkContainer(key,chunkContainer){const staged=[];return chunks.verifyAndDecrypt({key,container:chunkContainer,stage:{write:async(i,b)=>{staged[i]=new Uint8Array(b)},commit:async()=>staged,abort:async()=>{staged.length=0}}})}
 function merge(parts){const total=parts.reduce((n,p)=>n+p.byteLength,0),merged=new Uint8Array(total);let offset=0;for(const part of parts){merged.set(part,offset);offset+=part.byteLength}return merged}
-async function fullPayloadBytes(key,fixture){const full=await browser.exportEncryptedBrowser({key,adapters:fixture.adapters,manifest,crypto:webcrypto,chunks});return {full,bytes:merge(await decryptChunkContainer(key,full.chunk_container))}}
+// Test-only legacy payload oracle; the production export uses the streaming path above.
+function encodeBytes(value){let text='';for(const byte of value)text+=String.fromCharCode(byte);return btoa(text).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+async function legacyPayload(snapshot){
+  const files=[];
+  for(const item of snapshot.photos){const value=new Uint8Array(await item.blob.arrayBuffer());files.push({kind:'photo',id:item.id,type:item.blob.type,size:value.byteLength,bytes:encodeBytes(value)})}
+  for(const item of snapshot.documents){const source=item.file||item.blob;if(!source)throw Error('Dokumentdatei fehlt');const metadata=item.metadata||{id:item.id,name:item.name,size:item.size,month:item.month,createdAt:item.createdAt},value=new Uint8Array(await source.arrayBuffer());files.push({kind:'document',id:item.id,type:source.type,size:value.byteLength,metadata:{id:metadata.id,name:metadata.name,size:metadata.size,month:metadata.month,createdAt:metadata.createdAt},bytes:encodeBytes(value)})}
+  return {format:'haushaltsapp-browser-v4-payload',version:1,source:'browser',household:snapshot.household.localStorage,store_inventory:snapshot.store_inventory,binary_manifest:snapshot.manifest,files};
+}
+async function fullPayloadBytes(key,snapshot){const wire=new TextEncoder().encode(JSON.stringify(await legacyPayload(snapshot))),plain=[];for(let offset=0;offset<wire.byteLength;offset+=chunks.MAX_CHUNK)plain.push(wire.slice(offset,offset+chunks.MAX_CHUNK));const chunkManifest=await chunks.manifest({chunks:plain,source:'browser',containerId:'browser_v4_test'}),encrypted=[];for await(const item of chunks.encryptChunks({key,manifest:chunkManifest,chunks:plain}))encrypted.push(item);return {full:{chunk_container:chunks.assemble(chunkManifest,encrypted)},bytes:wire}}
 async function streamContainer(key,sourceFactory){return adapter.encryptTwoPass({key,sourceFactory,source:'browser',containerId:'browser_v4_test'})}
 
 test('serializer, two-pass adapter and existing browser verification agree end to end',async()=>{
-  const fixture=makeSnapshot(),snapshot=await exportSnapshot(fixture),keyValue=await key(),reference=await fullPayloadBytes(keyValue,fixture);let passes=0;const streamed=await streamContainer(keyValue,()=>{passes++;return serializer.serialize(snapshot)});assert.equal(passes,2);
+  const fixture=makeSnapshot(),snapshot=await exportSnapshot(fixture),keyValue=await key(),reference=await fullPayloadBytes(keyValue,snapshot);let passes=0;const streamed=await streamContainer(keyValue,()=>{passes++;return serializer.serialize(snapshot)});assert.equal(passes,2);
   const streamingBytes=merge(await decryptChunkContainer(keyValue,streamed));
   assert.deepEqual(streamingBytes,reference.bytes);
   assert.deepEqual(streamed.manifest,reference.full.chunk_container.manifest);

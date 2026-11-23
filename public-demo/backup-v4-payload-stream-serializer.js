@@ -1,5 +1,5 @@
 'use strict';
-// Isolated v4 payload serializer laboratory. It is not wired into any export path.
+// Internal v4 payload serializer used by the controlled encrypted browser export.
 (function(root,factory){const api=factory();if(typeof module!=='undefined'&&module.exports)module.exports=api;if(root)root.BackupV4PayloadStreamSerializer=api;})(typeof window!=='undefined'?window:null,function(){
   const MAX_CHUNK=64*1024,MAX_PHOTOS=100,MAX_DOCUMENTS=100,MAX_TOTAL=24*1024*1024;
   const encoder=new TextEncoder();

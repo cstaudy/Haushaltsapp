@@ -1,5 +1,5 @@
 'use strict';
-// Isolated two-pass adapter laboratory. It is not wired into the production export.
+// Internal two-pass adapter used by the controlled encrypted browser export.
 (function(root,factory){const api=factory();if(typeof module!=='undefined'&&module.exports)module.exports=api;if(root)root.BackupV4AsyncChunkAdapter=api;})(typeof window!=='undefined'?window:null,function(){
   function abort(signal){if(signal?.aborted)throw Error('Chunkserialisierung abgebrochen')}
   function create({chunkCodec,chunkSize}={}){
