@@ -1206,3 +1206,13 @@ Status: Browserhash-/IndexedDB-Test **BLOCKED/NOT_RUN**. Es wurde kein Browser-P
 - Geprueft: Provider-/Manifest-/Exporttests sowie Abbruch, Lesefehler, Groessenabweichung, Hashgleichheit und Fail-closed-Konsistenz. Gesamtlauf: **271/271 PASS**, Exit-Code 0.
 - Der Nutzer bestaetigte manuell in Microsoft Edge 158 den UMD-Manifestlauf mit explizitem ESM-Provider und WebCrypto-Hashgleichheit: **2/2 PASS**. Dies ist als Nutzer-Nachweis dokumentiert, nicht als Codex-eigener Browserlauf.
 - Vollpufferungen bestehen weiterhin in `wirePayload()`, Base64-/JSON-Aufbau, Chunklisten und der spaeteren Verifikation; `production_ready: false` bleibt bestehen.
+
+## Phase 1.5a - Kanonischer isolierter Payload-Streaming-Serializer (2026-11-23)
+
+- `public-demo/backup-v4-payload-stream-serializer.js` erzeugt den Browser-v4-Payload als begrenzte Async-Byteabschnitte. Der Pfad ist isoliert und nicht mit `backup-v4-browser-export.js` verbunden.
+- Die Bytefolge wurde gegen die bisherige `JSON.stringify()`-/`TextEncoder`-Referenz verglichen. Feldreihenfolge, JSON-Escaping, UTF-8, Base64url, Unicode, mehrere Foto-/Dokumentdateien, Dokumentmetadaten und leere Gruppen sind bytegleich.
+- Die Quelldateien werden ausschließlich über begrenzte `Blob.slice()`-Abschnitte gelesen. Ein vollständiger Quell-`arrayBuffer()`-Aufruf ist im Test verboten und wird nicht verwendet. Der Serializer benötigt einen injizierten SHA-256-Provider und prüft jede Datei gegen das übergebene Binary-Manifest.
+- Fail-closed getestet: geänderte Bytes oder Größen, fehlende/vertauschte Dateien, Metadatenabweichungen, Lesefehler, Abbruch, Größenlimits und leere Binärdateien. Leere Gruppen werden als `files:[]` bytegleich serialisiert; leere Dateien bleiben entsprechend der Manifestregeln abgewiesen.
+- Tests: isoliert **9/9 PASS**; vollständiger verfügbarer Backup-v4-/Security-/Recovery-Lauf einschließlich Serializer **280/280 PASS**, Exit-Code 0. Syntaxprüfungen mit `node --check` bestanden.
+- Speichergrenze: Binärlesungen und Serializer-Ausgaben sind begrenzt; der Testpfad misst maximal 19-Byte-Slices bei synthetischen Testdaten. Für den Bytevergleich materialisiert nur der Testcollector den Gesamtoutput. Statische JSON-Teilbereiche werden weiterhin je Teilbereich durch `JSON.stringify()` erzeugt.
+- Die produktive Chunkpipeline, `wirePayload()`, Base64-/JSON-Aufbau, Chunklisten und Verifikation bleiben unverändert und puffernd. Der Serializer ist daher nicht produktionsintegriert und nicht als vollständige Streamingpipeline freigegeben; `production_ready: false` bleibt bestehen.
