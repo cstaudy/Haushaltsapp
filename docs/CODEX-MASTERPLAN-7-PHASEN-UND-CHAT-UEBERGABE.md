@@ -175,3 +175,8 @@ Keine weitere Funktionsentwicklung vor nativer Abnahme. Bekannte Sicherheits- un
 ## Phase-2-Fortschritt 2026-11-23
 
 Ein isolierter Vertrag für gemeinsame Ausgaben wurde ergänzt: Erfasser/Zahler, vollständige gegenseitige Freigaben und optionale Prozentaufteilung werden getrennt und ohne automatische Zahlungsforderung berechnet. Produktive Backend-/App-Anbindung und native Zwei-Personen-Abnahme bleiben offen. Teststand: Mobile 256/256, Backend 15/15, Browser 485/485 PASS.
+
+
+## Phase-2-Fortschritt 2026-11-23 – isolierte Persistenz
+
+Der versionierte Backend-Persistenzbaustein für gemeinsame Buchungen ist als isolierte Testmigration implementiert. Er deckt Haushaltstrennung, Erfasser/Zahler, gegenseitige Freigaben, Korrekturen, Idempotenz und Versionskonflikte ab. Die produktive Server-/App-UI-Verkabelung und native Abnahme bleiben offen; keine produktive Migration wurde ausgeführt. Teststand: Mobile 259/259, Backend 22/22, Browser 485/485, gesamt 766/766 PASS.
