@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "start": "node server.js",
-    "test": "node --test test.js pilot.test.js pilot-config.test.js browser-origin.test.js session-security.test.js snapshot.test.js concurrent-changes.test.js creation-ack.test.js sync-receipts.test.js shared-finance-contract.test.js"
+    "test": "node --test test.js pilot.test.js pilot-config.test.js browser-origin.test.js session-security.test.js snapshot.test.js concurrent-changes.test.js creation-ack.test.js sync-receipts.test.js shared-finance-contract.test.js shared-finance-store.test.js"
   },
   "engines": {
     "node": ">=22"
