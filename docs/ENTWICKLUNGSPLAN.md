@@ -1265,3 +1265,10 @@ Status dieses Arbeitspakets: **Inventar dokumentiert, keine neue Implementierung
 Die technische Spezifikation liegt in [docs/BACKUP-V4-SPEZIFIKATION.md](BACKUP-V4-SPEZIFIKATION.md). Sie definiert einen einheitlichen, versionierten Container mit getrennten Quellenbereichen für Browser, Mobile und Backend, vollständigem Manifest, Schemafingerprint, Outbox-/Konfliktinventar, v3-Kompatibilitätsregeln, fail-closed-Validierung, Rollback und Schlüsselanforderungen.
 
 Status: **Spezifikation erstellt, noch nicht implementiert oder abgenommen.** Es wurden keine Export-/Importfunktionen, Migrationen oder produktiven Daten geändert. Nächster Schritt nach Freigabe: technische Export-Inventarisierung gegen diese Spezifikation.
+
+
+## Phase 1.3 – Technische Sicherheits- und Formatentscheidungen 2026-11-23
+
+Die verbindlichen Entscheidungen für Backup v4 sind in [docs/BACKUP-V4-SPEZIFIKATION.md](BACKUP-V4-SPEZIFIKATION.md), Abschnitt 11, dokumentiert: AES-256-GCM als AEAD, Argon2id mit ausdrücklich gesperrtem Fallback bei fehlender geprüfter Bibliothek, keine portablen SecureStore-Geräteschlüssel, kanonische SQLite-Serialisierung, Schemafingerprint, getrennte Quellenklassen, v3-Partial-Erkennung und negative Sicherheitsprüfungen.
+
+Status: **Architekturentscheidung dokumentiert, nicht implementiert und nicht abgenommen.**
