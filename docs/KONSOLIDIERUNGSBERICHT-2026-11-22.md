@@ -727,3 +727,12 @@ Der bestehende Browser-v4-Exportkern ist jetzt isoliert mit der vorhandenen AES-
 Die Adapter liefern derzeit vollständige Snapshots statt eines echten Byte-Streams. Das Modul markiert deshalb `buffering: adapter-snapshot-not-streaming` und `production_ready: false`. 4-GiB-Backups sind konzeptionell chunkfähig, aber mit den aktuellen Browseradaptern noch nicht produktionsreif.
 
 Tests: fokussierte Integrations-/Chunk-/Crypto-Suite 21/21 PASS; Mobile 259/259 PASS; Backend 27/27 PASS; Browser/Security/Recovery 511/511 PASS. Gesamt 797/797 PASS. Argon2id bleibt BLOCKED; sichtbarer v3-Export und Import blieben unverändert.
+
+
+## Phase 1.4f – Speicherschonende Browser-Binäradapter 2026-11-23
+
+Die Foto- und Dokumentadapter besitzen jetzt einen begrenzten Lesepfad über Blob-Slices. Die Adapter lesen je Schritt maximal die angeforderte Chunkgröße (Default 64 KiB; Obergrenze 8 MiB), unterstützen Abbruchsignale und brechen bei Lesefehlern oder Größenabweichungen fail-closed ab. Der Lesepfad kann direkt an die bestehende Chunk-Manifest-/AES-GCM-Schicht übergeben werden.
+
+Die bestehende Snapshot- und Exportstrecke bleibt unverändert. Das Binary-Manifest und der Browser-Integrationskern puffern für die vollständige Dateihash-/JSON-Prüfung weiterhin Daten; deshalb ist die Gesamtspeichernutzung nicht konstant und der Export nicht produktionsreif. Der neue Adapterpfad selbst benötigt höchstens einen aktuellen Slice plus Reader-/Hashpuffer; ein vollständiger Speicherbedarf des Gesamtsystems ist damit nicht behauptet.
+
+Tests: Binary-Stream-Fokus 4/4 PASS; fokussierte Gesamtprüfung 25/25 PASS; Mobile 259/259 PASS; Backend 27/27 PASS; Browser/Security/Recovery 515/515 PASS. Gesamt 801/801 PASS. Keine UI-, Download-, Restore- oder v3-Änderung.
