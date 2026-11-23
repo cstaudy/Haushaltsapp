@@ -1167,3 +1167,11 @@ Der isolierte Laborpfad `tests/backup-v4-hash-lab/` prueft exakt `@noble/hashes@
 
 Status: **isoliert getestet**, nicht produktiv integriert. Es wurden kein Browser-Bundle, kein Expo-/Hermes-Lauf und kein echtes IndexedDB ausgefuehrt; diese Nachweise sind NOT_RUN. Der Pfad nutzt 64-KiB-Slices und einen begrenzten inkrementellen Hashzustand, aber die gesamte Backup-Pipeline ist wegen anderer Snapshot-Puffer noch nicht als vollstaendig streamingfaehig zu bewerten. Argon2id bleibt BLOCKED, PBKDF2 unaktiviert. Naechster Schritt ist eine separate Freigabe fuer die Manifestintegration nach Browser-/Expo-Kompatibilitaetspruefung.
 
+
+## 2026-11-23 - Phase 1.4i: Browsernachweis blockiert
+
+Die echte Browserpruefung fuer @noble/hashes 2.4.0 wurde versucht, konnte aber wegen fehlender Browser-Testlaufzeit nicht ausgefuehrt werden. In dieser Sitzung war kein Cloud-Desktop-/Browser-Tool verfuegbar; der bisherige lokale Checkout war ebenfalls nicht erreichbar. Daher wurde der vorhandene Binary-Manifest-Hashpfad sicher unveraendert gelassen.
+
+**Status:** Manifestintegration **BLOCKED**, Browser-/IndexedDB-Test **NOT_RUN**, Expo-/Hermes-Test **NOT_RUN**. Keine Produktivdatei, kein Backupformat, kein v3-Export/Import und kein UI-/Restorepfad wurde veraendert. Neue Tests wurden in diesem Arbeitspaket nicht ausgefuehrt; der vorherige isolierte Laborlauf bleibt 5/5 PASS und ist kein Browsernachweis.
+
+Die naechste Abnahme benoetigt einen vollstaendigen Checkout, eine verfuegbare Browserlaufzeit mit der bestehenden Projektumgebung und einen reproduzierbaren Test fuer Bibliotheksladung, Blob-Slices, bytegleiche SHA-256-Werte, Lesefehler und Abbruch. Speichergrenzen und Snapshot-Puffer bleiben unveraendert dokumentiert; production_ready: false, Argon2id BLOCKED, PBKDF2 unaktiviert.
