@@ -3,7 +3,7 @@
 export function createHouseholdApi(baseUrl, getSessionToken) {
   // Closed iPhone pilot: require TLS outside explicitly local development.
   if (process.env.EXPO_PUBLIC_REQUIRE_HTTPS === '1' && !/^https:\/\//i.test(baseUrl)) {
-    throw new Error('Geschützter Testbetrieb erfordert eine HTTPS-Serveradresse');
+    throw new Error('GeschÃ¼tzter Testbetrieb erfordert eine HTTPS-Serveradresse');
   }
   async function request(method, endpoint, payload) {
     const token = await getSessionToken();
@@ -22,7 +22,7 @@ export function createHouseholdApi(baseUrl, getSessionToken) {
       if (!response.ok) { const error = new Error(data.error || `HTTP ${response.status}`); error.status = response.status; throw error; }
       return data;
     } catch (error) {
-      if (error.name === 'AbortError') throw new Error('Zeitüberschreitung: Verbindung prüfen und erneut synchronisieren');
+      if (error.name === 'AbortError') throw new Error('ZeitÃ¼berschreitung: Verbindung prÃ¼fen und erneut synchronisieren');
       throw error;
     } finally {
       clearTimeout(timeout);
@@ -57,5 +57,10 @@ export function createHouseholdApi(baseUrl, getSessionToken) {
     updateHouseholdEntry: (id, entryId, changes) => request('PATCH', `/households/${encodeURIComponent(id)}/entries/${encodeURIComponent(entryId)}`, changes),
     queueDeleteHouseholdEntry: (id, entryId, payload) => request('POST', `/households/${encodeURIComponent(id)}/entries/${encodeURIComponent(entryId)}/delete`, payload),
     deleteHouseholdEntry: (id, entryId) => request('DELETE', `/households/${encodeURIComponent(id)}/entries/${encodeURIComponent(entryId)}`),
+    createSharedFinanceBooking: (id, entry) => request('POST', `/households/${encodeURIComponent(id)}/shared-bookings`, entry),
+    getSharedFinanceSummary: (id) => request('GET', `/households/${encodeURIComponent(id)}/shared-bookings`),
+    approveSharedFinanceBooking: (id, bookingId, expectedVersion) => request('POST', `/households/${encodeURIComponent(id)}/shared-bookings/${encodeURIComponent(bookingId)}/approve`, { expected_version: expectedVersion }),
+    updateSharedFinanceBooking: (id, bookingId, requestId, expectedVersion, changes) => request('PATCH', `/households/${encodeURIComponent(id)}/shared-bookings/${encodeURIComponent(bookingId)}`, { request_id: requestId, expected_version: expectedVersion, changes }),
   };
 }
+
