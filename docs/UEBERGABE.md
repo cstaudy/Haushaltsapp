@@ -1279,3 +1279,10 @@ Status: **Architekturentscheidung dokumentiert, nicht implementiert und nicht ab
 Der interne Browser-v4-Exportkern wurde als separates Modul ergänzt. Er nutzt die vorhandenen Browseradapter und das Binary-Manifest, erfasst auch leere Datenbereiche und bleibt wegen fehlender AES-256-GCM-Integration ausdrücklich nicht für Endnutzer freigegeben. Der sichtbare v3-Export, Mobile-/Backenddaten und produktive Daten wurden nicht verändert.
 
 Teststatus: Browser/Security/Recovery 495/495 PASS, Mobile/SQLite 259/259 PASS, Backend 27/27 PASS; fokussiert 28/28 PASS. Phase 1 bleibt offen.
+
+
+## Phase 1.4b – Isolierte Backup-v4-Verschlüsselung 2026-11-23
+
+Ein isolierter AES-256-GCM-Container mit Web-Crypto-API, zufälligen Nonces, AAD und Größenbegrenzung wurde ergänzt. Die Passwortableitung bleibt wegen fehlender geprüfter Argon2id-Bibliothek für Browser und Expo ausdrücklich BLOCKED; es gibt keinen unsicheren Ersatz. Keine Export-, Download- oder Restore-Anbindung.
+
+Teststatus: Kryptografie 7/7 PASS, Browser/Security/Recovery 502/502 PASS, Mobile/SQLite 259/259 PASS, Backend 27/27 PASS. Gesamt: 788/788 PASS. Phase 1 bleibt offen.
