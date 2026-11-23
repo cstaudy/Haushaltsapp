@@ -1176,3 +1176,11 @@ Die geforderte echte Browserpruefung konnte in dieser Arbeitsumgebung nicht gest
 Status: Browser-/IndexedDB-Test **NOT_RUN**; Expo-/Hermes-Test weiterhin **NOT_RUN**. Es gab in diesem Arbeitspaket keinen neuen Manifest-, UI-, Download-, Restore-, Mobile- oder Backend-Code. Der letzte isolierte Nachweis bleibt das Phase-1.4h-Labor mit 5/5 PASS; er ersetzt keinen echten Browsernachweis.
 
 Naechste Voraussetzung: vollstaendiger Arbeitscheckout, erreichbare Browserlaufzeit mit bestehender Projektseite und ein reproduzierbarer Test der Bibliotheksladung, Slice-Lesung und bytegleichen Manifest-Hashes. Erst nach diesem Nachweis darf die interne Manifestintegration erneut geprueft werden. production_ready bleibt false; Argon2id bleibt BLOCKED und PBKDF2 unaktiviert.
+
+## Phase 1.4j - Lokale Browserumgebung geprueft (2026-11-23)
+
+Der angegebene VS-Code-Pfad ist nicht erreichbar und enthaelt keinen `.git`-Checkout. Die vorhandene temporaere Arbeitskopie ist ebenfalls kein Git-Checkout. `git` und Playwright sind nicht verfuegbar. Node `v24.19.0` und npm `11.17.0` sind verfuegbar.
+
+Microsoft Edge ist lokal vorhanden: `Microsoft Edge 158.0.4370.33`. Ein isolierter lokaler HTTP-Testserver und eine synthetische Hash-/IndexedDB-Testseite wurden vorbereitet, aber der echte Browserlauf konnte nicht abgeschlossen werden. Der erste headless Start brach vor dem Seitentest mit `GPU process isn't usable` ab. Ein gezielter softwarebasierter/in-process-GPU-Lauf und ein Smoke-Test lieferten innerhalb des Zeitlimits keinen DOM-Abschluss.
+
+Status: Browserhash-/IndexedDB-Test **BLOCKED/NOT_RUN**. Es wurde kein Browser-PASS behauptet. Keine Installation zusaetzlicher Browserpakete, kein Deployment und keine Manifestintegration. Naechste Voraussetzung ist eine interaktiv oder headless nutzbare Edge-/Chromium-Umgebung ohne die lokale GPU-/Prozessinitialisierungsblockade sowie ein vollstaendiger Git-Checkout. `production_ready` bleibt `false`.
