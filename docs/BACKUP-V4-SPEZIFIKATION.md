@@ -388,4 +388,4 @@ Abnahme setzt zusätzlich voraus:
 - PBKDF2 ist speicherärmer und damit gegenüber Argon2id ein schwächerer Fallback.
 - Browser- und Expo-Speicherlimits für große entschlüsselte Puffer sind noch nicht auf echten Geräten gemessen.
 - Chunking erhöht Journal-, Speicher- und Rollbackkomplexität.
-- Diese Änderung ist Spezifikation בלבד: keine neue KDF-, Chunk- oder Exportimplementierung.
+- Diese Änderung ist ausschließlich Spezifikation: keine neue KDF-, Chunk- oder Exportimplementierung.
