@@ -1168,3 +1168,11 @@ Code-Review der lokalen, nicht buchenden CSV-Vorschau: Die bisherige Betragsfunk
 - Browser-Build-, Expo- und Hermes-Ausfuehrung wurden in dieser Umgebung nicht nachgewiesen. Der Testpfad nutzt Node 24.19.0; ein echter Browser-/Hermes-Test bleibt NOT_RUN.
 - Speicherbefund: Der getestete Lesepfad verwendet 64-KiB-Slices und den inkrementellen Hashzustand; der Test erzwingt, dass `source.arrayBuffer()` nicht aufgerufen wird. Das beweist keine konstante Gesamtspeichernutzung des Exporters, da Manifest-/Exportmodule weiterhin vollstaendige Snapshots halten koennen.
 
+
+## Phase 1.4i - Browsernachweis vor Manifestintegration (2026-11-23)
+
+Die geforderte echte Browserpruefung konnte in dieser Arbeitsumgebung nicht gestartet werden: Es war kein nutzbares Cloud-Desktop-/Browser-Tool verfuegbar und der bisherige lokale Arbeitsordner war nicht vorhanden. Deshalb wurde der bestehende Binary-Manifest-Hashpfad nicht geaendert und @noble/hashes nicht in den Produktionspfad importiert.
+
+Status: Browser-/IndexedDB-Test **NOT_RUN**; Expo-/Hermes-Test weiterhin **NOT_RUN**. Es gab in diesem Arbeitspaket keinen neuen Manifest-, UI-, Download-, Restore-, Mobile- oder Backend-Code. Der letzte isolierte Nachweis bleibt das Phase-1.4h-Labor mit 5/5 PASS; er ersetzt keinen echten Browsernachweis.
+
+Naechste Voraussetzung: vollstaendiger Arbeitscheckout, erreichbare Browserlaufzeit mit bestehender Projektseite und ein reproduzierbarer Test der Bibliotheksladung, Slice-Lesung und bytegleichen Manifest-Hashes. Erst nach diesem Nachweis darf die interne Manifestintegration erneut geprueft werden. production_ready bleibt false; Argon2id bleibt BLOCKED und PBKDF2 unaktiviert.
