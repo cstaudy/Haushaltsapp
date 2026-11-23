@@ -1300,3 +1300,10 @@ Dokumentiert sind ein explizit versionierter PBKDF2-HMAC-SHA-256-Fallback mit ha
 Die bestehende AES-256-GCM-Komponente wurde um authentifizierte Chunk-AAD erweitert; ein isolierter Streaming-Chunkmechanismus prüft Größenlimits, Hashes, Reihenfolge, Vollständigkeit und Nonce-Eindeutigkeit. Entschlüsselung erfolgt ausschließlich in einen Staging-Sink und committen erst nach vollständiger Prüfung. Keine sichtbare UI, kein Download, kein produktiver Restore und keine Änderung am v3-Export.
 
 Teststatus: Chunk-/Crypto-Fokus 12/12 PASS, Browser/Security/Recovery 507/507 PASS, Mobile/SQLite 259/259 PASS, Backend 27/27 PASS; Gesamt 793/793 PASS. Argon2id bleibt BLOCKED. Phase 1 bleibt offen.
+
+
+## Phase 1.4e – Isolierte Browser-v4-/Chunk-Integration 2026-11-23
+
+Der Browser-v4-Exportkern ist isoliert mit der bestehenden AES-256-GCM-Chunkschicht verbunden. Haushaltsdaten, Belegarchiv, Fotos und Dokumente werden in einem manifestgebundenen Testcontainer verifiziert; die Entschlüsselung schreibt ausschließlich in einen isolierten Staging-Sink. Wegen snapshot-basierten Adaptern wird die Speichergrenze ausdrücklich als nicht produktionsreif markiert. Keine UI-, Download- oder Restore-Anbindung; v3 bleibt unverändert.
+
+Teststatus: Fokus 21/21 PASS, Browser/Security/Recovery 511/511 PASS, Mobile/SQLite 259/259 PASS, Backend 27/27 PASS; Gesamt 797/797 PASS. Phase 1 bleibt offen.
