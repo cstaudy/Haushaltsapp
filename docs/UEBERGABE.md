@@ -1175,3 +1175,11 @@ Die echte Browserpruefung fuer @noble/hashes 2.4.0 wurde versucht, konnte aber w
 **Status:** Manifestintegration **BLOCKED**, Browser-/IndexedDB-Test **NOT_RUN**, Expo-/Hermes-Test **NOT_RUN**. Keine Produktivdatei, kein Backupformat, kein v3-Export/Import und kein UI-/Restorepfad wurde veraendert. Neue Tests wurden in diesem Arbeitspaket nicht ausgefuehrt; der vorherige isolierte Laborlauf bleibt 5/5 PASS und ist kein Browsernachweis.
 
 Die naechste Abnahme benoetigt einen vollstaendigen Checkout, eine verfuegbare Browserlaufzeit mit der bestehenden Projektumgebung und einen reproduzierbaren Test fuer Bibliotheksladung, Blob-Slices, bytegleiche SHA-256-Werte, Lesefehler und Abbruch. Speichergrenzen und Snapshot-Puffer bleiben unveraendert dokumentiert; production_ready: false, Argon2id BLOCKED, PBKDF2 unaktiviert.
+
+## 2026-11-23 - Phase 1.4j: lokale Browserumgebung
+
+Checkout: **BLOCKED**. Der angegebene Projektpfad war nicht erreichbar; die temporaere Arbeitskopie enthaelt kein `.git`. Git und Playwright wurden nicht gefunden. Node `v24.19.0` und npm `11.17.0` sind verfuegbar.
+
+Browser: Microsoft Edge `158.0.4370.33` ist installiert. Der isolierte lokale HTTP-Testserver startete, aber Edge headless erreichte die Testseite nicht: erster Lauf mit `GPU process isn't usable` beendet; der gezielte softwarebasierte Lauf sowie ein separater Smoke-Test lieferten keinen DOM-Abschluss im Zeitlimit. Deshalb sind Browserhash, WebCrypto-Vergleich und isolierte IndexedDB **BLOCKED/NOT_RUN**.
+
+Es wurden keine Browserpakete oder Systemkomponenten installiert. Der produktive Binary-Manifestpfad, das Backupformat, der v3-Export/Import und @noble/hashes im Produktionscode bleiben unveraendert. Fuer den naechsten Versuch benoetigt die Umgebung einen erreichbaren Checkout und eine funktionierende interaktive oder headless Chromium-/Edge-Laufzeit.
