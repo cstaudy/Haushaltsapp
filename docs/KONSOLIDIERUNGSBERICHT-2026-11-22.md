@@ -711,3 +711,10 @@ Tests:
 - Regression dieses Arbeitspakets: **788/788 PASS**.
 
 Offen bleiben eine geprüfte Argon2id-Integration, echte Browser-/Expo-Gerätetests, Schlüsselverlust-/Biometrieabnahme und die spätere Kopplung an den Exportkern. Ohne Argon2id und Schlüsselkonzept wird kein Passwortexport für Endnutzer freigegeben. Phase 1 bleibt offen.
+
+
+## Phase 1.4d – Isolierte Chunk-Verschlüsselung 2026-11-23
+
+Ergänzt wurden `public-demo/backup-v4-chunks.js` und die Erweiterung von `backup-v4-crypto.js`. Die Chunkschicht verwendet ausschließlich AES-256-GCM der bestehenden Komponente. Ein manifestgebundener Streaming-Plan prüft maximal 8 MiB pro Chunk, 512 Chunks und 4 GiB Gesamtgröße. Chunk-AAD bindet Container-ID, Quellenklasse, Index, Gesamtanzahl, Gesamtgröße und Klartext-Hash. Entschlüsselung schreibt nur in einen isolierten Staging-Sink und committet erst nach vollständiger Reihenfolge-, Hash-, Größen-, Nonce- und Vollständigkeitsprüfung.
+
+Tests: Chunk-/Crypto-Fokus 12/12 PASS, Exit 0; Mobile 259/259 PASS; Backend 27/27 PASS; Browser/Security/Recovery 507/507 PASS. Gesamt 793/793 PASS. Keine UI-, Download-, Produktionsrestore- oder v3-Änderung. Argon2id bleibt BLOCKED.
