@@ -500,3 +500,10 @@ Der isolierte HTTP-Ablauf mit zwei synthetischen Personen umfasst Registrierung/
 Testnachweis: Mobile/SQLite 259/259 PASS (Exit 0), Backend 27/27 PASS (Exit 0), Browser/Security/Recovery 485/485 PASS (Exit 0), gesamt 771/771 PASS.
 
 BLOCKED/NOT_RUN: echter mobiler Bildschirm-/Expo-Lauf, native SQLite, Android/iOS, Offline-UI mit realem Gerät und Zwei-Geräte-Abnahme. Das experimentelle Backend-Flag wurde ausschließlich im isolierten HTTP-Test aktiviert und bleibt standardmäßig deaktiviert.
+
+
+## Phase-2-Fortsetzung – centgenaue Aufteilungsziele 2026-11-23
+
+Die gemeinsame Summary liefert neben Prozentanteilen jetzt pro freigegebener Buchung auch centgenaue target_cents je Mitglied. Die letzte Person erhält deterministisch den Restcent; die Summe bleibt exakt gleich dem Buchungsbetrag. Isolierter Backend-Test ergänzt.
+
+PASS: Mobile 259/259, Backend 27/27, Browser/Security/Recovery 485/485, gesamt 771/771, Exit 0. Native, Offline-Gerät und echte Zwei-Geräte-Abnahme bleiben BLOCKED/NOT_RUN.
