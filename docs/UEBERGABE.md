@@ -1314,3 +1314,10 @@ Teststatus: Fokus 21/21 PASS, Browser/Security/Recovery 511/511 PASS, Mobile/SQL
 Foto- und Dokumentadapter bieten einen begrenzten Blob-Slice-Lesepfad mit Abbruch- und Lesefehlerbehandlung. Der Pfad kann an die bestehende Chunkverschlüsselung weitergereicht werden. Die vorhandene Snapshot-/Manifeststrecke puffert für vollständige Dateihashes weiterhin Inhalte; daher ist nur der neue Lesepfad speicherschonend, nicht die gesamte Exportpipeline. Phase 1 bleibt offen.
 
 Teststatus: Stream-Fokus 4/4 PASS, Browser/Security/Recovery 515/515 PASS, Mobile/SQLite 259/259 PASS, Backend 27/27 PASS; Gesamt 801/801 PASS.
+
+
+## Phase 1.4g – Inkrementelle SHA-256-Prüfung 2026-11-23
+
+Die bestehende Manifestprüfung verwendet WebCrypto `subtle.digest()` mit vollständigem ArrayBuffer. Als Kandidat wurde `@noble/hashes` 2.4.0 mit inkrementellem SHA-256 geprüft; die Dependency ist nicht installiert und Expo-/Hermes-Kompatibilität im Projekt nicht verifiziert. `hash-wasm` 4.13.0 wurde als WASM-Alternative bewertet. Wegen der fehlenden Freigabe für neue Abhängigkeiten wurde keine Implementierung begonnen. Phase 1.4g ist BLOCKED.
+
+Keine Codeänderungen, Dependency-Installationen oder Tests in diesem Arbeitspaket.
