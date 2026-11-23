@@ -667,3 +667,25 @@ Recovery-Journal und Staging sind keine fachlichen Clouddaten, müssen während 
 - **Versionsrisiko:** Mobile SQLite besitzt keine zentrale Schema-Version; mehrere Tabellen werden lazy erzeugt oder erweitert. Ein zukünftiger Export muss deshalb Schemafingerprint und vorhandene Tabellen/Spalten mitschreiben.
 
 Status dieses Arbeitspakets: **Inventar dokumentiert, keine neue Implementierung, keine produktiven Daten verändert. Phase 1 bleibt offen.**
+
+
+## Phase 1.4a – Isolierter Browser-Exportkern 2026-11-23
+
+Umgesetzt wurden ausschließlich ein interner, nicht an die Oberfläche angeschlossener Browser-Exportkern und synthetische Tests:
+
+- public-demo/backup-v4-browser-export.js verwendet die bestehenden Household-, Foto-, Dokument- und Binary-Manifest-Adapter.
+- Erfasst werden alle erwarteten Browserbereiche, auch leere Bestände: aktueller Haushalts-Snapshot, vorheriger Snapshot, Belegarchiv, Foto-IndexedDB und Dokument-IndexedDB.
+- Der Export bricht bei unlesbaren Adaptern, ungültigem JSON, fehlenden Dokumentdaten, Größen-/Metadatenabweichungen, ungültigen Dateien oder fremden Quellenklassen ab.
+- Das Manifest wird über die vorhandene SHA-256-Logik erzeugt und prüft Dateireferenzen, Größen, MIME-Typen und Dokumentmetadaten.
+- Das Ergebnis ist ausdrücklich source_complete=true, aber ready_for_user_export=false und requiresEncryption=true; es gibt keinen Download, keine Dateiablage und keine sichtbare UI-Anbindung.
+- Der sichtbare v3-Export wurde nicht verändert.
+
+Tests:
+
+- node --test tests/backup-v4-browser-export.test.cjs tests/backup-v4-contract.test.cjs tests/backup-v4-binary-manifest.test.cjs: PASS 28/28, Exit 0.
+- Mobile/SQLite: PASS 259/259, Exit 0.
+- Backend: PASS 27/27, Exit 0.
+- Browser/Security/Recovery: PASS 495/495, Exit 0.
+- Regression dieses Arbeitspakets: 781/781 PASS.
+
+Offen bleiben Verschlüsselung, die sichtbare Exportanbindung, Mobile-/SecureStore-/Backend-Adapter, echte Browser-/IndexedDB- und Gerätetests sowie eine echte Restore-Abnahme. Phase 1 bleibt offen.
