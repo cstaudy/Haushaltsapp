@@ -1,0 +1,69 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Haushaltsapp Backup-v4 Hash-Labor</title>
+<style>
+body{font:16px system-ui,sans-serif;max-width:980px;margin:2rem auto;padding:0 1rem;color:#17202a}table{border-collapse:collapse;width:100%;margin:1rem 0}th,td{border:1px solid #ccd;padding:.5rem;text-align:left}.PASS{color:#087f23;font-weight:700}.FAIL{color:#b00020;font-weight:700}.NOT_RUN{color:#805500;font-weight:700}code{word-break:break-all}button{padding:.5rem .8rem}
+</style>
+<h1>Backup-v4 SHA-256 Labor</h1>
+<p>Nur synthetische Daten. Kein produktiver Manifest-, Export- oder Restorepfad.</p>
+<p>Browser: <code id="browser">wird ermittelt</code></p>
+<p>Hashbibliothek: <code>@noble/hashes@2.4.0</code>, lokal aus dem Laborpfad geladen.</p>
+<table><thead><tr><th>Testfall</th><th>Status</th><th>Nachweis</th></tr></thead><tbody id="tests"></tbody></table>
+<button id="run" type="button">Tests erneut ausfuehren</button>
+<button id="cleanup" type="button">Test-IndexedDB loeschen</button>
+<p id="db">Test-IndexedDB: noch nicht angelegt</p>
+<script type="module">
+import { sha256 } from '/node_modules/@noble/hashes/sha2.js';
+
+const browser = document.querySelector('#browser');
+const rows = document.querySelector('#tests');
+const dbLabel = document.querySelector('#db');
+const testDbName = `haushaltsapp-backup-v4-hash-lab-${crypto.randomUUID()}`;
+browser.textContent = navigator.userAgent;
+const hex = bytes => Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+const bytesFor = size => { const bytes = new Uint8Array(size); for (let i = 0; i < size; i += 1) bytes[i] = i % 251; return bytes; };
+const incrementalHash = async (blob, sliceSize, signal) => {
+  if (!blob || !Number.isInteger(sliceSize) || sliceSize < 1) throw Error('ungueltige Eingabe');
+  const state = sha256.create();
+  for (let offset = 0; offset < blob.size; offset += sliceSize) {
+    if (signal?.aborted) throw Error('abgebrochen');
+    const part = blob.slice(offset, Math.min(offset + sliceSize, blob.size));
+    state.update(new Uint8Array(await part.arrayBuffer()));
+  }
+  if (signal?.aborted) throw Error('abgebrochen');
+  return hex(state.digest());
+};
+const subtleHash = async blob => hex(new Uint8Array(await crypto.subtle.digest('SHA-256', await blob.arrayBuffer())));
+const mark = (name, status, detail) => {
+  const row = document.querySelector(`[data-test="${CSS.escape(name)}"]`);
+  row.querySelector('.status').textContent = status;
+  row.querySelector('.status').className = `status ${status}`;
+  row.querySelector('.detail').textContent = detail;
+};
+const test = async (name, fn) => { mark(name, 'NOT_RUN', 'laeuft'); try { const detail = await fn(); mark(name, 'PASS', detail); } catch (error) { mark(name, 'FAIL', String(error.stack || error)); } };
+const openDb = () => new Promise((resolve, reject) => {
+  const request = indexedDB.open(testDbName, 1);
+  request.onupgradeneeded = () => request.result.createObjectStore('syntheticFiles');
+  request.onerror = () => reject(request.error || Error('IndexedDB oeffnen fehlgeschlagen'));
+  request.onsuccess = () => resolve(request.result);
+});
+const cleanupDb = async () => new Promise((resolve, reject) => {
+  const request = indexedDB.deleteDatabase(testDbName);
+  request.onsuccess = () => { dbLabel.textContent = `Test-IndexedDB ${testDbName}: geloescht`; resolve(); };
+  request.onerror = () => reject(request.error || Error('IndexedDB loeschen fehlgeschlagen'));
+});
+const runTests = async () => {
+  for (const row of rows.querySelectorAll('tr')) mark(row.dataset.test, 'NOT_RUN', 'nicht ausgefuehrt');
+  await test('empty', async () => { const blob = new Blob([]); if (await incrementalHash(blob, 17) !== await subtleHash(blob)) throw Error('Hashabweichung'); return 'leer: bytegleich mit WebCrypto'; });
+  await test('slices', async () => { let count = 0; for (const size of [1, 63, 64, 65, 65535, 65536, 65537]) for (const slice of [1, 17, 65536, 131072]) { const blob = new Blob([bytesFor(size)]); if (await incrementalHash(blob, slice) !== await subtleHash(blob)) throw Error(`size=${size}, slice=${slice}`); count += 1; } return `${count} Slice-/Groessenpaare bytegleich`; });
+  await test('large', async () => { const blob = new Blob([bytesFor(1048579)]); if (await incrementalHash(blob, 65536) !== await subtleHash(blob)) throw Error('Hashabweichung'); return '1 MiB + 3 Bytes, 64 KiB-Slices'; });
+  await test('mutation', async () => { const original = bytesFor(1024); const changed = original.slice(); changed[100] ^= 1; if (await incrementalHash(new Blob([original]), 17) === await incrementalHash(new Blob([changed]), 17)) throw Error('Byteaenderung nicht erkannt'); return 'manipuliertes Byte erkannt'; });
+  await test('abort', async () => { const controller = new AbortController(); controller.abort(); try { await incrementalHash(new Blob([bytesFor(100)]), 16, controller.signal); } catch (error) { if (String(error).includes('abgebrochen')) return 'Abbruch fail-closed'; throw error; } throw Error('Abbruch nicht abgewiesen'); });
+  await test('read-error', async () => { const bad = { size: 10, slice: () => ({ arrayBuffer: async () => { throw Error('synthetischer Lesefehler'); } }) }; try { await incrementalHash(bad, 4); } catch (error) { if (String(error).includes('synthetischer Lesefehler')) return 'Lesefehler fail-closed'; throw error; } throw Error('Lesefehler nicht abgewiesen'); });
+  await test('indexeddb', async () => { const db = await openDb(); const source = new Blob([bytesFor(262147)]); await new Promise((resolve, reject) => { const tx = db.transaction('syntheticFiles', 'readwrite'); tx.objectStore('syntheticFiles').put(source, 'blob'); tx.oncomplete = resolve; tx.onerror = () => reject(tx.error || Error('IndexedDB schreiben fehlgeschlagen')); }); const loaded = await new Promise((resolve, reject) => { const tx = db.transaction('syntheticFiles', 'readonly'); const request = tx.objectStore('syntheticFiles').get('blob'); request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error || Error('IndexedDB lesen fehlgeschlagen')); }); db.close(); dbLabel.textContent = `Test-IndexedDB ${testDbName}: verwendet (Cleanup-Schaltflaeche verfuegbar)`; if (await incrementalHash(loaded, 65536) !== await subtleHash(source)) throw Error('IndexedDB-Hashabweichung'); return 'synthetischer Blob gelesen und bytegleich geprueft'; });
+};
+for (const [id, label] of [['empty','Leere Daten gegen WebCrypto'],['slices','Blob-Slices und Grenzen'],['large','Groessere Datei'],['mutation','Manipulierte Bytes'],['abort','Abbruchsignal'],['read-error','Lesefehler'],['indexeddb','Isolierte IndexedDB']]) rows.insertAdjacentHTML('beforeend', `<tr data-test="${id}"><td>${label}</td><td class="status NOT_RUN">NOT_RUN</td><td class="detail">nicht ausgefuehrt</td></tr>`);
+document.querySelector('#run').addEventListener('click', runTests);
+document.querySelector('#cleanup').addEventListener('click', () => cleanupDb().catch(error => { dbLabel.textContent = `Cleanup FAIL: ${error}`; }));
+runTests();
+</script>
