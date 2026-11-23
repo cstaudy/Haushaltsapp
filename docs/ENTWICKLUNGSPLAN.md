@@ -1216,3 +1216,11 @@ Status: Browserhash-/IndexedDB-Test **BLOCKED/NOT_RUN**. Es wurde kein Browser-P
 - Tests: isoliert **9/9 PASS**; vollständiger verfügbarer Backup-v4-/Security-/Recovery-Lauf einschließlich Serializer **280/280 PASS**, Exit-Code 0. Syntaxprüfungen mit `node --check` bestanden.
 - Speichergrenze: Binärlesungen und Serializer-Ausgaben sind begrenzt; der Testpfad misst maximal 19-Byte-Slices bei synthetischen Testdaten. Für den Bytevergleich materialisiert nur der Testcollector den Gesamtoutput. Statische JSON-Teilbereiche werden weiterhin je Teilbereich durch `JSON.stringify()` erzeugt.
 - Die produktive Chunkpipeline, `wirePayload()`, Base64-/JSON-Aufbau, Chunklisten und Verifikation bleiben unverändert und puffernd. Der Serializer ist daher nicht produktionsintegriert und nicht als vollständige Streamingpipeline freigegeben; `production_ready: false` bleibt bestehen.
+## Phase 1.5b - Isolierter Async-Chunk-Adapter (2026-11-23)
+
+- `public-demo/backup-v4-async-chunk-adapter.js` wandelt eine replaybare Async-Bytequelle in begrenzte v4-Chunks um. Der Adapter ist nicht an Export, Manifest oder UI angeschlossen.
+- Der erste Durchlauf erzeugt Chunkanzahl, Indizes, Größen und SHA-256-Hashes über die bestehende `backup-v4-chunks.js`-Schnittstelle. Der zweite Durchlauf liefert eine frische Async-Quelle und wird vom bestehenden `encryptChunks()` vor AES-GCM gegen das erste Manifest geprüft.
+- Wiederverwendete Iteratoren werden bereits vor der zweiten Verarbeitung fail-closed abgewiesen. Änderungen von Bytes oder Länge, vertauschte/fehlende Quellen, Abbruch und Lesefehler liefern keinen Container.
+- Die bestehende AES-GCM-Funktion erzeugt weiterhin Nonces und AAD unverändert. Identische Eingaben erzeugen dasselbe Chunkmanifest und dieselben AAD-Bindungen; die Nonces bleiben pro Verschlüsselung zufällig.
+- Adaptertests: **8/8 PASS**; vollständiger verfügbarer Backup-v4-/Security-/Recovery-Lauf: **288/288 PASS**, Exit-Code 0. Syntaxprüfungen mit `node --check` bestanden.
+- Speichergrenze: Der Adapter hält nur den aktuellen Klartextchunk und kleine Zusammenführungsdaten. `encrypted[]` sammelt weiterhin alle verschlüsselten Chunks; vollständige Streamingfähigkeit ist daher nicht erreicht. `production_ready: false` bleibt bestehen.

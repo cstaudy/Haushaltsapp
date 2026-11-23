@@ -1215,3 +1215,12 @@ Die erzeugten Bytes stimmen bytegenau mit der bisherigen `JSON.stringify()`-/UTF
 Der Serializer liest Binärquellen nur über begrenzte `Blob.slice()`-Abschnitte und ruft keinen vollständigen Quell-`arrayBuffer()` auf. Negative synthetische Tests decken geänderte Bytes und Größen, fehlende/vertauschte Quellen, Lesefehler, Abbruch, Metadatenfehler und Größenlimits ab. Serializer: **9/9 PASS**. Vollständiger lokaler Backup-v4-/Security-/Recovery-Lauf: **280/280 PASS**, Exit-Code 0. `node --check` für Modul und Testdatei: PASS.
 
 Der Testcollector baut den Gesamtoutput nur für den bytegenauen Referenzvergleich zusammen. Statische JSON-Teilbereiche werden im Serializer weiterhin jeweils mit `JSON.stringify()` erzeugt. Die produktive `wirePayload()`-/Chunk-/AES-Pipeline wurde nicht verändert und puffert weiterhin vollständige JSON-/Base64-Daten und Chunklisten. Der Serializer ist deshalb isoliert getestet, nicht produktionsreif und nicht in der sichtbaren App nutzbar. Native/Expo-/Hermes-Tests bleiben NOT_RUN; Argon2id bleibt BLOCKED.
+## 2026-11-23 - Phase 1.5b: isolierter Async-Chunk-Adapter
+
+Der neue Adapter `public-demo/backup-v4-async-chunk-adapter.js` besitzt die Schnittstelle `create({chunkCodec, chunkSize}).buildManifest(...)` und `encryptTwoPass(...)`. Er ist nicht mit dem produktiven Export verbunden.
+
+Die Bytequelle muss pro Durchlauf eine frische Async-Quelle liefern. Ein wiederverwendeter Iterator wird vor der zweiten Verarbeitung erkannt und fail-closed abgewiesen. Der erste Durchlauf erstellt das Manifest; der zweite Durchlauf wird durch das unveränderte `backup-v4-chunks.js` vor AES-GCM gegen Größen und SHA-256 des ersten Manifests geprüft.
+
+Synthetisch geprüft wurden leere und kleine Payloads, Chunkgrenzen, mehrere Chunks, gleiche Größe mit geänderten Bytes, Längenänderungen, fehlende/vertauschte Quellen, Abbruch, Lesefehler und Chunklimits. Adaptertests: **8/8 PASS**. Gesamter verfügbarer Backup-v4-/Security-/Recovery-Lauf: **288/288 PASS**, Exit-Code 0. `node --check` für Adapter und Tests: PASS.
+
+Die bestehenden AES-GCM-Nonces und AAD-Bindungen bleiben unverändert. Der Adapter puffert nur den aktuellen Klartextchunk; `encrypted[]` hält weiterhin alle verschlüsselten Chunks. Deshalb ist die Gesamtpipeline weiterhin nicht vollständig streamingfähig. Expo-/Hermes-/native Tests bleiben NOT_RUN; Argon2id bleibt BLOCKED; PR #43 bleibt Draft.
