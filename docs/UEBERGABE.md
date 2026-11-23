@@ -1189,3 +1189,11 @@ Es wurden keine Browserpakete oder Systemkomponenten installiert. Der produktive
 Die isolierte Korrektur in `public-demo/backup-v4-browser-export.js` verifiziert die serialisierten Payloadbytes vor der AES-Chunk-Erzeugung erneut mit dem vorhandenen Binary-Manifest. Mutable-Source-, Groessen-, Tausch-, Lesefehler- und Leerdateifaelle werden abgewiesen; ein inkonsistenter Container wird nicht zurueckgegeben. Die vorhandenen Snapshot-Referenzen bleiben erhalten.
 
 Nachweis: 38/38 gezielte Tests PASS und 263/263 Backup-v4-/Security-/Recovery-Tests PASS, Exit-Code 0. Die erneute Verifikation erzeugt temporaere Byte-/Verifikationsobjekte und beseitigt keine bestehenden Vollpufferungen. Daher bleibt der Export nicht streamingfaehig und `production_ready: false`.
+
+## 2026-11-23 - Phase 1.4w: lokaler SHA-256-ESM-Vendorpfad
+
+Der isolierte Vendorpfad unter `public-demo/vendor/noble-hashes-2.4.0/` enthaelt ausschliesslich die fuer `sha2.js` benoetigten unveraenderten Originalmodule, die MIT-Lizenz und `INTEGRITY.json`. Die Dateien wurden bytegenau gegen das Lockfile-Testlabor `@noble/hashes@2.4.0` geprueft.
+
+Node: Vendor-Integritaet 3/3 PASS; gesamter Backup-v4-/Security-/Recovery-Lauf 266/266 PASS. Der lokale Servertest liefert die Testseite und `sha2.js` mit 200 und verweigert Traversal mit 404. Der Nutzer bestaetigte manuell in Microsoft Edge 158 drei Browserfaelle als PASS: leere Daten/WebCrypto, Blob-Slices und manipulierte Bytes. Dieser Edge-Nachweis wurde nicht von Codex selbst ausgefuehrt.
+
+Keine produktive Manifestintegration, kein Download und kein Restore. Expo-/Hermes-/native Tests bleiben NOT_RUN; Argon2id bleibt BLOCKED.

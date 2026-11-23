@@ -1191,3 +1191,10 @@ Status: Browserhash-/IndexedDB-Test **BLOCKED/NOT_RUN**. Es wurde kein Browser-P
 - Abweichende Bytes, Groessen, IDs, Reihenfolgen, Dokumentmetadaten, fehlende Dateien und Lesefehler brechen den Export ohne Container-Rueckgabe ab. Das Backupformat und der sichtbare v3-Pfad bleiben unveraendert.
 - Regressionen: gezielt 38/38 PASS; gesamter lokaler Backup-v4-/Security-/Recovery-Lauf 263/263 PASS, jeweils Exit 0.
 - Speichergrenze: Die zweite Verifikation dekodiert den Payload erneut und baut temporaere Verifikationsgruppen auf. Die Pipeline puffert weiterhin Snapshots, Blobbytes, Base64-JSON und Chunks; `production_ready: false` bleibt bestehen.
+
+## Phase 1.4w - Lokaler SHA-256-ESM-Vendorpfad (2026-11-23)
+
+- `@noble/hashes@2.4.0` wurde fuer den isolierten Browserpfad lokal und unveraendert vendort: `sha2.js`, `_md.js`, `_u64.js`, `utils.js` sowie MIT-Lizenz und `INTEGRITY.json`.
+- Node-Pruefung: 3/3 Vendor-Tests PASS; gesamter Backup-v4-/Security-/Recovery-Lauf: 266/266 PASS. Der lokale HTTP-Server liefert HTML und ESM mit Status 200 und weist einen Traversalpfad mit 404 ab.
+- Der Nutzer bestaetigte den manuellen interaktiven Microsoft-Edge-158-Test der neuen Seite mit 3/3 PASS (WebCrypto, Blob-Slices, manipulierte Bytes). Dies ist ein Nutzer-Nachweis, kein von Codex selbst ausgefuehrter Browserlauf.
+- Der produktive UMD-/Manifest-/Export-/Chunkpfad bleibt unveraendert; Argon2id bleibt BLOCKED, PBKDF2 unaktiviert und `production_ready: false` bestehen.
