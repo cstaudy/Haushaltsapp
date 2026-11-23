@@ -1,0 +1,20 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Backup-v4 verschlüsselter Streamingexport</title>
+<style>
+ body{font:16px system-ui,sans-serif;max-width:900px;margin:2rem auto;padding:0 1rem}
+ li{margin:.45rem 0}.PASS{color:#087f23;font-weight:700}.FAIL{color:#b00020;font-weight:700}.NOT_RUN{color:#7a4b00;font-weight:700}
+ code{overflow-wrap:anywhere}
+</style>
+<h1>Browser-v4: verschlüsselter Streamingexport</h1>
+<p>Nur synthetische Daten. Kein Download, kein Restore, kein Zugriff auf App-Speicher und keine produktiven Daten.</p>
+<p>Browser: <code id="browser">wird ermittelt</code></p>
+<p>Zusammenfassung: <code id="summary">NOT_RUN</code></p>
+<ol id="results"></ol>
+<script src="../backup-v4-crypto.js"></script>
+<script src="../backup-v4-chunks.js"></script>
+<script src="../backup-v4-binary-manifest.js"></script>
+<script src="../backup-v4-payload-stream-serializer.js"></script>
+<script src="../backup-v4-async-chunk-adapter.js"></script>
+<script src="../backup-v4-browser-export.js"></script>
+<script type="module" src="./backup-v4-encrypted-streaming-manual.mjs"></script>
