@@ -197,3 +197,8 @@ PASS: Mobile 259/259, Backend 26/26, Browser/Security/Recovery 485/485, gesamt 7
 ## Phase-2-Fortschritt – mobile gemeinsame Haushaltsoberfläche 2026-11-23
 
 Die vorhandene SharedHouseholds-Navigation bindet nun die isoliert geprüften Shared-Finance-Routen über householdApi.js an. Gemeinsame Buchungen können mit tatsächlichem Zahler erfasst, freigegeben und versionsgebunden korrigiert werden; die Auswertung zeigt nur freigegebene gemeinsame Summen. Private Daten bleiben getrennt. Native Geräteabnahme und echter Zwei-Personen-UI-Test fehlen weiterhin.
+
+
+## Phase-2-Fortschritt – End-to-End-Kostenaufteilung 2026-11-23
+
+Die vereinbarte freiwillige Kostenaufteilung ist durch UI, authentifizierten Endpoint, versionierte SQLite-Testpersistenz und Summary-Anzeige verbunden. Tests mit zwei synthetischen Personen bestätigen Haushaltstrennung, Freigaben, Zahler, Korrekturen, Summen und stale-version rejection. Private Daten bleiben getrennt. Native/offline Gerätetests fehlen weiterhin.
