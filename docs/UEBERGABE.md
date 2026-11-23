@@ -1254,7 +1254,7 @@ Node-/HTTP-Nachweise: Harness-Tests **3/3 PASS**, vollständiger verfügbarer Ba
 
 ## 2026-11-23 - Phase 1.5g: isolierter EncryptedChunkSink
 
-Der neue In-Memory-Sink `public-demo/backup-v4-encrypted-chunk-sink.js` verlangt keinen `encrypted[]`-Puffer vom Aufrufer. `begin()` erzeugt eine eindeutige Staging-Sitzung; `accept()` validiert Struktur, AAD-/Manifestbindung, Index, Größe, Hash und Nonce; `store()` speichert erst danach. `complete()` ist atomar gegenüber dem sichtbaren Ergebnis: Erst bei vollständigen gespeicherten Chunks wird über `backup-v4-chunks.js` assembliert und `result()` freigegeben.
+Der neue In-Memory-Sink `public-demo/backup-v4-encrypted-chunk-sink.js` verlangt keinen `encrypted[]`-Puffer vom Aufrufer. `begin()` erzeugt eine eindeutige Staging-Sitzung; `accept()` validiert Struktur, AAD-/Manifestbindung, Index, Größe, Hash und Nonce einschließlich noch nicht gespeicherter Chunks; `store()` speichert erst danach. `complete()` ist atomar gegenüber dem sichtbaren Ergebnis: Erst bei vollständigen gespeicherten Chunks wird über `backup-v4-chunks.js` assembliert und `result()` freigegeben.
 
 Die frühere beliebige `authenticateChunk`-Callback-Vertrauensgrenze wurde beseitigt. Der Sink erzwingt selbst `containerCrypto.decrypt()` mit einem nicht exportierbaren AES-256-GCM-Key und vergleicht die entschlüsselten Bytes mit Größe und SHA-256 des Manifests. Manipulierter Ciphertext wird dadurch bereits vor Speicherung von der bestehenden AES-GCM-Authentifizierung abgewiesen. AES-GCM, AAD, SHA-256, Nonces und das Backupformat bleiben unverändert.
 

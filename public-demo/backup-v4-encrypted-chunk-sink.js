@@ -12,7 +12,7 @@
   if(!crypto?.subtle?.digest)throw Error('WebCrypto-Digest erforderlich');
   const usedIds=new Set(),sessions=new Map();
   const hook=async(name,...args)=>{if(typeof faults[name]==='function')return await faults[name](...args)};
-  function failState(state){state.status='aborted';state.accepted.clear();state.stored.clear();state.result=null}
+  function failState(state){state.status='aborted';state.accepted.clear();state.acceptedNonces.clear();state.stored.clear();state.nonces.clear();state.result=null}
   function pending(state){if(state.status!=='pending')throw Error('Staging-Sitzung ist nicht mehr pending')}
   function validateChunk(state,chunk){
    if(!plain(chunk)||Object.keys(chunk).sort().join(',')!=='aad,algorithm,ciphertext,container_version,format,kdf,key_mode,nonce')throw Error('Verschlüsselter Chunk unvollständig');
@@ -24,15 +24,16 @@
    if(!Number.isSafeInteger(meta.index)||meta.index<0||meta.index>=state.manifest.total_count||state.stored.has(meta.index)||state.accepted.has(meta.index))throw Error('Chunkindex fehlt, doppelt oder ungültig');
    const expected=state.manifest.chunks[meta.index];
    if(meta.total_count!==state.manifest.total_count||meta.total_size!==state.manifest.total_size||meta.plain_size!==expected.size||meta.plain_hash!==expected.sha256||cipher.byteLength!==expected.size+16)throw Error('Chunkgröße oder Hashbindung ungültig');
-   if(state.nonces.has(chunk.nonce))throw Error('Nonce doppelt');
-   return {index:meta.index,expected,nonce:chunk.nonce};
+   const nonceKey=hex(nonce);
+   if(state.nonces.has(nonceKey)||state.acceptedNonces.has(nonceKey))throw Error('Nonce doppelt');
+   return {index:meta.index,expected,nonce:chunk.nonce,nonceKey};
   }
   async function begin({sessionId,manifest,key}={}){
    if(typeof sessionId!=='string'||!ID.test(sessionId))throw Error('Ungültige Staging-ID');
    if(usedIds.has(sessionId)||sessions.has(sessionId))throw Error('Staging-ID bereits verwendet');
    if(!key||key.type!=='secret'||key.extractable!==false||key.algorithm?.name!=='AES-GCM'||key.algorithm?.length!==256)throw Error('Nicht exportierbarer AES-256-GCM-Schlüssel erforderlich');
    chunkCodec.validateManifest(manifest);const manifestHash=await chunkCodec.manifestHash(manifest);
-   const state={sessionId,manifest:copy(manifest),manifestHash,key,status:'pending',accepted:new Map(),stored:new Map(),nonces:new Set(),result:null,cleaned:false};
+   const state={sessionId,manifest:copy(manifest),manifestHash,key,status:'pending',accepted:new Map(),acceptedNonces:new Set(),stored:new Map(),nonces:new Set(),result:null,cleaned:false};
    usedIds.add(sessionId);sessions.set(sessionId,state);
    const abort=async()=>{
     if(state.status==='complete')throw Error('Staging-Sitzung bereits complete');
@@ -43,7 +44,7 @@
     if(state.cleaned)return {state:state.status,cleaned:true};
     if(state.status==='pending')await abort();
     await hook('beforeCleanup',state);
-    state.accepted.clear();state.stored.clear();state.nonces.clear();state.result=null;state.cleaned=true;
+    state.accepted.clear();state.acceptedNonces.clear();state.stored.clear();state.nonces.clear();state.result=null;state.cleaned=true;
     return {state:state.status,cleaned:true};
    };
    const accept=async(chunk,{signal}={})=>{
@@ -52,14 +53,14 @@
     const plainBytes=await containerCrypto.decrypt({key:state.key,container:chunk});
     if(plainBytes.byteLength!==details.expected.size||hex(await crypto.subtle.digest('SHA-256',plainBytes))!==details.expected.sha256)throw Error('AES-Chunkprüfung fehlgeschlagen');
     if(signal?.aborted||state.status!=='pending'){if(state.status==='pending')await abort();throw Error('Staging abgebrochen')}
-    const receipt=Object.freeze({sessionId,index:details.index,nonce:details.nonce,chunk:copy(chunk)});state.accepted.set(details.index,receipt);return receipt;
+    const receipt=Object.freeze({sessionId,index:details.index,nonce:details.nonce,nonceKey:details.nonceKey,chunk:copy(chunk)});state.accepted.set(details.index,receipt);state.acceptedNonces.add(details.nonceKey);return receipt;
    };
    const store=async(receipt,{signal}={})=>{
     pending(state);if(!receipt||receipt.sessionId!==state.sessionId||state.accepted.get(receipt.index)!==receipt)throw Error('Chunkannahme ungültig');
     if(signal?.aborted){await abort();throw Error('Staging abgebrochen')}
-    try{await hook('beforeStore',state,receipt)}catch(error){if(state.status==='pending'&&state.accepted.get(receipt.index)===receipt)state.accepted.delete(receipt.index);throw error}
+    try{await hook('beforeStore',state,receipt)}catch(error){if(state.status==='pending'&&state.accepted.get(receipt.index)===receipt){state.accepted.delete(receipt.index);state.acceptedNonces.delete(receipt.nonceKey)}throw error}
     if(signal?.aborted||state.status!=='pending'){if(state.status==='pending')await abort();throw Error('Staging abgebrochen')}
-    state.accepted.delete(receipt.index);state.stored.set(receipt.index,receipt.chunk);state.nonces.add(receipt.nonce);return {state:'pending',stored:true,index:receipt.index};
+    state.accepted.delete(receipt.index);state.acceptedNonces.delete(receipt.nonceKey);state.stored.set(receipt.index,receipt.chunk);state.nonces.add(receipt.nonceKey);return {state:'pending',stored:true,index:receipt.index};
    };
    const write=async(chunk,options={})=>store(await accept(chunk,options),options);
    const complete=async()=>{
