@@ -1286,3 +1286,10 @@ Teststatus: Browser/Security/Recovery 495/495 PASS, Mobile/SQLite 259/259 PASS, 
 Ein isolierter AES-256-GCM-Container mit Web-Crypto-API, zufälligen Nonces, AAD und Größenbegrenzung wurde ergänzt. Die Passwortableitung bleibt wegen fehlender geprüfter Argon2id-Bibliothek für Browser und Expo ausdrücklich BLOCKED; es gibt keinen unsicheren Ersatz. Keine Export-, Download- oder Restore-Anbindung.
 
 Teststatus: Kryptografie 7/7 PASS, Browser/Security/Recovery 502/502 PASS, Mobile/SQLite 259/259 PASS, Backend 27/27 PASS. Gesamt: 788/788 PASS. Phase 1 bleibt offen.
+
+
+## Phase 1.4c – Schlüsselableitung und Größenkonzept 2026-11-23
+
+Die Prüfung mehrerer Argon2id-Kandidaten ergab keine für die aktuelle Expo-SDK-54-/React-Native-Konfiguration verifiziert freigabefähige Bibliothek. Argon2id bleibt BLOCKED; es wurde keine Abhängigkeit installiert und keine Eigenimplementierung begonnen.
+
+Dokumentiert sind ein explizit versionierter PBKDF2-HMAC-SHA-256-Fallback mit harten Parametergrenzen sowie ein späteres manifestgebundenes Chunk-Konzept für Backups über 64 MiB. Dieses Arbeitspaket enthält ausschließlich Architekturentscheidungen; keine neue Kryptografie-, Export- oder UI-Implementierung.
