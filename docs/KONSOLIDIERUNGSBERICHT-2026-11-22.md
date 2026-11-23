@@ -718,3 +718,12 @@ Offen bleiben eine geprüfte Argon2id-Integration, echte Browser-/Expo-Gerätete
 Ergänzt wurden `public-demo/backup-v4-chunks.js` und die Erweiterung von `backup-v4-crypto.js`. Die Chunkschicht verwendet ausschließlich AES-256-GCM der bestehenden Komponente. Ein manifestgebundener Streaming-Plan prüft maximal 8 MiB pro Chunk, 512 Chunks und 4 GiB Gesamtgröße. Chunk-AAD bindet Container-ID, Quellenklasse, Index, Gesamtanzahl, Gesamtgröße und Klartext-Hash. Entschlüsselung schreibt nur in einen isolierten Staging-Sink und committet erst nach vollständiger Reihenfolge-, Hash-, Größen-, Nonce- und Vollständigkeitsprüfung.
 
 Tests: Chunk-/Crypto-Fokus 12/12 PASS, Exit 0; Mobile 259/259 PASS; Backend 27/27 PASS; Browser/Security/Recovery 507/507 PASS. Gesamt 793/793 PASS. Keine UI-, Download-, Produktionsrestore- oder v3-Änderung. Argon2id bleibt BLOCKED.
+
+
+## Phase 1.4e – Isolierte Browser-v4-/Chunk-Integration 2026-11-23
+
+Der bestehende Browser-v4-Exportkern ist jetzt isoliert mit der vorhandenen AES-256-GCM-Chunkschicht verbunden. Das interne Ergebnis enthält Haushalts-Snapshot, Belegarchiv, Originalfotos und Dokumentdateien in einem manifestgebundenen Browsercontainer. Die Entschlüsselungsprüfung verifiziert alle Chunks, rekonstruiert die synthetischen Browserdaten und prüft das bestehende Binary-Manifest; es gibt keinen Schreibadapter.
+
+Die Adapter liefern derzeit vollständige Snapshots statt eines echten Byte-Streams. Das Modul markiert deshalb `buffering: adapter-snapshot-not-streaming` und `production_ready: false`. 4-GiB-Backups sind konzeptionell chunkfähig, aber mit den aktuellen Browseradaptern noch nicht produktionsreif.
+
+Tests: fokussierte Integrations-/Chunk-/Crypto-Suite 21/21 PASS; Mobile 259/259 PASS; Backend 27/27 PASS; Browser/Security/Recovery 511/511 PASS. Gesamt 797/797 PASS. Argon2id bleibt BLOCKED; sichtbarer v3-Export und Import blieben unverändert.
