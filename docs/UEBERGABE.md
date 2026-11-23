@@ -1307,3 +1307,10 @@ Teststatus: Chunk-/Crypto-Fokus 12/12 PASS, Browser/Security/Recovery 507/507 PA
 Der Browser-v4-Exportkern ist isoliert mit der bestehenden AES-256-GCM-Chunkschicht verbunden. Haushaltsdaten, Belegarchiv, Fotos und Dokumente werden in einem manifestgebundenen Testcontainer verifiziert; die Entschlüsselung schreibt ausschließlich in einen isolierten Staging-Sink. Wegen snapshot-basierten Adaptern wird die Speichergrenze ausdrücklich als nicht produktionsreif markiert. Keine UI-, Download- oder Restore-Anbindung; v3 bleibt unverändert.
 
 Teststatus: Fokus 21/21 PASS, Browser/Security/Recovery 511/511 PASS, Mobile/SQLite 259/259 PASS, Backend 27/27 PASS; Gesamt 797/797 PASS. Phase 1 bleibt offen.
+
+
+## Phase 1.4f – Speicherschonende Browser-Binäradapter 2026-11-23
+
+Foto- und Dokumentadapter bieten einen begrenzten Blob-Slice-Lesepfad mit Abbruch- und Lesefehlerbehandlung. Der Pfad kann an die bestehende Chunkverschlüsselung weitergereicht werden. Die vorhandene Snapshot-/Manifeststrecke puffert für vollständige Dateihashes weiterhin Inhalte; daher ist nur der neue Lesepfad speicherschonend, nicht die gesamte Exportpipeline. Phase 1 bleibt offen.
+
+Teststatus: Stream-Fokus 4/4 PASS, Browser/Security/Recovery 515/515 PASS, Mobile/SQLite 259/259 PASS, Backend 27/27 PASS; Gesamt 801/801 PASS.
