@@ -1,0 +1,855 @@
+# HAUSHALTSAPP – VERBINDLICHER 7-PHASEN-MASTERPLAN
+
+**Datei:** `docs/MASTERPLAN-7-PHASEN.md`  
+**Repository:** `cstaudy/Haushaltsapp`  
+**Status:** Verbindlicher Entwicklungs-Masterplan  
+**Gültigkeit:** Ab sofort für die weitere Entwicklung  
+**Arbeitsbranch:** Bestehender Integrationsbranch von PR #43
+
+---
+
+## 1. Zweck dieses Dokuments
+
+Dieser Masterplan legt die langfristige Produktvision, die technische Reihenfolge, die Sicherheitsanforderungen und die Abnahmekriterien für die Haushaltsapp fest.
+
+Er fasst die bereits begonnene Entwicklung und die neu definierten Anforderungen zusammen.
+
+**Dieser Plan ist die zentrale Grundlage für alle zukünftigen Entwicklungsschritte.**
+
+Codex muss bei jedem neuen Arbeitspaket zuerst prüfen:
+
+1. Welche Phase ist aktuell?
+2. Was ist bereits implementiert?
+3. Was wurde tatsächlich getestet?
+4. Welche Anforderungen sind noch offen?
+5. Was ist das nächste kleinste sinnvolle Arbeitspaket?
+
+Der Masterplan darf nicht stillschweigend durch einen anderen Entwicklungsplan ersetzt werden. Änderungen an Umfang, Reihenfolge oder grundlegender Architektur sind zu dokumentieren und vor Umsetzung zur Freigabe vorzulegen.
+
+Die historischen Entwicklungsberichte bleiben erhalten.
+
+---
+
+## 2. Verbindliche Produktvision
+
+Die Haushaltsapp soll eine benutzerfreundliche Finanz- und Haushaltsplanungs-App für Einzelpersonen, Paare und Familien werden.
+
+Zielplattformen:
+
+- iPhone
+- Android
+- Möglichst auch Browser/Web-App
+
+Jeder Nutzer besitzt ein eigenes Profil mit denselben grundlegenden Funktionen.
+
+Zwei Nutzer können ihre Profile freiwillig verbinden und einen gemeinsamen Haushalt führen. Persönliche Daten bleiben dabei grundsätzlich privat, sofern sie nicht ausdrücklich freigegeben werden.
+
+Die App soll Menschen helfen, folgende Fragen zu beantworten:
+
+- Wie viel Geld habe ich monatlich zur Verfügung?
+- Wie hoch sind meine festen Verpflichtungen?
+- Wie viel gebe ich für Lebensmittel aus?
+- Wie viel benötigen meine Haustiere?
+- Was kostet mein Auto?
+- Wie viel Geld kann ich für Freizeit verwenden?
+- Wie viel kann ich sparen?
+- Was bleibt nach allen geplanten Ausgaben übrig?
+- Wie verändern sich diese Zahlen, wenn zwei Personen einen gemeinsamen Haushalt führen?
+- Können wir uns eine größere Anschaffung oder ein weiteres Haustier leisten?
+
+### Keine Banking-App
+
+Die Haushaltsapp darf keine echten Banküberweisungen ausführen.
+
+Eine automatische Bankanbindung ist nicht Bestandteil des verbindlichen Produktumfangs.
+
+Bankkonten werden innerhalb der App als **manuell geführte Finanzkonten** abgebildet.
+
+Banknamen, Kontobezeichnungen und Kontostände dienen ausschließlich der freiwilligen Haushaltsplanung.
+
+Die App muss jederzeit unterscheiden zwischen:
+
+1. Tatsächlichen, manuell erfassten Kontoständen
+2. Gebuchten Einnahmen und Ausgaben
+3. Geplanten Ausgaben und Verpflichtungen
+4. Reservierten Budgets und Sparbeträgen
+5. Tatsächlich frei verfügbarem Geld
+
+Planungen dürfen niemals unbemerkt echte Buchungen verändern.
+
+---
+
+## 3. Verbindliche Sicherheits- und Entwicklungsregeln
+
+1. Ausschließlich künstliche Testdaten verwenden.
+2. Keine echten Finanzdaten für Entwicklung oder Tests anfordern.
+3. Keine vorhandenen Nutzerdaten überschreiben oder löschen.
+4. PR #43 bleibt bis zur ausdrücklichen Freigabe ein Draft.
+5. Kein Merge nach `main` ohne ausdrückliche Freigabe.
+6. Kein produktives Deployment ohne ausdrückliche Freigabe.
+7. Keine produktive Neon-Migration ohne ausdrückliche Freigabe.
+8. Keine Änderungen an produktiven Datenbanken ohne ausdrückliche Freigabe.
+9. Die Haushaltsapp erhält eine eigene, von anderen Projekten getrennte Datenbankumgebung.
+10. Datenverlustschutz hat Vorrang vor neuen Funktionen.
+11. Änderungen werden in kleinen, überprüfbaren Arbeitspaketen umgesetzt.
+12. Nach jedem Arbeitspaket wird ein Bericht erstellt.
+13. Das nächste Arbeitspaket beginnt erst nach Freigabe.
+14. Automatisierte Tests ersetzen keine erforderlichen echten Browser- und Gerätetests.
+15. Bestehende Funktionen werden vor einer Neuimplementierung überprüft.
+
+---
+
+# PHASE 1 – DATENSICHERHEIT, BACKUP V4 UND WIEDERHERSTELLUNG
+
+**Priorität:** Kritisch  
+**Status:** In Entwicklung, nicht vollständig abgenommen
+
+## Ziel
+
+Alle relevanten Haushaltsdaten, Buchungen, Dokumente und lokalen Änderungen müssen vollständig gesichert und zuverlässig wiederhergestellt werden können.
+
+## Bereits vorhandene Entwicklungsansätze
+
+Nach bisheriger Projektdokumentation und Codex-Berichten existieren unter anderem:
+
+- Lokale Browserdaten in `localStorage`
+- Belegfotos in IndexedDB
+- Dokument- und Kontoauszugsdateien in IndexedDB
+- Backup-v3-Export
+- Isolierte Backup-v4-Komponenten
+- Manifest- und Integritätsprüfungen
+- SHA-256-Prüfsummen
+- Staging- und Recovery-Journale
+- Rollback-Mechanismen
+- Automatisierte Backup- und Regressionstests
+
+Die vollständige Integration und reale Wiederherstellbarkeit sind noch nicht abschließend nachgewiesen.
+
+## Arbeitspakete
+
+### 1.1 Dateninventar
+
+Sämtliche dauerhaften Speicherorte und Datenformate erfassen.
+
+Insbesondere:
+
+- Nutzer- und Haushaltsdaten
+- Persönliche Konten
+- Gemeinsame Konten
+- Buchungen
+- Umbuchungen
+- Kategorien
+- Budgets
+- Fixkosten
+- Verträge und Abonnements
+- Sparziele
+- Belegmetadaten
+- Originalfotos
+- PDF-Dokumente
+- Kontoauszugsdateien
+- Offline-Outbox
+- Synchronisierungsmetadaten
+- Konfliktinformationen
+- Recovery- und Staging-Daten
+
+Für jeden Datentyp dokumentieren, ob er exportiert, validiert und wiederhergestellt werden kann.
+
+### 1.2 Vollständigen Backup-v4-Vertrag definieren
+
+Ein versioniertes, eindeutig dokumentiertes Backupformat festlegen.
+
+Es muss alle relevanten Nutzerdaten und erforderlichen Wiederherstellungsinformationen enthalten.
+
+### 1.3 Export vervollständigen
+
+Alle erforderlichen lokalen Speicherbereiche integrieren.
+
+Fehlende oder unlesbare Daten dürfen nicht stillschweigend als vollständiges Backup ausgegeben werden.
+
+### 1.4 Sicheren Import vervollständigen
+
+Vor jedem Import:
+
+- Format prüfen
+- Version prüfen
+- Manifest prüfen
+- Prüfsummen prüfen
+- Dateizuordnungen prüfen
+- Vollständigkeit prüfen
+- Importvorschau anzeigen
+
+### 1.5 Recovery und Rollback
+
+Unterbrochene Wiederherstellungen müssen erkannt werden.
+
+Bei Fehlern muss der ursprüngliche Zustand erhalten bleiben oder zuverlässig wiederhergestellt werden können.
+
+### 1.6 Backup-Schutz
+
+Geeignete Verschlüsselung, Schlüsselverwaltung und Schutz vor unberechtigtem Zugriff festlegen.
+
+### 1.7 Reale Wiederherstellungstests
+
+Tests mit:
+
+- Echter IndexedDB
+- Echtem Browser
+- iPhone Safari
+- Unterbrochenem Import
+- Fehlerhaften Dateien
+- Fehlendem Speicherplatz
+- Zwei geöffneten Tabs
+- Älteren Backupversionen
+
+## Abnahmekriterien
+
+Phase 1 ist erst abgeschlossen, wenn:
+
+- Das Dateninventar vollständig ist.
+- Alle erforderlichen Daten im Backup enthalten sind.
+- Vollständige Wiederherstellung nachgewiesen wurde.
+- Fehlerhafte Backups sicher abgewiesen werden.
+- Unterbrechungen keine unkontrollierten Datenverluste verursachen.
+- Echte Browser- und Safari-Tests dokumentiert sind.
+- Die Risiken bewertet und die Phase ausdrücklich freigegeben wurde.
+
+---
+
+# PHASE 2 – NEON, BENUTZERKONTEN UND SICHERE SYNCHRONISIERUNG
+
+**Status:** Vorbereitung
+
+## Ziel
+
+Eine sichere, getrennte Cloud-Grundlage schaffen, damit Nutzer ihre Haushaltsdaten auf mehreren Geräten verwenden können.
+
+## Arbeitspakete
+
+### 2.1 Architektur und Datenmodell
+
+Eigenes Neon-Projekt für die Haushaltsapp vorsehen.
+
+Versioniertes Schema für:
+
+- Benutzer
+- Profile
+- Haushalte
+- Mitgliedschaften
+- Einladungen
+- Berechtigungen
+- Konten
+- Buchungen
+- Kategorien
+- Budgets
+- Fixkosten
+- Sparziele
+- Belege
+- Dokumentreferenzen
+- Synchronisierungszustände
+
+### 2.2 Anmeldung und Benutzerrechte
+
+Sichere Registrierung, Anmeldung und Sitzungsverwaltung.
+
+Persönliche Daten dürfen nur mit entsprechender Berechtigung zugänglich sein.
+
+### 2.3 Sichere Dokumentablage
+
+Originalbilder und PDFs über eine geeignete, zugriffsgeschützte Dateispeicherung verwalten.
+
+Metadaten und Dateiinhalte konsistent miteinander sichern.
+
+### 2.4 Offline-Funktionalität
+
+Nutzer müssen Buchungen auch ohne Internetverbindung erfassen können.
+
+Lokale Änderungen werden in einer nachvollziehbaren Offline-Outbox gespeichert.
+
+### 2.5 Synchronisierung
+
+Änderungen werden nach Wiederherstellung der Verbindung übertragen.
+
+Doppelte Buchungen müssen durch eindeutige Vorgangskennungen verhindert werden.
+
+### 2.6 Konfliktbehandlung
+
+Gleichzeitige Änderungen auf verschiedenen Geräten erkennen.
+
+Keine stillschweigende Überschreibung ohne definierte Konfliktregel.
+
+### 2.7 Fail-closed-Schutz
+
+Ein leerer, beschädigter oder unvollständiger Cloudzustand darf lokale Daten niemals automatisch ersetzen.
+
+### 2.8 Löschsynchronisierung
+
+Gelöschte Daten dürfen nicht durch alte Offline-Geräte unbeabsichtigt wieder auftauchen.
+
+### 2.9 Testumgebung
+
+Zuerst ausschließlich mit künstlichen Daten in isolierter Entwicklungsumgebung testen.
+
+### 2.10 Zwei-Geräte-Abnahme
+
+Zwei getrennte Geräte und Benutzerkonten testen, einschließlich Offline-Änderungen und Wiederverbindung.
+
+## Abnahmekriterien
+
+- Datenrechte serverseitig durchgesetzt
+- Keine unberechtigten Zugriffe
+- Keine doppelten Buchungen
+- Offline-Änderungen zuverlässig synchronisiert
+- Konflikte nachvollziehbar behandelt
+- Cloud-Backups und Restore geprüft
+- Zwei-Geräte-Test erfolgreich
+- Keine produktive Migration ohne Freigabe
+
+---
+
+# PHASE 3 – PERSÖNLICHE PROFILE UND GEMEINSAME HAUSHALTE
+
+**Status:** Teilweise vorbereitet
+
+## Ziel
+
+Jeder Nutzer erhält ein eigenes Profil und kann gemeinsam mit anderen einen Haushalt verwalten.
+
+## Arbeitspakete
+
+### 3.1 Einheitliches Profil
+
+Jeder Nutzer erhält denselben grundlegenden Funktionsumfang.
+
+### 3.2 Persönlicher Haushalt
+
+Jeder Nutzer kann seine eigenen Einnahmen, Ausgaben, Konten und Sparziele verwalten.
+
+### 3.3 Partnereinladung
+
+Ein Nutzer kann einen anderen Nutzer einladen.
+
+Eine Verknüpfung entsteht nur mit Zustimmung beider Beteiligten.
+
+### 3.4 Gemeinsamer Haushalt
+
+Zwei Nutzer können ihre freigegebenen Finanzen gemeinsam planen.
+
+### 3.5 Konten und Privatsphäre
+
+Unterscheiden zwischen:
+
+- Privatem Konto
+- Für den Haushalt freigegebenem Konto
+- Gemeinsam geführtem Haushaltskonto
+
+Private Daten bleiben geschützt.
+
+### 3.6 Kostenaufteilung
+
+Unterstützen:
+
+- 50/50
+- 60/40 und andere Prozentverteilungen
+- Einkommensabhängige Aufteilung
+- Individuelle Beträge pro Buchung
+
+Alle Berechnungen müssen centgenau sein.
+
+### 3.7 Zahlende Person und Kostenanteil
+
+Die App muss unterscheiden, wer eine Ausgabe bezahlt hat und wer welchen wirtschaftlichen Anteil trägt.
+
+### 3.8 Vermeidung von Doppelzählungen
+
+Eine gemeinsame Ausgabe darf in der Haushaltsstatistik nur einmal erscheinen.
+
+### 3.9 Optionaler Kostenausgleich
+
+Die App darf berechnen, wer wem rechnerisch Geld schuldet.
+
+Sie führt keine echten Überweisungen aus.
+
+### 3.10 Haushaltswechsel und Trennung
+
+Persönliche Daten bleiben erhalten, wenn eine Verknüpfung beendet wird.
+
+Zugriffsrechte auf gemeinsame Daten müssen klar geregelt sein.
+
+## Abnahmekriterien
+
+- Zwei Nutzer können einen gemeinsamen Haushalt bilden.
+- Persönliche Daten bleiben geschützt.
+- Kostenaufteilungen stimmen centgenau.
+- Gemeinsame Ausgaben werden nicht doppelt gezählt.
+- Haushaltsverknüpfungen lassen sich sicher aufheben.
+
+---
+
+# PHASE 4 – FIXKOSTEN, MONATSBUDGET, FINANZPLANUNG UND SPARZIELE
+
+**Status:** Teilweise vorhanden
+
+## Ziel
+
+Die App zeigt, wie viel Geld nach allen Verpflichtungen, geplanten Ausgaben und Sparbeträgen noch zur Verfügung steht.
+
+## Arbeitspakete
+
+### 4.1 Einnahmen
+
+Persönliche und gemeinsame Einnahmen erfassen und darstellen.
+
+### 4.2 Fixkosten
+
+Erfassen von:
+
+- Miete
+- Wohnnebenkosten
+- Strom und Heizung
+- Internet und Mobilfunk
+- Versicherungen
+- Abonnements
+- Auto
+- Krediten
+- Sonstigen regelmäßigen Verpflichtungen
+
+### 4.3 Wiederkehrende Kosten
+
+Monatliche, quartalsweise und jährliche Zahlungen berücksichtigen.
+
+Jährliche Kosten können für die Planung auf Monatsrücklagen verteilt werden.
+
+### 4.4 Variable Budgets
+
+Monatsbudgets für:
+
+- Lebensmittel
+- Haushalt und Drogerie
+- Haustiere
+- Gesundheit
+- Freizeit
+- Kleidung
+- Mobilität
+- Weitere frei definierbare Kategorien
+
+### 4.5 Persönliche und gemeinsame Planung
+
+Jede Person kann eigene Budgets führen.
+
+Der gemeinsame Haushalt erhält zusätzliche gemeinsame Budgets.
+
+### 4.6 Frei verfügbares Geld
+
+Berechnung:
+
+**Geplante Einnahmen − Fixkosten − variable Budgetplanung − Sparrücklagen = frei verplanbarer Betrag**
+
+Daneben den tatsächlichen Stand aus bestätigten Buchungen getrennt anzeigen.
+
+### 4.7 Sparziele
+
+Persönliche und gemeinsame Sparziele mit:
+
+- Zielbetrag
+- Zieltermin
+- Monatlichem Sparbetrag
+- Fortschritt
+- Optionalen Rücklagen
+
+### 4.8 Haustierplanung
+
+Für jedes Haustier optional:
+
+- Name
+- Tierart
+- Futterkosten
+- Tierarztkosten
+- Medikamente
+- Versicherung
+- Zubehör
+- Rücklagen
+
+### 4.9 Zukunftsrechner
+
+Beispielsweise prüfen:
+
+- Können wir uns ein weiteres Haustier leisten?
+- Wie verändern sich die Monatskosten bei einer größeren Wohnung?
+- Wie viel könnten wir monatlich sparen?
+- Wie viel Freizeitbudget bleibt nach allen Verpflichtungen?
+
+### 4.10 Monatsauswertungen
+
+Vergleich zwischen:
+
+- Geplant
+- Tatsächlich ausgegeben
+- Noch verfügbar
+
+Historische Monate vergleichen und Trends anzeigen.
+
+## Abnahmekriterien
+
+- Centgenaue Berechnungen
+- Keine Vermischung von Plan- und Ist-Werten
+- Umbuchungen nicht als Ausgaben zählen
+- Persönliche und gemeinsame Kosten korrekt dargestellt
+- Frei verfügbares Geld nachvollziehbar berechnet
+- Sparziele und Rücklagen funktionieren
+
+---
+
+# PHASE 5 – BELEGARCHIV, DOKUMENTE UND EINFACHE EINGABE
+
+**Status:** Teilweise vorhanden
+
+## Ziel
+
+Ein übersichtlicher persönlicher und gemeinsamer Dokumentenspeicher für Belege, Rechnungen und andere Finanzunterlagen.
+
+## Arbeitspakete
+
+### 5.1 Dokumentenarchiv
+
+Eigenen Bereich für Belege und Dokumente erstellen.
+
+### 5.2 Foto- und PDF-Erfassung
+
+Unterlagen fotografieren oder aus Dateien importieren.
+
+### 5.3 Metadaten
+
+Je Dokument speichern:
+
+- Belegdatum
+- Erfassungsdatum
+- Betrag
+- Beschreibung
+- Kategorie
+- Dokumenttyp
+- Zugehöriges Konto
+- Persönlicher oder gemeinsamer Haushalt
+- Optional verknüpfte Buchung
+
+### 5.4 Suche und Filter
+
+Unterlagen suchen nach:
+
+- Datum von/bis
+- Monat
+- Jahr
+- Kategorie
+- Betrag
+- Person
+- Dokumenttyp
+
+### 5.5 Unabhängiges Archiv
+
+Dokumente müssen auch ohne zugehörige Buchung gespeichert werden können.
+
+### 5.6 Aufbewahrungsregeln
+
+Standardmäßig dauerhaft speichern, bis der Nutzer eine Löschung veranlasst.
+
+Optional temporäre Ablage mit einer Frist von beispielsweise 30 Tagen.
+
+### 5.7 Bestätigung vor Löschung
+
+Vor endgültiger Löschung ausdrückliche Bestätigung verlangen.
+
+Ohne Bestätigung keine automatische endgültige Löschung.
+
+Die Finanzbuchung bleibt erhalten, wenn nur die zugehörige Datei gelöscht wird.
+
+### 5.8 Löschung und Backups
+
+Synchronisierung und Backup-Aufbewahrung müssen definieren, wie Löschungen wirksam werden.
+
+### 5.9 Texterkennung
+
+Optional später Beträge, Daten und Beschreibungen aus Belegen erkennen.
+
+Erkannte Werte müssen vor einer Buchung bestätigt werden.
+
+### 5.10 Spracheingabe
+
+Buchungen per Sprache vorbereiten.
+
+Beispiel:
+
+„Heute 35 Euro für Lebensmittel ausgegeben.“
+
+Daraus einen bearbeitbaren Vorschlag erzeugen, keine automatische ungeprüfte Buchung.
+
+## Abnahmekriterien
+
+- Dokumente sicher gespeichert und abrufbar
+- Datumsfilter funktionieren
+- Belege korrekt zugeordnet
+- Backup und Restore vollständig
+- Keine unbestätigte endgültige Löschung
+- Erkannte Inhalte vor Speicherung überprüfbar
+
+---
+
+# PHASE 6 – BENUTZEROBERFLÄCHE, NAVIGATION UND PRAXISTESTS
+
+**Status:** Offen beziehungsweise teilweise vorbereitet
+
+## Ziel
+
+Eine moderne, übersichtliche und im Alltag leicht bedienbare App.
+
+## Navigationsstruktur
+
+### Start
+
+- Monatliche Einnahmen
+- Fixkosten
+- Geplante Ausgaben
+- Tatsächliche Ausgaben
+- Frei verfügbares Geld
+- Kommende Zahlungen
+- Sparfortschritt
+
+### Finanzen
+
+- Konten
+- Buchungen
+- Kategorien
+- Fixkosten
+- Budgets
+- Auswertungen
+
+### Ziele
+
+- Sparziele
+- Rücklagen
+- Zukunftsplanung
+- Haustierplanung
+
+### Belege
+
+- Archiv
+- Fotos
+- PDFs
+- Suche
+- Datumsfilter
+- Aufbewahrung
+
+### Mehr / Haushalt
+
+- Eigenes Profil
+- Gemeinsamer Haushalt
+- Partnereinladungen
+- Freigaben
+- Einstellungen
+- Backup und Wiederherstellung
+
+## Bedienanforderungen
+
+- Klare, einheitliche Navigation
+- Wenige Schritte für neue Buchungen
+- Persönliche und gemeinsame Ansicht schnell wechselbar
+- Gut lesbar auf iPhone und Android
+- Verständliche Begriffe
+- Sichtbarer Offline- und Synchronisierungsstatus
+- Keine unnötigen Untermenüs
+- Barrierearme Bedienung
+- Verständliche Fehlermeldungen
+
+## Praxistests
+
+- Echtes iPhone mit Safari
+- Echtes Android-Gerät
+- Native Expo-App
+- Browser mit echter IndexedDB
+- Zwei Geräte gleichzeitig
+- Offline-Buchungen
+- Wiederverbindung
+- Partnerverknüpfung
+- Datenwiederherstellung
+- Große Belegarchive
+- Speicherplatzmangel
+- Unterbrochene Prozesse
+
+## Abnahmekriterien
+
+- Kernfunktionen auf echten Geräten nutzbar
+- Navigation verständlich
+- Keine kritischen Datenverluste
+- Keine unkontrollierten Synchronisierungsfehler
+- Geschlossene Pilotversion freigegeben
+
+---
+
+# PHASE 7 – PRODUKTIONSFREIGABE, DATENSCHUTZ UND VERÖFFENTLICHUNG
+
+**Status:** Offen
+
+## Ziel
+
+Die Haushaltsapp sicher für echte Nutzer veröffentlichen und zuverlässig betreiben.
+
+## Arbeitspakete
+
+### 7.1 Sicherheitsprüfung
+
+Authentifizierung, Berechtigungen, Datenspeicherung und Schnittstellen prüfen.
+
+### 7.2 Datenschutz
+
+Datenschutzerklärung, Datenexport, Löschung, Kontoschließung und Aufbewahrungsregeln vorbereiten.
+
+### 7.3 Produktionsumgebung
+
+Entwicklungs-, Test- und Produktionsumgebungen sauber trennen.
+
+### 7.4 Produktive Datenhaltung
+
+Neon-Datenbank, Dokumentenspeicher und Berechtigungen produktionsreif konfigurieren.
+
+### 7.5 Backups und Wiederherstellung
+
+Automatische Sicherungen und regelmäßige Restore-Tests.
+
+### 7.6 Monitoring
+
+Fehler, Synchronisierung, Speicherverbrauch und Backupzustand überwachen.
+
+### 7.7 Migration
+
+Vorhandene lokale Daten nur mit vollständiger Sicherung und überprüftem Migrationsverfahren übernehmen.
+
+### 7.8 Veröffentlichung
+
+Geschlossene Pilotphase und anschließend mögliche Veröffentlichung über:
+
+- Apple App Store
+- Google Play
+- Web-App
+
+### 7.9 Betrieb
+
+Wartung, Updates, Fehlerbehebung und Support organisieren.
+
+### 7.10 Skalierung
+
+Betriebskosten, Speicherkosten und Nutzerwachstum berücksichtigen.
+
+## Abnahmekriterien
+
+- Sicherheitsprüfung bestanden
+- Datenschutzanforderungen geklärt
+- Backup und Restore nachgewiesen
+- Produktive Rechte und Zugriffe geprüft
+- Keine offenen kritischen Datenverlustrisiken
+- Geschlossene Pilotphase erfolgreich
+- Ausdrückliche Freigabe zur Veröffentlichung
+
+---
+
+# 4. VERBINDLICHE REIHENFOLGE
+
+Die Entwicklung erfolgt grundsätzlich in dieser Reihenfolge:
+
+1. Datensicherheit und Backup
+2. Cloud-Grundlage und Synchronisierung
+3. Profile und gemeinsame Haushalte
+4. Finanzplanung und Sparziele
+5. Belege und Eingabefunktionen
+6. Benutzeroberfläche und Praxistests
+7. Produktionsfreigabe
+
+Bereits vorhandene Komponenten aus späteren Phasen dürfen weiterverwendet und getestet werden.
+
+Das bedeutet jedoch nicht, dass eine spätere Phase vorzeitig als abgeschlossen gilt.
+
+Technische Vorarbeiten über Phasengrenzen hinweg müssen begründet und dokumentiert werden.
+
+---
+
+# 5. DOKUMENTATION UND FORTSCHRITT
+
+Folgende Dokumente müssen gepflegt werden:
+
+- `docs/MASTERPLAN-7-PHASEN.md` – verbindlicher Hauptplan
+- `docs/ENTWICKLUNGSPLAN.md` – laufender technischer Entwicklungsverlauf
+- `docs/UEBERGABE.md` – aktueller Projektstand und Übergabeinformationen
+
+Bei jedem Arbeitspaket dokumentieren:
+
+**Phase:**  
+**Arbeitspaket:**  
+**Status vor Beginn:**  
+**Bereits vorhanden:**  
+**Neu umgesetzt:**  
+**Geänderte Dateien:**  
+**Commit und PR-Head:**  
+**Automatisierte Tests:**  
+**Echte Browser-/Gerätetests:**  
+**Offene Probleme:**  
+**Risiken:**  
+**Abnahmekriterien erfüllt:** Ja / Nein  
+**Nächster sinnvoller Schritt:**
+
+Die Begriffe „implementiert“, „automatisiert getestet“, „auf echtem Gerät getestet“ und „produktiv freigegeben“ müssen klar voneinander getrennt bleiben.
+
+---
+
+# 6. FREIGABEREGEL
+
+Codex arbeitet immer nur an einem freigegebenen Arbeitspaket.
+
+Nach Abschluss:
+
+1. Tests ausführen.
+2. Ergebnisse dokumentieren.
+3. Offene Risiken nennen.
+4. Fortschritt im Masterplan und den Begleitdokumenten aktualisieren.
+5. Auf die nächste Freigabe warten.
+
+Keine eigenmächtige Erweiterung des Auftrags.
+
+Kein Merge nach `main`.
+
+Kein produktives Deployment.
+
+Keine produktive Datenbankmigration.
+
+Keine Verwendung echter Finanzdaten.
+
+---
+
+# 7. AKTUELLER STARTPUNKT
+
+**Aktive Phase: Phase 1 – Datensicherheit und Backup v4**
+
+**Nächstes Arbeitspaket: 1.1 – Vollständiges Dateninventar und Lückenanalyse**
+
+Codex soll zuerst prüfen:
+
+- Welche Daten tatsächlich gespeichert werden
+- Welche Daten Backup v3 abdeckt
+- Welche Daten Backup v4 abdeckt
+- Welche Daten im sichtbaren Export fehlen
+- Ob Dokument-IndexedDB vollständig berücksichtigt ist
+- Ob Offline-Outbox und Konfliktinformationen berücksichtigt sind
+- Ob Restore und Recovery alle relevanten Bereiche abdecken
+- Welche echten Browser- und Safari-Tests noch fehlen
+
+Zuerst eine nachvollziehbare Abdeckungsmatrix erstellen.
+
+**Keine neue Implementierung beginnen, bevor diese Bestandsaufnahme vorliegt und freigegeben wurde.**
+
+---
+
+# 8. ABSCHLIESSENDE VERBINDLICHE ANWEISUNG
+
+Dieser Masterplan ist die dauerhafte Entwicklungsgrundlage der Haushaltsapp.
+
+Codex soll ihn bei jedem zukünftigen Arbeitsschritt berücksichtigen und die Entwicklung daran ausrichten.
+
+**Ziel ist nicht, möglichst schnell viele Funktionen einzubauen, sondern eine vollständige, verständliche, sichere und dauerhaft nutzbare Haushaltsapp zu entwickeln.**
+
+Die Entwicklung erfolgt kontrolliert, Phase für Phase, mit nachvollziehbaren Tests und ausdrücklicher Freigabe nach jedem Arbeitspaket.
