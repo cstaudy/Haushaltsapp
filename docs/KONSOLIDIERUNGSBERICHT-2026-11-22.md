@@ -689,3 +689,25 @@ Tests:
 - Regression dieses Arbeitspakets: 781/781 PASS.
 
 Offen bleiben Verschlüsselung, die sichtbare Exportanbindung, Mobile-/SecureStore-/Backend-Adapter, echte Browser-/IndexedDB- und Gerätetests sowie eine echte Restore-Abnahme. Phase 1 bleibt offen.
+
+
+## Phase 1.4b – Isolierte Backup-v4-Verschlüsselung 2026-11-23
+
+Implementiert wurden ausschließlich ein isolierter AES-256-GCM-Container und synthetische Negativtests:
+
+- `public-demo/backup-v4-crypto.js` verwendet die etablierte Web-Crypto-API, AES-256-GCM, 12-Byte-Zufallsnonces und authentifizierte AAD.
+- AAD bindet Format, Container-Version, Quellenklasse, Export-ID und Manifest-Hash.
+- Containerformat: `haushaltsapp-backup-v4-encrypted`, Version 1, `key_mode=external-key`; es enthält keine Passwörter oder Klartextschlüssel.
+- Containergröße ist auf 64 MiB Klartext begrenzt; Container-, Quellen- und Manifestwerte werden fail-closed validiert.
+- Die Passwortableitung ist bewusst BLOCKED: In der geprüften Arbeitskopie ist keine verlässlich verfügbare Argon2id-Bibliothek für Browser und Expo vorhanden. Es wurde kein unsicherer Ersatz implementiert.
+- Die Komponente schreibt weder localStorage/IndexedDB/SQLite noch Logs und ist nicht mit Export, Download oder Restore verbunden.
+
+Tests:
+
+- `node --test tests/backup-v4-crypto.test.cjs`: **PASS 7/7**, Exit 0.
+- Mobile/SQLite: **PASS 259/259**, Exit 0.
+- Backend: **PASS 27/27**, Exit 0.
+- Browser/Security/Recovery: **PASS 502/502**, Exit 0.
+- Regression dieses Arbeitspakets: **788/788 PASS**.
+
+Offen bleiben eine geprüfte Argon2id-Integration, echte Browser-/Expo-Gerätetests, Schlüsselverlust-/Biometrieabnahme und die spätere Kopplung an den Exportkern. Ohne Argon2id und Schlüsselkonzept wird kein Passwortexport für Endnutzer freigegeben. Phase 1 bleibt offen.
