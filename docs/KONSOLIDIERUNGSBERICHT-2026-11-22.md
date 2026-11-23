@@ -456,3 +456,16 @@ Implementiert und isoliert getestet:
 Testnachweis aus derselben Arbeitskopie: node --test mobile/src/*.test.mjs mobile/tests/*.test.cjs PASS 259/259 (Exit 0); npm.cmd test PASS 22/22 (Exit 0); node --test tests/*.test.cjs scripts/*.test.cjs PASS 485/485 (Exit 0). Gesamt 766/766 PASS.
 
 Bewusst noch nicht als produktive Integration gemeldet: der Store ist nicht in backend/server.js verdrahtet, es gibt keine produktive SQLite-Migration, und mobile/App.js/UI nutzt die neuen gemeinsamen Buchungspfade noch nicht. Expo, Metro, native SQLite, echte Zwei-Geräte-Synchronisierung und Android/iOS bleiben NOT_RUN/BLOCKED.
+
+
+## Phase-2-Backendintegration 2026-11-23
+
+Sicher integriert und isoliert getestet:
+- shared-finance-store.js bindet Freigaben an die Buchungsversion; Freigaben alter Versionen werden nicht gezählt.
+- shared-finance-endpoints.js verwendet ausschließlich einen serverseitigen Membership-Provider. Clientseitige Mitgliederlisten werden ignoriert.
+- Erfassung, Freigabe, Korrektur und Auswertung prüfen Haushalt, Berechtigung, Idempotenz und Versionskonflikte; Korrekturen bleiben transaktional.
+- Synthetische Zwei-Personen-Tests decken private/zugelassene Haushaltsmitgliedschaft, fremde Haushalte, stale approvals und Rollback-/Konfliktpfade ab.
+
+Tests: Mobile 259/259 PASS (Exit 0), Backend 25/25 PASS (Exit 0), Browser/Security/Recovery 485/485 PASS (Exit 0), Gesamt 769/769 PASS.
+
+Grenze: Der Endpoint-Adapter ist isoliert testbar, aber noch nicht in den laufenden HTTP-Server oder mobile/App.js verdrahtet. Es wurde keine produktive Migration ausgeführt. Expo, native SQLite, Android/iOS und echte Zwei-Geräte-Synchronisierung bleiben NOT_RUN/BLOCKED.
