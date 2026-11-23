@@ -202,3 +202,10 @@ Die vorhandene SharedHouseholds-Navigation bindet nun die isoliert geprüften Sh
 ## Phase-2-Fortschritt – End-to-End-Kostenaufteilung 2026-11-23
 
 Die vereinbarte freiwillige Kostenaufteilung ist durch UI, authentifizierten Endpoint, versionierte SQLite-Testpersistenz und Summary-Anzeige verbunden. Tests mit zwei synthetischen Personen bestätigen Haushaltstrennung, Freigaben, Zahler, Korrekturen, Summen und stale-version rejection. Private Daten bleiben getrennt. Native/offline Gerätetests fehlen weiterhin.
+
+
+## Phase-2-Fortsetzung – centgenaue Aufteilungsziele 2026-11-23
+
+Die gemeinsame Summary liefert neben Prozentanteilen jetzt pro freigegebener Buchung auch centgenaue target_cents je Mitglied. Die letzte Person erhält deterministisch den Restcent; die Summe bleibt exakt gleich dem Buchungsbetrag. Isolierter Backend-Test ergänzt.
+
+PASS: Mobile 259/259, Backend 27/27, Browser/Security/Recovery 485/485, gesamt 771/771, Exit 0. Native, Offline-Gerät und echte Zwei-Geräte-Abnahme bleiben BLOCKED/NOT_RUN.
