@@ -443,3 +443,16 @@ Tests:
 - PASS — `node --test tests/*.test.cjs scripts/*.test.cjs` — 485/485, Exit 0.
 - Gesamt: 763/763 PASS.
 - NOT_RUN/BLOCKED — produktive gemeinsame UI-/SQLite-/Endpoint-Anbindung, Expo/Metro, native Android/iOS, Zwei-Personen-Sync/Restore.
+
+
+## Phase-2-Persistenzschritt 2026-11-23
+
+Implementiert und isoliert getestet:
+- Version-1-SQLite-Schema in backend/shared-finance-store.js mit expliziter migrateSharedFinanceV1(db); Tabellen für gemeinsame Buchungen, Freigaben und Request-Deduplizierung.
+- Atomare BEGIN IMMEDIATE-Schreibpfade für Erfassung, Freigabe und Korrektur; Haushalt-/Mitgliederprüfung, Idempotenz, Versionskonflikte und Freigabe-Reset bei Korrekturen.
+- Gemeinsame Summen werden erst nach vollständiger Freigabe gezählt und nach tatsächlichem Zahler gruppiert.
+- Mobile Regeln prüfen echte Kalenderdaten und verteilen Centbeträge ohne Rundungsdifferenz.
+
+Testnachweis aus derselben Arbeitskopie: node --test mobile/src/*.test.mjs mobile/tests/*.test.cjs PASS 259/259 (Exit 0); npm.cmd test PASS 22/22 (Exit 0); node --test tests/*.test.cjs scripts/*.test.cjs PASS 485/485 (Exit 0). Gesamt 766/766 PASS.
+
+Bewusst noch nicht als produktive Integration gemeldet: der Store ist nicht in backend/server.js verdrahtet, es gibt keine produktive SQLite-Migration, und mobile/App.js/UI nutzt die neuen gemeinsamen Buchungspfade noch nicht. Expo, Metro, native SQLite, echte Zwei-Geräte-Synchronisierung und Android/iOS bleiben NOT_RUN/BLOCKED.
