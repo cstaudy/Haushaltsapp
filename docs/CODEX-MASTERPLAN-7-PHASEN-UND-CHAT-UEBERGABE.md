@@ -180,3 +180,8 @@ Ein isolierter Vertrag für gemeinsame Ausgaben wurde ergänzt: Erfasser/Zahler,
 ## Phase-2-Fortschritt 2026-11-23 – isolierte Persistenz
 
 Der versionierte Backend-Persistenzbaustein für gemeinsame Buchungen ist als isolierte Testmigration implementiert. Er deckt Haushaltstrennung, Erfasser/Zahler, gegenseitige Freigaben, Korrekturen, Idempotenz und Versionskonflikte ab. Die produktive Server-/App-UI-Verkabelung und native Abnahme bleiben offen; keine produktive Migration wurde ausgeführt. Teststand: Mobile 259/259, Backend 22/22, Browser 485/485, gesamt 766/766 PASS.
+
+
+## Phase-2-Fortschritt – autoritative Backend-Integration 2026-11-23
+
+Die isolierte Backend-Schicht für gemeinsame Haushalte nutzt jetzt serverseitig aufgelöste Mitgliedschaften und versionsgebundene Freigaben. Veraltete Freigaben werden bei Korrekturen verworfen und nicht in Auswertungen gezählt. Die HTTP-/App-Verkabelung und native Abnahme bleiben offen; keine produktive Migration oder Synchronisierung wurde aktiviert. Teststand: 259 mobile, 25 backend und 485 browser tests PASS, gesamt 769.
