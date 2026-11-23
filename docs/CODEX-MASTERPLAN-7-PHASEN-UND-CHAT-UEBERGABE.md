@@ -192,3 +192,8 @@ Die isolierte Backend-Schicht für gemeinsame Haushalte nutzt jetzt serverseitig
 Neu: optionale Shared-Finance-Routen in backend/server.js unter SHARED_FINANCE_EXPERIMENTAL=1. Bearer-Sitzungen bestimmen die Identität; serverseitige members bestimmen die Berechtigungen. Gemeinsame Erfassung, Freigaben, Korrekturen, Auswertungen und Versionskonflikte sind über lokale synthetische HTTP-Tests geprüft.
 
 PASS: Mobile 259/259, Backend 26/26, Browser/Security/Recovery 485/485, gesamt 770/770. Noch offen: mobile/App.js/UI-Anbindung, produktionsreife Migration, Expo/Android/iOS und Zwei-Geräte-Abnahme. PR bleibt Draft.
+
+
+## Phase-2-Fortschritt – mobile gemeinsame Haushaltsoberfläche 2026-11-23
+
+Die vorhandene SharedHouseholds-Navigation bindet nun die isoliert geprüften Shared-Finance-Routen über householdApi.js an. Gemeinsame Buchungen können mit tatsächlichem Zahler erfasst, freigegeben und versionsgebunden korrigiert werden; die Auswertung zeigt nur freigegebene gemeinsame Summen. Private Daten bleiben getrennt. Native Geräteabnahme und echter Zwei-Personen-UI-Test fehlen weiterhin.
