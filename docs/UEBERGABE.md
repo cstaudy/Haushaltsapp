@@ -1159,3 +1159,10 @@ Die CSV-Vorschau akzeptiert eindeutige EUR-/€-Spaltenköpfe auch ohne Klammern
 **Risiken und Grenzen:** Die Testseite ist keine App-Integration; keine Aussage über Quota, Abbruch, Crash, Wiederanlauf nach Unterbrechung, Multi-Tab, Verschlüsselung oder iPhone-Safari. Der bisherige 51/51-Lauf beruhte auf simulierten IndexedDB-Transaktionen. Keine echten Finanzdaten, kein `main`-Merge oder Render-Deploy.
 
 **Unmittelbar nächster Schritt:** `node --test tests/backup-v4-*.test.cjs` unter Node 22 auf vollständig verifiziertem Checkout ausführen; dann isolierte HTML-Seite im Browser-Testprofil via localhost bedienen, Screenshots/Fehler/Browser-Version dokumentieren und anschließend mit Recovery-V2-Journal und Start-Sperre gegen echte IndexedDB testen. Erst nach weiteren Gate-Prüfungen Phase 1 abschließen.
+
+
+## Verbindlicher 7-Phasen-Masterplan – 23.11.2026
+
+Der verbindliche Masterplan ist jetzt `docs/MASTERPLAN-7-PHASEN.md`. Aktiver Startpunkt ist Phase 1, Arbeitspaket 1.1 (vollständiges Dateninventar und Lückenanalyse). Es wurde in diesem Arbeitsschritt keine Produktimplementierung begonnen.
+
+Arbeitsregel: kleine freigegebene Arbeitspakete, tatsächliche Tests und klare Trennung zwischen implementiert, automatisiert getestet, auf echtem Gerät getestet und produktiv freigegeben. Nach jedem Paket wird auf ausdrückliche Freigabe gewartet.
