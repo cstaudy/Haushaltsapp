@@ -1272,3 +1272,10 @@ Status: **Spezifikation erstellt, noch nicht implementiert oder abgenommen.** Es
 Die verbindlichen Entscheidungen für Backup v4 sind in [docs/BACKUP-V4-SPEZIFIKATION.md](BACKUP-V4-SPEZIFIKATION.md), Abschnitt 11, dokumentiert: AES-256-GCM als AEAD, Argon2id mit ausdrücklich gesperrtem Fallback bei fehlender geprüfter Bibliothek, keine portablen SecureStore-Geräteschlüssel, kanonische SQLite-Serialisierung, Schemafingerprint, getrennte Quellenklassen, v3-Partial-Erkennung und negative Sicherheitsprüfungen.
 
 Status: **Architekturentscheidung dokumentiert, nicht implementiert und nicht abgenommen.**
+
+
+## Phase 1.4a – Isolierter Browser-Exportkern 2026-11-23
+
+Der interne Browser-v4-Exportkern wurde als separates Modul ergänzt. Er nutzt die vorhandenen Browseradapter und das Binary-Manifest, erfasst auch leere Datenbereiche und bleibt wegen fehlender AES-256-GCM-Integration ausdrücklich nicht für Endnutzer freigegeben. Der sichtbare v3-Export, Mobile-/Backenddaten und produktive Daten wurden nicht verändert.
+
+Teststatus: Browser/Security/Recovery 495/495 PASS, Mobile/SQLite 259/259 PASS, Backend 27/27 PASS; fokussiert 28/28 PASS. Phase 1 bleibt offen.
