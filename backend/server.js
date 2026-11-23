@@ -4,6 +4,9 @@ const http = require('node:http');
 const crypto = require('node:crypto');
 const { DatabaseSync } = require('node:sqlite');
 const path = require('node:path');
+const {createSharedFinanceEndpoints}=require('./shared-finance-endpoints');
+const sharedFinanceStore=require('./shared-finance-store');
+const sharedFinanceEnabled=process.env.SHARED_FINANCE_EXPERIMENTAL==='1';
 const PORT = Number(process.env.PORT || 8787);
 const db = new DatabaseSync(process.env.DB_PATH || path.join(__dirname, 'dev.sqlite'));
 db.exec(`PRAGMA foreign_keys=ON; PRAGMA journal_mode=WAL;
@@ -17,6 +20,7 @@ CREATE TABLE IF NOT EXISTS household_entries(id TEXT PRIMARY KEY,household_id TE
 CREATE TABLE IF NOT EXISTS request_dedup(user_id TEXT NOT NULL,request_key TEXT NOT NULL,payload_hash TEXT NOT NULL,entry_id TEXT NOT NULL,PRIMARY KEY(user_id,request_key));
 CREATE INDEX IF NOT EXISTS idx_entries_household ON household_entries(household_id);
 CREATE INDEX IF NOT EXISTS idx_invites_token ON invitations(token_hash);`);
+if(sharedFinanceEnabled)sharedFinanceStore.migrateSharedFinanceV1(db);
 // Migrate existing development databases without dropping entries.
 for(const table of ['personal_entries','household_entries']){
  if(!db.prepare(`PRAGMA table_info(${table})`).all().some(column=>column.name==='version'))
@@ -84,7 +88,7 @@ function createOnce(userId,key,scope,payload,insert){
  db.exec('BEGIN IMMEDIATE');
  try{
   const old=query('SELECT payload_hash,entry_id FROM request_dedup WHERE user_id=? AND request_key=?',userId,key);
-  if(old){if(old.payload_hash!==hash)fail(409,'Anfrageschlüssel bereits für andere Daten verwendet');db.exec('COMMIT');return {id:old.entry_id,duplicate:true}}
+  if(old){if(old.payload_hash!==hash)fail(409,'AnfrageschlÃ¼ssel bereits fÃ¼r andere Daten verwendet');db.exec('COMMIT');return {id:old.entry_id,duplicate:true}}
   const result=insert();
   run('INSERT INTO request_dedup VALUES(?,?,?,?)',userId,key,hash,result.id);
   db.exec('COMMIT');return result;
@@ -96,27 +100,27 @@ function updateOnce(userId,key,scope,payload,apply){
  db.exec('BEGIN IMMEDIATE');
  try{
   const old=query('SELECT payload_hash,entry_id FROM request_dedup WHERE user_id=? AND request_key=?',userId,key);
-  if(old){if(old.payload_hash!==hash)fail(409,'Anfrageschlüssel bereits für andere Daten verwendet');db.exec('COMMIT');return {id:old.entry_id,duplicate:true}}
+  if(old){if(old.payload_hash!==hash)fail(409,'AnfrageschlÃ¼ssel bereits fÃ¼r andere Daten verwendet');db.exec('COMMIT');return {id:old.entry_id,duplicate:true}}
   const result=apply();
   run('INSERT INTO request_dedup VALUES(?,?,?,?)',userId,key,hash,result.id);
   db.exec('COMMIT');return result;
  }catch(e){db.exec('ROLLBACK');throw e}
 }
 function deleteOnce(userId,key,scope,expectedVersion,check,remove){
- if(!requestKeyOk(key)||!versionOk(expectedVersion))fail(400,'Anfrageschlüssel und Buchungsversion erforderlich');
+ if(!requestKeyOk(key)||!versionOk(expectedVersion))fail(400,'AnfrageschlÃ¼ssel und Buchungsversion erforderlich');
  const hash=digest(JSON.stringify([scope,expectedVersion]));
  db.exec('BEGIN IMMEDIATE');
  try{
   const previous=key&&query('SELECT payload_hash,entry_id FROM request_dedup WHERE user_id=? AND request_key=?',userId,key);
   if(previous){
-   if(previous.payload_hash!==hash)fail(409,'Anfrageschlüssel bereits für andere Daten verwendet');
+   if(previous.payload_hash!==hash)fail(409,'AnfrageschlÃ¼ssel bereits fÃ¼r andere Daten verwendet');
    check(true);
    db.exec('COMMIT');
    return {id:previous.entry_id,deleted:true,duplicate:true};
   }
   check(false);
   const result=remove();
-  if(!result.changes)fail(409,'Buchung wurde zwischenzeitlich geändert. Bitte aktualisieren.');
+  if(!result.changes)fail(409,'Buchung wurde zwischenzeitlich geÃ¤ndert. Bitte aktualisieren.');
   const id=scope.split(':').at(-1);
   if(key)run('INSERT INTO request_dedup VALUES(?,?,?,?)',userId,key,hash,id);
   db.exec('COMMIT');
@@ -126,13 +130,14 @@ function deleteOnce(userId,key,scope,expectedVersion,check,remove){
 const versionOk=v=>Number.isSafeInteger(v)&&v>=1;
 const optionalText=(v,max)=>v===undefined||v===null||(typeof v==='string'&&v.length<=max);
 const limits=new Map();
-function throttle(key,max=20,windowMs=60000){const now=Date.now(),item=limits.get(key);if(!item||item.until<now){limits.set(key,{count:1,until:now+windowMs});return}if(++item.count>max)fail(429,'Zu viele Versuche. Bitte später erneut versuchen.')}
-function auth(req){const match=/^Bearer (\S+)$/.exec(req.headers.authorization||'');if(!match)fail(401,'Anmeldung erforderlich');const session=query('SELECT user_id FROM sessions WHERE token_hash=? AND expires_at>?',digest(match[1]),Date.now());if(!session)fail(401,'Sitzung ungültig oder abgelaufen');if(pilotEmails){const account=query('SELECT email FROM users WHERE id=?',session.user_id);if(!account||!pilotAllowed(account.email))fail(403,'Testzugang nicht freigegeben')}return session.user_id}
+function throttle(key,max=20,windowMs=60000){const now=Date.now(),item=limits.get(key);if(!item||item.until<now){limits.set(key,{count:1,until:now+windowMs});return}if(++item.count>max)fail(429,'Zu viele Versuche. Bitte spÃ¤ter erneut versuchen.')}
+function auth(req){const match=/^Bearer (\S+)$/.exec(req.headers.authorization||'');if(!match)fail(401,'Anmeldung erforderlich');const session=query('SELECT user_id FROM sessions WHERE token_hash=? AND expires_at>?',digest(match[1]),Date.now());if(!session)fail(401,'Sitzung ungÃ¼ltig oder abgelaufen');if(pilotEmails){const account=query('SELECT email FROM users WHERE id=?',session.user_id);if(!account||!pilotAllowed(account.email))fail(403,'Testzugang nicht freigegeben')}return session.user_id}
 function membership(householdId,userId){const m=query('SELECT role FROM members WHERE household_id=? AND user_id=?',householdId,userId);if(!m)fail(403,'Kein Zugriff auf diesen Haushalt');return m}
+const sharedFinanceApi=sharedFinanceEnabled?createSharedFinanceEndpoints({db,getMembership:(actorId,householdId)=>{const rows=all('SELECT user_id FROM members WHERE household_id=? ORDER BY user_id',householdId);const current=rows.find(x=>x.user_id===actorId);return current?{members:rows.map(x=>x.user_id),role:membership(householdId,actorId).role}:null}}):null;
 function admin(householdId,userId){const m=membership(householdId,userId);if(!['owner','admin'].includes(m.role))fail(403,'Administratorberechtigung erforderlich')}
 function entryDTO(e,userId){if(e.visibility==='private_shared_funds'&&e.author_id!==userId)return {id:e.id,amount_cents:e.amount_cents,booked_on:e.booked_on,version:e.version};return {id:e.id,amount_cents:e.amount_cents,booked_on:e.booked_on,version:e.version,merchant:e.merchant,category:e.category,notes:e.notes,visibility:e.visibility,author_id:e.author_id,...(e.author_id===userId&&e.request_id?{request_id:e.request_id}:{})}}
 function send(res,status,data){res.writeHead(status,{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff',...(res.pilotCorsOrigin?{'access-control-allow-origin':res.pilotCorsOrigin,'vary':'Origin'}:{})});res.end(JSON.stringify(data))}
-function body(req){return new Promise((resolve,reject)=>{let s='';req.on('data',c=>{s+=c;if(s.length>20000){reject(Object.assign(new Error('Anfrage zu groß'),{status:413}));req.destroy()}});req.on('end',()=>{try{resolve(s?JSON.parse(s):{})}catch{reject(Object.assign(new Error('Ungültiges JSON'),{status:400}))}});req.on('error',reject)})}
+function body(req){return new Promise((resolve,reject)=>{let s='';req.on('data',c=>{s+=c;if(s.length>20000){reject(Object.assign(new Error('Anfrage zu groÃŸ'),{status:413}));req.destroy()}});req.on('end',()=>{try{resolve(s?JSON.parse(s):{})}catch{reject(Object.assign(new Error('UngÃ¼ltiges JSON'),{status:400}))}});req.on('error',reject)})}
 async function handler(req,res){try{
  const requestOrigin=req.headers.origin;
  if(requestOrigin){
@@ -153,11 +158,11 @@ async function handler(req,res){try{
  const b=['POST','PATCH'].includes(m)?await body(req):{};
  const ip=req.socket.remoteAddress||'unknown';
  if(m==='POST'&&p==='/auth/register'){
-  throttle('register:'+ip,8,60000);const e=email(b.email);if(!/^\S+@\S+\.\S+$/.test(e)||e.length>254||typeof b.password!=='string'||b.password.length<12||b.password.length>256)fail(400,'Gültige E-Mail und Passwort mit mindestens 12 Zeichen erforderlich');
-  if(!pilotAllowed(e)||!validPilotSetup(e,b.setup_code))fail(403,'Testzugang oder persönlicher Einrichtungscode ungültig');if(query('SELECT id FROM users WHERE email=?',e))fail(409,'E-Mail bereits registriert');const id=uid();run('INSERT INTO users VALUES(?,?,?,?)',id,e,hashPassword(b.password),new Date().toISOString());return send(res,201,{id,email:e});
+  throttle('register:'+ip,8,60000);const e=email(b.email);if(!/^\S+@\S+\.\S+$/.test(e)||e.length>254||typeof b.password!=='string'||b.password.length<12||b.password.length>256)fail(400,'GÃ¼ltige E-Mail und Passwort mit mindestens 12 Zeichen erforderlich');
+  if(!pilotAllowed(e)||!validPilotSetup(e,b.setup_code))fail(403,'Testzugang oder persÃ¶nlicher Einrichtungscode ungÃ¼ltig');if(query('SELECT id FROM users WHERE email=?',e))fail(409,'E-Mail bereits registriert');const id=uid();run('INSERT INTO users VALUES(?,?,?,?)',id,e,hashPassword(b.password),new Date().toISOString());return send(res,201,{id,email:e});
  }
  if(m==='POST'&&p==='/auth/login'){
-  throttle('login:'+ip,12,60000);if(!pilotAllowed(email(b.email)))fail(403,'Testzugang nicht freigegeben');const u=query('SELECT * FROM users WHERE email=?',email(b.email));if(!u||typeof b.password!=='string'||!checkPassword(b.password,u.password_hash))fail(401,'Ungültige Zugangsdaten');const t=token();run('INSERT INTO sessions VALUES(?,?,?)',digest(t),u.id,Date.now()+24*3600*1000);return send(res,200,{token:t,user:{id:u.id,email:u.email}});
+  throttle('login:'+ip,12,60000);if(!pilotAllowed(email(b.email)))fail(403,'Testzugang nicht freigegeben');const u=query('SELECT * FROM users WHERE email=?',email(b.email));if(!u||typeof b.password!=='string'||!checkPassword(b.password,u.password_hash))fail(401,'UngÃ¼ltige Zugangsdaten');const t=token();run('INSERT INTO sessions VALUES(?,?,?)',digest(t),u.id,Date.now()+24*3600*1000);return send(res,200,{token:t,user:{id:u.id,email:u.email}});
  }
  const userId=auth(req);
  if(m==='POST'&&p==='/auth/logout'){const t=req.headers.authorization.slice(7);run('DELETE FROM sessions WHERE token_hash=?',digest(t));return send(res,200,{ok:true})}
@@ -169,7 +174,7 @@ async function handler(req,res){try{
   throttle('change-password:'+userId,5,3600000);
   if(typeof b.current_password!=='string'||typeof b.new_password!=='string'||b.new_password.length<12||b.new_password.length>256||b.current_password===b.new_password)fail(400,'Aktuelles und neues, anderes Passwort (mindestens 12 Zeichen) erforderlich');
   const account=query('SELECT password_hash FROM users WHERE id=?',userId);
-  if(!account||!checkPassword(b.current_password,account.password_hash))fail(403,'Aktuelles Passwort ungültig');
+  if(!account||!checkPassword(b.current_password,account.password_hash))fail(403,'Aktuelles Passwort ungÃ¼ltig');
   db.exec('BEGIN IMMEDIATE');
   try{
    run('UPDATE users SET password_hash=? WHERE id=?',hashPassword(b.new_password),userId);
@@ -183,12 +188,20 @@ async function handler(req,res){try{
   if(!requireString(b.name,100))fail(400,'Haushaltsname fehlt');const id=uid();db.exec('BEGIN IMMEDIATE');try{if(pilotEmails&&query('SELECT 1 FROM households LIMIT 1'))fail(409,'Im privaten Test ist nur ein gemeinsamer Haushalt erlaubt');run('INSERT INTO households VALUES(?,?,?)',id,b.name.trim(),userId);run('INSERT INTO members VALUES(?,?,?)',id,userId,'owner');db.exec('COMMIT')}catch(e){db.exec('ROLLBACK');throw e}return send(res,201,{id,name:b.name.trim()});
  }
  if(m==='GET'&&p==='/households')return send(res,200,all('SELECT h.id,h.name,m.role FROM households h JOIN members m ON m.household_id=h.id WHERE m.user_id=?',userId));
+ if(sharedFinanceApi){
+  let sharedMatch=p.match(/^\/households\/([^/]+)\/shared-bookings$/);
+  if(sharedMatch){const hid=sharedMatch[1];if(m==='POST'){if(!requestKeyOk(b.request_id))fail(400,'AnfrageschlÃ¼ssel erforderlich');const entry={...b.entry,author_id:userId};return send(res,201,sharedFinanceApi.create({actorId:userId,householdId:hid,requestId:b.request_id,entry}))}if(m==='GET')return send(res,200,sharedFinanceApi.summary({actorId:userId,householdId:hid}))}
+  sharedMatch=p.match(/^\/households\/([^/]+)\/shared-bookings\/([^/]+)\/approve$/);
+  if(sharedMatch&&m==='POST')return send(res,200,sharedFinanceApi.approve({actorId:userId,householdId:sharedMatch[1],bookingId:sharedMatch[2],expectedVersion:b.expected_version}));
+  sharedMatch=p.match(/^\/households\/([^/]+)\/shared-bookings\/([^/]+)$/);
+  if(sharedMatch&&m==='PATCH')return send(res,200,sharedFinanceApi.update({actorId:userId,householdId:sharedMatch[1],bookingId:sharedMatch[2],requestId:b.request_id,expectedVersion:b.expected_version,changes:b.changes||{}}));
+ }
  // Read-only acknowledgement of already committed idempotent mutations.
  // This is not an entry lookup: only request IDs created by the authenticated account are visible.
  // A receipt survives a successful deletion and a lost HTTP response.
  if(m==='POST'&&p==='/sync/receipts'){
   const keys=b.request_ids;
-  if(!Array.isArray(keys)||keys.length>100||keys.some(k=>typeof k!=='string'||!requestKeyOk(k))||new Set(keys).size!==keys.length)fail(400,'Bis zu 100 eindeutige Anfrageschlüssel erforderlich');
+  if(!Array.isArray(keys)||keys.length>100||keys.some(k=>typeof k!=='string'||!requestKeyOk(k))||new Set(keys).size!==keys.length)fail(400,'Bis zu 100 eindeutige AnfrageschlÃ¼ssel erforderlich');
   const acknowledged=keys.filter(k=>!!query('SELECT 1 FROM request_dedup WHERE user_id=? AND request_key=?',userId,k));
   return send(res,200,{acknowledged});
  }
@@ -202,14 +215,14 @@ async function handler(req,res){try{
  }
 
  let match=p.match(/^\/households\/([^/]+)\/invitations$/);
- if(m==='POST'&&match){const hid=match[1];admin(hid,userId);throttle('invite:'+userId,10,3600000);const method=b.method;if(!['email','code'].includes(method))fail(400,'method muss email oder code sein');const target=method==='email'?email(b.email):null;if(method==='email'&&(!/^\S+@\S+\.\S+$/.test(target)||target.length>254))fail(400,'Gültige E-Mail erforderlich');if(pilotEmails&&(method!=='email'||!pilotAllowed(target)))fail(403,'Nur persönliche Einladungen an die beiden Testkonten erlaubt');const t=token(),id=uid(),ttl=method==='email'?48*3600*1000:15*60*1000,expires=Date.now()+ttl;run('INSERT INTO invitations(id,household_id,invited_by,intended_email,token_hash,expires_at) VALUES(?,?,?,?,?,?)',id,hid,userId,target,digest(t),expires);return send(res,201,pilotEmails?{id,expires_at:new Date(expires).toISOString(),notice:'Einladung erscheint im angemeldeten Posteingang der eingeladenen Person.'}:{id,expires_at:new Date(expires).toISOString(),development_token:t,notice:'Nur Entwicklungsmodus: Token nicht produktiv in API-Antworten ausgeben. E-Mail-Versand fehlt.'})}
+ if(m==='POST'&&match){const hid=match[1];admin(hid,userId);throttle('invite:'+userId,10,3600000);const method=b.method;if(!['email','code'].includes(method))fail(400,'method muss email oder code sein');const target=method==='email'?email(b.email):null;if(method==='email'&&(!/^\S+@\S+\.\S+$/.test(target)||target.length>254))fail(400,'GÃ¼ltige E-Mail erforderlich');if(pilotEmails&&(method!=='email'||!pilotAllowed(target)))fail(403,'Nur persÃ¶nliche Einladungen an die beiden Testkonten erlaubt');const t=token(),id=uid(),ttl=method==='email'?48*3600*1000:15*60*1000,expires=Date.now()+ttl;run('INSERT INTO invitations(id,household_id,invited_by,intended_email,token_hash,expires_at) VALUES(?,?,?,?,?,?)',id,hid,userId,target,digest(t),expires);return send(res,201,pilotEmails?{id,expires_at:new Date(expires).toISOString(),notice:'Einladung erscheint im angemeldeten Posteingang der eingeladenen Person.'}:{id,expires_at:new Date(expires).toISOString(),development_token:t,notice:'Nur Entwicklungsmodus: Token nicht produktiv in API-Antworten ausgeben. E-Mail-Versand fehlt.'})}
  if(m==='GET'&&p==='/invitations/inbox'){
-  if(!pilotEmails)fail(404,'Nur im geschlossenen Pilot verfügbar');
+  if(!pilotEmails)fail(404,'Nur im geschlossenen Pilot verfÃ¼gbar');
   const u=query('SELECT email FROM users WHERE id=?',userId);
   return send(res,200,all("SELECT i.id,h.name household_name,i.expires_at FROM invitations i JOIN households h ON h.id=i.household_id WHERE i.intended_email=? AND i.status='pending' AND i.expires_at>? ORDER BY i.expires_at DESC",u.email,Date.now()));
  }
  if(m==='POST'&&p==='/invitations/accept-by-id'){
-  if(!pilotEmails)fail(404,'Nur im geschlossenen Pilot verfügbar');
+  if(!pilotEmails)fail(404,'Nur im geschlossenen Pilot verfÃ¼gbar');
   throttle('accept:'+userId,20,60000);
   if(typeof b.id!=='string')fail(400,'Einladung fehlt');
   db.exec('BEGIN IMMEDIATE');
@@ -217,7 +230,7 @@ async function handler(req,res){try{
    const i=query('SELECT * FROM invitations WHERE id=?',b.id);
    if(!i||i.status!=='pending'||i.expires_at<=Date.now())fail(410,'Einladung abgelaufen oder bereits verwendet');
    const u=query('SELECT email FROM users WHERE id=?',userId);
-   if(i.intended_email!==u.email)fail(403,'Einladung ist für ein anderes Konto bestimmt');
+   if(i.intended_email!==u.email)fail(403,'Einladung ist fÃ¼r ein anderes Konto bestimmt');
    if(query('SELECT COUNT(*) n FROM members WHERE household_id=?',i.household_id).n>=2)fail(403,'Testhaushalt ist auf zwei Mitglieder begrenzt');
    if(query('SELECT 1 FROM members WHERE household_id=? AND user_id=?',i.household_id,userId))fail(409,'Bereits Mitglied');
    run('INSERT INTO members VALUES(?,?,?)',i.household_id,userId,'member');
@@ -226,10 +239,10 @@ async function handler(req,res){try{
   }catch(e){db.exec('ROLLBACK');throw e}
  }
  if(m==='POST'&&p==='/invitations/preview'){
-  throttle('preview:'+ip,30,60000);if(typeof b.token!=='string')fail(400,'Token fehlt');const i=query('SELECT i.*,h.name FROM invitations i JOIN households h ON h.id=i.household_id WHERE i.token_hash=?',digest(b.token));if(!i||i.status!=='pending'||i.expires_at<=Date.now())fail(404,'Einladung nicht verfügbar');const u=query('SELECT email FROM users WHERE id=?',userId);if(i.intended_email&&i.intended_email!==u.email)fail(403,'Einladung ist für ein anderes Konto bestimmt');return send(res,200,{household_name:i.name,expires_at:new Date(i.expires_at).toISOString()});
+  throttle('preview:'+ip,30,60000);if(typeof b.token!=='string')fail(400,'Token fehlt');const i=query('SELECT i.*,h.name FROM invitations i JOIN households h ON h.id=i.household_id WHERE i.token_hash=?',digest(b.token));if(!i||i.status!=='pending'||i.expires_at<=Date.now())fail(404,'Einladung nicht verfÃ¼gbar');const u=query('SELECT email FROM users WHERE id=?',userId);if(i.intended_email&&i.intended_email!==u.email)fail(403,'Einladung ist fÃ¼r ein anderes Konto bestimmt');return send(res,200,{household_name:i.name,expires_at:new Date(i.expires_at).toISOString()});
  }
  if(m==='POST'&&p==='/invitations/accept'){
-  throttle('accept:'+userId,20,60000);if(typeof b.token!=='string')fail(400,'Token fehlt');db.exec('BEGIN IMMEDIATE');try{const i=query('SELECT * FROM invitations WHERE token_hash=?',digest(b.token));if(!i||i.status!=='pending'||i.expires_at<=Date.now())fail(410,'Einladung abgelaufen oder bereits verwendet');const u=query('SELECT email FROM users WHERE id=?',userId);if(i.intended_email&&i.intended_email!==u.email)fail(403,'Einladung ist für ein anderes Konto bestimmt');if(pilotEmails){if(!pilotAllowed(u.email))fail(403,'Testzugang nicht freigegeben');const count=query('SELECT COUNT(*) n FROM members WHERE household_id=?',i.household_id).n;if(count>=2)fail(403,'Testhaushalt ist auf zwei Mitglieder begrenzt')}if(query('SELECT 1 FROM members WHERE household_id=? AND user_id=?',i.household_id,userId))fail(409,'Bereits Mitglied');run('INSERT INTO members VALUES(?,?,?)',i.household_id,userId,'member');run("UPDATE invitations SET status='accepted',accepted_by=? WHERE id=?",userId,i.id);db.exec('COMMIT');return send(res,200,{household_id:i.household_id,joined:true})}catch(e){db.exec('ROLLBACK');throw e}
+  throttle('accept:'+userId,20,60000);if(typeof b.token!=='string')fail(400,'Token fehlt');db.exec('BEGIN IMMEDIATE');try{const i=query('SELECT * FROM invitations WHERE token_hash=?',digest(b.token));if(!i||i.status!=='pending'||i.expires_at<=Date.now())fail(410,'Einladung abgelaufen oder bereits verwendet');const u=query('SELECT email FROM users WHERE id=?',userId);if(i.intended_email&&i.intended_email!==u.email)fail(403,'Einladung ist fÃ¼r ein anderes Konto bestimmt');if(pilotEmails){if(!pilotAllowed(u.email))fail(403,'Testzugang nicht freigegeben');const count=query('SELECT COUNT(*) n FROM members WHERE household_id=?',i.household_id).n;if(count>=2)fail(403,'Testhaushalt ist auf zwei Mitglieder begrenzt')}if(query('SELECT 1 FROM members WHERE household_id=? AND user_id=?',i.household_id,userId))fail(409,'Bereits Mitglied');run('INSERT INTO members VALUES(?,?,?)',i.household_id,userId,'member');run("UPDATE invitations SET status='accepted',accepted_by=? WHERE id=?",userId,i.id);db.exec('COMMIT');return send(res,200,{household_id:i.household_id,joined:true})}catch(e){db.exec('ROLLBACK');throw e}
  }
  match=p.match(/^\/households\/([^/]+)\/invitations\/([^/]+)\/revoke$/);
  if(m==='POST'&&match){admin(match[1],userId);const r=run("UPDATE invitations SET status='revoked' WHERE id=? AND household_id=? AND status='pending'",match[2],match[1]);if(!r.changes)fail(404,'Offene Einladung nicht gefunden');return send(res,200,{revoked:true})}
@@ -240,19 +253,19 @@ async function handler(req,res){try{
   const hid=match[1],target=match[2];admin(hid,userId);
   const member=query('SELECT role FROM members WHERE household_id=? AND user_id=?',hid,target);
   if(!member)fail(404,'Mitglied nicht gefunden');
-  if(member.role==='owner')fail(409,'Eigentümer kann nicht entfernt werden');
-  if(member.role==='admin'&&membership(hid,userId).role!=='owner')fail(403,'Nur Eigentümer dürfen Administratoren entfernen');
+  if(member.role==='owner')fail(409,'EigentÃ¼mer kann nicht entfernt werden');
+  if(member.role==='admin'&&membership(hid,userId).role!=='owner')fail(403,'Nur EigentÃ¼mer dÃ¼rfen Administratoren entfernen');
   run('DELETE FROM members WHERE household_id=? AND user_id=?',hid,target);
   return send(res,200,{removed:true});
  }
  match=p.match(/^\/households\/([^/]+)\/leave$/);
- if(m==='POST'&&match){const hid=match[1],role=membership(hid,userId).role;if(role==='owner')fail(409,'Eigentümer muss Haushalt erst übertragen oder auflösen');run('DELETE FROM members WHERE household_id=? AND user_id=?',hid,userId);return send(res,200,{left:true})}
+ if(m==='POST'&&match){const hid=match[1],role=membership(hid,userId).role;if(role==='owner')fail(409,'EigentÃ¼mer muss Haushalt erst Ã¼bertragen oder auflÃ¶sen');run('DELETE FROM members WHERE household_id=? AND user_id=?',hid,userId);return send(res,200,{left:true})}
  if(m==='POST'&&p==='/personal-entries'){
-  if(!amountOk(b.amount_cents)||!dateOk(b.booked_on)||!optionalText(b.merchant,120)||!optionalText(b.category,80)||!requestKeyOk(b.request_id))fail(400,'Ungültiger Betrag, Datum, Text oder Anfrageschlüssel');const payload=[b.amount_cents,b.booked_on,b.merchant||null,b.category||null];const result=createOnce(userId,b.request_id,'personal',payload,()=>{const id=uid();run('INSERT INTO personal_entries(id,owner_id,amount_cents,booked_on,merchant,category,creation_request_id) VALUES(?,?,?,?,?,?,?)',id,userId,...payload,b.request_id||null);return {id}});return send(res,result.duplicate?200:201,result)}
+  if(!amountOk(b.amount_cents)||!dateOk(b.booked_on)||!optionalText(b.merchant,120)||!optionalText(b.category,80)||!requestKeyOk(b.request_id))fail(400,'UngÃ¼ltiger Betrag, Datum, Text oder AnfrageschlÃ¼ssel');const payload=[b.amount_cents,b.booked_on,b.merchant||null,b.category||null];const result=createOnce(userId,b.request_id,'personal',payload,()=>{const id=uid();run('INSERT INTO personal_entries(id,owner_id,amount_cents,booked_on,merchant,category,creation_request_id) VALUES(?,?,?,?,?,?,?)',id,userId,...payload,b.request_id||null);return {id}});return send(res,result.duplicate?200:201,result)}
  if(m==='GET'&&p==='/personal-entries')return send(res,200,all('SELECT e.id,e.amount_cents,e.booked_on,e.version,e.merchant,e.category,e.creation_request_id request_id FROM personal_entries e WHERE e.owner_id=? ORDER BY e.booked_on DESC',userId));
  match=p.match(/^\/personal-entries\/([^/]+)$/);
  if(m==='PATCH'&&match){
-  if(!requestKeyOk(b.request_id))fail(400,'Ungültiger Anfrageschlüssel');
+  if(!requestKeyOk(b.request_id))fail(400,'UngÃ¼ltiger AnfrageschlÃ¼ssel');
   if(!query('SELECT 1 FROM personal_entries WHERE id=? AND owner_id=?',match[1],userId))fail(404,'Buchung nicht gefunden');
   const payload=[b.expected_version,b.amount_cents,b.booked_on,b.merchant,b.category];
   const result=updateOnce(userId,b.request_id,'personal_update:'+match[1],payload,()=>{
@@ -263,9 +276,9 @@ async function handler(req,res){try{
   const booked=b.booked_on===undefined?current.booked_on:b.booked_on;
   const merchant=b.merchant===undefined?current.merchant:b.merchant;
   const category=b.category===undefined?current.category:b.category;
-  if(!amountOk(amount)||!dateOk(booked)||!optionalText(merchant,120)||!optionalText(category,80))fail(400,'Ungültige Buchungsdaten');
+  if(!amountOk(amount)||!dateOk(booked)||!optionalText(merchant,120)||!optionalText(category,80))fail(400,'UngÃ¼ltige Buchungsdaten');
   const updated=run('UPDATE personal_entries SET amount_cents=?,booked_on=?,merchant=?,category=?,version=version+1 WHERE id=? AND owner_id=? AND version=?',amount,booked,merchant,category,match[1],userId,b.expected_version);
-  if(!updated.changes)fail(409,'Buchung wurde zwischenzeitlich geändert. Bitte aktualisieren.');
+  if(!updated.changes)fail(409,'Buchung wurde zwischenzeitlich geÃ¤ndert. Bitte aktualisieren.');
   return {id:match[1],updated:true,version:b.expected_version+1};
   });
   return send(res,200,result);
@@ -282,13 +295,13 @@ async function handler(req,res){try{
  if(m==='DELETE'&&match){const result=run('DELETE FROM personal_entries WHERE id=? AND owner_id=?',match[1],userId);if(!result.changes)fail(404,'Buchung nicht gefunden');return send(res,200,{deleted:true})}
  match=p.match(/^\/households\/([^/]+)\/entries\/([^/]+)$/);
  if(m==='PATCH'&&match){
-  if(!requestKeyOk(b.request_id))fail(400,'Ungültiger Anfrageschlüssel');
+  if(!requestKeyOk(b.request_id))fail(400,'UngÃ¼ltiger AnfrageschlÃ¼ssel');
   const hid=match[1],id=match[2];
   const permission=membership(hid,userId).role;
   const existingEntry=query('SELECT author_id,visibility FROM household_entries WHERE household_id=? AND id=?',hid,id);
   if(!existingEntry)fail(404,'Buchung nicht gefunden');
   if(existingEntry.author_id!==userId&&!['owner','admin'].includes(permission))fail(403,'Keine Berechtigung zum Bearbeiten');
-  if(existingEntry.visibility==='private_shared_funds'&&existingEntry.author_id!==userId&&Object.keys(b).some(k=>!['amount_cents','booked_on','expected_version','request_id'].includes(k)))fail(403,'Private Details dürfen nicht bearbeitet werden');
+  if(existingEntry.visibility==='private_shared_funds'&&existingEntry.author_id!==userId&&Object.keys(b).some(k=>!['amount_cents','booked_on','expected_version','request_id'].includes(k)))fail(403,'Private Details dÃ¼rfen nicht bearbeitet werden');
   const payload=[b.expected_version,b.amount_cents,b.booked_on,b.visibility,b.merchant,b.category,b.notes];
   const result=updateOnce(userId,b.request_id,'household_update:'+hid+':'+id,payload,()=>{const role=membership(hid,userId).role;
   const current=query('SELECT * FROM household_entries WHERE household_id=? AND id=?',hid,id);
@@ -298,7 +311,7 @@ async function handler(req,res){try{
   // Administrators may correct the shared amount/date, but cannot read or alter
   // another author's private purchase details or visibility.
   if(current.visibility==='private_shared_funds'&&current.author_id!==userId){
-   if(Object.keys(b).some(k=>!['amount_cents','booked_on','expected_version','request_id'].includes(k)))fail(403,'Private Details dürfen nicht bearbeitet werden');
+   if(Object.keys(b).some(k=>!['amount_cents','booked_on','expected_version','request_id'].includes(k)))fail(403,'Private Details dÃ¼rfen nicht bearbeitet werden');
   }
   const amount=b.amount_cents===undefined?current.amount_cents:b.amount_cents;
   const booked=b.booked_on===undefined?current.booked_on:b.booked_on;
@@ -306,9 +319,9 @@ async function handler(req,res){try{
   const merchant=b.merchant===undefined?current.merchant:b.merchant;
   const category=b.category===undefined?current.category:b.category;
   const notes=b.notes===undefined?current.notes:b.notes;
-  if(!amountOk(amount)||!dateOk(booked)||!['shared','private_shared_funds'].includes(visibility)||!optionalText(merchant,120)||!optionalText(category,80)||!optionalText(notes,1000))fail(400,'Ungültige Buchungsdaten');
+  if(!amountOk(amount)||!dateOk(booked)||!['shared','private_shared_funds'].includes(visibility)||!optionalText(merchant,120)||!optionalText(category,80)||!optionalText(notes,1000))fail(400,'UngÃ¼ltige Buchungsdaten');
   const updated=run('UPDATE household_entries SET amount_cents=?,booked_on=?,visibility=?,merchant=?,category=?,notes=?,version=version+1 WHERE id=? AND household_id=? AND version=?',amount,booked,visibility,merchant,category,notes,id,hid,b.expected_version);
-  if(!updated.changes)fail(409,'Buchung wurde zwischenzeitlich geändert. Bitte aktualisieren.');
+  if(!updated.changes)fail(409,'Buchung wurde zwischenzeitlich geÃ¤ndert. Bitte aktualisieren.');
   return {id,updated:true,version:b.expected_version+1};
   });
   return send(res,200,result);
@@ -321,17 +334,17 @@ async function handler(req,res){try{
     const role=membership(hid,userId).role;
     const entry=query('SELECT author_id FROM household_entries WHERE household_id=? AND id=?',hid,id);
     if(!entry){if(!replay)fail(404,'Buchung nicht gefunden');return}
-    if(entry.author_id!==userId&&!['owner','admin'].includes(role))fail(403,'Keine Berechtigung zum Löschen');
+    if(entry.author_id!==userId&&!['owner','admin'].includes(role))fail(403,'Keine Berechtigung zum LÃ¶schen');
    },
    ()=>run('DELETE FROM household_entries WHERE household_id=? AND id=? AND version=?',hid,id,b.expected_version));
   return send(res,200,result);
  }
  match=p.match(/^\/households\/([^/]+)\/entries\/([^/]+)$/);
- if(m==='DELETE'&&match){const hid=match[1],id=match[2];const role=membership(hid,userId).role;const e=query('SELECT author_id FROM household_entries WHERE household_id=? AND id=?',hid,id);if(!e)fail(404,'Buchung nicht gefunden');if(e.author_id!==userId&&!['owner','admin'].includes(role))fail(403,'Keine Berechtigung zum Löschen');run('DELETE FROM household_entries WHERE household_id=? AND id=?',hid,id);return send(res,200,{deleted:true})}
+ if(m==='DELETE'&&match){const hid=match[1],id=match[2];const role=membership(hid,userId).role;const e=query('SELECT author_id FROM household_entries WHERE household_id=? AND id=?',hid,id);if(!e)fail(404,'Buchung nicht gefunden');if(e.author_id!==userId&&!['owner','admin'].includes(role))fail(403,'Keine Berechtigung zum LÃ¶schen');run('DELETE FROM household_entries WHERE household_id=? AND id=?',hid,id);return send(res,200,{deleted:true})}
 
  match=p.match(/^\/households\/([^/]+)\/entries$/);
  if(match){const hid=match[1];membership(hid,userId);
-  if(m==='POST'){if(!amountOk(b.amount_cents)||!dateOk(b.booked_on)||!['shared','private_shared_funds'].includes(b.visibility)||!optionalText(b.merchant,120)||!optionalText(b.category,80)||!optionalText(b.notes,1000)||!requestKeyOk(b.request_id))fail(400,'Ungültiger Betrag, Datum, Text, Sichtbarkeit oder Anfrageschlüssel');const payload=[b.visibility,b.amount_cents,b.booked_on,b.merchant||null,b.category||null,b.notes||null];const result=createOnce(userId,b.request_id,'household:'+hid,payload,()=>{const id=uid();run('INSERT INTO household_entries(id,household_id,author_id,visibility,amount_cents,booked_on,merchant,category,notes,creation_request_id) VALUES(?,?,?,?,?,?,?,?,?,?)',id,hid,userId,...payload,b.request_id||null);return {id}});return send(res,result.duplicate?200:201,result)}
+  if(m==='POST'){if(!amountOk(b.amount_cents)||!dateOk(b.booked_on)||!['shared','private_shared_funds'].includes(b.visibility)||!optionalText(b.merchant,120)||!optionalText(b.category,80)||!optionalText(b.notes,1000)||!requestKeyOk(b.request_id))fail(400,'UngÃ¼ltiger Betrag, Datum, Text, Sichtbarkeit oder AnfrageschlÃ¼ssel');const payload=[b.visibility,b.amount_cents,b.booked_on,b.merchant||null,b.category||null,b.notes||null];const result=createOnce(userId,b.request_id,'household:'+hid,payload,()=>{const id=uid();run('INSERT INTO household_entries(id,household_id,author_id,visibility,amount_cents,booked_on,merchant,category,notes,creation_request_id) VALUES(?,?,?,?,?,?,?,?,?,?)',id,hid,userId,...payload,b.request_id||null);return {id}});return send(res,result.duplicate?200:201,result)}
   if(m==='GET')return send(res,200,all('SELECT e.*,e.creation_request_id request_id FROM household_entries e WHERE e.household_id=? ORDER BY e.booked_on DESC',hid).map(e=>entryDTO(e,userId)));
  }
  fail(404,'Endpunkt nicht gefunden');
@@ -339,3 +352,4 @@ async function handler(req,res){try{
 const server=http.createServer(handler);
 if(require.main===module)server.listen(PORT,bindHost,()=>console.log(`Development API: http://127.0.0.1:${PORT}`));
 module.exports={server,db};
+
