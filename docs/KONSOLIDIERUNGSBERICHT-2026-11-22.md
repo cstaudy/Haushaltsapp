@@ -507,3 +507,50 @@ BLOCKED/NOT_RUN: echter mobiler Bildschirm-/Expo-Lauf, native SQLite, Android/iO
 Die gemeinsame Summary liefert neben Prozentanteilen jetzt pro freigegebener Buchung auch centgenaue target_cents je Mitglied. Die letzte Person erhält deterministisch den Restcent; die Summe bleibt exakt gleich dem Buchungsbetrag. Isolierter Backend-Test ergänzt.
 
 PASS: Mobile 259/259, Backend 27/27, Browser/Security/Recovery 485/485, gesamt 771/771, Exit 0. Native, Offline-Gerät und echte Zwei-Geräte-Abnahme bleiben BLOCKED/NOT_RUN.
+
+## Daten- und Neon-Migrationsprüfung 2026-11-23
+
+### Browser-Dateninventar
+
+Die Browser-Demoversion verwendet derzeit mehrere getrennte Speicherbereiche:
+
+- localStorage `haushaltsapp-browser-preview-v1`: `accounts`, `entries`, `fixed`, `categories`, `transfers`, `savingsGoals`, `plannedIncome`, `variableBudgets`, `reconciliation`, `contractPaymentAssignments`, `deferredContractReviews`, `changeHistory`, `mode` und weitere im Snapshot enthaltene Felder.
+- localStorage `haushaltsapp-browser-preview-v1-previous`: lokaler Rückgängig-/Vorherstand.
+- localStorage `haushaltsapp-browser-preview-v1-receipt-archive`: Belegmetadaten ohne aktive Buchung.
+- IndexedDB `haushaltsapp-demo-receipts-v1`, Store `images`: Original-Belegbilder; nicht bloß Metadaten.
+- IndexedDB `haushaltsapp-demo-statement-docs-v1`, Store `documents`: lokale CSV-/Text-Kontoauszugsdateien einschließlich Dateiobjekt und Metadaten.
+- Recovery-/Staging-/Journal-Datenbanken der isolierten Backupmodule: müssen bei einem laufenden Restore als temporärer Zustand inventarisiert, aber nicht als fachlicher Cloud-Bestand übernommen werden.
+
+Ein vollständiges Backup muss außerdem Exportversion, Hashes, Haushalts-/Privatzuordnung, Buchungs-/Transferbeziehungen, Belegreferenzen, Originalbytes, ausstehende Offline-Aufträge, Konflikte, Freigaben und Wiederherstellungsjournal berücksichtigen.
+
+### Aktuelle Backup-Abdeckung
+
+Der sichtbare Export mit Fotos erzeugt Format `haushaltsapp-demo-backup`, Version 3, mit `data`, `archive` und `photos`. Er validiert Fotoanzahl, Größen, MIME, Zuordnung und Bytes. Die lokale Restore-Logik prüft Version und Struktur, schreibt den vorherigen localStorage-Stand als Rückgängig-Kopie, verwendet den getesteten Commit-Helper und schützt vor konkurrierender Änderung.
+
+Die isolierten v4-Module prüfen zusätzlich SHA-256-Manifeste, Dokumentmetadaten, Staging, Journal, Snapshots, Rollback und Recovery. Sie sind nicht vollständig in den sichtbaren Demo-Export verdrahtet. Insbesondere sind die Kontoauszugs-/Dokument-IndexedDB und laufende Offline-/Sync-Warteschlangen nicht durch den sichtbaren v3-Export nachgewiesen abgedeckt. Ein Export ohne Fotos ist für Datensätze mit `photoStored` ausdrücklich unvollständig.
+
+### Tatsächlicher Testnachweis
+
+- `node --test tests/backup-v4-*.test.cjs scripts/backup-import-commit.test.cjs`: **PASS 229/229**, Exit 0.
+- Die vollständige bisherige Regression bleibt dokumentiert mit Mobile 259/259, Backend 27/27 und Browser/Security/Recovery 485/485 PASS; in diesem Prüflauf wurde zusätzlich die fokussierte Backup-/Recovery-Suite ausgeführt.
+- Echter Browser mit realem IndexedDB, harter Prozessabsturz, Safari/iOS und vollständiger Geräte-Restore: **NOT_RUN/BLOCKED**.
+
+### Sicherer Neon-Migrationsplan, noch ohne Ausführung
+
+1. Einen unveränderlichen, versionierten Export je Datenwelt erzeugen: Browser localStorage plus beide IndexedDB-Bereiche, mobile SQLite plus Belegbytes und Offline-Outbox, Backend-SQLite plus Sitzungs-/Rechteinventar ohne Passwörter oder Tokens.
+2. Export vor Übertragung fail-closed prüfen: Schema-/Exportversion, eindeutige IDs, Haushaltstrennung, SHA-256, Fremdschlüssel, Belegpfade, vollständige Outbox und Konfliktstatus.
+3. Eine separate Neon-Entwicklungsbranch für die Haushaltsapp verwenden. Keine CFS-Zockt-Datenbank und keine gemeinsame Produktionsinstanz verwenden.
+4. Postgres-Zielschema mit Haushalten, Mitgliedschaften/Rollen, privaten Buchungen, gemeinsamen Buchungen, Freigaben, Buchungsversionen, Konten, Budgets, Sparzielen, Transfers, Belegmetadaten, Outbox-/Idempotenzschlüsseln und Konfliktjournal definieren. Belegbytes gehören in geschützten privaten Objektspeicher; Neon hält Hash, Größe, MIME und Referenz.
+5. Erst in einer synthetischen Neon-Branch importieren; jede Zeile und jeder Blob erhält Herkunft, Exportversion und Prüfsumme. Ein Import ist erst erfolgreich, wenn Summen, Beziehungen und Hashinventar erneut stimmen.
+6. Browserdaten niemals durch einen leeren oder unvollständigen Cloudbestand ersetzen: Cloud-Sync startet nur mit explizitem Besitz-/Haushaltsabgleich, vollständigem Inventar und nichtleerem geprüften Ziel. Bei leerem Ziel bleibt der lokale Bestand unverändert; bei Konflikten wird angehalten und ein Merge-/Reviewpfad verwendet.
+7. Rückfall: lokale Originaldaten, Exportdatei, Belegbytes, Outbox und vorheriger Snapshot bleiben unverändert und separat. Erst nach manueller Abnahme darf ein synchronisierter Zustand als neuer Primärbestand markiert werden.
+8. Produktionsmigration, Neon-Provisionierung, Secrets, Object Storage und Deployment bleiben bis zu einer ausdrücklichen Freigabe ausgesetzt.
+
+### Verbleibende Voraussetzungen und Risiken
+
+- Ein vollständiger Exportvertrag über alle Browser-IndexedDB-Daten fehlt.
+- Offline-Outbox und Konfliktjournal müssen als eigener Datenbereich exportierbar werden.
+- Ein echter Browser-/IndexedDB-Restore und ein Zwei-Geräte-Test fehlen.
+- Neon-Schema, Verschlüsselungs-/Schlüsselkonzept und privater Belegspeicher sind noch nicht implementiert.
+- Es gibt keinen Nachweis, dass ein leerer Cloudbestand im produktiven Sync bereits durch einen Non-empty-/provenance-Gate blockiert wird; deshalb darf noch kein Cloud-Sync aktiviert werden.
+- Automatische Migration, produktive Datenänderung und Deployment wurden nicht ausgeführt.
