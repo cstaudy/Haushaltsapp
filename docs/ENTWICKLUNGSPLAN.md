@@ -1198,3 +1198,11 @@ Status: Browserhash-/IndexedDB-Test **BLOCKED/NOT_RUN**. Es wurde kein Browser-P
 - Node-Pruefung: 3/3 Vendor-Tests PASS; gesamter Backup-v4-/Security-/Recovery-Lauf: 266/266 PASS. Der lokale HTTP-Server liefert HTML und ESM mit Status 200 und weist einen Traversalpfad mit 404 ab.
 - Der Nutzer bestaetigte den manuellen interaktiven Microsoft-Edge-158-Test der neuen Seite mit 3/3 PASS (WebCrypto, Blob-Slices, manipulierte Bytes). Dies ist ein Nutzer-Nachweis, kein von Codex selbst ausgefuehrter Browserlauf.
 - Der produktive UMD-/Manifest-/Export-/Chunkpfad bleibt unveraendert; Argon2id bleibt BLOCKED, PBKDF2 unaktiviert und `production_ready: false` bestehen.
+
+## Phase 1.4y - Inkrementelle SHA-256-Manifestintegration (2026-11-23)
+
+- Der UMD-Manifestcodec akzeptiert jetzt einen expliziten `hashProvider` mit `hashMode: 'incremental'`. Der Browser-Export weist den Legacy-Puffermodus ab; es gibt dort keinen stillen Rueckfall auf `blob.arrayBuffer()` zur Hashbildung.
+- Der lokale `@noble/hashes@2.4.0`-Provider liest ueber begrenzte `Blob.slice()`-Abschnitte. Identische Daten erzeugen weiterhin dieselbe Manifeststruktur und dieselben SHA-256-Werte.
+- Geprueft: Provider-/Manifest-/Exporttests sowie Abbruch, Lesefehler, Groessenabweichung, Hashgleichheit und Fail-closed-Konsistenz. Gesamtlauf: **271/271 PASS**, Exit-Code 0.
+- Der Nutzer bestaetigte manuell in Microsoft Edge 158 den UMD-Manifestlauf mit explizitem ESM-Provider und WebCrypto-Hashgleichheit: **2/2 PASS**. Dies ist als Nutzer-Nachweis dokumentiert, nicht als Codex-eigener Browserlauf.
+- Vollpufferungen bestehen weiterhin in `wirePayload()`, Base64-/JSON-Aufbau, Chunklisten und der spaeteren Verifikation; `production_ready: false` bleibt bestehen.

@@ -11,6 +11,7 @@
   const a=options.adapters||{};
   if(!a.household||typeof a.household.snapshot!=='function'||!a.photo||typeof a.photo.snapshot!=='function'||!a.statement||typeof a.statement.snapshot!=='function')throw Error('Browseradapter unvollständig');
   if(!options.manifest||typeof options.manifest.build!=='function')throw Error('Manifestadapter fehlt');
+  if(options.manifest.hashMode!=='incremental'||typeof options.manifest.verify!=='function')throw Error('Inkrementeller SHA-256-Provider erforderlich');
   if(!options.crypto||!options.crypto.subtle||typeof options.crypto.subtle.digest!=='function')throw Error('SHA-256 nicht verfügbar');
   return {a,manifest:options.manifest,crypto:options.crypto};
  }
@@ -33,7 +34,7 @@
    if(!file||!['photo','document'].includes(file.kind)||!Number.isSafeInteger(file.size)||file.size<1||typeof file.type!=='string')throw Error('Binärpayload ungültig');
    const bytes=decodeBytes(file.bytes);
    if(bytes.byteLength!==file.size)throw Error('Binärpayload-Größe stimmt nicht');
-   const blob={type:file.type,size:bytes.byteLength,arrayBuffer:async()=>bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength)};
+   const blob={type:file.type,size:bytes.byteLength,slice:(start,end)=>({arrayBuffer:async()=>bytes.slice(start,end).buffer}),arrayBuffer:async()=>bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength)};
    if(file.kind==='photo')photos.push({id:file.id,blob});
    else {if(!file.metadata||typeof file.metadata!=='object')throw Error('Dokumentmetadaten fehlen');documents.push({id:file.id,blob,metadata:file.metadata});}
   }

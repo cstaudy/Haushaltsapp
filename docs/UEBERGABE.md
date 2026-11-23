@@ -1197,3 +1197,11 @@ Der isolierte Vendorpfad unter `public-demo/vendor/noble-hashes-2.4.0/` enthaelt
 Node: Vendor-Integritaet 3/3 PASS; gesamter Backup-v4-/Security-/Recovery-Lauf 266/266 PASS. Der lokale Servertest liefert die Testseite und `sha2.js` mit 200 und verweigert Traversal mit 404. Der Nutzer bestaetigte manuell in Microsoft Edge 158 drei Browserfaelle als PASS: leere Daten/WebCrypto, Blob-Slices und manipulierte Bytes. Dieser Edge-Nachweis wurde nicht von Codex selbst ausgefuehrt.
 
 Keine produktive Manifestintegration, kein Download und kein Restore. Expo-/Hermes-/native Tests bleiben NOT_RUN; Argon2id bleibt BLOCKED.
+
+## 2026-11-23 - Phase 1.4y: inkrementelle Manifestintegration
+
+Der UMD-Binary-Manifestcodec unterstuetzt einen explizit injizierten lokalen SHA-256-Provider mit `hashMode: 'incremental'` und begrenzten `Blob.slice()`-Lesungen. `exportBrowser()` und `exportEncryptedBrowser()` lehnen den Legacy-Puffermodus ab; bestehende Recovery-/Staging-Aufrufer bleiben ueber den explizit verfuegbaren Legacy-Modus kompatibel.
+
+Die bestehende Fail-closed-Pruefung vor Chunk-Verschluesselung bleibt erhalten. Node-Gesamtlauf: **271/271 PASS**, Exit-Code 0. Der Nutzer bestaetigte manuell in Edge 158 den UMD-Manifest-/ESM-Providerlauf und die WebCrypto-Hashgleichheit mit **2/2 PASS**; Codex hat diesen Browserlauf nicht selbst ausgefuehrt.
+
+Die Hashbildung ist inkrementell, aber `wirePayload()`, Base64-/JSON-Verarbeitung, Chunklisten und Verifikation puffern weiterhin vollstaendig. Expo, Hermes und native Geraete bleiben NOT_RUN; Argon2id bleibt BLOCKED.

@@ -1,0 +1,22 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Backup-v4 Manifest-Provider-Test</title>
+<style>body{font:16px system-ui,sans-serif;max-width:800px;margin:2rem auto}li{margin:.4rem 0}.PASS{color:#087f23;font-weight:700}.FAIL{color:#b00020;font-weight:700}</style>
+<h1>Inkrementeller Backup-v4-Manifest-Provider</h1>
+<p>Nur synthetische Bytes; kein Download, kein Restore und keine App-Integration.</p>
+<p>Browser: <code id="browser"></code></p>
+<ul id="results"></ul>
+<script src="../backup-v4-binary-manifest.js"></script>
+<script type="module">
+import { createBrowserSha256Provider } from '../backup-v4-browser-sha256.mjs';
+const results = document.querySelector('#results');
+document.querySelector('#browser').textContent = navigator.userAgent;
+const add = (name, status, detail) => { const li = document.createElement('li'); li.textContent = `${name}: ${status} (${detail})`; li.className = status; results.append(li); };
+const run = async (name, fn) => { try { add(name, 'PASS', await fn()); } catch (error) { add(name, 'FAIL', String(error)); } };
+const data = new Uint8Array(1025); data.fill(7);
+const source = { type:'image/png', size:data.byteLength, arrayBuffer:async()=>{ throw Error('full source buffer forbidden'); }, slice:(start,end)=>new Blob([data.slice(start,end)],{type:'image/png'}) };
+const provider = createBrowserSha256Provider({chunkSize:17});
+const manifest = BackupV4BinaryManifest.create({crypto:globalThis.crypto,hashProvider:provider,hashMode:'incremental'});
+await run('UMD-Manifest mit ESM-Provider', async()=>{ const result=await manifest.build({photos:[{id:1,blob:source}],documents:[]}); if(result.files[0].size!==1025||result.files[0].sha256.length!==64) throw Error('Manifest unvollstaendig'); return 'Provider explizit initialisiert'; });
+await run('WebCrypto-Hashgleichheit', async()=>{ const expected=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),x=>x.toString(16).padStart(2,'0')).join(''); const actual=(await manifest.build({photos:[{id:1,blob:source}],documents:[]})).files[0].sha256; if(actual!==expected) throw Error('Hashabweichung'); return 'bytegleich'; });
+</script>
