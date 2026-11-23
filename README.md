@@ -40,3 +40,8 @@ SQLite-Integrationstests, bestätigter iPhone-Build, geräteübergreifende Synch
 ## Sicherheit
 
 Keine echten Bank- oder Finanzdaten für Tests verwenden. Keine Passwörter, Tokens oder Umgebungsdateien mit Geheimnissen committen.
+
+
+## Verbindlicher Entwicklungs-Masterplan
+
+Die weitere Entwicklung folgt dem vollständigen [7-Phasen-Masterplan](docs/MASTERPLAN-7-PHASEN.md). PR #43 bleibt Draft; produktive Migrationen, Deployments und Merges nach `main` erfolgen nur nach ausdrücklicher Freigabe.
