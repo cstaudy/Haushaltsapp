@@ -1258,6 +1258,16 @@ Der neue In-Memory-Sink `public-demo/backup-v4-encrypted-chunk-sink.js` verlangt
 
 Die frühere beliebige `authenticateChunk`-Callback-Vertrauensgrenze wurde beseitigt. Der Sink erzwingt selbst `containerCrypto.decrypt()` mit einem nicht exportierbaren AES-256-GCM-Key und vergleicht die entschlüsselten Bytes mit Größe und SHA-256 des Manifests. Manipulierter Ciphertext wird dadurch bereits vor Speicherung von der bestehenden AES-GCM-Authentifizierung abgewiesen. AES-GCM, AAD, SHA-256, Nonces und das Backupformat bleiben unverändert.
 
-Abgedeckt und bestanden: fehlende/doppelte/vertauschte Chunks, Größen-/Hash-/Container-ID-Abweichungen, Schreibfehler, `QuotaExceededError`, Abbruch vor und während des Speicherns, Abschlussfehler, wiederholtes Cleanup, Schreiben nach terminalen Zuständen und Staging-ID-Wiederverwendung. Sinktests **12/12 PASS**; vollständiger Lauf **307/307 PASS**, Exit-Code 0.
+Abgedeckt und bestanden: fehlende/doppelte/vertauschte Chunks, Größen-/Hash-/Container-ID-Abweichungen, Schreibfehler, `QuotaExceededError`, Abbruch vor und während des Speicherns, Abschlussfehler, wiederholtes Cleanup, Schreiben nach terminalen Zuständen und Staging-ID-Wiederverwendung. Sinktests **13/13 PASS**; vollständiger Lauf **308/308 PASS**, Exit-Code 0.
 
 Der Sink ist ausschließlich In-Memory und weist keine Speicheroptimierung nach. Ein späterer persistenter Sink benötigt getrennte Transaktions-, Cleanup-, Quota-, Lock- und Recovery-Regeln. Es gibt keine IndexedDB-/OPFS-Anbindung und keine freigegebene Wiederaufnahme nach Reload. `production_ready: false`; PR #43 bleibt Draft.
+
+## 2026-11-23 - Phase 1.5h: isolierte Zwei-Pass-Sink-Integration
+
+Der neue isolierte Harness `public-demo/backup-v4-sink-two-pass-integration.js` verwendet den bestehenden Async-Chunkadapter und `backup-v4-chunks.js`. Der erste Durchlauf erzeugt ausschließlich das Chunkmanifest. Im zweiten Durchlauf prüft `encryptChunks()` jeden Klartextchunk gegen Index, Größe und SHA-256 des Manifests, verschlüsselt ihn einzeln über die bestehende AES-GCM-Kryptografie und übergibt ihn unmittelbar an `sink.write()`. Der Aufrufer erzeugt keine `encrypted[]`-Gesamtliste.
+
+Der Sink bleibt die Authentifizierungsgrenze: AAD-/Containerbindung, AES-GCM-Tag, Plaintextgröße, SHA-256 und Nonce-Eindeutigkeit werden selbst geprüft. Fehlende, vertauschte oder manipulierte Chunks, Quellenänderungen, falsche Bindungen, Nonce-Kollisionen, Abbruch/Lesefehler im zweiten Durchlauf, Schreib-/Quota-/Abschlussfehler und Cleanup-Szenarien wurden synthetisch abgewiesen. Ein gültiger Container wurde anschließend mit `verifyEncryptedBrowser()` einschließlich künstlicher Foto-, Dokument- und Metadatenreferenzen verifiziert.
+
+Die isolierten Integrationstests bestanden mit **6/6 PASS**; der vollständige verfügbare Backup-v4-/Security-/Recovery-/Hash-Lauf mit dem neuen Harness mit **314/314 PASS**, Exit-Code 0. Die Prüfung lief unter Node und ist kein neuer echter Browser-, Expo-, Hermes- oder Gerätetest.
+
+Der In-Memory-Sink und `assemble()` puffern weiterhin die verschlüsselten Chunks; `verifyEncryptedBrowser()` puffert weiterhin entschlüsselte Nutzdaten. Eine produktive Speicheroptimierung ist nicht nachgewiesen. Es gibt keine produktive Sink-Anbindung, keine IndexedDB-/OPFS-/Dateisystemanbindung und keine freigegebene Wiederaufnahme nach Reload. `production_ready: false`, Argon2id **BLOCKED**, PR #43 bleibt Draft.
