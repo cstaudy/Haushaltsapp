@@ -575,3 +575,95 @@ Testnachweise:
 - Dieser Lauf: **828/828 PASS**.
 
 Im isolierten v4-Vertrag geschützt: Haushalts-Snapshot, Archiv, Fotos, Dokumente, SHA-256-Referenzen, Offline-Outbox und Konfliktjournal. Noch nicht vollständig produktiv angeschlossen sind sichtbarer Browser-Export, nativer Expo-SQLite-Export und Cloud-/Neon-Sync. Ein leerer Cloudbestand darf weiterhin lokale Daten nicht ersetzen.
+
+
+## Phase 1.1 – Technisches Dateninventar 2026-11-23
+
+### Mobile SQLite
+
+Hauptdatenbank: `haushaltsplaner.db`, aktiviert mit `PRAGMA foreign_keys=ON`. Es gibt keine zentrale `PRAGMA user_version`; das Schema wird über `CREATE TABLE IF NOT EXISTS`, `ALTER TABLE` und lazy `ensure...`-Funktionen fortgeschrieben. Das ist für eine spätere versionierte Backup-/Migrationsstrecke relevant.
+
+| Tabelle | Zweck / Schutz | Persistenzstatus |
+|---|---|---|
+| `households` | Haushalte, numerische ID und Name | dauerhaft |
+| `categories` | globale Kategorien und optionale Eltern | dauerhaft; bewusst nicht künstlich haushaltsgebunden |
+| `merchants` | Händlername und Land, eindeutige Kombination | dauerhaft |
+| `entries` | Einnahmen/Ausgaben je Haushalt, Betrag, Datum, Händler, Beschreibung | dauerhaft |
+| `allocations` | Aufteilung einer Buchung auf Kategorien | dauerhaft |
+| `budgets` | Haushaltsbudget je Kategorie und Zeitraum | dauerhaft |
+| `financial_accounts` | manuelle Konten, Saldo, Stichtag, Bankname | dauerhaft |
+| `recurring_costs` | wiederkehrende Kosten und Fälligkeit | dauerhaft |
+| `loans` | Kredite, Restbetrag, Rate, Fälligkeit; spätere Detailspalten | dauerhaft |
+| `settings` | haushaltsbezogene Detailstufe | dauerhaft |
+| `savings_goals`, `savings_deposits` | Sparziele, Einzahlungen und optionale Quellkonten | dauerhaft |
+| `local_documents` | Belegmetadaten, relativer Pfad und optionale Buchungsreferenz | dauerhaft; Originalbytes getrennt |
+| `booking_operation_keys` | haushaltsbezogene Idempotenz für Buchungsoperationen | dauerhaft, synchronisationsrelevant |
+| `account_booking_links` | Verknüpfung Buchung/Konto und Saldoänderung | dauerhaft |
+| `account_transfers` | Umbuchungen zwischen Konten | dauerhaft |
+| `account_balance_adjustments` | Journal für manuelle Saldoänderungen | dauerhaft, auditrelevant |
+| `household_modules` | aktivierte Haushaltsmodule | dauerhaft |
+| `joint_plan`, `joint_plan_budgets` | gemeinsame Planungsanteile und Budgets | dauerhaft |
+
+Ergänzende Schemafunktionen erzeugen bzw. erweitern Tabellen erst bei Nutzung. Diese lazy Tabellen müssen beim Export durch ein tatsächliches Schema-/Inventarprotokoll erfasst werden.
+
+### Mobile Offline- und Konfliktdaten
+
+Separate Datenbank: `haushaltsapp_pending_dev.db`.
+
+| Tabelle / Speicher | Struktur und Zweck | Einordnung |
+|---|---|---|
+| `pending` | `id`/Request-ID, `owner`, `kind`, `household_id`, leerer SQLite-Payload-Platzhalter, `created_at` | dauerhaft bis bestätigt; Outbox-Metadaten |
+| `pending_conflicts` | `request_id`, `owner`, `kind` | dauerhaft bis Konfliktbearbeitung |
+| Expo SecureStore | verschlüsselter Payload je Request-ID sowie `pending_staging_<owner>` | dauerhaft/Recovery-relevant; nicht durch SQLite allein gesichert |
+| Outbox-Replay | Request-ID, Eigentümer, Haushalt, Payload-Signatur und Abhängigkeiten | Synchronisationsmetadaten |
+
+Die SQLite-Outbox und die SecureStore-Payloads müssen gemeinsam inventarisiert und konsistent gesichert werden. Nur die Tabelle ohne SecureStore-Inhalt ist kein vollständiges Backup.
+
+### Browser-Speicher
+
+| Speicher | Daten | Einordnung |
+|---|---|---|
+| localStorage `haushaltsapp-browser-preview-v1` | Haushalts-Demo-Snapshot: Konten, Buchungen, Fixkosten, Kategorien, Transfers, Sparziele, geplante Einnahmen/Budgets, Freigabe-/Historienfelder | dauerhaft |
+| localStorage `...-previous` | vorheriger Snapshot für Rückgängig-/Rollback | dauerhaft solange vorhanden; Wiederherstellungsschutz |
+| localStorage `...-receipt-archive` | Belegmetadaten ohne aktive Buchung | dauerhaft |
+| IndexedDB `haushaltsapp-demo-receipts-v1`, Store `images` | Originalfotos als Blob | dauerhaft |
+| IndexedDB `haushaltsapp-demo-statement-docs-v1`, Store `documents` | CSV-/Text-/Dokumentdateien und Metadaten | dauerhaft |
+| IndexedDB `haushaltsapp-demo-restore-journal-v1/v2`, Store `journal` | offene Restore-/Recovery-Journale | temporär-operativ, bei offenem Vorgang sicherheitsrelevant |
+| IndexedDB `haushaltsapp-demo-binary-staging-v2`, Store `staged` | staged Binärdaten vor Commit | temporär-operativ, bis Commit/Recovery abgeschlossen |
+
+Der sichtbare Export v3 deckt den Haushalts-Snapshot, Archiv und optional Fotos ab. Die Dokument-IndexedDB, Offline-Outbox und Konfliktinformationen sind dort nicht nachgewiesen integriert.
+
+### Backend-SQLite
+
+Datei: `backend/dev.sqlite` beziehungsweise `DB_PATH`. Tabellen:
+
+- `users`, `sessions`: Benutzer, Passwort-Hash, Sitzungs-Hash und Ablaufzeit.
+- `households`, `members`, `invitations`: Haushalte, Rollen, Einladungen und Token-Hashes.
+- `personal_entries`: private Buchungen nach Eigentümer.
+- `household_entries`: gemeinsame Buchungen mit Haushalt, Erfasser und Sichtbarkeit.
+- `request_dedup`: Benutzer-/Request-ID, Payload-Hash und Ergebnis-ID zur Idempotenz.
+- `shared_bookings_v1`: Erfasser, Zahler, Betrag, Datum, Aufteilung und Versionsnummer.
+- `shared_booking_approvals_v1`: Freigaben je Buchungsversion.
+- `shared_request_dedup_v1`: Idempotenz für Shared-Finance-Anfragen.
+
+Backend-Sitzungen, Passwort-Hashes, Rollen, Freigaben, Versionsstände und Idempotenzschlüssel sind für eine konsistente Sicherung relevant; Sitzungstokens selbst dürfen nicht als exportierbare Nutzdaten behandelt werden.
+
+### Konsistenzgruppen beim Export/Restore
+
+1. Haushalts-Snapshot, Haushaltsarchiv und zugehörige Metadaten.
+2. Foto-/Dokumentmetadaten und Originalbytes einschließlich SHA-256 und relativer Pfade.
+3. Mobile Outbox-Tabelle, SecureStore-Payloads, Stagingmarker und Konfliktzeilen.
+4. Buchungen, Aufteilungen, Kontoverknüpfungen, Umbuchungen und Saldojournal.
+5. Sparziele und Einzahlungen einschließlich Quellkonto-Referenzen.
+6. Backend-Mitgliedschaften, Rollen, Buchungsversionen, Freigaben und Idempotenzprotokolle.
+
+Recovery-Journal und Staging sind keine fachlichen Clouddaten, müssen während eines laufenden Restore aber vor jedem Schreiben gesichert und nach erfolgreichem Commit kontrolliert bereinigt werden. Bei offenem Journal darf kein neuer Restore beginnen.
+
+### Abdeckung und offene Lücken
+
+- **Dauerhaft zu sichern:** alle oben genannten fachlichen Tabellen, Browserdaten, Belegbytes, Outbox-Payloads, Konflikte, Idempotenz- und Versionsinformationen.
+- **Nur temporär-operativ:** Recovery-Journal, Binary-Staging und laufende Locks; diese müssen für Wiederanlauf/rollback erhalten, aber nicht als fachlicher Bestand migriert werden.
+- **Noch nicht vollständig integriert:** v4-Gesamtexport in `public-demo/index.html`, Dokument-IndexedDB im sichtbaren Export, native SQLite-/SecureStore-Exportadapter, Backend-Exportadapter und vollständige Provenienzprüfung.
+- **Versionsrisiko:** Mobile SQLite besitzt keine zentrale Schema-Version; mehrere Tabellen werden lazy erzeugt oder erweitert. Ein zukünftiger Export muss deshalb Schemafingerprint und vorhandene Tabellen/Spalten mitschreiben.
+
+Status dieses Arbeitspakets: **Inventar dokumentiert, keine neue Implementierung, keine produktiven Daten verändert. Phase 1 bleibt offen.**
