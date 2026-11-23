@@ -1258,3 +1258,10 @@ Recovery-Journal und Staging sind keine fachlichen Clouddaten, müssen während 
 - **Versionsrisiko:** Mobile SQLite besitzt keine zentrale Schema-Version; mehrere Tabellen werden lazy erzeugt oder erweitert. Ein zukünftiger Export muss deshalb Schemafingerprint und vorhandene Tabellen/Spalten mitschreiben.
 
 Status dieses Arbeitspakets: **Inventar dokumentiert, keine neue Implementierung, keine produktiven Daten verändert. Phase 1 bleibt offen.**
+
+
+## Phase 1.2 – Backup-v4-Spezifikation 2026-11-23
+
+Die technische Spezifikation liegt in [docs/BACKUP-V4-SPEZIFIKATION.md](BACKUP-V4-SPEZIFIKATION.md). Sie definiert einen einheitlichen, versionierten Container mit getrennten Quellenbereichen für Browser, Mobile und Backend, vollständigem Manifest, Schemafingerprint, Outbox-/Konfliktinventar, v3-Kompatibilitätsregeln, fail-closed-Validierung, Rollback und Schlüsselanforderungen.
+
+Status: **Spezifikation erstellt, noch nicht implementiert oder abgenommen.** Es wurden keine Export-/Importfunktionen, Migrationen oder produktiven Daten geändert. Nächster Schritt nach Freigabe: technische Export-Inventarisierung gegen diese Spezifikation.
