@@ -1293,3 +1293,10 @@ Teststatus: Kryptografie 7/7 PASS, Browser/Security/Recovery 502/502 PASS, Mobil
 Die Prüfung mehrerer Argon2id-Kandidaten ergab keine für die aktuelle Expo-SDK-54-/React-Native-Konfiguration verifiziert freigabefähige Bibliothek. Argon2id bleibt BLOCKED; es wurde keine Abhängigkeit installiert und keine Eigenimplementierung begonnen.
 
 Dokumentiert sind ein explizit versionierter PBKDF2-HMAC-SHA-256-Fallback mit harten Parametergrenzen sowie ein späteres manifestgebundenes Chunk-Konzept für Backups über 64 MiB. Dieses Arbeitspaket enthält ausschließlich Architekturentscheidungen; keine neue Kryptografie-, Export- oder UI-Implementierung.
+
+
+## Phase 1.4d – Isolierte Chunk-Verschlüsselung 2026-11-23
+
+Die bestehende AES-256-GCM-Komponente wurde um authentifizierte Chunk-AAD erweitert; ein isolierter Streaming-Chunkmechanismus prüft Größenlimits, Hashes, Reihenfolge, Vollständigkeit und Nonce-Eindeutigkeit. Entschlüsselung erfolgt ausschließlich in einen Staging-Sink und committen erst nach vollständiger Prüfung. Keine sichtbare UI, kein Download, kein produktiver Restore und keine Änderung am v3-Export.
+
+Teststatus: Chunk-/Crypto-Fokus 12/12 PASS, Browser/Security/Recovery 507/507 PASS, Mobile/SQLite 259/259 PASS, Backend 27/27 PASS; Gesamt 793/793 PASS. Argon2id bleibt BLOCKED. Phase 1 bleibt offen.
