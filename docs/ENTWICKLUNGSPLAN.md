@@ -1224,3 +1224,11 @@ Status: Browserhash-/IndexedDB-Test **BLOCKED/NOT_RUN**. Es wurde kein Browser-P
 - Die bestehende AES-GCM-Funktion erzeugt weiterhin Nonces und AAD unverändert. Identische Eingaben erzeugen dasselbe Chunkmanifest und dieselben AAD-Bindungen; die Nonces bleiben pro Verschlüsselung zufällig.
 - Adaptertests: **8/8 PASS**; vollständiger verfügbarer Backup-v4-/Security-/Recovery-Lauf: **288/288 PASS**, Exit-Code 0. Syntaxprüfungen mit `node --check` bestanden.
 - Speichergrenze: Der Adapter hält nur den aktuellen Klartextchunk und kleine Zusammenführungsdaten. `encrypted[]` sammelt weiterhin alle verschlüsselten Chunks; vollständige Streamingfähigkeit ist daher nicht erreicht. `production_ready: false` bleibt bestehen.
+## Phase 1.5c - Isolierter Streaming-End-to-End-Nachweis (2026-11-23)
+
+- `tests/backup-v4-streaming-e2e.test.cjs` verbindet ausschließlich im Testharness den kanonischen Streaming-Serializer, den Async-Chunk-Adapter, den inkrementellen Manifestprovider, die bestehende AES-GCM-Schicht und `verifyEncryptedBrowser()`.
+- Der Streamingpfad erzeugt seine Bytes ausschließlich über `serializer.serialize(snapshot)` und verarbeitet die Quelle in zwei Durchläufen. Der bisherige vollpuffernde Export wird nur in `fullPayloadBytes()` als Bytevergleichsoracle verwendet.
+- Der synthetische Positivfall umfasst zwei Fotos mit insgesamt 9 MiB und ein Dokument. Payloadbytes und Chunkmanifest sind bytegleich zum bisherigen Export; Fotos, Dokumentbytes und Metadaten stimmen nach bestehender Verifikation überein.
+- Spezifische Negativassertions prüfen Manifestabweichungen, fehlende Payloaddateien, Abbruch, Lesefehler, wiederverwendete Async-Quellen, Chunkmanifestbindung, Ciphertextauthentifizierung und falsche Containerbindung. Kein fehlerhafter Container wird zurückgegeben.
+- E2E-Harness: **4/4 PASS**. Vollständiger verfügbarer Backup-v4-/Security-/Recovery-Lauf einschließlich Harness: **292/292 PASS**, Exit-Code 0. `node --check` bestanden.
+- Speichergrenze: Der Referenzoracle und die Verifikation erzeugen absichtlich vollständige Testpuffer. Im Streamingpfad bleiben `encrypted[]`, Containerassemblierung und die bestehende vollpuffernde Verifikation bestehen. Es wurde keine produktive Streamingintegration vorgenommen; `production_ready: false` bleibt bestehen.

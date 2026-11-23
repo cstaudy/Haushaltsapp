@@ -1224,3 +1224,12 @@ Die Bytequelle muss pro Durchlauf eine frische Async-Quelle liefern. Ein wiederv
 Synthetisch geprüft wurden leere und kleine Payloads, Chunkgrenzen, mehrere Chunks, gleiche Größe mit geänderten Bytes, Längenänderungen, fehlende/vertauschte Quellen, Abbruch, Lesefehler und Chunklimits. Adaptertests: **8/8 PASS**. Gesamter verfügbarer Backup-v4-/Security-/Recovery-Lauf: **288/288 PASS**, Exit-Code 0. `node --check` für Adapter und Tests: PASS.
 
 Die bestehenden AES-GCM-Nonces und AAD-Bindungen bleiben unverändert. Der Adapter puffert nur den aktuellen Klartextchunk; `encrypted[]` hält weiterhin alle verschlüsselten Chunks. Deshalb ist die Gesamtpipeline weiterhin nicht vollständig streamingfähig. Expo-/Hermes-/native Tests bleiben NOT_RUN; Argon2id bleibt BLOCKED; PR #43 bleibt Draft.
+## 2026-11-23 - Phase 1.5c: isolierter Streaming-End-to-End-Nachweis
+
+Der neue Test `tests/backup-v4-streaming-e2e.test.cjs` verbindet Serializer und Async-Chunk-Adapter ausschließlich isoliert. Der Test initialisiert den inkrementellen SHA-256-Provider ausdrücklich und verwendet die bestehenden AES-GCM-, Chunk- und Browser-Verifikationsmodule.
+
+Der große Positivfall erzeugt die Streamingbytes aus `serializer.serialize(snapshot)` in zwei Durchläufen. Der bisherige `exportEncryptedBrowser()`-Pfad wird nur über `fullPayloadBytes()` als Referenzoracle verwendet. Beide Payloads und Chunkmanifeste sind bytegleich; bestehende Verifikation bestätigt Binärdaten, Hashes und Dokumentmetadaten.
+
+Die Negativtests erwarten spezifische Fehler für Manifestabweichungen, fehlende Payloaddateien, Abbruch, Lesefehler, wiederverwendete Async-Quellen, Chunkmanifestbindung, Ciphertextauthentifizierung und falsche Containerbindung. E2E: **4/4 PASS**. Gesamter Backup-v4-/Security-/Recovery-Lauf: **292/292 PASS**, Exit-Code 0. `node --check`: PASS.
+
+Die Testreferenz und die Verifikation puffern absichtlich vollständige Daten. Im isolierten Streamingpfad halten `encrypted[]` und `assemble()` weiterhin alle verschlüsselten Chunks; auch die bestehende Verifikation bleibt vollpuffernd. Daher keine Produktionsfreigabe, keine UI-/Download-/Restore-Anbindung, Expo-/Hermes-/native Tests bleiben NOT_RUN und Argon2id BLOCKED.
