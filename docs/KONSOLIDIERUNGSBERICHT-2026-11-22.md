@@ -478,3 +478,14 @@ backend/server.js bindet die Shared-Finance-Routen jetzt optional hinter SHARED_
 HTTP-Test mit zwei synthetischen Personen: Registrierung, Sitzung, Haushaltseinladung, Beitritt, gemeinsame Buchung, beidseitige Freigabe, Auswertung und stale-version rejection PASS.
 
 Teststatus: Mobile 259/259 PASS, Backend 26/26 PASS, Browser/Security/Recovery 485/485 PASS, Gesamt 770/770 PASS; alle Exit 0. mobile/App.js ist noch nicht an diese HTTP-Routen angeschlossen. Expo/native Gerätetests bleiben BLOCKED/NOT_RUN.
+
+
+## Phase-2-Mobileintegration 2026-11-23
+
+Die bestehende mobile Haushaltsnavigation lädt jetzt SharedFinancePanel innerhalb der bereits vorhandenen Haushaltsansicht. householdApi.js besitzt dafür Methoden für Erfassung, Freigabe, Korrektur und Summary. Die Oberfläche zeigt Erfasser-/Zahlerkontext, verlangt explizite Freigaben, erlaubt eine versionierte Korrektur und zeigt nur freigegebene gemeinsame Summen. Private Einträge werden nicht in diese Summary übernommen.
+
+Lade-/Busy-Zustand, fehlende Verbindung, 401-Sitzungsablauf, 403-Rechteentzug und 409-Versionskonflikt werden angezeigt; der bestehende Reload-/Sessionpfad bleibt maßgeblich. Die UI verwendet keine clientseitige actorId für die Serveridentität.
+
+Tests: Mobile 259/259 PASS (Exit 0), Backend 26/26 PASS (Exit 0), Browser/Security/Recovery 485/485 PASS (Exit 0), Gesamt 770/770 PASS.
+
+Native Expo-/Metro-/SQLite-/Android-/iOS-Tests und ein echter UI-Lauf mit zwei Geräten bleiben BLOCKED/NOT_RUN. Das Backend-Flag SHARED_FINANCE_EXPERIMENTAL bleibt standardmäßig deaktiviert.
