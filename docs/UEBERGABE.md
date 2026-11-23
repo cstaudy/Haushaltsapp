@@ -1183,3 +1183,9 @@ Checkout: **BLOCKED**. Der angegebene Projektpfad war nicht erreichbar; die temp
 Browser: Microsoft Edge `158.0.4370.33` ist installiert. Der isolierte lokale HTTP-Testserver startete, aber Edge headless erreichte die Testseite nicht: erster Lauf mit `GPU process isn't usable` beendet; der gezielte softwarebasierte Lauf sowie ein separater Smoke-Test lieferten keinen DOM-Abschluss im Zeitlimit. Deshalb sind Browserhash, WebCrypto-Vergleich und isolierte IndexedDB **BLOCKED/NOT_RUN**.
 
 Es wurden keine Browserpakete oder Systemkomponenten installiert. Der produktive Binary-Manifestpfad, das Backupformat, der v3-Export/Import und @noble/hashes im Produktionscode bleiben unveraendert. Fuer den naechsten Versuch benoetigt die Umgebung einen erreichbaren Checkout und eine funktionierende interaktive oder headless Chromium-/Edge-Laufzeit.
+
+## 2026-11-23 - Phase 1.4t: fail-closed Konsistenz vor verschluesselter Rueckgabe
+
+Die isolierte Korrektur in `public-demo/backup-v4-browser-export.js` verifiziert die serialisierten Payloadbytes vor der AES-Chunk-Erzeugung erneut mit dem vorhandenen Binary-Manifest. Mutable-Source-, Groessen-, Tausch-, Lesefehler- und Leerdateifaelle werden abgewiesen; ein inkonsistenter Container wird nicht zurueckgegeben. Die vorhandenen Snapshot-Referenzen bleiben erhalten.
+
+Nachweis: 38/38 gezielte Tests PASS und 263/263 Backup-v4-/Security-/Recovery-Tests PASS, Exit-Code 0. Die erneute Verifikation erzeugt temporaere Byte-/Verifikationsobjekte und beseitigt keine bestehenden Vollpufferungen. Daher bleibt der Export nicht streamingfaehig und `production_ready: false`.

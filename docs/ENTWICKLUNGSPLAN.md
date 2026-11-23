@@ -1184,3 +1184,10 @@ Der angegebene VS-Code-Pfad ist nicht erreichbar und enthaelt keinen `.git`-Chec
 Microsoft Edge ist lokal vorhanden: `Microsoft Edge 158.0.4370.33`. Ein isolierter lokaler HTTP-Testserver und eine synthetische Hash-/IndexedDB-Testseite wurden vorbereitet, aber der echte Browserlauf konnte nicht abgeschlossen werden. Der erste headless Start brach vor dem Seitentest mit `GPU process isn't usable` ab. Ein gezielter softwarebasierter/in-process-GPU-Lauf und ein Smoke-Test lieferten innerhalb des Zeitlimits keinen DOM-Abschluss.
 
 Status: Browserhash-/IndexedDB-Test **BLOCKED/NOT_RUN**. Es wurde kein Browser-PASS behauptet. Keine Installation zusaetzlicher Browserpakete, kein Deployment und keine Manifestintegration. Naechste Voraussetzung ist eine interaktiv oder headless nutzbare Edge-/Chromium-Umgebung ohne die lokale GPU-/Prozessinitialisierungsblockade sowie ein vollstaendiger Git-Checkout. `production_ready` bleibt `false`.
+
+## Phase 1.4t - Fail-closed-Konsistenzpruefung vor verschluesselter Rueckgabe (2026-11-23)
+
+- `exportEncryptedBrowser()` verifiziert die tatsaechlich serialisierten Foto- und Dokumentbytes vor der Chunk-Erzeugung erneut gegen das bestehende Binary-Manifest.
+- Abweichende Bytes, Groessen, IDs, Reihenfolgen, Dokumentmetadaten, fehlende Dateien und Lesefehler brechen den Export ohne Container-Rueckgabe ab. Das Backupformat und der sichtbare v3-Pfad bleiben unveraendert.
+- Regressionen: gezielt 38/38 PASS; gesamter lokaler Backup-v4-/Security-/Recovery-Lauf 263/263 PASS, jeweils Exit 0.
+- Speichergrenze: Die zweite Verifikation dekodiert den Payload erneut und baut temporaere Verifikationsgruppen auf. Die Pipeline puffert weiterhin Snapshots, Blobbytes, Base64-JSON und Chunks; `production_ready: false` bleibt bestehen.
