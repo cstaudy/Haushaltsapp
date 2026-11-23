@@ -185,3 +185,10 @@ Der versionierte Backend-Persistenzbaustein für gemeinsame Buchungen ist als is
 ## Phase-2-Fortschritt – autoritative Backend-Integration 2026-11-23
 
 Die isolierte Backend-Schicht für gemeinsame Haushalte nutzt jetzt serverseitig aufgelöste Mitgliedschaften und versionsgebundene Freigaben. Veraltete Freigaben werden bei Korrekturen verworfen und nicht in Auswertungen gezählt. Die HTTP-/App-Verkabelung und native Abnahme bleiben offen; keine produktive Migration oder Synchronisierung wurde aktiviert. Teststand: 259 mobile, 25 backend und 485 browser tests PASS, gesamt 769.
+
+
+## Phase 2 – authentifizierte HTTP-Anbindung (23.11.2026)
+
+Neu: optionale Shared-Finance-Routen in backend/server.js unter SHARED_FINANCE_EXPERIMENTAL=1. Bearer-Sitzungen bestimmen die Identität; serverseitige members bestimmen die Berechtigungen. Gemeinsame Erfassung, Freigaben, Korrekturen, Auswertungen und Versionskonflikte sind über lokale synthetische HTTP-Tests geprüft.
+
+PASS: Mobile 259/259, Backend 26/26, Browser/Security/Recovery 485/485, gesamt 770/770. Noch offen: mobile/App.js/UI-Anbindung, produktionsreife Migration, Expo/Android/iOS und Zwei-Geräte-Abnahme. PR bleibt Draft.
