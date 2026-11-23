@@ -389,3 +389,42 @@ Abnahme setzt zusätzlich voraus:
 - Browser- und Expo-Speicherlimits für große entschlüsselte Puffer sind noch nicht auf echten Geräten gemessen.
 - Chunking erhöht Journal-, Speicher- und Rollbackkomplexität.
 - Diese Änderung ist ausschließlich Spezifikation: keine neue KDF-, Chunk- oder Exportimplementierung.
+
+
+## Phase 1.4g – Inkrementelle SHA-256-Prüfung 2026-11-23
+
+### Befund im bestehenden Code
+
+`public-demo/backup-v4-binary-manifest.js` verwendet derzeit `crypto.subtle.digest('SHA-256', buffer)`. Dafür wird je Foto oder Dokument der vollständige `arrayBuffer()` geladen. Die Blob-Slice-Lesepfade aus Phase 1.4f werden vom Binary-Manifest noch nicht verwendet. Auch der Browser-Exportkern hält für die JSON-Nutzlast vollständige Daten im Speicher.
+
+### Bibliotheksprüfung
+
+- **WebCrypto `subtle.digest()`**: bereits vorhanden, etabliert und browserkompatibel, aber keine inkrementelle Update-API.
+- **`@noble/hashes` 2.4.0**: geeigneter Kandidat für `sha256.create().update(chunk).digest()`; MIT-Lizenz, laut Projektdokumentation auditiert, geringe Abhängigkeiten und Browser-/React-Native-Unterstützung. React-Native kann eine `getRandomValues`-Polyfill-Anforderung haben. Die Dependency ist nicht installiert und ihre Expo-SDK-54-Kompatibilität ist im Projekt nicht verifiziert.
+- **`hash-wasm` 4.13.0**: bietet `createSHA256()`, Browser-WASM und MIT-Lizenz. Die zusätzliche WASM-/Bundler-/Hermes-Komplexität und die fehlende Expo-SDK-54-Abnahme sprechen gegen eine ungeprüfte Aufnahme.
+
+### Entscheidung
+
+Die Implementierung wird an dieser Stelle **BLOCKED**. Es wird keine eigene SHA-256-Implementierung und keine ungeprüfte Dependency hinzugefügt. Empfohlener nächster Schritt nach separater Freigabe:
+
+1. `@noble/hashes` 2.4.0 isoliert in einer Testumgebung installieren;
+2. Lizenz, Lockfile, Provenienz und Paketdiff prüfen;
+3. Browser-/Expo-Bundle- und Hermes-Kompatibilität testen;
+4. gegen bestehende WebCrypto-SHA-256-Testvektoren bytegenau vergleichen;
+5. erst danach den Binary-Manifest-Pfad auf inkrementelle Updates umstellen.
+
+### Speicherbefund
+
+Ohne diese Dependency bleibt die bestehende Datei-Hashbildung vollständig puffert. Der Blob-Slice-Adapter selbst benötigt nur den aktuellen Slice und temporäre Readerdaten; die gesamte Exportpipeline ist dadurch jedoch nicht streamingfähig. Es wird kein konstanter Gesamtspeicherbedarf behauptet.
+
+### Abnahmekriterien für die spätere Umsetzung
+
+- identische SHA-256-Werte für kleine, große und Chunkgrenzdateien;
+- keine vollständige Datei-ArrayBuffer-Allokation nur zur Hashbildung;
+- Abbruch, Lesefehler und Byteänderung fail-closed;
+- Hashbildung aus derselben konsistenten Dateiquelle wie die spätere Verschlüsselung;
+- keine Änderung der bestehenden Hashsemantik oder des Backupformats;
+- Browser-/Expo-/Hermes-Testnachweise und Dependency-Provenienz;
+- vollständige Regression ohne v3-Änderung.
+
+In diesem Arbeitspaket wurden keine Codeänderungen, Dependency-Installationen oder Tests vorgenommen. Argon2id bleibt BLOCKED.
