@@ -554,3 +554,24 @@ Die isolierten v4-Module prüfen zusätzlich SHA-256-Manifeste, Dokumentmetadate
 - Neon-Schema, Verschlüsselungs-/Schlüsselkonzept und privater Belegspeicher sind noch nicht implementiert.
 - Es gibt keinen Nachweis, dass ein leerer Cloudbestand im produktiven Sync bereits durch einen Non-empty-/provenance-Gate blockiert wird; deshalb darf noch kein Cloud-Sync aktiviert werden.
 - Automatische Migration, produktive Datenänderung und Deployment wurden nicht ausgeführt.
+
+
+## Backup-v4-Gesamtvertrag und Restore-Integration 2026-11-23
+
+Neu ergänzt:
+
+- `public-demo/backup-v4-contract.js` definiert den fail-closed Vertrag `haushaltsapp-demo-backup-v4`, Version 4.
+- Der Vertrag umfasst Haushalts-Snapshot, Belegarchiv, Foto- und Dokumentreferenzen mit SHA-256, Offline-Outbox und Konfliktjournal.
+- Doppelte Referenzen, unbekannte Versionen, fehlende Inventare, ungültige IDs und unvollständige Outbox-/Konfliktzeilen werden vor einem Restore abgewiesen.
+- `public-demo/backup-v4-restore.js` verarbeitet optional Outbox und Konfliktjournal zusätzlich zu Fotos, Dokumenten und Haushaltsdaten. Die bisherige Drei-Store-Schnittstelle bleibt kompatibel.
+- Alle Stores werden vor dem ersten Schreiben gesichert; Fehler führen zur Rücksetzung der bereits geschriebenen Stores.
+
+Testnachweise:
+
+- Fokussierte v4-Suite: **PASS 53/53**, Exit 0.
+- Mobile/SQLite: **PASS 259/259**, Exit 0.
+- Backend: **PASS 27/27**, Exit 0.
+- Browser/Security/Recovery: **PASS 489/489**, Exit 0.
+- Dieser Lauf: **828/828 PASS**.
+
+Im isolierten v4-Vertrag geschützt: Haushalts-Snapshot, Archiv, Fotos, Dokumente, SHA-256-Referenzen, Offline-Outbox und Konfliktjournal. Noch nicht vollständig produktiv angeschlossen sind sichtbarer Browser-Export, nativer Expo-SQLite-Export und Cloud-/Neon-Sync. Ein leerer Cloudbestand darf weiterhin lokale Daten nicht ersetzen.
