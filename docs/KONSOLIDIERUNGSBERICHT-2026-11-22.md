@@ -469,3 +469,12 @@ Sicher integriert und isoliert getestet:
 Tests: Mobile 259/259 PASS (Exit 0), Backend 25/25 PASS (Exit 0), Browser/Security/Recovery 485/485 PASS (Exit 0), Gesamt 769/769 PASS.
 
 Grenze: Der Endpoint-Adapter ist isoliert testbar, aber noch nicht in den laufenden HTTP-Server oder mobile/App.js verdrahtet. Es wurde keine produktive Migration ausgeführt. Expo, native SQLite, Android/iOS und echte Zwei-Geräte-Synchronisierung bleiben NOT_RUN/BLOCKED.
+
+
+## Phase-2-HTTP-Integration 2026-11-23
+
+backend/server.js bindet die Shared-Finance-Routen jetzt optional hinter SHARED_FINANCE_EXPERIMENTAL=1 ein. Die Identität kommt ausschließlich aus der bestehenden Bearer-Sitzung. Die Membership-Auflösung liest serverseitig members; Clientfelder wie actorId oder Mitgliederlisten werden nicht verwendet. Routen: gemeinsame Erfassung, Freigabe, Korrektur und Auswertung. Die experimentelle Schicht nutzt ausschließlich eine isolierte V1-Testmigration und ist standardmäßig deaktiviert.
+
+HTTP-Test mit zwei synthetischen Personen: Registrierung, Sitzung, Haushaltseinladung, Beitritt, gemeinsame Buchung, beidseitige Freigabe, Auswertung und stale-version rejection PASS.
+
+Teststatus: Mobile 259/259 PASS, Backend 26/26 PASS, Browser/Security/Recovery 485/485 PASS, Gesamt 770/770 PASS; alle Exit 0. mobile/App.js ist noch nicht an diese HTTP-Routen angeschlossen. Expo/native Gerätetests bleiben BLOCKED/NOT_RUN.
