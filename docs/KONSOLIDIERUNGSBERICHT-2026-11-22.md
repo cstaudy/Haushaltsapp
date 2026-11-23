@@ -489,3 +489,14 @@ Lade-/Busy-Zustand, fehlende Verbindung, 401-Sitzungsablauf, 403-Rechteentzug un
 Tests: Mobile 259/259 PASS (Exit 0), Backend 26/26 PASS (Exit 0), Browser/Security/Recovery 485/485 PASS (Exit 0), Gesamt 770/770 PASS.
 
 Native Expo-/Metro-/SQLite-/Android-/iOS-Tests und ein echter UI-Lauf mit zwei Geräten bleiben BLOCKED/NOT_RUN. Das Backend-Flag SHARED_FINANCE_EXPERIMENTAL bleibt standardmäßig deaktiviert.
+
+
+## Phase-2-End-to-End-Prüfung und Kostenaufteilung 2026-11-23
+
+Die freiwillige Kostenaufteilung ist jetzt nicht nur Vertragslogik: SharedFinancePanel erfasst bei zwei Mitgliedern Prozentanteile, der Endpoint validiert exakt 100 %, shared-finance-store persistiert die Aufteilung und die gemeinsame Summary zeigt sie erst nach vollständiger beidseitiger Freigabe.
+
+Der isolierte HTTP-Ablauf mit zwei synthetischen Personen umfasst Registrierung/Login, Haushaltserstellung, Einladung/Beitritt, gemeinsame Erfassung mit Zahler, Freigaben, Aufteilung, Summary und stale-version rejection. Private Einträge bleiben außerhalb der gemeinsamen Summary. Sitzungs-/Rechtefehler und Versionskonflikte werden als Fehlerzustände behandelt.
+
+Testnachweis: Mobile/SQLite 259/259 PASS (Exit 0), Backend 27/27 PASS (Exit 0), Browser/Security/Recovery 485/485 PASS (Exit 0), gesamt 771/771 PASS.
+
+BLOCKED/NOT_RUN: echter mobiler Bildschirm-/Expo-Lauf, native SQLite, Android/iOS, Offline-UI mit realem Gerät und Zwei-Geräte-Abnahme. Das experimentelle Backend-Flag wurde ausschließlich im isolierten HTTP-Test aktiviert und bleibt standardmäßig deaktiviert.
