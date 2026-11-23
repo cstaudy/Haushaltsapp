@@ -292,3 +292,100 @@ Alle Negativtests müssen nachweisen, dass vor dem ersten produktiven Schreiben 
 - Native SecureStore-Limits und Biometrie-/Neuinstallationsverhalten benötigen echte Geräteabnahme.
 - Kanonische SQLite-Serialisierung und Fingerprint müssen vor Implementierung gegen reale synthetische Daten mit BLOBs und NULLs testweise spezifiziert werden.
 - Verschlüsselung, Export und Import sind weiterhin **nicht implementiert**.
+
+
+## 12. Phase 1.4c – Schlüsselableitung und Größenkonzept 2026-11-23
+
+### 12.1 Bibliotheksprüfung
+
+Geprüfte Kandidaten:
+
+1. **argon2id (openpgpjs / npm)**: Browser-/Node-WASM, bundlerabhängig; die Paketveröffentlichung ist nicht als Expo-/Hermes-/iOS-/Android-Lösung verifiziert. Für den aktuellen Expo-SDK-54-Stand daher nicht freigegeben.
+2. **argon2-rn / mayavolt/argon2-rn**: native iOS-/Android-Wrapper, dokumentiert für React Native 0.71.8. Die bestehende App verwendet Expo SDK 54 und React Native 0.81.5; direkte Kompatibilität, Wartung und Expo-Prebuild sind nicht nachgewiesen.
+3. **@sonnetstationsolutions/expo-argon2**: dokumentierte Unterstützung ab Expo SDK 56 / React Native 0.85. Die App ist auf Expo SDK 54; kein Upgrade und keine Installation sind für dieses Arbeitspaket zulässig.
+4. **react-native-quick-crypto**: native Crypto-Polyfill mit zusätzlicher Prebuild-/Native-Konfiguration; keine bereits geprüfte Argon2id-Integration im Projekt.
+
+Ergebnis: **Argon2id bleibt BLOCKED**. Es wird keine Eigenimplementierung, kein WASM-Bundle und kein Paketwechsel ohne separate Freigabe, Dependency-Prüfung und reale iOS-/Android-Abnahme vorgenommen. Die RFC- und OWASP-Empfehlungen bestätigen Argon2id als Zielverfahren; sie ersetzen jedoch keine geprüfte Laufzeitintegration.
+
+### 12.2 PBKDF2-Kompatibilitätsprofil
+
+PBKDF2-HMAC-SHA-256 wird nur als expliziter, versionierter Fallback für Plattformen zugelassen, auf denen Argon2id nachweislich nicht verfügbar ist. Es ist keine stillschweigende Herabstufung.
+
+Verbindliches Profil:
+
+- `kdf_id: pbkdf2-hmac-sha256-v1`
+- zufälliges Salt: mindestens 16 Byte, empfohlen 32 Byte
+- 600.000 Iterationen als Mindestwert des Profils
+- Ausgabe: 32 Byte für AES-256
+- Parameter im verschlüsselten Container und in AAD authentifizieren
+- harte Grenzen: Iterationen mindestens 600.000 und höchstens 2.000.000; Salt 16–64 Byte; Passwort-Eingabe maximal 1 MiB UTF-8
+- untrusted Parameter außerhalb dieser Grenzen werden vor KDF-Ausführung abgewiesen
+- Implementierung ausschließlich über etablierte WebCrypto-/native APIs; keine eigene PBKDF2-Schleife
+- Profilwechsel erzeugt `pbkdf2-hmac-sha256-v2`; alte Profile werden nicht still verändert
+
+Die 600.000-Iterationsempfehlung folgt der aktuellen OWASP-Leitlinie für PBKDF2-HMAC-SHA-256. [OWASP Password Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) Der WebCrypto-Vertrag verlangt einen zufälligen Salt und eine bewusst kostenintensive Iterationszahl. [MDN PBKDF2](https://developer.mozilla.org/en-US/docs/Web/API/Pbkdf2Params)
+
+Der Fallback darf erst implementiert werden, wenn pro Zielplattform ein Laufzeit-Benchmark, ein Abbruch-/Timeoutkonzept und eine Review der Gerätespeichergrenzen vorliegen.
+
+### 12.3 Entschlüsselung auf einem neuen Gerät
+
+1. Das Backup enthält keine SecureStore-Geräteschlüssel.
+2. Der Nutzer übergibt Passwort oder separat verwahrten Recovery-Key über einen flüchtigen Eingabepfad.
+3. KDF-Profil, Salt und Parameter werden gelesen, gegen die harten Grenzen geprüft und daraus ein temporärer AES-Schlüssel abgeleitet.
+4. GCM-AAD und Tag werden vor jeder Datenverarbeitung geprüft.
+5. Erst nach erfolgreicher vollständiger Authentifizierung wird der Inhalt in einen isolierten Stagingbereich entschlüsselt.
+6. Nach manueller/technischer Abnahme erzeugt das neue Gerät einen eigenen Geräteschlüssel in SecureStore und verwirft den temporären Entschlüsselungsschlüssel.
+7. Passwort, Recovery-Key, temporärer Schlüssel und Klartextpuffer werden nicht persistiert oder protokolliert.
+
+Passwortverlust bleibt endgültig: Ohne Passwort oder Recovery-Key kein Restore. SecureStore-Schlüssel des alten Geräts werden weder exportiert noch importiert.
+
+### 12.4 Chunk-Konzept für große Backups
+
+Das bestehende 64-MiB-Limit bleibt für den Einzelcontainer erhalten. Größere Backups werden später als **manifestgebundene, unabhängig authentifizierte Chunks** verarbeitet:
+
+- maximal 8 MiB Klartext pro Chunk;
+- maximal 512 Chunks und maximal 4 GiB Gesamt-Klartext pro Backupprofil;
+- jeder Chunk erhält eine eigene zufällige 96-Bit-GCM-Nonce;
+- keine Nonce darf innerhalb eines Backupschlüssels wiederverwendet werden;
+- Chunk-AAD enthält Container-ID, Quellenklasse, Manifest-Hash, Chunk-Index, Gesamtanzahl, Klartextgröße und Chunk-Hash;
+- das äußere Manifest enthält die geordnete Chunkliste, Größen, Hashes und Gesamtgröße;
+- der Manifest-Hash wird in der äußeren AAD gebunden;
+- Chunk-Reihenfolge wird nicht aus Dateinamen vertraut, sondern aus dem authentifizierten Index bestimmt;
+- fehlende, doppelte, vertauschte oder zusätzliche Chunks machen das gesamte Backup ungültig;
+- Größen- und Zählergrenzen werden vor Speicherallokation geprüft;
+- unvollständige oder nicht authentifizierte Chunks werden verworfen und niemals in lokale Zielstores übernommen.
+
+Das bestehende AAD-/Manifestmodell reicht dafür nur nach Erweiterung: Die aktuelle Bindung von Quellenklasse, Export-ID und Manifest-Hash erkennt zwar nachträgliche Manipulation des äußeren Manifests, aber noch nicht allein die Vollständigkeit einer Chunkmenge. Deshalb müssen Chunkindex, Gesamtanzahl, Gesamtgröße und geordnete Chunk-Hashes in die authentifizierte Manifeststruktur aufgenommen werden.
+
+### 12.5 Negativtests und Abnahmekriterien
+
+Vor einer Implementierungsfreigabe müssen synthetische Tests abweisen:
+
+- Argon2id-/PBKDF2-KDF-IDs, die nicht freigegeben sind;
+- Iterationen unter 600.000, über 2.000.000 oder nicht-ganzzahlig;
+- Salt unter 16 oder über 64 Byte;
+- überlange Passwörter und übergroße Klartext-/Chunkgrößen;
+- falsche KDF-Parameter, falsches Passwort und falscher Recovery-Key;
+- manipulierte AAD, Container-ID, Quellenklasse oder Manifest-Hash;
+- falsche, doppelte, fehlende, vertauschte oder zusätzliche Chunkindizes;
+- Chunk-Hash-/Größenabweichungen und Nonce-Wiederverwendung;
+- Gesamtgrößen- und Chunkanzahlüberschreitungen;
+- Abbruch vor, während und nach jedem Chunk;
+- fehlenden Speicherplatz im Staging;
+- jeden Fehler ohne Änderung bestehender Zielstores.
+
+Abnahme setzt zusätzlich voraus:
+
+- geprüfte Argon2id-Lösung oder ausdrücklich freigegebener PBKDF2-Fallback;
+- Browser-, Expo-, iOS- und Android-Benchmarks;
+- Prüfung der Schlüssel-/Pufferbereinigung;
+- echte Geräteprüfung für SecureStore und Wiederherstellung auf einem zweiten Gerät;
+- vollständige Chunk-Recovery mit offenem Journal.
+
+### 12.6 Offene Risiken
+
+- Argon2id bleibt wegen fehlender verifizierter Expo-SDK-54-Integration blockiert.
+- PBKDF2 ist speicherärmer und damit gegenüber Argon2id ein schwächerer Fallback.
+- Browser- und Expo-Speicherlimits für große entschlüsselte Puffer sind noch nicht auf echten Geräten gemessen.
+- Chunking erhöht Journal-, Speicher- und Rollbackkomplexität.
+- Diese Änderung ist Spezifikation בלבד: keine neue KDF-, Chunk- oder Exportimplementierung.
