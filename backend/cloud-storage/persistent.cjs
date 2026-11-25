@@ -60,13 +60,29 @@ function createPersistentCloudStorage({ env = process.env, enabled = false, pool
   async function capabilities(request) {
     return withActor(request, async client => {
       const { rows } = await client.query(`SELECT
-        has_table_privilege('haushaltsapp_cloud_runtime','cloud_storage.file_objects','UPDATE') AS file_update,
-        has_table_privilege('haushaltsapp_cloud_runtime','cloud_storage.backup_sets','UPDATE') AS backup_update,
-        has_table_privilege('haushaltsapp_cloud_runtime','cloud_storage.backup_parts','INSERT') AS parts_insert`);
+        has_column_privilege('haushaltsapp_cloud_runtime','cloud_storage.file_objects','owner_id','INSERT')
+          AND has_column_privilege('haushaltsapp_cloud_runtime','cloud_storage.file_objects','kind','INSERT')
+          AND has_column_privilege('haushaltsapp_cloud_runtime','cloud_storage.file_objects','size_bytes','INSERT')
+          AND has_column_privilege('haushaltsapp_cloud_runtime','cloud_storage.file_objects','ciphertext_sha256','INSERT') AS file_insert,
+        has_column_privilege('haushaltsapp_cloud_runtime','cloud_storage.backup_sets','owner_id','INSERT')
+          AND has_column_privilege('haushaltsapp_cloud_runtime','cloud_storage.backup_sets','request_id','INSERT')
+          AND has_column_privilege('haushaltsapp_cloud_runtime','cloud_storage.backup_sets','format_version','INSERT')
+          AND has_column_privilege('haushaltsapp_cloud_runtime','cloud_storage.backup_sets','manifest_sha256','INSERT')
+          AND has_column_privilege('haushaltsapp_cloud_runtime','cloud_storage.backup_sets','expected_parts','INSERT')
+          AND has_column_privilege('haushaltsapp_cloud_runtime','cloud_storage.backup_sets','expected_bytes','INSERT') AS backup_insert,
+        has_column_privilege('haushaltsapp_cloud_runtime','cloud_storage.backup_parts','owner_id','INSERT')
+          AND has_column_privilege('haushaltsapp_cloud_runtime','cloud_storage.backup_parts','backup_id','INSERT')
+          AND has_column_privilege('haushaltsapp_cloud_runtime','cloud_storage.backup_parts','part_index','INSERT')
+          AND has_column_privilege('haushaltsapp_cloud_runtime','cloud_storage.backup_parts','object_id','INSERT')
+          AND has_column_privilege('haushaltsapp_cloud_runtime','cloud_storage.backup_parts','kind','INSERT') AS parts_insert,
+        has_function_privilege('haushaltsapp_cloud_runtime','cloud_storage.verify_file(uuid)','EXECUTE') AS verify_file_function,
+        has_function_privilege('haushaltsapp_cloud_runtime','cloud_storage.complete_backup(uuid,text,integer,bigint)','EXECUTE') AS complete_backup_function`);
       return Object.freeze({
-        fileUpdate: rows[0]?.file_update === true,
-        backupUpdate: rows[0]?.backup_update === true,
+        fileInsert: rows[0]?.file_insert === true,
+        backupInsert: rows[0]?.backup_insert === true,
         partsInsert: rows[0]?.parts_insert === true,
+        verifyFileFunction: rows[0]?.verify_file_function === true,
+        completeBackupFunction: rows[0]?.complete_backup_function === true,
       });
     });
   }
@@ -105,8 +121,7 @@ function createPersistentCloudStorage({ env = process.env, enabled = false, pool
     if (stored.length !== file.sizeBytes || sha256(stored) !== file.ciphertextSha256) fail('Stored object failed verification', 422);
     try {
       return await withActor(request, async client => {
-        const { rows } = await client.query(`UPDATE cloud_storage.file_objects SET state='verified',verified_at=now()
-          WHERE id=$1 AND state='pending' RETURNING id,state,bucket,object_key,size_bytes,ciphertext_sha256`, [id]);
+        const { rows } = await client.query(`SELECT * FROM cloud_storage.verify_file($1)`, [id]);
         if (!rows[0] || rows[0].state !== 'verified') fail('File verification did not commit', 409);
         return { id, bucket: rows[0].bucket, key: rows[0].object_key, state: rows[0].state };
       });
@@ -217,7 +232,7 @@ function createPersistentCloudStorage({ env = process.env, enabled = false, pool
           total += stored.length;
         }
         if (total !== backup.expectedBytes || sha256(Buffer.from(JSON.stringify(manifestParts))) !== backup.manifestSha256) fail('Backup manifest or byte total mismatch', 422);
-        const updated = await client.query(`UPDATE cloud_storage.backup_sets SET state='complete',completed_at=now() WHERE id=$1 AND state='pending' RETURNING id,state`, [backupId]);
+        const updated = await client.query(`SELECT * FROM cloud_storage.complete_backup($1,$2,$3,$4)`, [backupId, backup.manifestSha256, backup.expectedParts, backup.expectedBytes]);
         if (!updated.rows[0] || updated.rows[0].state !== 'complete') fail('Backup completion did not commit', 409);
         return { id: backupId, state: 'complete', parts: rows.length };
       });

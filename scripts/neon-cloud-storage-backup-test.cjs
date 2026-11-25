@@ -5,11 +5,11 @@
 // are injected. It never deletes test objects automatically.
 const crypto = require('node:crypto');
 const path = require('node:path');
-const { databasePoolOptions } = require('../backend/cloud-storage/postgres.cjs');
+const { databasePoolOptions, validateNeonTargets } = require('../backend/cloud-storage/postgres.cjs');
 const { encryptBeforeTransfer, decryptForTest } = require('../backend/cloud-storage/encrypted-storage.cjs');
 const { createPersistentCloudStorage } = require('../backend/cloud-storage/persistent.cjs');
 
-const required = ['DATABASE_URL', 'AWS_ACCESS_KEY_ID', 'AWS_SECRET_ACCESS_KEY', 'AWS_ENDPOINT_URL_S3', 'AWS_REGION'];
+const required = ['DATABASE_URL', 'AWS_ACCESS_KEY_ID', 'AWS_SECRET_ACCESS_KEY', 'AWS_ENDPOINT_URL_S3', 'AWS_REGION', 'NEON_PROJECT_ID', 'CLOUD_STORAGE_BRANCH_ID'];
 const sha256 = value => crypto.createHash('sha256').update(value).digest('hex');
 const fail = message => { throw new Error(message); };
 
@@ -30,11 +30,20 @@ if (process.env.RUN_NEON_CLOUD_STORAGE_TEST !== '1' || process.env.NEON_CLOUD_ST
     blocked(`missing protected environment variables: ${missing.join(', ')}`);
   } else {
     let s3;
-    try { s3 = require('@aws-sdk/client-s3'); } catch { blocked('the separately approved S3 client dependency is not installed'); }
+    try {
+      validateNeonTargets(process.env);
+      const backendDir = path.resolve(__dirname, '../backend');
+      s3 = require(require.resolve('@aws-sdk/client-s3', { paths: [backendDir] }));
+    } catch (error) {
+      blocked(error?.status === 503 ? error.message : 'the separately approved S3 client dependency is not installed');
+    }
     if (s3) {
       (async () => {
         const { Pool } = require(require.resolve('pg', { paths: [path.resolve(__dirname, '../backend')] }));
-        const pool = new Pool(databasePoolOptions(process.env));
+        let pool;
+        let api;
+        let restorePool;
+        let restoreApi;
         const client = new s3.S3Client({
           region: process.env.AWS_REGION,
           endpoint: process.env.AWS_ENDPOINT_URL_S3,
@@ -66,8 +75,12 @@ if (process.env.RUN_NEON_CLOUD_STORAGE_TEST !== '1' || process.env.NEON_CLOUD_ST
             return Buffer.from(await response.Body.transformToByteArray());
           },
         };
-        const api = createPersistentCloudStorage({ env: process.env, enabled: true, pool, authenticate: request => request.actor, objectStore });
+        pool = new Pool(databasePoolOptions(process.env));
+        api = createPersistentCloudStorage({ env: process.env, enabled: true, pool, authenticate: request => request.actor, objectStore });
         const key = await crypto.webcrypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']);
+        const recoveryKey = await crypto.webcrypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']);
+        const keyEnvelope = await encryptBeforeTransfer({ plaintext: Buffer.from(await crypto.webcrypto.subtle.exportKey('raw', key)), key: recoveryKey, aad: 'backup-key-envelope-v1' });
+        const runId = crypto.randomUUID();
         const synthetic = {
           financial: { householdId: 'synthetic-household', entries: [{ amountCents: 12345, bookedOn: '2026-11-25', kind: 'expense' }] },
           receipt: Buffer.from('synthetic-receipt-pdf-bytes'),
@@ -75,7 +88,11 @@ if (process.env.RUN_NEON_CLOUD_STORAGE_TEST !== '1' || process.env.NEON_CLOUD_ST
         };
         const encryptedReceipt = await encryptBeforeTransfer({ plaintext: synthetic.receipt, key, aad: 'receipt-v1' });
         const encryptedDocument = await encryptBeforeTransfer({ plaintext: synthetic.document, key, aad: 'document-v1' });
-        const clearBackup = Buffer.from(JSON.stringify({ financial: synthetic.financial, receiptSha256: sha256(synthetic.receipt), documentSha256: sha256(synthetic.document) }));
+        const clearBackup = Buffer.from(JSON.stringify({
+          financial: synthetic.financial,
+          receipts: [{ filename: 'synthetic-receipt.pdf', bytesBase64: synthetic.receipt.toString('base64'), sha256: sha256(synthetic.receipt) }],
+          documents: [{ filename: 'synthetic-document.bin', bytesBase64: synthetic.document.toString('base64'), sha256: sha256(synthetic.document) }],
+        }));
         const encryptedBackup = await encryptBeforeTransfer({ plaintext: clearBackup, key, aad: 'backup-v1' });
         const request = { actor: 'synthetic_A' };
         const fileIds = [];
@@ -83,7 +100,7 @@ if (process.env.RUN_NEON_CLOUD_STORAGE_TEST !== '1' || process.env.NEON_CLOUD_ST
         try {
           await pool.query('SELECT 1');
           const capabilities = await api.capabilities(request);
-          if (!capabilities.fileUpdate || !capabilities.backupUpdate || !capabilities.partsInsert) {
+          if (!capabilities.fileInsert || !capabilities.backupInsert || !capabilities.partsInsert || !capabilities.verifyFileFunction || !capabilities.completeBackupFunction) {
             const missing = Object.entries(capabilities).filter(([, value]) => !value).map(([name]) => name).join(',');
             throw Object.assign(new Error(`runtime role lacks verification privileges: ${missing}`), { status: 503 });
           }
@@ -101,28 +118,38 @@ if (process.env.RUN_NEON_CLOUD_STORAGE_TEST !== '1' || process.env.NEON_CLOUD_ST
           const parts = [encryptedBackup.ciphertext.subarray(0, midpoint), encryptedBackup.ciphertext.subarray(midpoint)];
           const partMetadata = parts.map((part, index) => ({ index, sizeBytes: part.length, ciphertextSha256: sha256(part) }));
           const manifestSha256 = sha256(Buffer.from(JSON.stringify(partMetadata)));
-          const backup = await api.beginBackup(request, { requestId: 'synthetic-backup', manifestSha256, expectedParts: parts.length, expectedBytes: encryptedBackup.ciphertext.length });
-          const incomplete = await api.beginBackup(request, { requestId: 'synthetic-incomplete', manifestSha256, expectedParts: parts.length, expectedBytes: encryptedBackup.ciphertext.length });
+          const backup = await api.prepareBackup(request, { requestId: `neon-${runId}-backup`, manifestSha256, expectedParts: parts.length, expectedBytes: encryptedBackup.ciphertext.length });
+          const incomplete = await api.prepareBackup(request, { requestId: `neon-${runId}-incomplete`, manifestSha256, expectedParts: parts.length, expectedBytes: encryptedBackup.ciphertext.length });
           await assertRejected(() => api.completeBackup(request, incomplete.id), 'incomplete backup');
           await api.uploadBackupPart(request, { backupId: backup.id, partIndex: 0, ciphertext: parts[0] });
           await api.uploadBackupPart(request, { backupId: backup.id, partIndex: 1, ciphertext: parts[1] });
           await api.completeBackup(request, backup.id, partMetadata);
-          const restoredCiphertext = Buffer.concat([await api.downloadBackupPart(request, backup.id, 0), await api.downloadBackupPart(request, backup.id, 1)]);
-          const restored = await decryptForTest({ ciphertext: restoredCiphertext, key, aad: 'backup-v1', nonce: encryptedBackup.nonce });
+          await api.close();
+          await pool.end();
+          api = null;
+          pool = null;
+          restorePool = new Pool(databasePoolOptions(process.env));
+          restoreApi = createPersistentCloudStorage({ env: process.env, enabled: true, pool: restorePool, authenticate: request => request.actor, objectStore });
+          await restoreApi.prepareRestore(request, backup.id);
+          const restoredCiphertext = Buffer.concat([await restoreApi.downloadBackupPart(request, backup.id, 0), await restoreApi.downloadBackupPart(request, backup.id, 1)]);
+          const restoredKeyBytes = await decryptForTest({ ciphertext: keyEnvelope.ciphertext, key: recoveryKey, aad: 'backup-key-envelope-v1', nonce: keyEnvelope.nonce });
+          const restoredKey = await crypto.webcrypto.subtle.importKey('raw', restoredKeyBytes, { name: 'AES-GCM' }, false, ['decrypt']);
+          const restored = await decryptForTest({ ciphertext: restoredCiphertext, key: restoredKey, aad: 'backup-v1', nonce: encryptedBackup.nonce });
           if (!restored.equals(clearBackup)) fail('restored backup differs byte-for-byte from original');
-
-          const tampered = await api.registerPrivateFile(request, { kind: 'document', sizeBytes: encryptedDocument.ciphertext.length, ciphertextSha256: encryptedDocument.ciphertextSha256 });
-          await assertRejected(() => api.uploadFile(request, { id: tampered.id, ciphertext: Buffer.from('wrong') }), 'manipulated upload');
-          await assertRejected(() => api.prepareRestore({ actor: 'synthetic_B' }, backup.id), 'foreign user access');
+          const tampered = await restoreApi.registerPrivateFile(request, { kind: 'document', sizeBytes: encryptedDocument.ciphertext.length, ciphertextSha256: encryptedDocument.ciphertextSha256 });
+          await assertRejected(() => restoreApi.uploadFile(request, { id: tampered.id, ciphertext: Buffer.from('wrong') }), 'manipulated upload');
+          await assertRejected(() => restoreApi.prepareRestore({ actor: 'synthetic_B' }, backup.id), 'foreign user access');
           const wrongKey = await crypto.webcrypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['decrypt']);
           await assertRejected(() => decryptForTest({ ciphertext: restoredCiphertext, key: wrongKey, nonce: encryptedBackup.nonce, aad: 'backup-v1' }), 'wrong key');
           console.log(`PASS: synthetic encrypted backup flow completed; objects=${objects.size}; no automatic deletion performed`);
         } finally {
-          await api.close();
-          await pool.end();
+          if (restoreApi) await restoreApi.close();
+          if (restorePool) await restorePool.end();
+          if (api) await api.close();
+          if (pool) await pool.end();
         }
       })().catch(error => {
-        const status = error?.status === 503 ? 'BLOCKED' : 'FAIL';
+          const status = error?.status === 503 ? 'BLOCKED' : 'FAIL';
         console.error(`${status}: synthetic Neon backup flow failed: ${error.message}`);
         process.exitCode = status === 'BLOCKED' ? 2 : 1;
       });

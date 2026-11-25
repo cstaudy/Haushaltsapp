@@ -84,3 +84,10 @@ Die Neon-Rolle `haushaltsapp_cloud_backend` wurde read-only geprüft: `LOGIN=tru
 Status des echten Uploads: **BLOCKED/NOT_RUN**, da `DATABASE_URL`, Storage-Key-ID und Storage-Secret nicht geschützt lokal vorliegen. Sicher einzurichten sind `DATABASE_URL`, optional `DATABASE_SSL_CA`, `DATABASE_SSL=true`, `DB_POOL_MAX`, `CLOUD_STORAGE_EXPERIMENTAL=1`, `CLOUD_STORAGE_BRANCH=dev-cloud-storage`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_ENDPOINT_URL_S3` und `AWS_REGION`. Werte gehören ausschließlich in den Prozess-/Secret-Store, nicht in Git oder Chat.
 
 Der echte Testbranch meldet aktuell für `haushaltsapp_cloud_runtime`: `file_update=false`, `backup_update=false`, `parts_insert=false`. Die minimalen testbranchgebundenen GRANTs sind ausschließlich als nicht ausgeführte Vorlage in `backend/cloud-storage/runtime-verification-grants.sql.example` dokumentiert. Ohne diese explizite Freigabe endet der Ablauf vor jedem Upload mit `BLOCKED`.
+## Korrekturpruefung - 25.11.2026
+
+- `persistent.cjs` prueft jetzt INSERT-Spalten mit `has_column_privilege` und atomare Statusfunktionen mit `has_function_privilege`; direkte Status-UPDATE-Rechte werden nicht verlangt.
+- Die kontrollierte `SECURITY DEFINER`-Vorlage `runtime-verification-functions.sql.example` ist nicht ausgefuehrt und begrenzt die Statusuebergaenge auf Actor, Pending-Zustand, Manifest und Vollstaendigkeit.
+- Der Test verwendet `prepareBackup`, loest den S3-Client aus `backend/node_modules` auf, bindet alle Neon-Ziele exakt und verwendet eindeutige Run-IDs. Die verschluesselte Nutzlast enthaelt vollstaendige synthetische Finanz-, Beleg- und Dokumentbytes.
+- Nach Pool-Schluss und Adapter-Neuinitialisierung wird der Restore mit verschluesseltem Schluesselenvelope und bytegenauem Vergleich geprueft. Manipulation, falscher Schluessel und fremde Identitaet bleiben Negativfaelle.
+- Aktueller Nachweis: **598/598 PASS** Gesamtregression (70 Dateien), **56/56 PASS** Backend, **29/29 PASS** Cloud-Adapter und **15/15 PASS** gezielte Korrekturtests. Echter Upload: **BLOCKED/NOT_RUN**, solange geschuetzte Zugangsdaten und Runtime-Verifikationsrechte fehlen. Keine Migration erneut ausgefuehrt.

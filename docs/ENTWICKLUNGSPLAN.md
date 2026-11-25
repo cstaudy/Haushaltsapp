@@ -1298,3 +1298,10 @@ Die Migration `001-metadata.sql` wurde nicht erneut ausgeführt, weil sie laut P
 - Gegen den echten Neon-Host wurde mit einem synthetischen Platzhalterpasswort ein schreibfreier TLS-Test ausgeführt: `TLS_PASS_AUTH_REJECTED`. Das belegt die aktive Zertifikats-/Hostnamenprüfung ohne Datenzugriff.
 - Die Login-Rolle `haushaltsapp_cloud_backend` ist ausschließlich Mitglied der NOLOGIN-Runtime-Rolle und besitzt keine Owner-/Superuser-Rechte. `persistent.cjs` nutzt keine Privilegieneskalation.
 - Der End-to-End-Test wird erst nach lokaler Secret-Injektion gestartet. Vor jedem Upload prüft er die erforderlichen Verifikationsrechte; bei fehlendem `UPDATE`/Part-Insert endet er mit **BLOCKED** ohne Owner-Fallback und ohne automatische Löschung.
+## 2026-11-25 - Neon-Korrekturpruefung und Restart-Restore
+
+- Die Capability-Pruefung nutzt `has_column_privilege` fuer alle benoetigten INSERT-Spalten und `has_function_privilege` fuer atomare Statusfunktionen; pauschale Status-UPDATE-Rechte und Owner-Fallback sind ausgeschlossen.
+- Der freigegebene Ablauf nutzt `prepareBackup`, pinned den S3-Client `@aws-sdk/client-s3@3.1177.0` aus `backend/node_modules`, validiert Projekt/Branch/Hosts/Region vor Netzwerkzugriff und verwendet eindeutige Run-IDs.
+- Das verschluesselte synthetische Backup enthaelt Finanzdaten sowie vollstaendige Beleg- und Dokumentbytes. Nach Schliessen des ersten Pools erfolgt Adapter-/Pool-Neuinitialisierung, Restore ueber ein verschluesseltes Schluesselenvelope und bytegenauer Vergleich.
+- Regressionen decken Wiederholung, Pfadkollision, DB-Fehler nach Object-Upload und das bewusste Ausbleiben automatischer Loeschung ab. Die unveraenderte Paketkopie bleibt erhalten.
+- Nachweis: **598/598 PASS** Gesamtregression (70 Dateien), **56/56 PASS** Backend, **29/29 PASS** Cloud-Adapter, **15/15 PASS** gezielte Korrekturtests. Echter Neon-Upload: **BLOCKED/NOT_RUN** wegen fehlender geschuetzter Variablen und noch nicht bestaetigter minimaler Runtime-Rechte. Keine Migration, kein Deployment, kein Push, kein Merge.

@@ -1319,3 +1319,11 @@ Sicherheitsstatus: Der echte Adapter bleibt standardmäßig deaktiviert, akzepti
 Sichere Einrichtung ohne Chat-Übertragung: Neon-Konsole bzw. Secret-Store verwenden, Passwort für `haushaltsapp_cloud_backend` dort setzen/rotieren, lokal nur pro Prozess injizieren, danach prüfen und wieder entfernen. Beispielvariablen stehen in [.env.example](C:\Users\cstau\Desktop\Haushaltsapp-git-checkout\.env.example); die Datei enthält keine Werte.
 
 Für die vollständige Freigabe fehlen auf dem Testbranch aktuell drei minimal begrenzte Runtime-Rechte: `file_objects UPDATE(state,verified_at)`, `backup_parts INSERT` auf den vorgesehenen Metadatenfeldern und `backup_sets UPDATE(state,completed_at)`. Die Vorlage liegt unter `backend/cloud-storage/runtime-verification-grants.sql.example`; sie wurde nicht ausgeführt und gilt nicht für `main`.
+## 2026-11-25 - Korrekturpruefung vor echtem synthetischem Neon-Test
+
+- **PASS** `persistent.cjs` verwendet `has_column_privilege` auf den erforderlichen INSERT-Spalten und `has_function_privilege` fuer zwei atomare Statusfunktionen; kein Owner-Fallback und keine direkten Status-Updates.
+- **PASS** `runtime-verification-functions.sql.example` ist eine nicht ausgefuehrte Vorlage mit festem `search_path`, Actor-Bindung und Vollstaendigkeitspruefung. Die bestehende Migration wurde nicht erneut ausgefuehrt.
+- **PASS** `prepareBackup`, Backend-Aufloesung von `@aws-sdk/client-s3@3.1177.0`, exakte Neon-Zielpruefung, eindeutige Run-ID, vollstaendige synthetische Beleg-/Dokumentbytes und Restart-Restore sind gezielt getestet.
+- **PASS** gezielte Korrekturtests **15/15**, Cloud-Adapter **29/29**, Backend **56/56**, Gesamtregression **598/598** in 70 Testdateien. Keine Tests entfernt oder abgeschwaecht.
+- **PASS** Nach DB-Fehler nach Object-Upload bleibt das Objekt nachvollziehbar bestehen; automatische Loeschung wird nicht aufgerufen. Wiederholungen sind ueber owner-gebundene Request-IDs und `IfNoneMatch` idempotenzorientiert.
+- **BLOCKED/NOT_RUN** echter Upload/Download gegen Neon: geschuetzte Zugangsdaten fehlen lokal; der read-only Preflight muss zusaetzlich die fuenf benoetigten INSERT-/EXECUTE-Faehigkeiten bestaetigen. Keine Werte oder Passwoerter im Repository oder Bericht.

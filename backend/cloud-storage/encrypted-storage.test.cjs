@@ -66,6 +66,11 @@ test('file uploads use trusted identity, unique private paths, and are idempoten
   assert.match(first.key, /^v1\/[0-9a-f-]{36}$/);
   assert.equal(first.bucket, BUCKETS.receipt);
   await api.uploadFile({ actor: 'synthetic_A' }, { id: first.id, ciphertext: body });
+  const concurrent = await Promise.all([
+    api.uploadFile({ actor: 'synthetic_A' }, { id: first.id, ciphertext: body }),
+    api.uploadFile({ actor: 'synthetic_A' }, { id: first.id, ciphertext: body }),
+  ]);
+  assert.deepEqual(concurrent.map(result => result.duplicate), [true, true]);
   assert.equal((await api.verifyFile({ actor: 'synthetic_A' }, first.id)).state, 'verified');
   assert.deepEqual(await api.downloadFile({ actor: 'synthetic_A' }, first.id), body);
   await assert.rejects(api.downloadFile({ actor: 'synthetic_B' }, first.id), { status: 404 });
