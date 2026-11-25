@@ -6,7 +6,8 @@
 const crypto = require('node:crypto');
 const path = require('node:path');
 const { databasePoolOptions } = require('../backend/cloud-storage/postgres.cjs');
-const { encryptBeforeTransfer, decryptForTest, createEncryptedStorageAdapter, BUCKETS } = require('../backend/cloud-storage/encrypted-storage.cjs');
+const { encryptBeforeTransfer, decryptForTest } = require('../backend/cloud-storage/encrypted-storage.cjs');
+const { createPersistentCloudStorage } = require('../backend/cloud-storage/persistent.cjs');
 
 const required = ['DATABASE_URL', 'AWS_ACCESS_KEY_ID', 'AWS_SECRET_ACCESS_KEY', 'AWS_ENDPOINT_URL_S3', 'AWS_REGION'];
 const sha256 = value => crypto.createHash('sha256').update(value).digest('hex');
@@ -65,7 +66,7 @@ if (process.env.RUN_NEON_CLOUD_STORAGE_TEST !== '1' || process.env.NEON_CLOUD_ST
             return Buffer.from(await response.Body.transformToByteArray());
           },
         };
-        const api = createEncryptedStorageAdapter({ enabled: true, authenticate: request => request.actor, objectStore });
+        const api = createPersistentCloudStorage({ env: process.env, enabled: true, pool, authenticate: request => request.actor, objectStore });
         const key = await crypto.webcrypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']);
         const synthetic = {
           financial: { householdId: 'synthetic-household', entries: [{ amountCents: 12345, bookedOn: '2026-11-25', kind: 'expense' }] },
@@ -81,8 +82,13 @@ if (process.env.RUN_NEON_CLOUD_STORAGE_TEST !== '1' || process.env.NEON_CLOUD_ST
 
         try {
           await pool.query('SELECT 1');
+          const capabilities = await api.capabilities(request);
+          if (!capabilities.fileUpdate || !capabilities.backupUpdate || !capabilities.partsInsert) {
+            const missing = Object.entries(capabilities).filter(([, value]) => !value).map(([name]) => name).join(',');
+            throw Object.assign(new Error(`runtime role lacks verification privileges: ${missing}`), { status: 503 });
+          }
           for (const [kind, encrypted] of [['receipt', encryptedReceipt], ['document', encryptedDocument]]) {
-            const file = await api.beginFile(request, { kind, requestId: `synthetic-${kind}`, ciphertextSha256: encrypted.ciphertextSha256, expectedBytes: encrypted.ciphertext.length });
+            const file = await api.registerPrivateFile(request, { kind, sizeBytes: encrypted.ciphertext.length, ciphertextSha256: encrypted.ciphertextSha256 });
             fileIds.push(file.id);
             await api.uploadFile(request, { id: file.id, ciphertext: encrypted.ciphertext });
             await api.verifyFile(request, file.id);
@@ -100,20 +106,26 @@ if (process.env.RUN_NEON_CLOUD_STORAGE_TEST !== '1' || process.env.NEON_CLOUD_ST
           await assertRejected(() => api.completeBackup(request, incomplete.id), 'incomplete backup');
           await api.uploadBackupPart(request, { backupId: backup.id, partIndex: 0, ciphertext: parts[0] });
           await api.uploadBackupPart(request, { backupId: backup.id, partIndex: 1, ciphertext: parts[1] });
-          await api.completeBackup(request, backup.id);
+          await api.completeBackup(request, backup.id, partMetadata);
           const restoredCiphertext = Buffer.concat([await api.downloadBackupPart(request, backup.id, 0), await api.downloadBackupPart(request, backup.id, 1)]);
           const restored = await decryptForTest({ ciphertext: restoredCiphertext, key, aad: 'backup-v1', nonce: encryptedBackup.nonce });
           if (!restored.equals(clearBackup)) fail('restored backup differs byte-for-byte from original');
 
-          await assertRejected(() => api.uploadFile(request, { id: fileIds[0], ciphertext: Buffer.from('wrong') }), 'manipulated upload');
+          const tampered = await api.registerPrivateFile(request, { kind: 'document', sizeBytes: encryptedDocument.ciphertext.length, ciphertextSha256: encryptedDocument.ciphertextSha256 });
+          await assertRejected(() => api.uploadFile(request, { id: tampered.id, ciphertext: Buffer.from('wrong') }), 'manipulated upload');
           await assertRejected(() => api.prepareRestore({ actor: 'synthetic_B' }, backup.id), 'foreign user access');
           const wrongKey = await crypto.webcrypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['decrypt']);
           await assertRejected(() => decryptForTest({ ciphertext: restoredCiphertext, key: wrongKey, nonce: encryptedBackup.nonce, aad: 'backup-v1' }), 'wrong key');
           console.log(`PASS: synthetic encrypted backup flow completed; objects=${objects.size}; no automatic deletion performed`);
         } finally {
+          await api.close();
           await pool.end();
         }
-      })().catch(error => { console.error(`FAIL: synthetic Neon backup flow failed: ${error.message}`); process.exitCode = 1; });
+      })().catch(error => {
+        const status = error?.status === 503 ? 'BLOCKED' : 'FAIL';
+        console.error(`${status}: synthetic Neon backup flow failed: ${error.message}`);
+        process.exitCode = status === 'BLOCKED' ? 2 : 1;
+      });
     }
   }
 }
