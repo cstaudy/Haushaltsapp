@@ -1287,7 +1287,7 @@ Ausgang: `f4953589e959b414fe0d32bc8e6b26265790a3f0`, Branch `integration/complet
 Testergebnisse:
 
 - **PASS** `node --test` über die 69 Dateien in `scripts/` und `tests/`: **595/595**, 0 Fehler, 0 übersprungen, Exit 0.
-- **PASS** Backend `npm test`: **49/49**, einschließlich PostgreSQL-Konfiguration und lokaler verschlüsselter Storage-Grenze.
+- **PASS** Backend `npm test`: **53/53**, einschließlich PostgreSQL-Konfiguration, persistenter PostgreSQL-Grenze und lokaler verschlüsselter Storage-Grenze.
 - **PASS** neue Cloud-Adaptertests: **22/22**; Boundary 10/10, PostgreSQL-Konfiguration 5/5, lokaler verschlüsselter Storage-Vertrag 7/7.
 - **PASS** `npm ci --ignore-scripts` mit gelocktem `pg@8.16.3`.
 - **BLOCKED** echte Neon-Verbindung und echter Object-Storage-Upload: keine geschützte `DATABASE_URL`/Storage-Testbranch-Umgebung im Checkout; kein Credential wurde erzeugt, ausgegeben oder protokolliert. Benötigt werden nur geschützte Variablen `DATABASE_URL`, optional `DATABASE_SSL_CA`, `DATABASE_SSL`, `DB_POOL_MAX`, `CLOUD_STORAGE_EXPERIMENTAL`, `CLOUD_STORAGE_BRANCH` sowie für den späteren S3-Test `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_ENDPOINT_URL_S3`, `AWS_REGION`.
@@ -1304,6 +1304,16 @@ Sicherheitsstatus: Der echte Adapter bleibt standardmäßig deaktiviert, akzepti
 - **PASS** fünf Duplicate-Hash-Gruppen inventarisiert. Vier gehören zur bewusst erhaltenen Paketkopie `haushaltsapp-cloud-v1/`; die fünfte ist die bereits bestehende `icon.svg`-Duplizierung. Nichts wurde ohne Freigabe entfernt.
 - **PASS** `.env.example` mit Platzhaltern angelegt; `.env`, `.env.*`, `backend/.env` und `backend/.env.test` werden ignoriert. Keine Credential-Werte in Git.
 - **PASS** `npm audit --omit=dev --audit-level=high`: 0 vulnerabilities. Die Warnung des ersten Auditversuchs war ausschließlich eingeschränkter Netzwerkzugriff.
-- **PASS** finaler Regressionstand: 595/595, Backend 49/49, Cloud-Adapter 22/22.
+- **PASS** finaler Regressionstand: 595/595, Backend 53/53, Cloud-Adapter 26/26.
 - **NOT_RUN/BLOCKED** `scripts/neon-cloud-storage-backup-test.cjs`: vollständig vorbereitet, aber standardmäßig durch zwei Freigabevariablen gesperrt. Für die Ausführung werden `DATABASE_URL`, `DATABASE_SSL_CA` optional, `DATABASE_SSL`, `DB_POOL_MAX`, `CLOUD_STORAGE_EXPERIMENTAL=1`, `CLOUD_STORAGE_BRANCH=dev-cloud-storage`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_ENDPOINT_URL_S3`, `AWS_REGION` sowie der separat freigegebene S3-Client benötigt. Die Testobjekte werden nicht automatisch gelöscht.
 - **NOT_RUN** keine Migration, kein Neon-Upload, keine produktive Aktivierung, kein Deployment, Push oder Merge.
+
+## 2026-11-25 – Freigegebene Neon-Testanbindung
+
+- **PASS** `@aws-sdk/client-s3@3.1177.0` exakt installiert; npm meldet **0 vulnerabilities**.
+- **PASS** realer schreibfreier TLS-Handschlag zum angegebenen Neon-Testbranch: `TLS_PASS_AUTH_REJECTED`. Zertifikats- und Hostnamenprüfung wurden bestanden; die Authentifizierung wurde erwartungsgemäß wegen des synthetischen Platzhalterpassworts abgewiesen.
+- **PASS** Neon-Rolle `haushaltsapp_cloud_backend` read-only geprüft: kein Superuser, kein CREATEDB/CREATEROLE, kein BYPASSRLS, `NOINHERIT`, Mitglied ausschließlich von `haushaltsapp_cloud_runtime`.
+- **PASS** persistenter Testadapter unter `backend/cloud-storage/persistent.cjs` ergänzt. Er verwendet ausschließlich den Backend-Pool, RLS, `SET LOCAL ROLE`, parametrische SQL-Abfragen und einen Capability-Preflight. Fehlende Verifikationsrechte werden als `BLOCKED` gemeldet; Owner-Zugriff wird nicht verwendet.
+- **NOT_RUN/BLOCKED** echter S3-Upload, vollständige PostgreSQL-Metadatenfreigabe und Restart-Restore: geschützte Werte für `DATABASE_URL`, `AWS_ACCESS_KEY_ID` und `AWS_SECRET_ACCESS_KEY` fehlen lokal. Die Rolle hat nach der geprüften Berechtigungsstruktur voraussichtlich keine `UPDATE`-/Part-Insert-Rechte; der Preflight wird dies vor jedem Upload feststellen.
+
+Sichere Einrichtung ohne Chat-Übertragung: Neon-Konsole bzw. Secret-Store verwenden, Passwort für `haushaltsapp_cloud_backend` dort setzen/rotieren, lokal nur pro Prozess injizieren, danach prüfen und wieder entfernen. Beispielvariablen stehen in [.env.example](C:\Users\cstau\Desktop\Haushaltsapp-git-checkout\.env.example); die Datei enthält keine Werte.

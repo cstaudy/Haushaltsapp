@@ -71,4 +71,14 @@ Nachweis: **22/22 PASS** Cloud-Adaptertests, **49/49 PASS** gesamtes Backend, **
 
 Der vollständige Testablauf liegt unter `scripts/neon-cloud-storage-backup-test.cjs`. Er ist standardmäßig `NOT_RUN` und verlangt zusätzlich zu den geschützten Neon-Variablen zwei explizite Freigabeschalter. Er erzeugt ausschließlich synthetische Finanzdaten, Belege und Dokumente, verschlüsselt vor Übertragung mit AES-GCM, nutzt private Buckets und `IfNoneMatch`, liest die gespeicherten Bytes zurück, prüft SHA-256, verifiziert Vollständigkeit, lädt autorisiert herunter, entschlüsselt bytegenau und prüft negative Fälle für Manipulation, unvollständige Backups, falsche Schlüssel und fremde Identitäten. Es gibt keine automatische Löschung.
 
-Die aktuelle Checkout-Prüfung bestätigt **109/109 PASS** für die IndexedDB-Sicherheitskorrektur, **595/595 PASS** Gesamtregression, **49/49 PASS** Backend und **0 npm-Audit-Schwachstellen**. Der echte Neon-Lauf bleibt bis zur separaten Freigabe und geschützten Variablenversorgung blockiert; die vorhandene Migration wird nicht erneut ausgeführt.
+Die aktuelle Checkout-Prüfung bestätigt **109/109 PASS** für die IndexedDB-Sicherheitskorrektur, **595/595 PASS** Gesamtregression, **53/53 PASS** Backend und **0 npm-Audit-Schwachstellen**. Der echte Neon-Lauf bleibt bis zur geschützten Variablenversorgung blockiert; die vorhandene Migration wird nicht erneut ausgeführt.
+
+## Freigegebene Testbranch-Anbindung – 25.11.2026
+
+Der offizielle S3-Client `@aws-sdk/client-s3@3.1177.0` ist exakt gepinnt; Installation und Audit meldeten **0 vulnerabilities**. Der reale schreibfreie PostgreSQL-TLS-Handschlag gegen `ep-bitter-tooth-bgyfmw8z.c-9.eu-central-1.aws.neon.tech` endete mit `TLS_PASS_AUTH_REJECTED`: Zertifikats- und Hostnamenprüfung wurden nicht beanstandet, nur das absichtlich verwendete Platzhalterpasswort wurde abgewiesen.
+
+Die Neon-Rolle `haushaltsapp_cloud_backend` wurde read-only geprüft: `LOGIN=true`, `SUPERUSER=false`, `CREATEDB=false`, `CREATEROLE=false`, `INHERIT=false`, `BYPASSRLS=false`, Mitglied ausschließlich von `haushaltsapp_cloud_runtime`. Es wurde kein Passwort abgerufen oder ausgegeben.
+
+`persistent.cjs` ersetzt im freigegebenen Testpfad die flüchtige Metadatenverwaltung durch branchgebundene PostgreSQL-Transaktionen mit `SET LOCAL ROLE`, transaktionslokaler Actor-ID, RLS und parametrisierten Abfragen. Ein Capability-Preflight erkennt fehlende `UPDATE`-/`backup_parts INSERT`-Rechte und blockiert ohne Owner-Fallback. Der vollständige Test liegt unter `scripts/neon-cloud-storage-backup-test.cjs`.
+
+Status des echten Uploads: **BLOCKED/NOT_RUN**, da `DATABASE_URL`, Storage-Key-ID und Storage-Secret nicht geschützt lokal vorliegen. Sicher einzurichten sind `DATABASE_URL`, optional `DATABASE_SSL_CA`, `DATABASE_SSL=true`, `DB_POOL_MAX`, `CLOUD_STORAGE_EXPERIMENTAL=1`, `CLOUD_STORAGE_BRANCH=dev-cloud-storage`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_ENDPOINT_URL_S3` und `AWS_REGION`. Werte gehören ausschließlich in den Prozess-/Secret-Store, nicht in Git oder Chat.
