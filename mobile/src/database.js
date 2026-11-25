@@ -79,7 +79,7 @@ async function ensureSavingsTables(){
   }
   // Migration erst als erfolgreich betrachten, wenn das erforderliche Feld existiert.
   const verified=await db.getAllAsync("PRAGMA table_info(savings_deposits)");
-  if(!verified.some(x=>x.name==='source_account_id'))throw Error('Sparziel-Migration unvollstÃ¤ndig');
+  if(!verified.some(x=>x.name==='source_account_id'))throw Error('Sparziel-Migration unvollständig');
   return db;
  })();
  savingsSchemaPromise=pending;
@@ -90,10 +90,10 @@ async function ensureSavingsTables(){
 }
 export async function listSavingsGoals(householdId){const db=await ensureSavingsTables();return db.getAllAsync("SELECT g.*,COALESCE((SELECT SUM(d.amount_cents) FROM savings_deposits d WHERE d.goal_id=g.id),0) deposited_cents FROM savings_goals g WHERE g.household_id=? ORDER BY g.id DESC",householdId)}
 export async function createSavingsGoal(householdId,name,targetCents,openingCents,monthlyPlanCents){if(!name?.trim()||name.trim().length>100||![targetCents,openingCents,monthlyPlanCents].every(n=>Number.isSafeInteger(n)&&n>=0))throw Error('Sparziel prÃ¼fen');const db=await ensureSavingsTables();return db.runAsync("INSERT INTO savings_goals(household_id,name,target_cents,opening_cents,monthly_plan_cents,created_on) VALUES(?,?,?,?,?,date('now'))",householdId,name.trim(),targetCents,openingCents,monthlyPlanCents)}
-// Auch manuelle Sparzieleinzahlungen kÃ¶nnen mit einem stabilen VorgangsschlÃ¼ssel wiederholt werden.
+// Auch manuelle Sparzieleinzahlungen kÃ¶nnen mit einem stabilen Vorgangsschlüssel wiederholt werden.
 // SchlÃ¼ssel und Einzahlung werden in derselben SQLite-Transaktion gespeichert.
 export async function addSavingsDeposit(householdId,goalId,amountCents,bookedOn,operationKey=null){
- if(operationKey!==null&&!validOperationKey(operationKey))throw Error('UngÃ¼ltiger VorgangsschlÃ¼ssel');
+ if(operationKey!==null&&!validOperationKey(operationKey))throw Error('UngÃ¼ltiger Vorgangsschlüssel');
  if(!Number.isSafeInteger(householdId)||householdId<=0||!Number.isSafeInteger(goalId)||goalId<=0||!Number.isSafeInteger(amountCents)||amountCents<=0||!validReportDate(bookedOn))throw Error('Einzahlung prÃ¼fen');
  const db=await ensureSavingsTables();
  if(operationKey)await ensureIdempotencyTable();
@@ -117,10 +117,10 @@ export async function listSavingsDeposits(householdId,goalId){const db=await ens
 
 // Optionaler Transfer aus einem lokal gefÃ¼hrten Konto in ein Sparziel.
 // Transaktion stellt sicher, dass Kontostand und Einzahlung nur gemeinsam geÃ¤ndert werden.
-// Optionaler stabiler VorgangsschlÃ¼ssel schÃ¼tzt Wiederholungen nach verlorenem Antwortsignal.
+// Optionaler stabiler Vorgangsschlüssel schÃ¼tzt Wiederholungen nach verlorenem Antwortsignal.
 // Ohne SchlÃ¼ssel bleibt das alte Verhalten aus KompatibilitÃ¤tsgrÃ¼nden erhalten.
 export async function transferToSavingsGoal(householdId,accountId,goalId,amountCents,bookedOn,operationKey=null){
- if(operationKey!==null&&!validOperationKey(operationKey))throw Error('UngÃ¼ltiger VorgangsschlÃ¼ssel');
+ if(operationKey!==null&&!validOperationKey(operationKey))throw Error('UngÃ¼ltiger Vorgangsschlüssel');
  if(!Number.isSafeInteger(householdId)||householdId<=0||!Number.isSafeInteger(accountId)||accountId<=0||!Number.isSafeInteger(goalId)||goalId<=0||!Number.isSafeInteger(amountCents)||amountCents<=0||!validReportDate(bookedOn))throw Error('Ãœbertrag prÃ¼fen');
  const db=await ensureSavingsTables();
  if(operationKey)await ensureIdempotencyTable();
@@ -145,7 +145,7 @@ export async function transferToSavingsGoal(householdId,accountId,goalId,amountC
  return depositId;
 }
 
-// Nur vollstÃ¤ndige RÃ¼cknahme; bei KontoÃ¼bertrÃ¤gen wird der Betrag atomar zurÃ¼ckgebucht.
+// Nur vollständige Rücknahme; bei Kontoüberträgen wird der Betrag atomar zurückgebucht.
 export async function reverseSavingsDeposit(householdId,depositId){
  const db=await ensureSavingsTables();
  await db.withExclusiveTransactionAsync(async tx=>{
@@ -215,12 +215,12 @@ export async function voidBooking(householdId,entryId){
 async function ensureIdempotencyTable(){const db=await getDb();await db.execAsync("CREATE TABLE IF NOT EXISTS booking_operation_keys(household_id INTEGER NOT NULL,operation_type TEXT NOT NULL,operation_key TEXT NOT NULL,payload_signature TEXT NOT NULL,result_id INTEGER NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(household_id,operation_type,operation_key))");return db}
 function validOperationKey(key){return typeof key==='string'&&/^[a-zA-Z0-9_-]{12,100}$/.test(key)}
 function bookingSignature(values){return JSON.stringify(values)}
-async function existingOperation(tx,householdId,type,key,signature){const row=await tx.getFirstAsync('SELECT result_id,payload_signature FROM booking_operation_keys WHERE household_id=? AND operation_type=? AND operation_key=?',householdId,type,key);if(row&&row.payload_signature!==signature)throw Error('VorgangsschlÃ¼ssel wurde fÃ¼r andere Daten verwendet');return row?.result_id??null}
+async function existingOperation(tx,householdId,type,key,signature){const row=await tx.getFirstAsync('SELECT result_id,payload_signature FROM booking_operation_keys WHERE household_id=? AND operation_type=? AND operation_key=?',householdId,type,key);if(row&&row.payload_signature!==signature)throw Error('Vorgangsschlüssel wurde fÃ¼r andere Daten verwendet');return row?.result_id??null}
 async function recordOperation(tx,householdId,type,key,signature,resultId){await tx.runAsync('INSERT INTO booking_operation_keys(household_id,operation_type,operation_key,payload_signature,result_id) VALUES(?,?,?,?,?)',householdId,type,key,signature,resultId)}
 // Optionales Kontojournal. Alte Buchungen ohne Kontozuordnung bleiben unverÃ¤ndert.
 async function ensureAccountBookingTable(){const db=await ensureDocumentsTable();await ensureIdempotencyTable();await db.execAsync("CREATE TABLE IF NOT EXISTS account_booking_links(entry_id INTEGER PRIMARY KEY,household_id INTEGER NOT NULL,account_id INTEGER NOT NULL,delta_cents INTEGER NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,voided_at TEXT)");return db}
 export async function saveAccountLinkedBooking({householdId,accountId,kind,amountCents,date,description,merchantId,categoryId,receipt=null,operationKey=null}){
- if(operationKey!==null&&!validOperationKey(operationKey))throw Error('UngÃ¼ltiger VorgangsschlÃ¼ssel');
+ if(operationKey!==null&&!validOperationKey(operationKey))throw Error('UngÃ¼ltiger Vorgangsschlüssel');
  if(!Number.isSafeInteger(householdId)||householdId<=0||!Number.isSafeInteger(accountId)||accountId<=0||!['income','expense'].includes(kind)||!Number.isSafeInteger(amountCents)||amountCents<=0||!validReportDate(date))throw Error('Buchungsdaten ungÃ¼ltig');
  if(kind==='expense'&&(!Number.isSafeInteger(categoryId)||categoryId<=0))throw Error('Bitte eine gÃ¼ltige Kategorie wÃ¤hlen');
  if(receipt&&(!receipt.name?.trim()||!receipt.relativePath?.trim()||!['application/pdf','image/jpeg','image/png'].includes(receipt.mimeType)))throw Error('Beleg ungÃ¼ltig');
@@ -265,7 +265,7 @@ export async function voidAccountLinkedBooking(householdId,entryId){
 // Kontoumbuchungen sind keine Einnahmen oder Konsumausgaben.
 async function ensureAccountTransferTable(){const db=await ensureAccountBookingTable();await db.execAsync("CREATE TABLE IF NOT EXISTS account_transfers(id INTEGER PRIMARY KEY,household_id INTEGER NOT NULL,from_account_id INTEGER NOT NULL,to_account_id INTEGER NOT NULL,amount_cents INTEGER NOT NULL,booked_on TEXT NOT NULL,note TEXT NOT NULL DEFAULT '',voided_at TEXT)");return db}
 export async function transferBetweenAccounts(householdId,fromId,toId,amountCents,bookedOn,note='',operationKey=null){
- if(operationKey!==null&&!validOperationKey(operationKey))throw Error('UngÃ¼ltiger VorgangsschlÃ¼ssel');
+ if(operationKey!==null&&!validOperationKey(operationKey))throw Error('UngÃ¼ltiger Vorgangsschlüssel');
  if(!Number.isSafeInteger(householdId)||householdId<=0||!Number.isSafeInteger(fromId)||fromId<=0||!Number.isSafeInteger(toId)||toId<=0||!Number.isSafeInteger(amountCents)||amountCents<=0||fromId===toId||!validReportDate(bookedOn))throw Error('UngÃ¼ltige Umbuchung');
  const db=await ensureAccountTransferTable();let transferId;
  const signature=bookingSignature([fromId,toId,amountCents,bookedOn,String(note||'').slice(0,500)]);

@@ -1271,3 +1271,39 @@ Der Sink bleibt die Authentifizierungsgrenze: AAD-/Containerbindung, AES-GCM-Tag
 Die isolierten Integrationstests bestanden mit **6/6 PASS**; der vollständige verfügbare Backup-v4-/Security-/Recovery-/Hash-Lauf mit dem neuen Harness mit **314/314 PASS**, Exit-Code 0. Die Prüfung lief unter Node und ist kein neuer echter Browser-, Expo-, Hermes- oder Gerätetest.
 
 Der In-Memory-Sink und `assemble()` puffern weiterhin die verschlüsselten Chunks; `verifyEncryptedBrowser()` puffert weiterhin entschlüsselte Nutzdaten. Eine produktive Speicheroptimierung ist nicht nachgewiesen. Es gibt keine produktive Sink-Anbindung, keine IndexedDB-/OPFS-/Dateisystemanbindung und keine freigegebene Wiederaufnahme nach Reload. `production_ready: false`, Argon2id **BLOCKED**, PR #43 bleibt Draft.
+
+## 2026-11-25 – Neon Cloud Storage V1 Zwischenstand
+
+`haushaltsapp-cloud-v1` wurde nach Prüfung vollständig inventarisiert. Die nicht kollidierenden Dateien wurden nach `backend/cloud-storage/` und `docs/NEON-CLOUD-STORAGE-V1.md` übernommen; `backend/package.json` registriert den neuen isolierten Adaptertest. Der ursprüngliche Paketordner bleibt unverändert im Checkout.
+
+Die Cloud-Grenze ist absichtlich deaktiviert. Der Adapter liefert ausschließlich validierte Metadaten-Locators, nie Credentials oder öffentliche URLs. Identität kommt nur aus serverseitiger Authentifizierung; Request-Body-Identitäten werden ignoriert. SQL verwendet `NOLOGIN`/`NOBYPASSRLS`, erzwungenes RLS, parameterisierte Queries und transaktionslokale Actor-Konfiguration. `verified`/`complete`, S3-Uploads, Downloads und Restore sind noch nicht verfügbar.
+
+Die Migration wurde nicht erneut ausgeführt. Die vorhandene Neon-Infrastruktur bleibt auf dem isolierten Testbranch; es wurden keine Objekte oder echten Finanzdaten übertragen. Vor jeder weiteren Aktivierung sind echte PostgreSQL-Treiber-/TLS-Tests, ein separater Testbranch-Login, serverseitige Byte-/SHA-256-Prüfung, atomare Part-Verifikation und negative Upload-/Recovery-Tests erforderlich. Kein Deployment, Push, Merge nach `main` oder Zugriff auf CFS-Zockt.
+
+## 2026-11-25 – Übergabe nach Regression und Storage-Vorbereitung
+
+Ausgang: `f4953589e959b414fe0d32bc8e6b26265790a3f0`, Branch `integration/complete-haushaltsapp-consolidation`. Vor der Bearbeitung wurde ein lokales Arbeitsstand-Backup unter `C:\Users\cstau\AppData\Local\Temp\haushaltsapp-dev-backup-20261125-185759` erstellt.
+
+Testergebnisse:
+
+- **PASS** `node --test` über die 69 Dateien in `scripts/` und `tests/`: **595/595**, 0 Fehler, 0 übersprungen, Exit 0.
+- **PASS** Backend `npm test`: **49/49**, einschließlich PostgreSQL-Konfiguration und lokaler verschlüsselter Storage-Grenze.
+- **PASS** neue Cloud-Adaptertests: **22/22**; Boundary 10/10, PostgreSQL-Konfiguration 5/5, lokaler verschlüsselter Storage-Vertrag 7/7.
+- **PASS** `npm ci --ignore-scripts` mit gelocktem `pg@8.16.3`.
+- **BLOCKED** echte Neon-Verbindung und echter Object-Storage-Upload: keine geschützte `DATABASE_URL`/Storage-Testbranch-Umgebung im Checkout; kein Credential wurde erzeugt, ausgegeben oder protokolliert. Benötigt werden nur geschützte Variablen `DATABASE_URL`, optional `DATABASE_SSL_CA`, `DATABASE_SSL`, `DB_POOL_MAX`, `CLOUD_STORAGE_EXPERIMENTAL`, `CLOUD_STORAGE_BRANCH` sowie für den späteren S3-Test `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_ENDPOINT_URL_S3`, `AWS_REGION`.
+- **NOT_RUN** Migrationen `001`/`002`: auf dem isolierten Branch bereits angewandt bzw. als bereitgestellter Rollback-Nachweis dokumentiert; keine Wiederholung.
+- **BLOCKED** die alten CFS-Prüfpfade `src/db.js`, `scripts/db-tls.test.js` und Root-`npm run check`: diese Dateien bzw. ein Root-`package.json` existieren in diesem Haushaltsapp-Checkout nicht und wurden nicht aus einem anderen Repository kopiert.
+
+Die neun Regressionfehler waren bereits im unveränderten f495-Baseline-Checkout reproduzierbar. Behoben wurden nur der CRLF-abhängige Dashboard-Test und die fehlerhafte Doppel-Kodierung vorhandener deutscher Texte in Mobile/Savings; keine Testanforderung wurde entfernt oder gelockert. Die historische Zahl 771 bleibt als früheres Aggregat gekennzeichnet: 259 Mobile + 27 Backend + 485 Browser/Security/Recovery. Der aktuelle 69-Dateien-Collector liefert 595 Tests, das Backend separat 49; die Zählungen sind daher nicht direkt additiv oder identisch.
+
+Sicherheitsstatus: Der echte Adapter bleibt standardmäßig deaktiviert, akzeptiert nur serverseitig aufgelöste Identität, erzwingt private Bucket-Namen, TLS-Zertifikatsprüfung, parametrisierte SQL-Abfragen, RLS-kompatible Benutzertrennung, AES-256-GCM vor Transfer, SHA-256-Prüfung der gespeicherten Bytes und atomare Vollständigkeitsfreigabe. Keine produktive Aktivierung, kein Deployment, kein Push, kein Merge und keine Änderung an CFS-Zockt.
+
+## 2026-11-25 – Commit-Vorbereitung und echter Neon-Testablauf
+
+- **PASS** IndexedDB-Sicherheitskorrektur vollständig: `public-demo/backup-v4-journal.js` und `public-demo/backup-v4-binary-staging-store.js` verwenden `add()` gegen Überschreiben; gezielte IndexedDB-/Recovery-Prüfung **109/109 PASS**.
+- **PASS** fünf Duplicate-Hash-Gruppen inventarisiert. Vier gehören zur bewusst erhaltenen Paketkopie `haushaltsapp-cloud-v1/`; die fünfte ist die bereits bestehende `icon.svg`-Duplizierung. Nichts wurde ohne Freigabe entfernt.
+- **PASS** `.env.example` mit Platzhaltern angelegt; `.env`, `.env.*`, `backend/.env` und `backend/.env.test` werden ignoriert. Keine Credential-Werte in Git.
+- **PASS** `npm audit --omit=dev --audit-level=high`: 0 vulnerabilities. Die Warnung des ersten Auditversuchs war ausschließlich eingeschränkter Netzwerkzugriff.
+- **PASS** finaler Regressionstand: 595/595, Backend 49/49, Cloud-Adapter 22/22.
+- **NOT_RUN/BLOCKED** `scripts/neon-cloud-storage-backup-test.cjs`: vollständig vorbereitet, aber standardmäßig durch zwei Freigabevariablen gesperrt. Für die Ausführung werden `DATABASE_URL`, `DATABASE_SSL_CA` optional, `DATABASE_SSL`, `DB_POOL_MAX`, `CLOUD_STORAGE_EXPERIMENTAL=1`, `CLOUD_STORAGE_BRANCH=dev-cloud-storage`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_ENDPOINT_URL_S3`, `AWS_REGION` sowie der separat freigegebene S3-Client benötigt. Die Testobjekte werden nicht automatisch gelöscht.
+- **NOT_RUN** keine Migration, kein Neon-Upload, keine produktive Aktivierung, kein Deployment, Push oder Merge.

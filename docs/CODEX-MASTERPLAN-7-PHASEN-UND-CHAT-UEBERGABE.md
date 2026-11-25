@@ -209,3 +209,15 @@ Die vereinbarte freiwillige Kostenaufteilung ist durch UI, authentifizierten End
 Die gemeinsame Summary liefert neben Prozentanteilen jetzt pro freigegebener Buchung auch centgenaue target_cents je Mitglied. Die letzte Person erhält deterministisch den Restcent; die Summe bleibt exakt gleich dem Buchungsbetrag. Isolierter Backend-Test ergänzt.
 
 PASS: Mobile 259/259, Backend 27/27, Browser/Security/Recovery 485/485, gesamt 771/771, Exit 0. Native, Offline-Gerät und echte Zwei-Geräte-Abnahme bleiben BLOCKED/NOT_RUN.
+
+## Phase-2-Fortsetzung – Neon Cloud Storage V1 und Regression 2026-11-25
+
+Die Arbeit bleibt auf `integration/complete-haushaltsapp-consolidation` am Ausgangscommit `f4953589e959b414fe0d32bc8e6b26265790a3f0`. Die unveränderte Paketkopie `haushaltsapp-cloud-v1/` bleibt erhalten; integrierte Dateien liegen unter `backend/cloud-storage/` und in der Cloud-Storage-Dokumentation.
+
+**PASS:** 69-Dateien-Regression `scripts/` + `tests/` **595/595**, Backend **49/49**, neue Cloud-Adaptertests **22/22**, `npm ci --ignore-scripts` mit `pg@8.16.3`. Die neun vorherigen Fehler wurden ursächlich behoben und sind im f495-Baseline-Checkout bereits vorhanden gewesen.
+
+Die historische **771/771**-Angabe bleibt als getrenntes Aggregat (259 Mobile, 27 Backend, 485 Browser/Security/Recovery) erhalten. Sie ist nicht derselbe Collector wie die aktuelle 595-Test-Ausführung; die vorherige 585-Angabe war ein Zwischenstand mit anderem Umfang.
+
+**Vorbereitet, aber nicht aktiviert:** TLS-verifizierter PostgreSQL-Pool, parametrisierte/RLS-kompatible Metadatenanbindung und ein lokaler AES-256-GCM-Storage-Vertrag für die drei privaten Buckets. Der echte Neon-Testbranch-Login und der synthetische Object-Storage-Upload bleiben **BLOCKED/NOT_RUN**, weil geschützte Testbranch-Variablen fehlen und die Upload-Ausführung separat freigegeben werden muss. Migrationen werden nicht erneut ausgeführt; kein Produktionspfad, Deployment, Push oder Merge.
+
+**Commit-Vorbereitung:** IndexedDB-Überschreibschutz **109/109 PASS**, `.env.example` ausschließlich mit Platzhaltern, echte `.env`-Dateien ignoriert, minimale Login-Rollen-Vorlage ohne Passwort. Der vollständige synthetische Neon-Backup-Test ist unter `scripts/neon-cloud-storage-backup-test.cjs` vorbereitet, standardmäßig gesperrt und löscht keine Objekte automatisch. Finaler Stand: Gesamt **595/595 PASS**, Backend **49/49 PASS**, npm Audit **0 vulnerabilities**. Kein Commit-Push, Deployment oder Merge nach `main`.

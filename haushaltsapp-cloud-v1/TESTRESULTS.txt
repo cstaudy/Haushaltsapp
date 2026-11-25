@@ -1,0 +1,70 @@
+TAP version 13
+# Subtest: disabled by default
+ok 1 - disabled by default
+  ---
+  duration_ms: 2.1521
+  type: 'test'
+  ...
+# Subtest: no valid authenticated user means no DB access
+ok 2 - no valid authenticated user means no DB access
+  ---
+  duration_ms: 1.462318
+  type: 'test'
+  ...
+# Subtest: receipt/document registration uses trusted identity and parameterized transaction
+ok 3 - receipt/document registration uses trusted identity and parameterized transaction
+  ---
+  duration_ms: 1.524489
+  type: 'test'
+  ...
+# Subtest: invalid kind, hash, size rejected before connection
+ok 4 - invalid kind, hash, size rejected before connection
+  ---
+  duration_ms: 1.717576
+  type: 'test'
+  ...
+# Subtest: new backup remains pending
+ok 5 - new backup remains pending
+  ---
+  duration_ms: 0.445109
+  type: 'test'
+  ...
+# Subtest: same request metadata idempotent; changed metadata conflicts and rolls back
+ok 6 - same request metadata idempotent; changed metadata conflicts and rolls back
+  ---
+  duration_ms: 0.344851
+  type: 'test'
+  ...
+# Subtest: missing object rejected, with verified and complete backup filters in query
+ok 7 - missing object rejected, with verified and complete backup filters in query
+  ---
+  duration_ms: 0.488113
+  type: 'test'
+  ...
+# Subtest: all three bucket locators are validated, no URL or key credentials returned
+ok 8 - all three bucket locators are validated, no URL or key credentials returned
+  ---
+  duration_ms: 0.389787
+  type: 'test'
+  ...
+# Subtest: unexpected owner, bucket, path, kind or checksum fails closed
+ok 9 - unexpected owner, bucket, path, kind or checksum fails closed
+  ---
+  duration_ms: 0.664985
+  type: 'test'
+  ...
+# Subtest: failed transaction rolls back and discards client if rollback fails
+ok 10 - failed transaction rolls back and discards client if rollback fails
+  ---
+  duration_ms: 0.469476
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 77.892422
