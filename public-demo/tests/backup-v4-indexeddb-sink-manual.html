@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Backup-v4 IndexedDB-Chunk-Sink – manueller Test</title>
+  <style>
+    body{font:16px system-ui,sans-serif;max-width:1000px;margin:2rem auto;padding:0 1rem;background:#f7f7f7;color:#17202a}
+    button{margin:.25rem;padding:.55rem .8rem} code{word-break:break-all}.meta{background:#fff;padding:1rem;border:1px solid #ccc}
+    table{width:100%;border-collapse:collapse;background:#fff}th,td{border:1px solid #ccc;padding:.5rem;text-align:left;vertical-align:top}
+    .PASS{color:#087f23;font-weight:700}.FAIL{color:#b00020;font-weight:700}.NOT_RUN{color:#805500;font-weight:700}
+    .sim{font-size:.85rem;color:#555}.note{font-size:.9rem;color:#444}
+  </style>
+</head>
+<body>
+  <h1>Backup-v4: IndexedDB-Chunk-Sink</h1>
+  <p class="note">Ausschliesslich synthetische Daten. Diese Seite liest keine App-, Beleg-, Dokument-, Restore- oder Recovery-Datenbanken und startet keinen Download oder Restore.</p>
+  <div class="meta">
+    <div><strong>Browser:</strong> <span id="browser"></span></div>
+    <div><strong>IndexedDB:</strong> <span id="idb"></span> &nbsp; <strong>Web Locks:</strong> <span id="locks"></span></div>
+    <div><strong>Testdatenbank:</strong> <code id="db"></code></div>
+    <button id="run">Echte Browserfälle ausführen</button>
+    <button id="reloadPending">Reload-Fall vorbereiten und Seite neu laden</button>
+    <button id="deleteDb">Nur diese Testdatenbank löschen</button>
+    <p id="notice" class="note"></p>
+  </div>
+  <h2>Ergebnisse</h2>
+  <table>
+    <thead><tr><th>Fall</th><th>Status</th><th>Nachweis</th></tr></thead>
+    <tbody id="results"></tbody>
+  </table>
+  <script src="../backup-v4-crypto.js"></script>
+  <script src="../backup-v4-chunks.js"></script>
+  <script src="../backup-v4-indexeddb-encrypted-chunk-sink.js"></script>
+  <script type="module" src="./backup-v4-indexeddb-sink-manual.mjs"></script>
+</body>
+</html>
