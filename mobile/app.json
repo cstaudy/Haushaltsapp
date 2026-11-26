@@ -1,1 +1,21 @@
-{"expo":{"name":"Haushaltsplaner","slug":"haushaltsplaner","version":"0.1.0","orientation":"portrait","userInterfaceStyle":"automatic","ios":{"supportsTablet":true},"android":{"package":"app.haushalt.planer"}}}
+{
+  "expo": {
+    "name": "Haushaltsplaner",
+    "slug": "haushaltsplaner",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "app.haushalt.planer"
+    },
+    "plugins": [
+      "expo-secure-store",
+      "expo-sharing",
+      "expo-sqlite",
+      "expo-status-bar"
+    ]
+  }
+}

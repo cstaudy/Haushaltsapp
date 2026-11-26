@@ -149,3 +149,6 @@ PASS: **20/20** gezielte neue Tests und **886/886** Gesamtregression bestanden. 
 - **PASS:** Backend-HTTP-Transport und Browser-/Mobile-Clienttransport sind implementiert und gezielt getestet; Cloud bleibt hinter den Flags deaktiviert.
 - **PASS:** Expo Doctor 18/18 und Webexport bestehen; ADB ist verfügbar.
 - **NOT_RUN:** physischer Android-Lauf und iOS-Lauf unter Windows. Keine Produktivmigration oder Aktivierung.
+- Normale Pushes auf `integration/complete-haushaltsapp-consolidation` sind ausdrücklich freigegeben und werden nach bestandenen Tests selbstständig ausgeführt.
+- Force-Push, Push/Merge nach `main`, Deployment und Produktivmigration bleiben ausgeschlossen.
+- Expo SDK 58.1.0 und alle passenden Expo-Module sind installiert; `npm audit --omit=dev`: **0 vulnerabilities**.

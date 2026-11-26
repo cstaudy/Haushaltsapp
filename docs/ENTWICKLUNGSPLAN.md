@@ -1353,3 +1353,11 @@ Die Migration `001-metadata.sql` wurde nicht erneut ausgeführt, weil sie laut P
 - **PASS:** Mobile-Abhängigkeiten installiert; Expo Doctor **18/18 PASS**, Expo-Webexport **PASS** inklusive `expo-sqlite`-WASM-Konfiguration.
 - **PASS:** Gesamtsuite **917/917 PASS**, Backend **71/71 PASS**, Cloud-Transporttests **2/2 PASS**. `adb` 37.0.3 vorhanden.
 - **NOT_RUN:** Echter Android-Gerätetest mangels angeschlossenem Gerät/Emulator. Echter iOS-Test unter Windows mangels Xcode/iOS-Simulator/Apple-Gerät. Keine produktive Aktivierung, kein Deployment, kein Push/Merge.
+- **PASS:** Dauerhafte Freigabe für normale Pushes auf `integration/complete-haushaltsapp-consolidation` ist in `AGENTS.md`, Masterplan und Übergabe festgehalten. Force-Push, `main`, Deployment und Produktivmigration bleiben ausgeschlossen.
+- **PASS:** Expo SDK **58.1.0** und kompatible Expo-Module installiert. Die 13 npm-Warnungen wurden analysiert; `image-size`/`postcss` wurden durch das SDK-Update behoben, `minimatch@11.0.1` beseitigt die verbleibenden Hinweise.
+- **PASS:** `npm audit --omit=dev` meldet **0 vulnerabilities**.
+- **NOT_RUN:** Android-Emulator-/UI-E2E und reale iOS-Ausführung bleiben bis zur verfügbaren Testinstanz offen.
+- **PASS:** Android-Debug-Build und Emulator-Smoke-Test nach Metro-Verbindung erfolgreich. Cloud-UI ist erreichbar und im Default-Build sichtbar deaktiviert; kein Datentransfer.
+- **PASS:** Vollständiger npm-Audit inklusive Entwicklungsabhängigkeiten: 0 vulnerabilities.
+- **PASS:** Gesamtsuite im Wiederholungslauf 917/917 und Backend 71/71.
+- **NOT_RUN:** Aktivierter authentifizierter Cloud-UI-/Restore-Lauf und reale iOS-Ausführung unter Windows.

@@ -884,3 +884,10 @@ NOT_RUN: reale Android-/iOS-Geräteabnahme, weil im Checkout keine Mobile-Abhän
 Phase Cloud-Backup-Integration: **PASS** für versionierte SQL-Verifikation, Legacy-Kompatibilität, atomare Statusübergänge, Immutability-Guards, direkten Neon-E2E-Test und authentifizierte Browser-/Expo-Transportpfade. Die UI-Flags bleiben standardmäßig aus. Gesamtsuite: **917/917 PASS**.
 
 Die verbleibenden Plattformnachweise sind bewusst offen: Android-Gerätetest mangels verbundenem Gerät/Emulator und iOS-Gerätetest unter Windows mangels Xcode/Apple-Gerät (**NOT_RUN**). Produktionsfreigabe, Deployment, Push und Merge nach `main` sind nicht erfolgt.
+## Dauerhafte GitHub-Freigabe 26.11.2026
+
+Normale Pushes geprüfter Commits auf `integration/complete-haushaltsapp-consolidation` sind dauerhaft freigegeben und müssen nicht erneut bestätigt werden. Diese Freigabe gilt nicht für Force-Push, `main`, Deployment oder produktive Migrationen. Expo-Sicherheitsaudit: **0 vulnerabilities** nach SDK-58-Update und kompatiblem Minimatch-Override.
+
+## Plattformnachweis 26.11.2026
+
+Android ist mit einem lokalen Emulator und Metro verifiziert. Der Cloud-Bereich wird in der App angezeigt, bleibt im Standardbuild aus SicherheitsgrÃ¼nden deaktiviert und Ã¼bertrÃ¤gt keine Daten. Ein aktivierter authentifizierter Cloud-Lauf ist weiterhin kein Produktionsschritt und bleibt bis zur expliziten Testkonfiguration **NOT_RUN**. iOS kann unter Windows ohne Xcode/Apple-GerÃ¤t nicht real ausgefÃ¼hrt werden; kostenlose Optionen sind ein physisches GerÃ¤t mit Expo Go oder ein autorisierter Remote-Expo-Simulator.

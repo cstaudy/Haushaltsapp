@@ -35,3 +35,17 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
 - **PASS:** Browser-/Mobile-Transport vorbereitet; Cloud-Flags bleiben standardmäßig deaktiviert.
 - **PASS:** 917/917 Regressionstests, Expo Doctor 18/18, lokaler Webexport.
 - **NOT_RUN:** reale Android-/iOS-Geräteausführung unter den verfügbaren Windows-Werkzeugen.
+- GitHub-Push auf den Entwicklungsbranch dauerhaft freigegeben; kein Force-Push und kein `main`.
+- Expo SDK 58.1.0 aktualisiert, npm Audit **0 vulnerabilities**.
+- Android-Emulator und UI-E2E noch zu prüfen; iOS unter Windows nur eingeschränkt bzw. ohne Apple-Gerät möglich.
+
+## Verifikation 26.11.2026
+
+- **PASS:** Normaler Android-Debug-Build mit Expo SDK 58.1.0 erfolgreich; APK auf `HaushaltsappCryptoApi35` installiert.
+- **PASS:** Metro-Start, `adb reverse` und realer UI-Smoke-Test erfolgreich. Die App startet mit synthetisch/leeren lokalen Daten.
+- **PASS:** Cloud-Sicherungsbereich Ã¼ber die echte Android-OberflÃ¤che erreichbar; Status `Deaktiviert`, Aktionen deaktiviert, Hinweis bestÃ¤tigt: keine DatenÃ¼bertragung im Default-Build.
+- **PASS:** Backend 71/71 und Gesamtsuite 917/917 nach Wiederholung.
+- **PASS:** VollstÃ¤ndiger `npm audit` und `npm audit --omit=dev`: 0 vulnerabilities.
+- **PASS:** Android SDK/Emulator verfÃ¼gbar; iOS bleibt unter Windows ohne Xcode/Apple-GerÃ¤t **NOT_RUN**.
+- **NOT_RUN:** Aktivierter Cloud-UI-E2E mit authentifiziertem Benutzer und echter Snapshot-/Recovery-Adapterverkabelung; die produktive Aktivierung bleibt absichtlich aus.
+- **PASS:** Expo-Webexport nach SDK-Update erfolgreich; Browser-Bundle und SQLite-WASM wurden erzeugt.

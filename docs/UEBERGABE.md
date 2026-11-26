@@ -1358,3 +1358,17 @@ PASS: **886/886** lokale Regression und **20/20** gezielte Cloud-/UI-/Recovery-P
 - **PASS:** Mobile-Abhängigkeiten aus `mobile/package.json` installiert, Metro-WASM-Konfiguration ergänzt, Expo Doctor 18/18 und Expo-Webexport bestanden. ADB 37.0.3 ist installiert, aber ohne Gerät.
 - **PASS:** Gesamtsuite **917/917**, Backend **71/71**. Die frühere Zahl 886 ist damit nachvollziehbar erweitert.
 - **NOT_RUN:** reale Android-Geräte-/Emulatorausführung mangels Zielgerät; reale iOS-Ausführung unter Windows mangels Xcode/iOS-Toolchain. Keine produktive Aktivierung, kein Deployment, kein Push und kein Merge nach `main`.
+- **PASS:** Normale GitHub-Pushes auf `integration/complete-haushaltsapp-consolidation` sind dauerhaft freigegeben. Der Push von `2fdb7ab` wurde erfolgreich abgeschlossen; Force-Push und `main` bleiben verboten.
+- **PASS:** Die 13 mobilen npm-Warnungen wurden vollständig analysiert. Zwei High-Warnungen betrafen transitive `image-size`-/`postcss`-Versionen, elf Moderate-Warnungen Expo-/glob-/minimatch-Ketten. Expo SDK 58.1.0 beseitigte die High-Warnungen; `minimatch@11.0.1` beseitigte die verbleibenden Moderates.
+- **PASS:** `npm audit --omit=dev` meldet **0 vulnerabilities**. Expo Doctor und Webexport müssen nach dem SDK-Update erneut bestätigt werden.
+- **NOT_RUN:** Emulator-/Geräte-E2E und iOS-Test, falls keine Instanz verfügbar ist.
+
+## Verifikation 26.11.2026
+
+- **PASS:** Expo SDK 58.1.0, Android Debug APK und installierte Emulator-Instanz `HaushaltsappCryptoApi35`.
+- **PASS:** Android-App nach Metro-Verbindung gestartet; UI-Smoke-Test durch Navigation zu `Mehr` und `Darstellung` und PrÃ¼fung des Cloud-Bereichs durchgefÃ¼hrt.
+- **PASS:** Cloud-Feature im Default-Build sichtbar, aber vollstÃ¤ndig deaktiviert; Upload-/Zeitplan-/SchlÃ¼ssel-/Restore-Aktionen sind deaktiviert und der NichtÃ¼bertragungshinweis ist sichtbar.
+- **PASS:** Backend 71/71, Gesamtsuite 917/917 (zweiter Lauf nach einem einmaligen flake-artigen Erstlauf mit 916/917).
+- **PASS:** VollstÃ¤ndiger npm-Audit 0 vulnerabilities; die ursprÃ¼nglichen 13 Warnungen sind mit SDK-Update und Minimatch-Override beseitigt.
+- **NOT_RUN:** Aktivierter Cloud-UI-Lauf mit realer Authentifizierung und Restore-Adapter, iOS-Simulator/physisches iOS-GerÃ¤t. Unter Windows steht kein Xcode/iOS-Simulator zur VerfÃ¼gung.
+- **PASS:** Expo-Webexport nach SDK-Update erfolgreich; Browser-Bundle und SQLite-WASM wurden erzeugt.
