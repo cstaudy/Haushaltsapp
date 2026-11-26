@@ -45,6 +45,7 @@ test('capability preflight exposes missing verification rights without owner fal
   const sql = h.calls.find(([statement]) => statement.startsWith('SELECT\n        has_column_privilege'))[0];
   assert.match(sql, /file_objects','owner_id','INSERT'/);
   assert.match(sql, /backup_parts','object_id','INSERT'/);
+  assert.match(sql, /backup_sets','manifest_version','INSERT'/);
   assert.doesNotMatch(sql, /has_table_privilege|UPDATE/);
   assert.equal(h.calls.some(([statement]) => /SUPERUSER|SET\s+(?:LOCAL\s+)?ROLE\s+owner\b|SET\s+ROLE\s+.*owner/i.test(statement)), false);
 });
@@ -64,7 +65,7 @@ test('database failure after object upload leaves an auditable orphan and never 
   let putCount = 0;
   let deleteCount = 0;
   const h = harness(sql => {
-    if (sql.startsWith('SELECT id,manifest_sha256')) return { rows: [{ id, manifest_sha256: hash, expected_parts: 1, expected_bytes: 1, state: 'pending' }] };
+    if (sql.startsWith('SELECT id,manifest_version,manifest_sha256')) return { rows: [{ id, manifest_version: 2, manifest_sha256: hash, expected_parts: 1, expected_bytes: 1, state: 'pending' }] };
     if (sql.startsWith('SELECT f.id,f.size_bytes')) return { rows: [] };
     if (sql.startsWith('INSERT INTO cloud_storage.file_objects')) return { rows: [{ id, bucket: 'haushaltsapp-backups', object_key: `v1/${id}` }] };
     if (sql.startsWith('INSERT INTO cloud_storage.backup_parts')) throw new Error('synthetic database failure');

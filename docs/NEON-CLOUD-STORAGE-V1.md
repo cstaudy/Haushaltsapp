@@ -119,3 +119,10 @@ Die vollständige Regression beträgt **598/598 PASS** in 70 Testdateien. Die fr
 - Browser und Mobile besitzen einen nutzerfreundlichen Cloud-Sicherungsbereich mit Status, Fortschritt, Intervallen, WLAN-Gate, Speicheranzeige, Sicherungsliste, Schlüsselprüfung und Restore-Vorschau. Die UI bleibt mit den Flags `CLOUD_BACKUP_FEATURE_ENABLED=0` und `EXPO_PUBLIC_CLOUD_BACKUP_FEATURE_ENABLED=0` deaktiviert.
 - Die UI verwendet keine feste Identität; Authentifizierung und Transport werden ausschließlich über injizierte Controller bereitgestellt. Unverschlüsselte Finanz-/Dokumentdaten werden vom Cloud-Kern nicht übertragen.
 - Gezielte neue Prüfungen: **20/20 PASS**. Vollständige Regression: **886/886 PASS** (877 Bestand + 9 neue Tests), Exit-Code 0. Reale Android-/iOS-Gerätetests bleiben NOT_RUN, da Mobile-Abhängigkeiten/Simulatoren im Checkout nicht installiert sind.
+## Folgeprüfung 26.11.2026
+
+- **PASS:** `manifest_version` ist auf dem Testbranch eingeführt. Bestehende vollständige Backups bleiben Version 1 und werden mit `backup_manifest_sha256_legacy` geprüft; neue Backups werden mit Version 2 und kanonischem Hash angelegt. Die beiden vorhandenen Legacy-Backups bestehen die SQL-seitige Hash-Gleichheitsprüfung.
+- **PASS:** `complete_backup` verwendet weiterhin `FOR UPDATE`, unabhängige Part-/Byte-Prüfung und atomare Statusübergänge. Die tabellenspezifische Triggerlogik blockiert Mutationen an `complete`/`verified`, ohne ungültige Record-Felder anzusprechen.
+- **PASS:** Der neue echte Neon-Test mit aktueller SQL-Version wurde nach der Triggerkorrektur mit Exit-Code 0 abgeschlossen. Im Testbranch sind die absichtlich erzeugten vollständigen, pending und Negativfall-Objekte erhalten; keine automatische Löschung.
+- **PASS:** Aktueller lokaler Nachweis: Gesamtsuite **917/917**, Backend **71/71**, Expo Doctor **18/18**, Webexport PASS. Direkter Storage-HTTP-Transport ist implementiert; Flags bleiben aus.
+- **NOT_RUN:** physischer Android-Test mangels verbundenem Gerät/Emulator; iOS-Ausführung unter Windows mangels Xcode/Apple-Gerät. Kein Deployment und keine Produktivfreigabe.

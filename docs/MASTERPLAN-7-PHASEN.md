@@ -879,3 +879,8 @@ PASS: Browser- und Mobile-UI sind mit Status, Fortschritt, Intervall, WLAN-Gate,
 PASS: Snapshot und Tests decken Budgets sowie wiederkehrende Buchungen zusätzlich ab. **886/886** Regressionstests bestanden.
 
 NOT_RUN: reale Android-/iOS-Geräteabnahme, weil im Checkout keine Mobile-Abhängigkeiten oder Simulatoren vorhanden sind.
+## Fortschreibung 26.11.2026
+
+Phase Cloud-Backup-Integration: **PASS** für versionierte SQL-Verifikation, Legacy-Kompatibilität, atomare Statusübergänge, Immutability-Guards, direkten Neon-E2E-Test und authentifizierte Browser-/Expo-Transportpfade. Die UI-Flags bleiben standardmäßig aus. Gesamtsuite: **917/917 PASS**.
+
+Die verbleibenden Plattformnachweise sind bewusst offen: Android-Gerätetest mangels verbundenem Gerät/Emulator und iOS-Gerätetest unter Windows mangels Xcode/Apple-Gerät (**NOT_RUN**). Produktionsfreigabe, Deployment, Push und Merge nach `main` sind nicht erfolgt.

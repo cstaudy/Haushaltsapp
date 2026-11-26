@@ -29,3 +29,9 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
 3. Sicheren iPhone-Testweg ohne Windows-PC vorbereiten.
 
 **Nur Testdaten verwenden.**
+## 26.11.2026 - Cloud-Backup-Folgephase
+
+- **PASS:** Neon-Testbranch-E2E mit aktueller SQL-Version, Version 1/2-Manifestkompatibilität, TLS, Storage-Integrität, Restore und Benutzertrennung.
+- **PASS:** Browser-/Mobile-Transport vorbereitet; Cloud-Flags bleiben standardmäßig deaktiviert.
+- **PASS:** 917/917 Regressionstests, Expo Doctor 18/18, lokaler Webexport.
+- **NOT_RUN:** reale Android-/iOS-Geräteausführung unter den verfügbaren Windows-Werkzeugen.

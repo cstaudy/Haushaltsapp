@@ -40,7 +40,7 @@ function createCloudBackupFeature({ env = process.env, snapshotProvider, cryptoP
     requireEnabled();
     const owner = actor(request);
     const list = await transport.list({ owner });
-    return list.filter(item => item && item.owner === owner).map(item => Object.freeze({ ...item }));
+    return list.filter(item => item && (!item.owner || item.owner === owner)).map(item => Object.freeze({ ...item }));
   }
   async function createNow(request, { onProgress } = {}) {
     requireEnabled();

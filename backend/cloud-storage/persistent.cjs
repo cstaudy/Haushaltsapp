@@ -68,6 +68,7 @@ function createPersistentCloudStorage({ env = process.env, enabled = false, pool
         has_column_privilege('haushaltsapp_cloud_runtime','cloud_storage.backup_sets','owner_id','INSERT')
           AND has_column_privilege('haushaltsapp_cloud_runtime','cloud_storage.backup_sets','request_id','INSERT')
           AND has_column_privilege('haushaltsapp_cloud_runtime','cloud_storage.backup_sets','format_version','INSERT')
+          AND has_column_privilege('haushaltsapp_cloud_runtime','cloud_storage.backup_sets','manifest_version','INSERT')
           AND has_column_privilege('haushaltsapp_cloud_runtime','cloud_storage.backup_sets','manifest_sha256','INSERT')
           AND has_column_privilege('haushaltsapp_cloud_runtime','cloud_storage.backup_sets','expected_parts','INSERT')
           AND has_column_privilege('haushaltsapp_cloud_runtime','cloud_storage.backup_sets','expected_bytes','INSERT') AS backup_insert,
@@ -128,26 +129,26 @@ function createPersistentCloudStorage({ env = process.env, enabled = false, pool
       });
     } catch (error) { return mapPrivilegeError(error); }
   }
-  async function prepareBackup(request, { requestId, manifestSha256, expectedParts, expectedBytes } = {}) {
-    if (!validId(requestId) || !validHash(manifestSha256) || !Number.isSafeInteger(expectedParts) || expectedParts < 1 || expectedParts > 512 || !validSize(expectedBytes)) fail('Invalid backup metadata');
+  async function prepareBackup(request, { requestId, manifestSha256, manifestVersion = 2, expectedParts, expectedBytes } = {}) {
+    if (!validId(requestId) || !validHash(manifestSha256) || !Number.isSafeInteger(manifestVersion) || ![1, 2].includes(manifestVersion) || !Number.isSafeInteger(expectedParts) || expectedParts < 1 || expectedParts > 512 || !validSize(expectedBytes)) fail('Invalid backup metadata');
     return withActor(request, async (client, actor) => {
-      const args = [actor, requestId, manifestSha256, expectedParts, expectedBytes];
-      const created = await client.query(`INSERT INTO cloud_storage.backup_sets(owner_id,request_id,format_version,manifest_sha256,expected_parts,expected_bytes)
-        VALUES ($1,$2,4,$3,$4,$5) ON CONFLICT(owner_id,request_id) DO NOTHING RETURNING id,state`, args);
-      if (created.rows.length) return { id: created.rows[0].id, state: created.rows[0].state, duplicate: false };
-      const existing = await client.query(`SELECT id,state,manifest_sha256,expected_parts,expected_bytes FROM cloud_storage.backup_sets WHERE owner_id=$1 AND request_id=$2`, args.slice(0, 2));
+      const args = [actor, requestId, manifestVersion, manifestSha256, expectedParts, expectedBytes];
+      const created = await client.query(`INSERT INTO cloud_storage.backup_sets(owner_id,request_id,format_version,manifest_version,manifest_sha256,expected_parts,expected_bytes)
+        VALUES ($1,$2,4,$3,$4,$5,$6) ON CONFLICT(owner_id,request_id) DO NOTHING RETURNING id,state`, args);
+      if (created.rows.length) return { id: created.rows[0].id, state: created.rows[0].state, manifestVersion, duplicate: false };
+      const existing = await client.query(`SELECT id,state,manifest_version,manifest_sha256,expected_parts,expected_bytes FROM cloud_storage.backup_sets WHERE owner_id=$1 AND request_id=$2`, args.slice(0, 2));
       const row = existing.rows[0];
-      if (!row || !validUuid(row.id) || row.manifest_sha256 !== manifestSha256 || Number(row.expected_parts) !== expectedParts || Number(row.expected_bytes) !== expectedBytes) fail('Backup request conflict', 409);
-      return { id: row.id, state: row.state, duplicate: true };
+      if (!row || !validUuid(row.id) || Number(row.manifest_version) !== manifestVersion || row.manifest_sha256 !== manifestSha256 || Number(row.expected_parts) !== expectedParts || Number(row.expected_bytes) !== expectedBytes) fail('Backup request conflict', 409);
+      return { id: row.id, state: row.state, manifestVersion: Number(row.manifest_version), duplicate: true };
     });
   }
   async function backupFor(request, backupId) {
     if (!validUuid(backupId)) fail('Invalid backup ID');
     return withActor(request, async client => {
-      const { rows } = await client.query(`SELECT id,manifest_sha256,expected_parts,expected_bytes,state FROM cloud_storage.backup_sets WHERE id=$1`, [backupId]);
+      const { rows } = await client.query(`SELECT id,manifest_version,manifest_sha256,expected_parts,expected_bytes,state FROM cloud_storage.backup_sets WHERE id=$1`, [backupId]);
       const row = rows[0];
       if (!row) fail('Backup not available', 404);
-      return { id: row.id, manifestSha256: row.manifest_sha256, expectedParts: Number(row.expected_parts), expectedBytes: Number(row.expected_bytes), state: row.state };
+      return { id: row.id, manifestVersion: Number(row.manifest_version), manifestSha256: row.manifest_sha256, expectedParts: Number(row.expected_parts), expectedBytes: Number(row.expected_bytes), state: row.state };
     });
   }
   async function uploadBackupPart(request, { backupId, partIndex, ciphertext } = {}) {
@@ -197,6 +198,30 @@ function createPersistentCloudStorage({ env = process.env, enabled = false, pool
     if (backup.state !== 'complete') fail('Backup not complete', 409);
     return Object.freeze({ id: backup.id, parts: backup.expectedParts, bytes: backup.expectedBytes });
   }
+  async function listBackups(request) {
+    return withActor(request, async client => {
+      const { rows } = await client.query(`SELECT id,manifest_version,manifest_sha256,expected_parts,expected_bytes,state,created_at,completed_at
+        FROM cloud_storage.backup_sets ORDER BY created_at DESC`);
+      return rows.map(row => Object.freeze({
+        id: row.id,
+        manifestVersion: Number(row.manifest_version),
+        manifestSha256: row.manifest_sha256,
+        expectedParts: Number(row.expected_parts),
+        expectedBytes: Number(row.expected_bytes),
+        state: row.state,
+        createdAt: row.created_at,
+        completedAt: row.completed_at,
+        bytes: Number(row.expected_bytes),
+      }));
+    });
+  }
+  async function storageUsage(request) {
+    return withActor(request, async client => {
+      const { rows } = await client.query(`SELECT coalesce(sum(f.size_bytes),0)::bigint AS bytes, count(*)::bigint AS objects
+        FROM cloud_storage.file_objects f WHERE f.owner_id=current_setting('haushaltsapp.actor_id', true) AND f.state='verified'`);
+      return { bytes: Number(rows[0]?.bytes || 0), objects: Number(rows[0]?.objects || 0) };
+    });
+  }
   async function downloadBackupPart(request, backupId, partIndex) {
     if (!Number.isSafeInteger(partIndex) || partIndex < 0) fail('Invalid backup part');
     const backup = await backupFor(request, backupId);
@@ -232,7 +257,7 @@ function createPersistentCloudStorage({ env = process.env, enabled = false, pool
           if (stored.length !== Number(row.size_bytes) || sha256(stored) !== row.ciphertext_sha256) fail('Stored backup part failed verification', 422);
           total += stored.length;
         }
-        if (total !== backup.expectedBytes || backupManifestSha256(manifestParts) !== backup.manifestSha256) fail('Backup manifest or byte total mismatch', 422);
+        if (total !== backup.expectedBytes || backupManifestSha256(manifestParts, backup.manifestVersion) !== backup.manifestSha256) fail('Backup manifest or byte total mismatch', 422);
         const updated = await client.query(`SELECT * FROM cloud_storage.complete_backup($1,$2,$3,$4)`, [backupId, backup.manifestSha256, backup.expectedParts, backup.expectedBytes]);
         if (!updated.rows[0] || updated.rows[0].state !== 'complete') fail('Backup completion did not commit', 409);
         return { id: backupId, state: 'complete', parts: rows.length };
@@ -240,7 +265,7 @@ function createPersistentCloudStorage({ env = process.env, enabled = false, pool
     } catch (error) { return mapPrivilegeError(error); }
   }
   async function close() { if (!pool && db && typeof db.end === 'function') await db.end(); }
-  return Object.freeze({ capabilities, registerPrivateFile, uploadFile, verifyFile, prepareBackup, uploadBackupPart, completeBackup, downloadFile, prepareRestore, downloadBackupPart, close });
+  return Object.freeze({ capabilities, registerPrivateFile, uploadFile, verifyFile, prepareBackup, backupFor, listBackups, storageUsage, uploadBackupPart, completeBackup, downloadFile, prepareRestore, downloadBackupPart, close });
 }
 
 module.exports = Object.freeze({ BUCKETS, MAX_BYTES, createPersistentCloudStorage });

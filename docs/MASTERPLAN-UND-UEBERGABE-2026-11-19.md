@@ -141,3 +141,11 @@ PASS: Browser- und Mobile-UI sind hinter deaktivierten Flags vorbereitet. Die Id
 PASS: Snapshot und Restore-Vorschau umfassen Finanzdaten, Konten, Buchungen, Kategorien, Budgets, Sparziele, wiederkehrende Buchungen, Haushalte, Belege, Dokumente und Einstellungen sowie Outbox/Konflikte.
 
 PASS: **20/20** gezielte neue Tests und **886/886** Gesamtregression bestanden. NOT_RUN: reale Android-/iOS-Geräteabnahme mangels installierter Mobile-Toolchain.
+## Fortschreibung 26.11.2026
+
+- **PASS:** Legacy-Version 1 für die beiden vorhandenen vollständigen Backups bleibt lesbar; neue Backups schreiben Manifest-Version 2. Die SQL-Prüfung wählt den Hashalgorithmus ausschließlich über die gespeicherte Version.
+- **PASS:** Tabellenspezifische Immutability-Trigger, `FOR UPDATE`, Runtime-Rechte, Benutzertrennung und unabhängige Manifest-/Byte-Prüfung sind auf `green-rice-05247782` / `br-quiet-base-bgggo9zw` aktiv.
+- **PASS:** Aktueller synthetischer Neon-E2E-Lauf mit Exit-Code 0 nach Triggerkorrektur; keine automatische Löschung. Der Branch enthält absichtlich auch negative/pending Testobjekte.
+- **PASS:** Backend-HTTP-Transport und Browser-/Mobile-Clienttransport sind implementiert und gezielt getestet; Cloud bleibt hinter den Flags deaktiviert.
+- **PASS:** Expo Doctor 18/18 und Webexport bestehen; ADB ist verfügbar.
+- **NOT_RUN:** physischer Android-Lauf und iOS-Lauf unter Windows. Keine Produktivmigration oder Aktivierung.

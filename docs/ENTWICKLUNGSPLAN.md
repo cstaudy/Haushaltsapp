@@ -1344,3 +1344,12 @@ Die Migration `001-metadata.sql` wurde nicht erneut ausgeführt, weil sie laut P
 - Browser- und Mobile-Oberfläche sind hinter standardmäßig deaktivierten Flags vorbereitet: Sofortsicherung, Zeitplan, WLAN-only, Status, Fortschritt, Speicherverbrauch, Sicherungsliste, Schlüssel einrichten/prüfen und Restore-Vorschau.
 - Der vollständige Snapshot deckt zusätzlich Budgets und wiederkehrende Buchungen ab. Restore bleibt an frischen Download, Integritätsprüfung, Vorschau und ausdrückliche Bestätigung gebunden.
 - Neuer Regressionstand: **886/886 PASS**, gezielt **20/20 PASS**, Backend **56/56 PASS**. Mobile-Abhängigkeiten sind im Checkout nicht installiert; native Geräteabnahme ist NOT_RUN.
+## Folgephase: versionierte Neon-Kompatibilität und plattformübergreifender Transport - 26.11.2026
+
+- **PASS:** Zwei bestehende vollständige Test-Backups bleiben unverändert als `manifest_version=1` lesbar und bestehen die unabhängige Legacy-Hash-Prüfung. Neue Backups verwenden ausschließlich Version 2; unbekannte Versionen werden abgewiesen.
+- **PASS:** `complete_backup` sperrt die Backup-Zeile, berechnet den Hash je Version aus den registrierten Parts und akzeptiert keine nachträgliche Mutation. Die Triggerfunktion ist tabellenspezifisch, sodass `backup_id` nicht mehr für `file_objects` ausgewertet wird.
+- **PASS:** Echter Neon-End-to-End-Test mit aktueller SQL-Version: direkter TLS-Host, private Storage-Objekte, verschlüsselter Upload/Download, Byte-/SHA-256-Prüfung, Entschlüsselung, Neustart-Restore und Benutzertrennung. Exit-Code 0; keine automatische Löschung.
+- **PASS:** Browser- und Expo-Transport sprechen die authentifizierten Cloud-Routen an; unverschlüsselte Nutzdaten werden nicht akzeptiert. Cloud bleibt standardmäßig deaktiviert.
+- **PASS:** Mobile-Abhängigkeiten installiert; Expo Doctor **18/18 PASS**, Expo-Webexport **PASS** inklusive `expo-sqlite`-WASM-Konfiguration.
+- **PASS:** Gesamtsuite **917/917 PASS**, Backend **71/71 PASS**, Cloud-Transporttests **2/2 PASS**. `adb` 37.0.3 vorhanden.
+- **NOT_RUN:** Echter Android-Gerätetest mangels angeschlossenem Gerät/Emulator. Echter iOS-Test unter Windows mangels Xcode/iOS-Simulator/Apple-Gerät. Keine produktive Aktivierung, kein Deployment, kein Push/Merge.

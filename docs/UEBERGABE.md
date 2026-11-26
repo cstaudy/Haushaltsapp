@@ -1349,3 +1349,12 @@ PASS: Browser- und Mobile-Bereich enthalten die vorgesehenen Bedienpfade für So
 PASS: Der Snapshot-Vertrag umfasst alle geforderten Wiederherstellungsbereiche einschließlich Budgets und wiederkehrender Buchungen. Die UI überschreibt keine Daten ohne ausdrückliche Bestätigung.
 
 PASS: **886/886** lokale Regression und **20/20** gezielte Cloud-/UI-/Recovery-Prüfungen bestanden. NOT_RUN: native Android-/iOS-Geräteabnahme und tatsächlicher aktivierter UI-Transport.
+## 2026-11-26 - Versionierte Neon-Kompatibilität und echter E2E-Nachweis
+
+- **PASS:** Die zwei älteren vollständigen Backups sind als `manifest_version=1` markiert und stimmen mit der unveränderten Legacy-JSON-Hash-Berechnung überein. Neue Testläufe nutzen `manifest_version=2`; die SQL-Funktion akzeptiert keine unbekannte Version.
+- **PASS:** Die zuvor im echten Lauf aufgetretene Triggerblockade wurde behoben: `prevent_finalized_backup_mutation` wertet Felder nur innerhalb des passenden Tabellenzweigs aus. Drei aktive Trigger bleiben erhalten.
+- **PASS:** Neuer echter synthetischer Neon-Lauf: direkter Host, TLS-Zertifikats-/Hostnamenprüfung, Upload, gespeicherte Bytes und SHA-256, Download, Entschlüsselung, Restore nach Pool-/Prozess-Neuinitialisierung, Manipulations- und Fremdbenutzer-Negativfälle. Exit-Code 0; keine Löschung.
+- **PASS:** Backend-Routen und Browser-/Mobile-Transport senden nur verschlüsselte Base64-Partbytes, Manifestmetadaten und Authentifizierungsheader. Snapshot-/Recoverylogik bleibt an Vorschau und ausdrückliche Bestätigung gebunden.
+- **PASS:** Mobile-Abhängigkeiten aus `mobile/package.json` installiert, Metro-WASM-Konfiguration ergänzt, Expo Doctor 18/18 und Expo-Webexport bestanden. ADB 37.0.3 ist installiert, aber ohne Gerät.
+- **PASS:** Gesamtsuite **917/917**, Backend **71/71**. Die frühere Zahl 886 ist damit nachvollziehbar erweitert.
+- **NOT_RUN:** reale Android-Geräte-/Emulatorausführung mangels Zielgerät; reale iOS-Ausführung unter Windows mangels Xcode/iOS-Toolchain. Keine produktive Aktivierung, kein Deployment, kein Push und kein Merge nach `main`.

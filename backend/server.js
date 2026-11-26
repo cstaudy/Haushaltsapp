@@ -6,6 +6,9 @@ const { DatabaseSync } = require('node:sqlite');
 const path = require('node:path');
 const {createSharedFinanceEndpoints}=require('./shared-finance-endpoints');
 const sharedFinanceStore=require('./shared-finance-store');
+const {createPersistentCloudStorage}=require('./cloud-storage/persistent.cjs');
+const {createS3ObjectStore}=require('./cloud-storage/s3-object-store.cjs');
+const {createCloudBackupHttpRoutes}=require('./cloud-storage/http-routes.cjs');
 const sharedFinanceEnabled=process.env.SHARED_FINANCE_EXPERIMENTAL==='1';
 const PORT = Number(process.env.PORT || 8787);
 const db = new DatabaseSync(process.env.DB_PATH || path.join(__dirname, 'dev.sqlite'));
@@ -132,6 +135,14 @@ const optionalText=(v,max)=>v===undefined||v===null||(typeof v==='string'&&v.len
 const limits=new Map();
 function throttle(key,max=20,windowMs=60000){const now=Date.now(),item=limits.get(key);if(!item||item.until<now){limits.set(key,{count:1,until:now+windowMs});return}if(++item.count>max)fail(429,'Zu viele Versuche. Bitte spÃ¤ter erneut versuchen.')}
 function auth(req){const match=/^Bearer (\S+)$/.exec(req.headers.authorization||'');if(!match)fail(401,'Anmeldung erforderlich');const session=query('SELECT user_id FROM sessions WHERE token_hash=? AND expires_at>?',digest(match[1]),Date.now());if(!session)fail(401,'Sitzung ungÃ¼ltig oder abgelaufen');if(pilotEmails){const account=query('SELECT email FROM users WHERE id=?',session.user_id);if(!account||!pilotAllowed(account.email))fail(403,'Testzugang nicht freigegeben')}return session.user_id}
+const cloudTransportEnabled=process.env.CLOUD_BACKUP_FEATURE_ENABLED==='1'&&process.env.CLOUD_STORAGE_EXPERIMENTAL==='1'&&process.env.CLOUD_STORAGE_BRANCH==='dev-cloud-storage'&&process.env.NODE_ENV!=='production';
+let cloudBackupApi=null;
+let cloudBackupRoutes=null;
+if(cloudTransportEnabled){
+ const objectStore=createS3ObjectStore(process.env);
+ cloudBackupApi=createPersistentCloudStorage({env:process.env,enabled:true,authenticate:request=>auth(request.req),objectStore});
+ cloudBackupRoutes=createCloudBackupHttpRoutes({cloudApi:cloudBackupApi,authenticate:auth});
+}
 function membership(householdId,userId){const m=query('SELECT role FROM members WHERE household_id=? AND user_id=?',householdId,userId);if(!m)fail(403,'Kein Zugriff auf diesen Haushalt');return m}
 const sharedFinanceApi=sharedFinanceEnabled?createSharedFinanceEndpoints({db,getMembership:(actorId,householdId)=>{const rows=all('SELECT user_id FROM members WHERE household_id=? ORDER BY user_id',householdId);const current=rows.find(x=>x.user_id===actorId);return current?{members:rows.map(x=>x.user_id),role:membership(householdId,actorId).role}:null}}):null;
 function admin(householdId,userId){const m=membership(householdId,userId);if(!['owner','admin'].includes(m.role))fail(403,'Administratorberechtigung erforderlich')}
@@ -154,6 +165,7 @@ async function handler(req,res){try{
   return res.end();
  }
  const url=new URL(req.url,'http://localhost');const p=url.pathname,m=req.method;
+ if(cloudBackupRoutes&&await cloudBackupRoutes.handle({req,res,path:p,method:m}))return;
  if(m==='GET'&&p==='/health')return send(res,200,{ok:true,mode:'development'});
  const b=['POST','PATCH'].includes(m)?await body(req):{};
  const ip=req.socket.remoteAddress||'unknown';

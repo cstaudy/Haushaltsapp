@@ -13,6 +13,9 @@ test('SQL completion independently hashes registered parts and locks the backup 
   assert.match(sql, /sha256\(convert_to\(coalesce\(string_agg/);
   assert.match(sql, /p\.part_index::text \|\| ':' \|\| f\.size_bytes::text/);
   assert.match(sql, /cloud_storage\.backup_manifest_sha256\(b\.id\) = p_manifest_sha256/);
+  assert.match(sql, /backup_manifest_sha256_legacy/);
+  assert.match(sql, /manifest_version = 1/);
+  assert.match(sql, /manifest_version = 2/);
   assert.match(sql, /FOR UPDATE/);
 });
 
@@ -21,4 +24,5 @@ test('SQL guards prevent mutations after completion and the example stays aligne
   assert.match(sql, /completed backup is immutable/);
   assert.match(sql, /verified backup object is immutable/);
   assert.match(example, /backup_manifest_sha256/);
+  assert.match(example, /manifest_version=1/);
 });

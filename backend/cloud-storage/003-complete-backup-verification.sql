@@ -3,6 +3,28 @@
 -- die Backup-Part-Dateien erst zusammen mit dem Backup-Satz als verified/complete.
 BEGIN;
 
+CREATE OR REPLACE FUNCTION cloud_storage.backup_manifest_sha256_legacy(p_id uuid)
+RETURNS text
+LANGUAGE sql
+SECURITY DEFINER
+STABLE
+SET search_path = cloud_storage, pg_catalog
+AS $$
+  SELECT encode(sha256(convert_to('[' || coalesce(string_agg(
+    '{"index":' || p.part_index::text ||
+    ',"sizeBytes":' || f.size_bytes::text ||
+    ',"ciphertextSha256":"' || f.ciphertext_sha256 || '"}',
+    ',' ORDER BY p.part_index
+  ), '') || ']', 'UTF8')), 'hex')
+  FROM cloud_storage.backup_parts p
+  JOIN cloud_storage.file_objects f ON f.id = p.object_id AND f.owner_id = p.owner_id AND f.kind = 'backup'
+  WHERE p.backup_id = p_id
+    AND p.owner_id = nullif(current_setting('haushaltsapp.actor_id', true),'');
+$$;
+
+REVOKE ALL ON FUNCTION cloud_storage.backup_manifest_sha256_legacy(uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION cloud_storage.backup_manifest_sha256_legacy(uuid) TO haushaltsapp_cloud_runtime;
+
 CREATE OR REPLACE FUNCTION cloud_storage.backup_manifest_sha256(p_id uuid)
 RETURNS text
 LANGUAGE sql
@@ -36,7 +58,8 @@ WITH eligible AS (
     AND b.owner_id = nullif(current_setting('haushaltsapp.actor_id', true),'')
     AND b.state = 'pending'
     AND b.manifest_sha256 = p_manifest_sha256
-    AND cloud_storage.backup_manifest_sha256(b.id) = p_manifest_sha256
+    AND ((b.manifest_version = 1 AND cloud_storage.backup_manifest_sha256_legacy(b.id) = p_manifest_sha256)
+      OR (b.manifest_version = 2 AND cloud_storage.backup_manifest_sha256(b.id) = p_manifest_sha256))
     AND b.expected_parts = p_expected_parts
     AND b.expected_bytes = p_expected_bytes
     AND (SELECT count(*) FROM cloud_storage.backup_parts p WHERE p.backup_id = b.id) = p_expected_parts
@@ -73,19 +96,23 @@ SECURITY DEFINER
 SET search_path = cloud_storage, pg_catalog
 AS $$
 BEGIN
-  IF TG_TABLE_NAME = 'backup_sets' AND TG_OP IN ('UPDATE','DELETE') AND OLD.state = 'complete' THEN
-    RAISE EXCEPTION 'completed backup is immutable' USING ERRCODE = '55006';
-  END IF;
-  IF TG_TABLE_NAME = 'backup_parts' AND TG_OP IN ('INSERT','UPDATE','DELETE') AND EXISTS (
-    SELECT 1 FROM cloud_storage.backup_sets b
-    WHERE b.id = COALESCE(NEW.backup_id, OLD.backup_id) AND b.state = 'complete'
-  ) THEN
-    RAISE EXCEPTION 'completed backup parts are immutable' USING ERRCODE = '55006';
-  END IF;
-  IF TG_TABLE_NAME = 'file_objects' AND TG_OP IN ('UPDATE','DELETE') AND OLD.kind = 'backup' AND OLD.state = 'verified' AND EXISTS (
-    SELECT 1 FROM cloud_storage.backup_parts p WHERE p.object_id = OLD.id
-  ) THEN
-    RAISE EXCEPTION 'verified backup object is immutable' USING ERRCODE = '55006';
+  IF TG_TABLE_NAME = 'backup_sets' THEN
+    IF TG_OP IN ('UPDATE','DELETE') AND OLD.state = 'complete' THEN
+      RAISE EXCEPTION 'completed backup is immutable' USING ERRCODE = '55006';
+    END IF;
+  ELSIF TG_TABLE_NAME = 'backup_parts' THEN
+    IF TG_OP IN ('INSERT','UPDATE','DELETE') AND EXISTS (
+      SELECT 1 FROM cloud_storage.backup_sets b
+      WHERE b.id = COALESCE(NEW.backup_id, OLD.backup_id) AND b.state = 'complete'
+    ) THEN
+      RAISE EXCEPTION 'completed backup parts are immutable' USING ERRCODE = '55006';
+    END IF;
+  ELSIF TG_TABLE_NAME = 'file_objects' THEN
+    IF TG_OP IN ('UPDATE','DELETE') AND OLD.kind = 'backup' AND OLD.state = 'verified' AND EXISTS (
+      SELECT 1 FROM cloud_storage.backup_parts p WHERE p.object_id = OLD.id
+    ) THEN
+      RAISE EXCEPTION 'verified backup object is immutable' USING ERRCODE = '55006';
+    END IF;
   END IF;
   RETURN COALESCE(NEW, OLD);
 END;
