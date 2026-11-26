@@ -12,6 +12,7 @@ import CloudBackupPanel from './src/CloudBackupPanel';
 import {createCloudBackupHttpTransport} from './src/cloudBackupHttpTransport.mjs';
 import {createAuthenticatedCloudBackupController} from './src/cloudBackupController.mjs';
 import {createLocalCloudSnapshotAdapter,createLocalCloudRestoreAdapter} from './src/cloudBackupLocalAdapter.mjs';
+import {createSecureCloudFileSystem} from './src/cloudBackupFileSystem.mjs';
 import {getDb,initDatabase,migrateV02,saveExpense,saveIncome,upsertBudget,getPeriodReport,getExpenseComparison,getDetailLevel,setDetailLevel,listFinancialAccounts,addFinancialAccount,listRecurringCosts,addRecurringCost,listLoans,addLoan,updateFinancialAccount,updateRecurringCost,updateLoan,listCategories,addCategory,renameCategory,listEnabledModules,setModuleEnabled,ensureLoanDetails,saveLoanDetails,getJointPlan,saveJointContributions,saveJointBudget,deleteJointBudget,listSavingsGoals,createSavingsGoal,addSavingsDeposit,transferToSavingsGoal,reverseSavingsDeposit,listAllSavingsDeposits,listLocalDocuments,addLocalDocument,deleteLocalDocument,listReceiptExpenses,saveExpenseWithReceipt,listBookingJournal,voidBooking,saveAccountLinkedBooking,listAccountBookingLinks,voidAccountLinkedBooking,transferBetweenAccounts,listAccountTransfers,reverseAccountTransfer,listBalanceAdjustments,ensureDemoHousehold} from './src/database';
 const eur=c=>(c/100).toLocaleString('de-AT',{style:'currency',currency:'EUR'});
 const date=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
@@ -117,8 +118,7 @@ async function startDemo(){try{const demoId=await ensureDemoHousehold();const db
 const onCloudSessionChange=useCallback(session=>setCloudSession(session),[]);
 const cloudController=useMemo(()=>{
  if(!ready||!cloudSession||!household)return null;
- const receiptsRoot=FileSystem.documentDirectory+'receipts/';
- const fileSystem={...FileSystem,receiptsRoot,symlinkSafeRead:false};
+ const fileSystem=createSecureCloudFileSystem({fileSystem:FileSystem,householdId:household});
  const secureName=(suffix)=>`haushaltsapp_cloud_${suffix}_${cloudSession.userId}`;
  const secureStore={get:key=>SecureStore.getItemAsync(secureName(key)),set:(key,value)=>SecureStore.setItemAsync(secureName(key),String(value))};
  const transport=createCloudBackupHttpTransport({requestProvider:()=>({Authorization:`Bearer ${cloudSession.token}`})});

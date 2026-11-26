@@ -1382,3 +1382,12 @@ PASS: **886/886** lokale Regression und **20/20** gezielte Cloud-/UI-/Recovery-P
 - **PASS:** VollstÃ¤ndiger npm-Audit 0 vulnerabilities; die ursprÃ¼nglichen 13 Warnungen sind mit SDK-Update und Minimatch-Override beseitigt.
 - **NOT_RUN:** Aktivierter Cloud-UI-Lauf mit realer Authentifizierung und Restore-Adapter, iOS-Simulator/physisches iOS-GerÃ¤t. Unter Windows steht kein Xcode/iOS-Simulator zur VerfÃ¼gung.
 - **PASS:** Expo-Webexport nach SDK-Update erfolgreich; Browser-Bundle und SQLite-WASM wurden erzeugt.
+
+## Uebergabestand - Dateirestore und Android-Folgepruefung - 26.11.2026
+
+- **PASS:** Die native Dokumentbruecke ist fail-closed gegen Traversal, fremde Haushalte, falsche Dateinamen und Symlink-Ziele. Snapshot/Restore pruefen Dateibytes, Groesse und SHA-256 vor und nach dem Schreiben.
+- **PASS:** Zieltests **5/5**; ein simulierter Dateischreibfehler fuehrt zu keiner SQLite-Aenderung.
+- **PASS:** Emulator 1 bestaetigt authentifizierten synthetischen Upload, Usage, Liste, Vorschau und explizit bestaetigten Restore: **2409 Bytes**, **17 Datensaetze**. Emulator 2 ist frisch installiert und bestaetigt Login, Navigation, Key-Setup, Upload, Liste und Usage: **4818 Bytes**.
+- **BLOCKED:** Die Recovery-Pruefung ueber zwei Geraete benoetigt noch die geschuetzte Eingabe des Recovery-Schluessels in Emulator 2. Keine sichere automatische Eingabe ohne Kommandoargument, Log oder Klartextdatei war innerhalb der Sandbox verfuegbar. Die App verweigert fehlende/ungueltige Schluessel korrekt.
+- **BLOCKED/NOT_RUN:** Neuer direkter Neon-Lauf gegen den aktuellen SQL-Stand. MCP-Rollenpasswort und bestehendes branchgebundenes Storage-Credential konnten erneuert werden; Credential-Manager-Schreiben wurde in der Sandbox mit `Access denied` verweigert. Der Windows-Start bleibt fuer ein normales Terminal vorbereitet; `-ValidateOnly` ist **PASS**.
+- **NOT_RUN:** Reale iOS-Ausfuehrung unter Windows mangels Xcode/iOS-Simulator/Apple-Geraet. Kein Deployment, keine produktive Aktivierung, keine Migration und keine automatische Loeschung.

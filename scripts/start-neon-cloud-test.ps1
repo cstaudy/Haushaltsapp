@@ -2,6 +2,7 @@
 param(
     [switch]$ValidateOnly,
     [switch]$ImportSecretStore,
+    [switch]$ImportSecretStoreFromPipe,
     [switch]$ProvisionFromNeonCli
 )
 
@@ -207,6 +208,29 @@ function Import-ProtectedCredentialsFromStandardInput {
     }
 }
 
+function Import-ProtectedCredentialsFromPipe {
+    # Internal handoff only: an already-authorized local process may provide the
+    # three values through stdin. They are never command arguments, files, Git,
+    # or console output. The public/manual path remains Read-Host -AsSecureString.
+    $values = @()
+    try {
+        for ($index = 0; $index -lt 3; $index++) {
+            $line = [Console]::In.ReadLine()
+            if ($null -eq $line -or [string]::IsNullOrEmpty($line)) {
+                Fail-Safely 'Die geschützte lokale Secret-Übergabe war unvollständig.'
+            }
+            $values += $line
+        }
+        Write-WindowsCredentialValue $credentialTargets.BackendPassword $values[0]
+        Write-WindowsCredentialValue $credentialTargets.StorageAccessKeyId $values[1]
+        Write-WindowsCredentialValue $credentialTargets.StorageSecretAccessKey $values[2]
+    }
+    finally {
+        for ($index = 0; $index -lt $values.Count; $index++) { $values[$index] = $null }
+        $values = $null
+    }
+}
+
 function Invoke-NodeTest {
     param([string]$ProjectRoot)
     $startInfo = New-Object System.Diagnostics.ProcessStartInfo
@@ -392,6 +416,12 @@ try {
 
     if ($ImportSecretStore) {
         Import-ProtectedCredentialsFromStandardInput
+        Write-Output 'SECRET_STORE_INITIALIZED: Windows Credential Manager wurde für den isolierten Neon-Testbranch eingerichtet.'
+        exit 0
+    }
+
+    if ($ImportSecretStoreFromPipe) {
+        Import-ProtectedCredentialsFromPipe
         Write-Output 'SECRET_STORE_INITIALIZED: Windows Credential Manager wurde für den isolierten Neon-Testbranch eingerichtet.'
         exit 0
     }

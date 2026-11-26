@@ -1,0 +1,107 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createLocalCloudRestoreAdapter, createLocalCloudSnapshotAdapter } from './cloudBackupLocalAdapter.mjs';
+import { createSecureCloudFileSystem } from './cloudBackupFileSystem.mjs';
+import { sha256 } from '@noble/hashes/sha2.js';
+
+const toBase64 = bytes => Buffer.from(bytes).toString('base64');
+const hex = bytes => Array.from(sha256(bytes), byte => byte.toString(16).padStart(2, '0')).join('');
+
+function sourceDb(document) {
+  const tables = {
+    households: [{ id: 7, name: 'Synthetischer Haushalt' }], categories: [{ id: 1, name: 'Test', parent_id: null }], merchants: [],
+    entries: [{ id: 11, household_id: 7, kind: 'expense', merchant_id: null, amount_cents: 1234, booked_on: '2026-11-26', description: 'Synthetischer Beleg' }],
+    allocations: [], budgets: [], financial_accounts: [], recurring_costs: [], loans: [], settings: [{ household_id: 7, detail: 'standard' }],
+    household_modules: [], joint_plan: [], joint_plan_budgets: [], savings_goals: [], savings_deposits: [], local_documents: [document],
+    booking_operation_keys: [], account_booking_links: [], account_transfers: [], account_balance_adjustments: [],
+  };
+  return {
+    tables,
+    async execAsync() {},
+    async getAllAsync(sql) {
+      if (sql.startsWith('PRAGMA')) return [{ name: 'term_months' }, { name: 'annual_interest_percent' }, { name: 'start_date' }];
+      const name = Object.keys(tables).find(key => sql.includes(`FROM ${key}`));
+      return tables[name] || [];
+    },
+  };
+}
+
+function restoreDb() {
+  const inserted = [];
+  const db = {
+    inserted,
+    async execAsync() {},
+    async getAllAsync(sql) { return sql.startsWith('PRAGMA') ? [{ name: 'term_months' }, { name: 'annual_interest_percent' }, { name: 'start_date' }] : []; },
+    async getFirstAsync() { return null; },
+    async withExclusiveTransactionAsync(callback) { await callback({ async runAsync(sql, ...args) { inserted.push({ sql, args }); } }); },
+  };
+  return db;
+}
+
+function fileSystemFor(bytes) {
+  const root = 'file:///private/app/receipts/';
+  const path = `${root}7_1700000000000_abcdef.pdf`;
+  const files = new Map([[path, toBase64(bytes)]]);
+  const base = {
+    documentDirectory: 'file:///private/app/',
+    async getInfoAsync(uri) { const encoded = files.get(uri); return encoded ? { exists: true, isDirectory: false, size: Buffer.from(encoded, 'base64').length, uri } : { exists: false, isDirectory: false, uri }; },
+    async readAsStringAsync(uri) { return files.get(uri); },
+    async makeDirectoryAsync() {},
+    async writeAsStringAsync(uri, encoded) { files.set(uri, encoded); },
+  };
+  return { fs: createSecureCloudFileSystem({ fileSystem: base, householdId: 7 }), files, path };
+}
+
+test('snapshot and restore preserve document bytes, size and SHA-256 metadata', async () => {
+  const bytes = Uint8Array.from([0, 1, 2, 3, 254, 255]);
+  const { fs, files, path } = fileSystemFor(bytes);
+  const document = { id: 91, household_id: 7, name: 'synthetic.pdf', mime_type: 'application/pdf', document_type: 'receipt', relative_path: path.split('/').pop(), created_on: '2026-11-26', entry_id: 11 };
+  const source = sourceDb(document);
+  const snapshot = await createLocalCloudSnapshotAdapter({ db: source, fileSystem: fs, householdId: 7 }).create();
+  assert.equal(snapshot.documents.length, 1);
+  assert.equal(snapshot.documents[0].sizeBytes, bytes.length);
+  assert.equal(snapshot.documents[0].sha256, hex(bytes));
+
+  const restoredFiles = fileSystemFor(Uint8Array.from([9])).fs;
+  const restoredDb = restoreDb();
+  const result = await createLocalCloudRestoreAdapter({ db: restoredDb, fileSystem: restoredFiles, householdId: 7 }).apply(snapshot, { explicitConfirmation: true });
+  assert.equal(result.restored, true);
+  assert.ok(restoredDb.inserted.some(row => row.sql.startsWith('INSERT INTO local_documents')));
+  const restoredPath = `${restoredFiles.receiptsRoot}${document.relative_path}`;
+  const restoredEncoded = await restoredFiles.readAsStringAsync(restoredPath, { encoding: 'base64' });
+  assert.deepEqual(Uint8Array.from(Buffer.from(restoredEncoded, 'base64')), bytes);
+  assert.equal(hex(Uint8Array.from(Buffer.from(restoredEncoded, 'base64'))), snapshot.documents[0].sha256);
+  assert.equal(files.get(`${fs.receiptsRoot}${document.relative_path}`), toBase64(bytes));
+});
+
+test('restore rejects document hash tampering before opening the write path', async () => {
+  const bytes = Uint8Array.from([1, 2, 3]);
+  const { fs } = fileSystemFor(bytes);
+  const source = sourceDb({ id: 91, household_id: 7, name: 'synthetic.pdf', mime_type: 'application/pdf', document_type: 'receipt', relative_path: '7_1700000000000_abcdef.pdf', created_on: '2026-11-26', entry_id: 11 });
+  const snapshot = await createLocalCloudSnapshotAdapter({ db: source, fileSystem: fs, householdId: 7 }).create();
+  snapshot.documents[0].sha256 = '0'.repeat(64);
+  const db = restoreDb();
+  await assert.rejects(() => createLocalCloudRestoreAdapter({ db, fileSystem: fs, householdId: 7 }).apply(snapshot, { explicitConfirmation: true }), /Hash|GrÃ¶ÃŸe/);
+  assert.equal(db.inserted.length, 0);
+});
+
+test('restore writes and verifies files before changing SQLite', async () => {
+  const bytes = Uint8Array.from([4, 5, 6]);
+  const { fs: sourceFs } = fileSystemFor(bytes);
+  const document = { id: 91, household_id: 7, name: 'synthetic.pdf', mime_type: 'application/pdf', document_type: 'receipt', relative_path: '7_1700000000000_abcdef.pdf', created_on: '2026-11-26', entry_id: 11 };
+  const source = sourceDb(document);
+  const snapshot = await createLocalCloudSnapshotAdapter({ db: source, fileSystem: sourceFs, householdId: 7 }).create();
+  let writes = 0;
+  const failingBase = {
+    documentDirectory: 'file:///private/app/',
+    async getInfoAsync() { return { exists: false, isDirectory: false }; },
+    async readAsStringAsync() { throw new Error('read must not be reached'); },
+    async makeDirectoryAsync() {},
+    async writeAsStringAsync() { writes += 1; throw new Error('synthetic write failure'); },
+  };
+  const failingFs = createSecureCloudFileSystem({ fileSystem: failingBase, householdId: 7 });
+  const db = restoreDb();
+  await assert.rejects(() => createLocalCloudRestoreAdapter({ db, fileSystem: failingFs, householdId: 7 }).apply(snapshot, { explicitConfirmation: true }), /synthetic write failure/);
+  assert.equal(writes, 1);
+  assert.equal(db.inserted.length, 0);
+});

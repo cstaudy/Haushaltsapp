@@ -232,6 +232,15 @@ Aktueller Nachweis: **598/598 PASS** Gesamtregression (70 Dateien), **56/56 PASS
 
 ## Fortschreibung 26.11.2026
 
+### Nachweis Dateirestore und Android-Folgepruefung
+
+- **PASS:** Phase 1/Backup-Sicherheit: private kanonische Dateibruecke, Traversal-/Symlink-Schutz, bytegenaue Dokumentpruefung und SHA-256-Read-back vor erfolgreicher SQLite-Aenderung.
+- **PASS:** Phase 2/Cloud-UI: erster Emulator mit synthetischem Upload, Usage, Liste, Preview und bestaetigtem Restore; zweiter frischer Emulator mit Login, Key-Setup, Upload, Liste und Usage. Cloud-Flag nur im isolierten Testprozess aktiv.
+- **PASS:** Phase 3/Regression: gezielte Dateirestoretests **5/5**; bestehender Testumfang wird nach dem finalen Lauf dokumentiert.
+- **BLOCKED:** Phase 4/Geraetewechsel: Recovery-Key muss einmal geschuetzt in das zweite Geraet eingegeben werden. Automatischer Secret-Transport ueber ADB-Argumente, Logs oder Klartextdateien bleibt verboten.
+- **BLOCKED/NOT_RUN:** Phase 5/aktueller Neon-E2E: Credential-Manager-Schreibzugriff ausserhalb der Codex-Sandbox ist fuer den direkten Lauf erforderlich. MCP konnte die autorisierte Rolle und das vorhandene branchgebundene Storage-Credential erneuern; keine geheimen Werte wurden ausgegeben.
+- **NOT_RUN:** Phase 6/iOS: unter Windows ohne Xcode, iOS-Simulator oder Apple-Geraet. Phase 7/Produktivfreigabe, Deployment, Migration und `main`-Merge bleiben ausgeschlossen.
+
 Die fehlenden authentifizierten mobilen Controller sind ergänzt und mit der Cloud-Oberfläche verbunden. Die Standardkonfiguration bleibt deaktiviert; nur ein lokaler synthetischer Fixture-Transport schaltet den Testlauf isoliert frei. Der Controller verschlüsselt vor dem Upload, bindet Requests an den authentifizierten Benutzer, prüft SHA-256/Bytezahl und fordert vor Restore eine Vorschau plus ausdrückliche Bestätigung.
 
 **PASS:** Android-Emulator-UI mit synthetischem Upload/Usage/List/Preview/Restore; frische Controller-Instanz für Prozess-/Gerätewechsel; **927/927** Regression dreimal; Expo Doctor **20/20**; npm Audit **0 vulnerabilities**; Webexport.

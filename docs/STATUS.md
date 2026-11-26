@@ -60,3 +60,13 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
 - **PASS:** Android SDK/Emulator verfÃ¼gbar; iOS bleibt unter Windows ohne Xcode/Apple-GerÃ¤t **NOT_RUN**.
 - **NOT_RUN:** Aktivierter Cloud-UI-E2E mit authentifiziertem Benutzer und echter Snapshot-/Recovery-Adapterverkabelung; die produktive Aktivierung bleibt absichtlich aus.
 - **PASS:** Expo-Webexport nach SDK-Update erfolgreich; Browser-Bundle und SQLite-WASM wurden erzeugt.
+
+## 26.11.2026 - Dateiwiederherstellung und Emulator-Folgepruefung
+
+- **PASS:** Native Dokumentbruecke `mobile/src/cloudBackupFileSystem.mjs` beschraenkt Dateizugriffe auf den privaten, kanonisierten Beleg-Root und generierte Haushaltsdateinamen. Traversal, fremde Haushalte, falsche Endungen und Symlink-Ziele werden fail-closed abgewiesen.
+- **PASS:** Synthetische PDF-/Dokumentbytes werden beim Snapshot mit Groesse und SHA-256 erfasst. Restore prueft alle Bytes vor SQLite-Aenderungen, schreibt anschliessend ueber die geschuetzte Bridge und verifiziert den Read-back erneut. Zieltests: **5/5 PASS**.
+- **PASS:** Erster Android-Emulator: authentifizierter synthetischer Upload, Speicherverbrauch (**2.409 Bytes**), Sicherungsliste, Restore-Vorschau und ausdruecklich bestaetigte Wiederherstellung (**17 Datensaetze**) erfolgreich.
+- **PASS:** Zweiter frischer Emulator: Neuinstallation, Login, Navigation, Schluessel-Einrichtung, verschluesselter Upload, Sicherungsliste und Speicherverbrauch (**4.818 Bytes**) erfolgreich. Ein Upload ohne lokalen Recovery-Schluessel wurde korrekt fail-closed abgewiesen.
+- **BLOCKED:** Vollstaendiger Cross-Device-Restore mit dem Recovery-Schluessel konnte nicht automatisiert abgeschlossen werden, weil die sichere Eingabe aus der Sandbox nicht als ADB-Kommandoargument oder Log transportiert werden darf. Die UI selbst blieb stabil; ein manueller geschuetzter Recovery-Key-Eintrag waere der einzige verbleibende Schritt.
+- **BLOCKED/NOT_RUN:** Neuer direkter Neon-E2E-Lauf gegen den aktuellen SQL-Stand. Der autorisierte MCP-Reset/Storage-Credential-Rollover war moeglich, die lokale Uebergabe an den Windows Credential Manager wurde innerhalb der Sandbox mit `Access denied` verweigert. `-ValidateOnly` bleibt **PASS**; keine Secrets wurden ausgegeben oder gespeichert.
+- **NOT_RUN:** Reale iOS-Ausfuehrung unter Windows mangels Xcode/iOS-Simulator/Apple-Geraet.

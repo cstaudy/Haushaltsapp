@@ -1,4 +1,5 @@
 import { createCloudSnapshot, validateCloudSnapshot } from './cloudBackupSnapshot.mjs';
+import { sha256 as nobleSha256 } from '@noble/hashes/sha2.js';
 
 const SAFE_PATH = /^[A-Za-z0-9][A-Za-z0-9._/-]{0,240}$/;
 const JSON_TABLES = Object.freeze([
@@ -44,8 +45,11 @@ async function ensureBackupTables(db) {
 function requireHousehold(value) { if (!Number.isSafeInteger(value) || value <= 0) throw new Error('Haushalt für Cloud-Backup ungültig'); return value; }
 function requirePath(value) { if (typeof value !== 'string' || !SAFE_PATH.test(value) || value.includes('..') || value.includes('\\')) throw new Error('Unsicherer Dokumentpfad'); return value; }
 function decodeBase64(value) { const text = atob(value); const bytes = new Uint8Array(text.length); for (let i = 0; i < text.length; i += 1) bytes[i] = text.charCodeAt(i); return bytes; }
+function sha256Hex(bytes) { return Array.from(nobleSha256(bytes), byte => byte.toString(16).padStart(2, '0')).join(''); }
 
 async function readDocumentBytes(fileSystem, relativePath) {
+  return readDocumentBytesWithHash(fileSystem, relativePath);
+  /*
   if (!fileSystem || fileSystem.symlinkSafeRead !== true || typeof fileSystem.getInfoAsync !== 'function' || typeof fileSystem.readAsStringAsync !== 'function') throw new Error('Sicheres Lesen lokaler Dokumente ist nicht verfügbar');
   const path = requirePath(relativePath);
   const info = await fileSystem.getInfoAsync(fileSystem.receiptsRoot + path, { size: true });
@@ -54,7 +58,29 @@ async function readDocumentBytes(fileSystem, relativePath) {
   const bytes = decodeBase64(encoded);
   if (bytes.length !== Number(info.size)) throw new Error('Lokales Dokument ist unvollständig');
   return encoded;
+  */
 }
+async function readDocumentBytesWithHash(fileSystem, relativePath) {
+  if (!fileSystem || fileSystem.symlinkSafeRead !== true || fileSystem.securityAttestation !== 'expo-private-canonical-root-v1' || typeof fileSystem.getInfoAsync !== 'function' || typeof fileSystem.readAsStringAsync !== 'function') throw new Error('Sicheres Lesen lokaler Dokumente ist nicht verfÃ¼gbar');
+  const path = requirePath(relativePath);
+  const info = await fileSystem.getInfoAsync(fileSystem.receiptsRoot + path, { size: true });
+  if (!info?.exists || info.isDirectory === true || info.isSymlink === true || !Number.isSafeInteger(info.size) || info.size < 1 || info.size > 15 * 1024 * 1024) throw new Error('Lokales Dokument fehlt oder ist unsicher');
+  const encoded = await fileSystem.readAsStringAsync(fileSystem.receiptsRoot + path, { encoding: 'base64' });
+  const bytes = decodeBase64(encoded);
+  if (bytes.length !== Number(info.size)) throw new Error('Lokales Dokument ist unvollstÃ¤ndig');
+  return { bytesBase64: encoded, sizeBytes: bytes.length, sha256: sha256Hex(bytes) };
+}
+
+async function writeDocumentBytes(fileSystem, row) {
+  const path = fileSystem.receiptsRoot + requirePath(row.relative_path);
+  await fileSystem.makeDirectoryAsync(fileSystem.receiptsRoot, { intermediates: true });
+  await fileSystem.writeAsStringAsync(path, row.bytesBase64, { encoding: 'base64' });
+  const info = await fileSystem.getInfoAsync(path, { size: true });
+  if (!info?.exists || info.isDirectory === true || info.isSymlink === true || info.size !== row.sizeBytes) throw new Error('Wiederhergestellte Datei ist unvollständig');
+  const written = decodeBase64(await fileSystem.readAsStringAsync(path, { encoding: 'base64' }));
+  if (written.length !== row.sizeBytes || sha256Hex(written) !== row.sha256) throw new Error('Wiederhergestellte Datei ist beschädigt');
+}
+
 export function createLocalCloudSnapshotAdapter({ db, fileSystem, householdId } = {}) {
   const household = requireHousehold(householdId);
   if (!db || typeof db.getAllAsync !== 'function') throw new Error('SQLite-Cloudadapter fehlt');
@@ -64,7 +90,7 @@ export function createLocalCloudSnapshotAdapter({ db, fileSystem, householdId } 
       const tables = {};
       for (const [name, sql, scoped] of JSON_TABLES) tables[name] = await db.getAllAsync(sql, ...(scoped ? [household] : []));
       const documents = [];
-      for (const row of tables.local_documents) documents.push({ ...row, bytesBase64: await readDocumentBytes(fileSystem, row.relative_path) });
+      for (const row of tables.local_documents) documents.push({ ...row, ...(await readDocumentBytesWithHash(fileSystem, row.relative_path)) });
       tables.local_documents = documents;
       return createCloudSnapshot({
         finance: tables.entries,
@@ -84,7 +110,6 @@ export function createLocalCloudSnapshotAdapter({ db, fileSystem, householdId } 
     },
   });
 }
-// EOF
 function rows(snapshot) { validateCloudSnapshot(snapshot); const tables = snapshot.settings?.tables; if (!tables || typeof tables !== 'object') throw new Error('Cloud-Backup enthält keine vollständigen Tabellen'); return tables; }
 
 export function createLocalCloudRestoreAdapter({ db, fileSystem, householdId } = {}) {
@@ -105,7 +130,21 @@ export function createLocalCloudRestoreAdapter({ db, fileSystem, householdId } =
       if (other) throw new Error('Restore auf diesem Gerät würde fremde Haushalte überschreiben');
       await ensureBackupTables(database);
       const documents = Array.isArray(tables.local_documents) ? tables.local_documents : [];
+      const documentPaths = new Set();
+      for (const row of documents) {
+        if (row.household_id !== household || documentPaths.has(row.relative_path)) throw new Error('Dokument gehört zu einem anderen oder doppelten Pfad');
+        documentPaths.add(row.relative_path);
+        if (typeof row.bytesBase64 !== 'string' || !Number.isSafeInteger(row.sizeBytes) || row.sizeBytes < 1 || row.sizeBytes > 15 * 1024 * 1024 || !/^[0-9a-f]{64}$/.test(row.sha256 || '')) throw new Error('Dokumentintegritätsdaten fehlen');
+      }
+      if (documents.length && (!fileSystem || fileSystem.symlinkSafeRead !== true || fileSystem.securityAttestation !== 'expo-private-canonical-root-v1' || typeof fileSystem.makeDirectoryAsync !== 'function' || typeof fileSystem.writeAsStringAsync !== 'function')) throw new Error('Sicheres Schreiben lokaler Dokumente ist nicht verfÃ¼gbar');
+      for (const row of documents) {
+        requirePath(row.relative_path);
+        if (typeof row.bytesBase64 !== 'string' || !Number.isSafeInteger(row.sizeBytes) || !/^[0-9a-f]{64}$/.test(row.sha256 || '')) throw new Error('DokumentintegritÃ¤tsdaten fehlen');
+        const bytes = decodeBase64(row.bytesBase64);
+        if (bytes.length !== row.sizeBytes || sha256Hex(bytes) !== row.sha256) throw new Error('Dokument-Hash oder GrÃ¶ÃŸe stimmt nicht Ã¼berein');
+      }
       for (const row of documents) { requirePath(row.relative_path); if (typeof row.bytesBase64 !== 'string') throw new Error('Dokumentbytes fehlen'); decodeBase64(row.bytesBase64); }
+      for (const row of documents) await writeDocumentBytes(fileSystem, row);
       await database.withExclusiveTransactionAsync(async tx => {
         for (const sql of [
           'DELETE FROM account_booking_links', 'DELETE FROM account_transfers', 'DELETE FROM account_balance_adjustments',
@@ -120,10 +159,10 @@ export function createLocalCloudRestoreAdapter({ db, fileSystem, householdId } =
         await insert('merchants', ['id', 'name', 'country'], tables.merchants || []);
         await insert('entries', ['id', 'household_id', 'kind', 'merchant_id', 'amount_cents', 'booked_on', 'description'], tables.entries);
         await insert('allocations', ['id', 'entry_id', 'category_id', 'amount_cents'], tables.allocations);
+        await insert('local_documents', ['id', 'household_id', 'name', 'mime_type', 'document_type', 'relative_path', 'created_on', 'entry_id'], documents);
         for (const [table, columns] of [['budgets', ['id', 'household_id', 'category_id', 'period', 'amount_cents']], ['financial_accounts', ['id', 'household_id', 'name', 'balance_cents', 'as_of', 'bank_name']], ['recurring_costs', ['id', 'household_id', 'name', 'amount_cents', 'day_of_month', 'category_id']], ['loans', ['id', 'household_id', 'name', 'remaining_cents', 'monthly_payment_cents', 'day_of_month', 'as_of', 'term_months', 'annual_interest_percent', 'start_date']], ['settings', ['household_id', 'detail']], ['household_modules', ['household_id', 'module_key', 'enabled']], ['joint_plan', ['household_id', 'my_contribution_cents', 'partner_contribution_cents']], ['joint_plan_budgets', ['household_id', 'category', 'amount_cents']], ['savings_goals', ['id', 'household_id', 'name', 'target_cents', 'opening_cents', 'monthly_plan_cents', 'created_on']], ['savings_deposits', ['id', 'goal_id', 'amount_cents', 'booked_on', 'source_account_id']], ['booking_operation_keys', ['household_id', 'operation_type', 'operation_key', 'payload_signature', 'result_id', 'created_at']], ['account_booking_links', ['entry_id', 'household_id', 'account_id', 'delta_cents', 'created_at', 'voided_at']], ['account_transfers', ['id', 'household_id', 'from_account_id', 'to_account_id', 'amount_cents', 'booked_on', 'note', 'voided_at']], ['account_balance_adjustments', ['id', 'household_id', 'account_id', 'old_balance_cents', 'new_balance_cents', 'changed_on', 'note']]]) await insert(table, columns, tables[table] || []);
       });
-      if (documents.length && (!fileSystem || fileSystem.symlinkSafeRead !== true || typeof fileSystem.makeDirectoryAsync !== 'function' || typeof fileSystem.writeAsStringAsync !== 'function')) throw new Error('Sicheres Schreiben lokaler Dokumente ist nicht verfügbar');
-      for (const row of documents) { const path = fileSystem.receiptsRoot + requirePath(row.relative_path); await fileSystem.makeDirectoryAsync(fileSystem.receiptsRoot, { intermediates: true }); await fileSystem.writeAsStringAsync(path, row.bytesBase64, { encoding: 'base64' }); }
+      if (documents.length && (!fileSystem || fileSystem.symlinkSafeRead !== true || fileSystem.securityAttestation !== 'expo-private-canonical-root-v1' || typeof fileSystem.makeDirectoryAsync !== 'function' || typeof fileSystem.writeAsStringAsync !== 'function')) throw new Error('Sicheres Schreiben lokaler Dokumente ist nicht verfügbar');
       return { restored: true, tables: Object.fromEntries(Object.entries(tables).map(([name, value]) => [name, Array.isArray(value) ? value.length : 0])) };
     },
   });

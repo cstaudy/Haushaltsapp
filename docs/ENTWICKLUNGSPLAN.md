@@ -1370,4 +1370,15 @@ Die Migration `001-metadata.sql` wurde nicht erneut ausgeführt, weil sie laut P
 - **PASS:** Android-Debug-Build und Emulator-Smoke-Test nach Metro-Verbindung erfolgreich. Cloud-UI ist erreichbar und im Default-Build sichtbar deaktiviert; kein Datentransfer.
 - **PASS:** Vollständiger npm-Audit inklusive Entwicklungsabhängigkeiten: 0 vulnerabilities.
 - **PASS:** Gesamtsuite im Wiederholungslauf 917/917 und Backend 71/71.
-- **NOT_RUN:** Aktivierter authentifizierter Cloud-UI-/Restore-Lauf und reale iOS-Ausführung unter Windows.
+
+## Dateisystem- und Emulator-Folgepruefung - 26.11.2026
+
+- **PASS:** `cloudBackupFileSystem.mjs` erzwingt einen privaten kanonisierten Expo-Root, generierte Haushaltsdateinamen sowie PDF/JPG/PNG-Endungen. Traversal, fremde Haushalte und Symlink-Ziele werden vor Lesen und Schreiben verworfen.
+- **PASS:** Snapshot und Restore speichern bzw. pruefen Dateigroesse und SHA-256. Alle Dokumentbytes werden vor SQLite-Aenderungen validiert; nach dem Schreiben erfolgt ein Read-back-Hash. Ein absichtlicher Schreibfehler hinterlaesst keine SQLite-Aenderung.
+- **PASS:** Zieltests fuer Dateibridge und lokalen Adapter **5/5**.
+- **PASS:** Android-Emulator 1: Upload, Usage (**2409 Bytes**), Liste, Vorschau und bestaetigter Restore (**17 synthetische Datensaetze**). Emulator 2 nach `pm clear`: Login, Navigation, Recovery-Key-Einrichtung, Upload, Liste und Usage (**4818 Bytes**) erfolgreich.
+- **BLOCKED:** Der Cross-Device-Restore des ersten Backup-Satzes bleibt bis zur geschuetzten Eingabe des Recovery-Schluessels in Emulator 2 offen. Ein ADB-Kommandoargument oder eine Ausgabe des Schluessels ist aus Sicherheitsgruenden ausgeschlossen; ohne gueltigen lokalen Schluessel verweigert die App den Restore korrekt.
+- **BLOCKED/NOT_RUN:** Aktueller echter Neon-E2E-Lauf. MCP konnte Rolle und vorhandenes branchgebundenes Storage-Credential erneuern; der lokale Credential-Manager-Schreibzugriff wurde in der Codex-Sandbox mit `Access denied` blockiert. Keine geheimen Werte wurden ausgegeben, gespeichert oder committed.
+- **PASS:** `start-neon-cloud-test.ps1 -ValidateOnly` bleibt ohne Netzwerk und Zugangsdaten erfolgreich; TLS- und Hostnamenpruefung sowie direkter Neon-Host bleiben unveraendert.
+- **NOT_RUN:** iOS-Ausfuehrung unter Windows mangels Xcode/iOS-Simulator/Apple-Geraet; kein Deployment, keine produktive Aktivierung und keine produktive Migration.
+- **HISTORISCHER STAND VOR DER FOLGEPRUEFUNG:** Aktivierter Cloud-UI-/Restore-Lauf und reale iOS-Ausfuehrung waren zu diesem Zeitpunkt noch nicht ausgefuehrt.

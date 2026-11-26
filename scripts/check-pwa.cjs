@@ -607,7 +607,7 @@ assert.match(publicHtml,/value="6"/);
 assert.match(publicHtml,/planPreviewCount=e\.target\.value==='6'\?6/);
 assert.match(publicHtml,/const planCopyTargets=/);
 
-const planHelperMatch=publicHtml.match(/const planCopyTargets=([^\n]+);\nconst contractOpenReviews=/);
+const planHelperMatch=publicHtml.match(/const planCopyTargets=([^\r\n]+);\r?\nconst contractOpenReviews=/);
 assert.ok(planHelperMatch,'Plan-copy calculation must remain extractable for behavioral tests');
 const nextMonthForTest=month=>{const [year,m]=month.split('-').map(Number);return (year+(m===12?1:0))+'-'+String(m===12?1:m+1).padStart(2,'0')};
 const planFixture={
