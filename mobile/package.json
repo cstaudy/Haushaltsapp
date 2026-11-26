@@ -9,6 +9,8 @@
     "ios": "expo run:ios"
   },
   "dependencies": {
+    "@noble/ciphers": "2.4.0",
+    "@noble/hashes": "2.0.1",
     "expo": "58.1.0",
     "expo-crypto": "~58.0.9",
     "expo-document-picker": "~58.0.5",
@@ -23,7 +25,6 @@
     "react-native": "0.88.1",
     "react-native-web": "^0.21.0"
   },
-  "devDependencies": {},
   "overrides": {
     "minimatch": "11.0.1"
   }

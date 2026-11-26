@@ -9,7 +9,7 @@ const BASE_URL=process.env.EXPO_PUBLIC_API_URL||'http://127.0.0.1:8787';
 const SESSION_KEY='haushaltsapp_dev_session_v1';
 const LAST_VERIFIED_OWNER_KEY='haushaltsapp_dev_last_verified_owner_v1';
 const S=StyleSheet.create({input:{borderWidth:1,borderColor:'#ddd',borderRadius:10,padding:12,marginVertical:5},button:{backgroundColor:'#176b51',padding:13,borderRadius:10,marginVertical:6},buttonText:{color:'#fff',fontWeight:'700',textAlign:'center'},card:{padding:13,backgroundColor:'#f4f6f5',borderRadius:10,marginVertical:6},note:{color:'#667',fontSize:13,lineHeight:19},title:{fontSize:18,fontWeight:'700',marginTop:12}});
-export default function SharedHouseholds({draft=null,onDraftConsumed=()=>{}}){
+export default function SharedHouseholds({draft=null,onDraftConsumed=()=>{},onSessionChange=()=>{}}){
 const [syncBusy,setSyncBusy]=useState(false),[pendingCount,setPendingCount]=useState(0),[pendingItems,setPendingItems]=useState([]),[syncIssue,setSyncIssue]=useState(null),[userId,setUserId]=useState(null),[restoring,setRestoring]=useState(true),[token,setToken]=useState(null),[email,setEmail]=useState(''),[password,setPassword]=useState(''),[households,setHouseholds]=useState([]),[name,setName]=useState(''),[selected,setSelected]=useState(null),[personalEntries,setPersonalEntries]=useState([]),[personalName,setPersonalName]=useState(''),[personalAmount,setPersonalAmount]=useState(''),[personalCategory,setPersonalCategory]=useState(''),[personalType,setPersonalType]=useState('expense'),[members,setMembers]=useState([]),[entries,setEntries]=useState([]),[entryName,setEntryName]=useState(''),[entryAmount,setEntryAmount]=useState(''),[entryCategory,setEntryCategory]=useState(''),[entryPrivate,setEntryPrivate]=useState(false);
 const [setupCode,setSetupCode]=useState('');
 const [oldPassword,setOldPassword]=useState(''),[newPassword,setNewPassword]=useState('');
@@ -24,6 +24,7 @@ const [rangeStart,setRangeStart]=useState('2026-11-01'),[rangeEnd,setRangeEnd]=u
 const [editing,setEditing]=useState(null),[editAmount,setEditAmount]=useState(''),[editDate,setEditDate]=useState(''),[editMerchant,setEditMerchant]=useState(''),[editCategory,setEditCategory]=useState('');
 const personalPending=useRef(null),householdPending=useRef(null),syncLock=useRef(false),selectedRef=useRef(null),blockedConflict=useRef(null);
 const api=useMemo(()=>createHouseholdApi(BASE_URL,async()=>token),[token]);
+useEffect(()=>{if(token&&userId)onSessionChange({token,userId:String(userId)});else if(!token)onSessionChange(null)},[token,userId,onSessionChange]);
 useEffect(()=>{if(!draft)return;setEntryAmount(draft.amount||'');setEntryName(draft.merchant||'');setEntryCategory(draft.category||'');setEntryPrivate(false);onDraftConsumed()},[draft]);
 useEffect(()=>{let mounted=true;(async()=>{try{const saved=await SecureStore.getItemAsync(SESSION_KEY);if(!saved)return;const restoredApi=createHouseholdApi(BASE_URL,async()=>saved);const identity=await restoredApi.me();const snapshot=await restoredApi.getSyncSnapshot();
  if(snapshot.snapshot_version!==1||!Array.isArray(snapshot.households)||!Array.isArray(snapshot.personal_entries)||!Array.isArray(snapshot.shared_entries))throw new Error('Unbekanntes Synchronisierungsformat');

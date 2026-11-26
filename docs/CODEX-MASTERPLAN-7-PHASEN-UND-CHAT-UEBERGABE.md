@@ -230,4 +230,12 @@ Die unabhaengige Pruefung wurde eingearbeitet: spaltenbezogene INSERT-Pruefung s
 Aktueller Nachweis: **598/598 PASS** Gesamtregression (70 Dateien), **56/56 PASS** Backend, **29/29 PASS** Cloud-Adapter und **15/15 PASS** gezielte Korrekturtests. Der reale Neon-Upload bleibt **BLOCKED/NOT_RUN**, weil keine geschuetzten Werte lokal vorliegen und fuenf Runtime-Faehigkeiten vor dem Upload read-only bestaetigt werden muessen. Keine Migration, kein Produktionspfad, kein Deployment, kein Push und kein Merge nach `main`.
 ## Autonomer Fortschritt 26.11.2026
 
+## Fortschreibung 26.11.2026
+
+Die fehlenden authentifizierten mobilen Controller sind ergänzt und mit der Cloud-Oberfläche verbunden. Die Standardkonfiguration bleibt deaktiviert; nur ein lokaler synthetischer Fixture-Transport schaltet den Testlauf isoliert frei. Der Controller verschlüsselt vor dem Upload, bindet Requests an den authentifizierten Benutzer, prüft SHA-256/Bytezahl und fordert vor Restore eine Vorschau plus ausdrückliche Bestätigung.
+
+**PASS:** Android-Emulator-UI mit synthetischem Upload/Usage/List/Preview/Restore; frische Controller-Instanz für Prozess-/Gerätewechsel; **927/927** Regression dreimal; Expo Doctor **20/20**; npm Audit **0 vulnerabilities**; Webexport.
+
+**BLOCKED/NOT_RUN:** Zweite Emulator-UI-Recovery nicht vollständig nachweisbar wegen instabiler Eingabe/Navigationszustände; App-seitige Beleg-/Dokumentbyte-Wiederherstellung bleibt bis zum verifizierbaren Expo-Symlink-Nachweis fail-closed; reale iOS-Ausführung unter Windows nicht möglich. Kein produktiver Pfad, keine Neon-Löschung, kein Deployment.
+
 Cloud-Backup-Integration bleibt testbranchgebunden und standardmäßig deaktiviert. Versionierte Manifest-Prüfung, Legacy-Kompatibilität, atomare Abschlusslogik, Immutability, authentifizierte HTTP-Transportpfade sowie lokaler Browser-/Expo-Nachweis sind umgesetzt. **917/917** Regressionstests bestehen. Reale Android-/iOS-Geräteabnahmen und jede produktive Aktivierung bleiben **NOT_RUN**.

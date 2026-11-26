@@ -41,6 +41,17 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
 
 ## Verifikation 26.11.2026
 
+## Authentifizierte Cloud-UI und Wiederherstellungscontroller - 26.11.2026
+
+- **PASS:** Authentifizierter Snapshot-/Cloud-/Recovery-Controller implementiert und mit der Cloud-Oberfläche verbunden. Uploads verlassen das Gerät ausschließlich als AES-GCM-Ciphertext; Integrität wird vor und nach der Wiederherstellung geprüft.
+- **PASS:** Wiederherstellung bleibt an Vorschau und ausdrückliche Bestätigung gebunden. Ohne vorhandene Sicherung wird ein nicht eingerichteter Schlüssel nicht als gültig gemeldet.
+- **PASS:** Lokaler synthetischer UI-Transport erfolgreich im Android-Emulator getestet: verschlüsselter Upload, Speicherverbrauch, Sicherungsliste, Vorschau und bestätigte Wiederherstellung; 2.409 verschlüsselte Bytes und 17 synthetische Datensätze. Keine Neon- oder Produktionsdaten verwendet.
+- **PASS:** Frische Controller-Instanz mit leerem lokalen Schlüsselbestand konnte die verschlüsselte Sicherung nach Schlüsselübergabe prüfen und wiederherstellen.
+- **BLOCKED:** Vollständige Interaktion auf der zweiten frischen Emulatorinstanz konnte wegen instabiler UI-Eingabe/Navigationszustände nicht abschließend nachgewiesen werden. Der Recovery-Schlüssel wurde nicht protokolliert oder in einer Datei abgelegt.
+- **NOT_RUN:** Wiederherstellung echter lokaler Beleg-/Dokumentbytes in der App. Der Expo-Dateiadapter verweigert den Zugriff weiterhin fail-closed, solange die Laufzeit keinen belastbaren Symlink-Sicherheitsnachweis liefert.
+- **PASS:** Drei vollständige Regressionläufe nach der Controllerkorrektur: jeweils **927/927 PASS**. Der zuvor reproduzierbare SQLite-Testfehler war eine fehlerhafte mojibake-Testregex und ist korrigiert.
+- **PASS:** `npm audit --audit-level=high` meldet **0 vulnerabilities**; Expo Doctor **20/20 PASS**; Expo-Webexport **PASS**.
+
 - **PASS:** Normaler Android-Debug-Build mit Expo SDK 58.1.0 erfolgreich; APK auf `HaushaltsappCryptoApi35` installiert.
 - **PASS:** Metro-Start, `adb reverse` und realer UI-Smoke-Test erfolgreich. Die App startet mit synthetisch/leeren lokalen Daten.
 - **PASS:** Cloud-Sicherungsbereich Ã¼ber die echte Android-OberflÃ¤che erreichbar; Status `Deaktiviert`, Aktionen deaktiviert, Hinweis bestÃ¤tigt: keine DatenÃ¼bertragung im Default-Build.

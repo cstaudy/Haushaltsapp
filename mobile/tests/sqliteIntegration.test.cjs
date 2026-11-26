@@ -108,7 +108,7 @@ test('SQLite: posting validation, rollback, journal void and account guard',asyn
  const repeatedBooking=await db.saveAccountLinkedBooking({householdId,accountId:account.lastInsertRowId,kind:'expense',amountCents:2000,date,categoryId,operationKey:'sqlite_test_0001'});
  assert.equal(repeatedBooking,entryId,'repeated request must return the original entry');
  assert.equal((await adapter.getFirstAsync('SELECT balance_cents FROM financial_accounts WHERE id=?',account.lastInsertRowId)).balance_cents,49000);
- await assert.rejects(db.saveAccountLinkedBooking({householdId,accountId:account.lastInsertRowId,kind:'expense',amountCents:2500,date,categoryId,operationKey:'sqlite_test_0001'}),/VorgangsschlÃ¼ssel/);
+  await assert.rejects(db.saveAccountLinkedBooking({householdId,accountId:account.lastInsertRowId,kind:'expense',amountCents:2500,date,categoryId,operationKey:'sqlite_test_0001'}),/Vorgangsschlüssel/);
  await db.voidAccountLinkedBooking(householdId,entryId);
  assert.equal((await adapter.getFirstAsync('SELECT balance_cents FROM financial_accounts WHERE id=?',account.lastInsertRowId)).balance_cents,51000);
  await assert.rejects(db.voidAccountLinkedBooking(householdId,entryId));
@@ -125,7 +125,7 @@ test('SQLite: posting validation, rollback, journal void and account guard',asyn
  const repeated=await db.transferBetweenAccounts(householdId,account.lastInsertRowId,transferAccount.lastInsertRowId,3000,date,'Test','sqlite_transfer_01');
  assert.equal(repeated,transferId);
  assert.equal((await adapter.getFirstAsync('SELECT balance_cents FROM financial_accounts WHERE id=?',account.lastInsertRowId)).balance_cents,48000);
- await assert.rejects(db.transferBetweenAccounts(householdId,account.lastInsertRowId,transferAccount.lastInsertRowId,4000,date,'Test','sqlite_transfer_01'),/VorgangsschlÃ¼ssel/);
+  await assert.rejects(db.transferBetweenAccounts(householdId,account.lastInsertRowId,transferAccount.lastInsertRowId,4000,date,'Test','sqlite_transfer_01'),/Vorgangsschlüssel/);
  assert.equal((await adapter.getFirstAsync('SELECT balance_cents FROM financial_accounts WHERE id=?',transferAccount.lastInsertRowId)).balance_cents,13000);
  await db.reverseAccountTransfer(householdId,transferId);
  assert.equal((await adapter.getFirstAsync('SELECT balance_cents FROM financial_accounts WHERE id=?',account.lastInsertRowId)).balance_cents,51000);

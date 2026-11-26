@@ -1365,6 +1365,16 @@ PASS: **886/886** lokale Regression und **20/20** gezielte Cloud-/UI-/Recovery-P
 
 ## Verifikation 26.11.2026
 
+## Übergabestand 26.11.2026 - Cloud-Controller
+
+- **PASS:** Authentifizierter mobiler Cloud-Controller, portable AES-GCM-Verschlüsselung, Fortschrittsanzeige, Sicherungsliste, Usage, Recovery-Key-Prüfung, Vorschau und bestätigter Restore sind verbunden.
+- **PASS:** Der lokale synthetische Android-Test hat 2.409 verschlüsselte Bytes und 17 synthetische Datensätze durch Upload, Integritätsprüfung, Vorschau und Restore geführt. Der Feature-Flag wurde nur für den lokalen Fixture-Prozess gesetzt.
+- **PASS:** Frische Controller-Instanz mit leerem lokalem Store und persistierten verschlüsselten Transportbytes bestätigt den Schlüssel und stellt nach Vorschau wieder her.
+- **PASS:** **927/927** Regression in drei Läufen, Controller-Zieltests **6/6**, npm Audit **0**, Expo Doctor **20/20**, Webexport **PASS**.
+- **BLOCKED:** Zweite frische Emulatorinstanz konnte wegen instabiler UI-Eingabe nicht bis zum bestätigten Restore abgeschlossen werden.
+- **NOT_RUN:** App-seitige Wiederherstellung realer Beleg-/Dokumentbytes wegen absichtlichem fail-closed bei fehlendem Expo-Symlink-Nachweis; reale iOS-Ausführung unter Windows.
+- **Sicherheitsgrenze:** Keine Secrets in Git, Chat, Argumenten oder Logs; keine produktive Aktivierung, kein Deployment, kein Merge nach `main`.
+
 - **PASS:** Expo SDK 58.1.0, Android Debug APK und installierte Emulator-Instanz `HaushaltsappCryptoApi35`.
 - **PASS:** Android-App nach Metro-Verbindung gestartet; UI-Smoke-Test durch Navigation zu `Mehr` und `Darstellung` und PrÃ¼fung des Cloud-Bereichs durchgefÃ¼hrt.
 - **PASS:** Cloud-Feature im Default-Build sichtbar, aber vollstÃ¤ndig deaktiviert; Upload-/Zeitplan-/SchlÃ¼ssel-/Restore-Aktionen sind deaktiviert und der NichtÃ¼bertragungshinweis ist sichtbar.

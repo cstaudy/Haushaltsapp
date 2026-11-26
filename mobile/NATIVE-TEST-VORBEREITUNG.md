@@ -38,3 +38,13 @@ Nach jedem Codewechsel erneut ausfÃ¼hren:
 
 Native PASS-Meldungen dÃ¼rfen nur mit tatsÃ¤chlichem Emulator-/GerÃ¤teprotokoll dokumentiert werden.
 
+## Isolierter synthetischer Cloud-UI-Test
+
+Für den lokalen UI-Nachweis kann ausschließlich der Fixture-Transport verwendet werden:
+
+1. Im Repository-Root `node scripts/mobile-cloud-ui-fixture.cjs` starten.
+2. In einer zweiten PowerShell im Verzeichnis `mobile` die Variablen `EXPO_PUBLIC_CLOUD_BACKUP_FEATURE_ENABLED=1` und `EXPO_PUBLIC_API_URL=http://127.0.0.1:8787` nur für den laufenden Prozess setzen und Metro starten.
+3. Nur synthetische Zugangsdaten verwenden. Die Fixture erzeugt keine Neon-Objekte und gibt kein Geheimnis aus.
+
+Der Controller-Test prüft zusätzlich eine frische Instanz mit leerem lokalem Schlüsselbestand. Ein realer zweiter Geräte-UI-Lauf muss separat mit einem stabil bedienbaren Emulator nachgeholt werden. Dokumentbytes werden nur übertragen, wenn der native Adapter `symlinkSafeRead === true` belastbar nachweisen kann; andernfalls verweigert er den Backup-Lauf.
+

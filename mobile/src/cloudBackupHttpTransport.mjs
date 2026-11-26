@@ -1,7 +1,9 @@
+import { sha256 } from '@noble/hashes/sha2.js';
+
 const DEFAULT_PART_SIZE = 256 * 1024;
 const encode = bytes => { let text = ''; for (let i = 0; i < bytes.length; i += 0x8000) text += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(text); };
 const decode = value => { const text = atob(value); const bytes = new Uint8Array(text.length); for (let i = 0; i < text.length; i += 1) bytes[i] = text.charCodeAt(i); return bytes; };
-const sha256Hex = async bytes => { const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)); let hash = ''; for (const byte of digest) hash += byte.toString(16).padStart(2, '0'); return hash; };
+const sha256Hex = async bytes => Array.from(sha256(bytes), byte => byte.toString(16).padStart(2, '0')).join('');
 
 export function createCloudBackupHttpTransport({ baseUrl = process.env.EXPO_PUBLIC_API_URL || '', requestProvider = () => ({}), fetchImpl = (...args) => fetch(...args), partSize = DEFAULT_PART_SIZE } = {}) {
   if (!Number.isSafeInteger(partSize) || partSize < 1 || partSize > 4 * 1024 * 1024) throw new Error('Ungültige Cloud-Partgröße');

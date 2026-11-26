@@ -1346,6 +1346,16 @@ Die Migration `001-metadata.sql` wurde nicht erneut ausgeführt, weil sie laut P
 - Neuer Regressionstand: **886/886 PASS**, gezielt **20/20 PASS**, Backend **56/56 PASS**. Mobile-Abhängigkeiten sind im Checkout nicht installiert; native Geräteabnahme ist NOT_RUN.
 ## Folgephase: versionierte Neon-Kompatibilität und plattformübergreifender Transport - 26.11.2026
 
+## Abschlussprüfung Controller, Android-UI und Gerätewechsel - 26.11.2026
+
+- **PASS:** Authentifizierter Snapshot-, Upload-, Listen-, Usage-, Recovery- und Restore-Controller ergänzt; UI-Aufrufe in `CloudBackupPanel` nutzen den Bearer-gebundenen Transport.
+- **PASS:** AES-GCM-Implementierung verwendet portable Noble-Krypto mit Expo-Zufallsquelle als Hermes-Fallback. TLS-/Hostnamenprüfung bleibt im Transport unverändert aktiviert.
+- **PASS:** Verschlüsselter synthetischer Android-UI-Lauf mit Upload, Fortschritt, Bytesummen, Schlüsselprüfung, Vorschau und ausdrücklicher Wiederherstellung. Cloud-Feature-Flag war nur im lokalen Testprozess aktiviert.
+- **PASS:** Prozess-/Gerätewechsellogik als frische Controller-Instanz mit leerem lokalem Store, verschlüsselten Bytes und expliziter Schlüsselübergabe getestet.
+- **BLOCKED:** Zweite frische Emulatorinstanz ließ sich nach erfolgreichem Login nicht stabil durch die komplette Recovery-UI bedienen; keine Aussage über einen vollständigen zweiten Geräte-UI-Lauf.
+- **NOT_RUN:** Dokument-/Belegbyte-Restore in der App, solange Expo keinen verifizierbaren Symlink-Status liefert; der Adapter bleibt absichtlich fail-closed. Reale iOS-Ausführung unter Windows bleibt NOT_RUN.
+- **PASS:** **927/927** in drei vollständigen Läufen; gezielte Controller-/Gerätewechseltests **6/6**. `npm audit` **0 vulnerabilities**, Expo Doctor **20/20**, Webexport **PASS**.
+
 - **PASS:** Zwei bestehende vollständige Test-Backups bleiben unverändert als `manifest_version=1` lesbar und bestehen die unabhängige Legacy-Hash-Prüfung. Neue Backups verwenden ausschließlich Version 2; unbekannte Versionen werden abgewiesen.
 - **PASS:** `complete_backup` sperrt die Backup-Zeile, berechnet den Hash je Version aus den registrierten Parts und akzeptiert keine nachträgliche Mutation. Die Triggerfunktion ist tabellenspezifisch, sodass `backup_id` nicht mehr für `file_objects` ausgewertet wird.
 - **PASS:** Echter Neon-End-to-End-Test mit aktueller SQL-Version: direkter TLS-Host, private Storage-Objekte, verschlüsselter Upload/Download, Byte-/SHA-256-Prüfung, Entschlüsselung, Neustart-Restore und Benutzertrennung. Exit-Code 0; keine automatische Löschung.
