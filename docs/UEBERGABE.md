@@ -1339,3 +1339,13 @@ PASS: Der standardmäßig deaktivierte Backup-Kern und die geräteunabhängige S
 PASS: Windows Credential Manager wird nur für den lokalen Entwicklungsstart verwendet; mobile Wiederherstellung hängt nicht davon ab. Ein abgelaufenes Storage-Credential wird nicht automatisch durch weitere Schlüssel ersetzt.
 
 PASS: Vollständige lokale Regression **877/877**, Exit-Code 0. BLOCKED/NOT_RUN: reale Android-/iOS-Geräteabnahme, produktive UI-Aktivierung, Deployment, Push und Merge.
+
+## Folgephase Cloud-Backup-Benutzeroberfläche - 26.11.2026
+
+PASS: Neon berechnet den Manifest-Hash jetzt unabhängig aus den registrierten Parts. Konkurrierende Abschlussversuche werden serialisiert; abgeschlossene Backup-Sätze, Parts und verifizierte Backup-Objekte sind unveränderlich.
+
+PASS: Browser- und Mobile-Bereich enthalten die vorgesehenen Bedienpfade für Sofortsicherung, Zeitplan, WLAN-only, Fortschritt, Speicherverbrauch, Sicherungsliste, Wiederherstellungsschlüssel und Restore-Vorschau. Beide UI-Schichten bleiben standardmäßig deaktiviert.
+
+PASS: Der Snapshot-Vertrag umfasst alle geforderten Wiederherstellungsbereiche einschließlich Budgets und wiederkehrender Buchungen. Die UI überschreibt keine Daten ohne ausdrückliche Bestätigung.
+
+PASS: **886/886** lokale Regression und **20/20** gezielte Cloud-/UI-/Recovery-Prüfungen bestanden. NOT_RUN: native Android-/iOS-Geräteabnahme und tatsächlicher aktivierter UI-Transport.

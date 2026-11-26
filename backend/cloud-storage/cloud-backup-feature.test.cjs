@@ -14,6 +14,8 @@ function providers() {
     bookings: [{ id: 'b1' }],
     categories: [{ id: 'c1' }],
     savingsGoals: [{ id: 'g1' }],
+    budgets: [{ id: 'budget-1' }],
+    recurringBookings: [{ id: 'recurring-1' }],
     households: [{ id: 'h1' }],
     receipts: [{ id: 'r1' }],
     documents: [{ id: 'd1' }],
@@ -118,6 +120,22 @@ test('restore rejects a tampered object and a foreign actor', async () => {
   await fresh.feature.createNow({ actor: 'synthetic_A' });
   const foreignPreview = await fresh.feature.prepareRestore({ actor: 'synthetic_A' }, 'backup-1');
   await assert.rejects(() => fresh.feature.confirmRestore({ actor: 'synthetic_B' }, { token: foreignPreview.token, confirm: true, restore: { apply() {} } }), /abgelaufen/i);
+});
+
+test('recovery setup and verification are explicit injected operations', async () => {
+  const calls = [];
+  const { feature } = providers();
+  const configured = createCloudBackupFeature({
+    env: { NODE_ENV: 'test', CLOUD_STORAGE_EXPERIMENTAL: '1', CLOUD_BACKUP_FEATURE_ENABLED: '1' },
+    snapshotProvider: { async create() { return createSnapshot(); } },
+    cryptoProvider: { async encrypt(value) { return Buffer.from(JSON.stringify(value)); }, async decrypt(value) { return JSON.parse(Buffer.from(value).toString()); } },
+    transport: { async upload() { return { id: 'x', state: 'complete', bytes: 1, ciphertextSha256: '0'.repeat(64) }; }, async list() { return []; }, async download() {} },
+    recoveryProvider: { async setup(value) { calls.push(['setup', value.owner]); return { configured: true }; }, async verify(value) { calls.push(['verify', value.owner]); return true; } }
+  });
+  assert.deepEqual(await configured.setupRecoveryKey({ actor: 'synthetic_A' }), { configured: true });
+  assert.equal(await configured.verifyRecoveryKey({ actor: 'synthetic_A' }), true);
+  assert.deepEqual(calls, [['setup', 'synthetic_A'], ['verify', 'synthetic_A']]);
+  await assert.rejects(() => feature.setupRecoveryKey({ actor: 'synthetic_A' }), /nicht verbunden/);
 });
 
 test('snapshot contract requires all collections and object settings', () => {

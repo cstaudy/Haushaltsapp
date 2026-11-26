@@ -23,11 +23,15 @@ function validSchedule(config) {
 function hash(bytes) { return crypto.createHash('sha256').update(bytes).digest('hex'); }
 function bytes(value) { if (Buffer.isBuffer(value)) return Buffer.from(value); if (value instanceof Uint8Array) return Buffer.from(value); fail('Verschlüsselte Backupbytes erforderlich'); }
 
-function createCloudBackupFeature({ env = process.env, snapshotProvider, cryptoProvider, transport, metadataStore, clock = () => Date.now() } = {}) {
+function createCloudBackupFeature({ env = process.env, snapshotProvider, cryptoProvider, transport, metadataStore, recoveryProvider, clock = () => Date.now() } = {}) {
   if (!snapshotProvider || typeof snapshotProvider.create !== 'function') fail('Cloud-Snapshotprovider fehlt', 503);
   if (!cryptoProvider || typeof cryptoProvider.encrypt !== 'function' || typeof cryptoProvider.decrypt !== 'function') fail('Cloud-Kryptografieprovider fehlt', 503);
   if (!transport || typeof transport.upload !== 'function' || typeof transport.list !== 'function' || typeof transport.download !== 'function') fail('Cloud-Transport fehlt', 503);
   const metadata = metadataStore || { async get() { return {}; }, async set() {} };
+  const recovery = recoveryProvider || {
+    async setup() { fail('Wiederherstellungsschlüssel ist nicht verbunden', 503); },
+    async verify() { fail('Wiederherstellungsschlüssel ist nicht verbunden', 503); }
+  };
   let schedule = null;
   const previews = new Map();
 
@@ -83,6 +87,14 @@ function createCloudBackupFeature({ env = process.env, snapshotProvider, cryptoP
     requireEnabled();
     return (await listBackups(request)).filter(item => item.state === 'pending' || item.state === 'interrupted');
   }
+  async function setupRecoveryKey(request) {
+    requireEnabled();
+    return recovery.setup({ owner: actor(request) });
+  }
+  async function verifyRecoveryKey(request) {
+    requireEnabled();
+    return recovery.verify({ owner: actor(request) });
+  }
   async function prepareRestore(request, backupId) {
     requireEnabled();
     const owner = actor(request);
@@ -94,7 +106,7 @@ function createCloudBackupFeature({ env = process.env, snapshotProvider, cryptoP
     validateSnapshot(snapshot);
     const token = crypto.randomBytes(24).toString('hex');
     previews.set(token, { owner, backupId, checksum: item.ciphertextSha256 });
-    return Object.freeze({ token, backupId, exportedAt: snapshot.exportedAt, counts: Object.freeze(Object.fromEntries(['finance', 'accounts', 'bookings', 'categories', 'savingsGoals', 'households', 'receipts', 'documents'].map(name => [name, snapshot[name].length]))) });
+    return Object.freeze({ token, backupId, exportedAt: snapshot.exportedAt, counts: Object.freeze(Object.fromEntries(['finance', 'accounts', 'bookings', 'categories', 'savingsGoals', 'budgets', 'recurringBookings', 'households', 'receipts', 'documents'].map(name => [name, snapshot[name].length]))) });
   }
   async function confirmRestore(request, { token, confirm = false, restore } = {}) {
     requireEnabled();
@@ -110,7 +122,7 @@ function createCloudBackupFeature({ env = process.env, snapshotProvider, cryptoP
     previews.delete(token);
     return Object.freeze({ restored: true, result });
   }
-  return Object.freeze({ enabled: () => enabled(env), createNow, lastSuccessful, list: listBackups, storageUsage, configureSchedule, getSchedule, runAutomatic, interrupted, prepareRestore, confirmRestore });
+  return Object.freeze({ enabled: () => enabled(env), createNow, lastSuccessful, list: listBackups, storageUsage, configureSchedule, getSchedule, runAutomatic, interrupted, setupRecoveryKey, verifyRecoveryKey, prepareRestore, confirmRestore });
 }
 
 module.exports = Object.freeze({ FLAG, MIN_INTERVAL_MINUTES, MAX_INTERVAL_MINUTES, enabled, createCloudBackupFeature });

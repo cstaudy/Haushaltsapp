@@ -869,3 +869,13 @@ PASS: Die SQL-Abschlussprüfung erzwingt Manifest-Hash, Part-Lücken, Part-Statu
 PASS: Der standardmäßig deaktivierte Cloud-Backup-Kern und die geräteunabhängige Schlüsselwiederherstellung sind vorbereitet. Mobile Builds bleiben deaktiviert.
 
 PASS: Die lokale Gesamtsuite umfasst 877/877 Tests. NOT_RUN bleiben echte Android-/iOS-Geräteabnahme und produktive Aktivierung. Kein Deployment, Push oder Merge.
+
+# Folgephase Cloud-Backup-UI und Restore - 26.11.2026
+
+PASS: SQL-Manifest-Neuberechnung, konkurrierende Abschluss-Sperre und Immutability-Guards sind für den freigegebenen Testbranch umgesetzt.
+
+PASS: Browser- und Mobile-UI sind mit Status, Fortschritt, Intervall, WLAN-Gate, Speicheranzeige, Schlüsselprüfung und Restore-Vorschau vorbereitet. Standardmäßig erfolgt keine Aktivierung und kein Datentransfer.
+
+PASS: Snapshot und Tests decken Budgets sowie wiederkehrende Buchungen zusätzlich ab. **886/886** Regressionstests bestanden.
+
+NOT_RUN: reale Android-/iOS-Geräteabnahme, weil im Checkout keine Mobile-Abhängigkeiten oder Simulatoren vorhanden sind.

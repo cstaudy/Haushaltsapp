@@ -7,6 +7,6 @@ test('mobile cloud backup remains disabled unless explicitly enabled', () => {
   assert.equal(isCloudBackupEnabled({ production: true }), false);
   assert.deepEqual(CLOUD_BACKUP_CAPABILITIES, [
     'create-now', 'last-successful', 'list', 'progress', 'interrupted-retry',
-    'schedule', 'wifi-only', 'usage', 'download-encrypted', 'restore-preview-confirm'
+    'schedule', 'wifi-only', 'usage', 'download-encrypted', 'recovery-key-setup', 'recovery-key-verify', 'restore-preview-confirm'
   ]);
 });

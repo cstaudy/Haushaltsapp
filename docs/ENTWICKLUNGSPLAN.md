@@ -1337,3 +1337,10 @@ Die Migration `001-metadata.sql` wurde nicht erneut ausgeführt, weil sie laut P
 - Die mobile Schlüsselwiederherstellung ist als passphrasenbasierte, geräteunabhängige AES-GCM-Hülle vorbereitet; Windows Credential Manager wird nicht vorausgesetzt. Mobile und produktive Aktivierung bleiben deaktiviert.
 - `-ValidateOnly` des Windows-PowerShell-Startskripts ist ohne Netzwerk und ohne Zugangsdaten PASS. Es verwendet ausschließlich direkte Neon-Ziele, TLS-Zertifikats-/Hostnamenprüfung und prozessgebundene Geheimnisse.
 - Aktueller Regressionstand: **877/877 PASS**. Android-/iOS-Gerätetests, produktive UI-Aktivierung und Deployment sind NOT_RUN.
+
+## Folgephase: Cloud-Backup-UI und SQL-Integrität - 26.11.2026
+
+- SQL berechnet den Manifest-Hash unabhängig aus den gespeicherten Backup-Parts und sperrt die Backup-Zeile beim atomaren Abschluss. Nach `complete` sind Backup-Satz, Parts und verifizierte Backup-Objekte unveränderlich.
+- Browser- und Mobile-Oberfläche sind hinter standardmäßig deaktivierten Flags vorbereitet: Sofortsicherung, Zeitplan, WLAN-only, Status, Fortschritt, Speicherverbrauch, Sicherungsliste, Schlüssel einrichten/prüfen und Restore-Vorschau.
+- Der vollständige Snapshot deckt zusätzlich Budgets und wiederkehrende Buchungen ab. Restore bleibt an frischen Download, Integritätsprüfung, Vorschau und ausdrückliche Bestätigung gebunden.
+- Neuer Regressionstand: **886/886 PASS**, gezielt **20/20 PASS**, Backend **56/56 PASS**. Mobile-Abhängigkeiten sind im Checkout nicht installiert; native Geräteabnahme ist NOT_RUN.

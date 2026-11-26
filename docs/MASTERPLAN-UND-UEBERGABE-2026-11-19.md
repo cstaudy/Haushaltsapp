@@ -131,3 +131,13 @@ PASS: Der Cloud-Backup-Kern bleibt hinter `CLOUD_BACKUP_FEATURE_ENABLED=0` und `
 PASS: Die geräteunabhängige Schlüsselwiederherstellung ist als PBKDF2-SHA-256/AES-256-GCM-Hülle vorbereitet. Windows Credential Manager ist nur lokales Entwicklungswerkzeug.
 
 PASS: **877/877** Regressionstests bestanden. NOT_RUN bleiben reale Android-/iOS-Geräteabnahme, produktive Aktivierung und Deployment.
+
+## Folgephase UI und SQL-Integrität - 26.11.2026
+
+PASS: Der Manifest-Hash wird in Neon unabhängig aus den registrierten Parts neu berechnet. `complete_backup` sperrt die Backup-Zeile gegen konkurrierende Abschlüsse; nach Abschluss verhindern Trigger Änderungen an Backup-Satz, Parts und verifizierten Backup-Objekten.
+
+PASS: Browser- und Mobile-UI sind hinter deaktivierten Flags vorbereitet. Die Identität kommt nicht aus der UI, sondern muss über einen injizierten authentifizierten Controller geliefert werden. Der Kern überträgt ausschließlich verschlüsselte Bytes.
+
+PASS: Snapshot und Restore-Vorschau umfassen Finanzdaten, Konten, Buchungen, Kategorien, Budgets, Sparziele, wiederkehrende Buchungen, Haushalte, Belege, Dokumente und Einstellungen sowie Outbox/Konflikte.
+
+PASS: **20/20** gezielte neue Tests und **886/886** Gesamtregression bestanden. NOT_RUN: reale Android-/iOS-Geräteabnahme mangels installierter Mobile-Toolchain.

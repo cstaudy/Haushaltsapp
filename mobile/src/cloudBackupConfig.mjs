@@ -25,5 +25,7 @@ export const CLOUD_BACKUP_CAPABILITIES = Object.freeze([
   'wifi-only',
   'usage',
   'download-encrypted',
+  'recovery-key-setup',
+  'recovery-key-verify',
   'restore-preview-confirm'
 ]);

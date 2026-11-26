@@ -110,3 +110,12 @@ Die vollständige Regression beträgt **598/598 PASS** in 70 Testdateien. Die fr
 - Mobile Builds bleiben mit `EXPO_PUBLIC_CLOUD_BACKUP_FEATURE_ENABLED=0` deaktiviert. Reale Android-/iOS-Geräteabnahme und produktive UI-Aktivierung sind NOT_RUN.
 - Das vorhandene branchgebundene Storage-Credential wird durch das Startskript nur verwendet, wenn es noch gültig ist; bei fehlendem gültigem Credential wird sicher abgebrochen, statt automatisch weitere Schlüssel anzulegen. Erneuerung bleibt ein bewusster CLI-Schritt.
 - Lokale Regression: **877/877 PASS**, Exit-Code 0. Keine produktive Aktivierung, Migration, Löschung, Deployment, Push oder Merge.
+
+## Folgephase: plattformübergreifende Cloud-Backup-Integration - 26.11.2026
+
+- Die SQL-Seite berechnet den Manifest-Hash jetzt unabhängig aus den registrierten Parts (`part_index`, gespeicherte Bytegröße und gespeicherter SHA-256) mit PostgreSQL-18-`sha256(bytea)`. Der Abschluss sperrt die Backup-Zeile gegen konkurrierende Abschlüsse.
+- Immutability-Trigger verhindern Änderungen an vollständigen Backups, zugehörigen Parts und verifizierten Backup-Objekten.
+- Der Snapshot-Vertrag umfasst nun Finanzdaten, Konten, Buchungen, Kategorien, Budgets, Sparziele, wiederkehrende Buchungen, Haushalte, Belege, Dokumente, Einstellungen, Outbox und Konflikte.
+- Browser und Mobile besitzen einen nutzerfreundlichen Cloud-Sicherungsbereich mit Status, Fortschritt, Intervallen, WLAN-Gate, Speicheranzeige, Sicherungsliste, Schlüsselprüfung und Restore-Vorschau. Die UI bleibt mit den Flags `CLOUD_BACKUP_FEATURE_ENABLED=0` und `EXPO_PUBLIC_CLOUD_BACKUP_FEATURE_ENABLED=0` deaktiviert.
+- Die UI verwendet keine feste Identität; Authentifizierung und Transport werden ausschließlich über injizierte Controller bereitgestellt. Unverschlüsselte Finanz-/Dokumentdaten werden vom Cloud-Kern nicht übertragen.
+- Gezielte neue Prüfungen: **20/20 PASS**. Vollständige Regression: **886/886 PASS** (877 Bestand + 9 neue Tests), Exit-Code 0. Reale Android-/iOS-Gerätetests bleiben NOT_RUN, da Mobile-Abhängigkeiten/Simulatoren im Checkout nicht installiert sind.

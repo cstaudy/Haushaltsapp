@@ -4,7 +4,7 @@ const FORMAT = 'haushaltsapp-cloud-backup-v1';
 const VERSION = 1;
 const REQUIRED = Object.freeze([
   'finance', 'accounts', 'bookings', 'categories', 'savingsGoals',
-  'households', 'receipts', 'documents', 'settings', 'outbox', 'conflicts'
+  'budgets', 'recurringBookings', 'households', 'receipts', 'documents', 'settings', 'outbox', 'conflicts'
 ]);
 const ARRAY_FIELDS = Object.freeze(REQUIRED.filter(name => name !== 'settings'));
 

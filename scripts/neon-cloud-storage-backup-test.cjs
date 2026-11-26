@@ -8,6 +8,7 @@ const path = require('node:path');
 const { databasePoolOptions, validateNeonTargets } = require('../backend/cloud-storage/postgres.cjs');
 const { encryptBeforeTransfer, decryptForTest } = require('../backend/cloud-storage/encrypted-storage.cjs');
 const { createPersistentCloudStorage } = require('../backend/cloud-storage/persistent.cjs');
+const { backupManifestSha256 } = require('../backend/cloud-storage/backup-manifest.cjs');
 
 const required = ['DATABASE_URL', 'AWS_ACCESS_KEY_ID', 'AWS_SECRET_ACCESS_KEY', 'AWS_ENDPOINT_URL_S3', 'AWS_REGION', 'NEON_PROJECT_ID', 'CLOUD_STORAGE_BRANCH_ID'];
 const sha256 = value => crypto.createHash('sha256').update(value).digest('hex');
@@ -117,7 +118,7 @@ if (process.env.RUN_NEON_CLOUD_STORAGE_TEST !== '1' || process.env.NEON_CLOUD_ST
           const midpoint = Math.ceil(encryptedBackup.ciphertext.length / 2);
           const parts = [encryptedBackup.ciphertext.subarray(0, midpoint), encryptedBackup.ciphertext.subarray(midpoint)];
           const partMetadata = parts.map((part, index) => ({ index, sizeBytes: part.length, ciphertextSha256: sha256(part) }));
-          const manifestSha256 = sha256(Buffer.from(JSON.stringify(partMetadata)));
+          const manifestSha256 = backupManifestSha256(partMetadata);
           const backup = await api.prepareBackup(request, { requestId: `neon-${runId}-backup`, manifestSha256, expectedParts: parts.length, expectedBytes: encryptedBackup.ciphertext.length });
           const incomplete = await api.prepareBackup(request, { requestId: `neon-${runId}-incomplete`, manifestSha256, expectedParts: parts.length, expectedBytes: encryptedBackup.ciphertext.length });
           await assertRejected(() => api.completeBackup(request, incomplete.id), 'incomplete backup');

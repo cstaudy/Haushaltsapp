@@ -4,6 +4,7 @@
 // It never elevates to the database owner and never invents verification rights.
 const crypto = require('node:crypto');
 const { createCloudStoragePool } = require('./postgres.cjs');
+const { backupManifestSha256 } = require('./backup-manifest.cjs');
 
 const BUCKETS = Object.freeze({ backup: 'haushaltsapp-backups', receipt: 'haushaltsapp-receipts', document: 'haushaltsapp-documents' });
 const MAX_BYTES = 4 * 1024 * 1024 * 1024;
@@ -231,7 +232,7 @@ function createPersistentCloudStorage({ env = process.env, enabled = false, pool
           if (stored.length !== Number(row.size_bytes) || sha256(stored) !== row.ciphertext_sha256) fail('Stored backup part failed verification', 422);
           total += stored.length;
         }
-        if (total !== backup.expectedBytes || sha256(Buffer.from(JSON.stringify(manifestParts))) !== backup.manifestSha256) fail('Backup manifest or byte total mismatch', 422);
+        if (total !== backup.expectedBytes || backupManifestSha256(manifestParts) !== backup.manifestSha256) fail('Backup manifest or byte total mismatch', 422);
         const updated = await client.query(`SELECT * FROM cloud_storage.complete_backup($1,$2,$3,$4)`, [backupId, backup.manifestSha256, backup.expectedParts, backup.expectedBytes]);
         if (!updated.rows[0] || updated.rows[0].state !== 'complete') fail('Backup completion did not commit', 409);
         return { id: backupId, state: 'complete', parts: rows.length };
