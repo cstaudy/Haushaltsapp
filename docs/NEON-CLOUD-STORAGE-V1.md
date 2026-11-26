@@ -91,3 +91,22 @@ Der echte Testbranch meldet aktuell für `haushaltsapp_cloud_runtime`: `file_upd
 - Der Test verwendet `prepareBackup`, loest den S3-Client aus `backend/node_modules` auf, bindet alle Neon-Ziele exakt und verwendet eindeutige Run-IDs. Die verschluesselte Nutzlast enthaelt vollstaendige synthetische Finanz-, Beleg- und Dokumentbytes.
 - Nach Pool-Schluss und Adapter-Neuinitialisierung wird der Restore mit verschluesseltem Schluesselenvelope und bytegenauem Vergleich geprueft. Manipulation, falscher Schluessel und fremde Identitaet bleiben Negativfaelle.
 - Aktueller Nachweis: **598/598 PASS** Gesamtregression (70 Dateien), **56/56 PASS** Backend, **29/29 PASS** Cloud-Adapter und **15/15 PASS** gezielte Korrekturtests. Echter Upload: **BLOCKED/NOT_RUN**, solange geschuetzte Zugangsdaten und Runtime-Verifikationsrechte fehlen. Keine Migration erneut ausgefuehrt.
+
+## Abschluss mit Neon CLI – 26.11.2026
+
+Die offizielle Neon CLI 9.10.0 wurde per Browser-OAuth authentifiziert und im Windows-Keyring gespeichert. Das lokale Provisionierungsskript setzt das Passwort der bestehenden `haushaltsapp_cloud_backend`-Rolle zurück und verwendet ein vorhandenes gültiges Storage-Credential. Für S3 wird korrekt `token_id` als Access Key ID verwendet; `api_token` wird nicht als S3-Schlüssel eingesetzt.
+
+Der echte synthetische Cloud-Lauf ist **PASS**: direkter Neon-Host, TLS mit Zertifikats- und Hostnamenprüfung, vier private Objekte, verschlüsselte Uploads, Download, SHA-256-/Byteprüfung, Entschlüsselung, Restore sowie Negativfälle für Manipulation, falschen Schlüssel und fremde Identität. Exit-Code `0`; keine automatische Löschung.
+
+Die vollständige Regression beträgt **598/598 PASS** in 70 Testdateien. Die frühere Zahl **586/586** umfasste nur 67 CommonJS-Testdateien; drei zusätzliche ESM-Dateien liefern 12 weitere PASS-Tests.
+
+## Abschluss der Cloud-Testintegration und Vorbereitung der App-Funktionen - 26.11.2026
+
+- Die gehärtete SQL-Funktion `cloud_storage.complete_backup` prüft jetzt Actor, Pending-Zustand, Manifest-Hash, erwartete Part-Anzahl, Part-Lücken, Part-Status und die SQL-seitige Byte-Gesamtsumme. Erfolgreiche Parts werden atomar auf `verified` gesetzt, bevor das Backup auf `complete` wechselt.
+- Das zuvor inkonsistente synthetische Backup wurde ohne Löschung repariert: `complete`, zwei Parts, `pending_parts=0`, `verified_parts=2` und die gespeicherte Byte-Summe stimmen überein. Unvollständige Negativtest-Objekte bleiben erhalten.
+- Der erste echte verschlüsselte Test ist unabhängig bestätigt: vier private Objekte, 581 Bytes insgesamt, Upload, Download, SHA-256, Entschlüsselung, Integrität, Restore und Benutzertrennung PASS; keine automatische Löschung.
+- `backend/cloud-storage/cloud-backup-feature.cjs` bereitet hinter `CLOUD_BACKUP_FEATURE_ENABLED=0` den Snapshot-Vertrag für Finanzdaten, Konten, Buchungen, Kategorien, Sparziele, Haushalte, Belege, Dokumente, Einstellungen, Outbox und Konflikte vor. Enthalten sind Fortschritt, Unterbrechungsstatus, Intervall-/WLAN-Gate, Speicherverbrauch, Download sowie Restore-Vorschau mit erneuter Integritätsprüfung und ausdrücklicher Bestätigung.
+- `public-demo/backup-v4-key-recovery.js` definiert eine geräteunabhängige PBKDF2-SHA-256/AES-256-GCM-Wiederherstellungshülle. Windows Credential Manager bleibt Entwicklungswerkzeug und ist für die mobile Wiederherstellung nicht erforderlich.
+- Mobile Builds bleiben mit `EXPO_PUBLIC_CLOUD_BACKUP_FEATURE_ENABLED=0` deaktiviert. Reale Android-/iOS-Geräteabnahme und produktive UI-Aktivierung sind NOT_RUN.
+- Das vorhandene branchgebundene Storage-Credential wird durch das Startskript nur verwendet, wenn es noch gültig ist; bei fehlendem gültigem Credential wird sicher abgebrochen, statt automatisch weitere Schlüssel anzulegen. Erneuerung bleibt ein bewusster CLI-Schritt.
+- Lokale Regression: **877/877 PASS**, Exit-Code 0. Keine produktive Aktivierung, Migration, Löschung, Deployment, Push oder Merge.

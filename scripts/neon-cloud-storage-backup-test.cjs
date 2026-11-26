@@ -124,6 +124,33 @@ if (process.env.RUN_NEON_CLOUD_STORAGE_TEST !== '1' || process.env.NEON_CLOUD_ST
           await api.uploadBackupPart(request, { backupId: backup.id, partIndex: 0, ciphertext: parts[0] });
           await api.uploadBackupPart(request, { backupId: backup.id, partIndex: 1, ciphertext: parts[1] });
           await api.completeBackup(request, backup.id, partMetadata);
+          const stateCheck = await pool.connect();
+          try {
+            await stateCheck.query('BEGIN');
+            await stateCheck.query('SET LOCAL ROLE haushaltsapp_cloud_runtime');
+            await stateCheck.query("SELECT set_config('haushaltsapp.actor_id',$1,true)", [request.actor]);
+            const { rows: stateRows } = await stateCheck.query(`SELECT
+              count(*) FILTER (WHERE f.state='pending')::int AS pending_parts,
+              count(*) FILTER (WHERE f.state='verified')::int AS verified_parts,
+              coalesce(sum(f.size_bytes),0)::bigint AS part_bytes,
+              b.expected_parts,
+              b.expected_bytes
+              FROM cloud_storage.backup_sets b
+              JOIN cloud_storage.backup_parts p ON p.backup_id=b.id
+              JOIN cloud_storage.file_objects f ON f.id=p.object_id AND f.owner_id=p.owner_id
+              WHERE b.id=$1
+              GROUP BY b.expected_parts,b.expected_bytes`, [backup.id]);
+            const state = stateRows[0];
+            if (!state || Number(state.pending_parts) !== 0 || Number(state.verified_parts) !== parts.length || Number(state.part_bytes) !== encryptedBackup.ciphertext.length || Number(state.expected_parts) !== parts.length || Number(state.expected_bytes) !== encryptedBackup.ciphertext.length) {
+              fail('SQL completion left backup parts pending or byte total inconsistent');
+            }
+            await stateCheck.query('COMMIT');
+          } catch (error) {
+            try { await stateCheck.query('ROLLBACK'); } catch (_) {}
+            throw error;
+          } finally {
+            stateCheck.release();
+          }
           await api.close();
           await pool.end();
           api = null;
@@ -150,7 +177,10 @@ if (process.env.RUN_NEON_CLOUD_STORAGE_TEST !== '1' || process.env.NEON_CLOUD_ST
         }
       })().catch(error => {
           const status = error?.status === 503 ? 'BLOCKED' : 'FAIL';
-        console.error(`${status}: synthetic Neon backup flow failed: ${error.message}`);
+        const detail = [error?.message, error?.name, error?.code, error?.status, error?.$metadata?.httpStatusCode]
+          .filter(value => value !== undefined && value !== null && value !== '')
+          .join(' | ') || 'unknown error';
+        console.error(`${status}: synthetic Neon backup flow failed: ${detail}`);
         process.exitCode = status === 'BLOCKED' ? 2 : 1;
       });
     }

@@ -88,3 +88,46 @@ Eine einfache, barrierearme und zuverlässige Haushaltsapp für iPhone/Android, 
 ## 6. Übergabetext für einen neuen Chat
 
 > Arbeite am privaten GitHub-Repository `cstaudy/Haushaltsapp`. Lies zuerst `docs/MASTERPLAN-UND-UEBERGABE-2026-11-19.md`, `docs/UEBERGABE.md`, `docs/ENTWICKLUNGSPLAN.md` und `README.md`. Aktueller Planungsbranch: `docs/phase1-sicherung-uebergabe-2026-11-19`. Beginne mit der Inventur von `public-demo/` und den Export-/Import-/Belegfunktionen. Ändere keine Live-Daten, keine CFS-Zockt-Datenbank und deploye nichts ohne Freigabe. Nur synthetische Testdaten. Arbeite kleinschrittig, teste, dokumentiere jede Änderung in den beiden bestehenden Übergabedateien und nenne nach jedem Schritt Branch, Commit und offene Risiken.
+# Übergabe – Neon-Cloud-Storage-Test 26.11.2026
+
+## Ergebnis
+
+PASS: Neon-MCP ist autorisiert und greift ausschließlich auf `green-rice-05247782` / `br-quiet-base-bgggo9zw` zu. Rollenattribute und private Buckets wurden geprüft. Die zuvor fehlenden testbranchgebundenen Runtime-Rechte und atomaren Verifikationsfunktionen wurden gemäß Vorlagen eingerichtet. Lokale Backend-Suite: 56/56 PASS.
+
+FAIL: Kein fachlicher TLS-/Rollenfehler festgestellt. Ein erster Testlauf wurde korrekt wegen gepooltem Host blockiert; der direkte Host wurde danach korrekt akzeptiert. Der nächste Lauf scheiterte lokal mit `EACCES` beim Netzwerkzugriff.
+
+BLOCKED: Der echte synthetische Upload-/Restore-Test darf nicht mit Secrets in Kommandoargumenten außerhalb der Sandbox wiederholt werden. Es fehlt ein sicher nutzbarer lokaler Secret-Store oder eine interaktive geschützte Eingabe in der erlaubten Ausführungsumgebung.
+
+NOT_RUN: tatsächlicher S3-Upload/Download, Byteintegrität, Entschlüsselung und Wiederherstellung gegen Neon; produktive Aktivierung, Deployment, Push und Merge.
+
+Die kurzlebigen Test-Credentials wurden nur transient erzeugt/verwendet; es wurden keine Passwörter, Schlüssel oder URLs mit Secretwerten in Git, Chat oder Projektdateien geschrieben.
+
+## Nachprüfung 26.11.2026
+
+PASS: Neon-MCP-Rollenprüfung, Storage-Verfügbarkeit, private Buckets, RLS/Forced-RLS, Security-Definer-Funktionen, Runtime-EXECUTE-Rechte sowie column-level INSERT-Rechte wurden erneut geprüft. Backend-Login über Neon-MCP als `haushaltsapp_cloud_backend` ist erfolgreich.
+
+PASS: Lokale Regression 586/586; Backend 56/56; PowerShell-Parser und `-ValidateOnly` PASS.
+
+Historischer Zwischenstatus: Der echte S3-/PostgreSQL-Prozesslauf war bis zur CLI-Alternative blockiert, weil Neon-MCP Einmal-Secrets nicht sicher an einen lokalen Secret-Store übergeben konnte. Dieser Status ist durch die nachfolgende CLI-Provisionierung aufgehoben.
+
+## Abschluss der CLI-Alternative – 26.11.2026
+
+PASS: Neon CLI 9.10.0 wurde per Browser-OAuth authentifiziert und im Windows-Keyring gespeichert. Die lokale CLI hat das Passwort der bestehenden Testrolle zurückgesetzt und ein bereits vorhandenes, nicht abgelaufenes Storage-Credential verwendet. Die Werte wurden direkt in den Windows Credential Manager geschrieben; keine Klartextdatei und kein Kommandoargument enthielt Secrets.
+
+PASS: Der echte Lauf gegen den direkten Neon-Host mit aktivierter TLS-Zertifikats- und Hostnamenprüfung meldete `PASS: synthetic encrypted backup flow completed; objects=4` und Exit-Code 0. Die synthetischen Daten wurden verschlüsselt übertragen, heruntergeladen, bytegenau und per SHA-256 geprüft, entschlüsselt und wiederhergestellt. Manipulation, falscher Schlüssel und fremde Identität wurden abgewiesen. Es erfolgte keine automatische Löschung.
+
+PASS: Storage-Nachprüfung zeigt zwei Backup-Objekte, ein Receipt-Objekt und ein Document-Objekt. PostgreSQL enthält zwei verifizierte synthetische Dateien und ein vollständiges synthetisches Backup; das unvollständige Negativtest-Backup blieb erhalten.
+
+PASS: Die Abweichung `598` versus `586` ist aufgeklärt: 586 Tests stammen aus 67 `*.test.cjs`-Dateien; 598 Tests aus allen 70 Testdateien einschließlich drei `*.test.mjs`-Dateien mit zusammen 12 zusätzlichen Tests.
+
+## Abschluss der Folgearbeiten - 26.11.2026
+
+PASS: Die SQL-Verifikation wurde gehärtet und der vorherige `complete`/`pending`-Widerspruch ohne Löschung bestehender Testobjekte behoben. Manifest-Hash und Byte-Gesamtsumme werden zusätzlich SQL-seitig geprüft.
+
+PASS: Der erste echte verschlüsselte Neon-Test ist bestätigt: vier private Objekte, 581 Bytes, vollständiger Backup-Satz, Download, Entschlüsselung, Integrität, Restore und Benutzertrennung. Die Negativtest-Objekte bleiben erhalten.
+
+PASS: Der Cloud-Backup-Kern bleibt hinter `CLOUD_BACKUP_FEATURE_ENABLED=0` und `EXPO_PUBLIC_CLOUD_BACKUP_FEATURE_ENABLED=0`. Er deckt Snapshot, Fortschritt, Unterbrechungen, Intervalle, WLAN-Gate, Speicherverbrauch, Restore-Vorschau und ausdrückliche Bestätigung ab.
+
+PASS: Die geräteunabhängige Schlüsselwiederherstellung ist als PBKDF2-SHA-256/AES-256-GCM-Hülle vorbereitet. Windows Credential Manager ist nur lokales Entwicklungswerkzeug.
+
+PASS: **877/877** Regressionstests bestanden. NOT_RUN bleiben reale Android-/iOS-Geräteabnahme, produktive Aktivierung und Deployment.

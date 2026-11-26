@@ -9,7 +9,7 @@ test('marks 30-day-old unreferenced files eligible but never deletes',()=>{const
 test('blocks referenced files regardless of age',()=>assert.deepEqual(run({documents:[{household_id:2,relative_path:name}]}).blocked,[{path:name,reason:'incomplete_references'}]));
 test('blocks unsafe filenames and foreign households',()=>{const r=run({retention:[{household_id:1,relative_path:'../secret',removed_at:'2026-01-01 00:00:00'},{household_id:2,relative_path:name,removed_at:'2026-01-01 00:00:00'}]});assert.equal(r.eligible.length,0);assert.equal(r.blocked.length,1)});
 test('blocks missing files and untrusted or future timestamps',()=>{assert.equal(run({filenames:[]}).blocked[0].reason,'missing');assert.equal(run({retention:[row('2027-01-01 00:00:00')]}).blocked[0].reason,'invalid_date');assert.equal(run({retention:[row('garbage')]}).blocked[0].reason,'invalid_date')});
-test('rejects invalid inputs',()=>assert.throws(()=>run({now:NaN}),/UngÃ¼ltige/));
+test('rejects invalid inputs',()=>assert.throws(()=>run({now:NaN}),/Ungültige/));
 test('retention policy remains 30 days',()=>assert.equal(RETENTION_DAYS,30));
 
 test('rejects impossible calendar dates rather than normalizing them',()=>{

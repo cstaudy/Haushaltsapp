@@ -853,3 +853,19 @@ Codex soll ihn bei jedem zukünftigen Arbeitsschritt berücksichtigen und die En
 **Ziel ist nicht, möglichst schnell viele Funktionen einzubauen, sondern eine vollständige, verständliche, sichere und dauerhaft nutzbare Haushaltsapp zu entwickeln.**
 
 Die Entwicklung erfolgt kontrolliert, Phase für Phase, mit nachvollziehbaren Tests und ausdrücklicher Freigabe nach jedem Arbeitspaket.
+# Neon-Cloud-Storage-Gate – 26.11.2026
+
+Der isolierte Testbranch ist infrastrukturell vorbereitet. Der Freigabestatus bleibt vor produktiver Aktivierung geschlossen, bis ein geschützter lokaler Secret-Store bzw. eine interaktive sichere Eingabe für den transienten Lauf verfügbar ist.
+
+PASS: Neon-MCP-Zugriff, Rollenmodell, TLS-Zielvalidierung, private Buckets, Runtime-Grants und lokale Regression.
+BLOCKED/NOT_RUN: echter Upload, Download, Entschlüsselung und Restore gegen Neon Object Storage; kein Deployment, Push oder Merge.
+
+# Neon-Cloud-Storage-Folgeprüfung - 26.11.2026
+
+PASS: Der synthetische Neon-Testbranch-Lauf ist mit direktem Host, vollständiger TLS-Prüfung, vier privaten Objekten und 581 Bytes bestätigt. Es wurde nichts automatisch gelöscht.
+
+PASS: Die SQL-Abschlussprüfung erzwingt Manifest-Hash, Part-Lücken, Part-Status und Byte-Gesamtsumme; das vorhandene vollständige Testbackup ist konsistent verifiziert.
+
+PASS: Der standardmäßig deaktivierte Cloud-Backup-Kern und die geräteunabhängige Schlüsselwiederherstellung sind vorbereitet. Mobile Builds bleiben deaktiviert.
+
+PASS: Die lokale Gesamtsuite umfasst 877/877 Tests. NOT_RUN bleiben echte Android-/iOS-Geräteabnahme und produktive Aktivierung. Kein Deployment, Push oder Merge.

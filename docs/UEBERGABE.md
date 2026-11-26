@@ -1327,3 +1327,15 @@ Für die vollständige Freigabe fehlen auf dem Testbranch aktuell drei minimal b
 - **PASS** gezielte Korrekturtests **15/15**, Cloud-Adapter **29/29**, Backend **56/56**, Gesamtregression **598/598** in 70 Testdateien. Keine Tests entfernt oder abgeschwaecht.
 - **PASS** Nach DB-Fehler nach Object-Upload bleibt das Objekt nachvollziehbar bestehen; automatische Loeschung wird nicht aufgerufen. Wiederholungen sind ueber owner-gebundene Request-IDs und `IfNoneMatch` idempotenzorientiert.
 - **BLOCKED/NOT_RUN** echter Upload/Download gegen Neon: geschuetzte Zugangsdaten fehlen lokal; der read-only Preflight muss zusaetzlich die fuenf benoetigten INSERT-/EXECUTE-Faehigkeiten bestaetigen. Keine Werte oder Passwoerter im Repository oder Bericht.
+
+## Abschlussprüfung Cloud-Backup-Vorbereitung - 26.11.2026
+
+PASS: Der echte synthetische Neon-Lauf bleibt auf `green-rice-05247782` / `dev-cloud-storage` begrenzt und wurde mit direktem Host sowie vollständiger TLS-Prüfung erfolgreich beendet. Vier private Objekte und 581 Bytes wurden geprüft; keine Löschung erfolgte.
+
+PASS: `cloud_storage.complete_backup` prüft nun zusätzlich SQL-seitig Manifest-Hash, Part-Lücken, Part-Zustände und Byte-Gesamtsumme. Das bestehende vollständige Backup wurde ohne Löschung konsistent verifiziert.
+
+PASS: Der standardmäßig deaktivierte Backup-Kern und die geräteunabhängige Schlüsselwiederherstellung sind vorbereitet. Der Snapshot umfasst Finanzdaten, Konten, Buchungen, Kategorien, Sparziele, Haushalte, Belege, Dokumente, Einstellungen, Outbox und Konflikte. Restore erfordert frischen Download, Integritätsprüfung, Vorschau und explizite Bestätigung.
+
+PASS: Windows Credential Manager wird nur für den lokalen Entwicklungsstart verwendet; mobile Wiederherstellung hängt nicht davon ab. Ein abgelaufenes Storage-Credential wird nicht automatisch durch weitere Schlüssel ersetzt.
+
+PASS: Vollständige lokale Regression **877/877**, Exit-Code 0. BLOCKED/NOT_RUN: reale Android-/iOS-Geräteabnahme, produktive UI-Aktivierung, Deployment, Push und Merge.

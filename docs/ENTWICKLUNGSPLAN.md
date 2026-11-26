@@ -1305,3 +1305,35 @@ Die Migration `001-metadata.sql` wurde nicht erneut ausgeführt, weil sie laut P
 - Das verschluesselte synthetische Backup enthaelt Finanzdaten sowie vollstaendige Beleg- und Dokumentbytes. Nach Schliessen des ersten Pools erfolgt Adapter-/Pool-Neuinitialisierung, Restore ueber ein verschluesseltes Schluesselenvelope und bytegenauer Vergleich.
 - Regressionen decken Wiederholung, Pfadkollision, DB-Fehler nach Object-Upload und das bewusste Ausbleiben automatischer Loeschung ab. Die unveraenderte Paketkopie bleibt erhalten.
 - Nachweis: **598/598 PASS** Gesamtregression (70 Dateien), **56/56 PASS** Backend, **29/29 PASS** Cloud-Adapter, **15/15 PASS** gezielte Korrekturtests. Echter Neon-Upload: **BLOCKED/NOT_RUN** wegen fehlender geschuetzter Variablen und noch nicht bestaetigter minimaler Runtime-Rechte. Keine Migration, kein Deployment, kein Push, kein Merge.
+# Neon-Testbranch-Anbindung – Status 26.11.2026
+
+- PASS: Autorisierte Neon-MCP-Sitzung für Projekt `green-rice-05247782` und Branch `dev-cloud-storage` bestätigt; Branch ist `ready`.
+- PASS: Region `aws-eu-central-1`, PostgreSQL 18 und Object Storage aktiviert; alle drei Buckets sind privat.
+- PASS: `haushaltsapp_cloud_backend` ist LOGIN-fähig, nicht SUPERUSER/CREATEROLE/CREATEDB, NOINHERIT und NOBYPASSRLS; Mitgliedschaft nur in `haushaltsapp_cloud_runtime`.
+- PASS: Testbranch-spezifische Minimalrechte für Part-INSERT sowie die atomaren `verify_file`-/`complete_backup`-Funktionen angewandt. Keine DELETE-Rechte, kein Owner-Fallback.
+- PASS: Lokale Backend-Regression `56/56`.
+- BLOCKED: Echter TLS-/S3-Backup-Lauf konnte wegen lokaler Netzwerk-Sandbox und fehlender sicherer Secret-Store-Übergabe nicht außerhalb der Sandbox ausgeführt werden. Keine Secrets gespeichert.
+
+## Secret-Store-Automatisierung – 26.11.2026
+
+- PASS: `scripts/start-neon-cloud-test.ps1` unterstützt Windows Credential Manager mit drei benannten Generic-Credentials und liest diese ohne Dateien oder Kommandoargumente.
+- PASS: `-ValidateOnly` prüft Projektpfad, Git-Branch, Node.js, lokale Abhängigkeiten und PowerShell-Syntax ohne Netzwerkzugriff.
+- BLOCKED: Die einmalige Befüllung des Windows Credential Managers darf nicht durch den Agenten aus MCP-Secretwerten simuliert werden. Dafür ist eine direkte geschützte Eingabe im lokalen Terminal erforderlich.
+
+## Neon CLI und echter Cloud-Lauf – 26.11.2026
+
+- PASS: Offizielle Neon CLI 9.10.0 per Browser-OAuth angemeldet; Profil `DEFAULT` liegt im Windows-Keyring.
+- PASS: CLI-Provisionierung setzt das Passwort von `haushaltsapp_cloud_backend` zurück und verwendet ein vorhandenes gültiges Storage-Credential. Es wurde kein neuer Storage-Schlüssel erzeugt.
+- PASS: S3-Zuordnung korrigiert: `token_id` ist `AWS_ACCESS_KEY_ID`; `s3_secret_access_key` ist `AWS_SECRET_ACCESS_KEY`. `api_token` wird nicht für S3 verwendet.
+- PASS: Echter synthetischer Cloud-Test Exit-Code 0; vier private Objekte, Byte-/SHA-256-Prüfung, Download, Entschlüsselung, Restore und Benutzertrennung erfolgreich.
+- PASS: Vollständige Regression 598/598 in 70 Testdateien. Die vorherigen 586/586 umfassten nur 67 CommonJS-Dateien; drei zusätzliche ESM-Dateien enthielten zusammen 12 Tests.
+
+## Abschluss Cloud-Integration und Backup-Vorbereitung - 26.11.2026
+
+- Der echte Neon-Testbranch-Lauf ist PASS. Vier private Objekte mit insgesamt 581 Bytes sowie der vollständige verschlüsselte Backup-Satz wurden ohne automatische Löschung geprüft.
+- Die SQL-Abschlussfunktion prüft Manifest-Hash, Part-Lücken, Part-Status und Byte-Gesamtsumme atomar; der bestehende `complete`/`pending`-Widerspruch wurde durch Verifikation der beiden Parts behoben.
+- Der standardmäßig deaktivierte Cloud-Backup-Kern ist vorbereitet: vollständiger Snapshot, Upload-Fortschritt, unterbrochene Backups, Intervall-/WLAN-Konfiguration, Speicherverbrauch, verschlüsselter Download sowie Restore-Vorschau und ausdrückliche Bestätigung.
+- Die Wiederherstellung umfasst den Snapshot-Vertrag für Finanzdaten, Konten/Buchungen, Kategorien, Sparziele, Haushalte, Belege, Dokumente, Einstellungen, Outbox und Konflikte. Die erneute Download-/Entschlüsselungsprüfung verhindert die Nutzung eines alten Arbeitsspeicherzustands.
+- Die mobile Schlüsselwiederherstellung ist als passphrasenbasierte, geräteunabhängige AES-GCM-Hülle vorbereitet; Windows Credential Manager wird nicht vorausgesetzt. Mobile und produktive Aktivierung bleiben deaktiviert.
+- `-ValidateOnly` des Windows-PowerShell-Startskripts ist ohne Netzwerk und ohne Zugangsdaten PASS. Es verwendet ausschließlich direkte Neon-Ziele, TLS-Zertifikats-/Hostnamenprüfung und prozessgebundene Geheimnisse.
+- Aktueller Regressionstand: **877/877 PASS**. Android-/iOS-Gerätetests, produktive UI-Aktivierung und Deployment sind NOT_RUN.
