@@ -4,8 +4,10 @@ import { isCloudBackupEnabled } from './cloudBackupConfig.mjs';
 
 const intervals = [[0, 'Deaktiviert'], [60, 'Stündlich'], [360, 'Alle 6 Stunden'], [1440, 'Täglich'], [10080, 'Wöchentlich']];
 
-export default function CloudBackupPanel({ controller = null }) {
+export default function CloudBackupPanel({ controller = null, testRecoveryKeyProvider = null, testRecoveryKeySetter = null, testFixtureSeeder = null }) {
   const enabled = isCloudBackupEnabled({ production: !__DEV__ });
+  const testHandoffEnabled = enabled && typeof __DEV__ !== 'undefined' && __DEV__ && typeof testRecoveryKeyProvider === 'function' && typeof testRecoveryKeySetter === 'function';
+  const testFixtureEnabled = enabled && typeof __DEV__ !== 'undefined' && __DEV__ && typeof testFixtureSeeder === 'function';
   const [interval, setInterval] = useState(0);
   const [wifiOnly, setWifiOnly] = useState(true);
   const [status, setStatus] = useState(enabled ? 'Bereit' : 'Deaktiviert');
@@ -28,6 +30,31 @@ export default function CloudBackupPanel({ controller = null }) {
     try { const result = await controller[action](args); if (success) success(result); }
     catch (error) { const message = typeof error?.message === 'string' && error.message ? error.message : String(error || 'Cloud-Sicherung fehlgeschlagen.'); Alert.alert('Cloud-Sicherung', message); }
   };
+  const importSyntheticTestRecoveryKey = async () => {
+    if (!testHandoffEnabled || !controller || typeof controller.verifyRecoveryKey !== 'function') return;
+    try {
+      const key = await testRecoveryKeyProvider();
+      await testRecoveryKeySetter(key);
+      const verified = await controller.verifyRecoveryKey({ recoveryKey: key });
+      if (verified !== true) throw new Error('Synthetischer Wiederherstellungsschlüssel konnte nicht bestätigt werden.');
+      setStatus('Testschlüssel übernommen');
+      setRecoveryKey('');
+      Alert.alert('Testschlüssel übernommen', 'Der synthetische Schlüssel wurde nur für diesen isolierten Entwicklungstest geschützt hinterlegt.');
+    } catch (error) {
+      const message = typeof error?.message === 'string' && error.message ? error.message : String(error || 'Synthetischer Schlüssel konnte nicht übernommen werden.');
+      Alert.alert('Cloud-Sicherung', message);
+    }
+  };
+  const prepareSyntheticTestFixture = async () => {
+    if (!testFixtureEnabled) return;
+    try {
+      const result = await testFixtureSeeder();
+      Alert.alert('Testdaten vorbereitet', `${result?.fileCount || 0} synthetische Dateien mit ${result?.byteCount || 0} Bytes wurden nur für den isolierten Entwicklungstest vorbereitet.`);
+    } catch (error) {
+      const message = typeof error?.message === 'string' && error.message ? error.message : String(error || 'Synthetische Testdaten konnten nicht vorbereitet werden.');
+      Alert.alert('Cloud-Sicherung', message);
+    }
+  };
   return <View style={styles.card} accessibilityLabel="Cloud-Sicherung">
     <View style={styles.row}><View style={{ flex: 1 }}><Text style={styles.eyebrow}>Privat & verschlüsselt</Text><Text style={styles.heading}>Cloud-Sicherung</Text></View><Text style={styles.badge}>{status}</Text></View>
     <Text style={styles.note}>{enabled ? 'Sicherungen werden vor der Übertragung verschlüsselt. Eine Wiederherstellung überschreibt erst nach Vorschau und Bestätigung.' : 'Cloud-Funktionen sind standardmäßig deaktiviert. Es werden keine Daten übertragen.'}</Text>
@@ -39,6 +66,8 @@ export default function CloudBackupPanel({ controller = null }) {
     <View style={styles.row}><Pressable disabled={!enabled} style={[styles.secondary, !enabled && styles.disabled]} onPress={() => run('list', {}, setBackups)}><Text>Sicherungen anzeigen</Text></Pressable><Pressable disabled={!enabled} style={[styles.secondary, !enabled && styles.disabled]} onPress={() => run('storageUsage', {}, setUsage)}><Text>Speicher prüfen</Text></Pressable></View>
     {backups.map(item => <Text style={styles.note} key={item.id}>{item.state} · {item.bytes ?? item.expectedBytes ?? '?'} Bytes</Text>)}
     <View style={styles.card}><Text style={styles.label}>Wiederherstellungsschlüssel</Text><TextInput style={styles.input} value={recoveryKey} onChangeText={setRecoveryKey} secureTextEntry autoCapitalize="none" autoCorrect={false} placeholder="Nach Gerätewechsel eingeben"/><View style={styles.row}><Pressable disabled={!enabled} style={[styles.secondary, !enabled && styles.disabled]} onPress={() => run('setupRecoveryKey', {}, result => { setRecoveryKey(result.recoveryKey); setStatus('Schlüssel eingerichtet'); Alert.alert('Schlüssel eingerichtet', `Sichere diesen Schlüssel außerhalb dieses Geräts. Er wird nicht protokolliert.\n\n${result.recoveryKey}`); })}><Text>Schlüssel einrichten</Text></Pressable><Pressable disabled={!enabled} style={[styles.secondary, !enabled && styles.disabled]} onPress={() => run('verifyRecoveryKey', { recoveryKey: recoveryKey || undefined }, result => Alert.alert('Schlüsselprüfung', result ? 'Schlüssel ist gültig.' : 'Schlüssel konnte nicht bestätigt werden.'))}><Text>Schlüssel prüfen</Text></Pressable></View></View>
+    {testHandoffEnabled && <Pressable accessibilityRole="button" accessibilityLabel="Synthetischen Testschlüssel übernehmen" style={styles.secondary} onPress={importSyntheticTestRecoveryKey}><Text>Synthetischen Testschlüssel aus lokaler Fixture übernehmen</Text></Pressable>}
+    {testFixtureEnabled && <Pressable accessibilityRole="button" accessibilityLabel="Synthetische Beleg- und Dokumentdaten vorbereiten" style={styles.secondary} onPress={prepareSyntheticTestFixture}><Text>Synthetische Beleg- und Dokumentdaten vorbereiten</Text></Pressable>}
     <Pressable disabled={!enabled} style={[styles.secondary, !enabled && styles.disabled]} onPress={() => run('prepareRestore', {}, preview => { setRestorePreview(preview); setStatus('Vorschau bereit'); })}><Text>Wiederherstellung vorbereiten</Text></Pressable>
     {restorePreview && <View style={styles.info}><Text style={styles.note}>Vorschau: {Object.values(restorePreview.counts || {}).reduce((sum, value) => sum + value, 0)} Datensätze, Sicherung {restorePreview.backupId}.</Text><Pressable disabled={!enabled} style={[styles.button, !enabled && styles.disabled]} onPress={() => Alert.alert('Wiederherstellung bestätigen', 'Vorhandene Daten dieses Haushalts werden auf diesem Gerät ersetzt. Fortfahren?', [{ text: 'Abbrechen', style: 'cancel' }, { text: 'Ausdrücklich wiederherstellen', style: 'destructive', onPress: () => run('confirmRestore', { token: restorePreview.token, confirm: true }, () => { setRestorePreview(null); setStatus('Wiederhergestellt'); }) }])}><Text style={styles.buttonText}>Wiederherstellung ausdrücklich bestätigen</Text></Pressable></View>}
   </View>;

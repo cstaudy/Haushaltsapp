@@ -5,6 +5,9 @@ const { createHash, randomBytes } = require('node:crypto');
 
 const port = Number(process.env.MOBILE_CLOUD_FIXTURE_PORT || 8787);
 const token = randomBytes(24).toString('base64url');
+// Test-only recovery handoff. The key lives only in this local fixture process;
+// it is never written to a file, passed as an argument, or printed.
+const syntheticRecoveryKey = randomBytes(32).toString('base64url').slice(0, 43);
 const backups = new Map();
 let nextId = 1;
 
@@ -39,7 +42,14 @@ function ciphertextHash(parts) {
 async function handler(req, res) {
   const url = new URL(req.url, `http://${req.headers.host || '127.0.0.1'}`);
   if (req.method === 'POST' && url.pathname === '/auth/login') return json(res, 200, { token, user: { id: 'synthetic_mobile_user', email: 'synthetic@example.invalid' } });
+  // Local development-only login helper. It returns the same synthetic
+  // session as the fixture login form without carrying a password at all.
+  if (req.method === 'GET' && url.pathname === '/test/login') return json(res, 200, { token, user: { id: 'synthetic_mobile_user', email: 'synthetic@example.invalid' } });
   if (!authorized(req)) return json(res, 401, { error: 'synthetic authentication required' });
+  // This endpoint exists only in the loopback fixture used by the local
+  // development UI test. The app exposes its consumer only in __DEV__ with
+  // EXPO_PUBLIC_MOBILE_CLOUD_UI_TEST=1.
+  if (req.method === 'GET' && url.pathname === '/test/recovery-key') return json(res, 200, { recoveryKey: syntheticRecoveryKey });
   if (req.method === 'GET' && url.pathname === '/me') return json(res, 200, { id: 'synthetic_mobile_user', email: 'synthetic@example.invalid' });
   if (req.method === 'GET' && url.pathname === '/households') return json(res, 200, []);
   if (req.method === 'GET' && url.pathname === '/personal-entries') return json(res, 200, []);
@@ -51,7 +61,7 @@ async function handler(req, res) {
     return json(res, 200, { bytes: complete.reduce((sum, item) => sum + item.expectedBytes, 0), objects: complete.reduce((sum, item) => sum + item.parts.length, 0) });
   }
   if (req.method === 'GET' && url.pathname === '/cloud/backups') {
-    return json(res, 200, [...backups.values()].filter(item => item.state === 'complete').map(({ parts, ...item }) => item));
+    return json(res, 200, [...backups.values()].filter(item => item.state === 'complete').sort((a, b) => String(b.completedAt || '').localeCompare(String(a.completedAt || ''))).map(({ parts, ...item }) => item));
   }
   if (req.method === 'POST' && url.pathname === '/cloud/backups') {
     const value = await body(req);

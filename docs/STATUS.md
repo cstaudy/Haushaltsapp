@@ -70,3 +70,17 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
 - **BLOCKED:** Vollstaendiger Cross-Device-Restore mit dem Recovery-Schluessel konnte nicht automatisiert abgeschlossen werden, weil die sichere Eingabe aus der Sandbox nicht als ADB-Kommandoargument oder Log transportiert werden darf. Die UI selbst blieb stabil; ein manueller geschuetzter Recovery-Key-Eintrag waere der einzige verbleibende Schritt.
 - **BLOCKED/NOT_RUN:** Neuer direkter Neon-E2E-Lauf gegen den aktuellen SQL-Stand. Der autorisierte MCP-Reset/Storage-Credential-Rollover war moeglich, die lokale Uebergabe an den Windows Credential Manager wurde innerhalb der Sandbox mit `Access denied` verweigert. `-ValidateOnly` bleibt **PASS**; keine Secrets wurden ausgegeben oder gespeichert.
 - **NOT_RUN:** Reale iOS-Ausfuehrung unter Windows mangels Xcode/iOS-Simulator/Apple-Geraet.
+
+## Verifikation 27.11.2026 - aktueller Cloud- und Geraetewechselstand
+
+- **PASS:** Lokale Neon-CLI-/Credential-Manager-Anbindung ausserhalb der Sandbox geprueft. Das Backend-Rollenpasswort wurde serverseitig gesetzt; das vorhandene branchgebundene Storage-Credential wurde wiederverwendet. Keine Credential-Werte wurden ausgegeben oder in Git abgelegt.
+- **PASS:** Echter synthetischer Neon-E2E-Lauf auf `green-rice-05247782` / `dev-cloud-storage` mit direktem Host und aktivierter TLS-Zertifikats-/Hostnamenpruefung: Upload, gespeicherte Bytes/Hashes, Download, Entschluesselung, Restore und Fremdbenutzer-Ablehnung; Exit-Code 0, keine automatische Loeschung.
+- **PASS:** Mobile Cloud-UI ueber authentifizierten Transport im isolierten Loopback-Fixture getestet. Der erste Emulator erzeugte `complete · 4797 Bytes`; Speicherpruefung und Sicherungsliste stimmten ueberein.
+- **PASS:** Zweiter Emulator wurde vor dem Restore mit `pm clear` frisch gestartet. Recovery-Key wurde ausschliesslich ueber den dev-only Testkanal in den SecureStore uebernommen; Vorschau meldete 21 Datensaetze; Restore erforderte und erhielt ausdrueckliche Bestaetigung und endete mit `Wiederhergestellt`.
+- **PASS:** Synthetische Dateien wurden bytegenau geraeteuebergreifend wiederhergestellt: PNG 68 Bytes, PDF 14 Bytes. Beide SHA-256-Pruefsummen stimmten auf Emulator 1 und Emulator 2 ueberein. SQLite-Vergleich: je 1 Haushalt, 16 Kategorien, 1 synthetischer Eintrag, 1 Allocation und 2 lokale Dokumente.
+- **PASS:** UI-Navigationsfehler behoben: `CloudBackupPanel` liegt wieder innerhalb der scrollbaren Einstellungsseite; Zurueck-Link und Tab-Navigation bleiben nach Upload/Restore erreichbar. Test-Fixture liefert den neuesten vollstaendigen Backup-Satz zuerst.
+- **PASS:** Gesamter Testcollector **936/936**, Backend **71/71**, PWA-/Render-Checks bestanden, Expo Doctor **20/20**, Backend- und Mobile-`npm audit --omit=dev`: **0 vulnerabilities**.
+- **NOT_RUN:** Direkte Neon-Anbindung aus der mobilen Benutzeroberflaeche selbst; der reale Neon-Nachweis erfolgte ueber den freigegebenen Backend-/Storage-Test, die UI-Abnahme ueber den strikt isolierten Loopback-Fixture. Produktive Aktivierung bleibt deaktiviert.
+- **NOT_RUN:** Reale iOS-Ausfuehrung unter Windows mangels Xcode, iOS-Simulator und Apple-Geraet.
+- **BLOCKED:** Keine technische Blockade fuer die unabhaengig ausfuehrbaren Entwicklungsaufgaben. Eine produktive Aktivierung, Migration, Deployment oder Freigabe fuer echte Daten bleibt ausdruecklich ausserhalb des Auftrags.
+- **FAIL:** Keine neuen Fehler in diesem Lauf.
