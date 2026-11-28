@@ -1,6 +1,6 @@
 # Abnahmematrix der sieben Entwicklungsphasen
 
-Stand: 28.11.2026. Grundlage ist der bestätigte Branchstand `d4d1812` plus der geprüfte Folgearbeitsstand dieses Laufs. Historische Statusangaben in Übergabedokumenten werden nicht gelöscht; diese Matrix ist die aktuelle Bewertung.
+Stand: 28.11.2026. Grundlage ist der bestätigte Branchstand `ec4db65`. Historische Statusangaben in Übergabedokumenten werden nicht gelöscht; diese Matrix ist die aktuelle Bewertung.
 
 Legende: `PASS` bedeutet den jeweils nachgewiesenen Testtyp, `Teilweise` einen begrenzten Nachweis, `NOT_RUN` einen nicht ausgeführten Nachweis. `Abnahmebereit` wird nur gesetzt, wenn alle für die Anforderung erforderlichen Plattform- und Sicherheitsnachweise vorliegen.
 
