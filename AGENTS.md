@@ -34,3 +34,10 @@
 - Der lokale Android-UI-Test darf den Loopback-Fixture-Transport nur mit `__DEV__` und `EXPO_PUBLIC_MOBILE_CLOUD_UI_TEST=1` aktivieren. Diese Testschalter dürfen nicht in produktive Builds oder produktive Konfigurationen übernommen werden.
 - Die synthetische Recovery-Key-Übergabe erfolgt ausschließlich innerhalb des lokalen Fixture-Prozesses und des geschützten App-SecureStore. Schlüsselwerte dürfen weder als ADB-/CLI-Argument noch in Dateien, Logs oder Chat erscheinen.
 - Beleg-/Dokument-Fixtures sind deterministisch, synthetisch und ausschließlich test-only. Der produktive Cloud-Default bleibt deaktiviert; iOS-Ausführung unter Windows ist ohne Apple-Toolchain als `NOT_RUN` zu dokumentieren.
+
+## Verbindliche Design- und UX-Folgephase
+
+- Nach der fachlichen Bearbeitung der sieben Phasen folgt eine eigenständige Design-/UX-Abnahme. Die verbindlichen Regeln stehen in `docs/DESIGN-UX-PHASE.md` und die Bildschirm-/Zustandsliste in `docs/SYNTHETIC-UI-SCREENSHOT-MANIFEST.md`.
+- Bis zu diesem Gate keine umfassende optische Neugestaltung durchführen. Neue Funktionen müssen trotzdem verständlich beschriftet, konsistent gruppiert, tastatur-/touchbedienbar und mit sicheren Fehler- und Bestätigungszuständen versehen sein.
+- Screenshots und UI-Fixtures dürfen ausschließlich synthetische Daten enthalten. Keine echten Finanzdaten, Dokumente, Recovery-Schlüssel oder Secrets in Aufnahmen, Fixtures, Logs oder Git.
+- Browser- und Android-Screenshotnachweise werden mit Plattform, Zustand, Fixture-Version und Commit dokumentiert. iOS unter Windows bleibt ohne Apple-Toolchain `NOT_RUN`.

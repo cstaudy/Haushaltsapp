@@ -1,0 +1,46 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { calculateSettlement, forecastScenario, monthlyReserveCents, summarizeMonthlyTrends, summarizePetPlans, summarizeRecurringPlans } from './phase4Planning.mjs';
+
+test('quarterly and yearly plans calculate annual costs and rounded monthly reserves', () => {
+  assert.equal(monthlyReserveCents(10000, 3), 3334);
+  assert.equal(monthlyReserveCents(120000, 12), 10000);
+  const summary = summarizeRecurringPlans([
+    { name: 'Versicherung', amountCents: 12000, intervalMonths: 12 },
+    { name: 'Wartung', amountCents: 10000, intervalMonths: 3, annualExtraCents: 1200 },
+  ]);
+  assert.equal(summary.annualCents, 53200);
+  assert.equal(summary.monthlyReserveCents, 4434);
+  assert.equal(summary.byInterval[3].count, 1);
+});
+test('settlement supports equal, percentage and individual cent splits', () => {
+  const equal = calculateSettlement({ amountCents: 10001, payerId: 'a', memberIds: ['a', 'b'], mode: 'equal' });
+  assert.deepEqual(equal.owed, { a: 5001, b: 5000 });
+  assert.deepEqual(equal.transfers, [{ from: 'b', to: 'a', cents: 5000 }]);
+  const percentage = calculateSettlement({ amountCents: 10000, payerId: 'a', memberIds: ['a', 'b'], mode: 'percentage', shares: { a: 25, b: 75 } });
+  assert.deepEqual(percentage.transfers, [{ from: 'b', to: 'a', cents: 7500 }]);
+  const individual = calculateSettlement({ amountCents: 1234, payerId: 'b', memberIds: ['a', 'b'], mode: 'amounts', shares: { a: 500, b: 734 } });
+  assert.deepEqual(individual.transfers, [{ from: 'a', to: 'b', cents: 500 }]);
+  assert.throws(() => calculateSettlement({ amountCents: 10, payerId: 'a', memberIds: ['a', 'b'], mode: 'percentage', shares: { a: 20, b: 20 } }), /100/);
+});
+
+test('pet plans and future scenarios stay cent based', () => {
+  const pets = summarizePetPlans([{ name: 'Milo', monthlyCents: 5000, quarterlyCents: 3000, yearlyCents: 12000, annualExtraCents: 6000 }]);
+  assert.equal(pets.annualCents, 90000);
+  assert.equal(pets.monthlyReserveCents, 7500);
+  const scenario = forecastScenario({ startingBalanceCents: 100000, monthlyIncomeCents: 200000, monthlyExpenseCents: 120000, monthlyReserveCents: 10000, months: 3 });
+  assert.equal(scenario.endingBalanceCents, 310000);
+  assert.equal(scenario.rows[2].deltaCents, 70000);
+  assert.equal(forecastScenario({ startingBalanceCents: 100000, monthlyIncomeCents: 0, monthlyExpenseCents: 0, months: 1, annualGrowthBps: -1200 }).endingBalanceCents, 99000);
+});
+
+test('monthly trends are chronological and expose expense changes', () => {
+  const trends = summarizeMonthlyTrends([
+    { booked_on: '2026-02-03', kind: 'expense', amount_cents: 500 },
+    { booked_on: '2026-01-03', kind: 'income', amount_cents: 2000 },
+    { booked_on: '2026-02-04', kind: 'income', amount_cents: 3000 },
+  ]);
+  assert.deepEqual(trends.map(row => row.month), ['2026-01', '2026-02']);
+  assert.equal(trends[1].netCents, 2500);
+  assert.equal(trends[1].changeCents, 500);
+});

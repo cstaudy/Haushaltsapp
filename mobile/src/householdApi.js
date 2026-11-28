@@ -35,6 +35,8 @@ export function createHouseholdApi(baseUrl, getSessionToken) {
     logoutAllDevices: () => request('POST', '/auth/logout-all'),
     changePassword: (currentPassword, newPassword) => request('POST', '/auth/change-password', { current_password: currentPassword, new_password: newPassword }),
     me: () => request('GET', '/me'),
+    getProfile: () => request('GET', '/profile'),
+    updateProfile: profile => request('PATCH', '/profile', profile),
     getSyncSnapshot: () => request('GET', '/sync/snapshot'),
     getSyncReceipts: (requestIds) => request('POST', '/sync/receipts', { request_ids: requestIds }),
     createHousehold: (name) => request('POST', '/households', { name }),

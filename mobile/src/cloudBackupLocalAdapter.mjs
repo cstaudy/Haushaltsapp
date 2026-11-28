@@ -11,6 +11,8 @@ const JSON_TABLES = Object.freeze([
   ['budgets', 'SELECT * FROM budgets WHERE household_id=? ORDER BY id', true],
   ['financial_accounts', 'SELECT * FROM financial_accounts WHERE household_id=? ORDER BY id', true],
   ['recurring_costs', 'SELECT * FROM recurring_costs WHERE household_id=? ORDER BY id', true],
+  ['pets', 'SELECT * FROM pets WHERE household_id=? ORDER BY id', true],
+  ['future_scenarios', 'SELECT * FROM future_scenarios WHERE household_id=? ORDER BY id', true],
   ['loans', 'SELECT * FROM loans WHERE household_id=? ORDER BY id', true],
   ['settings', 'SELECT * FROM settings WHERE household_id=?', true],
   ['household_modules', 'SELECT * FROM household_modules WHERE household_id=? ORDER BY module_key', true],
@@ -35,12 +37,16 @@ CREATE TABLE IF NOT EXISTS local_documents (id INTEGER PRIMARY KEY,household_id 
 CREATE TABLE IF NOT EXISTS booking_operation_keys (household_id INTEGER NOT NULL,operation_type TEXT NOT NULL,operation_key TEXT NOT NULL,payload_signature TEXT NOT NULL,result_id INTEGER NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(household_id,operation_type,operation_key));
 CREATE TABLE IF NOT EXISTS account_booking_links (entry_id INTEGER PRIMARY KEY,household_id INTEGER NOT NULL,account_id INTEGER NOT NULL,delta_cents INTEGER NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,voided_at TEXT);
 CREATE TABLE IF NOT EXISTS account_transfers (id INTEGER PRIMARY KEY,household_id INTEGER NOT NULL,from_account_id INTEGER NOT NULL,to_account_id INTEGER NOT NULL,amount_cents INTEGER NOT NULL,booked_on TEXT NOT NULL,note TEXT NOT NULL DEFAULT '',voided_at TEXT);
-CREATE TABLE IF NOT EXISTS account_balance_adjustments (id INTEGER PRIMARY KEY,household_id INTEGER NOT NULL,account_id INTEGER NOT NULL,old_balance_cents INTEGER NOT NULL,new_balance_cents INTEGER NOT NULL,changed_on TEXT NOT NULL,note TEXT NOT NULL DEFAULT '');`;
+CREATE TABLE IF NOT EXISTS account_balance_adjustments (id INTEGER PRIMARY KEY,household_id INTEGER NOT NULL,account_id INTEGER NOT NULL,old_balance_cents INTEGER NOT NULL,new_balance_cents INTEGER NOT NULL,changed_on TEXT NOT NULL,note TEXT NOT NULL DEFAULT '');
+CREATE TABLE IF NOT EXISTS pets(id INTEGER PRIMARY KEY,household_id INTEGER NOT NULL,name TEXT NOT NULL,monthly_cents INTEGER NOT NULL DEFAULT 0,quarterly_cents INTEGER NOT NULL DEFAULT 0,yearly_cents INTEGER NOT NULL DEFAULT 0,annual_extra_cents INTEGER NOT NULL DEFAULT 0,created_on TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS future_scenarios(id INTEGER PRIMARY KEY,household_id INTEGER NOT NULL,name TEXT NOT NULL,monthly_income_cents INTEGER NOT NULL DEFAULT 0,monthly_expense_cents INTEGER NOT NULL DEFAULT 0,monthly_reserve_cents INTEGER NOT NULL DEFAULT 0,months INTEGER NOT NULL DEFAULT 12,annual_growth_bps INTEGER NOT NULL DEFAULT 0,created_on TEXT NOT NULL);`;
 
 async function ensureBackupTables(db) {
   await db.execAsync(REQUIRED_TABLES);
   const columns = await db.getAllAsync('PRAGMA table_info(loans)');
   for (const [name, type] of [['term_months', 'INTEGER'], ['annual_interest_percent', 'REAL'], ['start_date', 'TEXT']]) if (!columns.some(column => column.name === name)) await db.execAsync(`ALTER TABLE loans ADD COLUMN ${name} ${type}`);
+  const recurringColumns = await db.getAllAsync('PRAGMA table_info(recurring_costs)');
+  for (const [name, type] of [['interval_months', 'INTEGER NOT NULL DEFAULT 1'], ['annual_extra_cents', 'INTEGER NOT NULL DEFAULT 0']]) if (!recurringColumns.some(column => column.name === name)) await db.execAsync(`ALTER TABLE recurring_costs ADD COLUMN ${name} ${type}`);
 }
 function requireHousehold(value) { if (!Number.isSafeInteger(value) || value <= 0) throw new Error('Haushalt für Cloud-Backup ungültig'); return value; }
 function requirePath(value) { if (typeof value !== 'string' || !SAFE_PATH.test(value) || value.includes('..') || value.includes('\\')) throw new Error('Unsicherer Dokumentpfad'); return value; }
@@ -79,6 +85,32 @@ async function writeDocumentBytes(fileSystem, row) {
   if (!info?.exists || info.isDirectory === true || info.isSymlink === true || info.size !== row.sizeBytes) throw new Error('Wiederhergestellte Datei ist unvollständig');
   const written = decodeBase64(await fileSystem.readAsStringAsync(path, { encoding: 'base64' }));
   if (written.length !== row.sizeBytes || sha256Hex(written) !== row.sha256) throw new Error('Wiederhergestellte Datei ist beschädigt');
+}
+
+async function captureDocumentState(fileSystem, relativePath) {
+  const path = fileSystem.receiptsRoot + requirePath(relativePath);
+  const info = await fileSystem.getInfoAsync(path, { size: true });
+  if (!info?.exists) return { path, exists: false };
+  if (info.isDirectory === true || info.isSymlink === true || !Number.isSafeInteger(info.size) || info.size < 1 || info.size > 15 * 1024 * 1024) throw new Error('Vorhandene lokale Datei ist unsicher');
+  const bytesBase64 = await fileSystem.readAsStringAsync(path, { encoding: 'base64' });
+  const bytes = decodeBase64(bytesBase64);
+  if (bytes.length !== info.size) throw new Error('Vorhandene lokale Datei ist unvollstaendig');
+  return { path, exists: true, bytesBase64, sizeBytes: bytes.length };
+}
+
+async function restoreDocumentState(fileSystem, state) {
+  if (state.exists) {
+    await fileSystem.writeAsStringAsync(state.path, state.bytesBase64, { encoding: 'base64' });
+    const info = await fileSystem.getInfoAsync(state.path, { size: true });
+    if (!info?.exists || info.isDirectory === true || info.isSymlink === true || info.size !== state.sizeBytes) throw new Error('Vorherige lokale Datei konnte nicht wiederhergestellt werden');
+    return;
+  }
+  const current = await fileSystem.getInfoAsync(state.path, { size: true });
+  if (!current?.exists) return;
+  if (typeof fileSystem.deleteAsync !== 'function') throw new Error('Rollback lokaler Dateien ist nicht verfuegbar');
+  await fileSystem.deleteAsync(state.path, { idempotent: true });
+  const info = await fileSystem.getInfoAsync(state.path, { size: true });
+  if (info?.exists) throw new Error('Neue lokale Datei konnte nicht zurueckgesetzt werden');
 }
 
 export function createLocalCloudSnapshotAdapter({ db, fileSystem, householdId } = {}) {
@@ -144,13 +176,15 @@ export function createLocalCloudRestoreAdapter({ db, fileSystem, householdId } =
         if (bytes.length !== row.sizeBytes || sha256Hex(bytes) !== row.sha256) throw new Error('Dokument-Hash oder GrÃ¶ÃŸe stimmt nicht Ã¼berein');
       }
       for (const row of documents) { requirePath(row.relative_path); if (typeof row.bytesBase64 !== 'string') throw new Error('Dokumentbytes fehlen'); decodeBase64(row.bytesBase64); }
-      for (const row of documents) await writeDocumentBytes(fileSystem, row);
-      await database.withExclusiveTransactionAsync(async tx => {
+      const previousFiles = await Promise.all(documents.map(row => captureDocumentState(fileSystem, row.relative_path)));
+      try {
+        for (const row of documents) await writeDocumentBytes(fileSystem, row);
+        await database.withExclusiveTransactionAsync(async tx => {
         for (const sql of [
           'DELETE FROM account_booking_links', 'DELETE FROM account_transfers', 'DELETE FROM account_balance_adjustments',
           'DELETE FROM booking_operation_keys', 'DELETE FROM local_documents', 'DELETE FROM savings_deposits',
           'DELETE FROM savings_goals', 'DELETE FROM joint_plan_budgets', 'DELETE FROM joint_plan', 'DELETE FROM household_modules',
-          'DELETE FROM allocations', 'DELETE FROM entries', 'DELETE FROM budgets', 'DELETE FROM recurring_costs', 'DELETE FROM loans',
+          'DELETE FROM allocations', 'DELETE FROM entries', 'DELETE FROM budgets', 'DELETE FROM recurring_costs', 'DELETE FROM pets', 'DELETE FROM future_scenarios', 'DELETE FROM loans',
           'DELETE FROM financial_accounts', 'DELETE FROM settings', 'DELETE FROM households', 'DELETE FROM merchants', 'DELETE FROM categories',
         ]) await tx.runAsync(sql);
         const insert = async (table, columns, values) => { if (values.length) for (const row of values) await tx.runAsync(`INSERT INTO ${table}(${columns.join(',')}) VALUES(${columns.map(() => '?').join(',')})`, ...columns.map(column => row[column] ?? null)); };
@@ -160,9 +194,17 @@ export function createLocalCloudRestoreAdapter({ db, fileSystem, householdId } =
         await insert('entries', ['id', 'household_id', 'kind', 'merchant_id', 'amount_cents', 'booked_on', 'description'], tables.entries);
         await insert('allocations', ['id', 'entry_id', 'category_id', 'amount_cents'], tables.allocations);
         await insert('local_documents', ['id', 'household_id', 'name', 'mime_type', 'document_type', 'relative_path', 'created_on', 'entry_id'], documents);
-        for (const [table, columns] of [['budgets', ['id', 'household_id', 'category_id', 'period', 'amount_cents']], ['financial_accounts', ['id', 'household_id', 'name', 'balance_cents', 'as_of', 'bank_name']], ['recurring_costs', ['id', 'household_id', 'name', 'amount_cents', 'day_of_month', 'category_id']], ['loans', ['id', 'household_id', 'name', 'remaining_cents', 'monthly_payment_cents', 'day_of_month', 'as_of', 'term_months', 'annual_interest_percent', 'start_date']], ['settings', ['household_id', 'detail']], ['household_modules', ['household_id', 'module_key', 'enabled']], ['joint_plan', ['household_id', 'my_contribution_cents', 'partner_contribution_cents']], ['joint_plan_budgets', ['household_id', 'category', 'amount_cents']], ['savings_goals', ['id', 'household_id', 'name', 'target_cents', 'opening_cents', 'monthly_plan_cents', 'created_on']], ['savings_deposits', ['id', 'goal_id', 'amount_cents', 'booked_on', 'source_account_id']], ['booking_operation_keys', ['household_id', 'operation_type', 'operation_key', 'payload_signature', 'result_id', 'created_at']], ['account_booking_links', ['entry_id', 'household_id', 'account_id', 'delta_cents', 'created_at', 'voided_at']], ['account_transfers', ['id', 'household_id', 'from_account_id', 'to_account_id', 'amount_cents', 'booked_on', 'note', 'voided_at']], ['account_balance_adjustments', ['id', 'household_id', 'account_id', 'old_balance_cents', 'new_balance_cents', 'changed_on', 'note']]]) await insert(table, columns, tables[table] || []);
+        for (const [table, columns] of [['budgets', ['id', 'household_id', 'category_id', 'period', 'amount_cents']], ['financial_accounts', ['id', 'household_id', 'name', 'balance_cents', 'as_of', 'bank_name']], ['recurring_costs', ['id', 'household_id', 'name', 'amount_cents', 'day_of_month', 'category_id', 'interval_months', 'annual_extra_cents']], ['pets', ['id', 'household_id', 'name', 'monthly_cents', 'quarterly_cents', 'yearly_cents', 'annual_extra_cents', 'created_on']], ['future_scenarios', ['id', 'household_id', 'name', 'monthly_income_cents', 'monthly_expense_cents', 'monthly_reserve_cents', 'months', 'annual_growth_bps', 'created_on']], ['loans', ['id', 'household_id', 'name', 'remaining_cents', 'monthly_payment_cents', 'day_of_month', 'as_of', 'term_months', 'annual_interest_percent', 'start_date']], ['settings', ['household_id', 'detail']], ['household_modules', ['household_id', 'module_key', 'enabled']], ['joint_plan', ['household_id', 'my_contribution_cents', 'partner_contribution_cents']], ['joint_plan_budgets', ['household_id', 'category', 'amount_cents']], ['savings_goals', ['id', 'household_id', 'name', 'target_cents', 'opening_cents', 'monthly_plan_cents', 'created_on']], ['savings_deposits', ['id', 'goal_id', 'amount_cents', 'booked_on', 'source_account_id']], ['booking_operation_keys', ['household_id', 'operation_type', 'operation_key', 'payload_signature', 'result_id', 'created_at']], ['account_booking_links', ['entry_id', 'household_id', 'account_id', 'delta_cents', 'created_at', 'voided_at']], ['account_transfers', ['id', 'household_id', 'from_account_id', 'to_account_id', 'amount_cents', 'booked_on', 'note', 'voided_at']], ['account_balance_adjustments', ['id', 'household_id', 'account_id', 'old_balance_cents', 'new_balance_cents', 'changed_on', 'note']]]) await insert(table, columns, tables[table] || []);
       });
       if (documents.length && (!fileSystem || fileSystem.symlinkSafeRead !== true || fileSystem.securityAttestation !== 'expo-private-canonical-root-v1' || typeof fileSystem.makeDirectoryAsync !== 'function' || typeof fileSystem.writeAsStringAsync !== 'function')) throw new Error('Sicheres Schreiben lokaler Dokumente ist nicht verfügbar');
+      } catch (error) {
+        let rollbackError = null;
+        for (const state of [...previousFiles].reverse()) {
+          try { await restoreDocumentState(fileSystem, state); } catch (restoreError) { rollbackError = restoreError; break; }
+        }
+        if (rollbackError) throw new Error('Restore abgebrochen; lokaler Dateistatus konnte nicht sicher zurueckgesetzt werden');
+        throw error;
+      }
       return { restored: true, tables: Object.fromEntries(Object.entries(tables).map(([name, value]) => [name, Array.isArray(value) ? value.length : 0])) };
     },
   });

@@ -853,6 +853,16 @@ Codex soll ihn bei jedem zukünftigen Arbeitsschritt berücksichtigen und die En
 **Ziel ist nicht, möglichst schnell viele Funktionen einzubauen, sondern eine vollständige, verständliche, sichere und dauerhaft nutzbare Haushaltsapp zu entwickeln.**
 
 Die Entwicklung erfolgt kontrolliert, Phase für Phase, mit nachvollziehbaren Tests und ausdrücklicher Freigabe nach jedem Arbeitspaket.
+
+---
+
+# 9. Dauerhafte autonome Fortsetzung und Design-/UX-Folgephase
+
+Die historische Formulierung zur Freigabe nach jedem Arbeitspaket wird fuer den aktuellen Entwicklungsauftrag durch die dauerhafte Freigabe in `AGENTS.md` und den aktuellen Auftraggeberauftrag ueberlagert. Gepruefte unabhaengige Aufgaben aller sieben Phasen werden ohne erneute Zwischenfreigabe bearbeitet, getestet, dokumentiert und auf dem freigegebenen Entwicklungsbranch gesichert.
+
+Nach der fachlichen Fertigstellung der sieben Phasen wird die eigenstaendige Design-/UX-Folgephase gestartet. Sie umfasst die vollstaendige Sichtung aller App-Bereiche, konsistente Informationsarchitektur, Verstaendlichkeit, Barrierearmut, Touch-/Tastaturbedienung, Fehlerzustaende und reproduzierbare Screenshots mit synthetischen Daten. Bis zu diesem Gate erfolgt keine umfassende optische Neugestaltung; neue Funktionen muessen bereits strukturiert und verstaendlich sein.
+
+Verbindliche Nachweise und Zustandsvarianten stehen in `docs/DESIGN-UX-PHASE.md` und `docs/SYNTHETIC-UI-SCREENSHOT-MANIFEST.md`. Reale iOS-Nachweise bleiben unter Windows ohne Apple-Toolchain `NOT_RUN`. Sicherheitsgates, TLS-Pruefung, Benutzertrennung, Fail-closed-Recovery und die ausdrueckliche Bestaetigung vor Wiederherstellung duerfen in keiner Designaenderung abgeschwaecht werden.
 # Neon-Cloud-Storage-Gate – 26.11.2026
 
 Der isolierte Testbranch ist infrastrukturell vorbereitet. Der Freigabestatus bleibt vor produktiver Aktivierung geschlossen, bis ein geschützter lokaler Secret-Store bzw. eine interaktive sichere Eingabe für den transienten Lauf verfügbar ist.

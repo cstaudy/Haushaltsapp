@@ -1415,3 +1415,12 @@ PASS: **886/886** lokale Regression und **20/20** gezielte Cloud-/UI-/Recovery-P
 - **NOT_RUN:** Reale iOS-Ausfuehrung unter Windows mangels Apple-Toolchain.
 - **BLOCKED:** Keine unabhängige Entwicklungsaufgabe; produktive Aktivierung, Migration, Deployment und `main`-Merge bleiben Freigabegates.
 - **FAIL:** Keine neuen Fehler im verifizierten Lauf.
+
+## Aktueller siebenphasiger Fachstand - 28.11.2026
+
+- **PASS:** Neue lokale Fachfunktionen fuer wiederkehrende Kosten (monatlich/quartalsweise/jaehrlich), Jahreszuschlaege, Haustiere, Zukunftsszenarien, Monatsruecklagen, Kostenausgleich und Trends sind implementiert und gezielt getestet. Die Planung ist in der Mobile-Navigation unter „Planung & Rechner“ erreichbar.
+- **PASS:** Mobile Dokumentensuche und Typfilter sind read-only an den lokalen Dokumentbestand angebunden. Der sichere Dateirestore besitzt einen Rollback fuer bereits geschriebene Dateien, wenn die nachfolgende SQLite-Transaktion scheitert.
+- **PASS:** Authentifizierte Profile koennen geladen und bearbeitet werden; Backend- und UI-Pfad geben nur die eigene Identitaet frei und nehmen keine Secrets entgegen.
+- **PASS:** Aktuelle explizit ausgefuehrte Suiten: Root CJS 596/596, Root ESM 12/12, Mobile CJS 20/20, Mobile ESM 261/261, Backend 74/74, Cloud-UI-Gate 2/2. Expo-Webexport: PASS. Die historische 966-Zaehllogik ist nicht identisch mit dieser expliziten Aufschluesselung und wird nicht unbesehen als aktueller Zusaetzlichkeitsnachweis verwendet.
+- **NOT_RUN:** Manuelle Browser-/Android-Abnahme der neuen Fachbereiche, native OCR/Spracheingabe und reale iOS-Ausfuehrung unter Windows. Keine produktive Aktivierung.
+- **OFFEN:** Zwei-Nutzer-Offline-Sync, Rechteentzug im Praxistest, vollstaendige native Dokument-/OCR-/Speech-Abnahme sowie Phase-7-Betriebsfreigabe. Die Design-/UX-Folgephase ist verbindlich vorbereitet in `docs/DESIGN-UX-PHASE.md` und `docs/SYNTHETIC-UI-SCREENSHOT-MANIFEST.md`.

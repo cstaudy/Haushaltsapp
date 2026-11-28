@@ -1,0 +1,45 @@
+# Verbindliche Design- und UX-Folgephase
+
+Stand: 28.11.2026
+
+Diese Phase beginnt erst nach der fachlichen Fertigstellung der sieben Produktphasen. Sie ist als eigener Abnahmeschritt im Masterplan verankert und darf nicht durch eine pauschale visuelle Neugestaltung vorgezogen werden.
+
+## Ziel und Startbedingungen
+
+- Alle wesentlichen Produktfunktionen werden zuerst anhand von `docs/ABNAHMEMATRIX-7-PHASEN.md` vervollständigt.
+- Die Cloud-Funktionen bleiben standardmaessig deaktiviert. UI-Tests verwenden ausschliesslich synthetische Haushalte und test-only Transporte.
+- Vor dem Design-Gate wird fuer jeden Bereich ein reproduzierbarer Zustand fuer Laden, Leerzustand, Fehler, Offline, Abbruch und bestaetigte Wiederherstellung vorbereitet.
+- Die verbindliche Bildschirm- und Zustandsliste steht in `docs/SYNTHETIC-UI-SCREENSHOT-MANIFEST.md`.
+
+## Umfang
+
+Die Folgephase bewertet die gesamte Oberflaeche auf kleinen Android- und iOS-Ansichten sowie im Browser:
+
+1. Startseite und Haushaltsauswahl
+2. Einrichtung, Konten und Buchungserfassung
+3. Journal, Analyse, Budgets, Fixkosten, Kredite und Sparziele
+4. Gemeinsamer Haushalt, Einladungen, gemeinsame Planung und Kostenausgleich
+5. Haustierplanung, Zukunftsrechner und Monats-/Jahrestrends
+6. Dokumente, Belegarchiv, Suche, Filter, OCR-Entwurf und Spracheingabe
+7. Einstellungen, Profil, Recovery, Cloud-Testansicht und Restore-Vorschau
+
+Je Bereich werden Hierarchie, verständliche Bezeichnungen, Fokusreihenfolge, Touch-Ziele, Kontrast, Fehlermeldungen, Bestätigungsdialoge und irreversible Aktionen geprüft. Neue Funktionen müssen bereits vor dieser Phase konsistente Labels und einen nachvollziehbaren Zurück-Navigationsweg verwenden.
+
+## Screenshot-Vorbereitung
+
+Die Screenshots werden erst im freigegebenen Design-Review erzeugt. Bis dahin sind Manifest und synthetische Daten verbindlich vorbereitet. Es dürfen keine echten Finanzdaten, Dokumente, Recovery-Schlüssel oder Cloud-Zugangsdaten in Screenshots oder Test-Fixtures gelangen.
+
+Für jeden Manifest-Eintrag sind mindestens diese Zustände vorgesehen:
+
+- normaler Inhalt mit mehreren synthetischen Datensätzen,
+- leerer Erstzustand,
+- Validierungs- oder Transportfehler ohne Geheimnisleck,
+- schmaler Bildschirm und Tastaturfokus,
+- Offline-/Wiederanlaufzustand, sofern der Bereich synchronisiert wird.
+
+## Abnahmekriterien
+
+- Browser- und Android-Aufnahmen sind reproduzierbar und mit Commit, Plattform, Viewport/AVD und Fixture-Version dokumentiert.
+- iOS-Aufnahmen werden unter Windows nur als `NOT_RUN` geführt, solange Xcode oder ein autorisiertes Apple-Testgerät fehlt.
+- Keine Aufnahme gilt ohne nachvollziehbaren Testschritt als abnahmebereit.
+- Die Designphase darf keine Sicherheitsgates, TLS-Prüfungen, Benutzertrennung, Fail-closed-Regeln oder ausdrückliche Restore-Bestätigungen abschwächen.

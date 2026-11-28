@@ -14,6 +14,7 @@ const PORT = Number(process.env.PORT || 8787);
 const db = new DatabaseSync(process.env.DB_PATH || path.join(__dirname, 'dev.sqlite'));
 db.exec(`PRAGMA foreign_keys=ON; PRAGMA journal_mode=WAL;
 CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY,email TEXT UNIQUE NOT NULL,password_hash TEXT NOT NULL,created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS profiles(user_id TEXT PRIMARY KEY REFERENCES users(id),display_name TEXT NOT NULL DEFAULT '',locale TEXT NOT NULL DEFAULT 'de-DE',updated_at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS sessions(token_hash TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id),expires_at INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS households(id TEXT PRIMARY KEY,name TEXT NOT NULL,created_by TEXT NOT NULL REFERENCES users(id));
 CREATE TABLE IF NOT EXISTS members(household_id TEXT NOT NULL REFERENCES households(id),user_id TEXT NOT NULL REFERENCES users(id),role TEXT NOT NULL CHECK(role IN ('owner','admin','member')),PRIMARY KEY(household_id,user_id));
@@ -222,6 +223,19 @@ async function handler(req,res){try{
   return send(res,200,{ok:true,login_required:true});
  }
  if(m==='GET'&&p==='/me'){const u=query('SELECT id,email FROM users WHERE id=?',userId);return send(res,200,u)}
+ if(m==='GET'&&p==='/profile'){
+  run("INSERT OR IGNORE INTO profiles(user_id,display_name,locale,updated_at) VALUES(?,?,?,?)",userId,'','de-DE',new Date().toISOString());
+  return send(res,200,query('SELECT user_id,display_name,locale,updated_at FROM profiles WHERE user_id=?',userId));
+ }
+ if(m==='PATCH'&&p==='/profile'){
+  if(b.display_name!==undefined&&(!requireString(b.display_name,80)))fail(400,'Anzeigename ungueltig');
+  if(b.locale!==undefined&&(!['de-DE','en-US'].includes(b.locale)))fail(400,'Sprache ungueltig');
+  const current=query('SELECT display_name,locale FROM profiles WHERE user_id=?',userId)||{display_name:'',locale:'de-DE'};
+  const displayName=b.display_name===undefined?current.display_name:b.display_name.trim();
+  const locale=b.locale===undefined?current.locale:b.locale;
+  run("INSERT INTO profiles(user_id,display_name,locale,updated_at) VALUES(?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET display_name=excluded.display_name,locale=excluded.locale,updated_at=excluded.updated_at",userId,displayName,locale,new Date().toISOString());
+  return send(res,200,query('SELECT user_id,display_name,locale,updated_at FROM profiles WHERE user_id=?',userId));
+ }
  if(m==='POST'&&p==='/households'){
   if(!requireString(b.name,100))fail(400,'Haushaltsname fehlt');const id=uid();db.exec('BEGIN IMMEDIATE');try{if(pilotEmails&&query('SELECT 1 FROM households LIMIT 1'))fail(409,'Im privaten Test ist nur ein gemeinsamer Haushalt erlaubt');run('INSERT INTO households VALUES(?,?,?)',id,b.name.trim(),userId);run('INSERT INTO members VALUES(?,?,?)',id,userId,'owner');db.exec('COMMIT')}catch(e){db.exec('ROLLBACK');throw e}return send(res,201,{id,name:b.name.trim()});
  }

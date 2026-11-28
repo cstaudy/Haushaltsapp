@@ -105,3 +105,30 @@ test('restore writes and verifies files before changing SQLite', async () => {
   assert.equal(writes, 1);
   assert.equal(db.inserted.length, 0);
 });
+
+test('restore rolls local files back when SQLite fails after file staging', async () => {
+  const sourceBytes = Uint8Array.from([1, 2, 3, 4]);
+  const { fs: sourceFs } = fileSystemFor(sourceBytes);
+  const document = { id: 91, household_id: 7, name: 'synthetic.pdf', mime_type: 'application/pdf', document_type: 'receipt', relative_path: '7_1700000000000_abcdef.pdf', created_on: '2026-11-26', entry_id: 11 };
+  const snapshot = await createLocalCloudSnapshotAdapter({ db: sourceDb(document), fileSystem: sourceFs, householdId: 7 }).create();
+  const root = 'file:///private/app/';
+  const path = `${root}receipts/${document.relative_path}`;
+  const files = new Map([[path, toBase64(Uint8Array.from([9, 9]))]]);
+  const base = {
+    documentDirectory: root,
+    async getInfoAsync(uri) { const encoded = files.get(uri); return encoded ? { exists: true, isDirectory: false, size: Buffer.from(encoded, 'base64').length, uri } : { exists: false, isDirectory: false, uri }; },
+    async readAsStringAsync(uri) { return files.get(uri); },
+    async makeDirectoryAsync() {},
+    async writeAsStringAsync(uri, encoded) { files.set(uri, encoded); },
+    async deleteAsync(uri) { files.delete(uri); },
+  };
+  const restoreFs = createSecureCloudFileSystem({ fileSystem: base, householdId: 7 });
+  const failingDb = {
+    async execAsync() {},
+    async getAllAsync() { return [{ name: 'term_months' }, { name: 'annual_interest_percent' }, { name: 'start_date' }]; },
+    async getFirstAsync() { return null; },
+    async withExclusiveTransactionAsync() { throw new Error('synthetic SQLite failure'); },
+  };
+  await assert.rejects(() => createLocalCloudRestoreAdapter({ db: failingDb, fileSystem: restoreFs, householdId: 7 }).apply(snapshot, { explicitConfirmation: true }), /synthetic SQLite failure/);
+  assert.equal(files.get(path), toBase64(Uint8Array.from([9, 9])));
+});

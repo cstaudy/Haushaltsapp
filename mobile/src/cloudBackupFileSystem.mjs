@@ -52,5 +52,6 @@ export function createSecureCloudFileSystem({ fileSystem, householdId } = {}) {
       return fileSystem.makeDirectoryAsync(uri, options);
     },
     async writeAsStringAsync(uri, contents, options) { await assertCanonicalTarget(uri); return fileSystem.writeAsStringAsync(uri, contents, options); },
+    async deleteAsync(uri, options) { guard(uri); if (typeof fileSystem.deleteAsync !== 'function') throw new Error('Sicheres Loeschen lokaler Dokumente ist nicht verfuegbar'); return fileSystem.deleteAsync(uri, options); },
   });
 }

@@ -1414,3 +1414,12 @@ Die sieben Phasen wurden gegen den aktuellen Checkout, die Tests und die Emulato
 - `NOT_RUN`: produktive Aktivierung, produktive Migration, Deployment oder Merge nach `main`.
 - **FAIL:** keine neuen Fehler im aktuellen Lauf.
 - **BLOCKED:** keine unabhaengige Entwicklungsaufgabe ist aktuell technisch blockiert; die genannten Gates erfordern ausdrueckliche Produktiv-/Plattformfreigaben.
+
+## 2026-11-28 - Fachliche Folgefunktionen und UX-Vorbereitung
+
+- **PASS:** Die lokale mobile Planungsdomäne deckt wiederkehrende Kosten mit monatlichem, quartalsweisem und jaehrlichem Intervall, zusaetzliche Jahreskosten, Haustierplanung, Zukunftsszenarien, Monatsruecklagen, centgenauen Kostenausgleich und Monats-/Trendzusammenfassungen ab. Die Funktionen sind in `PlanningPanel` erreichbar und standardmaessig lokal; es gibt keinen automatischen Zahlungs- oder Cloud-Schreibpfad.
+- **PASS:** Die mobile Dokumentenansicht besitzt eine lokale Suche und Typfilterung. Die vorhandene Dateibruecke bleibt fail-closed; die Restore-Transaktion stellt bereits geschriebene Dateien bei einem nachfolgenden SQLite-Fehler zurueck.
+- **PASS:** Profile sind als authentifizierter Backend-Endpunkt und als sichere, secretfreie Mobile-UI vorbereitet. Profile bleiben benutzergetrennt; die App uebertraegt kein Passwort und keine Datenbank-/Storage-Secrets.
+- **PASS:** Gezielte neue Tests: Planung 4/4, Dokumentensuche 2/2, Dateirestore-Rollback 4/4 und Profilisolierung 1/1. Vollstaendige aktuell ausgefuehrte Suiten: Root CJS 596/596, Root ESM 12/12, Mobile CJS 20/20, Mobile ESM 261/261, Backend 74/74, zusaetzlicher Cloud-UI-Gate 2/2.
+- **NOT_RUN:** Manuelle Browser-/Android-UI-Abnahme der neuen Planungs-, Profil- und Suchbereiche sowie reale iOS-Abnahme. Der Webexport wurde erneut erfolgreich gebundelt; das ersetzt keinen manuellen Praxistest.
+- **OFFEN:** Vollstaendige Zwei-Nutzer-Offlinesynchronisierung, native OCR-/Speech-to-Text-Anbindung, echte Geraeteabnahme und produktive Betriebs-/Monitoringphase bleiben in der Matrix offen. Die verbindliche spaetere Design-/UX-Phase ist in `docs/DESIGN-UX-PHASE.md` und `docs/SYNTHETIC-UI-SCREENSHOT-MANIFEST.md` vorbereitet.

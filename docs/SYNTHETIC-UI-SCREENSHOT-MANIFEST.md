@@ -1,0 +1,35 @@
+# Manifest fuer synthetische UI-Screenshots
+
+Stand: 28.11.2026
+
+Dieses Manifest bereitet die spaetere Design- und UX-Abnahme vor. `PREPARED` bedeutet nur, dass Bereich, synthetischer Zustand und Nachweisweg festgelegt sind. Es ist kein behaupteter manueller Screenshot- oder Geraetenachweis.
+
+| ID | Bereich | Synthetischer Inhalt | Mindestzustaende | Browser | Android | iOS | Status |
+|---|---|---|---|---|---|---|---|
+| UI-01 | Startseite | 2 Konten, Monatswerte, 3 Buchungen | Inhalt, Erstzustand | NOT_RUN | NOT_RUN | NOT_RUN | PREPARED |
+| UI-02 | Haushaltsauswahl | privater und gemeinsamer Testhaushalt | Auswahl, leer, Fehler | NOT_RUN | NOT_RUN | NOT_RUN | PREPARED |
+| UI-03 | Einrichtung | Konto, Kredit, Fixkosten | Schritt, Validierung, Abschluss | NOT_RUN | NOT_RUN | NOT_RUN | PREPARED |
+| UI-04 | Konten | Girokonto, Sparkonto, negativer Saldo | Liste, Bearbeiten, Fehler | NOT_RUN | NOT_RUN | NOT_RUN | PREPARED |
+| UI-05 | Buchung | Einnahme, Ausgabe, Kategorie, Beleg | Formular, Validierung, Erfolg | NOT_RUN | NOT_RUN | NOT_RUN | PREPARED |
+| UI-06 | Journal | 6 synthetische Buchungen und Stornohinweis | Liste, Filter, leer | NOT_RUN | NOT_RUN | NOT_RUN | PREPARED |
+| UI-07 | Analyse | 3 Monate, Kategorien, Vergleich | Inhalt, kein Ergebnis, Zeitraumfehler | NOT_RUN | NOT_RUN | NOT_RUN | PREPARED |
+| UI-08 | Budgets | 2 Kategorien mit Plan/Ist | unter Limit, Warnung, leer | NOT_RUN | NOT_RUN | NOT_RUN | PREPARED |
+| UI-09 | Fixkosten | monatlich, quartalsweise, jaehrlich | Plan, Bearbeiten, Fehler | NOT_RUN | NOT_RUN | NOT_RUN | PREPARED |
+| UI-10 | Kredite | 1 Kredit mit Rate und Laufzeit | Inhalt, leer, Validierung | NOT_RUN | NOT_RUN | NOT_RUN | PREPARED |
+| UI-11 | Sparziele | Urlaub und Ruecklage | Fortschritt, Einzahlung, leer | NOT_RUN | NOT_RUN | NOT_RUN | PREPARED |
+| UI-12 | Gemeinsamer Haushalt | 2 synthetische Nutzer, Rollen | Mitglied, Einladung, Fehler | NOT_RUN | NOT_RUN | NOT_RUN | PREPARED |
+| UI-13 | Gemeinsame Planung | 50/50, Prozent, individuelle Betraege | Berechnung, Rundung, Bestaetigung | NOT_RUN | NOT_RUN | NOT_RUN | PREPARED |
+| UI-14 | Haustierplanung | 1 Tier, monatliche und jaehrliche Kosten | Liste, Kosten, leer | NOT_RUN | NOT_RUN | NOT_RUN | PREPARED |
+| UI-15 | Zukunftsrechner | 12 Monate mit Ruecklage | Ergebnis, ungueltige Eingabe | NOT_RUN | NOT_RUN | NOT_RUN | PREPARED |
+| UI-16 | Trends | 6 synthetische Monatswerte | Aufwaerts, Abwaerts, leer | NOT_RUN | NOT_RUN | NOT_RUN | PREPARED |
+| UI-17 | Dokumente | JPG, PDF, unabhängiger Beleg | Liste, Suche, Typfilter, Datei fehlt | NOT_RUN | NOT_RUN | NOT_RUN | PREPARED |
+| UI-18 | OCR und Sprache | synthetischer OCR-Entwurf, bestaetigte Intention | Entwurf, Rueckfrage, Abbruch | NOT_RUN | NOT_RUN | NOT_RUN | PREPARED |
+| UI-19 | Profil und Einstellungen | Profilname, Sprache, Detailgrad | Inhalt, Login fehlt, Speichernfehler | NOT_RUN | NOT_RUN | NOT_RUN | PREPARED |
+| UI-20 | Recovery und Cloud-Test | verschlüsseltes Testbackup, keine Secrets | Vorschau, Fortschritt, Fehler, bestaetigter Restore | NOT_RUN | NOT_RUN | NOT_RUN | PREPARED |
+
+## Reproduzierbare Fixture-Regeln
+
+- Alle Beträge sind synthetisch, z. B. `1234` Cent; keine realen Namen, IBANs, E-Mail-Adressen, Dateien oder Zugangsdaten.
+- Dokumentdateien werden fuer einen spaeteren Bytevergleich aus festen Testbytes erzeugt; sie enthalten keine privaten Inhalte.
+- Recovery-Schlüssel werden nur innerhalb eines isolierten Testprozesses erzeugt und nie in Screenshot-Dateien, Argumenten oder Logs gespeichert.
+- Jeder spaetere Screenshot-Nachweis muss Fixture-Version, Commit, Plattform und Zustand nennen.

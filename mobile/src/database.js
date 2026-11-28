@@ -16,8 +16,11 @@ CREATE TABLE IF NOT EXISTS budgets(id INTEGER PRIMARY KEY,household_id INTEGER N
 CREATE TABLE IF NOT EXISTS financial_accounts(id INTEGER PRIMARY KEY,household_id INTEGER NOT NULL,name TEXT NOT NULL,balance_cents INTEGER NOT NULL,as_of TEXT NOT NULL,FOREIGN KEY(household_id) REFERENCES households(id));
 CREATE TABLE IF NOT EXISTS recurring_costs(id INTEGER PRIMARY KEY,household_id INTEGER NOT NULL,name TEXT NOT NULL,amount_cents INTEGER NOT NULL,day_of_month INTEGER NOT NULL CHECK(day_of_month BETWEEN 1 AND 31),category_id INTEGER,FOREIGN KEY(household_id) REFERENCES households(id));
 CREATE TABLE IF NOT EXISTS loans(id INTEGER PRIMARY KEY,household_id INTEGER NOT NULL,name TEXT NOT NULL,remaining_cents INTEGER NOT NULL CHECK(remaining_cents>=0),monthly_payment_cents INTEGER NOT NULL CHECK(monthly_payment_cents>0),day_of_month INTEGER NOT NULL CHECK(day_of_month BETWEEN 1 AND 31),as_of TEXT NOT NULL,FOREIGN KEY(household_id) REFERENCES households(id));
-CREATE TABLE IF NOT EXISTS settings(household_id INTEGER PRIMARY KEY,detail TEXT NOT NULL DEFAULT 'standard');`);
+ CREATE TABLE IF NOT EXISTS settings(household_id INTEGER PRIMARY KEY,detail TEXT NOT NULL DEFAULT 'standard');
+ CREATE TABLE IF NOT EXISTS pets(id INTEGER PRIMARY KEY,household_id INTEGER NOT NULL,name TEXT NOT NULL,monthly_cents INTEGER NOT NULL DEFAULT 0,quarterly_cents INTEGER NOT NULL DEFAULT 0,yearly_cents INTEGER NOT NULL DEFAULT 0,annual_extra_cents INTEGER NOT NULL DEFAULT 0,created_on TEXT NOT NULL,FOREIGN KEY(household_id) REFERENCES households(id));
+ CREATE TABLE IF NOT EXISTS future_scenarios(id INTEGER PRIMARY KEY,household_id INTEGER NOT NULL,name TEXT NOT NULL,monthly_income_cents INTEGER NOT NULL DEFAULT 0,monthly_expense_cents INTEGER NOT NULL DEFAULT 0,monthly_reserve_cents INTEGER NOT NULL DEFAULT 0,months INTEGER NOT NULL DEFAULT 12,annual_growth_bps INTEGER NOT NULL DEFAULT 0,created_on TEXT NOT NULL,FOREIGN KEY(household_id) REFERENCES households(id));`);
 if(!(await db.getAllAsync('PRAGMA table_info(financial_accounts)')).some(c=>c.name==='bank_name'))await db.execAsync("ALTER TABLE financial_accounts ADD COLUMN bank_name TEXT NOT NULL DEFAULT ''");
+ await ensurePlanningTables();
 if(!(await db.getFirstAsync('SELECT id FROM households LIMIT 1')))await db.runAsync('INSERT INTO households(name) VALUES(?)','Mein Haushalt');
 for(const name of ["Wohnen","Lebensmittel","Haushalt & Drogerie","MobilitÃ¤t","Gesundheit","Versicherungen","Kommunikation & Internet","Abonnements","Freizeit","Kleidung","Familie & Kinder","Haustiere","Kredite & Raten","Sparen & RÃ¼cklagen","Bildung & Beruf","Geschenke & Spenden"])await db.runAsync('INSERT OR IGNORE INTO categories(name,parent_id) VALUES(?,NULL)',name);
 }
@@ -320,6 +323,34 @@ export async function listBalanceAdjustments(householdId){const db=await ensureB
 
 
 // Lokaler, vollstÃ¤ndig getrennter Beispielhaushalt: kein Login, keine echten Bankdaten.
+// Planungserweiterungen: bestehende monatliche Fixkosten bleiben kompatibel;
+// neue periodische Plaene und Szenarien werden getrennt und atomar gespeichert.
+let planningSchemaPromise=null;
+async function ensurePlanningTables(){
+ if(planningSchemaPromise)return planningSchemaPromise;
+ const pending=(async()=>{
+  const db=await getDb();
+  await db.execAsync("CREATE TABLE IF NOT EXISTS pets(id INTEGER PRIMARY KEY,household_id INTEGER NOT NULL,name TEXT NOT NULL,monthly_cents INTEGER NOT NULL DEFAULT 0,quarterly_cents INTEGER NOT NULL DEFAULT 0,yearly_cents INTEGER NOT NULL DEFAULT 0,annual_extra_cents INTEGER NOT NULL DEFAULT 0,created_on TEXT NOT NULL);CREATE TABLE IF NOT EXISTS future_scenarios(id INTEGER PRIMARY KEY,household_id INTEGER NOT NULL,name TEXT NOT NULL,monthly_income_cents INTEGER NOT NULL DEFAULT 0,monthly_expense_cents INTEGER NOT NULL DEFAULT 0,monthly_reserve_cents INTEGER NOT NULL DEFAULT 0,months INTEGER NOT NULL DEFAULT 12,annual_growth_bps INTEGER NOT NULL DEFAULT 0,created_on TEXT NOT NULL)");
+  const columns=await db.getAllAsync('PRAGMA table_info(recurring_costs)');
+  for(const [name,type] of [['interval_months','INTEGER NOT NULL DEFAULT 1'],['annual_extra_cents','INTEGER NOT NULL DEFAULT 0']])if(!columns.some(column=>column.name===name))await db.execAsync(`ALTER TABLE recurring_costs ADD COLUMN ${name} ${type}`);
+  const verified=await db.getAllAsync('PRAGMA table_info(recurring_costs)');
+  if(!verified.some(column=>column.name==='interval_months')||!verified.some(column=>column.name==='annual_extra_cents'))throw Error('Planungsmigration unvollstaendig');
+  return db;
+ })();
+ planningSchemaPromise=pending;
+ try{return await pending}catch(error){if(planningSchemaPromise===pending)planningSchemaPromise=null;throw error}
+}
+const validRecurringInterval=value=>[1,3,12].includes(value);
+export async function listRecurringPlans(householdId){return (await ensurePlanningTables()).getAllAsync('SELECT r.*,c.name category_name FROM recurring_costs r LEFT JOIN categories c ON c.id=r.category_id WHERE r.household_id=? ORDER BY r.day_of_month,r.name',householdId)}
+export async function addRecurringPlan(householdId,{name,amountCents,dayOfMonth=1,categoryId=null,intervalMonths=1,annualExtraCents=0}={}){if(!name?.trim()||!Number.isSafeInteger(amountCents)||amountCents<=0||!Number.isInteger(dayOfMonth)||dayOfMonth<1||dayOfMonth>31||!validRecurringInterval(intervalMonths)||!Number.isSafeInteger(annualExtraCents)||annualExtraCents<0)throw Error('Periodischer Kostenplan ungueltig');return (await ensurePlanningTables()).runAsync('INSERT INTO recurring_costs(household_id,name,amount_cents,day_of_month,category_id,interval_months,annual_extra_cents) VALUES(?,?,?,?,?,?,?)',householdId,name.trim(),amountCents,dayOfMonth,categoryId||null,intervalMonths,annualExtraCents)}
+export async function updateRecurringPlan(householdId,id,values){const {name,amountCents,dayOfMonth=1,categoryId=null,intervalMonths=1,annualExtraCents=0}=values||{};if(!Number.isSafeInteger(id)||id<=0||!name?.trim()||!Number.isSafeInteger(amountCents)||amountCents<=0||!Number.isInteger(dayOfMonth)||dayOfMonth<1||dayOfMonth>31||!validRecurringInterval(intervalMonths)||!Number.isSafeInteger(annualExtraCents)||annualExtraCents<0)throw Error('Periodischer Kostenplan ungueltig');const result=await (await ensurePlanningTables()).runAsync('UPDATE recurring_costs SET name=?,amount_cents=?,day_of_month=?,category_id=?,interval_months=?,annual_extra_cents=? WHERE id=? AND household_id=?',name.trim(),amountCents,dayOfMonth,categoryId||null,intervalMonths,annualExtraCents,id,householdId);if(!result.changes)throw Error('Kostenplan nicht gefunden')}
+export async function listPets(householdId){return (await ensurePlanningTables()).getAllAsync('SELECT * FROM pets WHERE household_id=? ORDER BY name,id',householdId)}
+export async function createPet(householdId,{name,monthlyCents=0,quarterlyCents=0,yearlyCents=0,annualExtraCents=0}={}){if(!name?.trim()||name.trim().length>80||![monthlyCents,quarterlyCents,yearlyCents,annualExtraCents].every(value=>Number.isSafeInteger(value)&&value>=0)||monthlyCents+quarterlyCents+yearlyCents+annualExtraCents===0)throw Error('Haustierkosten ungueltig');return (await ensurePlanningTables()).runAsync('INSERT INTO pets(household_id,name,monthly_cents,quarterly_cents,yearly_cents,annual_extra_cents,created_on) VALUES(?,?,?,?,?,?,?)',householdId,name.trim(),monthlyCents,quarterlyCents,yearlyCents,annualExtraCents,today())}
+export async function deletePet(householdId,id){if(!Number.isSafeInteger(id)||id<=0)throw Error('Haustier ungueltig');const result=await (await ensurePlanningTables()).runAsync('DELETE FROM pets WHERE household_id=? AND id=?',householdId,id);if(!result.changes)throw Error('Haustier nicht gefunden')}
+export async function listFutureScenarios(householdId){return (await ensurePlanningTables()).getAllAsync('SELECT * FROM future_scenarios WHERE household_id=? ORDER BY id DESC',householdId)}
+export async function createFutureScenario(householdId,{name,monthlyIncomeCents=0,monthlyExpenseCents=0,monthlyReserveCents=0,months=12,annualGrowthBps=0}={}){if(!name?.trim()||name.trim().length>100||![monthlyIncomeCents,monthlyExpenseCents,monthlyReserveCents].every(value=>Number.isSafeInteger(value)&&value>=0)||!Number.isInteger(months)||months<1||months>600||!Number.isInteger(annualGrowthBps)||annualGrowthBps<-10000||annualGrowthBps>100000)throw Error('Zukunftsszenario ungueltig');return (await ensurePlanningTables()).runAsync('INSERT INTO future_scenarios(household_id,name,monthly_income_cents,monthly_expense_cents,monthly_reserve_cents,months,annual_growth_bps,created_on) VALUES(?,?,?,?,?,?,?,?)',householdId,name.trim(),monthlyIncomeCents,monthlyExpenseCents,monthlyReserveCents,months,annualGrowthBps,today())}
+export async function listPlanningEntries(householdId){return (await getDb()).getAllAsync("SELECT booked_on,kind,amount_cents FROM entries WHERE household_id=? AND kind IN ('income','expense') ORDER BY booked_on,id",householdId)}
+
 export async function ensureDemoHousehold(){
  const db=await getDb();let id;
  await db.withExclusiveTransactionAsync(async tx=>{
