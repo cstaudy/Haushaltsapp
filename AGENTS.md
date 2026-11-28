@@ -41,3 +41,11 @@
 - Bis zu diesem Gate keine umfassende optische Neugestaltung durchführen. Neue Funktionen müssen trotzdem verständlich beschriftet, konsistent gruppiert, tastatur-/touchbedienbar und mit sicheren Fehler- und Bestätigungszuständen versehen sein.
 - Screenshots und UI-Fixtures dürfen ausschließlich synthetische Daten enthalten. Keine echten Finanzdaten, Dokumente, Recovery-Schlüssel oder Secrets in Aufnahmen, Fixtures, Logs oder Git.
 - Browser- und Android-Screenshotnachweise werden mit Plattform, Zustand, Fixture-Version und Commit dokumentiert. iOS unter Windows bleibt ohne Apple-Toolchain `NOT_RUN`.
+
+## Aktueller autonomer Arbeitsstand 28.11.2026
+
+- Der reproduzierbare lokale Gate-Befehl ist `node scripts/run-full-regression.cjs`. Der aktuelle Lauf umfasst Root CJS 602/602, Root ESM 12/12, Mobile CJS 20/20, Mobile ESM 264/264 und Backend 77/77: insgesamt 975/975 PASS.
+- Fuer die isolierte Zwei-Nutzer-Android-Pruefung sind `MOBILE_TWO_USER_UI_TEST=1` und ein Loopback-Backend erforderlich. Die synthetischen Testkonten, Owner-/Member-Rollen und Haushaltsdaten duerfen nur in dieser Entwicklungsumgebung verwendet werden.
+- Native OCR und Spracheingabe sind lokal eingebunden und bestaetigungspflichtig. Fehlt ein lokales Offline-Sprachmodell, muss die UI den Zustand als nicht verfuegbar anzeigen; kein Netzwerk-Fallback und keine automatische Buchung sind zulaessig.
+- Dokumentimporte speichern nach erfolgreicher lokaler Kopie den SHA-256-Hash der tatsaechlichen Bytes. Hash- oder Pfadfehler bleiben fail-closed.
+- Der Standardbuild bleibt ohne Cloud- und Zwei-Nutzer-Testflags deaktiviert. Browser-Realbetrieb, iOS unter Windows und reale Geraete bleiben `NOT_RUN`, bis geeignete externe Werkzeuge vorhanden und freigegeben sind.

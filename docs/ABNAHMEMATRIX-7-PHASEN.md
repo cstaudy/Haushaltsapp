@@ -65,3 +65,33 @@ Legende: `PASS` bedeutet den jeweils nachgewiesenen Testtyp, `Teilweise` einen b
 - **Automatisierter Ist-Lauf dieses Folgearbeitsstands:** Root CJS 596/596, Root ESM 12/12, Mobile CJS 20/20, Mobile ESM 261/261, Backend 74/74 und zusätzlicher Cloud-UI-Gate 2/2 PASS. Das sind 965 explizit gezählte Tests; die historische 966-Zählung verwendete einen abweichenden Collector. Die erneut ausgeführten Backend-/Mobile-Audits melden jeweils 0 vulnerabilities; Expo Doctor besteht mit 20/20. Die neuen Dateien sind dependency-frei.
 - **Echter isolierter Android-Nachweis:** Zwei AVDs; der zweite wurde vor dem Restore mit `pm clear` frisch installiert. Authentifizierter Upload/Download über den Test-Backend-Transport, Vorschau, ausdrückliche Bestätigung, Prozessneustart, zwei Dateien und SHA-256-Bytevergleich PASS.
 - **Nicht abnahmebereit:** manuelle Browser-/Android-Abnahme der neuen Bereiche, reale iOS-/Android-Geräte, vollständige Zwei-Nutzer-Synchronisierung, native OCR-/Speech-to-Text-Abnahme und produktive Betriebsfreigaben. Die Design-/UX-Folgephase ist verbindlich vorbereitet, aber noch nicht gestartet.
+## Aktuelle Korrekturbewertung 28.11.2026
+
+Dieser Nachtrag ueberstimmt die historischen Summen und Einzelbewertungen weiter oben, sobald sie abweichen. Der reproduzierbare aktuelle Lauf ist: Root CJS 602/602, Root ESM 12/12, Mobile CJS 20/20, Mobile ESM 264/264, Backend 77/77; Gesamt 975/975 PASS. Webexport und Android-Debug-Build sind PASS.
+
+| Anforderung | Aktueller Status | Automatisiert | Browser | Android-AVD | Reales Geraet | Abnahmebereit | Nachweis / verbleibende Luecke |
+|---|---|---|---|---|---|---|---|
+| 2.2 Sichere Anmeldung und Sitzungen | Teilweise implementiert | PASS | NOT_RUN | PASS synthetisch | NOT_RUN | Nein | Zwei getrennte test-only Sitzungen und Rollen praktisch bedient; produktnahe Sitzungspraxis offen. |
+| 2.5 Synchronisierung und Idempotenz | Teilweise implementiert | PASS | NOT_RUN | Teilweise | NOT_RUN | Nein | Backend-/Outbox- und Sichtbarkeitspfad geprueft; vollstaendiger Offline-Mehrgeraetelauf offen. |
+| 2.6 Konfliktbehandlung | Teilweise implementiert | PASS | NOT_RUN | NOT_RUN | NOT_RUN | Nein | Optimistic concurrency und Konfliktplaner automatisiert; konkurrierende UI-Abnahme offen. |
+| 2.10 Zwei-Geraete-Sync und Rechte | Teilweise implementiert | PASS | NOT_RUN | Teilweise | NOT_RUN | Nein | Owner/Member und gemeinsame Sichtbarkeit PASS; Rechteentzug, Offline-/Loeschlauf offen. |
+| 3.3 Partnereinladung mit Zustimmung | Teilweise implementiert | PASS | NOT_RUN | NOT_RUN | NOT_RUN | Nein | Backend-Einladung/Annahme getestet; vollstaendige UI-Einladung nicht praktisch abgenommen. |
+| 3.4 Gemeinsamer Haushalt | Teilweise implementiert | PASS | NOT_RUN | Teilweise | NOT_RUN | Nein | Zwei AVDs mit synthetischem Haushalt, Owner/Member und gemeinsamer Anzeige; stabiler UI-Schreibnachweis offen. |
+| 3.5 Private/freigegebene/gemeinsame Konten | Teilweise implementiert | PASS | NOT_RUN | Teilweise | NOT_RUN | Nein | Backend-Rechte, Versionierung und SharedAccountsPanel vorhanden; vollstaendige UI-Freigabe offen. |
+| 4.2 Fixkosten, Abos und Kredite | Teilweise implementiert | PASS | NOT_RUN | Teilweise | NOT_RUN | Nein | Lokale Planung/Loan-Details vorhanden; vollstaendige fachliche UI-Abnahme offen. |
+| 4.5/4.6 Planung und Frei-verfuegbar | Teilweise implementiert | PASS | NOT_RUN | Teilweise | NOT_RUN | Nein | Plan/Ist-Trennung und Ruecklagenanzeige vorhanden; praktische End-to-End-Abnahme offen. |
+| 4.7 Sparziele und Ruecklagen | Teilweise implementiert | PASS | NOT_RUN | Teilweise | NOT_RUN | Nein | Zieltermine und idempotente Einzahlungen implementiert/tested; manuelle UI-Abnahme offen. |
+| 5.2 Foto/PDF-Erfassung | Teilweise implementiert | PASS | NOT_RUN | NOT_RUN | NOT_RUN | Nein | Picker/Kamera/PDF-Pfade vorhanden; echter Pickerlauf nicht ausgefuehrt. |
+| 5.3 Dokumentmetadaten | Implementiert | PASS | NOT_RUN | Teilweise | NOT_RUN | Nein | Datum, Betrag, Kategorie, Gegenpartei, OCR-Status und SHA-256 werden gespeichert; praktische Importabnahme offen. |
+| 5.9 Texterkennung | Teilweise implementiert | PASS | NOT_RUN | NOT_RUN | NOT_RUN | Nein | Native ML-Kit verdrahtet/buildbar und bestaetigungspflichtig; echter Bildlauf fehlt. |
+| 5.10 Spracheingabe | Teilweise implementiert | PASS | NOT_RUN | Teilweise | NOT_RUN | Nein | On-device Recognizer und Confirm-Gate buildbar; deutsches Offline-Modell im AVD fehlt. |
+| 6 Kernbedienung/Barrierearmut | Teilweise implementiert | PASS | NOT_RUN | Teilweise | NOT_RUN | Nein | Navigation, Labels und Fehlermeldungen geprueft; kein vollstaendiger Accessibility-/Browseraudit. |
+| 7 Betriebsbereitschaft | Nicht implementiert | Teilweise | NOT_RUN | NOT_RUN | NOT_RUN | Nein | Monitoring, produktiver Betrieb, Migration und Release bleiben ausserhalb der Freigabe. |
+
+**PASS:** Code-/Regressions- und Buildnachweise.
+
+**PARTIAL:** Fachlich implementierte, aber noch nicht plattform- oder UI-vollstaendig abgenommene Bereiche.
+
+**BLOCKED:** Browser-Realbedienung mangels separater autorisierter Browserinstanz/Playwright-Laufzeit.
+
+**NOT_RUN:** iOS/echte Geraete, echte OCR/Spracheingabe, Picker-Realbetrieb und produktive Aktivierung.

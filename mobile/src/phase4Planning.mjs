@@ -187,3 +187,16 @@ export function summarizeMonthlyTrends(entries = []) {
   const rows = [...grouped.values()].sort((a, b) => a.month.localeCompare(b.month)).map((row, index, all) => Object.freeze({ ...row, netCents: row.incomeCents - row.expenseCents, changeCents: index ? (row.expenseCents - all[index - 1].expenseCents) : null }));
   return Object.freeze(rows);
 }
+
+/**
+ * Keeps booked actuals and future-only planning commitments separate. The
+ * caller must pass only commitments that are not already represented in the
+ * actual expense total; this makes accidental double counting explicit.
+ */
+export function summarizePlanActual({ actualIncomeCents = 0, actualExpenseCents = 0, plannedOnlyCents = 0 } = {}) {
+  integer(actualIncomeCents, 'Ist-Einnahmen');
+  integer(actualExpenseCents, 'Ist-Ausgaben');
+  integer(plannedOnlyCents, 'Noch nicht gebuchte Planwerte');
+  const availableCents = actualIncomeCents - actualExpenseCents - plannedOnlyCents;
+  return Object.freeze({ actualIncomeCents, actualExpenseCents, plannedOnlyCents, availableCents, hasShortfall: availableCents < 0 });
+}

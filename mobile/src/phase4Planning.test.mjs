@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { calculateSettlement, forecastScenario, monthlyReserveCents, summarizeMonthlyTrends, summarizePetPlans, summarizeRecurringPlans } from './phase4Planning.mjs';
+import { calculateSettlement, forecastScenario, monthlyReserveCents, summarizeMonthlyTrends, summarizePetPlans, summarizePlanActual, summarizeRecurringPlans } from './phase4Planning.mjs';
 
 test('quarterly and yearly plans calculate annual costs and rounded monthly reserves', () => {
   assert.equal(monthlyReserveCents(10000, 3), 3334);
@@ -43,4 +43,16 @@ test('monthly trends are chronological and expose expense changes', () => {
   assert.deepEqual(trends.map(row => row.month), ['2026-01', '2026-02']);
   assert.equal(trends[1].netCents, 2500);
   assert.equal(trends[1].changeCents, 500);
+});
+
+test('plan and actual totals remain separate and expose future-only availability', () => {
+  assert.deepEqual(summarizePlanActual({ actualIncomeCents: 250000, actualExpenseCents: 120000, plannedOnlyCents: 30000 }), {
+    actualIncomeCents: 250000,
+    actualExpenseCents: 120000,
+    plannedOnlyCents: 30000,
+    availableCents: 100000,
+    hasShortfall: false,
+  });
+  assert.equal(summarizePlanActual({ actualIncomeCents: 100, actualExpenseCents: 0, plannedOnlyCents: 101 }).hasShortfall, true);
+  assert.throws(() => summarizePlanActual({ actualIncomeCents: 100, actualExpenseCents: -1 }), /Ist-Ausgaben/);
 });

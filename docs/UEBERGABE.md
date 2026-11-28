@@ -1424,3 +1424,13 @@ PASS: **886/886** lokale Regression und **20/20** gezielte Cloud-/UI-/Recovery-P
 - **PASS:** Aktuelle explizit ausgefuehrte Suiten: Root CJS 596/596, Root ESM 12/12, Mobile CJS 20/20, Mobile ESM 261/261, Backend 74/74, Cloud-UI-Gate 2/2. Expo-Webexport: PASS. Die historische 966-Zaehllogik ist nicht identisch mit dieser expliziten Aufschluesselung und wird nicht unbesehen als aktueller Zusaetzlichkeitsnachweis verwendet.
 - **NOT_RUN:** Manuelle Browser-/Android-Abnahme der neuen Fachbereiche, native OCR/Spracheingabe und reale iOS-Ausfuehrung unter Windows. Keine produktive Aktivierung.
 - **OFFEN:** Zwei-Nutzer-Offline-Sync, Rechteentzug im Praxistest, vollstaendige native Dokument-/OCR-/Speech-Abnahme sowie Phase-7-Betriebsfreigabe. Die Design-/UX-Folgephase ist verbindlich vorbereitet in `docs/DESIGN-UX-PHASE.md` und `docs/SYNTHETIC-UI-SCREENSHOT-MANIFEST.md`.
+## Aktueller Uebergabestand 28.11.2026 - Zwei-Nutzer-UI und lokale Dateiintegritaet
+
+- **PASS:** `node scripts/run-full-regression.cjs` beendet sich mit 975/975 PASS: Root CJS 602, Root ESM 12, Mobile CJS 20, Mobile ESM 264, Backend 77.
+- **PASS:** Android-Debug-Build mit `@react-native-ml-kit/text-recognition` und `expo-speech-recognition` erfolgreich; zwei AVDs wurden frisch geleert, getrennt synthetisch angemeldet und bis zur gemeinsamen Haushalts-/Rollen-/Buchungsansicht bedient.
+- **PASS:** Der Dokumentimport kann den SHA-256-Hash der tatsaechlich kopierten Bytes in den lokalen Metadaten speichern. Keine Datei- oder Secretwerte werden in Logs ausgegeben.
+- **PASS:** Webexport erfolgreich. Die lokale Installation der neuen nativen Abhaengigkeiten meldete 0 vulnerabilities.
+- **PASS:** Expo Doctor meldet nach der dokumentierten ML-Kit-Kompatibilitaetsausnahme 20/20 Checks ohne weitere Hinweise.
+- **PARTIAL:** Die praktische UI-Eingabe einer gemeinsamen Buchung ist noch nicht als stabiler Ende-zu-Ende-Schreibnachweis abgeschlossen; Backend-/Idempotenztests und die UI-Sichtbarkeit einer synthetischen gemeinsamen Buchung bestehen.
+- **NOT_RUN:** Bild-/PDF-Picker, echte native OCR, erfolgreiche deutsche Offline-Spracheingabe, Browser-Realbetrieb, iOS und reale Geraete. Das Test-AVD besitzt kein deutsches Offline-Sprachmodell.
+- **BLOCKED:** Keine produktive oder externe Sicherheitsfreigabe ist erforderlich fuer die offenen lokalen Codeaufgaben. Nur Browser-Realbetrieb und iOS benoetigen derzeit fehlende externe Werkzeuge/Apple-Toolchain.

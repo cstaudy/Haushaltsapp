@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS profiles(user_id TEXT PRIMARY KEY REFERENCES users(id
 CREATE TABLE IF NOT EXISTS sessions(token_hash TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id),expires_at INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS households(id TEXT PRIMARY KEY,name TEXT NOT NULL,created_by TEXT NOT NULL REFERENCES users(id));
 CREATE TABLE IF NOT EXISTS members(household_id TEXT NOT NULL REFERENCES households(id),user_id TEXT NOT NULL REFERENCES users(id),role TEXT NOT NULL CHECK(role IN ('owner','admin','member')),PRIMARY KEY(household_id,user_id));
+CREATE TABLE IF NOT EXISTS household_accounts(id TEXT PRIMARY KEY,household_id TEXT NOT NULL REFERENCES households(id),owner_id TEXT NOT NULL REFERENCES users(id),name TEXT NOT NULL,balance_cents INTEGER NOT NULL,as_of TEXT NOT NULL,visibility TEXT NOT NULL CHECK(visibility IN ('private','shared')),version INTEGER NOT NULL DEFAULT 1,created_at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS invitations(id TEXT PRIMARY KEY,household_id TEXT NOT NULL REFERENCES households(id),invited_by TEXT NOT NULL REFERENCES users(id),intended_email TEXT,token_hash TEXT UNIQUE NOT NULL,expires_at INTEGER NOT NULL,status TEXT NOT NULL DEFAULT 'pending',accepted_by TEXT);
 CREATE TABLE IF NOT EXISTS personal_entries(id TEXT PRIMARY KEY,owner_id TEXT NOT NULL REFERENCES users(id),amount_cents INTEGER NOT NULL,booked_on TEXT NOT NULL,merchant TEXT,category TEXT);
 CREATE TABLE IF NOT EXISTS household_entries(id TEXT PRIMARY KEY,household_id TEXT NOT NULL REFERENCES households(id),author_id TEXT NOT NULL REFERENCES users(id),visibility TEXT NOT NULL CHECK(visibility IN ('shared','private_shared_funds')),amount_cents INTEGER NOT NULL,booked_on TEXT NOT NULL,merchant TEXT,category TEXT,notes TEXT);
@@ -93,10 +94,18 @@ const cloudUiTestEnabled=process.env.CLOUD_BACKUP_TEST_LOGIN_ENABLED==='1'&&
  process.env.CLOUD_STORAGE_BRANCH_ID==='br-quiet-base-bgggo9zw'&&
  process.env.NEON_PROJECT_ID==='green-rice-05247782'&&
  process.env.NODE_ENV!=='production'&&loopbackHosts.has(bindHost);
+const twoUserUiTestEnabled=process.env.MOBILE_TWO_USER_UI_TEST==='1'&&process.env.NODE_ENV!=='production'&&loopbackHosts.has(bindHost);
 const syntheticCloudUiEmail='synthetic-cloud-ui@example.invalid';
 let syntheticCloudUiRecoveryKey=null;
-function cloudUiTestRequest(req){return cloudUiTestEnabled&&req.headers['x-haushaltsapp-cloud-test']==='1'}
-function issueSyntheticCloudUiSession(){
+function cloudUiTestRequest(req){return (cloudUiTestEnabled||twoUserUiTestEnabled)&&req.headers['x-haushaltsapp-cloud-test']==='1'}
+function issueSyntheticCloudUiSession(index=null){
+ if(index==='1'||index==='2'){
+  const users=['1','2'].map(value=>{const e=`synthetic-household-user-${value}@example.invalid`;let u=query('SELECT id,email FROM users WHERE email=?',e);if(!u){const id=uid();const bootstrapSecret=crypto.randomBytes(32).toString('base64url');run('INSERT INTO users VALUES(?,?,?,?)',id,e,hashPassword(bootstrapSecret),new Date().toISOString());u={id,email:e}}return u});
+  let household=query("SELECT id FROM households WHERE name='Synthetic two-user household'");
+  if(!household){const id=uid();run('INSERT INTO households VALUES(?,?,?)',id,'Synthetic two-user household',users[0].id);run('INSERT INTO members VALUES(?,?,?)',id,users[0].id,'owner');run('INSERT INTO members VALUES(?,?,?)',id,users[1].id,'member');household={id}}
+  else for(const [i,user] of users.entries())run('INSERT OR IGNORE INTO members VALUES(?,?,?)',household.id,user.id,i===0?'owner':'member');
+  const user=users[Number(index)-1];const bearer=token();run('INSERT INTO sessions VALUES(?,?,?)',digest(bearer),user.id,Date.now()+30*60*1000);return {token:bearer,user:{id:user.id,email:user.email}};
+ }
  let user=query('SELECT id,email FROM users WHERE email=?',syntheticCloudUiEmail);
  if(!user){const id=uid();const bootstrapSecret=crypto.randomBytes(32).toString('base64url');run('INSERT INTO users VALUES(?,?,?,?)',id,syntheticCloudUiEmail,hashPassword(bootstrapSecret),new Date().toISOString());user={id,email:syntheticCloudUiEmail}}
  const bearer=token();run('INSERT INTO sessions VALUES(?,?,?)',digest(bearer),user.id,Date.now()+30*60*1000);
@@ -166,6 +175,9 @@ if(cloudTransportEnabled){
  cloudBackupRoutes=createCloudBackupHttpRoutes({cloudApi:cloudBackupApi,authenticate:auth});
 }
 function membership(householdId,userId){const m=query('SELECT role FROM members WHERE household_id=? AND user_id=?',householdId,userId);if(!m)fail(403,'Kein Zugriff auf diesen Haushalt');return m}
+const accountVisibilityOk=value=>value==='private'||value==='shared';
+const accountBalanceOk=value=>Number.isSafeInteger(value)&&Math.abs(value)<=100000000000;
+function accountDTO(account,userId){if(account.visibility==='private'&&account.owner_id!==userId)return null;return {id:account.id,household_id:account.household_id,owner_id:account.owner_id,name:account.name,balance_cents:account.balance_cents,as_of:account.as_of,visibility:account.visibility,version:account.version};}
 const sharedFinanceApi=sharedFinanceEnabled?createSharedFinanceEndpoints({db,getMembership:(actorId,householdId)=>{const rows=all('SELECT user_id FROM members WHERE household_id=? ORDER BY user_id',householdId);const current=rows.find(x=>x.user_id===actorId);return current?{members:rows.map(x=>x.user_id),role:membership(householdId,actorId).role}:null}}):null;
 function admin(householdId,userId){const m=membership(householdId,userId);if(!['owner','admin'].includes(m.role))fail(403,'Administratorberechtigung erforderlich')}
 function entryDTO(e,userId){if(e.visibility==='private_shared_funds'&&e.author_id!==userId)return {id:e.id,amount_cents:e.amount_cents,booked_on:e.booked_on,version:e.version};return {id:e.id,amount_cents:e.amount_cents,booked_on:e.booked_on,version:e.version,merchant:e.merchant,category:e.category,notes:e.notes,visibility:e.visibility,author_id:e.author_id,...(e.author_id===userId&&e.request_id?{request_id:e.request_id}:{})}}
@@ -189,9 +201,9 @@ async function handler(req,res){try{
  const url=new URL(req.url,'http://localhost');const p=url.pathname,m=req.method;
  if(cloudBackupRoutes&&await cloudBackupRoutes.handle({req,res,path:p,method:m}))return;
  if(m==='GET'&&p==='/health')return send(res,200,{ok:true,mode:'development'});
- const b=['POST','PATCH'].includes(m)?await body(req):{};
+ const b=['POST','PATCH','DELETE'].includes(m)?await body(req):{};
  const ip=req.socket.remoteAddress||'unknown';
- if(m==='GET'&&p==='/test/login'&&cloudUiTestRequest(req))return send(res,200,issueSyntheticCloudUiSession());
+ if(m==='GET'&&p==='/test/login'&&cloudUiTestRequest(req)){const requested=new URL(req.url,'http://localhost').searchParams.get('user');if(requested!==null&&!['1','2'].includes(requested))fail(400,'Synthetische Testperson ungültig');return send(res,200,issueSyntheticCloudUiSession(requested));}
  if(m==='POST'&&p==='/auth/register'){
   throttle('register:'+ip,8,60000);const e=email(b.email);if(!/^\S+@\S+\.\S+$/.test(e)||e.length>254||typeof b.password!=='string'||b.password.length<12||b.password.length>256)fail(400,'GÃ¼ltige E-Mail und Passwort mit mindestens 12 Zeichen erforderlich');
   if(!pilotAllowed(e)||!validPilotSetup(e,b.setup_code))fail(403,'Testzugang oder persÃ¶nlicher Einrichtungscode ungÃ¼ltig');if(query('SELECT id FROM users WHERE email=?',e))fail(409,'E-Mail bereits registriert');const id=uid();run('INSERT INTO users VALUES(?,?,?,?)',id,e,hashPassword(b.password),new Date().toISOString());return send(res,201,{id,email:e});
@@ -263,7 +275,8 @@ async function handler(req,res){try{
   const households=all('SELECT h.id,h.name,m.role FROM households h JOIN members m ON m.household_id=h.id WHERE m.user_id=? ORDER BY h.id',userId);
   const personal_entries=all('SELECT e.id,e.amount_cents,e.booked_on,e.version,e.merchant,e.category,e.creation_request_id request_id FROM personal_entries e WHERE e.owner_id=? ORDER BY e.booked_on DESC',userId);
   const shared_entries=households.map(h=>({household_id:h.id,entries:all('SELECT e.*,e.creation_request_id request_id FROM household_entries e WHERE e.household_id=? ORDER BY e.booked_on DESC',h.id).map(e=>entryDTO(e,userId))}));
-  return send(res,200,{snapshot_version:1,personal_entries,households,shared_entries});
+  const household_accounts=households.map(h=>({household_id:h.id,accounts:all('SELECT * FROM household_accounts WHERE household_id=? ORDER BY name,id',h.id).map(a=>accountDTO(a,userId)).filter(Boolean)}));
+  return send(res,200,{snapshot_version:2,personal_entries,households,shared_entries,household_accounts});
  }
 
  let match=p.match(/^\/households\/([^/]+)\/invitations$/);
@@ -309,6 +322,31 @@ async function handler(req,res){try{
   if(member.role==='admin'&&membership(hid,userId).role!=='owner')fail(403,'Nur EigentÃ¼mer dÃ¼rfen Administratoren entfernen');
   run('DELETE FROM members WHERE household_id=? AND user_id=?',hid,target);
   return send(res,200,{removed:true});
+ }
+ match=p.match(/^\/households\/([^/]+)\/accounts$/);
+ if(m==='GET'&&match){const hid=match[1];membership(hid,userId);return send(res,200,all('SELECT * FROM household_accounts WHERE household_id=? ORDER BY name,id',hid).map(a=>accountDTO(a,userId)).filter(Boolean))}
+ if(m==='POST'&&match){
+  const hid=match[1];membership(hid,userId);
+  if(!requireString(b.name,100)||!accountBalanceOk(b.balance_cents)||!dateOk(b.as_of)||!accountVisibilityOk(b.visibility))fail(400,'Ungültige Kontodaten');
+  const id=uid();const createdAt=new Date().toISOString();run('INSERT INTO household_accounts(id,household_id,owner_id,name,balance_cents,as_of,visibility,version,created_at) VALUES(?,?,?,?,?,?,?,1,?)',id,hid,userId,b.name.trim(),b.balance_cents,b.as_of,b.visibility,createdAt);
+  return send(res,201,accountDTO(query('SELECT * FROM household_accounts WHERE id=?',id),userId));
+ }
+ match=p.match(/^\/households\/([^/]+)\/accounts\/([^/]+)$/);
+ if(m==='PATCH'&&match){
+  const hid=match[1],accountId=match[2];const role=membership(hid,userId);const current=query('SELECT * FROM household_accounts WHERE id=? AND household_id=?',accountId,hid);if(!current)fail(404,'Konto nicht gefunden');
+  if(current.owner_id!==userId&&!['owner','admin'].includes(role.role))fail(403,'Keine Berechtigung für dieses Konto');
+  if(!versionOk(b.expected_version))fail(400,'Kontoversion erforderlich');
+  const name=b.name===undefined?current.name:b.name, balance=b.balance_cents===undefined?current.balance_cents:b.balance_cents, asOf=b.as_of===undefined?current.as_of:b.as_of, visibility=b.visibility===undefined?current.visibility:b.visibility;
+  if(!requireString(name,100)||!accountBalanceOk(balance)||!dateOk(asOf)||!accountVisibilityOk(visibility))fail(400,'Ungültige Kontodaten');
+  const result=run('UPDATE household_accounts SET name=?,balance_cents=?,as_of=?,visibility=?,version=version+1 WHERE id=? AND household_id=? AND version=?',name.trim(),balance,asOf,visibility,accountId,hid,b.expected_version);if(!result.changes)fail(409,'Konto wurde zwischenzeitlich geändert. Bitte aktualisieren.');
+  return send(res,200,accountDTO(query('SELECT * FROM household_accounts WHERE id=?',accountId),userId));
+ }
+ if(m==='DELETE'&&match){
+  const hid=match[1],accountId=match[2];const role=membership(hid,userId);const current=query('SELECT * FROM household_accounts WHERE id=? AND household_id=?',accountId,hid);if(!current)fail(404,'Konto nicht gefunden');if(current.owner_id!==userId&&!['owner','admin'].includes(role.role))fail(403,'Keine Berechtigung für dieses Konto');if(!versionOk(b.expected_version))fail(400,'Kontoversion erforderlich');const result=run('DELETE FROM household_accounts WHERE id=? AND household_id=? AND version=?',accountId,hid,b.expected_version);if(!result.changes)fail(409,'Konto wurde zwischenzeitlich geändert. Bitte aktualisieren.');return send(res,200,{deleted:true,id:accountId});
+ }
+ match=p.match(/^\/households\/([^/]+)\/transfer$/);
+ if(m==='POST'&&match){
+  const hid=match[1];const role=membership(hid,userId);if(role.role!=='owner')fail(403,'Nur der Eigentümer darf den Haushalt übertragen');if(typeof b.user_id!=='string')fail(400,'Zielmitglied fehlt');if(b.user_id===userId)fail(400,'Neuer Eigentümer muss ein anderes Mitglied sein');membership(hid,b.user_id);db.exec('BEGIN IMMEDIATE');try{run("UPDATE members SET role='admin' WHERE household_id=? AND user_id=?",hid,userId);run("UPDATE members SET role='owner' WHERE household_id=? AND user_id=?",hid,b.user_id);db.exec('COMMIT')}catch(e){db.exec('ROLLBACK');throw e}return send(res,200,{transferred:true,owner_id:b.user_id,target_role:'owner'});
  }
  match=p.match(/^\/households\/([^/]+)\/leave$/);
  if(m==='POST'&&match){const hid=match[1],role=membership(hid,userId).role;if(role==='owner')fail(409,'EigentÃ¼mer muss Haushalt erst Ã¼bertragen oder auflÃ¶sen');run('DELETE FROM members WHERE household_id=? AND user_id=?',hid,userId);return send(res,200,{left:true})}

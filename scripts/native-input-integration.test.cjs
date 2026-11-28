@@ -1,0 +1,57 @@
+'use strict';
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.resolve(__dirname, '..');
+const read = file => fs.readFileSync(path.join(root, file), 'utf8');
+const mobilePackage = JSON.parse(read('mobile/package.json'));
+const appConfig = JSON.parse(read('mobile/app.json'));
+
+test('native document and speech adapters are declared for the supported Expo build', () => {
+  assert.equal(mobilePackage.dependencies['@react-native-ml-kit/text-recognition'], '2.0.0');
+  assert.equal(mobilePackage.dependencies['expo-speech-recognition'], '58.0.1');
+  assert.equal(mobilePackage.dependencies['@react-native-voice/voice'], undefined);
+  assert.ok(appConfig.expo.plugins.includes('expo-speech-recognition'));
+});
+
+test('speech input is local-only and confirmation-gated', () => {
+  const source = read('mobile/src/VoiceBookingPanel.js');
+  assert.match(source, /requiresOnDeviceRecognition:\s*true/);
+  assert.match(source, /prepareConfirmedVoiceBooking/);
+  assert.match(source, /Vorschlag prüfen und übernehmen/);
+  assert.match(source, /Alert\.alert\('Buchungsvorschlag übernehmen\?/);
+});
+
+test('receipt OCR is native, local-only, and confirmation-gated by the app flow', () => {
+  const adapter = read('mobile/src/receiptNativeOcr.mjs');
+  const app = read('mobile/App.js');
+  assert.match(adapter, /@react-native-ml-kit\/text-recognition/);
+  assert.match(adapter, /prepareReceiptOcrDraft/);
+  assert.doesNotMatch(adapter, /fetch\s*\(/);
+  assert.match(app, /applyReceiptOcr/);
+  assert.match(app, /Erkannte Angaben prüfen/);
+  assert.match(app, /addLocalDocumentWithMetadata/);
+  assert.match(app, /sha256File/);
+});
+
+test('document metadata persists OCR state without exposing file bytes or secrets', () => {
+  const db = read('mobile/src/database.js');
+  assert.match(db, /ocr_status/);
+  assert.match(db, /document_date/);
+  assert.match(db, /sha256/);
+  assert.match(db, /updateLocalDocumentMetadata/);
+});
+
+test('two-user emulator login is explicitly test-flagged and creates no app credential path', () => {
+  const server = read('backend/server.js');
+  const shared = read('mobile/src/SharedHouseholds.js');
+  const app = read('mobile/App.js');
+  assert.match(server, /MOBILE_TWO_USER_UI_TEST/);
+  assert.match(server, /searchParams\.get\('user'\)/);
+  assert.match(shared, /Synthetisch als Testperson 1 anmelden/);
+  assert.match(shared, /Synthetisch als Testperson 2 anmelden/);
+  assert.match(app, /EXPO_PUBLIC_MOBILE_TWO_USER_UI_TEST/);
+  assert.doesNotMatch(app, /password.*test\/login/i);
+});

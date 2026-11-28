@@ -25,7 +25,7 @@ test('mobile client exposes protected endpoints without writing passwords to loc
 
 test('mobile refresh uses authorized snapshot and clears revoked household data',()=>{
  assert.match(app,/const snapshot=await api\.getSyncSnapshot\(\)/);
- assert.match(app,/snapshot\.snapshot_version!==1/);
+ assert.match(app,/snapshot\.snapshot_version<1/);
  assert.match(app,/if\(selectedRef\.current&&!allowed\.has\(selectedRef\.current\)\)/);
  assert.match(app,/selectedRef\.current=null;setSelected\(null\);setEntries\(\[\]\);setMembers\(\[\]\)/);
  assert.match(app,/reconcilePending\(userId,snapshot\.personal_entries,byHousehold\)/);
@@ -94,7 +94,7 @@ test('mobile recovers committed offline mutations before retrying the outbox',()
 test('restored mobile session validates the complete snapshot before showing financial data',()=>{
  const restore=app.slice(app.indexOf('useEffect(()=>{let mounted=true;'),app.indexOf('async function perform(action)'));
  assert.match(restore,/const snapshot=await restoredApi\.getSyncSnapshot\(\)/);
- assert.match(restore,/snapshot\.snapshot_version!==1/);
+ assert.match(restore,/assertSnapshot\(snapshot\)/);
  assert.match(restore,/snapshot\.households\.some\(h=>!Object\.hasOwn\(byHousehold,h\.id\)\)/);
  assert.match(restore,/await reconcileReceipts\(identity\.id,restoredApi\)/);
  assert.match(restore,/catch\(e\)\{if\(e\?\.status===401\|\|e\?\.status===403\)throw e/);

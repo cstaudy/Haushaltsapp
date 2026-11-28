@@ -916,6 +916,16 @@ Die frÃ¼here Formulierung, nach jedem Arbeitspaket auf eine weitere Freigabe z
 Die Matrix ist fÃ¼r die aktuelle Abnahme maÃŸgeblich; frÃ¼here PASS/BLOCKED/NOT_RUN-Berichte werden als historische Nachweise aufbewahrt.
 
 Android ist mit einem lokalen Emulator und Metro verifiziert. Der Cloud-Bereich wird in der App angezeigt, bleibt im Standardbuild aus SicherheitsgrÃ¼nden deaktiviert und Ã¼bertrÃ¤gt keine Daten. Ein aktivierter authentifizierter Cloud-Lauf ist weiterhin kein Produktionsschritt und bleibt bis zur expliziten Testkonfiguration **NOT_RUN**. iOS kann unter Windows ohne Xcode/Apple-GerÃ¤t nicht real ausgefÃ¼hrt werden; kostenlose Optionen sind ein physisches GerÃ¤t mit Expo Go oder ein autorisierter Remote-Expo-Simulator.
+
+## Aktueller autonomer Abgleich 28.11.2026
+
+Die verbindliche Dauerfreigabe erlaubt die selbststaendige Bearbeitung aller sieben Phasen auf dem Entwicklungsbranch. Der reproduzierbare lokale Gate-Befehl ist `node scripts/run-full-regression.cjs`; der aktuelle Nachweis lautet 975/975 PASS. Der Webexport besteht. Der Android-Debug-Build mit nativer ML-Kit-OCR und `expo-speech-recognition` wurde erfolgreich gebaut und auf zwei AVDs installiert.
+
+Die Zwei-Nutzer-UI wurde auf zwei frisch geleerten AVDs mit getrennten synthetischen Testkonten bedient. Nach Auswahl desselben Testhaushalts wurden Owner-/Member-Rolle, gemeinsame Kontenansicht und eine gemeinsame synthetische Buchung nach Aktualisierung sichtbar. Die vollstaendige Offline-Konflikt-, Loesch- und Rechteentzug-Abnahme ueber beide UIs ist damit noch nicht abgeschlossen und bleibt in der Matrix `Teilweise`/`NOT_RUN`.
+
+Native Spracheingabe erreicht unter Android die Berechtigungs- und Recognizer-Schicht, aber das deutsche On-Device-Sprachmodell ist auf dem Test-AVD nicht installiert. Die UI bleibt deshalb lokal und bestaetigungspflichtig und meldet den fehlenden Offline-Zustand; eine Transkription wird nicht als bestanden behauptet. Native OCR ist gebaut und lokal verdrahtet, ein praktischer Bildlauf ist `NOT_RUN`.
+
+Dokumentimporte schreiben jetzt den SHA-256-Hash der kopierten Bytes in die lokale Metadatenzeile. Browser-Realbetrieb, echte iOS-Ausfuehrung, reale Geraete, produktiver Cloud-Betrieb, Deployment und Merge nach `main` bleiben ausdruecklich offen.
 ## Nachtrag 28.11.2026 - aktueller E2E- und Regressionstand
 
 - PASS: Der geschuetzte Windows-PowerShell-Lauf gegen den direkten Neon-Host endete mit Exit-Code 0. Vier private synthetische Objekte, Upload, Download, Entschluesselung, Restore und Benutzertrennung wurden geprueft; keine automatische Loeschung.

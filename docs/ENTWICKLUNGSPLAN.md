@@ -1423,3 +1423,12 @@ Die sieben Phasen wurden gegen den aktuellen Checkout, die Tests und die Emulato
 - **PASS:** Gezielte neue Tests: Planung 4/4, Dokumentensuche 2/2, Dateirestore-Rollback 4/4 und Profilisolierung 1/1. Vollstaendige aktuell ausgefuehrte Suiten: Root CJS 596/596, Root ESM 12/12, Mobile CJS 20/20, Mobile ESM 261/261, Backend 74/74, zusaetzlicher Cloud-UI-Gate 2/2.
 - **NOT_RUN:** Manuelle Browser-/Android-UI-Abnahme der neuen Planungs-, Profil- und Suchbereiche sowie reale iOS-Abnahme. Der Webexport wurde erneut erfolgreich gebundelt; das ersetzt keinen manuellen Praxistest.
 - **OFFEN:** Vollstaendige Zwei-Nutzer-Offlinesynchronisierung, native OCR-/Speech-to-Text-Anbindung, echte Geraeteabnahme und produktive Betriebs-/Monitoringphase bleiben in der Matrix offen. Die verbindliche spaetere Design-/UX-Phase ist in `docs/DESIGN-UX-PHASE.md` und `docs/SYNTHETIC-UI-SCREENSHOT-MANIFEST.md` vorbereitet.
+## Fortschreibung 28.11.2026 - gemeinsamer Haushalt, native Eingabe und Dokumentintegritaet
+
+- **PASS:** Backend- und Mobile-Pfade fuer private/gemeinsame Haushaltskonten, Sichtbarkeit, Rollen, optimistic concurrency, Eigentumsuebertragung und Austritt sind implementiert und automatisiert mit 77/77 Backendtests geprueft.
+- **PASS:** Zwei AVDs wurden frisch gestartet. Die isolierte Test-UI meldet Testperson 1 als Owner und Testperson 2 als Member desselben synthetischen Haushalts; gemeinsame Konten-/Buchungsansichten und eine gemeinsame synthetische Buchung sind nach Aktualisierung sichtbar.
+- **PASS:** Lokaler Dokumenthash `sha256File` ist in den Import-/Metadatenpfad aufgenommen und mit synthetischen Bytes getestet. Der bestehende Backup-Adapter prueft weiterhin Dateigroesse und Hash vor und nach Restore.
+- **PASS:** Zentraler Regressionstest 975/975; Webexport PASS; Android-Debug-Build PASS; npm-Installationslauf weiterhin 0 vulnerabilities.
+- **PASS:** Expo Doctor 20/20 nach dokumentierter Ausnahme fuer die als New-Architecture-untested markierte, lokal isolierte ML-Kit-OCR-Abhaengigkeit.
+- **PARTIAL/NOT_RUN:** Der vollstaendige Zwei-Nutzer-Offline-/Konflikt-/Loesch-/Rechteentzug-UI-Lauf, praktische Foto-/PDF-Auswahl, reale OCR-Transkription und erfolgreiche deutsche Offline-Spracheingabe sind noch nicht abgenommen. Der Android-Recognizer meldet auf dem AVD ein fehlendes deutsches Offline-Modell.
+- **BLOCKED:** Browser-Realbedienung ist wegen fehlender separater autorisierter Browserinstanz/Playwright-Laufzeit blockiert. iOS-Ausfuehrung bleibt unter Windows ohne Xcode/Apple-Geraet `NOT_RUN`.
