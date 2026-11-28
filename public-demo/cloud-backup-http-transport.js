@@ -30,7 +30,7 @@
         for (const part of parts) manifestParts.push({ index: part.index, sizeBytes: part.bytes.length, ciphertextSha256: await sha256Hex(part.bytes) });
         const manifestSha256 = await sha256Hex(new TextEncoder().encode(manifestParts.map(part => `${part.index}:${part.sizeBytes}:${part.ciphertextSha256}`).join('|')));
         const requestId = `browser-${Date.now()}-${Math.random().toString(36).slice(2)}`;
-        const prepared = await call('/cloud/backups', { method: 'POST', body: JSON.stringify({ requestId, manifestVersion: 2, manifestSha256, expectedParts: parts.length, expectedBytes: bytes.length }) });
+        const prepared = await call('/cloud/backups', { method: 'POST', body: JSON.stringify({ requestId, manifestVersion: 2, manifestSha256, ciphertextSha256, expectedParts: parts.length, expectedBytes: bytes.length }) });
         let uploaded = 0;
         for (const part of parts) {
           await call(`/cloud/backups/${prepared.id}/parts`, { method: 'POST', body: JSON.stringify({ partIndex: part.index, ciphertextBase64: base64Encode(part.bytes) }) });

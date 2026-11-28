@@ -1394,14 +1394,24 @@ PASS: **886/886** lokale Regression und **20/20** gezielte Cloud-/UI-/Recovery-P
 
 ## Uebergabestand - verifizierter Cloud-UI-Geraetewechsel - 27.11.2026
 
+## Aktueller Korrektur- und Abnahmestand - 28.11.2026
+
+- **PASS:** Die direkte mobile Cloud-UI wurde im isolierten synthetischen Test mit dem authentifizierten Backend-Transport und dem Neon-Testbranch ausgeführt. Das ist kein produktiver App-Build.
+- **PASS:** Upload, Download, Entschlüsselung, Vorschau, ausdrückliche Restore-Bestätigung, Benutzertrennung und der neue Gesamt-Ciphertext-Hash wurden geprüft.
+- **PASS:** Der zweite AVD wurde vor dem Restore mit `pm clear` frisch gestartet. Nach einem zusätzlichen Prozessneustart waren beide synthetischen Dateien vorhanden; ihre Bytegrößen und SHA-256-Prüfsummen stimmten.
+- **PASS:** Automatisierter Gesamtlauf **966/966**; keine neuen Fehler. `docs/ABNAHMEMATRIX-7-PHASEN.md` ist die aktuelle Anforderungsbewertung.
+- **NOT_RUN:** manueller echter Browser, reale iOS-/Android-Geräte, vollständiger Zwei-Nutzer-Offline-Sync und produktiver Betrieb.
+- **BLOCKED:** keine unabhängige Entwicklungsaufgabe. Die verbleibenden Gates erfordern externe Geräte/Apple-Toolchain oder eine separate Produktivfreigabe.
+- **FAIL:** kein Fehler im verifizierten Lauf.
+
 - **PASS:** Der lokale Neon-CLI-/Credential-Manager-Weg wurde ausserhalb der Sandbox ausgefuehrt. Das vorhandene Storage-Credential wurde wiederverwendet; keine neue Schluesselrotation und keine Secret-Ausgabe erfolgte.
 - **PASS:** Echter Neon-Testbranch-Lauf mit direktem Host, TLS-Zertifikats-/Hostnamenpruefung, verschluesseltem Upload/Download, Integritaetspruefung, Entschluesselung, Restart-Restore und Benutzertrennung; Exit-Code 0, keine automatische Loeschung.
 - **PASS:** Mobile UI im isolierten Loopback-Fixture: erster AVD `complete · 4797 Bytes`, Sicherungsliste und Usage; neuer test-only Recovery-Key-Import; Restore-Vorschau mit 21 Datensaetzen und ausdrueckliche Bestatigung.
 - **PASS:** Zweiter AVD vor dem Restore mit `pm clear` frisch gestartet. SQLite-Vergleich nach Restore: 1 Haushalt, 16 Kategorien, 1 synthetischer Eintrag, 1 Allocation, 2 lokale Dokumente. Kein Zugriff auf den ersten Geraetespeicher waehrend des Restores.
 - **PASS:** Dateibytes: `1_1700000000000_cloudtestreceipt.png` 68 Bytes, SHA-256 `431ced6916a2a21a156e38701afe55bbd7f88969fbbfc56d7fe099d47f265460`; `1_1700000000001_cloudtestdocpdf.pdf` 14 Bytes, SHA-256 `f246a0043abad99c6fe9964c6dbd54b20a506bdd2720b0bf7b14a21f9bc4aa61`. Beide Werte stimmen vor/nach Restore ueberein.
 - **PASS:** Die Cloud-Panel-Navigation wurde korrigiert, indem der Panel-Inhalt wieder innerhalb der ScrollView liegt. Der lokale Fixture liefert den neuesten vollstaendigen Backup-Satz zuerst.
-- **PASS:** 936/936 Gesamtregression, 71/71 Backend, PWA-/Render-Checks, Expo Doctor 20/20, Backend- und Mobile-Audit jeweils 0 vulnerabilities.
-- **NOT_RUN:** Direkte Neon-UI-Ausfuehrung aus der mobilen App selbst; die mobile UI bleibt test-only aktiviert und produktiv deaktiviert.
+- **PASS:** 966/966 Gesamtregression, 73/73 Backend, PWA-/Render-Checks, Expo Doctor 20/20, Backend- und Mobile-Audit jeweils 0 vulnerabilities.
+- **PASS:** Direkte Neon-UI-Ausfuehrung aus der mobilen App im isolierten synthetischen Testprozess; die mobile UI bleibt ausserhalb dieses Testprozesses deaktiviert.
 - **NOT_RUN:** Reale iOS-Ausfuehrung unter Windows mangels Apple-Toolchain.
 - **BLOCKED:** Keine unabhängige Entwicklungsaufgabe; produktive Aktivierung, Migration, Deployment und `main`-Merge bleiben Freigabegates.
 - **FAIL:** Keine neuen Fehler im verifizierten Lauf.

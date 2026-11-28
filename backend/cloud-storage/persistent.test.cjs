@@ -4,6 +4,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const { createPersistentCloudStorage } = require('./persistent.cjs');
+const { backupManifestSha256 } = require('./backup-manifest.cjs');
 
 const id = '12345678-1234-1234-1234-123456789abc';
 const hash = 'a'.repeat(64);
@@ -46,8 +47,35 @@ test('capability preflight exposes missing verification rights without owner fal
   assert.match(sql, /file_objects','owner_id','INSERT'/);
   assert.match(sql, /backup_parts','object_id','INSERT'/);
   assert.match(sql, /backup_sets','manifest_version','INSERT'/);
+  assert.match(sql, /backup_sets','ciphertext_sha256','INSERT'/);
   assert.doesNotMatch(sql, /has_table_privilege|UPDATE/);
   assert.equal(h.calls.some(([statement]) => /SUPERUSER|SET\s+(?:LOCAL\s+)?ROLE\s+owner\b|SET\s+ROLE\s+.*owner/i.test(statement)), false);
+});
+
+test('new backup rows bind the complete ciphertext hash while legacy rows stay readable', () => {
+  const source = require('node:fs').readFileSync(require('node:path').join(__dirname, 'persistent.cjs'), 'utf8');
+  assert.match(source, /INSERT INTO cloud_storage\.backup_sets[\s\S]*ciphertext_sha256/);
+  assert.match(source, /backup\.ciphertextSha256/);
+  assert.match(source, /if \(backup\.ciphertextSha256 &&/);
+});
+
+test('complete backup rejects a mismatched aggregate ciphertext hash before SQL completion', async () => {
+  const partHash = crypto.createHash('sha256').update('x').digest('hex');
+  const manifestParts = [{ index: 0, sizeBytes: 1, ciphertextSha256: partHash }];
+  const h = harness(sql => {
+    if (sql.startsWith('SELECT id,manifest_version,manifest_sha256')) {
+      return { rows: [{ id, manifest_version: 2, manifest_sha256: backupManifestSha256(manifestParts, 2), ciphertext_sha256: 'b'.repeat(64), expected_parts: 1, expected_bytes: 1, state: 'pending' }] };
+    }
+    if (sql.startsWith('SELECT p.part_index')) {
+      return { rows: [{ part_index: 0, id, bucket: 'haushaltsapp-backups', object_key: `v1/${id}`, size_bytes: '1', ciphertext_sha256: partHash }] };
+    }
+    if (sql.startsWith('SELECT * FROM cloud_storage.complete_backup')) throw new Error('SQL completion must not be reached');
+    return { rows: [] };
+  });
+  const api = createPersistentCloudStorage({ enabled: true, pool: h.pool, objectStore, authenticate: async () => 'synthetic_A' });
+  await assert.rejects(api.completeBackup({}, id, manifestParts), { status: 422 });
+  assert.equal(h.calls.some(([sql]) => sql.startsWith('SELECT * FROM cloud_storage.complete_backup')), false);
+  assert.equal(h.calls.some(([sql]) => sql === 'ROLLBACK'), true);
 });
 
 test('verification privilege failures are surfaced as a block, not bypassed', async () => {

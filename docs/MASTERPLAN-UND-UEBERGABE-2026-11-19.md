@@ -1,5 +1,9 @@
 # Haushaltsapp – Masterplan und Übergabe (19.11.2026)
 
+## Aktualisierte dauerhafte Arbeitsfreigabe 27.11.2026
+
+Die frühere Formulierung, nach jedem Arbeitspaket auf eine weitere Freigabe zu warten, ist für den aktuellen Generalauftrag aufgehoben. Alle sieben Phasen dürfen innerhalb der bestehenden Sicherheitsgrenzen selbstständig bearbeitet, getestet, dokumentiert, committed und auf den freigegebenen Entwicklungsbranch gepusht werden. Produktionsaktivierung, Migration, Deployment, Force-Push, `main`, echte Finanzdaten, kostenpflichtige Dienste und automatische Löschung bleiben ausgeschlossen. Die aktuelle Matrix befindet sich in `docs/ABNAHMEMATRIX-7-PHASEN.md`.
+
 > **Status:** Planung und Bestandsaufnahme. Keine Freigabe für echte Finanzdaten. Dieser Branch ändert weder die Render-Demo noch produktive Daten.
 
 ## 1. Ziel und Produktgrenzen

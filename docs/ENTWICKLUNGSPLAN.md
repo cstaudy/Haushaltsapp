@@ -1385,20 +1385,32 @@ Die Migration `001-metadata.sql` wurde nicht erneut ausgeführt, weil sie laut P
 
 ## 2026-11-27 - Siebenphasen-Abgleich und aktueller Abschlussnachweis
 
+## Korrekturstand 28.11.2026 - direkte Cloud-UI und Abnahmematrix
+
+- **PASS:** Der aktuelle gemeinsame Lauf endet mit **966/966 PASS**. Backend 73/73; die übrigen Tests umfassen Mobile-, Browser-, v4-, PWA- und Sicherheitsverträge.
+- **PASS:** Die Cloud-Benutzeroberfläche wurde im isolierten synthetischen Build mit dem authentifizierten Backend-Transport und dem freigegebenen Neon-Testbranch bedient. Es wurden keine DB- oder S3-Secrets in die App übertragen.
+- **PASS:** Neuer Backup-Satz mit Gesamt-Ciphertext-Hash; ältere vollständige Sätze ohne dieses optionale Feld bleiben über die Legacy-Kompatibilität lesbar.
+- **PASS:** Zwei-AVD-Gerätewechsel: zweiter AVD vor Restore frisch geleert, Recovery-Key nur über dev-only Testkanal, Vorschau plus ausdrückliche Bestätigung, Prozessneustart, zwei Dateien und SHA-256-Bytevergleich PASS.
+- **PASS:** Restore aktualisiert die mobile Anzeige nach Abschluss jetzt über `CloudBackupPanel` → `onRestoreCompleted`.
+- **PASS:** Zentrale Anforderungsbewertung in [ABNAHMEMATRIX-7-PHASEN.md](ABNAHMEMATRIX-7-PHASEN.md). Offene Phasen-3-bis-7-Funktionen sind nicht als abgeschlossen markiert.
+- **NOT_RUN:** manuelle Browserbedienung, reale Geräte/iOS und produktive Aktivierung.
+- **BLOCKED:** keine unabhängige Entwicklungsaufgabe; offene Punkte sind Plattform- oder Produktivfreigabegates.
+- **FAIL:** kein Fehler im aktuellen Lauf.
+
 Die sieben Phasen wurden gegen den aktuellen Checkout, die Tests und die Emulatornachweise abgeglichen. Historische `BLOCKED`-/`NOT_RUN`-Eintraege bleiben als Verlauf erhalten; die folgenden Eintraege sind der aktuelle Stand.
 
 1. **Phase 1 - Browser-Backup und Recovery: PASS fuer automatisierte Vertrags-, Sicherheits- und Regressionstests.** Echte iOS-/Safari-Abnahme bleibt `NOT_RUN`.
 2. **Phase 2 - Lokale Haushaltsapp und Mobile-UI: PASS.** Android-Debug-App, Metro, Navigation, Cloud-Ansicht und Default-off-Verhalten wurden auf zwei AVDs geprueft.
-3. **Phase 3 - Authentifizierung, Haushaltstrennung und Backend: PASS.** Backend-Suite 71/71; produktives HTTPS-/Deployment-Gate bleibt absichtlich offen.
+3. **Phase 3 - Authentifizierung, Haushaltstrennung und Backend: PASS.** Backend-Suite 73/73; produktives HTTPS-/Deployment-Gate bleibt absichtlich offen.
 4. **Phase 4 - Neon/Object Storage: PASS im freigegebenen Testbranch.** Direkter Neon-Host, TLS, SQL-Manifest-Neuberechnung, atomare Statusuebergaenge, Immutability, Upload/Download/Entschluesselung/Restore und Benutzertrennung sind nachgewiesen. Keine Loeschung und keine produktive Migration.
-5. **Phase 5 - Cloud-Transport und UI: PASS im isolierten Loopback-UI-Fixture.** Authentifizierter Bearer-Transport, Fortschritt, Liste, Usage, Recovery-Key, Vorschau und ausdrueckliche Bestaetigung sind verbunden. Direkte Neon-Ausfuehrung aus der mobilen UI selbst ist `NOT_RUN`.
+5. **Phase 5 - Cloud-Transport und UI: PASS im isolierten synthetischen Neon-UI-Test.** Authentifizierter Bearer-Transport, Fortschritt, Liste, Usage, Recovery-Key, Vorschau, ausdrueckliche Bestaetigung und der direkte Neon-Testbranch sind verbunden. DB- und Storage-Secrets bleiben ausserhalb der mobilen App.
 6. **Phase 6 - Geraetewechsel und Dateiwiederherstellung: PASS fuer den synthetischen Android-Nachweis.** Zweiter AVD wurde mit `pm clear` frisch gestartet; 21 Datensaetze, 2 Dateien, Bytegroessen und SHA-256 wurden ohne Zugriff auf den ersten Geraetespeicher wiederhergestellt. Der Test-Key bleibt dev-only und wird nicht in produktive Builds uebernommen.
-7. **Phase 7 - Qualitaet, Dokumentation und Uebergabe: PASS.** 936/936 Gesamtregression, 71/71 Backend, PWA-/Render-Checks, Expo Doctor 20/20 und beide npm-Audits 0 vulnerabilities. AGENTS.md, Status, Entwicklungsplan und Uebergabe sind aktualisiert.
+7. **Phase 7 - Qualitaet, Dokumentation und Uebergabe: PASS.** 966/966 Gesamtregression, 73/73 Backend, PWA-/Render-Checks, Expo Doctor 20/20 und beide npm-Audits 0 vulnerabilities. AGENTS.md, Status, Entwicklungsplan und Uebergabe sind aktualisiert.
 
 ### Verbleibende Freigabegates
 
 - `NOT_RUN`: echte iOS-Ausfuehrung ohne Xcode, iOS-Simulator oder Apple-Geraet.
-- `NOT_RUN`: produktive mobile UI gegen Neon; der echte Neon-Nachweis ist auf den freigegebenen Backend-/Storage-Test begrenzt, die UI-Abnahme nutzt den isolierten Loopback-Fixture.
+- `NOT_RUN`: produktive mobile UI gegen Neon und produktiver Betrieb; der isolierte synthetische UI-Test gegen den Neon-Testbranch ist PASS.
 - `NOT_RUN`: produktive Aktivierung, produktive Migration, Deployment oder Merge nach `main`.
 - **FAIL:** keine neuen Fehler im aktuellen Lauf.
 - **BLOCKED:** keine unabhaengige Entwicklungsaufgabe ist aktuell technisch blockiert; die genannten Gates erfordern ausdrueckliche Produktiv-/Plattformfreigaben.

@@ -62,6 +62,7 @@ function createCloudBackupHttpRoutes({ cloudApi, authenticate } = {}) {
           requestId: input.requestId,
           manifestVersion: input.manifestVersion,
           manifestSha256: input.manifestSha256,
+          ciphertextSha256: input.ciphertextSha256,
           expectedParts: input.expectedParts,
           expectedBytes: input.expectedBytes,
         });

@@ -14,6 +14,7 @@ test('synthetic recovery handoff is loopback-fixture and development-build only'
   assert.match(appSource, /typeof __DEV__\s*!==\s*'undefined'\s*&&\s*__DEV__\s*&&\s*process\.env\.EXPO_PUBLIC_MOBILE_CLOUD_UI_TEST\s*===\s*'1'/);
   assert.match(appSource, /cloudTestRecoveryKeySetter/);
   assert.match(appSource, /\/test\/login/);
+  assert.match(appSource, /X-Haushaltsapp-Cloud-Test/);
   assert.match(appSource, /testLoginProvider=\{cloudTestLoginProvider\}/);
   assert.match(panelSource, /testHandoffEnabled = enabled && typeof __DEV__ !== 'undefined' && __DEV__/);
   assert.match(panelSource, /typeof testRecoveryKeySetter === 'function'/);
@@ -34,6 +35,7 @@ test('synthetic receipt and document fixture is development-build and test-flag 
   assert.match(appSource, /cloudtestdocpdf/);
   assert.match(panelSource, /testFixtureEnabled = enabled && typeof __DEV__ !== 'undefined' && __DEV__/);
   assert.match(panelSource, /Synthetische Beleg- und Dokumentdaten vorbereiten/);
+  assert.match(panelSource, /onRestoreCompleted/);
 });
 
 test('mobile fixture returns newest complete backup first like the persistent backend', () => {

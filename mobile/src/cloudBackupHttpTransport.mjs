@@ -20,7 +20,7 @@ export function createCloudBackupHttpTransport({ baseUrl = process.env.EXPO_PUBL
       if (!parts.length || !/^[0-9a-f]{64}$/.test(ciphertextSha256 || '')) throw new Error('Verschlüsselte Backupbytes oder Prüfsumme fehlen');
       const manifestParts = []; for (const part of parts) manifestParts.push({ index: part.index, sizeBytes: part.bytes.length, ciphertextSha256: await sha256Hex(part.bytes) });
       const manifestSha256 = await sha256Hex(new TextEncoder().encode(manifestParts.map(part => `${part.index}:${part.sizeBytes}:${part.ciphertextSha256}`).join('|')));
-      const prepared = await call('/cloud/backups', { method: 'POST', body: JSON.stringify({ requestId: `mobile-${Date.now()}-${Math.random().toString(36).slice(2)}`, manifestVersion: 2, manifestSha256, expectedParts: parts.length, expectedBytes: bytes.length }) });
+      const prepared = await call('/cloud/backups', { method: 'POST', body: JSON.stringify({ requestId: `mobile-${Date.now()}-${Math.random().toString(36).slice(2)}`, manifestVersion: 2, manifestSha256, ciphertextSha256, expectedParts: parts.length, expectedBytes: bytes.length }) });
       let uploaded = 0;
       for (const part of parts) { await call(`/cloud/backups/${prepared.id}/parts`, { method: 'POST', body: JSON.stringify({ partIndex: part.index, ciphertextBase64: encode(part.bytes) }) }); uploaded += part.bytes.length; if (onProgress) onProgress({ uploadedBytes: uploaded, totalBytes: bytes.length }); }
       await call(`/cloud/backups/${prepared.id}/complete`, { method: 'POST', body: JSON.stringify({ manifestParts }) }); return { id: prepared.id, owner, state: 'complete', bytes: bytes.length, ciphertextSha256 };

@@ -8,6 +8,12 @@
 
 ## 0. Verbindliche Arbeitsregeln für Codex und neue Chats
 
+### Dauerhafte Auftraggeberfreigabe
+
+Die Auftraggeberfreigabe gilt dauerhaft für die selbstständige Bearbeitung aller sieben Phasen innerhalb der Sicherheitsgrenzen dieses Dokuments und von `AGENTS.md`. Nach jedem Arbeitspaket werden Nachweise und Risiken dokumentiert; auf eine weitere Zwischenfreigabe wird nicht gewartet. Geprüfte Commits dürfen auf `integration/complete-haushaltsapp-consolidation` gepusht werden. Force-Push, `main`, Deployment, Produktivmigration, kostenpflichtige Dienste, echte Finanzdaten, automatische Löschung und Änderungen an CFS-Zockt bleiben ausgeschlossen.
+
+Die aktuelle Bewertung steht in `docs/ABNAHMEMATRIX-7-PHASEN.md`; historische Übergabeberichte werden nicht nachträglich umgeschrieben.
+
 1. **Zuerst lesen, dann handeln.** Lies dieses Dokument, den aktuellen Gesamtentwicklungsplan, die Funktionsverträge, `docs/finanzzentrale-anforderungen.md` und das E2E-Protokoll. Vergleiche den Plan mit dem tatsächlichen Branch-/Commitstand; Dokumentation ist kein Beweis für funktionierenden Code.
 2. **Keine stillen Änderungen:** kein Merge nach `main`, kein Deploy/Render/Neon-Migrationslauf, keine GitHub Actions, keine kostenpflichtigen Builds, keine produktiven Datenzugriffe und keine echte Dateilöschung ohne ausdrückliche separate Freigabe. Vor jedem größeren Umbau Sicherung, Rückweg und isolierte Tests.
 3. **Nur synthetische Finanz-/Belegdaten** in Entwicklung und Tests. Keine Zugangsdaten, Tokens, vollständigen Backups, privaten Belegbilder oder Finanzdaten in Git, Issues, PR-Logs oder Screenshots.

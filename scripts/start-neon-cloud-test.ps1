@@ -3,7 +3,8 @@ param(
     [switch]$ValidateOnly,
     [switch]$ImportSecretStore,
     [switch]$ImportSecretStoreFromPipe,
-    [switch]$ProvisionFromNeonCli
+    [switch]$ProvisionFromNeonCli,
+    [switch]$StartMobileCloudBackend
 )
 
 Set-StrictMode -Version 2.0
@@ -30,7 +31,9 @@ $environmentNames = @(
     'NEON_PROJECT_ID', 'CLOUD_STORAGE_BRANCH_ID', 'DATABASE_URL',
     'DATABASE_SSL', 'DB_POOL_MAX', 'AWS_ACCESS_KEY_ID',
     'AWS_SECRET_ACCESS_KEY', 'AWS_ENDPOINT_URL_S3', 'AWS_REGION',
-    'RUN_NEON_CLOUD_STORAGE_TEST', 'NEON_CLOUD_STORAGE_TEST_APPROVED'
+    'RUN_NEON_CLOUD_STORAGE_TEST', 'NEON_CLOUD_STORAGE_TEST_APPROVED',
+    'CLOUD_BACKUP_FEATURE_ENABLED', 'CLOUD_BACKUP_TEST_LOGIN_ENABLED',
+    'MOBILE_CLOUD_UI_TEST', 'PORT', 'DEV_HOST', 'DB_PATH'
 )
 
 $previousEnvironment = @{}
@@ -39,6 +42,7 @@ $backendPassword = $null
 $storageAccessKeyId = $null
 $storageSecretAccessKey = $null
 $databaseUrl = $null
+$testDatabasePath = $null
 
 function Fail-Safely {
     param([string]$Message)
@@ -259,6 +263,53 @@ function Invoke-NodeTest {
     }
 }
 
+function Invoke-MobileCloudBackend {
+    param([string]$ProjectRoot)
+    $startInfo = New-Object System.Diagnostics.ProcessStartInfo
+    $startInfo.FileName = 'node'
+    $startInfo.Arguments = 'backend/server.js'
+    $startInfo.WorkingDirectory = $ProjectRoot
+    $startInfo.UseShellExecute = $false
+    $startInfo.CreateNoWindow = $true
+    $startInfo.RedirectStandardOutput = $true
+    $startInfo.RedirectStandardError = $true
+    $process = New-Object System.Diagnostics.Process
+    $process.StartInfo = $startInfo
+    $process.add_OutputDataReceived({ param($sender, $event) })
+    $process.add_ErrorDataReceived({ param($sender, $event) })
+    try {
+        if (-not $process.Start()) { Fail-Safely 'Das lokale Cloud-Backend konnte nicht gestartet werden.' }
+        $process.BeginOutputReadLine()
+        $process.BeginErrorReadLine()
+        $ready = $false
+        for ($attempt = 0; $attempt -lt 100; $attempt++) {
+            if ($process.HasExited) { break }
+            try {
+                $response = Invoke-WebRequest -UseBasicParsing -Uri 'http://127.0.0.1:8787/health' -TimeoutSec 1
+                if ($response.StatusCode -eq 200) { $ready = $true; break }
+            }
+            catch { }
+            Start-Sleep -Milliseconds 100
+        }
+        if (-not $ready) {
+            if ($process.HasExited) { Fail-Safely 'Das lokale Cloud-Backend wurde beendet, bevor es erreichbar war.' }
+            Fail-Safely 'Das lokale Cloud-Backend wurde nicht rechtzeitig erreichbar.'
+        }
+        Write-Output 'CLOUD_BACKEND_READY: isoliertes Backend läuft mit direktem Neon-Storage-Transport.'
+        $process.WaitForExit()
+        return $process.ExitCode
+    }
+    finally {
+        if ($null -ne $process) {
+            if (-not $process.HasExited) {
+                try { $process.Kill() } catch { }
+                try { $process.WaitForExit() } catch { }
+            }
+            $process.Dispose()
+        }
+    }
+}
+
 function Invoke-NeonCliJson {
     param([string[]]$Arguments)
     $startInfo = New-Object System.Diagnostics.ProcessStartInfo
@@ -310,15 +361,12 @@ function Get-JsonProperty {
 
 function Provision-FromNeonCli {
     Initialize-WindowsCredentialApi
-    $resetResult = Invoke-NeonCliJson @(
-        '--yes', 'neon@latest', '--no-analytics', '-o', 'json',
-        'roles', 'reset-password', $expectedRole,
-        '--project-id', $expectedProjectId, '--branch', $expectedBranchId
-    )
-    $resetData = Get-JsonProperty $resetResult @('data')
-    if ($null -eq $resetData) { $resetData = $resetResult }
-    $newPassword = Get-JsonProperty $resetData @('password', 'role_password')
-    if ([string]::IsNullOrEmpty($newPassword)) { Fail-Safely 'Die Neon CLI lieferte kein Rollenpasswort zurück.' }
+    $existingBackendPassword = Read-WindowsCredentialValue $credentialTargets.BackendPassword
+    $existingAccessKey = Read-WindowsCredentialValue $credentialTargets.StorageAccessKeyId
+    $existingSecretKey = Read-WindowsCredentialValue $credentialTargets.StorageSecretAccessKey
+    $newPassword = $existingBackendPassword
+    $passwordWasReset = $false
+    $resetResult = $null
 
     $credentialList = Invoke-NeonCliJson @(
         '--yes', 'neon@latest', '--no-analytics', '-o', 'json',
@@ -335,32 +383,84 @@ function Provision-FromNeonCli {
         ($null -eq $revokedAt -or $revokedAt -eq '') -and
         ($null -eq $expiresAt -or $expiresAt -eq '' -or [DateTimeOffset]::Parse($expiresAt) -gt $now)
     } | Sort-Object { [DateTimeOffset]::Parse($_.created_at) } -Descending)
-    if ($usable.Count -eq 0) { Fail-Safely 'Kein vorhandenes gültiges branchgebundenes Storage-Credential gefunden.' }
+    if ($usable.Count -eq 0) {
+        # Create only when the existing branch credentials are absent, expired,
+        # revoked, or otherwise unusable. Repeated test starts therefore reuse
+        # the newest valid credential instead of rotating on every run.
+        $created = Invoke-NeonCliJson @(
+            '--yes', 'neon@latest', '--no-analytics', '-o', 'json',
+            'credentials', 'create',
+            '--project-id', $expectedProjectId,
+            '--branch', $expectedBranchId,
+            '--name', 'haushaltsapp-neon-synthetic',
+            '--scope', 'storage:read',
+            '--scope', 'storage:write'
+        )
+        $createdData = Get-JsonProperty $created @('data')
+        if ($null -eq $createdData) { $createdData = $created }
+        $createdTokenId = Get-JsonProperty $createdData @('token_id', 'id')
+        if ([string]::IsNullOrEmpty($createdTokenId)) { Fail-Safely 'Die Neon CLI lieferte kein neues branchgebundenes Storage-Credential.' }
+        $usable = @($createdData)
+    }
     $selected = $usable[0]
-    $revealed = Invoke-NeonCliJson @(
-        '--yes', 'neon@latest', '--no-analytics', '-o', 'json',
-        'credentials', 'reveal', $selected.token_id,
-        '--project-id', $expectedProjectId, '--branch', $expectedBranchId
-    )
-    $revealData = Get-JsonProperty $revealed @('data')
-    if ($null -eq $revealData) { $revealData = $revealed }
-    # Neon Object Storage maps token_id (nak_live_...) to AWS_ACCESS_KEY_ID.
-    # api_token is the Neon API credential and must never be used for S3 signing.
-    $accessKey = Get-JsonProperty $revealData @('token_id', 'access_key_id')
-    $secretKey = Get-JsonProperty $revealData @('s3_secret_access_key', 'secret_access_key')
-    if ([string]::IsNullOrEmpty($accessKey) -or [string]::IsNullOrEmpty($secretKey)) {
-        Fail-Safely 'Die Neon CLI lieferte keine vollständigen Storage-Credentials zurück.'
+    # token_id is the public credential identifier required by the Neon CLI
+    # reveal command; the secret access key is never passed as an argument.
+    $selectedTokenId = Get-JsonProperty $selected @('token_id', 'id')
+    if ([string]::IsNullOrEmpty($selectedTokenId)) { Fail-Safely 'Die Neon CLI lieferte keine branchgebundene Credential-ID.' }
+    $revealed = $null
+    $accessKey = $existingAccessKey
+    $secretKey = $existingSecretKey
+    $storageWasRevealed = $false
+    if ([string]::IsNullOrEmpty($existingBackendPassword)) {
+        $resetResult = Invoke-NeonCliJson @(
+            '--yes', 'neon@latest', '--no-analytics', '-o', 'json',
+            'roles', 'reset-password', $expectedRole,
+            '--project-id', $expectedProjectId, '--branch', $expectedBranchId
+        )
+        $resetData = Get-JsonProperty $resetResult @('data')
+        if ($null -eq $resetData) { $resetData = $resetResult }
+        $newPassword = Get-JsonProperty $resetData @('password', 'role_password')
+        if ([string]::IsNullOrEmpty($newPassword)) { Fail-Safely 'Die Neon CLI lieferte kein Rollenpasswort zurück.' }
+        $passwordWasReset = $true
+    }
+    if ([string]::IsNullOrEmpty($existingAccessKey) -or
+        $existingAccessKey -ne $selectedTokenId -or
+        [string]::IsNullOrEmpty($existingSecretKey)) {
+        $revealed = Invoke-NeonCliJson @(
+            '--yes', 'neon@latest', '--no-analytics', '-o', 'json',
+            'credentials', 'reveal', $selectedTokenId,
+            '--project-id', $expectedProjectId, '--branch', $expectedBranchId
+        )
+        $revealData = Get-JsonProperty $revealed @('data')
+        if ($null -eq $revealData) { $revealData = $revealed }
+        # Neon Object Storage maps token_id to AWS_ACCESS_KEY_ID.
+        # api_token is the Neon API credential and must never be used for S3 signing.
+        $accessKey = Get-JsonProperty $revealData @('token_id', 'access_key_id')
+        $secretKey = Get-JsonProperty $revealData @('s3_secret_access_key', 'secret_access_key')
+        if ([string]::IsNullOrEmpty($accessKey) -or [string]::IsNullOrEmpty($secretKey)) {
+            Fail-Safely 'Die Neon CLI lieferte keine vollständigen Storage-Credentials zurück.'
+        }
+        $storageWasRevealed = $true
     }
     try {
         Write-WindowsCredentialValue $credentialTargets.BackendPassword $newPassword
         Write-WindowsCredentialValue $credentialTargets.StorageAccessKeyId $accessKey
         Write-WindowsCredentialValue $credentialTargets.StorageSecretAccessKey $secretKey
-        Write-Output ("SECRET_STORE_PROVISIONED: Rollenpasswort zurückgesetzt; vorhandenes Storage-Credential " + $selected.token_id_short + ' verwendet.')
+        if ($passwordWasReset -or $storageWasRevealed) {
+            Write-Output 'SECRET_STORE_PROVISIONED: Fehlende oder veraltete Testzugangsdaten wurden geschützt aktualisiert.'
+        }
+        else {
+            Write-Output 'SECRET_STORE_ALREADY_VALID: Vorhandene Testzugangsdaten und branchgebundene Gültigkeit wurden beibehalten.'
+        }
     }
     finally {
+        $existingBackendPassword = $null
+        $existingAccessKey = $null
+        $existingSecretKey = $null
         $newPassword = $null
         $accessKey = $null
         $secretKey = $null
+        $selectedTokenId = $null
         $resetResult = $null
         $credentialList = $null
         $revealed = $null
@@ -468,6 +568,15 @@ try {
         RUN_NEON_CLOUD_STORAGE_TEST = '1'
         NEON_CLOUD_STORAGE_TEST_APPROVED = '1'
     }
+    if ($StartMobileCloudBackend) {
+        $testDatabasePath = Join-Path ([IO.Path]::GetTempPath()) ('haushaltsapp-cloud-ui-' + ([Guid]::NewGuid().ToString('N')) + '.sqlite')
+        $processValues.CLOUD_BACKUP_FEATURE_ENABLED = '1'
+        $processValues.CLOUD_BACKUP_TEST_LOGIN_ENABLED = '1'
+        $processValues.MOBILE_CLOUD_UI_TEST = '1'
+        $processValues.PORT = '8787'
+        $processValues.DEV_HOST = '127.0.0.1'
+        $processValues.DB_PATH = $testDatabasePath
+    }
     foreach ($entry in $processValues.GetEnumerator()) {
         Set-ProcessEnvironmentValue $entry.Key $entry.Value
     }
@@ -486,6 +595,11 @@ try {
     }
 
     Write-Output "Starte synthetischen Test gegen direkten Neon-Host $expectedDatabaseHost. TLS-Zertifikats- und Hostnamenprüfung bleiben aktiviert."
+    if ($StartMobileCloudBackend) {
+        $backendExitCode = Invoke-MobileCloudBackend $projectRoot
+        Write-Output "CLOUD_BACKEND_EXIT_CODE: $backendExitCode"
+        exit $backendExitCode
+    }
     $result = Invoke-NodeTest $projectRoot
     if (-not [string]::IsNullOrWhiteSpace($result.Stdout)) { Write-Output $result.Stdout.TrimEnd() }
     if (-not [string]::IsNullOrWhiteSpace($result.Stderr)) { Write-Output ("TEST_STDERR: " + $result.Stderr.TrimEnd()) }
@@ -503,5 +617,6 @@ finally {
     $storageAccessKeyId = $null
     $storageSecretAccessKey = $null
     $databaseUrl = $null
+    $testDatabasePath = $null
     $plainSecrets = @()
 }

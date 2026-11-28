@@ -73,14 +73,25 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
 
 ## Verifikation 27.11.2026 - aktueller Cloud- und Geraetewechselstand
 
+## Korrektur und aktueller Abgleich 28.11.2026
+
+- **PASS:** Neuer vollständiger Testcollector: **966/966** Tests bestanden. Die frühere Zahl 936 war der Stand vor der zusammengeführten v4-/Cloud-Testausführung.
+- **PASS:** Die mobile Cloud-UI lief im isolierten synthetischen Test mit authentifiziertem Backend-Transport bis zum direkten Neon-Testbranch. Upload, vollständige Liste, verschlüsselter Download, Entschlüsselung, Restore und Benutzer-/Branchtrennung wurden nachgewiesen; der produktive Default bleibt deaktiviert.
+- **PASS:** Der zweite AVD wurde vor dem Restore mit `pm clear` frisch gestartet. Nach Preview und ausdrücklicher Bestätigung wurden ein synthetischer Beleg und ein synthetisches PDF wiederhergestellt. Ein anschließender Prozessneustart zeigte beide Dateien; Bytegrößen und SHA-256 stimmten.
+- **PASS:** Neue Backup-Sätze speichern den Gesamt-Ciphertext-Hash. Alte vollständige Sätze mit leerem Hash bleiben über die versionierte Legacy-Regel lesbar; neue Sätze werden zusätzlich gegen den Gesamt-Hash geprüft.
+- **PASS:** `CloudBackupPanel` aktualisiert nach erfolgreichem Restore den lokalen Datenbestand über `onRestoreCompleted`; der Neustarttest bleibt ein unabhängiger Nachweis.
+- **NOT_RUN:** echter Browserbedienungstest, reale iOS-/Android-Geräte, vollständige Zwei-Nutzer-Synchronisierung und produktive Betriebsabnahme.
+- **BLOCKED:** keine unabhängige Entwicklungsaufgabe; die offenen Nachweise benötigen reale Geräte/Apple-Toolchain oder eine ausdrücklich nicht erteilte Produktivfreigabe.
+- **FAIL:** kein Fehler im aktuellen automatisierten oder isolierten Android-Lauf.
+
 - **PASS:** Lokale Neon-CLI-/Credential-Manager-Anbindung ausserhalb der Sandbox geprueft. Das Backend-Rollenpasswort wurde serverseitig gesetzt; das vorhandene branchgebundene Storage-Credential wurde wiederverwendet. Keine Credential-Werte wurden ausgegeben oder in Git abgelegt.
 - **PASS:** Echter synthetischer Neon-E2E-Lauf auf `green-rice-05247782` / `dev-cloud-storage` mit direktem Host und aktivierter TLS-Zertifikats-/Hostnamenpruefung: Upload, gespeicherte Bytes/Hashes, Download, Entschluesselung, Restore und Fremdbenutzer-Ablehnung; Exit-Code 0, keine automatische Loeschung.
 - **PASS:** Mobile Cloud-UI ueber authentifizierten Transport im isolierten Loopback-Fixture getestet. Der erste Emulator erzeugte `complete · 4797 Bytes`; Speicherpruefung und Sicherungsliste stimmten ueberein.
 - **PASS:** Zweiter Emulator wurde vor dem Restore mit `pm clear` frisch gestartet. Recovery-Key wurde ausschliesslich ueber den dev-only Testkanal in den SecureStore uebernommen; Vorschau meldete 21 Datensaetze; Restore erforderte und erhielt ausdrueckliche Bestaetigung und endete mit `Wiederhergestellt`.
 - **PASS:** Synthetische Dateien wurden bytegenau geraeteuebergreifend wiederhergestellt: PNG 68 Bytes, PDF 14 Bytes. Beide SHA-256-Pruefsummen stimmten auf Emulator 1 und Emulator 2 ueberein. SQLite-Vergleich: je 1 Haushalt, 16 Kategorien, 1 synthetischer Eintrag, 1 Allocation und 2 lokale Dokumente.
 - **PASS:** UI-Navigationsfehler behoben: `CloudBackupPanel` liegt wieder innerhalb der scrollbaren Einstellungsseite; Zurueck-Link und Tab-Navigation bleiben nach Upload/Restore erreichbar. Test-Fixture liefert den neuesten vollstaendigen Backup-Satz zuerst.
-- **PASS:** Gesamter Testcollector **936/936**, Backend **71/71**, PWA-/Render-Checks bestanden, Expo Doctor **20/20**, Backend- und Mobile-`npm audit --omit=dev`: **0 vulnerabilities**.
-- **NOT_RUN:** Direkte Neon-Anbindung aus der mobilen Benutzeroberflaeche selbst; der reale Neon-Nachweis erfolgte ueber den freigegebenen Backend-/Storage-Test, die UI-Abnahme ueber den strikt isolierten Loopback-Fixture. Produktive Aktivierung bleibt deaktiviert.
+- **PASS:** Gesamter Testcollector **966/966**, Backend **73/73**, PWA-/Render-Checks bestanden, Expo Doctor **20/20**, Backend- und Mobile-`npm audit --omit=dev`: **0 vulnerabilities**.
+- **PASS:** Direkte Neon-Anbindung aus der mobilen Benutzeroberflaeche im isolierten Testprozess; die App nutzte ausschliesslich den authentifizierten Backend-Transport, waehrend DB- und Storage-Secrets ausserhalb der App blieben. Produktive Aktivierung bleibt deaktiviert.
 - **NOT_RUN:** Reale iOS-Ausfuehrung unter Windows mangels Xcode, iOS-Simulator und Apple-Geraet.
 - **BLOCKED:** Keine technische Blockade fuer die unabhaengig ausfuehrbaren Entwicklungsaufgaben. Eine produktive Aktivierung, Migration, Deployment oder Freigabe fuer echte Daten bleibt ausdruecklich ausserhalb des Auftrags.
 - **FAIL:** Keine neuen Fehler in diesem Lauf.

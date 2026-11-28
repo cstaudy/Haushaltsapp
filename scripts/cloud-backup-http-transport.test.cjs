@@ -27,6 +27,7 @@ test('browser cloud transport uses the authenticated HTTP contract and reassembl
   assert.equal(calls[0][1].headers.Authorization, 'Bearer synthetic-token');
   const prepareBody = JSON.parse(calls[0][1].body);
   assert.equal(prepareBody.manifestVersion, 2);
+  assert.equal(prepareBody.ciphertextSha256, hash);
   const partHash = crypto.createHash('sha256').update(bytes).digest('hex');
   const expectedManifest = crypto.createHash('sha256').update(`0:3:${partHash}`).digest('hex');
   assert.equal(prepareBody.manifestSha256, expectedManifest);

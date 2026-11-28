@@ -80,6 +80,27 @@ const checkPassword=(p,h)=>{const [salt,hex]=h.split(':');const a=crypto.scryptS
 const query=(sql,...params)=>db.prepare(sql).get(...params);
 const all=(sql,...params)=>db.prepare(sql).all(...params);
 const run=(sql,...params)=>db.prepare(sql).run(...params);
+// This access path exists only for the isolated synthetic mobile UI test. It
+// is enabled by an explicit development flag, an exact test branch, and a
+// loopback-bound server. The app receives only a short-lived bearer token;
+// database and object-storage credentials remain server-process secrets.
+const cloudUiTestEnabled=process.env.CLOUD_BACKUP_TEST_LOGIN_ENABLED==='1'&&
+ process.env.MOBILE_CLOUD_UI_TEST==='1'&&
+ process.env.CLOUD_BACKUP_FEATURE_ENABLED==='1'&&
+ process.env.CLOUD_STORAGE_EXPERIMENTAL==='1'&&
+ process.env.CLOUD_STORAGE_BRANCH==='dev-cloud-storage'&&
+ process.env.CLOUD_STORAGE_BRANCH_ID==='br-quiet-base-bgggo9zw'&&
+ process.env.NEON_PROJECT_ID==='green-rice-05247782'&&
+ process.env.NODE_ENV!=='production'&&loopbackHosts.has(bindHost);
+const syntheticCloudUiEmail='synthetic-cloud-ui@example.invalid';
+let syntheticCloudUiRecoveryKey=null;
+function cloudUiTestRequest(req){return cloudUiTestEnabled&&req.headers['x-haushaltsapp-cloud-test']==='1'}
+function issueSyntheticCloudUiSession(){
+ let user=query('SELECT id,email FROM users WHERE email=?',syntheticCloudUiEmail);
+ if(!user){const id=uid();const bootstrapSecret=crypto.randomBytes(32).toString('base64url');run('INSERT INTO users VALUES(?,?,?,?)',id,syntheticCloudUiEmail,hashPassword(bootstrapSecret),new Date().toISOString());user={id,email:syntheticCloudUiEmail}}
+ const bearer=token();run('INSERT INTO sessions VALUES(?,?,?)',digest(bearer),user.id,Date.now()+30*60*1000);
+ return {token:bearer,user:{id:user.id,email:user.email}};
+}
 const fail=(status,message)=>{const e=new Error(message);e.status=status;throw e};
 const requireString=(v,max=120)=>typeof v==='string'&&v.trim().length>0&&v.length<=max;
 const dateOk=v=>{if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;const d=new Date(v+'T00:00:00Z');return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===v};
@@ -169,6 +190,7 @@ async function handler(req,res){try{
  if(m==='GET'&&p==='/health')return send(res,200,{ok:true,mode:'development'});
  const b=['POST','PATCH'].includes(m)?await body(req):{};
  const ip=req.socket.remoteAddress||'unknown';
+ if(m==='GET'&&p==='/test/login'&&cloudUiTestRequest(req))return send(res,200,issueSyntheticCloudUiSession());
  if(m==='POST'&&p==='/auth/register'){
   throttle('register:'+ip,8,60000);const e=email(b.email);if(!/^\S+@\S+\.\S+$/.test(e)||e.length>254||typeof b.password!=='string'||b.password.length<12||b.password.length>256)fail(400,'GÃ¼ltige E-Mail und Passwort mit mindestens 12 Zeichen erforderlich');
   if(!pilotAllowed(e)||!validPilotSetup(e,b.setup_code))fail(403,'Testzugang oder persÃ¶nlicher Einrichtungscode ungÃ¼ltig');if(query('SELECT id FROM users WHERE email=?',e))fail(409,'E-Mail bereits registriert');const id=uid();run('INSERT INTO users VALUES(?,?,?,?)',id,e,hashPassword(b.password),new Date().toISOString());return send(res,201,{id,email:e});
@@ -177,6 +199,10 @@ async function handler(req,res){try{
   throttle('login:'+ip,12,60000);if(!pilotAllowed(email(b.email)))fail(403,'Testzugang nicht freigegeben');const u=query('SELECT * FROM users WHERE email=?',email(b.email));if(!u||typeof b.password!=='string'||!checkPassword(b.password,u.password_hash))fail(401,'UngÃ¼ltige Zugangsdaten');const t=token();run('INSERT INTO sessions VALUES(?,?,?)',digest(t),u.id,Date.now()+24*3600*1000);return send(res,200,{token:t,user:{id:u.id,email:u.email}});
  }
  const userId=auth(req);
+ if(m==='GET'&&p==='/test/recovery-key'&&cloudUiTestRequest(req)){
+  if(!syntheticCloudUiRecoveryKey)syntheticCloudUiRecoveryKey=crypto.randomBytes(32).toString('base64url');
+  return send(res,200,{recoveryKey:syntheticCloudUiRecoveryKey});
+ }
  if(m==='POST'&&p==='/auth/logout'){const t=req.headers.authorization.slice(7);run('DELETE FROM sessions WHERE token_hash=?',digest(t));return send(res,200,{ok:true})}
  if(m==='POST'&&p==='/auth/logout-all'){
   const result=run('DELETE FROM sessions WHERE user_id=?',userId);
@@ -360,7 +386,15 @@ async function handler(req,res){try{
   if(m==='GET')return send(res,200,all('SELECT e.*,e.creation_request_id request_id FROM household_entries e WHERE e.household_id=? ORDER BY e.booked_on DESC',hid).map(e=>entryDTO(e,userId)));
  }
  fail(404,'Endpunkt nicht gefunden');
- }catch(e){send(res,e.status||500,{error:e.status?e.message:'Interner Serverfehler'})}}
+ }catch(e){
+  const diagnostic=cloudUiTestEnabled?{
+   code:e?.code||null,
+   name:e?.name||null,
+   status:e?.status||null,
+   message:String(e?.causeMessage||e?.message||'').replace(/postgres(?:ql)?:\/\/\S+/ig,'[REDACTED]').slice(0,160)||null,
+  }:null;
+  send(res,e.status||500,{error:e.status?e.message:'Interner Serverfehler',...(diagnostic?{diagnostic}: {})})
+ }}
 const server=http.createServer(handler);
 if(require.main===module)server.listen(PORT,bindHost,()=>console.log(`Development API: http://127.0.0.1:${PORT}`));
 module.exports={server,db};

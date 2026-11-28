@@ -4,7 +4,7 @@ import { isCloudBackupEnabled } from './cloudBackupConfig.mjs';
 
 const intervals = [[0, 'Deaktiviert'], [60, 'Stündlich'], [360, 'Alle 6 Stunden'], [1440, 'Täglich'], [10080, 'Wöchentlich']];
 
-export default function CloudBackupPanel({ controller = null, testRecoveryKeyProvider = null, testRecoveryKeySetter = null, testFixtureSeeder = null }) {
+export default function CloudBackupPanel({ controller = null, testRecoveryKeyProvider = null, testRecoveryKeySetter = null, testFixtureSeeder = null, onRestoreCompleted = null }) {
   const enabled = isCloudBackupEnabled({ production: !__DEV__ });
   const testHandoffEnabled = enabled && typeof __DEV__ !== 'undefined' && __DEV__ && typeof testRecoveryKeyProvider === 'function' && typeof testRecoveryKeySetter === 'function';
   const testFixtureEnabled = enabled && typeof __DEV__ !== 'undefined' && __DEV__ && typeof testFixtureSeeder === 'function';
@@ -23,11 +23,15 @@ export default function CloudBackupPanel({ controller = null, testRecoveryKeyPro
     controller.lastSuccessful?.().then(setLast).catch(() => {});
     controller.getSchedule?.().then(value => { setInterval(Number(value?.intervalMinutes) || 0); setWifiOnly(value?.wifiOnly !== false); }).catch(() => {});
   }, [enabled, controller]);
+  useEffect(() => {
+    if (status !== 'Wiederhergestellt' || typeof onRestoreCompleted !== 'function') return;
+    Promise.resolve(onRestoreCompleted()).catch(() => {});
+  }, [status, onRestoreCompleted]);
   const unavailable = () => Alert.alert('Cloud-Sicherung', 'Cloud-Funktionen sind in diesem Build deaktiviert. Es werden keine Daten übertragen.');
   const run = async (action, args = {}, success) => {
     if (!enabled) return unavailable();
     if (!controller || typeof controller[action] !== 'function') return Alert.alert('Cloud-Sicherung', 'Die authentifizierte Testanbindung ist noch nicht verfügbar.');
-    try { const result = await controller[action](args); if (success) success(result); }
+    try { const result = await controller[action](args); if (success) await success(result); }
     catch (error) { const message = typeof error?.message === 'string' && error.message ? error.message : String(error || 'Cloud-Sicherung fehlgeschlagen.'); Alert.alert('Cloud-Sicherung', message); }
   };
   const importSyntheticTestRecoveryKey = async () => {

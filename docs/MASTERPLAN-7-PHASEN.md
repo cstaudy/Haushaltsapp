@@ -24,7 +24,7 @@ Codex muss bei jedem neuen Arbeitspaket zuerst prüfen:
 4. Welche Anforderungen sind noch offen?
 5. Was ist das nächste kleinste sinnvolle Arbeitspaket?
 
-Der Masterplan darf nicht stillschweigend durch einen anderen Entwicklungsplan ersetzt werden. Änderungen an Umfang, Reihenfolge oder grundlegender Architektur sind zu dokumentieren und vor Umsetzung zur Freigabe vorzulegen.
+Der Masterplan darf nicht stillschweigend durch einen anderen Entwicklungsplan ersetzt werden. Änderungen an Umfang, Reihenfolge oder grundlegender Architektur sind zu dokumentieren. Die dauerhafte Auftraggeberfreigabe erlaubt die selbstständige Umsetzung innerhalb der bestehenden Sicherheitsgrenzen; eine erneute Zwischenfreigabe ist nicht erforderlich. Produktionsaktivierung, Migration, Deployment und `main`-Merge bleiben ausdrücklich freigabepflichtig.
 
 Die historischen Entwicklungsberichte bleiben erhalten.
 
@@ -92,8 +92,8 @@ Planungen dürfen niemals unbemerkt echte Buchungen verändern.
 9. Die Haushaltsapp erhält eine eigene, von anderen Projekten getrennte Datenbankumgebung.
 10. Datenverlustschutz hat Vorrang vor neuen Funktionen.
 11. Änderungen werden in kleinen, überprüfbaren Arbeitspaketen umgesetzt.
-12. Nach jedem Arbeitspaket wird ein Bericht erstellt.
-13. Das nächste Arbeitspaket beginnt erst nach Freigabe.
+12. Nach jedem Arbeitspaket wird ein Bericht erstellt; die dokumentierte Freigabe gilt für den gesamten Entwicklungsauftrag.
+13. Alle sieben Phasen dürfen innerhalb der bestehenden Sicherheitsgrenzen selbstständig und ohne erneute Zwischenfreigabe bearbeitet werden.
 14. Automatisierte Tests ersetzen keine erforderlichen echten Browser- und Gerätetests.
 15. Bestehende Funktionen werden vor einer Neuimplementierung überprüft.
 
@@ -799,7 +799,7 @@ Die Begriffe „implementiert“, „automatisiert getestet“, „auf echtem Ge
 
 # 6. FREIGABEREGEL
 
-Codex arbeitet immer nur an einem freigegebenen Arbeitspaket.
+Die dauerhafte Auftraggeberfreigabe umfasst die selbstständige Bearbeitung aller sieben Phasen innerhalb der dokumentierten Sicherheitsgrenzen. Nach jedem Arbeitspaket werden Ergebnis, Risiken, Tests und Status dokumentiert; auf eine weitere Zwischenfreigabe wird nicht gewartet.
 
 Nach Abschluss:
 
@@ -807,7 +807,7 @@ Nach Abschluss:
 2. Ergebnisse dokumentieren.
 3. Offene Risiken nennen.
 4. Fortschritt im Masterplan und den Begleitdokumenten aktualisieren.
-5. Auf die nächste Freigabe warten.
+5. Historische Zwischenfreigabe-Formulierung; für den aktuellen Generalauftrag gilt die dauerhafte Freigabe in Abschnitt „Dauerhafte Auftraggeberfreigabe“.
 
 Keine eigenmächtige Erweiterung des Auftrags.
 
@@ -890,4 +890,26 @@ Normale Pushes geprüfter Commits auf `integration/complete-haushaltsapp-consoli
 
 ## Plattformnachweis 26.11.2026
 
+## Aktueller siebenphasiger Abgleich 27.11.2026
+
+Die frÃ¼here Formulierung, nach jedem Arbeitspaket auf eine weitere Freigabe zu warten, ist durch die dauerhafte Auftraggeberfreigabe Ã¼berschrieben. Arbeitspakete werden weiterhin einzeln dokumentiert und getestet, aber alle unabhÃ¤ngigen Aufgaben der sieben Phasen werden selbststÃ¤ndig fortgesetzt.
+
+- **PASS:** Der gemeinsame aktuelle Testlauf umfasst **966/966** Tests. Backend: 73/73; Scripts: 271; Mobile-/Browser-/v4-Suite im gemeinsamen Lauf enthalten.
+- **PASS:** Neon-Testbranch `green-rice-05247782` / `dev-cloud-storage` nutzt weiterhin den direkten Host mit aktivierter TLS-Zertifikats- und HostnamenprÃ¼fung. Neue Backup-SÃ¤tze speichern zusÃ¤tzlich den Gesamt-Ciphertext-Hash; alte nullable DatensÃ¤tze bleiben rÃ¼ckwÃ¤rtskompatibel.
+- **PASS:** Erster AVD: authentifizierter verschlÃ¼sselter Upload Ã¼ber die mobile UI. Zweiter AVD: vorher `pm clear`, Recovery-Key nur Ã¼ber den isolierten test-only Prozess, Vorschau, ausdrÃ¼ckliche BestÃ¤tigung, Prozessneustart und Wiederherstellung von zwei synthetischen Dateien. Die Bytes und SHA-256-PrÃ¼fsummen stimmen Ã¼berein.
+- **PASS:** Die Cloud-Panel-Komponente aktualisiert nach erfolgreichem Restore Ã¼ber den neuen `onRestoreCompleted`-Callback den lokalen Datenbestand; ein Prozessneustart bleibt zusÃ¤tzlicher unabhÃ¤ngiger Nachweis.
+- **PASS:** Zentrale Matrix: `docs/ABNAHMEMATRIX-7-PHASEN.md`. Offene ProduktlÃ¼cken der Phasen 3â€“7 bleiben dort ausdrÃ¼cklich als teilweise oder nicht implementiert markiert.
+- **NOT_RUN:** echter Browserbedienungstest, reale iOS-/Android-GerÃ¤te, vollstÃ¤ndige Zwei-Nutzer-Synchronisierung und produktive Betriebsfreigabe.
+- **BLOCKED:** keine unabhÃ¤ngige Entwicklungsaufgabe; die verbleibenden GÃ¤tes-/Produktionsnachweise liegen auÃŸerhalb der verfÃ¼gbaren Windows-Testumgebung bzw. der erteilten Sicherheitsfreigabe.
+- **FAIL:** kein Fehler im aktuellen automatisierten oder isolierten Android-Lauf.
+
+Die Matrix ist fÃ¼r die aktuelle Abnahme maÃŸgeblich; frÃ¼here PASS/BLOCKED/NOT_RUN-Berichte werden als historische Nachweise aufbewahrt.
+
 Android ist mit einem lokalen Emulator und Metro verifiziert. Der Cloud-Bereich wird in der App angezeigt, bleibt im Standardbuild aus SicherheitsgrÃ¼nden deaktiviert und Ã¼bertrÃ¤gt keine Daten. Ein aktivierter authentifizierter Cloud-Lauf ist weiterhin kein Produktionsschritt und bleibt bis zur expliziten Testkonfiguration **NOT_RUN**. iOS kann unter Windows ohne Xcode/Apple-GerÃ¤t nicht real ausgefÃ¼hrt werden; kostenlose Optionen sind ein physisches GerÃ¤t mit Expo Go oder ein autorisierter Remote-Expo-Simulator.
+## Nachtrag 28.11.2026 - aktueller E2E- und Regressionstand
+
+- PASS: Der geschuetzte Windows-PowerShell-Lauf gegen den direkten Neon-Host endete mit Exit-Code 0. Vier private synthetische Objekte, Upload, Download, Entschluesselung, Restore und Benutzertrennung wurden geprueft; keine automatische Loeschung.
+- PASS: Die mobile Cloud-UI wurde im isolierten AVD-Test ueber den authentifizierten Backend-Transport bis zum freigegebenen Neon-Testbranch ausgefuehrt. DB- und Storage-Secrets blieben ausserhalb der App.
+- PASS: Der gemeinsame Testcollector umfasst 966/966 Tests; Expo Doctor 20/20, Backend- und Mobile-Lockfile-Audits 0 vulnerabilities, statische Render-/PWA-/Phase-1-Pruefungen und der Render-Build-Check bestehen.
+- NOT_RUN: echter Browser-Realbetrieb, reale iOS-/Android-Geraete, vollstaendiger Zwei-Nutzer-Offline-Sync und produktiver Betrieb.
+- BLOCKED: kein unabhaengiger Code- oder Testschritt; offene Nachweise erfordern externe Geraete/Apple-Toolchain oder eine nicht erteilte Produktivfreigabe.

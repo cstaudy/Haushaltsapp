@@ -119,8 +119,8 @@ if (process.env.RUN_NEON_CLOUD_STORAGE_TEST !== '1' || process.env.NEON_CLOUD_ST
           const parts = [encryptedBackup.ciphertext.subarray(0, midpoint), encryptedBackup.ciphertext.subarray(midpoint)];
           const partMetadata = parts.map((part, index) => ({ index, sizeBytes: part.length, ciphertextSha256: sha256(part) }));
           const manifestSha256 = backupManifestSha256(partMetadata);
-          const backup = await api.prepareBackup(request, { requestId: `neon-${runId}-backup`, manifestSha256, manifestVersion: 2, expectedParts: parts.length, expectedBytes: encryptedBackup.ciphertext.length });
-          const incomplete = await api.prepareBackup(request, { requestId: `neon-${runId}-incomplete`, manifestSha256, manifestVersion: 2, expectedParts: parts.length, expectedBytes: encryptedBackup.ciphertext.length });
+          const backup = await api.prepareBackup(request, { requestId: `neon-${runId}-backup`, manifestSha256, manifestVersion: 2, ciphertextSha256: encryptedBackup.ciphertextSha256, expectedParts: parts.length, expectedBytes: encryptedBackup.ciphertext.length });
+          const incomplete = await api.prepareBackup(request, { requestId: `neon-${runId}-incomplete`, manifestSha256, manifestVersion: 2, ciphertextSha256: encryptedBackup.ciphertextSha256, expectedParts: parts.length, expectedBytes: encryptedBackup.ciphertext.length });
           await assertRejected(() => api.completeBackup(request, incomplete.id), 'incomplete backup');
           await api.uploadBackupPart(request, { backupId: backup.id, partIndex: 0, ciphertext: parts[0] });
           await api.uploadBackupPart(request, { backupId: backup.id, partIndex: 1, ciphertext: parts[1] });

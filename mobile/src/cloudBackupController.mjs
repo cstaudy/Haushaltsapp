@@ -82,7 +82,7 @@ export function createAuthenticatedCloudBackupController({ transport, owner, sna
     if (!selected || selected.state !== 'complete') throw new Error('Keine vollständige Sicherung verfügbar');
     const encrypted = await transport.download({ owner: actor, id: selected.id });
     const checksum = await sha256(encrypted);
-    if (checksum !== selected.ciphertextSha256 || encrypted.length !== Number(selected.bytes ?? selected.expectedBytes)) throw new Error('Sicherungsintegrität fehlgeschlagen');
+    if ((selected.ciphertextSha256 && checksum !== selected.ciphertextSha256) || encrypted.length !== Number(selected.bytes ?? selected.expectedBytes)) throw new Error('Sicherungsintegrität fehlgeschlagen');
     const snapshot = await decryptCloudSnapshot(encrypted, key);
     const preview = await restoreProvider.preview(snapshot);
     const token = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
