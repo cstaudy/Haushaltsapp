@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-11-29T15:18:46.118Z",
+  "generatedAt": "2026-11-29T16:11:51.273Z",
   "source": "public-demo/index.html",
   "fixture": "synthetic-ui-v2",
-  "commit": "local-working-tree",
+  "commit": "f52b0d0",
   "darkMode": "NOT_AVAILABLE: public-demo has no dark-mode implementation or toggle",
   "ios": "NOT_RUN: Xcode/Apple device unavailable on Windows",
   "screenshots": [
