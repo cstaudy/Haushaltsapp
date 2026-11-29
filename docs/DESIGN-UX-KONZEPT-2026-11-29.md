@@ -9,7 +9,7 @@ Dieses Dokument bündelt die praktische UI-Beobachtung aus der isolierten Browse
 
 - Browser: 20 reale Aufnahmen in einer separaten Edge-/Playwright-Instanz mit synthetischen Daten.
 - Android: sieben reale Smartphone-Aufnahmen (`android-overview-smartphone.png`, `android-accounts-smartphone.png`, `android-analysis-smartphone.png`, `android-fixed-smartphone.png`, `android-more-smartphone.png`, `android-planning-smartphone.png`, `android-shared-household-smartphone.png`).
-- Gemeinsamer Haushalt: Einladung/Annahme, gemeinsame Sichtbarkeit, gemeinsame Buchung und bestätigte Löschsynchronisierung wurden auf zwei AVDs bedient. Der UI-Rechteentzug blieb wegen einer abgelaufenen Testsession offen und ist als BLOCKED dokumentiert.
+- Gemeinsamer Haushalt: Einladung/Annahme, gemeinsame Sichtbarkeit, gemeinsame Buchung und bestätigte Löschsynchronisierung wurden auf zwei AVDs bedient. Ein erneuter Login als Owner und Member sowie die Auswahl desselben Testhaushalts wurden mit frischen Sitzungen bestätigt; die durchgängige UI-Sequenz für Konflikt, Rechteentzug und Trennung blieb wegen des instabilen langen Scroll-/Eingabestatus offen und ist als BLOCKED dokumentiert.
 - Dunkelmodus: im aktuellen Browser-/Android-Stand nicht belastbar vorhanden; NOT_RUN.
 - iOS: unter Windows ohne Xcode und Apple-Gerät nicht ausführbar; NOT_RUN.
 
