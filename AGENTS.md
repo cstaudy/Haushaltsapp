@@ -52,7 +52,7 @@
 
 ## Aktueller autonomer Abnahmeabgleich 29.11.2026
 
-- Der zentrale Gate-Befehl ist `node scripts/run-full-regression.cjs`; der aktuelle Lauf umfasst Root CJS 603/603, Root ESM 12/12, Mobile CJS 20/20, Mobile ESM 264/264 und Backend 77/77: insgesamt **976/976 PASS**. Die zusätzliche isolierte Browserprüfung ist `node scripts/browser-practical-test.cjs` mit temporärem Playwright-Runner und Edge-Profil: **2/2 PASS**.
+- Der zentrale Gate-Befehl ist `node scripts/run-full-regression.cjs`; der aktuelle Lauf umfasst Root CJS 603/603, Root ESM 12/12, Mobile CJS 20/20, Mobile ESM 267/267 und Backend 77/77: insgesamt **979/979 PASS**. Die zusätzliche isolierte Browserprüfung ist `node scripts/browser-practical-test.cjs` mit temporärem Playwright-Runner und Edge-Profil: **2/2 PASS**.
 - Die tatsächliche Android-Dokumentenauswahl wurde mit synthetischer PDF- und PNG-Datei durchgeführt. Native ML-Kit-OCR läuft lokal und schreibt Vorschläge erst nach ausdrücklicher Bestätigung. Das deutsche On-Device-Sprachmodell wurde installiert und der Recognizer gestartet; ohne Audioquelle bleibt Transkription `NOT_RUN`.
 - Der aktuelle Neon-MCP-Read-only-Abgleich betrifft ausschließlich `green-rice-05247782` / `dev-cloud-storage` / `br-quiet-base-bgggo9zw` / `haushaltsapp`. Rollenattribute, SQL-Verifikationsfunktionen, drei aktive Immutability-Trigger und Backup-Zustände wurden geprüft. Der direkte aktuelle Neon-E2E ist nach gezieltem CLI-Refresh der bestehenden Credential und des Rollenpassworts **PASS**; keine automatische Löschung.
 - `scripts/start-neon-cloud-test.ps1 -ValidateOnly` bleibt ohne Netzwerk erfolgreich. Der Pipe-Handoff schaltet bei einer autorisierten lokalen TTY-Eingabe die Konsolenechoausgabe temporär ab und stellt den vorherigen Modus im `finally` wieder her. Secrets dürfen trotzdem nie als Toolargumente, Datei, Log oder Kommandoargument erscheinen.
@@ -63,3 +63,9 @@
 - Die bestehende Oberfläche darf für die Designvorbereitung mit synthetischen Daten in isolierten Browser-/Android-Testprozessen aufgenommen werden. Die zentrale Galerie ist `docs/ui-screenshots/index.html`; das Manifest ist `docs/ui-screenshots/manifest.json`.
 - Diese Aufnahmen sind Nachweise des vorhandenen Stands, keine Freigabe für eine umfassende optische Neugestaltung und keine Abnahme fehlender Plattformflüsse. Dunkelmodus, iOS und reale Geräte müssen ehrlich als `NOT_AVAILABLE` oder `NOT_RUN` geführt werden.
 - Für gemeinsame Haushalte gilt: Der reproduzierbare synthetische Backend-Lauf muss vor einem Status `PASS` 11/11 Schritte erreichen; ein erfolgreicher API-Lauf darf einen fehlenden vollständigen Zwei-AVD-UI-Lauf nicht verdecken.
+
+## Autonomer Arbeitsstand 29.11.2026
+
+- Der dauerhafte Generalauftrag gilt innerhalb der dokumentierten Sicherheitsgrenzen ohne erneute Zwischenfreigabe. Geprüfte lokale Stände dürfen auf den freigegebenen Entwicklungsbranch gepusht werden; `main`, Deployment und produktive Aktivierung bleiben ausgeschlossen.
+- Der zentrale reproduzierbare Zwei-Nutzer-Nachweis ist `node scripts/run-two-user-isolated-test.cjs`. Er verwendet eine In-Memory-Datenbank und keine Cloud-Zugangsdaten. `scripts/two-user-practical-test.cjs` verweigert einen nicht isolierten Aufruf ohne explizite `TWO_USER_TEST_BASE_URL`.
+- Plan-/Ist-Abgleich und UX-Vorbereitung gelten nur mit den Nachweisen aus `docs/ABNAHMEMATRIX-7-PHASEN.md` als bewertet. Nicht durchgeführte Plattform- oder Hardwaretests werden nicht als abgeschlossen markiert.

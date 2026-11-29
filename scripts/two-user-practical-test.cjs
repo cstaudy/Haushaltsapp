@@ -4,7 +4,7 @@
 // harness. Tokens and generated request IDs stay in this process and are never
 // printed. The script intentionally uses only the /test/login identities.
 
-const baseUrl = process.env.TWO_USER_TEST_BASE_URL || 'http://127.0.0.1:8788';
+const baseUrl = process.env.TWO_USER_TEST_BASE_URL || null;
 const testHeader = { 'x-haushaltsapp-cloud-test': '1' };
 const results = [];
 
@@ -34,6 +34,11 @@ async function step(name, action) {
 }
 
 async function main() {
+  if (!baseUrl) {
+    console.error('BLOCKED Zwei-Nutzer-Lauf: TWO_USER_TEST_BASE_URL fehlt; verwende scripts/run-two-user-isolated-test.cjs.');
+    process.exitCode = 2;
+    return;
+  }
   const login1 = expect(await call(null, 'GET', '/test/login?user=1'), 200);
   const login2 = expect(await call(null, 'GET', '/test/login?user=2'), 200);
   const token1 = login1.token;

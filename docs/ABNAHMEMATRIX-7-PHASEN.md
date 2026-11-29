@@ -152,3 +152,22 @@ Dieser Nachtrag ist für die genannten Anforderungen maßgeblich. Er ersetzt kei
 - **FAIL:** kein Fehler im aktuellen Lauf.
 - **BLOCKED:** keine unabhängige lokale Codeaufgabe; reale iOS-Ausführung ist unter Windows ohne Apple-Toolchain technisch nicht verfügbar.
 - **NOT_RUN:** vollständige Zwei-Nutzer-UI-Sequenz für Konflikt/Löschung/Rechteentzug/Haushaltstrennung, echte Audioaufnahme, Kamerahardware, Dunkelmodus und reale Geräte.
+
+## Nachtrag 29.11.2026 – Plan/Ist-Abgleich und UX-Bestandsaufnahme
+
+| Anforderung | Implementierung | Automatisiert | Browser | Android-AVD | Abnahmebereit | Nachweis / Restgate |
+|---|---|---|---|---|---|---|
+| Fixkosten nicht doppelt als Ist und Plan zählen | Implementiert | PASS (8/8 neue Fachtests, 979/979 Gesamtregression) | PASS (synthetischer Plan/Ist-Nachweis) | Teilweise (Planungsansicht aufgenommen) | Nein | `reconcileRecurringPlanActuals` ordnet nur bei eindeutiger ID oder Name/Betrag zu; mehrdeutige Fälle bleiben als Hinweis sichtbar. Vollständige UI-Fachabnahme steht noch aus. |
+| Plan-, Ist- und verfügbarer Betrag | Implementiert | PASS | PASS | Teilweise | Nein | Plan und Ist bleiben getrennt; die Android-Aufnahme belegt die Ansicht, nicht alle fachlichen Szenarien. |
+| Deutschsprachige UI und Formatierung | Implementiert | PASS | PASS | PASS für die neu aufgenommenen Ansichten | Nein | Mojibake in den geprüften Mobile-/Backend-Quellen bereinigt. Bereits gespeicherte alte synthetische Demo-Bezeichnungen wurden aus Sicherheitsgründen nicht gelöscht und bleiben ein dokumentierter Altbestand. |
+| Zwei-AVD-Einladung und gemeinsame Sichtbarkeit | Teilweise implementiert | PASS (isoliert) | PASS | PASS für die bedienten Teilflüsse | Nein | Einladung/Annahme, gemeinsame Buchung, Kontenfreigabe und bestätigte Löschung wurden praktisch bedient. |
+| Zwei-AVD-Konflikt, Rechteentzug und Haushaltstrennung | Teilweise implementiert | PASS (Backend) | NOT_RUN | BLOCKED / NOT_RUN | Nein | Backend-Vertrag ist abgedeckt; durchgängige UI-Abnahme aller Sequenzen fehlt. Ein Lauf gegen den persistenten UI-Server war wegen Altbestand nicht isoliert und wurde verworfen. |
+| Wiederholbarer Zwei-Nutzer-Lauf | Implementiert | PASS (11/11) | NOT_RUN | NOT_RUN | Ja für Backend-Test | `scripts/run-two-user-isolated-test.cjs` startet einen Loopback-Testserver mit In-Memory-Datenbank und übergibt keine Cloud-Secrets. |
+| Design-/UX-Vorbereitung | Implementiert | PASS (Galerie-/Manifestprüfung) | PASS (20) | PASS (7) | Nein | `docs/DESIGN-UX-KONZEPT-2026-11-29.md`, `docs/UI-UX-PRUEFBERICHT-2026-11-29.md`, Galerie mit 27 realen Aufnahmen. Dunkelmodus/iOS bleiben offen. |
+
+### Aktueller Nachweisstatus
+
+- **PASS:** 979/979 Gesamtregression, 8/8 neue Planungsfachtests, isolierter Zwei-Nutzer-Lauf 11/11, Browser-Praxistest 2/2, 27 reale Screenshot-Aufnahmen, npm Audit 0; Backend-Textmeldungen enthalten wieder korrekte deutsche Umlaute.
+- **FAIL (diagnostisch, behoben):** Ein direkter Lauf ohne isolierte Datenbank gegen den bereits für die AVDs verwendeten Server lieferte vier Altbestandsfehler. Der Runner verlangt jetzt eine explizite Testbasis; der neue Wrapper verhindert diese Verfälschung und besteht 11/11.
+- **BLOCKED:** vollständige Zwei-AVD-UI-Sequenz für Konflikt, Rechteentzug und Haushaltstrennung ist noch nicht reproduzierbar abgeschlossen; eine frühere Bedienung lief in eine abgelaufene synthetische Sitzung. Das ist kein Nachweis gegen den Backend-Vertrag.
+- **NOT_RUN:** echte deutsche Audioaufnahme/Transkription, Kamerahardware, Dunkelmodus, iOS/Apple-Hardware und reale Geräte.

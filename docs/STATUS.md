@@ -95,3 +95,10 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
 - **NOT_RUN:** Reale iOS-Ausfuehrung unter Windows mangels Xcode, iOS-Simulator und Apple-Geraet.
 - **BLOCKED:** Keine technische Blockade fuer die unabhaengig ausfuehrbaren Entwicklungsaufgaben. Eine produktive Aktivierung, Migration, Deployment oder Freigabe fuer echte Daten bleibt ausdruecklich ausserhalb des Auftrags.
 - **FAIL:** Keine neuen Fehler in diesem Lauf.
+
+## Aktueller Nachtrag 29.11.2026
+
+- **PASS:** 979/979 Gesamtregression, 11/11 isolierter Zwei-Nutzer-Lauf, Browser 2/2, Expo Doctor 20/20 und beide npm-Audits 0 vulnerabilities.
+- **PASS:** Eindeutige Plan-/Ist-Zuordnung für wiederkehrende Kosten verhindert doppelte Verrechnung; mehrdeutige Fälle bleiben prüfpflichtig. Die Design-/UX-Grundlage und 27 reale synthetische Screenshots sind dokumentiert.
+- **FAIL (behoben):** Ein Testlauf gegen einen persistenten, bereits für die Android-AVDs verwendeten Server war nicht isoliert und erzeugte vier Altbestandsfehler. Der zentrale Runner verweigert jetzt unisolierte Aufrufe und verwendet ausschließlich eine In-Memory-Testdatenbank.
+- **BLOCKED/NOT_RUN:** Vollständige Zwei-AVD-UI-Abnahme für Konflikt/Rechteentzug/Trennung, echte deutsche Audioaufnahme, Dunkelmodus, iOS und reale Geräte bleiben offen.

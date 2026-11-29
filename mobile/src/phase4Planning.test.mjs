@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { calculateSettlement, forecastScenario, monthlyReserveCents, summarizeMonthlyTrends, summarizePetPlans, summarizePlanActual, summarizeRecurringPlans } from './phase4Planning.mjs';
+import { calculateSettlement, forecastScenario, monthlyReserveCents, reconcileRecurringPlanActuals, summarizeMonthlyTrends, summarizePetPlans, summarizePlanActual, summarizeRecurringPlans } from './phase4Planning.mjs';
 
 test('quarterly and yearly plans calculate annual costs and rounded monthly reserves', () => {
   assert.equal(monthlyReserveCents(10000, 3), 3334);
@@ -55,4 +55,39 @@ test('plan and actual totals remain separate and expose future-only availability
   });
   assert.equal(summarizePlanActual({ actualIncomeCents: 100, actualExpenseCents: 0, plannedOnlyCents: 101 }).hasShortfall, true);
   assert.throws(() => summarizePlanActual({ actualIncomeCents: 100, actualExpenseCents: -1 }), /Ist-Ausgaben/);
+});
+
+test('recurring plan reconciliation avoids exact fixed-cost double counting', () => {
+  const result = reconcileRecurringPlanActuals({
+    month: '2026-11',
+    plans: [{ id: 7, name: 'Miete', amountCents: 79000, intervalMonths: 1 }],
+    entries: [{ id: 101, booked_on: '2026-11-02', kind: 'expense', amount_cents: 79000, description: 'Miete' }],
+  });
+  assert.equal(result.monthlyPlanCents, 79000);
+  assert.equal(result.matchedReserveCents, 79000);
+  assert.equal(result.plannedOnlyCents, 0);
+  assert.equal(result.matched[0].method, 'exact-name-and-amount');
+  assert.equal(result.possibleDuplicates.length, 0);
+});
+
+test('ambiguous same-amount expenses remain visible instead of being auto-subtracted', () => {
+  const result = reconcileRecurringPlanActuals({
+    month: '2026-11',
+    plans: [{ id: 'abo', name: 'Streaming', amountCents: 1490, intervalMonths: 1 }],
+    entries: [{ id: 102, booked_on: '2026-11-03', kind: 'expense', amount_cents: 1490, description: 'Fremde Buchung' }],
+  });
+  assert.equal(result.matched.length, 0);
+  assert.equal(result.plannedOnlyCents, 1490);
+  assert.deepEqual(result.possibleDuplicates[0].entryIds, [102]);
+});
+
+test('yearly actual payments cannot remove more than one monthly reserve', () => {
+  const result = reconcileRecurringPlanActuals({
+    month: '2026-11',
+    plans: [{ id: 8, name: 'Versicherung', amountCents: 120000, intervalMonths: 12 }],
+    entries: [{ id: 103, booked_on: '2026-11-15', kind: 'expense', amount_cents: 120000, description: 'Versicherung' }],
+  });
+  assert.equal(result.monthlyPlanCents, 10000);
+  assert.equal(result.matchedReserveCents, 10000);
+  assert.equal(result.plannedOnlyCents, 0);
 });

@@ -1456,3 +1456,21 @@ Vollständige Nachweise: `docs/PRAKTISCHE-ABNAHME-2026-11-29.md`. Der nächste f
 - **FAIL:** kein Fehler im aktuellen Regression- oder Zwei-Nutzer-Lauf.
 - **BLOCKED:** keine lokale Codeaufgabe; iOS-Hardware/Xcode ist unter Windows nicht verfügbar.
 - **NOT_RUN:** vollständige Zwei-AVD-UI-Sequenz für konkurrierende Änderungen, Löschsynchronisierung, Rechteentzug und Trennung; echte Audioaufnahme, Kamera, Dunkelmodus, reale Geräte, iOS und produktive Aktivierung.
+
+## Übergabenachtrag 29.11.2026
+
+- Geprüfter Arbeitsstand: 979/979 Gesamtregression, 8/8 neue Planungsfachtests und 11/11 isolierter Zwei-Nutzer-Backend-Lauf.
+- Relevante neue Artefakte: `scripts/run-two-user-isolated-test.cjs`, `docs/DESIGN-UX-KONZEPT-2026-11-29.md` und die aktualisierte 27-Bilder-Galerie.
+- Funktionale Änderung: eindeutige Wiederholungsplan-/Ist-Zuordnung verhindert doppelte Fixkosten; unklare Zuordnungen werden nicht automatisch verrechnet.
+- Bekannte Grenzen: zwei AVDs sind verfügbar, aber die vollständige UI-Sequenz für Konflikt, Rechteentzug und Trennung ist noch nicht abgenommen. Die reale Audioaufnahme, Dunkelmodus, iOS und reale Geräte bleiben `NOT_RUN`.
+- Sicherheitsgrenze: alle Tests nutzen synthetische Daten; keine produktive Cloud-Aktivierung, kein Deployment, kein Merge nach `main` und keine automatische Löschung.
+
+## Aktueller Übergabestand – 29.11.2026
+
+- **PASS:** `node scripts/run-full-regression.cjs` meldet **979/979**; der gezielte Planungsfachlauf besteht mit **8/8**, der isolierte Zwei-Nutzer-Lauf mit **11/11**.
+- **PASS:** Der Plan-/Ist-Abgleich ordnet wiederkehrende Kosten nur bei eindeutiger Identität zu. Mehrdeutige gleiche Beträge bleiben als Prüfhinweis sichtbar; jährliche Zahlungen können nicht mehr als mehrere Monatsrücklagen abgezogen werden.
+- **PASS:** Die Screenshot-Galerie enthält **27** synthetische Aufnahmen: 20 Browser- und 7 Android-Aufnahmen. Informationsarchitektur, Design-Tokens und drei Varianten sind in `docs/DESIGN-UX-KONZEPT-2026-11-29.md` dokumentiert; eine irreversible Neugestaltung wurde nicht begonnen.
+- **PASS:** Browser 2/2, beide npm-Audits 0 vulnerabilities, Expo Doctor 20/20, Syntax-/Diff-Prüfungen und Secret-Prüfung ohne reale Geheimwerte.
+- **FAIL (behoben):** Ein nicht isolierter Testlauf gegen den persistenten AVD-Server erzeugte vier Altbestandsfehler. Der direkte Runner ist nun ohne explizite Testbasis gesperrt; der In-Memory-Wrapper besteht 11/11.
+- **BLOCKED:** Die vollständige konkurrierende Zwei-AVD-UI-Sequenz für Konflikt, Rechteentzug und Haushaltstrennung ist noch nicht reproduzierbar abgeschlossen.
+- **NOT_RUN:** echte deutsche Audio-Transkription, Kamerahardware, Dunkelmodus, iOS/Apple-Hardware und reale Geräte. Produktive Aktivierung, Deployment, automatische Löschung und Merge nach `main` bleiben ausgeschlossen.

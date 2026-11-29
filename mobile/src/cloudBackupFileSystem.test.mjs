@@ -14,7 +14,7 @@ test('secure Expo bridge accepts only generated household files and rejects trav
   const fs = createSecureCloudFileSystem({ fileSystem: base, householdId: 7 });
   assert.equal(fs.securityAttestation, 'expo-private-canonical-root-v1');
   assert.equal((await fs.getInfoAsync('file:///private/app/receipts/7_1700000000000_abcdef.pdf')).size, 3);
-  await assert.rejects(() => fs.getInfoAsync('file:///private/app/receipts/7_1700000000000_abcdef.pdf/../other'), /Unsicher|auÃŸerhalb/);
+  await assert.rejects(() => fs.getInfoAsync('file:///private/app/receipts/7_1700000000000_abcdef.pdf/../other'), /Unsicher|außerhalb/);
   await assert.rejects(() => fs.readAsStringAsync('file:///private/app/receipts/8_1700000000000_abcdef.pdf', { encoding: 'base64' }), /Unsicher/);
   await assert.rejects(() => fs.makeDirectoryAsync('file:///private/app/other/', { intermediates: true }), /private Belegverzeichnis/);
   assert.equal(calls.length, 1);

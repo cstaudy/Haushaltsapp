@@ -5,7 +5,7 @@ export async function readBackupDatabaseInventory({db}={}){
  if(!db||typeof db.getAllAsync!=='function')throw Error('SQLite-Leseadapter fehlt');
  const households=await db.getAllAsync('SELECT id FROM households ORDER BY id');
  const documents=await db.getAllAsync('SELECT id,household_id,relative_path FROM local_documents ORDER BY id');
- if(!Array.isArray(households)||!Array.isArray(documents))throw Error('SQLite-Inventar unvollstÃ¤ndig');
+ if(!Array.isArray(households)||!Array.isArray(documents))throw Error('SQLite-Inventar unvollständig');
  return {households:households.map(x=>x.id),documents:documents.map(x=>({id:x.id,household_id:x.household_id,relative_path:x.relative_path}))};
 }
 export async function readBackupFileInventory({fileSystem,relativePaths}={}){
@@ -19,7 +19,7 @@ export async function readBackupFileInventory({fileSystem,relativePaths}={}){
   const info=await fileSystem.lstat(relativePath);
   if(!info||info.exists!==true||info.isSymlink===true)throw Error('Belegdatei fehlt oder ist Symlink');
   const bytes=await fileSystem.readBytes(relativePath);
-  if(!bytes||!Number.isSafeInteger(info.size)||info.size<=0||info.size>15*1024*1024||bytes.length!==info.size)throw Error('UngÃ¼ltige Belegdatei');
+  if(!bytes||!Number.isSafeInteger(info.size)||info.size<=0||info.size>15*1024*1024||bytes.length!==info.size)throw Error('Ungültige Belegdatei');
   result.push({relative_path:relativePath,size:info.size,bytes});
  }
  return result;

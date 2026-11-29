@@ -81,7 +81,7 @@ test('restore rejects document hash tampering before opening the write path', as
   const snapshot = await createLocalCloudSnapshotAdapter({ db: source, fileSystem: fs, householdId: 7 }).create();
   snapshot.documents[0].sha256 = '0'.repeat(64);
   const db = restoreDb();
-  await assert.rejects(() => createLocalCloudRestoreAdapter({ db, fileSystem: fs, householdId: 7 }).apply(snapshot, { explicitConfirmation: true }), /Hash|GrÃ¶ÃŸe/);
+  await assert.rejects(() => createLocalCloudRestoreAdapter({ db, fileSystem: fs, householdId: 7 }).apply(snapshot, { explicitConfirmation: true }), /Hash|Größe/);
   assert.equal(db.inserted.length, 0);
 });
 

@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-11-29T14:01:54.973Z",
+  "generatedAt": "2026-11-29T15:18:46.118Z",
   "source": "public-demo/index.html",
   "fixture": "synthetic-ui-v2",
-  "commit": "3dad7fb",
+  "commit": "local-working-tree",
   "darkMode": "NOT_AVAILABLE: public-demo has no dark-mode implementation or toggle",
   "ios": "NOT_RUN: Xcode/Apple device unavailable on Windows",
   "screenshots": [
@@ -105,6 +105,31 @@
       "name": "browser-ocr-confirmation-smartphone-light",
       "label": "OCR-/Belegvorschlag mit ausdrücklicher Prüfung",
       "file": "docs/ui-screenshots/browser-ocr-confirmation-smartphone-light.png"
+    },
+    {
+      "name": "android-accounts-smartphone",
+      "label": "Android · Konten · synthetische Kontenübersicht",
+      "file": "docs/ui-screenshots/android-accounts-smartphone.png"
+    },
+    {
+      "name": "android-analysis-smartphone",
+      "label": "Android · Analyse · synthetische Ausgabenübersicht",
+      "file": "docs/ui-screenshots/android-analysis-smartphone.png"
+    },
+    {
+      "name": "android-fixed-smartphone",
+      "label": "Android · Fixkosten · synthetische Planung",
+      "file": "docs/ui-screenshots/android-fixed-smartphone.png"
+    },
+    {
+      "name": "android-more-smartphone",
+      "label": "Android · Mehr · weitere Funktionen",
+      "file": "docs/ui-screenshots/android-more-smartphone.png"
+    },
+    {
+      "name": "android-overview-smartphone",
+      "label": "Android · Startseite · synthetische Finanzübersicht",
+      "file": "docs/ui-screenshots/android-overview-smartphone.png"
     },
     {
       "name": "android-planning-smartphone",

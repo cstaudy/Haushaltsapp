@@ -4,7 +4,7 @@
 
 Dieser Bericht bewertet die bestehende Benutzeroberflaeche vor einer umfassenden Designphase. Es wurden keine KI-generierten Entwuerfe und keine produktiven Daten verwendet. Die Aufnahmen stammen aus der vorhandenen Browser-Testoberflaeche mit der synthetischen Fixture `synthetic-ui-v2` sowie aus zwei bereits bedienten Android-AVDs.
 
-Die zentrale Galerie liegt in `docs/ui-screenshots/index.html`. Das Maschinenmanifest liegt in `docs/ui-screenshots/manifest.json`. Enthalten sind 20 Browseraufnahmen (Desktop und Smartphone, jeweils Hellmodus) und 2 echte Android-Smartphoneaufnahmen. Der aktuelle Browser-Demo-Stand besitzt keinen Dunkelmodus-Schalter; Dunkelmodus ist deshalb `NOT_AVAILABLE`. Eine echte iOS-Ausfuehrung ist unter Windows ohne Xcode oder autorisiertes Apple-Geraet `NOT_RUN`.
+Die zentrale Galerie liegt in `docs/ui-screenshots/index.html`. Das Maschinenmanifest liegt in `docs/ui-screenshots/manifest.json`. Enthalten sind 20 Browseraufnahmen (Desktop und Smartphone, jeweils Hellmodus) und 7 echte Android-Smartphoneaufnahmen, insgesamt 27 Aufnahmen. Der aktuelle Browser-Demo-Stand besitzt keinen Dunkelmodus-Schalter; Dunkelmodus ist deshalb `NOT_AVAILABLE`. Eine echte iOS-Ausfuehrung ist unter Windows ohne Xcode oder autorisiertes Apple-Geraet `NOT_RUN`.
 
 ## Bewertungsskala
 
@@ -54,3 +54,11 @@ Die zentrale Galerie liegt in `docs/ui-screenshots/index.html`. Das Maschinenman
 5. Erst danach Farb-, Typografie- und Dunkelmodusentscheidungen treffen.
 
 Dieser Bericht ist eine Vorbereitungsgrundlage. Er erklaert keine Funktion fuer abnahmebereit, wenn der zugehoerige Plattform- oder Sicherheitsnachweis in der Abnahmematrix fehlt.
+
+## Fortschreibung 29.11.2026
+
+- Die Galerie umfasst jetzt 27 reale Aufnahmen: 20 Browser-Aufnahmen und 7 Android-Smartphone-Aufnahmen mit synthetischen Daten. Die Android-Aufnahmen decken Start, Konten, Analyse, Fixkosten, weitere Funktionen, Planung und gemeinsamen Haushalt ab.
+- Ein neuer UX-Konzeptentwurf liegt in `docs/DESIGN-UX-KONZEPT-2026-11-29.md`. Er priorisiert Finanzinformationen vor Cloud-Verwaltung und hält drei Varianten für die spätere gemeinsame Auswahl fest. Eine umfassende optische Neugestaltung wurde nicht begonnen.
+- Die geprüften Quelltexte verwenden wieder korrekte deutsche Umlaute. Ein bereits lokal gespeicherter historischer Demo-Haushalt mit alter, falsch dargestellter Bezeichnung wurde nicht automatisch gelöscht; er ist als Altbestand sichtbar und muss vor einem Design-Freeze kontrolliert bereinigt werden.
+- Der Entwicklungsmodus zeigt weiterhin den React-Native-Hinweis zur veralteten `SafeAreaView`-Komponente. Das ist kein funktionaler Regressionstestfehler, aber ein offener Stabilitäts-/UX-Punkt vor einer release-nahen Abnahme.
+- Der isolierte Zwei-Nutzer-Runner besteht 11/11. Die UI-Teilnachweise auf zwei AVDs umfassen Einladung/Annahme, gemeinsame Buchung, gemeinsame Konten, Offline-Wiederanlauf und bestätigte Löschung. Konfliktprüfung, Rechteentzug und Haushaltstrennung bleiben als UI-Gates offen; der Backend-Vertrag ist separat vollständig getestet.

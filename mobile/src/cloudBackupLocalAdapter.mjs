@@ -71,13 +71,13 @@ async function readDocumentBytes(fileSystem, relativePath) {
   */
 }
 async function readDocumentBytesWithHash(fileSystem, relativePath) {
-  if (!fileSystem || fileSystem.symlinkSafeRead !== true || fileSystem.securityAttestation !== 'expo-private-canonical-root-v1' || typeof fileSystem.getInfoAsync !== 'function' || typeof fileSystem.readAsStringAsync !== 'function') throw new Error('Sicheres Lesen lokaler Dokumente ist nicht verfÃ¼gbar');
+  if (!fileSystem || fileSystem.symlinkSafeRead !== true || fileSystem.securityAttestation !== 'expo-private-canonical-root-v1' || typeof fileSystem.getInfoAsync !== 'function' || typeof fileSystem.readAsStringAsync !== 'function') throw new Error('Sicheres Lesen lokaler Dokumente ist nicht verfügbar');
   const path = requirePath(relativePath);
   const info = await fileSystem.getInfoAsync(fileSystem.receiptsRoot + path, { size: true });
   if (!info?.exists || info.isDirectory === true || info.isSymlink === true || !Number.isSafeInteger(info.size) || info.size < 1 || info.size > 15 * 1024 * 1024) throw new Error('Lokales Dokument fehlt oder ist unsicher');
   const encoded = await fileSystem.readAsStringAsync(fileSystem.receiptsRoot + path, { encoding: 'base64' });
   const bytes = decodeBase64(encoded);
-  if (bytes.length !== Number(info.size)) throw new Error('Lokales Dokument ist unvollstÃ¤ndig');
+  if (bytes.length !== Number(info.size)) throw new Error('Lokales Dokument ist unvollständig');
   return { bytesBase64: encoded, sizeBytes: bytes.length, sha256: sha256Hex(bytes) };
 }
 
@@ -172,12 +172,12 @@ export function createLocalCloudRestoreAdapter({ db, fileSystem, householdId } =
         documentPaths.add(row.relative_path);
         if (typeof row.bytesBase64 !== 'string' || !Number.isSafeInteger(row.sizeBytes) || row.sizeBytes < 1 || row.sizeBytes > 15 * 1024 * 1024 || !/^[0-9a-f]{64}$/.test(row.sha256 || '')) throw new Error('Dokumentintegritätsdaten fehlen');
       }
-      if (documents.length && (!fileSystem || fileSystem.symlinkSafeRead !== true || fileSystem.securityAttestation !== 'expo-private-canonical-root-v1' || typeof fileSystem.makeDirectoryAsync !== 'function' || typeof fileSystem.writeAsStringAsync !== 'function')) throw new Error('Sicheres Schreiben lokaler Dokumente ist nicht verfÃ¼gbar');
+      if (documents.length && (!fileSystem || fileSystem.symlinkSafeRead !== true || fileSystem.securityAttestation !== 'expo-private-canonical-root-v1' || typeof fileSystem.makeDirectoryAsync !== 'function' || typeof fileSystem.writeAsStringAsync !== 'function')) throw new Error('Sicheres Schreiben lokaler Dokumente ist nicht verfügbar');
       for (const row of documents) {
         requirePath(row.relative_path);
-        if (typeof row.bytesBase64 !== 'string' || !Number.isSafeInteger(row.sizeBytes) || !/^[0-9a-f]{64}$/.test(row.sha256 || '')) throw new Error('DokumentintegritÃ¤tsdaten fehlen');
+        if (typeof row.bytesBase64 !== 'string' || !Number.isSafeInteger(row.sizeBytes) || !/^[0-9a-f]{64}$/.test(row.sha256 || '')) throw new Error('Dokumentintegritätsdaten fehlen');
         const bytes = decodeBase64(row.bytesBase64);
-        if (bytes.length !== row.sizeBytes || sha256Hex(bytes) !== row.sha256) throw new Error('Dokument-Hash oder GrÃ¶ÃŸe stimmt nicht Ã¼berein');
+        if (bytes.length !== row.sizeBytes || sha256Hex(bytes) !== row.sha256) throw new Error('Dokument-Hash oder Größe stimmt nicht überein');
       }
       for (const row of documents) { requirePath(row.relative_path); if (typeof row.bytesBase64 !== 'string') throw new Error('Dokumentbytes fehlen'); decodeBase64(row.bytesBase64); }
       const previousFiles = await Promise.all(documents.map(row => captureDocumentState(fileSystem, row.relative_path)));

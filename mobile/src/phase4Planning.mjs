@@ -1,5 +1,5 @@
-// Reine, centgenaue Planungsregeln fuer die mobile Haushaltsapp.
-// Dieses Modul schreibt keine Daten und ist deshalb auch fuer Browser-/Backend-
+// Reine, centgenaue Planungsregeln für die mobile Haushaltsapp.
+// Dieses Modul schreibt keine Daten und ist deshalb auch für Browser-/Backend-
 // Vertragspruefungen wiederverwendbar.
 
 const INTERVALS = new Set([1, 3, 12]);
@@ -19,14 +19,14 @@ function ceilDivide(value, divisor) {
 }
 
 function validateInterval(intervalMonths) {
-  if (!INTERVALS.has(intervalMonths)) throw new Error('Intervall muss monatlich, vierteljaehrlich oder jaehrlich sein');
+  if (!INTERVALS.has(intervalMonths)) throw new Error('Intervall muss monatlich, vierteljährlich oder jährlich sein');
   return intervalMonths;
 }
 
 export const RECURRENCE_INTERVALS = Object.freeze([
   Object.freeze({ months: 1, label: 'Monatlich' }),
-  Object.freeze({ months: 3, label: 'Vierteljaehrlich' }),
-  Object.freeze({ months: 12, label: 'Jaehrlich' }),
+  Object.freeze({ months: 3, label: 'Vierteljährlich' }),
+  Object.freeze({ months: 12, label: 'Jährlich' }),
 ]);
 
 /**
@@ -37,7 +37,7 @@ export const RECURRENCE_INTERVALS = Object.freeze([
 export function monthlyReserveCents(amountCents, intervalMonths = 1, annualExtraCents = 0) {
   integer(amountCents, 'Betrag', { min: 1 });
   validateInterval(intervalMonths);
-  integer(annualExtraCents, 'Jaehrlicher Zusatzbetrag');
+  integer(annualExtraCents, 'Jährlicher Zusatzbetrag');
   const annualRecurring = amountCents * (12 / intervalMonths);
   if (!Number.isSafeInteger(annualRecurring + annualExtraCents)) throw new Error('Jahresbetrag zu gross');
   return ceilDivide(annualRecurring + annualExtraCents, 12);
@@ -47,7 +47,7 @@ export function normalizeRecurringPlan({ name, amountCents, intervalMonths = 1, 
   const normalizedName = text(name, 'Name');
   integer(amountCents, 'Betrag', { min: 1 });
   validateInterval(intervalMonths);
-  integer(annualExtraCents, 'Jaehrlicher Zusatzbetrag');
+  integer(annualExtraCents, 'Jährlicher Zusatzbetrag');
   integer(dayOfMonth, 'Tag', { min: 1 });
   if (dayOfMonth > 31) throw new Error('Tag muss zwischen 1 und 31 liegen');
   if (categoryId !== null) integer(categoryId, 'Kategorie', { min: 1 });
@@ -117,8 +117,8 @@ export function calculateSettlement({ amountCents, payerId, memberIds, mode = 'e
     owed = allocateByWeights(amountCents, ids, ids.map(id => shares[id]));
   }
   if (mode === 'amounts') {
-    const keys = objectShares(shares, ids, 'Individuelle Betraege');
-    if (keys.some(id => !Number.isSafeInteger(shares[id]) || shares[id] < 0) || keys.reduce((sum, id) => sum + shares[id], 0) !== amountCents) throw new Error('Individuelle Betraege muessen die Ausgabe ergeben');
+    const keys = objectShares(shares, ids, 'Individuelle Beträge');
+    if (keys.some(id => !Number.isSafeInteger(shares[id]) || shares[id] < 0) || keys.reduce((sum, id) => sum + shares[id], 0) !== amountCents) throw new Error('Individuelle Beträge müssen die Ausgabe ergeben');
     owed = Object.fromEntries(ids.map(id => [id, shares[id]]));
   }
   const paid = Object.fromEntries(ids.map(id => [id, id === payerId ? amountCents : 0]));
@@ -144,9 +144,9 @@ export function summarizePetPlans(pets = []) {
   const normalized = pets.map(pet => {
     const name = text(pet.name, 'Haustiername', 80);
     const monthlyCents = integer(pet.monthlyCents || 0, 'Monatliche Tierkosten');
-    const quarterlyCents = integer(pet.quarterlyCents || 0, 'Vierteljaehrliche Tierkosten');
-    const yearlyCents = integer(pet.yearlyCents || 0, 'Jaehrliche Tierkosten');
-    const annualExtraCents = integer(pet.annualExtraCents || 0, 'Jaehrlicher Zusatzbetrag');
+    const quarterlyCents = integer(pet.quarterlyCents || 0, 'Vierteljährliche Tierkosten');
+    const yearlyCents = integer(pet.yearlyCents || 0, 'Jährliche Tierkosten');
+    const annualExtraCents = integer(pet.annualExtraCents || 0, 'Jährlicher Zusatzbetrag');
     const annualCents = monthlyCents * 12 + quarterlyCents * 4 + yearlyCents + annualExtraCents;
     return Object.freeze({ name, monthlyCents, quarterlyCents, yearlyCents, annualExtraCents, annualCents, monthlyReserveCents: ceilDivide(annualCents, 12) });
   });
@@ -157,9 +157,9 @@ export function forecastScenario({ startingBalanceCents, monthlyIncomeCents, mon
   integer(startingBalanceCents, 'Startsaldo');
   integer(monthlyIncomeCents, 'Monatliche Einnahmen');
   integer(monthlyExpenseCents, 'Monatliche Ausgaben');
-  integer(monthlyReserveCents, 'Monatliche Ruecklagen');
+  integer(monthlyReserveCents, 'Monatliche Rücklagen');
   integer(months, 'Monate', { min: 1 });
-  integer(annualGrowthBps, 'Jaehrliche Veraenderung', { min: -10000 });
+  integer(annualGrowthBps, 'Jährliche Veränderung', { min: -10000 });
   if (months > 600 || annualGrowthBps > 100000 || !Number.isSafeInteger(startingBalanceCents + monthlyIncomeCents - monthlyExpenseCents - monthlyReserveCents)) throw new Error('Szenario ungueltig');
   let balance = startingBalanceCents;
   const rows = [];
@@ -177,7 +177,7 @@ export function summarizeMonthlyTrends(entries = []) {
   if (!Array.isArray(entries)) throw new Error('Buchungen muessen eine Liste sein');
   const grouped = new Map();
   for (const entry of entries) {
-    if (!entry || typeof entry.booked_on !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(entry.booked_on) || !['income', 'expense'].includes(entry.kind) || !Number.isSafeInteger(entry.amount_cents) || entry.amount_cents < 0) throw new Error('Buchung fuer Trend ungueltig');
+    if (!entry || typeof entry.booked_on !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(entry.booked_on) || !['income', 'expense'].includes(entry.kind) || !Number.isSafeInteger(entry.amount_cents) || entry.amount_cents < 0) throw new Error('Buchung für Trend ungültig');
     const key = entry.booked_on.slice(0, 7);
     const row = grouped.get(key) || { month: key, incomeCents: 0, expenseCents: 0, entries: 0 };
     row[entry.kind === 'income' ? 'incomeCents' : 'expenseCents'] += entry.amount_cents;
@@ -199,4 +199,75 @@ export function summarizePlanActual({ actualIncomeCents = 0, actualExpenseCents 
   integer(plannedOnlyCents, 'Noch nicht gebuchte Planwerte');
   const availableCents = actualIncomeCents - actualExpenseCents - plannedOnlyCents;
   return Object.freeze({ actualIncomeCents, actualExpenseCents, plannedOnlyCents, availableCents, hasShortfall: availableCents < 0 });
+}
+
+function planKey(value) {
+  return value === undefined || value === null ? null : String(value);
+}
+
+function comparableText(value) {
+  return typeof value === 'string' ? value.normalize('NFKC').trim().replace(/\s+/g, ' ').toLocaleLowerCase('de-DE') : '';
+}
+
+/**
+ * Reconciles booked expenses with recurring plans without mutating either
+ * collection. Only an explicit plan id or an exact name/amount/month match is
+ * accepted automatically. Same-amount entries with a different description
+ * remain visible as possible duplicates and therefore cannot reduce the
+ * planned amount silently.
+ */
+export function reconcileRecurringPlanActuals({ plans = [], entries = [], month = new Date().toISOString().slice(0, 7) } = {}) {
+  if (!Array.isArray(plans) || !Array.isArray(entries)) throw new Error('Kostenplaene und Buchungen muessen Listen sein');
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) throw new Error('Monat für Kostenabgleich ungültig');
+  const normalizedPlans = plans.map((plan, index) => ({
+    id: planKey(plan?.id ?? plan?.recurringPlanId) || `plan-${index + 1}`,
+    ...normalizeRecurringPlan(plan),
+  }));
+  const currentExpenses = entries.filter(entry => {
+    if (!entry || entry.kind !== 'expense' || entry.booked_on?.slice(0, 7) !== month) return false;
+    if (typeof entry.booked_on !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(entry.booked_on)) throw new Error('Buchungsdatum für Kostenabgleich ungültig');
+    integer(entry.amount_cents, 'Buchungsbetrag', { min: 0 });
+    return true;
+  });
+  const unused = new Set(currentExpenses.map((_, index) => index));
+  const matched = [];
+  const possibleDuplicates = [];
+  const exactPlanId = entry => planKey(entry?.recurringPlanId ?? entry?.recurring_plan_id ?? entry?.fixedId ?? entry?.fixed_id);
+
+  for (const plan of normalizedPlans) {
+    const explicitIndex = currentExpenses.findIndex((entry, index) => unused.has(index) && exactPlanId(entry) === plan.id && entry.amount_cents === plan.amountCents);
+    const name = comparableText(plan.name);
+    const namedIndex = currentExpenses.findIndex((entry, index) => unused.has(index) && comparableText(entry.description ?? entry.merchant) === name && entry.amount_cents === plan.amountCents);
+    const matchIndex = explicitIndex >= 0 ? explicitIndex : namedIndex;
+    if (matchIndex >= 0) {
+      const entry = currentExpenses[matchIndex];
+      unused.delete(matchIndex);
+      matched.push(Object.freeze({
+        planId: plan.id,
+        entryId: entry.id ?? null,
+        method: explicitIndex >= 0 ? 'explicit-plan-id' : 'exact-name-and-amount',
+        actualCents: entry.amount_cents,
+        reservedCents: Math.min(plan.monthlyReserveCents, entry.amount_cents),
+      }));
+      continue;
+    }
+    const sameAmount = currentExpenses.filter((entry, index) => unused.has(index) && entry.amount_cents === plan.amountCents);
+    const sameName = currentExpenses.filter((entry, index) => unused.has(index) && comparableText(entry.description ?? entry.merchant) === name);
+    if (sameAmount.length || sameName.length) possibleDuplicates.push(Object.freeze({
+      planId: plan.id,
+      entryIds: Object.freeze([...new Set([...sameAmount, ...sameName].map(entry => entry.id ?? null))]),
+      reason: sameName.length ? 'name-matches-but-amount-differs' : 'amount-matches-but-plan-not-confirmed',
+    }));
+  }
+
+  const matchedReserveCents = matched.reduce((sum, item) => sum + item.reservedCents, 0);
+  const monthlyPlanCents = normalizedPlans.reduce((sum, plan) => sum + plan.monthlyReserveCents, 0);
+  return Object.freeze({
+    month,
+    monthlyPlanCents,
+    matchedReserveCents,
+    plannedOnlyCents: monthlyPlanCents - matchedReserveCents,
+    matched: Object.freeze(matched),
+    possibleDuplicates: Object.freeze(possibleDuplicates),
+  });
 }

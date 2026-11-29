@@ -1449,3 +1449,10 @@ Die sieben Phasen wurden gegen den aktuellen Checkout, die Tests und die Emulato
 - **PASS:** `SharedHouseholds` enthält keine nicht definierte Logout-State-Referenz mehr. `SharedFinancePanel` zeigt Mitgliederlabels statt technischer IDs und kann centgenaue Zielanteile lesbar ausgeben.
 - **PASS:** Browser-Praxistest 2/2, Gesamtregression 976/976, npm Audit 0. Die reale UI-Galerie umfasst 22 Aufnahmen; der UX-Bericht dokumentiert alle erfassten Bereiche und offenen Nachweise.
 - **PARTIAL/NOT_RUN:** Die vollständige konkurrierende Zwei-AVD-UI-Sequenz für Konflikt, Löschsynchronisierung, Rechteentzug und Haushaltstrennung ist noch nicht als durchgängige Bedienabnahme durchgeführt. Deutsche Audio-Transkription, Kamerahardware, Dunkelmodus, iOS und reale Geräte bleiben offen.
+
+## Fortschrittsnachtrag 29.11.2026
+
+- **PASS:** `node scripts/run-full-regression.cjs` meldet 979/979. Die drei neuen Planungsfälle für eindeutige Zuordnung, mehrdeutige Beträge und jährliche Zahlungen sind enthalten.
+- **PASS:** `node scripts/run-two-user-isolated-test.cjs` meldet 11/11. Der Wrapper verwendet `DB_PATH=:memory:`, Loopback und eine bereinigte Kindprozessumgebung ohne Cloud-Secrets. Der direkte Test ohne explizite Basis wurde bewusst gesperrt, damit ein laufender AVD-Server keine Altbestände in die Abnahme mischt.
+- **PASS:** Die UI-Galerie wurde auf 27 reale Aufnahmen erweitert; der Design-/UX-Bericht und das Konzept dokumentieren die sichtbaren Probleme und drei mögliche Richtungen.
+- **BLOCKED/NOT_RUN:** UI-Konfliktprüfung, Rechteentzug, Haushaltstrennung, echte Audio-Transkription, Dunkelmodus, iOS und reale Geräte bleiben offen. Die nächste Ausführung muss neue Sitzungen verwenden und die AVD-Datenbasis von der isolierten Backend-Abnahme getrennt halten.

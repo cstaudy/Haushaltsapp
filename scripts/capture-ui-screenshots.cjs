@@ -156,10 +156,17 @@ async function main() {
     await new Promise(resolve => server.close(resolve));
     fs.rmSync(profile, { recursive: true, force: true });
   }
-  for (const android of [
+  const androidLabels = new Map([
+    ['android-overview-smartphone.png', 'Android · Startseite · synthetische Finanzübersicht'],
+    ['android-accounts-smartphone.png', 'Android · Konten · synthetische Kontenübersicht'],
+    ['android-analysis-smartphone.png', 'Android · Analyse · synthetische Ausgabenübersicht'],
+    ['android-fixed-smartphone.png', 'Android · Fixkosten · synthetische Planung'],
+    ['android-more-smartphone.png', 'Android · Mehr · weitere Funktionen'],
     ['android-planning-smartphone.png', 'Android · Planung & Rechner · synthetischer Ist/Plan-Nachweis'],
     ['android-shared-household-smartphone.png', 'Android · Gemeinsamer Haushalt · Einladung und Cloud-Testansicht'],
-  ]) {
+  ]);
+  for (const fileName of [...androidLabels.keys()].sort()) {
+    const android = [fileName, androidLabels.get(fileName)];
     const androidPath = path.join(output, android[0]);
     if (fs.existsSync(androidPath)) shots.push({ name: path.basename(android[0], '.png'), label: android[1], file: path.relative(root, androidPath).replace(/\\/g, '/') });
   }

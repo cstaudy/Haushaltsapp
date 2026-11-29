@@ -950,3 +950,9 @@ Die Design-/UX-Folgephase bleibt als eigener Masterplan-Schritt vorgemerkt. Bis 
 Die dauerhafte Freigabe gilt weiterhin für unabhängige Arbeiten innerhalb der bestehenden Sicherheitsgrenzen; eine erneute Zwischenfreigabe ist nicht erforderlich. Der aktuelle Schwerpunkt ist die fachliche und praktische Abnahme gemeinsamer Haushalte. Der frisch reproduzierbare synthetische Backend-/Transportlauf steht bei 11/11 PASS. Die Android-UI-Nachweise sind Teilnachweise für Einladung/Annahme, gemeinsamen Haushalt, Offline-Outbox/Wiederanlauf und Planung; sie werden nicht als vollständige Zwei-AVD-Abnahme aller Konflikt- und Rechtefolgen überinterpretiert.
 
 Die Design-/UX-Vorbereitung darf parallel dokumentiert werden, ersetzt aber keine fehlenden Funktionsnachweise. Die Galerie und der UX-Bericht sind deshalb vorbereitet, ohne eine umfassende optische Neugestaltung vorzunehmen. Dunkelmodus, iOS, reale Geräte, echte Audioaufnahme und produktive Cloud-Aktivierung bleiben ausdrücklich `NOT_RUN` bzw. außerhalb der Freigabe.
+
+## Autonomer Fortschritt 29.11.2026
+
+Die funktionale Bearbeitung wird mit einem fachlichen Plan/Ist-Abgleich fortgesetzt. Wiederkehrende Pläne werden nur dann automatisch einer tatsächlichen Buchung zugeordnet, wenn die Zuordnung eindeutig ist; mehrdeutige Beträge bleiben sichtbar und werden nicht stillschweigend verrechnet. Der reproduzierbare Zwei-Nutzer-Backend-Nachweis läuft jetzt ausschließlich in einer frischen In-Memory-Testumgebung.
+
+Die Design- und UX-Folgephase ist verbindlich vorbereitet, aber noch nicht als irreversible Neugestaltung freigegeben. Informationsarchitektur, Design-Tokens, Sprache, Barrierefreiheit und Varianten sind dokumentiert. Die nächste funktionale Priorität bleibt die vollständige Zwei-AVD-Bedienabnahme der offenen Synchronisations- und Berechtigungsfolgen; iOS, Dunkelmodus und echte Audioaufnahme werden nicht als erledigt markiert.

@@ -3,7 +3,7 @@ const SAFE_HOUSEHOLD = /^[1-9]\d*$/;
 
 function requireHousehold(value) {
   const normalized = String(value);
-  if (!SAFE_HOUSEHOLD.test(normalized)) throw new Error('Haushalt fÃ¼r Dateibridge ungÃ¼ltig');
+  if (!SAFE_HOUSEHOLD.test(normalized)) throw new Error('Haushalt für Dateibridge ungültig');
   return normalized;
 }
 
@@ -13,7 +13,7 @@ function requireRoot(value) {
 }
 
 function fileNameFor(uri, root, household) {
-  if (typeof uri !== 'string' || !uri.startsWith(root)) throw new Error('Dateizugriff auÃŸerhalb des Belegverzeichnisses');
+  if (typeof uri !== 'string' || !uri.startsWith(root)) throw new Error('Dateizugriff außerhalb des Belegverzeichnisses');
   const relative = uri.slice(root.length);
   if (relative.includes('/') || relative.includes('\\') || relative.includes('..') || !RECEIPT_NAME.test(relative) || !relative.startsWith(`${household}_`)) throw new Error('Unsicherer Dokumentpfad');
   return relative;

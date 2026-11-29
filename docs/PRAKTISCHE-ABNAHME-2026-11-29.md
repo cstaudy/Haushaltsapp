@@ -89,3 +89,11 @@ Der aktuelle Nachweis praezisiert die historische Statuszeile oben:
 - **FAIL:** Kein Fehler im aktuellen Lauf.
 - **BLOCKED:** Keine unabhaengige lokale Codeaufgabe; reale iOS-Ausfuehrung ist unter Windows ohne Apple-Toolchain nicht moeglich.
 - **NOT_RUN:** Vollstaendige Zwei-AVD-UI-Sequenz fuer konkurrierende Aenderungen, Loeschsynchronisierung, Rechteentzug und Trennung; echte Audioaufnahme, Kamera, Dunkelmodus, reale Geraete, iOS und produktiver Betrieb.
+
+## Nachtrag 29.11.2026
+
+- **PASS:** Gesamtregression 979/979, neue Planungsfachtests 8/8, Browser-Praxistest 2/2, Backend- und Mobile-Audit jeweils 0 vulnerabilities, Expo Doctor 20/20.
+- **PASS:** `node scripts/run-two-user-isolated-test.cjs` besteht 11/11 in einer neuen Loopback-/In-Memory-Umgebung. Ein nicht isolierter Aufruf gegen den bereits verwendeten AVD-Server wurde als Altbestandsfehler erkannt und durch einen expliziten Isolation-Gate aus dem gültigen Nachweis entfernt.
+- **PASS:** 27 reale Galerieaufnahmen (20 Browser, 7 Android) und der Design-/UX-Befund wurden aktualisiert. Alle Aufnahmen verwenden synthetische Daten; Dunkelmodus ist im vorhandenen Produktstand nicht verfügbar.
+- **BLOCKED:** Eine vollständige konkurrierende Zwei-AVD-Bediensequenz für Konfliktprüfung, Rechteentzug und Haushaltstrennung bleibt wegen des instabilen/abgelaufenen UI-Testzustands offen. Die serverseitigen Vertragsprüfungen sind davon getrennt und bestehen isoliert.
+- **NOT_RUN:** Echte deutsche Audioaufnahme, Kamerahardware, iOS/Apple-Hardware, Dunkelmodus und reale Geräte.
