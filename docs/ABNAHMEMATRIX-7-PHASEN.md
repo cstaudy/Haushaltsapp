@@ -95,3 +95,30 @@ Dieser Nachtrag ueberstimmt die historischen Summen und Einzelbewertungen weiter
 **BLOCKED:** Browser-Realbedienung mangels separater autorisierter Browserinstanz/Playwright-Laufzeit.
 
 **NOT_RUN:** iOS/echte Geraete, echte OCR/Spracheingabe, Picker-Realbetrieb und produktive Aktivierung.
+
+## Aktuelle Evidenzkorrektur 29.11.2026
+
+Dieser Nachtrag überschreibt für die genannten Nachweise die älteren Einträge weiter oben. Nicht genannte Anforderungen behalten ihren bisherigen Status. Die vollständige Ausführung ist in `docs/PRAKTISCHE-ABNAHME-2026-11-29.md` beschrieben.
+
+| Phase / Anforderung | Implementierungsstatus | Automatisiert getestet | Im Browser getestet | Im Android-Emulator getestet | Auf realem Gerät getestet | Abnahmebereit | Aktueller Nachweis / offene Lücke |
+|---|---|---|---|---|---|---|---|
+| 4.1 Einnahmen und Buchungen | Implementiert | PASS | PASS (isolierte Edge-Instanz) | Teilweise | NOT_RUN | Nein | Synthetische Buchung und Persistenz praktisch geprüft; vollständige native Finanzabnahme offen. |
+| 4.2 Fixkosten, Abonnements und Kredite | Teilweise implementiert | PASS | Teilweise | Teilweise | NOT_RUN | Nein | Fixkosten und Jahresplan im Browser praktisch geprüft; vollständige Kredit-/Plan-Ist-Abnahme offen. |
+| 4.3 Quartals-/Jahreskosten und Monatsrücklagen | Implementiert | PASS | PASS (Jahresplan) | Teilweise | NOT_RUN | Nein | Jahresintervall und Fälligkeitsdaten praktisch geprüft; native Monatsrücklagenabnahme offen. |
+| 4.4 Variable Budgets | Implementiert | PASS | PASS (Budgetfeld) | Teilweise | NOT_RUN | Nein | Synthetische Budgetänderung und Persistenz praktisch geprüft. |
+| 4.7 Sparziele und Rücklagen | Teilweise implementiert | PASS | PASS (Zieltermin und Bestätigung) | Teilweise | NOT_RUN | Nein | Zieltermin und lokale Anzeige praktisch geprüft; gemeinsame Synchronisierung offen. |
+| 5.1 Beleg- und Dokumentenarchiv | Implementiert | PASS | PASS (lokaler Import) | PASS | NOT_RUN | Nein | PDF und PNG über echten Android-Picker gespeichert und byte-/hashgleich verifiziert; Browserarchiv ohne produktiven Backendbetrieb. |
+| 5.2 Foto-/PDF-Erfassung | Teilweise implementiert | PASS | PASS (synthetische Dateien) | PASS (PDF/PNG-Picker) | NOT_RUN | Nein | Picker- und lokale Speicherpfade PASS; Kamerahardware und vollständige Geräteabnahme offen. |
+| 5.3 Dokumentmetadaten | Implementiert | PASS | Teilweise | PASS | NOT_RUN | Nein | Typ, Datum, Betrag, Kategorie, Gegenpartei, OCR-Status und tatsächliche Datei-Hashwerte praktisch geprüft. |
+| 5.9 Texterkennung | Implementiert | PASS | NOT_RUN | PASS | NOT_RUN | Nein | Native ML-Kit-OCR erkannte synthetische Angaben; Übernahme erfolgte erst nach ausdrücklicher Bestätigung. |
+| 5.10 Spracheingabe | Teilweise implementiert | PASS | NOT_RUN | Teilweise | NOT_RUN | Nein | Deutsches Offline-Modell installiert, On-Device-Recognizer gestartet/beendet; echte Audio-Transkription mangels Audioquelle NOT_RUN. |
+| 6.1 Navigation und Kernbedienung | Teilweise implementiert | PASS | PASS (isolierte Edge-Instanz) | PASS (Picker/OCR-Dokumentpfad) | NOT_RUN | Nein | Relevante Browser- und Android-Flows bedient; vollständiger Accessibility-/Praxisrundgang offen. |
+| 2.1 Neon-Schema und Verifikationsfunktionen | Implementiert | PASS | NOT_RUN | PASS (MCP-Read-only/isolierter Nachweis) | NOT_RUN | Nein | Rollen-, Funktions-, Trigger- und Zustandsabfrage sowie aktueller direkter verschlüsselter Upload-/Restore-E2E PASS; keine automatische Löschung. |
+| 2.10 Zwei-Geräte-Sync und Rechte | Teilweise implementiert | PASS | NOT_RUN | Teilweise | NOT_RUN | Nein | Zwei AVDs online und frühere Restore-Nachweise vorhanden; vollständiger konkurrierender Offline-/Lösch-/Rechteentzug-UI-Lauf bleibt offen. |
+
+### Aktuelle zusammengefasste Gates
+
+- **PASS:** 976/976 Regression, Browser 2/2, Android PDF-/PNG-Import und OCR-Bestätigung, SHA-256-/Bytevergleich, direkter Neon-E2E, Neon-SQL-Read-only-Prüfung, npm Audit 0, Expo Doctor 20/20.
+- **FAIL:** kein Fehler im aktuellen Lauf.
+- **BLOCKED:** vollständiger Zwei-Nutzer-Offline-/Konflikt-/Lösch-/Rechteentzug-UI-Lauf sowie reale iOS-Abnahme wegen fehlender externer Plattformnachweise.
+- **NOT_RUN:** echte Sprachaufnahme, Kamerahardware, reale Geräte, iOS, vollständiger Zwei-Nutzer-Offline-/Konflikt-/Lösch-/Rechteentzug-UI-Lauf und produktiver Betrieb.

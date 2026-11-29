@@ -1432,3 +1432,12 @@ Die sieben Phasen wurden gegen den aktuellen Checkout, die Tests und die Emulato
 - **PASS:** Expo Doctor 20/20 nach dokumentierter Ausnahme fuer die als New-Architecture-untested markierte, lokal isolierte ML-Kit-OCR-Abhaengigkeit.
 - **PARTIAL/NOT_RUN:** Der vollstaendige Zwei-Nutzer-Offline-/Konflikt-/Loesch-/Rechteentzug-UI-Lauf, praktische Foto-/PDF-Auswahl, reale OCR-Transkription und erfolgreiche deutsche Offline-Spracheingabe sind noch nicht abgenommen. Der Android-Recognizer meldet auf dem AVD ein fehlendes deutsches Offline-Modell.
 - **BLOCKED:** Browser-Realbedienung ist wegen fehlender separater autorisierter Browserinstanz/Playwright-Laufzeit blockiert. iOS-Ausfuehrung bleibt unter Windows ohne Xcode/Apple-Geraet `NOT_RUN`.
+
+## Fortschreibung 29.11.2026 - praktische Browser-/Android-Abnahme
+
+- **PASS:** Die separate Edge-/Playwright-Instanz mit temporärem Profil prüft Browser-Navigation, Konto, Buchung, Fixkosten, Jahresplan, Budget, Sparziel, lokale Datei-Vorschau und Bestätigungsdialog reproduzierbar mit 2/2 Fällen.
+- **PASS:** Der echte Android-Picker importiert synthetische PDF- und PNG-Dateien. Die gespeicherten Dateien sind bytegleich und ihre SHA-256-Prüfsummen stimmen mit den Ausgangsdateien überein. Die native ML-Kit-OCR erkennt einen synthetischen Händler, Betrag und Termin und übernimmt die Werte erst nach Bestätigung.
+- **PARTIAL/NOT_RUN:** Das deutsche Offline-Sprachmodell ist installiert und der On-Device-Recognizer startet; ohne Audioquelle ist die Transkription nicht ausgeführt. Kamerahardware, reale Geräte und iOS bleiben offen.
+- **PASS:** Backend- und Mobile-Audit melden 0 vulnerabilities; Expo Doctor besteht 20/20. `node scripts/run-full-regression.cjs` meldet 976/976 PASS.
+- **PASS:** Der aktuelle direkte Neon-E2E lief nach gezieltem CLI-Refresh der bestehenden Credential und des Rollenpassworts mit Exit-Code 0; TLS, verschlüsselter Upload/Download, Entschlüsselung, Restore und Benutzertrennung sind PASS. Keine automatische Löschung wurde ausgeführt.
+- **Nächster autonomer Schwerpunkt:** Zwei-Nutzer-Offlinesynchronisierung einschließlich konkurrierender UI-Änderungen, Löschsynchronisierung und Rechteentzug fachlich abschließen und danach mit zwei AVDs abnehmen. Die Design-/UX-Phase startet erst nach diesem Gate; bis dahin keine umfassende optische Neugestaltung.

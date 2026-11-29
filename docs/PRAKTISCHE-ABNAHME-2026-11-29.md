@@ -1,0 +1,75 @@
+# Praktische Abnahme - 29.11.2026
+
+Dieser Nachweis trennt lokale Praxispruefungen, Neon-Read-only-Pruefungen und nicht ausgefuehrte externe Abnahmen. Es wurden ausschliesslich synthetische Daten verwendet.
+
+## Browser
+
+`scripts/browser-practical-test.cjs` startet eine eigene temporaere Edge-Instanz mit einem neuen Profil und einem lokalen Repository-Server. Bestehende Browserprofile werden nicht geoeffnet. Playwright wird nur aus dem temporaeren Runner geladen.
+
+Reproduzierbarer Aufruf:
+
+```powershell
+$runner = Join-Path $env:TEMP 'haushaltsapp-playwright-runner'
+$env:NODE_PATH = Join-Path $runner 'node_modules'
+node scripts/browser-practical-test.cjs
+Remove-Item Env:NODE_PATH -ErrorAction SilentlyContinue
+```
+
+Ergebnis: **PASS 2/2**. Geprueft wurden Navigation, Konto, Buchung, Fixkosten, Jahresplan, Budget, Sparziel, synthetischer Foto-/PDF-Import, lokale Persistenz und die Bestaetigungspruefung.
+
+## Android-Dateien und OCR
+
+Beide AVDs `emulator-5554` und `emulator-5556` waren online und hatten die Debug-App installiert. Der echte Android-Dokumenten-Picker zeigte die synthetischen Dateien aus einem temporaeren Download-Ordner.
+
+- Synthetische PDF: **14 Bytes**, gespeicherte App-Datei bytegleich, SHA-256 `f246a0043abad99c6fe9964c6dbd54b20a506bdd2720b0bf7b14a21f9bc4aa61`.
+- Synthetisches OCR-PNG: **8899 Bytes**, gespeicherte App-Datei bytegleich, SHA-256 `3004658ec14fa9a74cf3cc1f82431e3ba29302c000eef78ecf46e6f67bd909e1`.
+
+Der PDF- und PNG-Pfad wurde ueber den nativen Picker ausgewaehlt und ueber "Datei dauerhaft lokal speichern" gespeichert. Die lokale ML-Kit-OCR wurde auf dem groesseren synthetischen Bild ausgefuehrt. Das Ergebnis enthielt einen synthetischen Haendler, Betrag und Datum und wurde erst nach der ausdruecklichen Schaltflaeche "UEBERNEHMEN" in die Metadatenfelder uebernommen. Die native Pipeline meldete einen erfolgreichen lokalen Vision-Kit-Lauf. Ein absichtlich zu kleines 1x1-Pixel-Bild wurde fail-closed mit der Mindestgroessenpruefung abgewiesen.
+
+## Spracheingabe
+
+Das deutsche Android-On-Device-Sprachmodell wurde ueber den Systemdialog installiert. Der Recognizer startete anschliessend mit `de-DE` und wurde wieder beendet. Ohne eine Audioquelle meldete Android erwartungsgemaess `no-speech`; eine echte Transkription und die anschliessende Buchungsbestaetigung sind daher **NOT_RUN**, nicht PASS.
+
+## Neon-Read-only-Pruefung und E2E
+
+Der autorisierte Neon-MCP bestaetigte erneut ausschliesslich den Zielbranch `green-rice-05247782` / `dev-cloud-storage` (`br-quiet-base-bgggo9zw`) und die Datenbank `haushaltsapp`:
+
+- Branchzustand `ready`, direkter Testbranch; keine Aenderung an anderen Projekten.
+- `haushaltsapp_cloud_backend`: kein Superuser, kein CREATEDB/CREATEROLE, kein BYPASSRLS, Login ueber Passwort.
+- `backup_manifest_sha256`, Legacy-Variante und `complete_backup` sind `SECURITY DEFINER` und fuer die Runtime-Rolle ausfuehrbar.
+- Drei aktive Immutability-Trigger fuer Backup-Sets, Backup-Parts und Backup-Dateien.
+- Vorhandener Neon-Zustand: 8 vollstaendige Backup-Saetze mit 13 Parts und 12111 registrierten Bytes; 12 unvollstaendige Saetze ohne Parts. Es erfolgte keine Loeschung.
+
+Der lokale Neon-CLI-Befehl ist nicht im PATH installiert; der vorgesehene `npx neon@latest`-Aufruf konnte jedoch die bereits autorisierte lokale CLI-Sitzung verwenden. Die bestehende branchgebundene Credential-ID wurde einmal in-place erneuert, das Passwort der bestehenden Backend-Rolle einmal gezielt aktualisiert und anschliessend nur der veraltete Storage-Secret-Wert derselben Credential-ID neu abgerufen. Es wurde kein zusaetzlicher Schluessel angelegt. Werte wurden ausschliesslich im lokalen Prozess verarbeitet und direkt im Windows Credential Manager gespeichert.
+
+Der anschliessende echte synthetische Neon-E2E lief mit Exit-Code 0. Direkter Host, TLS-Zertifikats- und Hostnamenpruefung, verschluesselter Upload, gespeicherte Bytes, SHA-256, Download, Entschluesselung, Restart-Restore und Benutzertrennung wurden geprueft. Ergebnis: **PASS**, `objects=4`; keine automatische Loeschung.
+
+Die anschliessende schreibfreie MCP-Kontrolle sah 9 vollstaendige Backup-Saetze mit 15 Parts und 12609 registrierten Bytes sowie 13 unvollstaendige Saetze ohne Parts. Der neue Lauf liess alle Testobjekte bestehen.
+
+## Qualitaetsgates
+
+- Zentrale Regression: **976/976 PASS**, Exit-Code 0.
+- Isolierter Browserlauf: **2/2 PASS**.
+- Backend- und Mobile-`npm audit --omit=dev --audit-level=high`: **0 vulnerabilities**.
+- Expo Doctor: **20/20 PASS**.
+- `start-neon-cloud-test.ps1 -ValidateOnly`: **PASS**, ohne Netzwerk und ohne Zugangsdaten.
+- Node-Syntaxpruefung, PowerShell-Validierung und `git diff --check`: **PASS**.
+- Secret-Scan: **PASS**. Die einzigen Treffer sind explizite synthetische Platzhalter in Testquellen; keine echten Zugangsdaten wurden gefunden.
+
+## Status
+
+### PASS
+
+Lokale Regression, Browser-Praxis, Android-Picker, lokale OCR mit Bestaetigungs-Gate, Datei-Byte-/Hashvergleich, aktueller direkter Neon-E2E, Neon-SQL-Read-only-Pruefung, Audits und statische Sicherheitsgates.
+
+### FAIL
+
+Keine Fehler im ausgefuehrten Lauf.
+
+### BLOCKED
+
+Vollstaendiger Zwei-Nutzer-Offline-/Konflikt-/Loesch-/Rechteentzug-UI-Lauf und reale iOS-Abnahme bleiben durch fehlende externe Plattformnachweise offen.
+
+### NOT_RUN
+
+Echte Sprachaufnahme, Kamerahardware, reales Android-/iOS-Geraet, iOS unter Windows und produktive Betriebsabnahme. Cloud bleibt standardmaessig deaktiviert.

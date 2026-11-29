@@ -4,6 +4,8 @@ param(
     [switch]$ImportSecretStore,
     [switch]$ImportSecretStoreFromPipe,
     [switch]$ProvisionFromNeonCli,
+    [switch]$RefreshBackendPassword,
+    [switch]$RefreshStorageCredential,
     [switch]$StartMobileCloudBackend
 )
 
@@ -125,6 +127,15 @@ public static class HaushaltsappWindowsCredential {
     [DllImport("advapi32.dll", SetLastError = true)]
     public static extern void CredFree(IntPtr credential);
 
+    [DllImport("kernel32.dll", SetLastError = true)]
+    public static extern IntPtr GetStdHandle(Int32 standardHandle);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    public static extern bool GetConsoleMode(IntPtr consoleHandle, out UInt32 mode);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    public static extern bool SetConsoleMode(IntPtr consoleHandle, UInt32 mode);
+
     public static string ReadValue(string target) {
         IntPtr credentialPointer;
         if (!CredRead(target, 1, 0, out credentialPointer)) return null;
@@ -179,6 +190,36 @@ function Read-WindowsCredentialValue {
     return [HaushaltsappWindowsCredential]::ReadValue($Target)
 }
 
+function Disable-ConsoleInputEcho {
+    # The pipe path is intended for an already-authorized local process. When
+    # that process is attached to a Windows console/PTY, disable echo before
+    # reading the three lines and return enough state for exact restoration.
+    try {
+        $handle = [HaushaltsappWindowsCredential]::GetStdHandle(-10)
+        [UInt32]$mode = 0
+        if ($handle -eq [IntPtr]::Zero -or -not [HaushaltsappWindowsCredential]::GetConsoleMode($handle, [ref]$mode)) {
+            return $null
+        }
+        $echoFlag = [UInt32]4
+        $disabledMode = [UInt32]($mode -band ([UInt32](-bnot $echoFlag)))
+        if (-not [HaushaltsappWindowsCredential]::SetConsoleMode($handle, $disabledMode)) {
+            return $null
+        }
+        return [pscustomobject]@{ Handle = $handle; Mode = $mode }
+    }
+    catch {
+        # A non-console stdin (for example a secure inherited pipe) needs no
+        # console-mode change and remains a valid handoff path.
+        return $null
+    }
+}
+
+function Restore-ConsoleInputEcho {
+    param([AllowNull()][object]$State)
+    if ($null -eq $State) { return }
+    try { [void][HaushaltsappWindowsCredential]::SetConsoleMode($State.Handle, [UInt32]$State.Mode) } catch { }
+}
+
 function Read-ProtectedCredentialsFromStore {
     $values = @{
         BackendPassword = Read-WindowsCredentialValue $credentialTargets.BackendPassword
@@ -217,6 +258,7 @@ function Import-ProtectedCredentialsFromPipe {
     # three values through stdin. They are never command arguments, files, Git,
     # or console output. The public/manual path remains Read-Host -AsSecureString.
     $values = @()
+    $consoleState = Disable-ConsoleInputEcho
     try {
         for ($index = 0; $index -lt 3; $index++) {
             $line = [Console]::In.ReadLine()
@@ -230,6 +272,8 @@ function Import-ProtectedCredentialsFromPipe {
         Write-WindowsCredentialValue $credentialTargets.StorageSecretAccessKey $values[2]
     }
     finally {
+        Restore-ConsoleInputEcho $consoleState
+        $consoleState = $null
         for ($index = 0; $index -lt $values.Count; $index++) { $values[$index] = $null }
         $values = $null
     }
@@ -360,6 +404,10 @@ function Get-JsonProperty {
 }
 
 function Provision-FromNeonCli {
+    param(
+        [switch]$RefreshBackendPassword,
+        [switch]$RefreshStorageCredential
+    )
     Initialize-WindowsCredentialApi
     $existingBackendPassword = Read-WindowsCredentialValue $credentialTargets.BackendPassword
     $existingAccessKey = Read-WindowsCredentialValue $credentialTargets.StorageAccessKeyId
@@ -411,7 +459,7 @@ function Provision-FromNeonCli {
     $accessKey = $existingAccessKey
     $secretKey = $existingSecretKey
     $storageWasRevealed = $false
-    if ([string]::IsNullOrEmpty($existingBackendPassword)) {
+    if ($RefreshBackendPassword -or [string]::IsNullOrEmpty($existingBackendPassword)) {
         $resetResult = Invoke-NeonCliJson @(
             '--yes', 'neon@latest', '--no-analytics', '-o', 'json',
             'roles', 'reset-password', $expectedRole,
@@ -423,7 +471,8 @@ function Provision-FromNeonCli {
         if ([string]::IsNullOrEmpty($newPassword)) { Fail-Safely 'Die Neon CLI lieferte kein Rollenpasswort zurück.' }
         $passwordWasReset = $true
     }
-    if ([string]::IsNullOrEmpty($existingAccessKey) -or
+    if ($RefreshStorageCredential -or
+        [string]::IsNullOrEmpty($existingAccessKey) -or
         $existingAccessKey -ne $selectedTokenId -or
         [string]::IsNullOrEmpty($existingSecretKey)) {
         $revealed = Invoke-NeonCliJson @(
@@ -527,7 +576,7 @@ try {
     }
 
     if ($ProvisionFromNeonCli) {
-        Provision-FromNeonCli
+        Provision-FromNeonCli -RefreshBackendPassword:$RefreshBackendPassword -RefreshStorageCredential:$RefreshStorageCredential
         exit 0
     }
 

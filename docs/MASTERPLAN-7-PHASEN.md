@@ -933,3 +933,14 @@ Dokumentimporte schreiben jetzt den SHA-256-Hash der kopierten Bytes in die loka
 - PASS: Der gemeinsame Testcollector umfasst 966/966 Tests; Expo Doctor 20/20, Backend- und Mobile-Lockfile-Audits 0 vulnerabilities, statische Render-/PWA-/Phase-1-Pruefungen und der Render-Build-Check bestehen.
 - NOT_RUN: echter Browser-Realbetrieb, reale iOS-/Android-Geraete, vollstaendiger Zwei-Nutzer-Offline-Sync und produktiver Betrieb.
 - BLOCKED: kein unabhaengiger Code- oder Testschritt; offene Nachweise erfordern externe Geraete/Apple-Toolchain oder eine nicht erteilte Produktivfreigabe.
+
+## Aktueller Ausführungsstand 29.11.2026
+
+Die sieben Phasen werden weiter autonom innerhalb der Sicherheitsgrenzen bearbeitet. Die verbindliche Abnahmematrix enthält den aktuellen Nachweis und überschreibt ältere Statusangaben nur dort, wo sie ausdrücklich aktualisiert wurden.
+
+- **PASS:** Zentrale Regression 976/976, separate Browser-Praxisprüfung 2/2, Android-PDF/PNG-Import mit Byte-/SHA-256-Vergleich, native OCR mit explizitem Bestätigungs-Gate, npm Audit 0 und Expo Doctor 20/20.
+- **PASS:** Neon-MCP-Read-only-Prüfung des ausschließlich freigegebenen Branches bestätigt Rollenattribute, SQL-Verifikationsfunktionen, drei Immutability-Trigger und die vorhandenen Backup-Zustände.
+- **PASS:** Direkter aktueller Neon-Upload-/Download-E2E nach gezieltem CLI-Refresh der bestehenden Credential und des Rollenpassworts: TLS, verschlüsselter Upload/Download, Entschlüsselung, Restore und Benutzertrennung bestanden; keine automatische Löschung.
+- **NOT_RUN:** echte Sprachaufnahme, Kamera, reale Geräte, iOS unter Windows, vollständiger Zwei-Nutzer-Offline-/Konflikt-/Lösch-/Rechteentzug-UI-Lauf und produktive Betriebsabnahme.
+
+Die Design-/UX-Folgephase bleibt als eigener Masterplan-Schritt vorgemerkt. Bis die wesentlichen offenen Synchronisations- und Abnahmegates geschlossen sind, werden nur funktionale, verständlich beschriftete und sicher bestätigte Ergänzungen vorgenommen; eine umfassende optische Neugestaltung und die Screenshot-Sammlung starten erst danach.

@@ -1434,3 +1434,15 @@ PASS: **886/886** lokale Regression und **20/20** gezielte Cloud-/UI-/Recovery-P
 - **PARTIAL:** Die praktische UI-Eingabe einer gemeinsamen Buchung ist noch nicht als stabiler Ende-zu-Ende-Schreibnachweis abgeschlossen; Backend-/Idempotenztests und die UI-Sichtbarkeit einer synthetischen gemeinsamen Buchung bestehen.
 - **NOT_RUN:** Bild-/PDF-Picker, echte native OCR, erfolgreiche deutsche Offline-Spracheingabe, Browser-Realbetrieb, iOS und reale Geraete. Das Test-AVD besitzt kein deutsches Offline-Sprachmodell.
 - **BLOCKED:** Keine produktive oder externe Sicherheitsfreigabe ist erforderlich fuer die offenen lokalen Codeaufgaben. Nur Browser-Realbetrieb und iOS benoetigen derzeit fehlende externe Werkzeuge/Apple-Toolchain.
+
+## Aktueller Übergabestand 29.11.2026 – Praxisprüfung und Sicherheitsstatus
+
+- **PASS:** `node scripts/run-full-regression.cjs` meldet 976/976 PASS. Der neue isolierte Browserlauf `scripts/browser-practical-test.cjs` meldet 2/2 PASS mit eigenem Edge-Profil und ausschließlich synthetischen Dateien.
+- **PASS:** Android-Picker, PDF-/PNG-Import, lokale Metadaten, tatsächliche gespeicherte Bytes und SHA-256 wurden auf `emulator-5554` geprüft. Native ML-Kit-OCR erkannte synthetische Angaben und übernahm sie erst nach ausdrücklicher Bestätigung.
+- **PARTIAL/NOT_RUN:** Das deutsche Offline-Sprachmodell ist installiert und der On-Device-Recognizer startet. Eine echte Audioaufnahme war in der Emulatorumgebung nicht verfügbar; Transkription und Sprach-Buchungsbestätigung bleiben NOT_RUN.
+- **PASS:** Backend-/Mobile-Audit 0 vulnerabilities, Expo Doctor 20/20, PowerShell-Startskript `-ValidateOnly`, Syntax- und Diff-Prüfungen bestanden. Der Secret-Scan fand ausschließlich synthetische Platzhalter in Testquellen.
+- **PASS:** Neon-MCP bestätigte den freigegebenen Branch, die eingeschränkte Backend-Rolle, vier SQL-Verifikationsfunktionen, drei aktive Immutability-Trigger und die vorhandenen Backup-Zustände read-only. Keine Testobjekte wurden gelöscht.
+- **PASS:** Der direkte aktuelle Neon-E2E lief nach gezieltem CLI-Refresh der bestehenden Credential und des Rollenpassworts mit Exit-Code 0; TLS, verschlüsselter Upload/Download, Entschlüsselung, Restore und Benutzertrennung bestanden. Es wurde kein Testobjekt automatisch gelöscht.
+- **NOT_RUN:** Vollständiger Zwei-Nutzer-Offline-/Konflikt-/Lösch-/Rechteentzug-UI-Lauf, Kamerahardware, reale Geräte, iOS unter Windows und produktive Aktivierung. Diese Punkte bleiben in der Abnahmematrix offen.
+
+Vollständige Nachweise: `docs/PRAKTISCHE-ABNAHME-2026-11-29.md`. Der nächste funktionale Schwerpunkt bleibt der Zwei-Nutzer-Sync; die umfassende Design-/UX-Phase startet erst nach Schließen der wesentlichen Produktgates.
