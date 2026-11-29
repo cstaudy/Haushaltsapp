@@ -181,6 +181,7 @@ Dieser Nachtrag aktualisiert nur die ausdrücklich genannten Nachweise. Historis
 ### Aktueller Nachweisstatus
 
 - **PASS:** 979/979 Gesamtregression, 8/8 neue Planungsfachtests, isolierter Zwei-Nutzer-Lauf 11/11, Browser-Praxistest 2/2, 27 reale Screenshot-Aufnahmen, npm Audit 0; Backend-Textmeldungen enthalten wieder korrekte deutsche Umlaute.
+- **PASS:** Der einmalige Backend-Starttimeout in `shared-finance-http.test.js` wurde auf einen dynamischen freien Loopback-Port und eine robuste Health-Wartezeit zurückgeführt. Zwei direkte Wiederholungsläufe und der anschließende Gesamtcollector bestehen.
 - **FAIL (diagnostisch, behoben):** Ein direkter Lauf ohne isolierte Datenbank gegen den bereits für die AVDs verwendeten Server lieferte vier Altbestandsfehler. Der Runner verlangt jetzt eine explizite Testbasis; der neue Wrapper verhindert diese Verfälschung und besteht 11/11.
 - **BLOCKED:** vollständige Zwei-AVD-UI-Sequenz für Konflikt, Rechteentzug und Haushaltstrennung ist noch nicht reproduzierbar abgeschlossen; eine frühere Bedienung lief in eine abgelaufene synthetische Sitzung. Das ist kein Nachweis gegen den Backend-Vertrag.
 - **NOT_RUN:** echte deutsche Audioaufnahme/Transkription, Kamerahardware, Dunkelmodus, iOS/Apple-Hardware und reale Geräte.

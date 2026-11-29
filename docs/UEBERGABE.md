@@ -1469,6 +1469,7 @@ Vollständige Nachweise: `docs/PRAKTISCHE-ABNAHME-2026-11-29.md`. Der nächste f
 
 ### Stabile UI-Szenarien und Prototypen
 
+- **PASS:** Der einmalige Backend-Starttimeout wurde untersucht und behoben: `shared-finance-http.test.js` nutzt keinen festen Port mehr und wartet robust auf den lokalen Health-Endpunkt. Zwei Wiederholungsläufe und der Gesamtcollector bestehen.
 - **PASS:** `node scripts/run-full-regression.cjs` meldet **985/985**. Der isolierte Zwei-Nutzer-Backend-Lauf bleibt **11/11 PASS**.
 - **PASS:** Die mobile Oberfläche hat deterministische IDs für die relevanten Aktionen. Die acht kurzen Szenarien sind in `scripts/android-ui-scenarios.json` beschrieben und werden mit 3/3 statischen Tests geprüft.
 - **PASS:** `docs/design-preview/index.html` ist eine bedienbare lokale Vorschau mit drei Varianten. `docs/design-preview/manifest.json` enthält sechs tatsächliche Aufnahmen; `docs/DESIGN-PROTOTYPEN-2026-11-29.md` enthält den Vergleich und die Abgrenzung.

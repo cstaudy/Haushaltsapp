@@ -100,6 +100,7 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
 
 ### Isolierte UI-Szenarien und Designprototypen
 
+- **PASS:** Die zuvor einmalig fehlgeschlagene Suite `shared-finance-http.test.js` wurde auf freien Loopback-Port und längere Startwartezeit umgestellt. Zwei direkte Wiederholungsläufe sowie der anschließende Gesamtcollector bestehen ohne den Timeout.
 - **PASS:** `node scripts/run-full-regression.cjs` meldet **985/985 PASS** (Root CJS 609, Root ESM 12, Mobile CJS 20, Mobile ESM 267, Backend 77).
 - **PASS:** Die neue Android-Szenario-Definition und die stabilen Accessibility-IDs bestehen **3/3**. Der Szenariovertrag enthält ausschließlich synthetische Testdaten und fordert den Cloud-Default `0`.
 - **PASS:** Die lokale Designvorschau rendert sechs Aufnahmen für drei Varianten. Der isolierte Edge-Interaktionslauf prüfte Variante C im Dunkelmodus, bestätigungspflichtige Erfassung und eine ein-/ausblendbare Startseitenkarte.
