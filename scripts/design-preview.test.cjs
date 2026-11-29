@@ -8,15 +8,19 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 
-test('design preview is a local synthetic, accessible three-variant prototype', () => {
+test('design preview is a local synthetic, accessible three-variant finance prototype', () => {
   const html = read('docs/design-preview/index.html');
   for (const variant of ['variant-a', 'variant-b', 'variant-c']) assert.match(html, new RegExp(variant));
-  assert.match(html, /data-testid="nav-\$\{id\}"/);
-  for (const id of ['capture-title', 'capture-amount', 'capture-save']) assert.match(html, new RegExp(`data-testid="${id}"`));
+  assert.match(html, /data-testid="nav-' \+ id/);
+  for (const id of ['capture-title', 'capture-amount', 'capture-save', 'balance-available', 'quick-booking', 'quick-receipt', 'quick-voice']) assert.match(html, new RegExp('data-testid="' + id + '"'));
   assert.match(html, /lang="de-AT"/);
   assert.match(html, /currency: 'EUR'/);
-  assert.match(html, /Cloud standardmäßig aus/);
-  assert.match(html, /Keine Netzwerkverbindung, keine echten Finanzdaten/);
+  assert.match(html, /Bestätigte Buchungen sind bereits im aktuellen Kontostand enthalten/);
+  assert.match(html, /const calculate = data/);
+  assert.match(html, /data-scope="personal"/);
+  assert.match(html, /class="text-button"/);
+  assert.doesNotMatch(html, /class="fixture-note"/);
+  assert.match(html, /keine echten Finanzdaten und keinen Netzwerkzugriff/);
   assert.match(html, /color-scheme: dark/);
 });
 
@@ -28,12 +32,20 @@ test('design preview does not contain credentials or external data sources', () 
   assert.match(html, /synthetic/);
 });
 
-test('design preview capture and gallery artifacts are present', () => {
+test('design preview capture contains all twelve real viewport/theme combinations', () => {
   assert.ok(fs.existsSync(path.join(root, 'scripts', 'capture-design-preview.cjs')));
   const manifestPath = path.join(root, 'docs', 'design-preview', 'manifest.json');
   assert.ok(fs.existsSync(manifestPath));
   const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-  assert.equal(manifest.screenshots.length, 6);
+  assert.equal(manifest.screenshots.length, 12);
   assert.deepEqual(new Set(manifest.variants), new Set(['a', 'b', 'c']));
-  for (const screenshot of manifest.screenshots) assert.ok(fs.existsSync(path.join(root, screenshot.file)), screenshot.file);
+  assert.deepEqual(new Set(manifest.screenshots.map(item => item.viewport)), new Set(['smartphone', 'desktop']));
+  assert.deepEqual(new Set(manifest.screenshots.map(item => item.theme)), new Set(['light', 'dark']));
+  for (const screenshot of manifest.screenshots) {
+    assert.ok(fs.existsSync(path.join(root, screenshot.file)), screenshot.file);
+    assert.equal(screenshot.viewportWidth, screenshot.viewport === 'smartphone' ? 390 : 1440);
+    assert.equal(screenshot.viewportHeight, screenshot.viewport === 'smartphone' ? 844 : 1000);
+    assert.equal(screenshot.breakpoint, screenshot.viewport === 'smartphone' ? 'mobile' : 'desktop');
+    assert.ok(screenshot.horizontalOverflow <= 1, screenshot.file);
+  }
 });

@@ -1,55 +1,159 @@
 {
-  "generatedAt": "2026-11-29T17:27:15.975Z",
+  "generatedAt": "2026-11-29T20:12:36.149Z",
   "source": "docs/design-preview/index.html",
-  "fixture": "synthetic-design-v1",
-  "commit": "e46ae1d",
+  "fixture": "synthetic-design-v2",
+  "commit": "local-working-tree",
   "variants": [
     "a",
     "b",
     "c"
   ],
+  "viewports": [
+    {
+      "name": "smartphone",
+      "width": 390,
+      "height": 844,
+      "breakpoint": "mobile"
+    },
+    {
+      "name": "desktop",
+      "width": 1440,
+      "height": 1000,
+      "breakpoint": "desktop"
+    }
+  ],
   "screenshots": [
+    {
+      "name": "variant-a-smartphone-light",
+      "variant": "a",
+      "theme": "light",
+      "viewport": "smartphone",
+      "viewportWidth": 390,
+      "viewportHeight": 844,
+      "breakpoint": "mobile",
+      "horizontalOverflow": 0,
+      "file": "docs/design-preview/screenshots/variant-a-smartphone-light.png"
+    },
     {
       "name": "variant-a-desktop-light",
       "variant": "a",
       "theme": "light",
       "viewport": "desktop",
+      "viewportWidth": 1440,
+      "viewportHeight": 1000,
+      "breakpoint": "desktop",
+      "horizontalOverflow": 0,
       "file": "docs/design-preview/screenshots/variant-a-desktop-light.png"
-    },
-    {
-      "name": "variant-b-desktop-light",
-      "variant": "b",
-      "theme": "light",
-      "viewport": "desktop",
-      "file": "docs/design-preview/screenshots/variant-b-desktop-light.png"
-    },
-    {
-      "name": "variant-c-desktop-light",
-      "variant": "c",
-      "theme": "light",
-      "viewport": "desktop",
-      "file": "docs/design-preview/screenshots/variant-c-desktop-light.png"
     },
     {
       "name": "variant-a-smartphone-dark",
       "variant": "a",
       "theme": "dark",
       "viewport": "smartphone",
+      "viewportWidth": 390,
+      "viewportHeight": 844,
+      "breakpoint": "mobile",
+      "horizontalOverflow": 0,
       "file": "docs/design-preview/screenshots/variant-a-smartphone-dark.png"
+    },
+    {
+      "name": "variant-a-desktop-dark",
+      "variant": "a",
+      "theme": "dark",
+      "viewport": "desktop",
+      "viewportWidth": 1440,
+      "viewportHeight": 1000,
+      "breakpoint": "desktop",
+      "horizontalOverflow": 0,
+      "file": "docs/design-preview/screenshots/variant-a-desktop-dark.png"
+    },
+    {
+      "name": "variant-b-smartphone-light",
+      "variant": "b",
+      "theme": "light",
+      "viewport": "smartphone",
+      "viewportWidth": 390,
+      "viewportHeight": 844,
+      "breakpoint": "mobile",
+      "horizontalOverflow": 0,
+      "file": "docs/design-preview/screenshots/variant-b-smartphone-light.png"
+    },
+    {
+      "name": "variant-b-desktop-light",
+      "variant": "b",
+      "theme": "light",
+      "viewport": "desktop",
+      "viewportWidth": 1440,
+      "viewportHeight": 1000,
+      "breakpoint": "desktop",
+      "horizontalOverflow": 0,
+      "file": "docs/design-preview/screenshots/variant-b-desktop-light.png"
     },
     {
       "name": "variant-b-smartphone-dark",
       "variant": "b",
       "theme": "dark",
       "viewport": "smartphone",
+      "viewportWidth": 390,
+      "viewportHeight": 844,
+      "breakpoint": "mobile",
+      "horizontalOverflow": 0,
       "file": "docs/design-preview/screenshots/variant-b-smartphone-dark.png"
+    },
+    {
+      "name": "variant-b-desktop-dark",
+      "variant": "b",
+      "theme": "dark",
+      "viewport": "desktop",
+      "viewportWidth": 1440,
+      "viewportHeight": 1000,
+      "breakpoint": "desktop",
+      "horizontalOverflow": 0,
+      "file": "docs/design-preview/screenshots/variant-b-desktop-dark.png"
+    },
+    {
+      "name": "variant-c-smartphone-light",
+      "variant": "c",
+      "theme": "light",
+      "viewport": "smartphone",
+      "viewportWidth": 390,
+      "viewportHeight": 844,
+      "breakpoint": "mobile",
+      "horizontalOverflow": 0,
+      "file": "docs/design-preview/screenshots/variant-c-smartphone-light.png"
+    },
+    {
+      "name": "variant-c-desktop-light",
+      "variant": "c",
+      "theme": "light",
+      "viewport": "desktop",
+      "viewportWidth": 1440,
+      "viewportHeight": 1000,
+      "breakpoint": "desktop",
+      "horizontalOverflow": 0,
+      "file": "docs/design-preview/screenshots/variant-c-desktop-light.png"
     },
     {
       "name": "variant-c-smartphone-dark",
       "variant": "c",
       "theme": "dark",
       "viewport": "smartphone",
+      "viewportWidth": 390,
+      "viewportHeight": 844,
+      "breakpoint": "mobile",
+      "horizontalOverflow": 0,
       "file": "docs/design-preview/screenshots/variant-c-smartphone-dark.png"
+    },
+    {
+      "name": "variant-c-desktop-dark",
+      "variant": "c",
+      "theme": "dark",
+      "viewport": "desktop",
+      "viewportWidth": 1440,
+      "viewportHeight": 1000,
+      "breakpoint": "desktop",
+      "horizontalOverflow": 0,
+      "file": "docs/design-preview/screenshots/variant-c-desktop-dark.png"
     }
   ]
 }

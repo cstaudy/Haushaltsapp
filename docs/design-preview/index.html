@@ -3,180 +3,226 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Haushaltsapp – Designvorschau</title>
+  <title>Haushaltsapp – Finanzzentrale</title>
   <style>
     :root {
       color-scheme: light;
-      --bg: #f4f7f6;
+      --page: #f4f7f5;
       --surface: #ffffff;
-      --surface-soft: #edf4f1;
-      --surface-strong: #dcece5;
-      --text: #17343a;
-      --muted: #61757a;
-      --line: #d7e3df;
-      --brand: #116b53;
-      --brand-strong: #0b513f;
-      --accent: #e8ae44;
-      --danger: #a23c3c;
-      --good: #1d8b63;
-      --shadow: 0 14px 38px rgba(20, 55, 53, .10);
+      --surface-alt: #eef5f1;
+      --surface-strong: #dfeae6;
+      --text: #102c2d;
+      --muted: #5d7475;
+      --line: #d6e3df;
+      --brand: #087f67;
+      --brand-strong: #07594d;
+      --brand-soft: #d8f1e8;
+      --accent: #e69b3b;
+      --accent-soft: #fff0d5;
+      --blue: #527bd1;
+      --danger: #a44747;
+      --good: #18835f;
+      --shadow: 0 22px 55px rgba(16, 44, 45, .12);
+      --shadow-soft: 0 7px 22px rgba(16, 44, 45, .065);
       --radius: 20px;
-      --radius-small: 12px;
-      --space: 8px;
-      --focus: 0 0 0 3px rgba(232, 174, 68, .65);
+      --radius-small: 13px;
+      --focus: 0 0 0 3px rgba(230, 155, 59, .62);
     }
     :root.dark {
       color-scheme: dark;
-      --bg: #101b1c;
-      --surface: #172728;
-      --surface-soft: #203536;
-      --surface-strong: #294644;
-      --text: #eef8f4;
-      --muted: #a5bbb5;
-      --line: #385452;
-      --brand: #64caa2;
-      --brand-strong: #9ce5c5;
-      --accent: #f4c566;
-      --danger: #ef8e8e;
-      --good: #72d4a9;
-      --shadow: 0 16px 42px rgba(0, 0, 0, .26);
+      --page: #0c1718;
+      --surface: #142426;
+      --surface-alt: #1b3031;
+      --surface-strong: #294447;
+      --text: #f1faf6;
+      --muted: #a6beb9;
+      --line: #335153;
+      --brand: #65d5ad;
+      --brand-strong: #96edc9;
+      --brand-soft: #1d4c42;
+      --accent: #f5c565;
+      --accent-soft: #4b3b20;
+      --blue: #8eaff0;
+      --danger: #ef9999;
+      --good: #75dbb0;
+      --shadow: 0 20px 50px rgba(0, 0, 0, .25);
+      --shadow-soft: 0 8px 24px rgba(0, 0, 0, .18);
     }
     * { box-sizing: border-box; }
-    body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    html { min-width: 320px; }
+    body { margin: 0; min-width: 320px; overflow-x: hidden; background: var(--page); color: var(--text); font: 15px/1.45 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
     button, input, select { font: inherit; }
-    button { cursor: pointer; }
-    button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible { outline: none; box-shadow: var(--focus); }
+    button { min-height: 44px; cursor: pointer; }
+    button:focus-visible, input:focus-visible, select:focus-visible { outline: none; box-shadow: var(--focus); }
     .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
-    .preview-toolbar { position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; padding: 12px 20px; background: color-mix(in srgb, var(--surface) 94%, transparent); border-bottom: 1px solid var(--line); backdrop-filter: blur(16px); }
-    .toolbar-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .toolbar-label { color: var(--muted); font-size: 12px; font-weight: 750; letter-spacing: .04em; text-transform: uppercase; }
-    .toolbar-button, .variant-button { border: 1px solid var(--line); border-radius: 999px; padding: 8px 13px; background: var(--surface); color: var(--text); }
-    .toolbar-button[aria-pressed="true"], .variant-button[aria-pressed="true"] { border-color: var(--brand); background: var(--surface-strong); color: var(--brand-strong); font-weight: 750; }
-    .preview-shell { display: grid; grid-template-columns: 240px minmax(0, 1fr); max-width: 1480px; min-height: calc(100vh - 65px); margin: 0 auto; }
-    .sidebar { display: flex; flex-direction: column; gap: 24px; padding: 28px 18px; border-right: 1px solid var(--line); background: var(--surface); }
-    .brand { display: flex; gap: 10px; align-items: center; padding: 4px 10px; }
-    .brand-mark { display: grid; width: 36px; height: 36px; place-items: center; border-radius: 12px; background: var(--brand); color: var(--surface); font-weight: 900; }
-    .brand strong { display: block; font-size: 17px; }
-    .brand small { color: var(--muted); }
-    .primary-nav { display: grid; gap: 6px; }
-    .nav-button { display: flex; gap: 10px; align-items: center; width: 100%; border: 0; border-radius: 13px; padding: 12px 13px; background: transparent; color: var(--muted); text-align: left; }
-    .nav-button:hover, .nav-button[aria-current="page"] { background: var(--surface-soft); color: var(--brand-strong); font-weight: 750; }
-    .nav-icon { width: 24px; text-align: center; font-size: 18px; }
-    .sidebar-note { margin-top: auto; padding: 14px; border: 1px solid var(--line); border-radius: var(--radius-small); background: var(--surface-soft); color: var(--muted); font-size: 12px; }
-    .main { min-width: 0; padding: 32px clamp(18px, 4vw, 58px) 60px; }
-    .main-header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 18px; align-items: flex-start; margin-bottom: 26px; }
-    .eyebrow { margin: 0 0 5px; color: var(--brand); font-size: 12px; font-weight: 850; letter-spacing: .08em; text-transform: uppercase; }
+    .app-shell { display: grid; grid-template-columns: 252px minmax(0, 1fr); min-height: 100vh; max-width: 1720px; margin: 0 auto; }
+    .desktop-sidebar { display: flex; flex-direction: column; gap: 26px; padding: 30px 18px; border-right: 1px solid var(--line); background: var(--surface); }
+    .brand { display: flex; align-items: center; gap: 11px; padding: 4px 10px; }
+    .brand-mark { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 13px; background: var(--brand); color: var(--surface); font-size: 20px; font-weight: 900; }
+    .brand-name { display: block; font-size: 17px; font-weight: 850; letter-spacing: -.02em; }
+    .brand-note { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; }
+    .desktop-nav { display: grid; gap: 5px; }
+    .nav-link { display: flex; align-items: center; gap: 11px; width: 100%; border: 0; border-radius: 14px; padding: 10px 12px; background: transparent; color: var(--muted); text-align: left; font-weight: 700; }
+    .nav-link:hover, .nav-link[aria-current="page"] { background: var(--brand-soft); color: var(--brand-strong); transform: translateX(2px); }
+    .nav-icon { display: grid; width: 24px; place-items: center; font-size: 17px; }
+    .sidebar-bottom { display: grid; gap: 10px; margin-top: auto; }
+    .fixture-note { border: 1px solid var(--line); border-radius: var(--radius-small); padding: 13px; background: var(--surface-alt); color: var(--muted); font-size: 12px; }
+    .main { min-width: 0; padding: 28px clamp(18px, 4vw, 62px) 60px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+    .context-switch { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 15px; background: var(--surface); box-shadow: var(--shadow-soft); }
+    .context-button { border: 0; border-radius: 10px; padding: 8px 13px; background: transparent; color: var(--muted); font-size: 13px; font-weight: 800; }
+    .context-button[aria-pressed="true"] { background: var(--brand); color: var(--surface); }
+    .topbar-meta { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 13px; }
+    .avatar { display: grid; width: 36px; height: 36px; place-items: center; border-radius: 50%; background: var(--accent-soft); color: var(--text); font-weight: 850; }
+    .eyebrow { margin: 0 0 6px; color: var(--brand); font-size: 12px; font-weight: 850; letter-spacing: .09em; text-transform: uppercase; }
     h1, h2, h3, p { margin-top: 0; }
-    h1 { margin-bottom: 8px; font-size: clamp(28px, 4vw, 46px); line-height: 1.08; letter-spacing: -.04em; }
-    h2 { margin-bottom: 16px; font-size: 23px; letter-spacing: -.02em; }
-    h3 { margin-bottom: 8px; font-size: 16px; }
-    .subtitle { max-width: 680px; margin-bottom: 0; color: var(--muted); }
-    .household-switcher { display: flex; gap: 8px; align-items: center; border: 1px solid var(--line); border-radius: 999px; padding: 8px 13px; background: var(--surface); color: var(--text); }
-    .household-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--good); }
+    h1 { margin-bottom: 8px; font-size: clamp(30px, 4vw, 48px); line-height: 1.04; letter-spacing: -.045em; }
+    h2 { margin-bottom: 15px; font-size: 20px; letter-spacing: -.025em; }
+    h3 { margin-bottom: 6px; font-size: 15px; }
+    .page-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; margin-bottom: 22px; }
+    .page-heading p { max-width: 670px; margin-bottom: 0; color: var(--muted); }
+    .date-pill { flex: none; border: 1px solid var(--line); border-radius: 999px; padding: 9px 13px; background: var(--surface); color: var(--muted); font-size: 12px; font-weight: 750; }
     .grid { display: grid; gap: 16px; }
-    .grid.kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    .grid.two { grid-template-columns: minmax(0, 1.35fr) minmax(280px, .85fr); }
-    .grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .card { border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; background: var(--surface); box-shadow: var(--shadow); }
-    .card.soft { background: var(--surface-soft); box-shadow: none; }
-    .card.compact { padding: 15px; border-radius: var(--radius-small); box-shadow: none; }
-    .kpi-label { color: var(--muted); font-size: 13px; }
-    .kpi-value { margin: 9px 0 3px; font-size: clamp(23px, 3vw, 31px); font-weight: 850; letter-spacing: -.03em; }
-    .kpi-hint { color: var(--muted); font-size: 12px; }
-    .positive { color: var(--good); }
-    .negative { color: var(--danger); }
-    .section-head { display: flex; gap: 12px; align-items: baseline; justify-content: space-between; margin-bottom: 14px; }
-    .section-head h2 { margin-bottom: 0; }
-    .text-button { border: 0; padding: 0; background: transparent; color: var(--brand-strong); font-weight: 750; }
-    .badge { display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; padding: 5px 9px; background: var(--surface-strong); color: var(--brand-strong); font-size: 12px; font-weight: 750; }
-    .badge.private { background: color-mix(in srgb, var(--surface-soft) 75%, var(--accent)); color: var(--text); }
-    .badge.shared { background: color-mix(in srgb, var(--surface-soft) 70%, var(--brand)); color: var(--brand-strong); }
-    .row { display: flex; gap: 14px; align-items: center; justify-content: space-between; padding: 13px 0; border-bottom: 1px solid var(--line); }
-    .row:last-child { border-bottom: 0; padding-bottom: 0; }
-    .row:first-child { padding-top: 0; }
-    .row-main { min-width: 0; }
-    .row-main strong, .row-main span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .row-main span { margin-top: 2px; color: var(--muted); font-size: 12px; }
-    .row-value { flex: none; text-align: right; font-weight: 800; }
-    .bar-list { display: grid; gap: 13px; }
-    .bar-label { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 5px; color: var(--muted); font-size: 13px; }
+    .grid-main { grid-template-columns: minmax(0, 1.35fr) minmax(300px, .85fr); }
+    .grid-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .card { min-width: 0; border: 1px solid var(--line); border-radius: var(--radius); padding: 21px; background: var(--surface); box-shadow: var(--shadow-soft); }
+    .card.soft { background: var(--surface-alt); box-shadow: none; }
+    .card.compact { padding: 16px; border-radius: var(--radius-small); box-shadow: none; }
+    .card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 15px; }
+    .card-header h2, .card-header h3 { margin-bottom: 0; }
+    .card-caption { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+    .badge { display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; padding: 5px 9px; background: var(--brand-soft); color: var(--brand-strong); font-size: 11px; font-weight: 850; white-space: nowrap; }
+    .badge.private { background: var(--accent-soft); color: var(--text); }
+    .badge.planned { background: var(--surface-strong); color: var(--muted); }
+    .hero-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(260px, .8fr); gap: 16px; margin-bottom: 16px; }
+    .balance-card { position: relative; overflow: hidden; border-radius: 26px; padding: 28px; background: linear-gradient(135deg, #07594d 0%, #087f67 58%, #17a27e 100%); color: #fff; box-shadow: 0 20px 38px rgba(7, 89, 77, .25); }
+    .balance-card::after { position: absolute; right: -56px; bottom: -75px; width: 230px; height: 230px; border: 1px solid rgba(255, 255, 255, .22); border-radius: 50%; box-shadow: 0 0 0 28px rgba(255, 255, 255, .07), 0 0 0 56px rgba(255, 255, 255, .045); content: ""; }
+    .balance-card .eyebrow { color: rgba(255,255,255,.74); }
+    .balance-value { position: relative; z-index: 1; margin: 6px 0 10px; font-size: clamp(40px, 5.2vw, 68px); font-weight: 900; letter-spacing: -.06em; }
+    .balance-subtitle { position: relative; z-index: 1; max-width: 560px; margin-bottom: 19px; color: rgba(255,255,255,.82); }
+    .calculation { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .calculation-item { border: 1px solid rgba(255,255,255,.17); border-radius: 12px; padding: 10px; background: rgba(0,0,0,.12); }
+    .calculation-item span, .calculation-item strong { display: block; }
+    .calculation-item span { color: rgba(255,255,255,.7); font-size: 11px; }
+    .calculation-item strong { margin-top: 3px; font-size: 14px; }
+    .quick-card { display: flex; flex-direction: column; justify-content: space-between; }
+    .quick-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .quick-action { display: grid; min-height: 90px; align-content: center; gap: 7px; border: 1px solid var(--line); border-radius: 16px; padding: 12px; background: var(--surface-alt); color: var(--text); text-align: left; }
+    .quick-action:hover { border-color: var(--brand); background: var(--brand-soft); }
+    .quick-action-icon { color: var(--brand); font-size: 23px; font-weight: 850; }
+    .quick-action span:last-child { color: var(--muted); font-size: 11px; font-weight: 750; }
+    .metric-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .metric-label { color: var(--muted); font-size: 12px; }
+    .metric-value { margin-top: 6px; font-size: 25px; font-weight: 880; letter-spacing: -.04em; }
+    .metric-note { margin-top: 5px; color: var(--muted); font-size: 11px; }
+    .metric-value.good { color: var(--good); }
+    .metric-value.warning { color: var(--accent); }
+    .section-note { margin: -5px 0 15px; color: var(--muted); font-size: 13px; }
+    .booking-list { display: grid; gap: 0; }
+    .booking-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; border-bottom: 1px solid var(--line); padding: 12px 0; }
+    .booking-row:last-child { border-bottom: 0; padding-bottom: 0; }
+    .booking-main { min-width: 0; }
+    .booking-title, .booking-meta { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .booking-title { font-weight: 780; }
+    .booking-meta { margin-top: 3px; color: var(--muted); font-size: 12px; }
+    .booking-amount { flex: none; font-weight: 850; text-align: right; }
+    .booking-amount.income { color: var(--good); }
+    .booking-amount.expense { color: var(--text); }
+    .booking-amount.plan { color: var(--muted); }
+    .bar-list { display: grid; gap: 15px; }
+    .bar-label { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 6px; color: var(--muted); font-size: 12px; }
+    .bar-label strong { color: var(--text); }
     .bar-track { height: 10px; overflow: hidden; border-radius: 999px; background: var(--surface-strong); }
     .bar-fill { height: 100%; border-radius: inherit; background: var(--brand); }
-    .bar-fill.gold { background: var(--accent); }
-    .bar-fill.blue { background: #6d9dd6; }
-    .chart { display: flex; align-items: end; gap: 12px; height: 185px; padding-top: 22px; }
-    .chart-column { display: grid; flex: 1; height: 100%; grid-template-rows: 1fr auto; gap: 8px; text-align: center; }
-    .chart-bar-wrap { display: flex; align-items: end; justify-content: center; height: 100%; }
-    .chart-bar { width: min(42px, 80%); min-height: 8px; border-radius: 9px 9px 3px 3px; background: var(--brand); }
-    .chart-column:nth-child(2n) .chart-bar { background: var(--accent); }
-    .chart-column small { color: var(--muted); font-size: 11px; }
-    .action-row { display: flex; flex-wrap: wrap; gap: 10px; }
-    .primary-button, .secondary-button, .danger-button { border: 1px solid transparent; border-radius: 12px; padding: 11px 15px; font-weight: 800; }
+    .bar-fill.accent { background: var(--accent); }
+    .bar-fill.blue { background: var(--blue); }
+    .progress-row { display: grid; gap: 7px; margin-bottom: 17px; }
+    .progress-top { display: flex; justify-content: space-between; gap: 12px; }
+    .progress-top strong { font-size: 13px; }
+    .progress-top span { color: var(--muted); font-size: 12px; }
+    .progress-track { height: 9px; overflow: hidden; border-radius: 999px; background: var(--surface-strong); }
+    .progress-fill { height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--brand), var(--good)); }
+    .progress-meta { color: var(--muted); font-size: 11px; }
+    .chart-wrap { min-height: 248px; }
+    .chart { width: 100%; height: 205px; overflow: visible; }
+    .chart-grid { stroke: var(--line); stroke-width: 1; }
+    .chart-income { fill: none; stroke: var(--good); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+    .chart-expense { fill: none; stroke: var(--accent); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+    .chart-dot-income { fill: var(--good); }
+    .chart-dot-expense { fill: var(--accent); }
+    .chart-label { fill: var(--muted); font-size: 10px; text-anchor: middle; }
+    .legend { display: flex; flex-wrap: wrap; gap: 15px; margin-top: 8px; color: var(--muted); font-size: 12px; }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .legend-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--good); }
+    .legend-dot.expense { background: var(--accent); }
+    .notice { display: flex; gap: 10px; align-items: flex-start; border-left: 4px solid var(--accent); border-radius: 5px; padding: 11px 13px; background: var(--accent-soft); color: var(--muted); font-size: 12px; }
+    .scope-note { display: flex; align-items: center; gap: 8px; margin-top: 13px; color: var(--muted); font-size: 12px; }
+    .button-row { display: flex; flex-wrap: wrap; gap: 9px; }
+    .primary-button, .secondary-button { border: 1px solid transparent; border-radius: 12px; padding: 10px 14px; font-weight: 820; }
     .primary-button { background: var(--brand); color: var(--surface); }
     .primary-button:hover { background: var(--brand-strong); }
     .secondary-button { border-color: var(--line); background: var(--surface); color: var(--text); }
-    .danger-button { border-color: color-mix(in srgb, var(--danger) 40%, var(--line)); background: transparent; color: var(--danger); }
-    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .secondary-button:hover { border-color: var(--brand); background: var(--brand-soft); }
+    .text-button { min-height: 40px; border: 1px solid var(--line); border-radius: 10px; padding: 7px 11px; background: var(--surface); color: var(--text); font-size: 12px; font-weight: 800; }
+    .text-button:hover { border-color: var(--brand); background: var(--brand-soft); }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
     .field { display: grid; gap: 6px; }
     .field.full { grid-column: 1 / -1; }
-    label { color: var(--muted); font-size: 13px; font-weight: 750; }
-    input, select { width: 100%; border: 1px solid var(--line); border-radius: 11px; padding: 11px 12px; background: var(--surface); color: var(--text); }
-    .notice { display: flex; gap: 10px; align-items: flex-start; border-left: 4px solid var(--accent); padding: 11px 13px; background: var(--surface-soft); color: var(--muted); }
-    .module-list { display: grid; gap: 9px; }
-    .module-toggle { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--line); }
-    .module-toggle:last-child { border-bottom: 0; }
-    .module-toggle input { width: auto; accent-color: var(--brand); }
-    .compare-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
-    .compare-item { padding: 12px; border: 1px solid var(--line); border-radius: var(--radius-small); background: var(--surface); }
-    .compare-item strong, .compare-item span { display: block; }
-    .compare-item span { margin-top: 4px; color: var(--muted); font-size: 12px; }
-    .variant-a .main { max-width: 1120px; }
-    .variant-a .card { box-shadow: 0 10px 25px rgba(20, 55, 53, .07); }
-    .variant-b .preview-shell { grid-template-columns: 270px minmax(0, 1fr); }
-    .variant-b .main { max-width: 1360px; }
-    .variant-b .grid.kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    .variant-b .card { border-radius: 12px; box-shadow: 0 4px 12px rgba(20, 55, 53, .07); }
-    .variant-b .main-header { border-bottom: 1px solid var(--line); padding-bottom: 20px; }
-    .variant-c .preview-shell { display: block; }
-    .variant-c .sidebar { position: sticky; top: 65px; z-index: 5; flex-direction: row; align-items: center; gap: 15px; padding: 10px 22px; border-right: 0; border-bottom: 1px solid var(--line); }
-    .variant-c .brand { padding: 0; }
-    .variant-c .primary-nav { display: flex; flex: 1; justify-content: center; gap: 4px; }
-    .variant-c .nav-button { width: auto; padding: 9px 11px; }
-    .variant-c .nav-button span:not(.nav-icon) { display: none; }
-    .variant-c .sidebar-note { display: none; }
-    .variant-c .main { max-width: 1180px; margin: auto; padding-top: 24px; }
-    .variant-c .grid.kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .variant-c .quick-capture { border: 2px solid var(--accent); }
-    .toast { position: fixed; right: 20px; bottom: 20px; z-index: 20; max-width: 340px; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--surface); box-shadow: var(--shadow); }
+    label { color: var(--muted); font-size: 12px; font-weight: 780; }
+    input, select { width: 100%; min-height: 44px; border: 1px solid var(--line); border-radius: 11px; padding: 10px 12px; background: var(--surface); color: var(--text); }
+    .bottom-nav { display: none; }
+    .toast { position: fixed; right: 22px; bottom: 22px; z-index: 50; max-width: 350px; border: 1px solid var(--line); border-radius: 13px; padding: 12px 15px; background: var(--surface); box-shadow: var(--shadow); color: var(--text); }
     .hidden { display: none !important; }
-    @media (max-width: 1050px) {
-      .preview-shell, .variant-b .preview-shell { grid-template-columns: 82px minmax(0, 1fr); }
-      .sidebar { padding-inline: 12px; }
+    .variant-a .balance-card { border-radius: 26px; }
+    .variant-b .card { border-radius: 15px; box-shadow: 0 5px 17px rgba(16, 44, 45, .08); }
+    .variant-b .main { max-width: 1440px; }
+    .variant-b .metric-value { font-size: 21px; }
+    .variant-b .balance-card { background: linear-gradient(135deg, #273d83 0%, #496dcc 100%); }
+    .variant-c .balance-card { border-radius: 19px; background: linear-gradient(135deg, #143b5a 0%, #176d78 100%); }
+    .variant-c .quick-card { border: 2px solid var(--accent); }
+    .variant-c .quick-actions { gap: 10px; }
+    .variant-c .quick-action { min-height: 94px; }
+    @media (max-width: 1120px) {
+      .app-shell { grid-template-columns: 84px minmax(0, 1fr); }
+      .desktop-sidebar { padding-inline: 12px; }
       .brand { justify-content: center; padding-inline: 0; }
-      .brand > div, .nav-button span:not(.nav-icon), .sidebar-note { display: none; }
-      .nav-button { justify-content: center; padding-inline: 8px; }
-      .grid.kpis, .variant-b .grid.kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .brand > div, .desktop-nav .nav-link span:not(.nav-icon), .fixture-note { display: none; }
+      .desktop-nav .nav-link { justify-content: center; padding-inline: 8px; }
+      .grid-main, .hero-grid { grid-template-columns: 1fr; }
     }
-    @media (max-width: 700px) {
-      .preview-toolbar { padding: 10px 12px; }
-      .toolbar-group { width: 100%; }
-      .toolbar-group:last-child { justify-content: space-between; }
-      .preview-shell, .variant-b .preview-shell, .variant-c .preview-shell { display: block; min-height: 0; }
-      .sidebar, .variant-c .sidebar { position: sticky; top: 105px; display: flex; overflow-x: auto; gap: 6px; padding: 8px 10px; border-right: 0; border-bottom: 1px solid var(--line); }
-      .brand { flex: none; }
-      .primary-nav, .variant-c .primary-nav { display: flex; flex: none; gap: 3px; }
-      .nav-button, .variant-c .nav-button { width: auto; padding: 9px 10px; white-space: nowrap; }
-      .nav-button span:not(.nav-icon), .variant-c .nav-button span:not(.nav-icon) { display: inline; }
-      .variant-c .nav-button span:not(.nav-icon) { display: none; }
-      .main, .variant-c .main { padding: 22px 14px 42px; }
-      .main-header { margin-bottom: 18px; }
-      h1 { font-size: 32px; }
-      .grid.kpis, .variant-b .grid.kpis, .variant-c .grid.kpis, .grid.two, .grid.three { grid-template-columns: 1fr; }
+    @media (max-width: 760px) {
+      .app-shell { display: block; min-height: 0; }
+      .desktop-sidebar { display: none; }
+      .main { padding: 15px 14px 96px; }
+      .topbar { align-items: flex-start; margin-bottom: 18px; }
+      .topbar-meta { display: none; }
+      .context-switch { width: 100%; }
+      .context-button { flex: 1; padding-inline: 8px; }
+      .page-heading { display: block; margin-bottom: 18px; }
+      .page-heading p { font-size: 13px; }
+      .date-pill { display: inline-block; margin-top: 12px; }
+      .hero-grid, .grid-main, .grid-two, .grid-three { grid-template-columns: 1fr; }
+      .balance-card { padding: 20px; }
+      .balance-value { font-size: 42px; }
+      .calculation { gap: 6px; }
+      .calculation-item { padding: 8px; }
+      .calculation-item strong { font-size: 12px; }
+      .metric-row { grid-template-columns: 1fr; gap: 9px; }
+      .metric-value { font-size: 22px; }
+      .quick-actions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .quick-action { min-height: 82px; padding: 8px; }
+      .quick-action-icon { font-size: 20px; }
+      .quick-action span:last-child { font-size: 10px; }
       .form-grid { grid-template-columns: 1fr; }
       .field.full { grid-column: auto; }
-      .compare-strip { grid-template-columns: 1fr; }
-      .household-switcher { width: 100%; justify-content: center; }
+      .bottom-nav { position: fixed; right: 0; bottom: 0; left: 0; z-index: 40; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; border-top: 1px solid var(--line); padding: 7px 7px calc(7px + env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--surface) 94%, transparent); backdrop-filter: blur(17px); }
+      .bottom-link { display: grid; min-height: 58px; place-items: center; gap: 2px; border: 0; border-radius: 12px; padding: 5px 2px; background: transparent; color: var(--muted); font-size: 10px; font-weight: 780; }
+      .bottom-link[aria-current="page"] { background: var(--brand-soft); color: var(--brand-strong); }
+      .bottom-icon { font-size: 19px; line-height: 1; }
+      .toast { right: 14px; bottom: 86px; left: 14px; max-width: none; }
     }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; } }
   </style>
 </head>
 <body>
@@ -185,112 +231,152 @@
   <script>
     'use strict';
     const synthetic = {
-      balance: 4260.00,
-      available: 1784.60,
-      planned: 1290.00,
-      actual: 985.40,
-      storage: '581 B',
       accounts: [
         { name: 'Girokonto', owner: 'Person A', scope: 'private', amount: 2450.00 },
-        { name: 'Haushaltskonto', owner: 'Gemeinsam', scope: 'shared', amount: 1810.00 },
+        { name: 'Haushaltskonto', owner: 'Gemeinsam', scope: 'shared', amount: 1810.00 }
       ],
-      categories: [
-        { name: 'Wohnen', amount: 610.00, tone: '' },
-        { name: 'Lebensmittel', amount: 214.40, tone: 'gold' },
-        { name: 'Mobilität', amount: 96.00, tone: 'blue' },
-        { name: 'Freizeit', amount: 65.00, tone: '' },
+      postedBookings: [
+        { title: 'Synthetisches Gehalt', date: '29.11.2026', scope: 'private', amount: 2450.00, kind: 'income', category: 'Einnahmen' },
+        { title: 'Synthetischer Einkauf', date: '28.11.2026', scope: 'private', amount: -86.40, kind: 'expense', category: 'Lebensmittel' },
+        { title: 'Haushaltsausgabe', date: '27.11.2026', scope: 'shared', amount: -120.00, kind: 'expense', category: 'Wohnen' }
       ],
-      bookings: [
-        { title: 'Synthetisches Gehalt', meta: '29.11.2026 · Privat', amount: 2450.00, kind: 'positive', scope: 'private' },
-        { title: 'Mietplan', meta: '01.12.2026 · Gemeinsam · geplant', amount: -720.00, kind: '', scope: 'shared' },
-        { title: 'Synthetischer Einkauf', meta: '28.11.2026 · Privat', amount: -86.40, kind: '', scope: 'private' },
-        { title: 'Haushaltsausgabe', meta: '27.11.2026 · Gemeinsam · 60/40', amount: -120.00, kind: '', scope: 'shared' },
+      plannedPayments: [
+        { title: 'Miete', date: '01.12.2026', amount: 720.00, category: 'Wohnen', interval: 'monatlich' },
+        { title: 'Versicherung', date: '05.12.2026', amount: 35.00, category: 'Wohnen', interval: 'Monatsrücklage' },
+        { title: 'Streaming-Abo', date: '08.12.2026', amount: 14.90, category: 'Freizeit', interval: 'monatlich' },
+        { title: 'Haustier Milo', date: '10.12.2026', amount: 85.00, category: 'Haustiere', interval: 'monatlich + jährlich' },
+        { title: 'Kreditrate', date: '15.12.2026', amount: 180.00, category: 'Kredite', interval: 'monatlich' }
+      ],
+      budgets: [
+        { name: 'Lebensmittel', used: 214.40, limit: 420.00, tone: 'accent' },
+        { name: 'Wohnen', used: 610.00, limit: 760.00, tone: '' },
+        { name: 'Mobilität', used: 96.00, limit: 180.00, tone: 'blue' },
+        { name: 'Freizeit', used: 65.00, limit: 150.00, tone: '' }
       ],
       goals: [
-        { name: 'Urlaub 2027', current: 820.00, target: 1800.00, deadline: '30.06.2027' },
-        { name: 'Notgroschen', current: 1240.00, target: 3000.00, deadline: '31.12.2027' },
+        { name: 'Urlaub 2027', current: 820.00, target: 1800.00, deadline: '30.06.2027', monthly: 140.00 },
+        { name: 'Notgroschen', current: 1240.00, target: 3000.00, deadline: '31.12.2027', monthly: 40.00 }
       ],
-      months: [
-        { label: 'Jun', amount: 142 }, { label: 'Jul', amount: 118 }, { label: 'Aug', amount: 165 },
-        { label: 'Sep', amount: 136 }, { label: 'Okt', amount: 152 }, { label: 'Nov', amount: 198 },
-      ],
+      trend: [
+        { label: 'Jun', income: 2450, expense: 910 },
+        { label: 'Jul', income: 2450, expense: 1040 },
+        { label: 'Aug', income: 2600, expense: 980 },
+        { label: 'Sep', income: 2450, expense: 1120 },
+        { label: 'Okt', income: 2450, expense: 960 },
+        { label: 'Nov', income: 2450, expense: 985.40 }
+      ]
     };
+    const calculate = data => {
+      const balance = data.accounts.reduce((sum, account) => sum + account.amount, 0);
+      const postedIncome = data.postedBookings.filter(item => item.kind === 'income').reduce((sum, item) => sum + item.amount, 0);
+      const postedExpenses = data.postedBookings.filter(item => item.kind === 'expense').reduce((sum, item) => sum + Math.abs(item.amount), 0);
+      const openFixed = data.plannedPayments.reduce((sum, item) => sum + item.amount, 0);
+      const monthlyGoalReserve = data.goals.reduce((sum, item) => sum + item.monthly, 0);
+      const available = balance - openFixed - monthlyGoalReserve;
+      const budgetLimit = data.budgets.reduce((sum, item) => sum + item.limit, 0);
+      const budgetUsed = data.budgets.reduce((sum, item) => sum + item.used, 0);
+      return { balance, postedIncome, postedExpenses, openFixed, monthlyGoalReserve, available, budgetLimit, budgetUsed };
+    };
+    const calc = calculate(synthetic);
+    window.__previewCalc = calc;
     const money = value => new Intl.NumberFormat('de-AT', { style: 'currency', currency: 'EUR' }).format(value);
-    const date = value => new Intl.DateTimeFormat('de-AT', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date(value));
+    const percent = value => Math.round(value * 100);
     const qs = new URLSearchParams(location.search);
     const state = {
       variant: ['a', 'b', 'c'].includes(qs.get('variant')) ? qs.get('variant') : 'a',
       theme: ['light', 'dark'].includes(qs.get('theme')) ? qs.get('theme') : 'light',
-      nav: qs.get('nav') || 'overview',
-      modules: { cashflow: true, planning: true, goals: true, shared: true },
-      bookings: synthetic.bookings.slice(),
+      scope: qs.get('scope') === 'shared' ? 'shared' : 'personal',
+      nav: ['overview', 'finances', 'capture', 'planning', 'more'].includes(qs.get('nav')) ? qs.get('nav') : 'overview',
+      modules: { cashflow: true, planning: true, budgets: true, goals: true, household: true },
+      bookings: synthetic.postedBookings.slice()
     };
     const labels = { overview: 'Start', finances: 'Finanzen', capture: 'Erfassen', planning: 'Planung', more: 'Mehr' };
-    const icons = { overview: '⌂', finances: '▥', capture: '+', planning: '◈', more: '☷' };
+    const icons = { overview: '⌂', finances: '↗', capture: '+', planning: '◒', more: '⋯' };
     const variants = {
-      a: { name: 'Variante A · Ruhige Finanzzentrale', detail: 'Finanzen zuerst, klare Karten und ruhige Kontraste.' },
-      b: { name: 'Variante B · Analyse-Dashboard', detail: 'Mehr Vergleich, Diagramme und Desktop-Dichte.' },
-      c: { name: 'Variante C · Schnellaktionen', detail: 'Kurze Wege für tägliche Buchungen und mobile Nutzung.' },
+      a: { name: 'Variante A · Finanzzentrale', detail: 'Ruhige Hierarchie, Frei verfügbar zuerst und klare nächste Schritte.' },
+      b: { name: 'Variante B · Analyse', detail: 'Mehr Diagramme, Vergleiche und Dichte für Desktop-Auswertungen.' },
+      c: { name: 'Variante C · Alltag', detail: 'Schnelle Erfassung und große Touch-Ziele für tägliche Nutzung.' }
     };
-    function navButton(id) {
-      return `<button class="nav-button" data-testid="nav-${id}" data-nav="${id}" aria-current="${state.nav === id ? 'page' : 'false'}"><span class="nav-icon" aria-hidden="true">${icons[id]}</span><span>${labels[id]}</span></button>`;
-    }
-    function badge(scope) {
-      return `<span class="badge ${scope}">${scope === 'private' ? 'Privat' : 'Gemeinsam'}</span>`;
-    }
-    function kpi(label, value, hint, tone = '') {
-      return `<article class="card compact"><div class="kpi-label">${label}</div><div class="kpi-value ${tone}">${value}</div><div class="kpi-hint">${hint}</div></article>`;
-    }
-    function bookingRows() {
-      return state.bookings.map(item => `<div class="row"><div class="row-main"><strong>${item.title}</strong><span>${item.meta} · ${badge(item.scope)}</span></div><div class="row-value ${item.kind}">${item.amount >= 0 ? '+' : ''}${money(item.amount)}</div></div>`).join('');
-    }
-    function categoryBars() {
-      const max = Math.max(...synthetic.categories.map(item => item.amount));
-      return `<div class="bar-list">${synthetic.categories.map(item => `<div><div class="bar-label"><span>${item.name}</span><strong>${money(item.amount)}</strong></div><div class="bar-track"><div class="bar-fill ${item.tone}" style="width:${Math.round(item.amount / max * 100)}%"></div></div></div>`).join('')}</div>`;
-    }
-    function monthChart() {
-      const max = Math.max(...synthetic.months.map(item => item.amount));
-      return `<div class="chart" aria-label="Ausgabenentwicklung der letzten sechs Monate">${synthetic.months.map(item => `<div class="chart-column"><div class="chart-bar-wrap"><div class="chart-bar" style="height:${Math.round(item.amount / max * 100)}%" title="${item.label}: ${money(item.amount)}"></div></div><small>${item.label}</small></div>`).join('')}</div>`;
-    }
-    function goals() {
-      return synthetic.goals.map(goal => `<div class="row"><div class="row-main"><strong>${goal.name}</strong><span>${money(goal.current)} von ${money(goal.target)} · Ziel ${goal.deadline}</span></div><div class="row-value">${Math.round(goal.current / goal.target * 100)} %</div></div>`).join('');
-    }
+    const scopeLabel = scope => scope === 'shared' ? 'Unser Haushalt' : 'Meine Finanzen';
+    const badge = scope => '<span class="badge ' + (scope === 'private' ? 'private' : '') + '">' + (scope === 'private' ? 'Privat' : 'Gemeinsam') + '</span>';
+    const navButton = (id, mobile) => '<button class="' + (mobile ? 'bottom-link' : 'nav-link') + '" data-' + (mobile ? 'mobile-nav' : 'nav') + '="' + id + '" ' + (mobile ? 'data-testid="mobile-nav-' + id + '"' : 'data-testid="nav-' + id + '"') + ' aria-current="' + (state.nav === id ? 'page' : 'false') + '"><span class="' + (mobile ? 'bottom-icon' : 'nav-icon') + '" aria-hidden="true">' + icons[id] + '</span><span>' + labels[id] + '</span></button>';
+    const pageHeading = (title, subtitle) => '<div class="page-heading"><div><p class="eyebrow">' + variants[state.variant].name + '</p><h1>' + title + '</h1><p>' + subtitle + '</p></div><span class="date-pill">November 2026 · de-AT</span></div>';
+    const metric = (label, value, note, tone) => '<article class="card compact"><div class="metric-label">' + label + '</div><div class="metric-value ' + (tone || '') + '">' + value + '</div><div class="metric-note">' + note + '</div></article>';
+    const bookingRows = (items, planned) => '<div class="booking-list">' + items.map(item => '<div class="booking-row"><div class="booking-main"><strong class="booking-title">' + item.title + '</strong><span class="booking-meta">' + item.date + ' · ' + item.category + ' · ' + (planned ? item.interval : scopeLabel(item.scope)) + '</span></div><span class="booking-amount ' + (planned ? 'plan' : item.kind) + '">' + (planned ? '−' : item.amount >= 0 ? '+' : '') + money(planned ? item.amount : item.amount) + '</span></div>').join('') + '</div>';
+    const budgetBars = () => '<div class="bar-list">' + synthetic.budgets.map(item => '<div><div class="bar-label"><span>' + item.name + '</span><strong>' + money(item.used) + ' / ' + money(item.limit) + '</strong></div><div class="bar-track"><div class="bar-fill ' + item.tone + '" style="width:' + Math.min(100, item.used / item.limit * 100) + '%"></div></div></div>').join('') + '</div>';
+    const goalRows = () => '<div>' + synthetic.goals.map(goal => '<div class="progress-row"><div class="progress-top"><strong>' + goal.name + '</strong><span>' + money(goal.current) + ' von ' + money(goal.target) + '</span></div><div class="progress-track"><div class="progress-fill" style="width:' + Math.min(100, goal.current / goal.target * 100) + '%"></div></div><span class="progress-meta">' + percent(goal.current / goal.target) + '% · Ziel ' + goal.deadline + ' · ' + money(goal.monthly) + ' monatlich geplant</span></div>').join('') + '</div>';
+    const trendChart = () => {
+      const max = Math.max.apply(null, synthetic.trend.map(item => item.income));
+      const point = key => synthetic.trend.map((item, index) => (index * 76 + 26) + ',' + (170 - item[key] / max * 130)).join(' ');
+      const dots = key => synthetic.trend.map((item, index) => '<circle class="chart-dot-' + (key === 'income' ? 'income' : 'expense') + '" cx="' + (index * 76 + 26) + '" cy="' + (170 - item[key] / max * 130) + '" r="4"></circle>').join('');
+      const labelsSvg = synthetic.trend.map((item, index) => '<text class="chart-label" x="' + (index * 76 + 26) + '" y="200">' + item.label + '</text>').join('');
+      return '<svg class="chart" viewBox="0 0 406 210" role="img" aria-label="Einnahmen und Ausgaben der letzten sechs Monate"><title>Einnahmen und Ausgaben der letzten sechs Monate</title><line class="chart-grid" x1="0" y1="40" x2="406" y2="40"></line><line class="chart-grid" x1="0" y1="105" x2="406" y2="105"></line><line class="chart-grid" x1="0" y1="170" x2="406" y2="170"></line><polyline class="chart-income" points="' + point('income') + '"></polyline><polyline class="chart-expense" points="' + point('expense') + '"></polyline>' + dots('income') + dots('expense') + labelsSvg + '</svg>';
+    };
     function overview() {
-      const quick = `<div class="action-row"><button class="primary-button" data-testid="quick-capture" data-nav="capture">+ Buchung erfassen</button><button class="secondary-button" data-testid="quick-transfer" data-toast="Umbuchung vorbereitet – noch nicht gespeichert.">Umbuchung</button><button class="secondary-button" data-testid="quick-goal" data-nav="planning">Sparziel planen</button></div>`;
-      return `<div class="grid kpis">${kpi('Kontostände gesamt', money(synthetic.balance), 'manuell erfasst · keine Bankverbindung')}${kpi('Frei verfügbar', money(synthetic.available), 'nach Planwerten und bestätigten Ist-Werten', 'positive')}${kpi('Planwerte diesen Monat', money(synthetic.planned), 'Fixkosten, Rücklagen und Budgets')}${kpi('Cloud-Speicher', synthetic.storage, 'verschlüsselte Testobjekte · Einstellungen in Mehr')}</div>
-        <div class="card quick-capture" style="margin-top:16px"><div class="section-head"><div><h2>Heute wichtig</h2><p class="subtitle">Die nächste sinnvolle Aktion steht im Vordergrund. Technische Cloud-Einstellungen bleiben außerhalb der Finanzübersicht.</p></div><span class="badge shared">${variants[state.variant].name.split('·')[0].trim()}</span></div>${quick}</div>
-        <div class="grid two" style="margin-top:16px">${state.modules.cashflow ? `<section class="card"><div class="section-head"><h2>Letzte Buchungen</h2><button class="text-button" data-nav="finances">Alle ansehen</button></div>${bookingRows()}</section>` : ''}${state.modules.planning ? `<section class="card soft"><div class="section-head"><h2>Plan und Ist</h2><span class="badge">November 2026</span></div><div class="row"><div class="row-main"><strong>Planwerte</strong><span>Fixkosten und Rücklagen</span></div><div class="row-value">${money(synthetic.planned)}</div></div><div class="row"><div class="row-main"><strong>Bestätigte Ist-Werte</strong><span>keine automatische Buchung</span></div><div class="row-value">${money(synthetic.actual)}</div></div><p class="notice" style="margin-top:14px">Verfügbar = Kontostände − bestätigte Ausgaben − reservierte Monatsplanung.</p></section>` : ''}</div>
-        <div class="grid two" style="margin-top:16px">${state.modules.goals ? `<section class="card"><div class="section-head"><h2>Sparziele</h2><button class="text-button" data-nav="planning">Planung öffnen</button></div>${goals()}</section>` : ''}${state.modules.shared ? `<section class="card"><div class="section-head"><h2>Haushalt</h2>${badge('shared')}</div><p style="margin-bottom:10px"><strong>2 Personen verbunden</strong><br><span class="subtitle">Gemeinsame Buchungen und Konten sind sichtbar. Private Details bleiben getrennt.</span></p><div class="action-row"><button class="secondary-button" data-nav="finances">Gemeinsame Finanzen</button></div></section>` : ''}</div>`;
+      const sharedLabel = state.scope === 'shared' ? 'Unser Haushalt' : 'Meine Finanzen';
+      return pageHeading('Deine Finanzen im Blick', sharedLabel + ' · klare Trennung zwischen bestätigten Buchungen und geplanten Zahlungen.') +
+        '<section class="hero-grid"><article class="balance-card"><p class="eyebrow">Monatlich frei verfügbar</p><div class="balance-value" data-testid="balance-available">' + money(calc.available) + '</div><p class="balance-subtitle">Nach offenen Fixkosten und monatlichen Sparzielrücklagen. Bestätigte Buchungen sind bereits im aktuellen Kontostand enthalten und werden hier nicht erneut abgezogen.</p><div class="calculation"><div class="calculation-item"><span>Kontostände</span><strong>' + money(calc.balance) + '</strong></div><div class="calculation-item"><span>Offene Planung</span><strong>− ' + money(calc.openFixed) + '</strong></div><div class="calculation-item"><span>Sparziele monatlich</span><strong>− ' + money(calc.monthlyGoalReserve) + '</strong></div></div></article><article class="card quick-card"><div class="card-header"><div><h2>Schnell erfassen</h2><p class="card-caption">Ein kurzer Weg, immer mit Prüfung.</p></div><span class="badge">' + sharedLabel + '</span></div><div class="quick-actions"><button class="quick-action" data-testid="quick-booking" data-nav="capture"><span class="quick-action-icon">＋</span><span>Buchung</span></button><button class="quick-action" data-testid="quick-receipt" data-toast="Belegfoto vorbereitet – vor dem Speichern prüfen."><span class="quick-action-icon">▣</span><span>Belegfoto</span></button><button class="quick-action" data-testid="quick-voice" data-toast="Spracheingabe vorbereitet – Vorschlag muss bestätigt werden."><span class="quick-action-icon">◌</span><span>Spracheingabe</span></button></div><div class="scope-note">' + badge(state.scope === 'shared' ? 'shared' : 'private') + '<span>Der Sichtbarkeitsbereich wird vor dem Speichern angezeigt.</span></div></article></section>' +
+        '<div class="metric-row"><article class="card compact"><div class="metric-label">Kontostand gesamt</div><div class="metric-value">' + money(calc.balance) + '</div><div class="metric-note">Manuell erfasste Konten</div></article><article class="card compact"><div class="metric-label">Offene Fixkosten</div><div class="metric-value warning">' + money(calc.openFixed) + '</div><div class="metric-note">Noch nicht als bezahlt gebucht</div></article><article class="card compact"><div class="metric-label">Budget genutzt</div><div class="metric-value">' + money(calc.budgetUsed) + '</div><div class="metric-note">' + money(calc.budgetLimit - calc.budgetUsed) + ' verbleibend</div></article></div>' +
+        '<div class="grid grid-main"><section class="card"><div class="card-header"><div><h2>Einnahmen und Ausgaben</h2><p class="card-caption">Bestätigte Ist-Werte · nicht mit Planwerten vermischt</p></div><span class="badge">6 Monate</span></div>' + trendChart() + '<div class="legend"><span class="legend-item"><i class="legend-dot"></i>Einnahmen</span><span class="legend-item"><i class="legend-dot expense"></i>Ausgaben</span></div></section><section class="card"><div class="card-header"><div><h2>Budgets</h2><p class="card-caption">Aktueller Verbrauch</p></div><button class="text-button" data-nav="planning">Details</button></div>' + budgetBars() + '</section></div>' +
+        '<div class="grid grid-two" style="margin-top:16px"><section class="card"><div class="card-header"><div><h2>Letzte Buchungen</h2><p class="card-caption">Bereits im Kontostand berücksichtigt</p></div><span class="badge private">Ist</span></div>' + bookingRows(state.bookings, false) + '</section><section class="card soft"><div class="card-header"><div><h2>Sparziele</h2><p class="card-caption">Fortschritt und Monatsbedarf</p></div><button class="text-button" data-nav="planning">Planung</button></div>' + goalRows() + '</section></div>' +
+        '<div class="notice" style="margin-top:16px"><strong>Rechenregel:</strong><span>Frei verfügbar = aktuelle Kontostände − offene Planwerte − monatliche Rücklagen. Bestätigte Ist-Buchungen werden nicht nochmals abgezogen.</span></div>';
     }
     function finances() {
-      return `<div class="grid kpis">${kpi('Einnahmen', money(2450), 'November 2026', 'positive')}${kpi('Ausgaben', money(985.40), 'bestätigte Ist-Werte')}${kpi('Planabweichung', money(-24.60), 'unter dem Monatsplan', 'positive')}${kpi('Frei verfügbar', money(synthetic.available), 'nach Plan/Ist-Abgleich', 'positive')}</div><div class="grid two" style="margin-top:16px"><section class="card"><div class="section-head"><h2>Buchungen</h2><div class="action-row"><span class="badge private">Privat</span><span class="badge shared">Gemeinsam</span></div></div>${bookingRows()}<div class="action-row" style="margin-top:16px"><button class="primary-button" data-nav="capture">+ Neue Buchung</button><button class="secondary-button" data-toast="Filter geöffnet – synthetische Vorschau.">Filter</button></div></section><section class="card"><div class="section-head"><h2>Ausgaben nach Bereich</h2><span class="badge">de-AT</span></div>${categoryBars()}<p class="notice" style="margin-top:16px">Private Buchungen erscheinen in der gemeinsamen Übersicht nur mit freigegebenen Angaben.</p></section></div>`;
+      const actualIncome = calc.postedIncome;
+      const actualExpenses = calc.postedExpenses;
+      return pageHeading('Finanzen', 'Bestätigte Buchungen, private Details und gemeinsame Ausgaben auf einen Blick.') +
+        '<div class="metric-row">' + metric('Bestätigte Einnahmen', money(actualIncome), 'November · Ist', 'good') + metric('Bestätigte Ausgaben', money(actualExpenses), 'November · Ist', '') + metric('Offene Planung', money(calc.openFixed), 'Dezember · Plan', 'warning') + '</div>' +
+        '<div class="grid grid-main"><section class="card"><div class="card-header"><div><h2>Bestätigte Buchungen</h2><p class="card-caption">Diese Werte verändern den Kontostand bereits.</p></div><span class="badge private">Ist</span></div>' + bookingRows(state.bookings, false) + '<div class="button-row" style="margin-top:16px"><button class="primary-button" data-nav="capture">＋ Neue Buchung</button><button class="secondary-button" data-toast="Filter ist für die nächste Ausbaustufe vorgemerkt.">Filter</button></div></section><section class="card"><div class="card-header"><div><h2>Ausgaben nach Bereich</h2><p class="card-caption">Synthetische Ist-Werte</p></div><span class="badge">de-AT</span></div>' + budgetBars() + '</section></div>' +
+        '<section class="card" style="margin-top:16px"><div class="card-header"><div><h2>Offene geplante Zahlungen</h2><p class="card-caption">Noch nicht als Kontoumsatz verbucht</p></div><span class="badge planned">Plan</span></div>' + bookingRows(synthetic.plannedPayments, true) + '</section>';
     }
     function capture() {
-      return `<section class="card quick-capture"><div class="section-head"><div><h2>Schnell erfassen</h2><p class="subtitle">Wenige Pflichtfelder, klare Sichtbarkeit und eine Bestätigung vor dem Speichern.</p></div>${badge('private')}</div><form id="capture-form" class="form-grid"><div class="field full"><label for="capture-title">Beschreibung</label><input id="capture-title" data-testid="capture-title" name="title" placeholder="z. B. Einkauf" required></div><div class="field"><label for="capture-amount">Betrag in Euro</label><input id="capture-amount" data-testid="capture-amount" name="amount" inputmode="decimal" placeholder="36,00" required></div><div class="field"><label for="capture-scope">Sichtbarkeit</label><select id="capture-scope" data-testid="capture-scope" name="scope"><option value="private">Privat</option><option value="shared">Gemeinsam</option></select></div><div class="field full"><label for="capture-category">Kategorie</label><select id="capture-category" data-testid="capture-category" name="category"><option>Lebensmittel</option><option>Wohnen</option><option>Mobilität</option><option>Freizeit</option></select></div><div class="field full"><label><input type="checkbox" data-testid="capture-confirm" required> Ich prüfe Betrag, Datum und Sichtbarkeit vor dem Speichern.</label></div><div class="action-row field full"><button class="primary-button" data-testid="capture-save" type="submit">Buchung speichern</button><button class="secondary-button" type="button" data-nav="overview">Abbrechen</button></div></form></section><div class="grid three" style="margin-top:16px"><section class="card compact"><h3>Privat</h3><p class="subtitle">Nur in deinem Konto sichtbar.</p></section><section class="card compact"><h3>Gemeinsam</h3><p class="subtitle">Erst nach ausdrücklicher Auswahl im Haushalt.</p></section><section class="card compact"><h3>Beleg</h3><p class="subtitle">Optional lokal erfassen und vor Übernahme prüfen.</p></section></div>`;
+      return pageHeading('Buchung erfassen', 'Wenige Pflichtfelder, klare Sichtbarkeit und eine ausdrückliche Prüfung vor dem Speichern.') +
+        '<section class="card"><form id="capture-form" class="form-grid"><div class="field full"><label for="capture-title">Beschreibung</label><input id="capture-title" data-testid="capture-title" name="title" placeholder="z. B. Einkauf" required></div><div class="field"><label for="capture-amount">Betrag in Euro</label><input id="capture-amount" data-testid="capture-amount" name="amount" inputmode="decimal" placeholder="36,00" required></div><div class="field"><label for="capture-scope">Sichtbarkeit</label><select id="capture-scope" data-testid="capture-scope" name="scope"><option value="private">Privat</option><option value="shared">Gemeinsam</option></select></div><div class="field full"><label for="capture-category">Kategorie</label><select id="capture-category" data-testid="capture-category" name="category"><option>Lebensmittel</option><option>Wohnen</option><option>Mobilität</option><option>Freizeit</option></select></div><div class="field full"><label><input type="checkbox" data-testid="capture-confirm" required> Ich prüfe Betrag, Datum und Sichtbarkeit vor dem Speichern.</label></div><div class="button-row field full"><button class="primary-button" data-testid="capture-save" type="submit">Buchung speichern</button><button class="secondary-button" type="button" data-nav="overview">Abbrechen</button></div></form></section><div class="grid grid-three" style="margin-top:16px"><article class="card compact"><h3>Privat</h3><p class="card-caption">Nur dein Konto sieht die Details.</p></article><article class="card compact"><h3>Gemeinsam</h3><p class="card-caption">Erst nach ausdrücklicher Auswahl im Haushalt.</p></article><article class="card compact"><h3>Keine Automatik</h3><p class="card-caption">Ein Vorschlag wird nie ohne Bestätigung gespeichert.</p></article></div>';
     }
     function planning() {
-      return `<div class="grid kpis">${kpi('Monatliche Rücklage', money(420), 'Fixkosten, Tierplanung und Sparziele')}${kpi('Jahreskosten', money(5040), 'Quartals- und Jahresintervalle')}${kpi('Sparzielbedarf', money(180), 'monatlich bis zum nächsten Zieltermin')}${kpi('Verfügbar nach Planung', money(synthetic.available), 'Plan und Ist bleiben getrennt', 'positive')}</div><div class="grid two" style="margin-top:16px"><section class="card"><div class="section-head"><h2>Ausgabenentwicklung</h2><span class="badge">letzte 6 Monate</span></div>${monthChart()}<p class="subtitle">Die Grafik zeigt bestätigte Ausgaben. Planwerte werden nicht als Kontoumsatz gezählt.</p></section><section class="card"><div class="section-head"><h2>Planung</h2><button class="text-button" data-toast="Planung geöffnet – keine automatische Buchung.">Bearbeiten</button></div><div class="row"><div class="row-main"><strong>Miete</strong><span>monatlich · gemeinsam</span></div><div class="row-value">${money(720)}</div></div><div class="row"><div class="row-main"><strong>Versicherung</strong><span>jährlich · Monatsrücklage</span></div><div class="row-value">${money(35)}</div></div><div class="row"><div class="row-main"><strong>Haustier Milo</strong><span>monatlich + jährlich</span></div><div class="row-value">${money(85)}</div></div><p class="notice" style="margin-top:14px">Mehrdeutige gleiche Beträge werden als Prüfhinweis angezeigt und nicht still doppelt verrechnet.</p></section></div><section class="card" style="margin-top:16px"><div class="section-head"><h2>Ziele und Rücklagen</h2><button class="primary-button" data-toast="Sparziel-Formular geöffnet.">+ Sparziel</button></div>${goals()}</section>`;
+      return pageHeading('Planung', 'Fixkosten, Rücklagen, Budgets und Sparziele getrennt von tatsächlichen Buchungen.') +
+        '<div class="metric-row">' + metric('Monatliche Rücklagen', money(calc.openFixed + calc.monthlyGoalReserve), 'Planwerte', 'warning') + metric('Jahreskosten', money((calc.openFixed + calc.monthlyGoalReserve) * 12), 'überschlägig geplant', '') + metric('Verfügbar nach Planung', money(calc.available), 'Kontostand minus offene Planung', 'good') + '</div>' +
+        '<div class="grid grid-main"><section class="card"><div class="card-header"><div><h2>Fixkosten und geplante Zahlungen</h2><p class="card-caption">Diese Beträge sind noch nicht als bezahlt gebucht.</p></div><span class="badge planned">Plan</span></div>' + bookingRows(synthetic.plannedPayments, true) + '<div class="notice" style="margin-top:14px"><strong>Keine Doppelzählung:</strong><span>Nur offene Planwerte werden vom Kontostand abgezogen. Bereits bestätigte Ausgaben bleiben Ist-Werte.</span></div></section><section class="card soft"><div class="card-header"><div><h2>Sparziele</h2><p class="card-caption">Visueller Fortschritt und Zieltermine</p></div><span class="badge">2 Ziele</span></div>' + goalRows() + '</section></div><div class="grid grid-two" style="margin-top:16px"><section class="card"><div class="card-header"><div><h2>Budgetübersicht</h2><p class="card-caption">Plan gegen tatsächliche Ausgaben</p></div></div>' + budgetBars() + '</section><section class="card"><div class="card-header"><div><h2>Entwicklung</h2><p class="card-caption">Einnahmen und Ausgaben der letzten sechs Monate</p></div></div>' + trendChart() + '<div class="legend"><span class="legend-item"><i class="legend-dot"></i>Einnahmen</span><span class="legend-item"><i class="legend-dot expense"></i>Ausgaben</span></div></section></div>';
     }
     function more() {
-      const modules = [['cashflow', 'Letzte Buchungen', 'Buchungsliste auf der Startseite'], ['planning', 'Plan und Ist', 'Verfügbares Geld und Planwerte'], ['goals', 'Sparziele', 'Ziele und Monatsbedarf'], ['shared', 'Gemeinsamer Haushalt', 'Private und gemeinsame Bereiche']];
-      return `<div class="grid two"><section class="card"><div class="section-head"><div><h2>Mehr und Einstellungen</h2><p class="subtitle">Technische Funktionen bleiben hier gebündelt und stehen nicht vor den Finanzinformationen.</p></div><span class="badge">Cloud standardmäßig aus</span></div><div class="action-row"><button class="secondary-button" data-toast="Cloud-Sicherung ist in dieser Vorschau nur als sichere Einstellung sichtbar.">Cloud-Sicherung</button><button class="secondary-button" data-toast="Profil-Einstellungen geöffnet.">Profil</button><button class="danger-button" data-toast="Keine Löschung in der Designvorschau.">Gefahrenzone</button></div></section><section class="card"><div class="section-head"><h2>Startseite anpassen</h2><span class="badge">lokale Vorschau</span></div><div class="module-list">${modules.map(([id, label, note]) => `<label class="module-toggle"><span><strong>${label}</strong><small style="display:block;color:var(--muted)">${note}</small></span><input type="checkbox" data-module="${id}" ${state.modules[id] ? 'checked' : ''} aria-label="${label} einblenden"></label>`).join('')}</div></section></div><section class="card" style="margin-top:16px"><div class="section-head"><h2>Designvarianten vergleichen</h2><span class="badge">gleiche synthetische Daten</span></div><div class="compare-strip">${Object.entries(variants).map(([id, item]) => `<button class="compare-item" data-variant="${id}" aria-pressed="${state.variant === id}"><strong>${item.name}</strong><span>${item.detail}</span></button>`).join('')}</div></section>`;
+      const modules = [['cashflow', 'Letzte Buchungen'], ['planning', 'Plan und Ist'], ['budgets', 'Budgets'], ['goals', 'Sparziele'], ['household', 'Unser Haushalt']];
+      return pageHeading('Mehr', 'Persönliche Einstellungen und technische Bereiche bleiben aus der Finanzübersicht herausgehalten.') +
+        '<div class="grid grid-two"><section class="card"><div class="card-header"><div><h2>Meine Startseite</h2><p class="card-caption">Module lokal ein- oder ausblenden.</p></div><span class="badge">Vorschau</span></div><div class="module-list">' + modules.map(item => '<label class="module-toggle"><span><strong>' + item[1] + '</strong><small class="card-caption">Auf der Startseite anzeigen</small></span><input type="checkbox" data-module="' + item[0] + '" ' + (state.modules[item[0]] ? 'checked' : '') + ' aria-label="' + item[1] + ' einblenden"></label>').join('') + '</div></section><section class="card soft"><div class="card-header"><div><h2>Sicherheit und Einstellungen</h2><p class="card-caption">Technische Funktionen bleiben bewusst separat.</p></div></div><div class="button-row"><button class="secondary-button" data-toast="Cloud-Sicherung ist in dieser Vorschau nur als separate Einstellung sichtbar.">Cloud-Sicherung</button><button class="secondary-button" data-toast="Profil und Darstellung geöffnet.">Profil und Darstellung</button></div><div class="notice" style="margin-top:16px"><strong>Testdaten:</strong><span>Diese Vorschau nutzt keine echten Finanzdaten und keinen Netzwerkzugriff.</span></div></section></div><section class="card" style="margin-top:16px"><div class="card-header"><div><h2>Designvarianten vergleichen</h2><p class="card-caption">Gleiche Berechnungen und dieselbe synthetische Datenbasis</p></div></div><div class="button-row">' + Object.keys(variants).map(id => '<button class="secondary-button" data-variant="' + id + '" aria-pressed="' + (state.variant === id) + '">' + variants[id].name + '</button>').join('') + '</div></section>';
     }
     function render() {
       document.documentElement.classList.toggle('dark', state.theme === 'dark');
-      document.body.className = `variant-${state.variant}`;
+      document.body.className = 'variant-' + state.variant;
+      document.body.dataset.breakpoint = window.innerWidth <= 760 ? 'mobile' : window.innerWidth <= 1120 ? 'compact-desktop' : 'desktop';
       const content = state.nav === 'finances' ? finances() : state.nav === 'capture' ? capture() : state.nav === 'planning' ? planning() : state.nav === 'more' ? more() : overview();
-      document.querySelector('#app').innerHTML = `<header class="preview-toolbar"><div class="toolbar-group"><span class="toolbar-label">Designvorschau</span>${Object.entries(variants).map(([id, item]) => `<button class="variant-button" data-variant="${id}" aria-pressed="${state.variant === id}" title="${item.detail}">${item.name.split('·')[0].trim()}</button>`).join('')}</div><div class="toolbar-group"><span class="toolbar-label">Darstellung</span><button class="toolbar-button" data-theme="light" aria-pressed="${state.theme === 'light'}">Hell</button><button class="toolbar-button" data-theme="dark" aria-pressed="${state.theme === 'dark'}">Dunkel</button></div></header><div class="preview-shell"><aside class="sidebar"><div class="brand"><span class="brand-mark" aria-hidden="true">€</span><div><strong>Haushaltsapp</strong><small>synthetische Vorschau</small></div></div><nav class="primary-nav" aria-label="Hauptnavigation">${Object.keys(labels).map(navButton).join('')}</nav><div class="sidebar-note"><strong>Testdaten</strong><br>Keine Netzwerkverbindung, keine echten Finanzdaten, keine Cloud-Secrets.</div></aside><main class="main"><header class="main-header"><div><p class="eyebrow">${variants[state.variant].name}</p><h1>${state.nav === 'overview' ? 'Deine Finanzen im Blick' : labels[state.nav]}</h1><p class="subtitle">${variants[state.variant].detail} Österreichische Euro- und Datumsformatierung, private und gemeinsame Bereiche bleiben eindeutig.</p></div><button class="household-switcher" data-toast="Haushalt ausgewählt: Beispielhaushalt"><span class="household-dot" aria-hidden="true"></span><span><strong>Beispielhaushalt</strong><br><small>2 Personen · ${date('2026-11-29')}</small></span>⌄</button></header>${content}</main></div>`;
+      const desktopNav = Object.keys(labels).map(id => navButton(id, false)).join('');
+      const mobileNav = Object.keys(labels).map(id => navButton(id, true)).join('');
+      document.querySelector('#app').innerHTML = '<div class="app-shell"><aside class="desktop-sidebar" data-testid="desktop-nav"><div class="brand"><span class="brand-mark" aria-hidden="true">€</span><div><span class="brand-name">Haushaltsapp</span><span class="brand-note">Finanzzentrale</span></div></div><nav class="desktop-nav" aria-label="Hauptnavigation">' + desktopNav + '</nav></aside><main class="main"><header class="topbar"><div class="context-switch" role="tablist" aria-label="Finanzbereich"><button class="context-button" data-scope="personal" role="tab" aria-selected="' + (state.scope === 'personal') + '" aria-pressed="' + (state.scope === 'personal') + '">Meine Finanzen</button><button class="context-button" data-scope="shared" role="tab" aria-selected="' + (state.scope === 'shared') + '" aria-pressed="' + (state.scope === 'shared') + '">Unser Haushalt</button></div><div class="topbar-meta"><span>November 2026</span><span class="avatar" aria-label="Profil Person A">PA</span></div></header>' + content + '</main><nav class="bottom-nav" data-testid="bottom-nav" aria-label="Mobile Hauptnavigation">' + mobileNav + '</nav></div>';
       bind();
     }
-    function toast(message) { const target = document.querySelector('#toast'); target.textContent = message; target.classList.remove('hidden'); clearTimeout(window.__toast); window.__toast = setTimeout(() => target.classList.add('hidden'), 2600); }
+    function toast(message) {
+      const target = document.querySelector('#toast');
+      target.textContent = message;
+      target.classList.remove('hidden');
+      clearTimeout(window.__toast);
+      window.__toast = setTimeout(() => target.classList.add('hidden'), 2400);
+    }
     function bind() {
       document.querySelectorAll('[data-variant]').forEach(button => button.addEventListener('click', () => { state.variant = button.dataset.variant; render(); }));
-      document.querySelectorAll('[data-theme]').forEach(button => button.addEventListener('click', () => { state.theme = button.dataset.theme; render(); }));
-      document.querySelectorAll('[data-nav]').forEach(button => button.addEventListener('click', () => { state.nav = button.dataset.nav; render(); }));
+      document.querySelectorAll('[data-scope]').forEach(button => button.addEventListener('click', () => { state.scope = button.dataset.scope; render(); }));
+      document.querySelectorAll('[data-nav], [data-mobile-nav]').forEach(button => button.addEventListener('click', () => { state.nav = button.dataset.nav || button.dataset.mobileNav; render(); }));
       document.querySelectorAll('[data-toast]').forEach(button => button.addEventListener('click', () => toast(button.dataset.toast)));
-      document.querySelectorAll('[data-module]').forEach(input => input.addEventListener('change', () => { state.modules[input.dataset.module] = input.checked; toast(`${input.parentElement.querySelector('strong').textContent}: ${input.checked ? 'eingeblendet' : 'ausgeblendet'}`); if (state.nav !== 'more') render(); }));
+      document.querySelectorAll('[data-module]').forEach(input => input.addEventListener('change', () => { state.modules[input.dataset.module] = input.checked; toast(input.parentElement.querySelector('strong').textContent + ': ' + (input.checked ? 'eingeblendet' : 'ausgeblendet')); if (state.nav !== 'more') render(); }));
       const form = document.querySelector('#capture-form');
-      if (form) form.addEventListener('submit', event => { event.preventDefault(); const data = new FormData(form); const amount = Number(String(data.get('amount')).replace(',', '.')); if (!data.get('title') || !Number.isFinite(amount) || amount <= 0) return toast('Bitte Beschreibung und positiven Betrag prüfen.'); state.bookings.unshift({ title: data.get('title'), meta: `29.11.2026 · ${data.get('scope') === 'shared' ? 'Gemeinsam' : 'Privat'} · gerade erfasst`, amount: -amount, kind: '', scope: data.get('scope') }); toast('Synthetische Buchung gespeichert – nur in dieser Vorschau.'); state.nav = 'finances'; render(); });
+      if (form) form.addEventListener('submit', event => {
+        event.preventDefault();
+        const data = new FormData(form);
+        const amount = Number(String(data.get('amount')).replace(',', '.'));
+        if (!data.get('title') || !Number.isFinite(amount) || amount <= 0) return toast('Bitte Beschreibung und positiven Betrag prüfen.');
+        state.bookings.unshift({ title: data.get('title'), date: '29.11.2026', scope: data.get('scope'), amount: -amount, kind: 'expense', category: data.get('category') });
+        state.nav = 'finances';
+        render();
+        toast('Synthetische Buchung gespeichert – nur in dieser Vorschau.');
+      });
     }
     render();
   </script>

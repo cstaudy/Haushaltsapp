@@ -185,3 +185,20 @@ Dieser Nachtrag aktualisiert nur die ausdrücklich genannten Nachweise. Historis
 - **FAIL (diagnostisch, behoben):** Ein direkter Lauf ohne isolierte Datenbank gegen den bereits für die AVDs verwendeten Server lieferte vier Altbestandsfehler. Der Runner verlangt jetzt eine explizite Testbasis; der neue Wrapper verhindert diese Verfälschung und besteht 11/11.
 - **BLOCKED:** vollständige Zwei-AVD-UI-Sequenz für Konflikt, Rechteentzug und Haushaltstrennung ist noch nicht reproduzierbar abgeschlossen; eine frühere Bedienung lief in eine abgelaufene synthetische Sitzung. Das ist kein Nachweis gegen den Backend-Vertrag.
 - **NOT_RUN:** echte deutsche Audioaufnahme/Transkription, Kamerahardware, Dunkelmodus, iOS/Apple-Hardware und reale Geräte.
+
+## Aktueller Nachtrag – responsive Designrevision und echter Zwei-AVD-Teilnachweis – 29.11.2026
+
+Dieser Nachtrag ergänzt den vorherigen Verlauf. Historische BLOCKED-/NOT_RUN-Angaben bleiben unverändert; für den aktuellen Stand gilt dieser Abschnitt.
+
+| Anforderung | Implementierungsstatus | Automatisiert getestet | Browser | Android-Emulator | Abnahmebereit | Nachweis / offene Lücke |
+|---|---|---|---|---|---|---|
+| Responsive Designprototypen A/B/C | Implementiert | PASS (Manifest-/Interaktionstests) | PASS (12/12 Edge-Aufnahmen) | NOT_RUN | Nein | `docs/design-preview/`; je Variante Smartphone/Desktop in Hell/Dunkel, `390×844` und `1440×1000`, Breakpoint-/Overflow-/Navigation-/Touch-/Label-Prüfungen PASS. Keine Übertragung in die bestehende App. |
+| Frei verfügbar, Kontostand, Fixkosten und Plan/Ist | Implementiert | PASS (synthetische Berechnung) | PASS (12/12 Aufnahmen) | Teilweise | Nein | `4.260,00 € - 1.034,90 € - 180,00 € = 3.045,10 €`; Ist-Ausgaben werden nicht erneut vom bereits aktuellen Kontostand abgezogen. |
+| Zwei-AVD Owner-/Member-Sitzung | Teilweise implementiert | PASS (Backend 11/11) | NOT_RUN | PASS (zwei synthetische AVDs) | Nein | Owner auf `emulator-5554`, Member auf `emulator-5556`; beide Sitzungen, Datenaktualisierung und Member-Synchronisationsdialog wurden praktisch bedient. |
+| Zwei-AVD Konflikt, Offline-Replay, Löschung, Rechteentzug und Haushaltstrennung | Teilweise implementiert | PASS (Backend 11/11) | NOT_RUN | NOT_RUN (UI) | Nein | Die vollständigen Folgeflüsse wurden im aktuellen Lauf nicht durchgängig bedient. Der Backend-Nachweis wird nicht als UI-Abnahme gewertet. |
+
+### Aktueller Nachweisstatus
+
+- **PASS:** responsive Design-Capture `12/12`, zwei echte synthetische AVD-Sitzungen (Owner/Member), Member-Datenaktualisierung und Synchronisationsdialog.
+- **BLOCKED:** vollständiger Zwei-AVD-UI-Lauf für konkurrierende Änderungen, Offline-Replay, Löschsynchronisierung, Rechteentzug und Haushaltstrennung.
+- **NOT_RUN:** iOS/Apple-Hardware, reale Geräte, echte Audioaufnahme, Kamerahardware und produktive Aktivierung.

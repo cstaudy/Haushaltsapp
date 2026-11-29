@@ -62,3 +62,19 @@ Finanzinformationen stehen vor technischen Einstellungen. Cloud-Sicherung, Profi
 - **NOT_RUN:** echte iOS-/Hardwareausführung, produktiver Dark Mode der bestehenden App und produktive Cloud-Aktivierung.
 
 Eine umfassende optische Neugestaltung wurde nicht begonnen. Die Vorschau ist bewusst reversibel und lokal.
+
+## Aktueller Nachtrag – Designrevision und responsive Capture – 29.11.2026
+
+Die erste Vorschau wurde deutlich überarbeitet: Die Finanzübersicht nutzt jetzt eine moderne, ruhigere Finanz-App-Hierarchie mit prominentem monatlich frei verfügbarem Betrag, getrenntem Kontostand und offenen Fixkosten, sichtbarer Plan-/Ist-Trennung, Einnahmen-/Ausgaben-/Budget-/Trenddiagrammen, Sparziel-Fortschrittsbalken und Schnellaktionen für Buchung, Belegfoto und Spracheingabe. Der Wechsel zwischen `Meine Finanzen` und `Unser Haushalt` ist direkt erreichbar. Cloud- und technische Hinweise sind aus der primären Übersicht entfernt; Sicherheits- und Bestätigungstexte bleiben an den fachlich passenden Stellen erhalten.
+
+Die synthetischen Werte werden aus den im Prototyp definierten Buchungen, Fixkosten, Rücklagen und Budgets berechnet. Insbesondere ist der verfügbare Betrag `3.045,10 €` der aktuelle Kontostand `4.260,00 €` abzüglich offener Fixkosten `1.034,90 €` und Rücklage `180,00 €`; bereits im Kontostand enthaltene Ist-Ausgaben werden nicht erneut abgezogen.
+
+Der Capture-Lauf setzt die Viewportgröße je Aufnahme ausdrücklich mit `page.setViewportSize()` und prüft danach `innerWidth`, `innerHeight`, den aktiven Breakpoint, horizontales Überlaufen, responsive Navigation, beschriftete Bedienelemente, Touch-Ziele und Formularlabels. Der aktuelle Lauf erzeugt `3 Varianten × 2 Viewports × 2 Themes = 12/12 PASS` mit `390×844` für Smartphone und `1440×1000` für Desktop. Fixture-Version: `synthetic-design-v2`.
+
+| Variante | Überarbeitete Richtung | Aufnahmen |
+|---|---|---|
+| A | Ruhige Finanzzentrale mit stärkster Alltagshierarchie | `variant-a-smartphone-light/dark.png`, `variant-a-desktop-light/dark.png` |
+| B | Analytischer Verlauf mit blauem Akzent und dichterem Diagramm-Schwerpunkt | `variant-b-smartphone-light/dark.png`, `variant-b-desktop-light/dark.png` |
+| C | Schnelle tägliche Aktionen mit dunklerem, kontrastreichem Teal-/Blaucharakter | `variant-c-smartphone-light/dark.png`, `variant-c-desktop-light/dark.png` |
+
+Die Prototypen bleiben eine Auswahlgrundlage. Die eigentliche App wurde nicht umfassend optisch umgebaut; die endgültige Richtung wird erst nach gemeinsamer Auswahl übertragen.
