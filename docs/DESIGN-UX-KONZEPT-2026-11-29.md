@@ -1,5 +1,7 @@
 # Design- und UX-Konzept – Haushaltsapp
 
+Die gerenderten und interaktiven Varianten sind in `docs/design-preview/index.html` und `docs/DESIGN-PROTOTYPEN-2026-11-29.md` verfügbar. Variante A bleibt die Basis, B ergänzt Desktop/Statistiken und C schnelle Alltagsaktionen. Die Entscheidung ist noch offen; die bestehende App wird bis dahin nicht umfassend umgestaltet.
+
 Stand: 29.11.2026  
 Status: Bestandsaufnahme und Entscheidungsgrundlage; keine umfassende optische Neugestaltung umgesetzt.
 

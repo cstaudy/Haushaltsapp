@@ -1,0 +1,89 @@
+{
+  "schema": "android-ui-scenarios-v1",
+  "purpose": "Kurze, isolierte und reproduzierbare Zwei-AVD-Szenarien für synthetische Haushaltsdaten.",
+  "syntheticOnly": true,
+  "network": "test-backend-only",
+  "requiredTestFlags": [
+    "EXPO_PUBLIC_MOBILE_TWO_USER_UI_TEST=1",
+    "MOBILE_TWO_USER_UI_TEST=1",
+    "CLOUD_BACKUP_FEATURE_ENABLED=0"
+  ],
+  "devices": {
+    "owner": "emulator-5554",
+    "member": "emulator-5556"
+  },
+  "scenarios": [
+    {
+      "id": "owner-session",
+      "goal": "Owner-Sitzung reproduzierbar herstellen",
+      "device": "owner",
+      "maxSteps": 5,
+      "isolated": true,
+      "reset": "fresh-test-session",
+      "selectors": ["shared-action-synthetisch-als-testperson-1-anmelden", "shared-action-daten-aktualisieren"]
+    },
+    {
+      "id": "member-session",
+      "goal": "Mitglied-Sitzung reproduzierbar herstellen",
+      "device": "member",
+      "maxSteps": 5,
+      "isolated": true,
+      "reset": "fresh-test-session",
+      "selectors": ["shared-action-synthetisch-als-testperson-2-anmelden", "shared-action-daten-aktualisieren"]
+    },
+    {
+      "id": "shared-account-permission",
+      "goal": "Privates Konto gezielt freigeben und wieder entziehen",
+      "device": "owner",
+      "maxSteps": 8,
+      "isolated": true,
+      "reset": "scenario-fixture",
+      "selectors": ["shared-account-create", "shared-account-visibility", "shared-account-save-edit", "shared-account-share-<id>"]
+    },
+    {
+      "id": "concurrent-conflict",
+      "goal": "Zwei Änderungen getrennt vorbereiten und Versionskonflikt prüfen",
+      "device": "owner+member",
+      "maxSteps": 8,
+      "isolated": true,
+      "reset": "scenario-fixture",
+      "selectors": ["shared-action-jetzt-synchronisieren", "shared-action-mit-aktuellem-serverstand-vergleichen", "shared-action-prufung-schliessen-auftrag-behalten"]
+    },
+    {
+      "id": "offline-replay",
+      "goal": "Offline-Auftrag nach Wiederverbindung ohne Doppelbuchung synchronisieren",
+      "device": "owner",
+      "maxSteps": 7,
+      "isolated": true,
+      "reset": "scenario-fixture",
+      "selectors": ["shared-action-jetzt-synchronisieren", "shared-action-daten-aktualisieren"]
+    },
+    {
+      "id": "delete-sync",
+      "goal": "Ausdrücklich bestätigte synthetische Löschung auf dem zweiten Gerät prüfen",
+      "device": "owner+member",
+      "maxSteps": 8,
+      "isolated": true,
+      "reset": "scenario-fixture",
+      "selectors": ["shared-action-haushaltsbuchung-loschen", "shared-action-daten-aktualisieren"]
+    },
+    {
+      "id": "revoke-access",
+      "goal": "Rechteentzug und Schutz privater Daten prüfen",
+      "device": "owner+member",
+      "maxSteps": 8,
+      "isolated": true,
+      "reset": "scenario-fixture",
+      "selectors": ["shared-action-mitglied-entfernen", "shared-action-daten-aktualisieren"]
+    },
+    {
+      "id": "household-separation",
+      "goal": "Haushaltstrennung mit erhaltenen privaten Daten prüfen",
+      "device": "member",
+      "maxSteps": 8,
+      "isolated": true,
+      "reset": "scenario-fixture",
+      "selectors": ["shared-action-haushalt-verlassen", "shared-action-daten-aktualisieren"]
+    }
+  ]
+}

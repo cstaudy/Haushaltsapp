@@ -167,6 +167,19 @@ Dieser Nachtrag ist für die genannten Anforderungen maßgeblich. Er ersetzt kei
 
 ### Aktueller Nachweisstatus
 
+## Aktueller Nachtrag 29.11.2026 – isolierte UI-Szenarien und gerenderte Designvarianten
+
+Dieser Nachtrag aktualisiert nur die ausdrücklich genannten Nachweise. Historische Bewertungen bleiben als Verlauf erhalten.
+
+| Anforderung | Implementierungsstatus | Automatisiert getestet | Im Browser getestet | Im Android-Emulator getestet | Auf realem Gerät getestet | Abnahmebereit | Nachweis / offene Lücke |
+|---|---|---|---|---|---|---|---|
+| Stabile mobile Accessibility-IDs und kurze UI-Szenarien | Implementiert | PASS (3/3) | NOT_RUN | Teilweise | NOT_RUN | Nein | `scripts/android-ui-scenarios.json`; App, Haushalt, Konten, Finanzen, Planung, Cloud und Spracheingabe verwenden deterministische Präfixe. |
+| Zwei-AVD-Konflikt, Rechteentzug und Haushaltstrennung | Teilweise implementiert | PASS (Backend 11/11) | NOT_RUN | BLOCKED / NOT_RUN | NOT_RUN | Nein | Die lange instabile Sequenz wurde in acht isolierte Szenarien zerlegt; vollständige Bedienausführung auf beiden AVDs fehlt weiterhin. |
+| Designprototypen A/B/C | Implementiert | PASS (6 Artefakte + Interaktionslauf) | PASS (isoliertes Edge-Profil) | NOT_RUN | NOT_RUN | Nein | `docs/design-preview/`, sechs PNGs und Galerie; keine Änderung der bestehenden App, endgültige Richtung noch offen. |
+| Alternative Navigation Start–Finanzen–Erfassen–Planung–Mehr | Implementiert | PASS | PASS (Vorschau) | NOT_RUN | NOT_RUN | Nein | In der isolierten Vorschau mit stabilen `data-testid`-IDs bedienbar; Produktnavigation bleibt unverändert bis zur Designentscheidung. |
+
+### Aktueller Nachweisstatus
+
 - **PASS:** 979/979 Gesamtregression, 8/8 neue Planungsfachtests, isolierter Zwei-Nutzer-Lauf 11/11, Browser-Praxistest 2/2, 27 reale Screenshot-Aufnahmen, npm Audit 0; Backend-Textmeldungen enthalten wieder korrekte deutsche Umlaute.
 - **FAIL (diagnostisch, behoben):** Ein direkter Lauf ohne isolierte Datenbank gegen den bereits für die AVDs verwendeten Server lieferte vier Altbestandsfehler. Der Runner verlangt jetzt eine explizite Testbasis; der neue Wrapper verhindert diese Verfälschung und besteht 11/11.
 - **BLOCKED:** vollständige Zwei-AVD-UI-Sequenz für Konflikt, Rechteentzug und Haushaltstrennung ist noch nicht reproduzierbar abgeschlossen; eine frühere Bedienung lief in eine abgelaufene synthetische Sitzung. Das ist kein Nachweis gegen den Backend-Vertrag.

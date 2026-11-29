@@ -1,5 +1,9 @@
 import React,{useEffect,useState} from 'react';
-import {View,Text,TextInput,Pressable,StyleSheet} from 'react-native';
+import {View,Text,TextInput as NativeTextInput,Pressable as NativePressable,StyleSheet} from 'react-native';
+const stableId=value=>String(value||'action').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase()||'action';
+const childLabel=children=>{const first=React.Children.toArray(children)[0];const value=first?.props?.children;return typeof value==='string'?value:'action'};
+const TextInput=({testID,accessibilityLabel,placeholder,...props})=><NativeTextInput {...props} testID={testID||`shared-finance-input-${stableId(accessibilityLabel||placeholder)}`} accessibilityLabel={accessibilityLabel||placeholder}/>;
+const Pressable=({testID,accessibilityLabel,children,...props})=><NativePressable {...props} testID={testID||`shared-finance-action-${stableId(accessibilityLabel||childLabel(children))}`} accessibilityRole={props.accessibilityRole||'button'} accessibilityLabel={accessibilityLabel||childLabel(children)}>{children}</NativePressable>;
 const S=StyleSheet.create({card:{padding:13,backgroundColor:'#f4f6f5',borderRadius:10,marginVertical:6},input:{borderWidth:1,borderColor:'#ddd',borderRadius:10,padding:12,marginVertical:5},button:{backgroundColor:'#176b51',padding:13,borderRadius:10,marginVertical:6},buttonText:{color:'#fff',fontWeight:'700',textAlign:'center'},note:{color:'#667',fontSize:13,lineHeight:19},title:{fontSize:18,fontWeight:'700',marginTop:12}});
 const cents=s=>{const n=Number(String(s||'').replace(',','.'));return Number.isSafeInteger(Math.round(n*100))&&n>0?Math.round(n*100):0};
 const memberLabel=(members,id)=>members.find(m=>String(m.id)===String(id))?.email||`Mitglied ${String(id).slice(0,8)}`;

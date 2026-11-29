@@ -953,6 +953,13 @@ Die Design-/UX-Vorbereitung darf parallel dokumentiert werden, ersetzt aber kein
 
 ## Autonomer Fortschritt 29.11.2026
 
+### UI-Szenarien und interaktive Designvorschau
+
+- **PASS:** Die zentrale Regression steht bei 985/985. Die zusätzlichen Prüfungen decken stabile mobile IDs, acht kurze isolierte Android-Szenarien sowie die lokale Designvorschau ab.
+- **PASS:** Die drei tatsächlich gerenderten Varianten A, B und C verwenden dieselben synthetischen Finanzdaten, die alternative Navigation `Start–Finanzen–Erfassen–Planung–Mehr`, Hell-/Dunkelmodus und responsive Ansichten. Ein separater Browserlauf bedient Buchung, Bestätigung und Modulauswahl.
+- **PARTIAL:** Die stabilen IDs reduzieren Scroll-/Eingaberisiken. Der vollständige Zwei-AVD-Nachweis für Offline-Replay, Konflikt, Löschsynchronisierung, Rechteentzug und Haushaltstrennung ist noch nicht abgeschlossen.
+- **BLOCKED/NOT_RUN:** iOS, reale Geräte, echte deutsche Audio-Transkription, produktiver Dark Mode und produktive Aktivierung bleiben offen. Eine umfassende optische Neugestaltung beginnt erst nach gemeinsamer Auswahl der Prototyp-Richtung.
+
 Die funktionale Bearbeitung wird mit einem fachlichen Plan/Ist-Abgleich fortgesetzt. Wiederkehrende Pläne werden nur dann automatisch einer tatsächlichen Buchung zugeordnet, wenn die Zuordnung eindeutig ist; mehrdeutige Beträge bleiben sichtbar und werden nicht stillschweigend verrechnet. Der reproduzierbare Zwei-Nutzer-Backend-Nachweis läuft jetzt ausschließlich in einer frischen In-Memory-Testumgebung.
 
 Die Design- und UX-Folgephase ist verbindlich vorbereitet, aber noch nicht als irreversible Neugestaltung freigegeben. Informationsarchitektur, Design-Tokens, Sprache, Barrierefreiheit und Varianten sind dokumentiert. Die nächste funktionale Priorität bleibt die vollständige Zwei-AVD-Bedienabnahme der offenen Synchronisations- und Berechtigungsfolgen; iOS, Dunkelmodus und echte Audioaufnahme werden nicht als erledigt markiert.

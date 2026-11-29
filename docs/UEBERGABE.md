@@ -1467,6 +1467,15 @@ Vollständige Nachweise: `docs/PRAKTISCHE-ABNAHME-2026-11-29.md`. Der nächste f
 
 ## Aktueller Übergabestand – 29.11.2026
 
+### Stabile UI-Szenarien und Prototypen
+
+- **PASS:** `node scripts/run-full-regression.cjs` meldet **985/985**. Der isolierte Zwei-Nutzer-Backend-Lauf bleibt **11/11 PASS**.
+- **PASS:** Die mobile Oberfläche hat deterministische IDs für die relevanten Aktionen. Die acht kurzen Szenarien sind in `scripts/android-ui-scenarios.json` beschrieben und werden mit 3/3 statischen Tests geprüft.
+- **PASS:** `docs/design-preview/index.html` ist eine bedienbare lokale Vorschau mit drei Varianten. `docs/design-preview/manifest.json` enthält sechs tatsächliche Aufnahmen; `docs/DESIGN-PROTOTYPEN-2026-11-29.md` enthält den Vergleich und die Abgrenzung.
+- **FAIL:** Kein Fehler im aktuellen Gesamtregressions- oder Vorschau-Interaktionslauf.
+- **BLOCKED:** Vollständiger Zwei-AVD-UI-Nachweis für konkurrierende Änderungen, Löschung, Rechteentzug und Haushaltstrennung fehlt weiterhin. Die stabile Szenariostruktur ist vorbereitet, aber noch nicht der Gerätebeweis.
+- **NOT_RUN:** echte iOS-/Hardwaretests, echte deutsche Audioaufnahme, produktiver Dark Mode und produktive Cloud-Aktivierung. Keine umfassende Neugestaltung, kein Deployment, kein Merge nach `main`.
+
 - **PASS:** `node scripts/run-full-regression.cjs` meldet **979/979**; der gezielte Planungsfachlauf besteht mit **8/8**, der isolierte Zwei-Nutzer-Lauf mit **11/11**.
 - **PASS:** Der Plan-/Ist-Abgleich ordnet wiederkehrende Kosten nur bei eindeutiger Identität zu. Mehrdeutige gleiche Beträge bleiben als Prüfhinweis sichtbar; jährliche Zahlungen können nicht mehr als mehrere Monatsrücklagen abgezogen werden.
 - **PASS:** Die Screenshot-Galerie enthält **27** synthetische Aufnahmen: 20 Browser- und 7 Android-Aufnahmen. Informationsarchitektur, Design-Tokens und drei Varianten sind in `docs/DESIGN-UX-KONZEPT-2026-11-29.md` dokumentiert; eine irreversible Neugestaltung wurde nicht begonnen.

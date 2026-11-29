@@ -66,6 +66,14 @@
 
 ## Autonomer Arbeitsstand 29.11.2026
 
+## Aktueller autonomer Arbeitsstand 29.11.2026 – stabile UI-Szenarien und Prototypen
+
+- Der zentrale Gate-Befehl `node scripts/run-full-regression.cjs` meldet aktuell Root CJS 609/609, Root ESM 12/12, Mobile CJS 20/20, Mobile ESM 267/267 und Backend 77/77: insgesamt **985/985 PASS**.
+- Die mobile UI verwendet stabile `testID`-/Accessibility-Präfixe für App-Navigation, Haushaltsaktionen, Kontenfreigabe, gemeinsame Buchungen, Planung, Cloud und lokale Spracheingabe. Die kurzen Szenarien stehen in `scripts/android-ui-scenarios.json`; ihre statische Prüfung besteht 3/3.
+- Die isolierte Designvorschau liegt in `docs/design-preview/index.html`. Sechs tatsächliche Aufnahmen, drei Varianten, Hell-/Dunkelmodus, responsive Smartphone-/Desktop-Ansichten und der interaktive Browsernachweis sind in `docs/DESIGN-PROTOTYPEN-2026-11-29.md` dokumentiert.
+- Variante A bleibt die bevorzugte Basis; B ist für Desktop/Statistiken und C für schnelle alltägliche Aktionen vorbereitet. Die bestehende App wurde nicht umfassend optisch umgebaut.
+- Der vollständige Zwei-AVD-Lauf für konkurrierende UI-Änderungen, Rechteentzug und Haushaltstrennung bleibt **BLOCKED/NOT_RUN**. Stabile IDs und isolierte Szenarien sind ein technischer Fortschritt, aber kein Ersatz für den fehlenden Gerätebeweis. iOS, reale Geräte und echte deutsche Audio-Transkription bleiben `NOT_RUN`.
+
 - Der dauerhafte Generalauftrag gilt innerhalb der dokumentierten Sicherheitsgrenzen ohne erneute Zwischenfreigabe. Geprüfte lokale Stände dürfen auf den freigegebenen Entwicklungsbranch gepusht werden; `main`, Deployment und produktive Aktivierung bleiben ausgeschlossen.
 - Der zentrale reproduzierbare Zwei-Nutzer-Nachweis ist `node scripts/run-two-user-isolated-test.cjs`. Er verwendet eine In-Memory-Datenbank und keine Cloud-Zugangsdaten. `scripts/two-user-practical-test.cjs` verweigert einen nicht isolierten Aufruf ohne explizite `TWO_USER_TEST_BASE_URL`.
 - Plan-/Ist-Abgleich und UX-Vorbereitung gelten nur mit den Nachweisen aus `docs/ABNAHMEMATRIX-7-PHASEN.md` als bewertet. Nicht durchgeführte Plattform- oder Hardwaretests werden nicht als abgeschlossen markiert.

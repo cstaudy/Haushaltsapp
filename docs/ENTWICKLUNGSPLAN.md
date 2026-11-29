@@ -1452,6 +1452,14 @@ Die sieben Phasen wurden gegen den aktuellen Checkout, die Tests und die Emulato
 
 ## Fortschrittsnachtrag 29.11.2026
 
+### Stabile Android-Szenarien und Designprototypen
+
+- **PASS:** Der zentrale Regressionstest meldet 985/985. Die neuen Dateien `scripts/android-ui-scenarios.json`, `scripts/android-ui-scenarios.test.cjs`, `scripts/design-preview.test.cjs` und `scripts/design-preview-interaction.cjs` enthalten keine Geheimnisse oder produktiven Endpunkte.
+- **PASS:** Mobile Kernaktionen haben deterministische `testID`-/Accessibility-IDs. Die vorherige lange AVD-Sequenz wurde in kurze, isolierte Szenarien für Owner, Member, Kontenfreigabe, Konflikt, Offline-Replay, Löschsynchronisierung, Rechteentzug und Trennung aufgeteilt.
+- **PASS:** Die lokale Designvorschau ist interaktiv und gerendert: drei Varianten mit identischer synthetischer Datenbasis, sechs PNG-Nachweise, Hell-/Dunkelmodus und responsive Smartphone-/Desktop-Ansichten.
+- **BLOCKED:** Die vollständige Ausführung aller neuen UI-Szenarien auf zwei frischen AVD-Sitzungen ist noch nicht reproduzierbar abgeschlossen. Der Backend-Vertrag bleibt durch den isolierten 11/11-Lauf abgedeckt; UI und Backend werden nicht vermischt.
+- **NOT_RUN:** iOS/Apple-Hardware, reale Geräte, echte Audioquelle und produktiver Dark Mode. Die optische Umgestaltung der bestehenden App bleibt bis zur gemeinsamen Richtungswahl ausgesetzt.
+
 - **PASS:** `node scripts/run-full-regression.cjs` meldet 979/979. Die drei neuen Planungsfälle für eindeutige Zuordnung, mehrdeutige Beträge und jährliche Zahlungen sind enthalten.
 - **PASS:** `node scripts/run-two-user-isolated-test.cjs` meldet 11/11. Der Wrapper verwendet `DB_PATH=:memory:`, Loopback und eine bereinigte Kindprozessumgebung ohne Cloud-Secrets. Der direkte Test ohne explizite Basis wurde bewusst gesperrt, damit ein laufender AVD-Server keine Altbestände in die Abnahme mischt.
 - **PASS:** Die UI-Galerie wurde auf 27 reale Aufnahmen erweitert; der Design-/UX-Bericht und das Konzept dokumentieren die sichtbaren Probleme und drei mögliche Richtungen.

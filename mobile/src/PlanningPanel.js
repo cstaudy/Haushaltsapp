@@ -1,9 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, Pressable as NativePressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { addRecurringPlan, createFutureScenario, createPet, deletePet, listFutureScenarios, listPets, listPlanningEntries, listRecurringPlans } from './database';
 import { calculateSettlement, forecastScenario, reconcileRecurringPlanActuals, summarizeMonthlyTrends, summarizePetPlans, summarizePlanActual, summarizeRecurringPlans } from './phase4Planning.mjs';
 
 const euro = cents => (cents / 100).toLocaleString('de-DE', { style: 'currency', currency: 'EUR' });
+const stableId = value => String(value || 'action').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'action';
+const Pressable = ({ testID, accessibilityLabel, children, ...props }) => <NativePressable {...props} testID={testID || `planning-action-${stableId(accessibilityLabel || (typeof children?.props?.children === 'string' ? children.props.children : 'action'))}`} accessibilityRole={props.accessibilityRole || 'button'} accessibilityLabel={accessibilityLabel || (typeof children?.props?.children === 'string' ? children.props.children : undefined)}>{children}</NativePressable>;
 const cents = value => {
   const normalized = String(value || '').trim().replace(',', '.');
   if (!/^\d+(\.\d{1,2})?$/.test(normalized)) return 0;
@@ -14,11 +16,11 @@ const cents = value => {
 const intervalLabel = value => ({ 1: 'monatlich', 3: 'vierteljährlich', 12: 'jährlich' }[value] || 'unbekannt');
 
 function Field({ label, value, onChangeText, placeholder }) {
-  return <View style={styles.field}><Text style={styles.label}>{label}</Text><TextInput accessibilityLabel={label} style={styles.input} value={value} onChangeText={onChangeText} placeholder={placeholder} keyboardType="decimal-pad" /></View>;
+  return <View style={styles.field}><Text style={styles.label}>{label}</Text><TextInput testID={`planning-input-${stableId(label)}`} accessibilityLabel={label} style={styles.input} value={value} onChangeText={onChangeText} placeholder={placeholder} keyboardType="decimal-pad" /></View>;
 }
 
 function Chips({ values, value, onChange }) {
-  return <View style={styles.chips}>{values.map(([id, label]) => <Pressable key={String(id)} accessibilityRole="button" accessibilityState={{ selected: value === id }} onPress={() => onChange(id)} style={[styles.chip, value === id && styles.selected]}><Text>{label}</Text></Pressable>)}</View>;
+  return <View style={styles.chips}>{values.map(([id, label]) => <Pressable key={String(id)} testID={`planning-chip-${stableId(id)}`} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: value === id }} onPress={() => onChange(id)} style={[styles.chip, value === id && styles.selected]}><Text>{label}</Text></Pressable>)}</View>;
 }
 
 export default function PlanningPanel({ householdId }) {

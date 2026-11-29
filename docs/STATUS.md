@@ -98,6 +98,15 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
 
 ## Aktueller Nachtrag 29.11.2026
 
+### Isolierte UI-Szenarien und Designprototypen
+
+- **PASS:** `node scripts/run-full-regression.cjs` meldet **985/985 PASS** (Root CJS 609, Root ESM 12, Mobile CJS 20, Mobile ESM 267, Backend 77).
+- **PASS:** Die neue Android-Szenario-Definition und die stabilen Accessibility-IDs bestehen **3/3**. Der Szenariovertrag enthält ausschließlich synthetische Testdaten und fordert den Cloud-Default `0`.
+- **PASS:** Die lokale Designvorschau rendert sechs Aufnahmen für drei Varianten. Der isolierte Edge-Interaktionslauf prüfte Variante C im Dunkelmodus, bestätigungspflichtige Erfassung und eine ein-/ausblendbare Startseitenkarte.
+- **FAIL:** Keine neuen Fehler im abschließenden Lauf.
+- **BLOCKED:** Vollständige konkurrierende Zwei-AVD-UI-Bedienung bleibt offen; die bisherige lange Sequenz wurde bewusst nicht als Nachweis gewertet.
+- **NOT_RUN:** iOS/Apple-Hardware, reale Geräte, echte Audioquelle, produktiver Dark Mode und produktive Cloud-Aktivierung.
+
 - **PASS:** 979/979 Gesamtregression, 11/11 isolierter Zwei-Nutzer-Lauf, Browser 2/2, Expo Doctor 20/20 und beide npm-Audits 0 vulnerabilities.
 - **PASS:** Eindeutige Plan-/Ist-Zuordnung für wiederkehrende Kosten verhindert doppelte Verrechnung; mehrdeutige Fälle bleiben prüfpflichtig. Die Design-/UX-Grundlage und 27 reale synthetische Screenshots sind dokumentiert.
 - **FAIL (behoben):** Ein Testlauf gegen einen persistenten, bereits für die Android-AVDs verwendeten Server war nicht isoliert und erzeugte vier Altbestandsfehler. Der zentrale Runner verweigert jetzt unisolierte Aufrufe und verwendet ausschließlich eine In-Memory-Testdatenbank.

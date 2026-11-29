@@ -1,0 +1,55 @@
+{
+  "generatedAt": "2026-11-29T16:59:52.154Z",
+  "source": "docs/design-preview/index.html",
+  "fixture": "synthetic-design-v1",
+  "commit": "5fe92da",
+  "variants": [
+    "a",
+    "b",
+    "c"
+  ],
+  "screenshots": [
+    {
+      "name": "variant-a-desktop-light",
+      "variant": "a",
+      "theme": "light",
+      "viewport": "desktop",
+      "file": "docs/design-preview/screenshots/variant-a-desktop-light.png"
+    },
+    {
+      "name": "variant-b-desktop-light",
+      "variant": "b",
+      "theme": "light",
+      "viewport": "desktop",
+      "file": "docs/design-preview/screenshots/variant-b-desktop-light.png"
+    },
+    {
+      "name": "variant-c-desktop-light",
+      "variant": "c",
+      "theme": "light",
+      "viewport": "desktop",
+      "file": "docs/design-preview/screenshots/variant-c-desktop-light.png"
+    },
+    {
+      "name": "variant-a-smartphone-dark",
+      "variant": "a",
+      "theme": "dark",
+      "viewport": "smartphone",
+      "file": "docs/design-preview/screenshots/variant-a-smartphone-dark.png"
+    },
+    {
+      "name": "variant-b-smartphone-dark",
+      "variant": "b",
+      "theme": "dark",
+      "viewport": "smartphone",
+      "file": "docs/design-preview/screenshots/variant-b-smartphone-dark.png"
+    },
+    {
+      "name": "variant-c-smartphone-dark",
+      "variant": "c",
+      "theme": "dark",
+      "viewport": "smartphone",
+      "file": "docs/design-preview/screenshots/variant-c-smartphone-dark.png"
+    }
+  ]
+}

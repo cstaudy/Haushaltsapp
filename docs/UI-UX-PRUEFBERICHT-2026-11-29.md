@@ -57,6 +57,12 @@ Dieser Bericht ist eine Vorbereitungsgrundlage. Er erklaert keine Funktion fuer 
 
 ## Fortschreibung 29.11.2026
 
+### Gerenderte Varianten und stabile Bedienziele
+
+- Die interaktive Vergleichsvorschau `docs/design-preview/index.html` ergänzt die Bestandsaufnahme um drei tatsächlich bedienbare Varianten. Sie ist kein KI-Entwurf und verwendet ausschließlich dieselben eingebetteten synthetischen Daten.
+- Variante A priorisiert die Finanzübersicht, Variante B die Analyse und Variante C die schnelle Erfassung. Der konkrete Vergleich mit der bestehenden Oberfläche steht in `docs/DESIGN-PROTOTYPEN-2026-11-29.md`.
+- Die mobile Oberfläche hat jetzt deterministische Accessibility-/`testID`-Ziele. Das reduziert instabile Scroll- und Eingabeabhängigkeiten, ersetzt aber nicht den noch offenen vollständigen Zwei-AVD-Praxistest.
+
 - Die Galerie umfasst jetzt 27 reale Aufnahmen: 20 Browser-Aufnahmen und 7 Android-Smartphone-Aufnahmen mit synthetischen Daten. Die Android-Aufnahmen decken Start, Konten, Analyse, Fixkosten, weitere Funktionen, Planung und gemeinsamen Haushalt ab.
 - Ein neuer UX-Konzeptentwurf liegt in `docs/DESIGN-UX-KONZEPT-2026-11-29.md`. Er priorisiert Finanzinformationen vor Cloud-Verwaltung und hält drei Varianten für die spätere gemeinsame Auswahl fest. Eine umfassende optische Neugestaltung wurde nicht begonnen.
 - Die geprüften Quelltexte verwenden wieder korrekte deutsche Umlaute. Ein bereits lokal gespeicherter historischer Demo-Haushalt mit alter, falsch dargestellter Bezeichnung wurde nicht automatisch gelöscht; er ist als Altbestand sichtbar und muss vor einem Design-Freeze kontrolliert bereinigt werden.

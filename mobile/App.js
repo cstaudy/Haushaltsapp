@@ -1,5 +1,5 @@
 import React,{useEffect,useState,useRef,useMemo,useCallback} from 'react';
-import {SafeAreaView,View,Text,TextInput,Pressable,ScrollView,Alert,StyleSheet,Image} from 'react-native';
+import {SafeAreaView,View,Text,TextInput as NativeTextInput,Pressable as NativePressable,ScrollView,Alert,StyleSheet,Image} from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import * as DocumentPicker from 'expo-document-picker';
 import * as FileSystem from 'expo-file-system/legacy';
@@ -21,13 +21,17 @@ import {createLocalCloudSnapshotAdapter,createLocalCloudRestoreAdapter} from './
 import {createSecureCloudFileSystem} from './src/cloudBackupFileSystem.mjs';
 import {sha256File} from './src/documentHash.mjs';
 import {getDb,initDatabase,migrateV02,saveExpense,saveIncome,upsertBudget,getPeriodReport,getExpenseComparison,getDetailLevel,setDetailLevel,listFinancialAccounts,addFinancialAccount,listRecurringCosts,addRecurringCost,listLoans,addLoan,updateFinancialAccount,updateRecurringCost,updateLoan,listCategories,addCategory,renameCategory,listEnabledModules,setModuleEnabled,ensureLoanDetails,saveLoanDetails,getJointPlan,saveJointContributions,saveJointBudget,deleteJointBudget,listSavingsGoals,createSavingsGoal,addSavingsDeposit,transferToSavingsGoal,reverseSavingsDeposit,listAllSavingsDeposits,listLocalDocuments,addLocalDocument,addLocalDocumentWithMetadata,deleteLocalDocument,listReceiptExpenses,saveExpenseWithReceipt,listBookingJournal,voidBooking,saveAccountLinkedBooking,listAccountBookingLinks,voidAccountLinkedBooking,transferBetweenAccounts,listAccountTransfers,reverseAccountTransfer,listBalanceAdjustments,ensureDemoHousehold} from './src/database';
+const stableId=value=>String(value||'field').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase()||'field';
+const childLabel=children=>{const first=Array.isArray(children)?children[0]:children;const value=first?.props?.children;return typeof value==='string'?value:'action'};
+const TextInput=({testID,accessibilityLabel,placeholder,...props})=><NativeTextInput {...props} testID={testID||`app-input-${stableId(accessibilityLabel||placeholder)}`} accessibilityLabel={accessibilityLabel||placeholder}/>;
+const Pressable=({testID,accessibilityLabel,children,...props})=><NativePressable {...props} testID={testID||`app-action-${stableId(accessibilityLabel||childLabel(children))}`} accessibilityRole={props.accessibilityRole||'button'} accessibilityLabel={accessibilityLabel||childLabel(children)}>{children}</NativePressable>;
 const eur=c=>(c/100).toLocaleString('de-AT',{style:'currency',currency:'EUR'});
 const date=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const cloudUiTestEnabled=typeof __DEV__!=='undefined'&&__DEV__&&(process.env.EXPO_PUBLIC_MOBILE_CLOUD_UI_TEST==='1'||process.env.EXPO_PUBLIC_MOBILE_TWO_USER_UI_TEST==='1');
 const parseCents=s=>{const v=String(s||'').trim().replace(',','.');if(!/^\d+(\.\d{1,2})?$/.test(v))return 0;const [euros,decimals='']=v.split('.');const result=Number(euros)*100+Number(decimals.padEnd(2,'0'));return Number.isSafeInteger(result)&&result>0?result:0};
 const moduleOptions=[['accounts','Konten','Kontostände und Sparguthaben',true],['loans','Kredite','Restschuld und Raten',true],['fixed','Fixkosten','Miete und regelmäßige Zahlungen',true],['budgets','Budgets','Ausgabenlimits planen',true],['shopping','Einkäufe','Einkäufe und Belege organisieren',false],['goals','Sparziele','Für Wünsche und Pläne sparen',false],['family','Familie & Kinder','Familienbezogene Finanzen',false],['pets','Haustiere','Kosten für Tiere',false],['vehicles','Fahrzeuge','Auto, Fahrrad und Mobilität',false],['subscriptions','Abonnements','Streaming, Gaming und weitere Abos',false],['documents','Dokumente','Fotos, Verträge und Dateien',false]];
 const periods=[['week','7 Tage'],['two_weeks','14 Tage'],['four_weeks','28 Tage'],['month','Monat'],['custom','Zeitraum']];
-function Chips({items,value,onChange}){return <View style={styles.row}>{items.map(([id,label])=><Pressable key={String(id)} onPress={()=>onChange(id)} style={[styles.chip,value===id&&styles.active]}><Text style={styles.chipText}>{label}</Text></Pressable>)}</View>}
+function Chips({items,value,onChange,testIDPrefix='chip'}){return <View style={styles.row}>{items.map(([id,label])=><Pressable key={String(id)} testID={`${testIDPrefix}-${String(id)}`} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{selected:value===id}} onPress={()=>onChange(id)} style={[styles.chip,value===id&&styles.active]}><Text style={styles.chipText}>{label}</Text></Pressable>)}</View>}
 const mainTabs=[['overview','Start','⌂'],['accounts','Konten','▣'],['analysis','Analyse','▥'],['fixed','Fixkosten','▤'],['more','Mehr','☷']];
 const subPages=['journal','entry','budgets','settings','shared','loans','setup','documents','categories','modules','jointplan','savings','planning'];
 function Heading({children}){return <Text style={styles.heading}>{children}</Text>}

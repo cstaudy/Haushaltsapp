@@ -1,0 +1,49 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.resolve(__dirname, '..');
+const read = file => fs.readFileSync(path.join(root, file), 'utf8');
+const manifest = JSON.parse(read('scripts/android-ui-scenarios.json'));
+
+test('Android-UI-Szenarien sind kurz, isoliert und synthetisch', () => {
+  assert.equal(manifest.schema, 'android-ui-scenarios-v1');
+  assert.equal(manifest.syntheticOnly, true);
+  assert.deepEqual(manifest.devices, { owner: 'emulator-5554', member: 'emulator-5556' });
+  assert.ok(manifest.scenarios.length >= 8);
+  for (const scenario of manifest.scenarios) {
+    assert.match(scenario.id, /^[a-z0-9-]+$/);
+    assert.equal(scenario.isolated, true, scenario.id);
+    const expectedReset = scenario.id === 'owner-session' || scenario.id === 'member-session' ? 'fresh-test-session' : 'scenario-fixture';
+    assert.equal(scenario.reset, expectedReset, scenario.id);
+    assert.ok(scenario.maxSteps <= 8, scenario.id);
+    assert.ok(Array.isArray(scenario.selectors) && scenario.selectors.length >= 1, scenario.id);
+  }
+});
+
+test('mobile source exposes deterministic accessibility IDs for the scenarios', () => {
+  const app = read('mobile/App.js');
+  const shared = read('mobile/src/SharedHouseholds.js');
+  const accounts = read('mobile/src/SharedAccountsPanel.js');
+  const finance = read('mobile/src/SharedFinancePanel.js');
+  const cloud = read('mobile/src/CloudBackupPanel.js');
+  const voice = read('mobile/src/VoiceBookingPanel.js');
+  assert.match(app, /app-action-\$\{stableId/);
+  assert.match(shared, /shared-action-\$\{stableId/);
+  assert.match(accounts, /shared-account-(create|visibility)/);
+  assert.match(finance, /shared-finance-action-\$\{stableId/);
+  assert.match(cloud, /cloud-action-\$\{stableId/);
+  assert.match(voice, /voice-action-\$\{stableId/);
+  assert.match(shared, /Synthetisch als Testperson 1 anmelden/);
+  assert.match(shared, /Synthetisch als Testperson 2 anmelden/);
+});
+
+test('Szenario-Manifest enthält keine Zugangsdaten oder produktive Zielpfade', () => {
+  const source = read('scripts/android-ui-scenarios.json');
+  assert.doesNotMatch(source, /postgres(?:ql)?:\/\//i);
+  assert.doesNotMatch(source, /AWS_SECRET|PASSWORD|TOKEN|PRIVATE_KEY/i);
+  assert.doesNotMatch(source, /main|production|deploy/i);
+});

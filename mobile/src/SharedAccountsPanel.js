@@ -1,7 +1,9 @@
 import React,{useCallback,useEffect,useState} from 'react';
-import {Alert,Pressable,StyleSheet,Text,TextInput,View} from 'react-native';
+import {Alert,Pressable,StyleSheet,Text,TextInput as NativeTextInput,View} from 'react-native';
 
 const S=StyleSheet.create({card:{padding:13,backgroundColor:'#f4f6f5',borderRadius:10,marginVertical:6},input:{borderWidth:1,borderColor:'#ddd',borderRadius:10,padding:12,marginVertical:5},button:{backgroundColor:'#176b51',padding:11,borderRadius:10,marginVertical:5},danger:{backgroundColor:'#8f2f2f',padding:11,borderRadius:10,marginVertical:5},buttonText:{color:'#fff',fontWeight:'700',textAlign:'center'},title:{fontSize:18,fontWeight:'700',marginTop:12},note:{color:'#667',fontSize:13,lineHeight:19}});
+const stableId=value=>String(value||'field').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase()||'field';
+const TextInput=({testID,accessibilityLabel,placeholder,...props})=><NativeTextInput {...props} testID={testID||`shared-account-input-${stableId(accessibilityLabel||placeholder)}`} accessibilityLabel={accessibilityLabel||placeholder}/>;
 
 function cents(value){
   const normalized=String(value||'').trim().replace(',','.');
@@ -39,17 +41,17 @@ export default function SharedAccountsPanel({api,householdId,userId,onChanged=()
     {accounts.map(account=><View key={account.id} style={S.card}>
       <Text style={{fontWeight:'700'}}>{account.name} · {money(account.balance_cents)}</Text>
       <Text>{account.visibility==='shared'?'Gemeinsam sichtbar':'Privat'} · Stand {account.as_of}{account.owner_id===userId?' · von mir angelegt':''}</Text>
-      {(account.owner_id===userId||account.visibility==='shared')&&<Pressable style={S.button} disabled={busy} onPress={()=>startEdit(account)}><Text style={S.buttonText}>Konto bearbeiten</Text></Pressable>}
-      {account.owner_id===userId&&<Pressable style={S.button} disabled={busy} onPress={()=>perform(()=>api.updateHouseholdAccount(householdId,account.id,{visibility:account.visibility==='shared'?'private':'shared',expected_version:account.version}))}><Text style={S.buttonText}>{account.visibility==='shared'?'Privat machen':'Für Haushalt freigeben'}</Text></Pressable>}
-      {(account.owner_id===userId||account.visibility==='shared')&&<Pressable style={S.danger} disabled={busy} onPress={()=>Alert.alert('Konto löschen?',`${account.name} wird für diesen Haushalt gelöscht.`,[{text:'Abbrechen',style:'cancel'},{text:'Löschen',style:'destructive',onPress:()=>perform(()=>api.deleteHouseholdAccount(householdId,account.id,account.version))}])}><Text style={S.buttonText}>Konto löschen</Text></Pressable>}
+      {(account.owner_id===userId||account.visibility==='shared')&&<Pressable testID={`shared-account-edit-${account.id}`} accessibilityRole="button" accessibilityLabel="Konto bearbeiten" style={S.button} disabled={busy} onPress={()=>startEdit(account)}><Text style={S.buttonText}>Konto bearbeiten</Text></Pressable>}
+      {account.owner_id===userId&&<Pressable testID={`shared-account-share-${account.id}`} accessibilityRole="button" accessibilityLabel={account.visibility==='shared'?'Privat machen':'Für Haushalt freigeben'} style={S.button} disabled={busy} onPress={()=>perform(()=>api.updateHouseholdAccount(householdId,account.id,{visibility:account.visibility==='shared'?'private':'shared',expected_version:account.version}))}><Text style={S.buttonText}>{account.visibility==='shared'?'Privat machen':'Für Haushalt freigeben'}</Text></Pressable>}
+      {(account.owner_id===userId||account.visibility==='shared')&&<Pressable testID={`shared-account-delete-${account.id}`} accessibilityRole="button" accessibilityLabel="Konto löschen" style={S.danger} disabled={busy} onPress={()=>Alert.alert('Konto löschen?',`${account.name} wird für diesen Haushalt gelöscht.`,[{text:'Abbrechen',style:'cancel'},{text:'Löschen',style:'destructive',onPress:()=>perform(()=>api.deleteHouseholdAccount(householdId,account.id,account.version))}])}><Text style={S.buttonText}>Konto löschen</Text></Pressable>}
     </View>)}
     {!accounts.length&&<Text style={S.note}>Noch kein Haushaltskonto angelegt.</Text>}
     <Text style={S.title}>{editing?'Konto ändern':'Konto hinzufügen'}</Text>
     <TextInput style={S.input} placeholder="Kontoname" value={name} onChangeText={setName}/>
     <TextInput style={S.input} placeholder="Saldo in €" keyboardType="decimal-pad" value={balance} onChangeText={setBalance}/>
     <TextInput style={S.input} placeholder="Stand JJJJ-MM-TT" value={asOf} onChangeText={setAsOf}/>
-    <Pressable style={S.button} disabled={busy} onPress={()=>setVisibility(value=>value==='private'?'shared':'private')}><Text style={S.buttonText}>{visibility==='private'?'Privat (antippen zum Freigeben)':'Gemeinsam (antippen zum Einschränken)'}</Text></Pressable>
-    <Pressable style={S.button} disabled={busy} onPress={()=>perform(save)}><Text style={S.buttonText}>{editing?'Änderungen speichern':'Konto anlegen'}</Text></Pressable>
-    {editing&&<Pressable style={S.button} disabled={busy} onPress={reset}><Text style={S.buttonText}>Abbrechen</Text></Pressable>}
+    <Pressable testID="shared-account-visibility" accessibilityRole="button" accessibilityLabel={visibility==='private'?'Privat, antippen zum Freigeben':'Gemeinsam, antippen zum Einschränken'} style={S.button} disabled={busy} onPress={()=>setVisibility(value=>value==='private'?'shared':'private')}><Text style={S.buttonText}>{visibility==='private'?'Privat (antippen zum Freigeben)':'Gemeinsam (antippen zum Einschränken)'}</Text></Pressable>
+    <Pressable testID={editing?'shared-account-save-edit':'shared-account-create'} accessibilityRole="button" accessibilityLabel={editing?'Änderungen speichern':'Konto anlegen'} style={S.button} disabled={busy} onPress={()=>perform(save)}><Text style={S.buttonText}>{editing?'Änderungen speichern':'Konto anlegen'}</Text></Pressable>
+    {editing&&<Pressable testID="shared-account-cancel" accessibilityRole="button" accessibilityLabel="Abbrechen" style={S.button} disabled={busy} onPress={reset}><Text style={S.buttonText}>Abbrechen</Text></Pressable>}
   </View>;
 }
