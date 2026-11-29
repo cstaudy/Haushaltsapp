@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-11-29T16:59:52.154Z",
+  "generatedAt": "2026-11-29T17:27:15.975Z",
   "source": "docs/design-preview/index.html",
   "fixture": "synthetic-design-v1",
-  "commit": "5fe92da",
+  "commit": "e46ae1d",
   "variants": [
     "a",
     "b",
