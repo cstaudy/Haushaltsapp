@@ -73,3 +73,19 @@ Vollstaendiger Zwei-Nutzer-Offline-/Konflikt-/Loesch-/Rechteentzug-UI-Lauf und r
 ### NOT_RUN
 
 Echte Sprachaufnahme, Kamerahardware, reales Android-/iOS-Geraet, iOS unter Windows und produktive Betriebsabnahme. Cloud bleibt standardmaessig deaktiviert.
+
+## Nachtrag – Zwei-Nutzer-Praxis und UX-Galerie
+
+Der aktuelle Nachweis praezisiert die historische Statuszeile oben:
+
+- **PASS:** `scripts/two-user-practical-test.cjs` wurde gegen einen frischen lokalen synthetischen Serverprozess mit `MOBILE_TWO_USER_UI_TEST=1` und `SHARED_FINANCE_EXPERIMENTAL=1` ausgefuehrt. Alle 11 Schritte bestanden: getrennte Sitzungen, Rollen, private/gemeinsame Konten, Freigabe/Ruecknahme, Sichtbarkeit privater Buchungen, Idempotenz, Versionskonflikt, Zahler/Kostenaufteilung, bestaetigte Loeschsynchronisierung, Eigentumsuebertragung, Austritt und erneute Einladung.
+- **PASS:** Zwei Android-AVDs bedienten den test-only Einladungs-/Annahmefluss. Der Offline-Queue-/Wiederanlaufpfad wurde mit unterbrochenem Loopback-Server und anschliessendem synthetischem Wiederanlauf praktisch bedient; die vorgemerkte Buchung wurde genau einmal uebertragen. Das ist ein echter Teilnachweis, nicht die Behauptung einer vollstaendigen Zwei-AVD-UI-Abnahme.
+- **PASS:** Der Logout-Fehler durch eine nicht definierte State-Referenz wurde entfernt. Die gemeinsame Finanzanzeige verwendet Mitgliedslabels statt technischer IDs.
+- **PASS:** `docs/ui-screenshots/index.html` enthaelt 22 echte Aufnahmen mit `synthetic-ui-v2`: 20 isolierte Browseraufnahmen und zwei Android-Aufnahmen fuer Planung und gemeinsamen Haushalt. `docs/UI-UX-PRUEFBERICHT-2026-11-29.md` bewertet jede erfasste Ansicht.
+
+### Aktueller Status dieses Nachtrags
+
+- **PASS:** Gesamtregression 976/976, Browser 2/2, Zwei-Nutzer-Transport 11/11, npm Audit 0, vorhandene Neon-/Android-/OCR-/Dateiintegritaetsnachweise.
+- **FAIL:** Kein Fehler im aktuellen Lauf.
+- **BLOCKED:** Keine unabhaengige lokale Codeaufgabe; reale iOS-Ausfuehrung ist unter Windows ohne Apple-Toolchain nicht moeglich.
+- **NOT_RUN:** Vollstaendige Zwei-AVD-UI-Sequenz fuer konkurrierende Aenderungen, Loeschsynchronisierung, Rechteentzug und Trennung; echte Audioaufnahme, Kamera, Dunkelmodus, reale Geraete, iOS und produktiver Betrieb.

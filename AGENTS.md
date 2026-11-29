@@ -57,3 +57,9 @@
 - Der aktuelle Neon-MCP-Read-only-Abgleich betrifft ausschließlich `green-rice-05247782` / `dev-cloud-storage` / `br-quiet-base-bgggo9zw` / `haushaltsapp`. Rollenattribute, SQL-Verifikationsfunktionen, drei aktive Immutability-Trigger und Backup-Zustände wurden geprüft. Der direkte aktuelle Neon-E2E ist nach gezieltem CLI-Refresh der bestehenden Credential und des Rollenpassworts **PASS**; keine automatische Löschung.
 - `scripts/start-neon-cloud-test.ps1 -ValidateOnly` bleibt ohne Netzwerk erfolgreich. Der Pipe-Handoff schaltet bei einer autorisierten lokalen TTY-Eingabe die Konsolenechoausgabe temporär ab und stellt den vorherigen Modus im `finally` wieder her. Secrets dürfen trotzdem nie als Toolargumente, Datei, Log oder Kommandoargument erscheinen.
 - Browser, Android, Neon-Read-only, npm Audit und Expo Doctor sind in `docs/PRAKTISCHE-ABNAHME-2026-11-29.md` und im aktuellen Nachtrag der `docs/ABNAHMEMATRIX-7-PHASEN.md` dokumentiert. Historische Status bleiben Verlauf; aktuelle Nachträge sind maßgeblich.
+
+## Screenshot- und UX-Nachweis 29.11.2026
+
+- Die bestehende Oberfläche darf für die Designvorbereitung mit synthetischen Daten in isolierten Browser-/Android-Testprozessen aufgenommen werden. Die zentrale Galerie ist `docs/ui-screenshots/index.html`; das Manifest ist `docs/ui-screenshots/manifest.json`.
+- Diese Aufnahmen sind Nachweise des vorhandenen Stands, keine Freigabe für eine umfassende optische Neugestaltung und keine Abnahme fehlender Plattformflüsse. Dunkelmodus, iOS und reale Geräte müssen ehrlich als `NOT_AVAILABLE` oder `NOT_RUN` geführt werden.
+- Für gemeinsame Haushalte gilt: Der reproduzierbare synthetische Backend-Lauf muss vor einem Status `PASS` 11/11 Schritte erreichen; ein erfolgreicher API-Lauf darf einen fehlenden vollständigen Zwei-AVD-UI-Lauf nicht verdecken.

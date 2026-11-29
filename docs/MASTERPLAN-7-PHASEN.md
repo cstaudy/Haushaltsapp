@@ -944,3 +944,9 @@ Die sieben Phasen werden weiter autonom innerhalb der Sicherheitsgrenzen bearbei
 - **NOT_RUN:** echte Sprachaufnahme, Kamera, reale Geräte, iOS unter Windows, vollständiger Zwei-Nutzer-Offline-/Konflikt-/Lösch-/Rechteentzug-UI-Lauf und produktive Betriebsabnahme.
 
 Die Design-/UX-Folgephase bleibt als eigener Masterplan-Schritt vorgemerkt. Bis die wesentlichen offenen Synchronisations- und Abnahmegates geschlossen sind, werden nur funktionale, verständlich beschriftete und sicher bestätigte Ergänzungen vorgenommen; eine umfassende optische Neugestaltung und die Screenshot-Sammlung starten erst danach.
+
+## Aktueller autonomer Folgeauftrag – 29.11.2026
+
+Die dauerhafte Freigabe gilt weiterhin für unabhängige Arbeiten innerhalb der bestehenden Sicherheitsgrenzen; eine erneute Zwischenfreigabe ist nicht erforderlich. Der aktuelle Schwerpunkt ist die fachliche und praktische Abnahme gemeinsamer Haushalte. Der frisch reproduzierbare synthetische Backend-/Transportlauf steht bei 11/11 PASS. Die Android-UI-Nachweise sind Teilnachweise für Einladung/Annahme, gemeinsamen Haushalt, Offline-Outbox/Wiederanlauf und Planung; sie werden nicht als vollständige Zwei-AVD-Abnahme aller Konflikt- und Rechtefolgen überinterpretiert.
+
+Die Design-/UX-Vorbereitung darf parallel dokumentiert werden, ersetzt aber keine fehlenden Funktionsnachweise. Die Galerie und der UX-Bericht sind deshalb vorbereitet, ohne eine umfassende optische Neugestaltung vorzunehmen. Dunkelmodus, iOS, reale Geräte, echte Audioaufnahme und produktive Cloud-Aktivierung bleiben ausdrücklich `NOT_RUN` bzw. außerhalb der Freigabe.

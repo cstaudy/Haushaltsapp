@@ -80,7 +80,7 @@ async function clearAccountSession(){
  setToken(null);setEditing(null);personalPending.current=null;householdPending.current=null;
  setHouseholds([]);selectedRef.current=null;setSelected(null);setEntries([]);setMembers([]);
  setPersonalEntries([]);setUserId(null);setPendingCount(0);setPendingItems([]);
- setSyncIssue(null);setRecoveryIssue(null);setSyncConflicts([]);blockedConflict.current=null;setConflictReview(null);setIncomingInvites([]);setInviteEmail('');setEmail('');setSetupCode('');setGenerated('');setOldPassword('');setNewPassword('');setPassword('');
+ setSyncIssue(null);setRecoveryIssue(null);setSyncConflicts([]);blockedConflict.current=null;setConflictReview(null);setIncomingInvites([]);setInviteEmail('');setEmail('');setSetupCode('');setOldPassword('');setNewPassword('');setPassword('');
 }
 async function refreshPending(id=userId){if(!id)return;const items=await listPending(id);const conflicts=await listSyncConflicts(id);setPendingItems(items);setPendingCount(items.length);setSyncConflicts(conflicts)}
 async function reload(){

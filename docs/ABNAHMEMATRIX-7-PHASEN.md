@@ -122,3 +122,33 @@ Dieser Nachtrag überschreibt für die genannten Nachweise die älteren Einträg
 - **FAIL:** kein Fehler im aktuellen Lauf.
 - **BLOCKED:** vollständiger Zwei-Nutzer-Offline-/Konflikt-/Lösch-/Rechteentzug-UI-Lauf sowie reale iOS-Abnahme wegen fehlender externer Plattformnachweise.
 - **NOT_RUN:** echte Sprachaufnahme, Kamerahardware, reale Geräte, iOS, vollständiger Zwei-Nutzer-Offline-/Konflikt-/Lösch-/Rechteentzug-UI-Lauf und produktiver Betrieb.
+
+## Aktueller Evidenznachtrag – Zwei-Nutzer-Praxis, Screenshot-Galerie und UX-Vorbereitung – 29.11.2026
+
+Dieser Nachtrag ist für die genannten Anforderungen maßgeblich. Er ersetzt keine fehlenden Geräte-, iOS- oder Produktivnachweise und markiert keinen API-Nachweis automatisch als vollständige UI-Abnahme.
+
+| Phase / Anforderung | Implementierungsstatus | Automatisiert getestet | Im Browser getestet | Im Android-Emulator getestet | Auf realem Gerät getestet | Abnahmebereit | Aktueller Nachweis / offene Lücke |
+|---|---|---|---|---|---|---|---|
+| 2.2 Anmeldung und Sitzungen | Teilweise implementiert | PASS | PASS (isolierte Vorschau) | PASS (zwei synthetische Sitzungen) | NOT_RUN | Nein | Zwei getrennte test-only Bearer-Sitzungen wurden auf zwei AVDs verwendet; produktnahe Authentifizierung bleibt separat offen. |
+| 2.4 Offline-Outbox | Implementiert | PASS | NOT_RUN | PASS (Offline-Erfassung und Wiederverbindung) | NOT_RUN | Nein | Serverstopp führte zu einer lokalen vorgemerkten Buchung; nach Wiederverbindung wurde sie genau einmal übertragen. |
+| 2.5 Synchronisierung und Idempotenz | Teilweise implementiert | PASS | NOT_RUN | Teilweise | NOT_RUN | Nein | Frischer Backend-Lauf 11/11 PASS inklusive Idempotenz; echter Zwei-AVD-End-to-End-Sync aller Domänen ist noch nicht vollständig bedient. |
+| 2.6 Konfliktbehandlung | Teilweise implementiert | PASS | NOT_RUN | NOT_RUN (UI) | NOT_RUN | Nein | Stale-Update wird im frischen synthetischen Backend-Lauf mit 409 abgewiesen; konkurrierende Eingabe über zwei UI-Geräte bleibt NOT_RUN. |
+| 2.8 Löschsynchronisierung | Implementiert | PASS | NOT_RUN | NOT_RUN (UI) | NOT_RUN | Nein | Bestätigte synthetische Löschung und Sichtbarkeitstrennung im 11/11-Lauf PASS; keine automatische Löschung und kein vollständiger UI-Löschlauf. |
+| 2.10 Zwei-Geräte-Sync und Rechte | Teilweise implementiert | PASS | NOT_RUN | Teilweise | NOT_RUN | Nein | Einladung/Annahme, gemeinsame Ansicht sowie Offline-Wiederverbindung praktisch bedient; Konflikt, Rechteentzug und Trennung sind zusätzlich automatisiert, nicht vollständig als UI-Sequenz. |
+| 3.3 Partnereinladung mit Zustimmung | Teilweise implementiert | PASS | NOT_RUN | Teilweise | NOT_RUN | Nein | Einladung wurde auf AVD 1 erstellt und im Posteingang von AVD 2 angenommen; erneute Einladung, Rechteentzug und Haushaltstrennung sind im API-Test PASS. |
+| 3.4 Gemeinsamer Haushalt | Teilweise implementiert | PASS | PASS (Vorschau) | Teilweise | NOT_RUN | Nein | Owner/Member, gemeinsame Buchung und freigegebene Zusammenfassung sichtbar; vollständige Fachabnahme sämtlicher Haushaltswechsel bleibt offen. |
+| 3.5 Private, freigegebene und gemeinsame Konten | Teilweise implementiert | PASS | NOT_RUN | Teilweise | NOT_RUN | Nein | Privates Konto, bewusste Freigabe und Rücknahme sind im 11/11-Lauf PASS; die vollständige native Kontenfreigabe-UI ist nicht komplett abgenommen. |
+| 3.6/3.7 Kostenaufteilung und Zahler | Implementiert | PASS | Teilweise | Teilweise | NOT_RUN | Nein | 60/40-Aufteilung, Zahler und Centziele wurden synthetisch geprüft; die mobile Anzeige verwendet nun Mitgliedslabels statt technischer IDs. |
+| 3.10 Haushaltswechsel und Trennung | Teilweise implementiert | PASS | NOT_RUN | NOT_RUN (vollständige UI) | NOT_RUN | Nein | Eigentumsübertragung, Rückgabe, Austritt und erneute Einladung im 11/11-Lauf PASS; vollständiger sichtbarer UI-Nachweis fehlt. |
+| 4.6 Frei verfügbares Geld und Plan/Ist | Teilweise implementiert | PASS | PASS | Teilweise | NOT_RUN | Nein | Browser-Planung und Android-Planungsansicht geprüft; ein vollständig befüllter Android-Plan-/Ist-Datensatz ist noch nicht praktisch dokumentiert. |
+| 5.9 Texterkennung | Implementiert | PASS | PASS (Vorschau) | PASS | NOT_RUN | Nein | Native OCR und ausdrückliche Übernahmebestätigung bestehen; Kamerahardware bleibt offen. |
+| 5.10 Spracheingabe | Teilweise implementiert | PASS | NOT_RUN | Teilweise | NOT_RUN | Nein | Offline-Recognizer startet; echte deutsche Audio-Transkription bleibt mangels sicherer Audioquelle NOT_RUN. |
+| 6.1 Navigation und Kernbedienung | Teilweise implementiert | PASS | PASS | PASS (belegte Teilflüsse) | NOT_RUN | Nein | Zwei-AVD-Einladung, gemeinsamer Haushalt, Offline-Wiederanlauf, Planung und Dokument-/OCR-Pfade bedient; kein vollständiger Accessibility-Rundgang. |
+| Design-/UX-Vorbereitung | Implementiert | PASS (Manifest) | PASS (20 Aufnahmen) | PASS (2 Aufnahmen) | NOT_RUN | Nein | `docs/ui-screenshots/index.html` enthält 22 echte Aufnahmen; UX-Befund steht in `docs/UI-UX-PRUEFBERICHT-2026-11-29.md`. Dunkelmodus ist im aktuellen Browser-Demo nicht vorhanden. |
+
+### Aktuelle Gates
+
+- **PASS:** 976/976 Gesamtregression, 11/11 frischer synthetischer Zwei-Nutzer-Backend-Lauf, Browser 2/2, Screenshot-Galerie 22 Aufnahmen, npm Audit 0; bestehende Neon-E2E-/SQL-/Android-OCR-/Dateihash-Nachweise bleiben gültig.
+- **FAIL:** kein Fehler im aktuellen Lauf.
+- **BLOCKED:** keine unabhängige lokale Codeaufgabe; reale iOS-Ausführung ist unter Windows ohne Apple-Toolchain technisch nicht verfügbar.
+- **NOT_RUN:** vollständige Zwei-Nutzer-UI-Sequenz für Konflikt/Löschung/Rechteentzug/Haushaltstrennung, echte Audioaufnahme, Kamerahardware, Dunkelmodus und reale Geräte.

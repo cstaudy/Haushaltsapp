@@ -1,0 +1,120 @@
+{
+  "generatedAt": "2026-11-29T13:44:28.903Z",
+  "source": "public-demo/index.html",
+  "fixture": "synthetic-ui-v2",
+  "commit": "local-working-tree",
+  "darkMode": "NOT_AVAILABLE: public-demo has no dark-mode implementation or toggle",
+  "ios": "NOT_RUN: Xcode/Apple device unavailable on Windows",
+  "screenshots": [
+    {
+      "name": "browser-home-desktop-light",
+      "label": "Startseite · synthetische Konten, Buchungen und Sparziel",
+      "file": "docs/ui-screenshots/browser-home-desktop-light.png"
+    },
+    {
+      "name": "browser-finances-desktop-light",
+      "label": "Finanzen · Plan/Ist, Einnahmen, Ausgaben und Buchungen",
+      "file": "docs/ui-screenshots/browser-finances-desktop-light.png"
+    },
+    {
+      "name": "browser-booking-form-desktop-light",
+      "label": "Buchungserfassung · Bestätigung vor Speicherung",
+      "file": "docs/ui-screenshots/browser-booking-form-desktop-light.png"
+    },
+    {
+      "name": "browser-shared-desktop-light",
+      "label": "Gemeinsamer Haushalt · synthetischer Vorschaufluss",
+      "file": "docs/ui-screenshots/browser-shared-desktop-light.png"
+    },
+    {
+      "name": "browser-accounts-desktop-light",
+      "label": "Konten · private und gemeinsame Planungsstände",
+      "file": "docs/ui-screenshots/browser-accounts-desktop-light.png"
+    },
+    {
+      "name": "browser-fixed-subscriptions-loans-desktop-light",
+      "label": "Fixkosten, Abonnements und Kredite",
+      "file": "docs/ui-screenshots/browser-fixed-subscriptions-loans-desktop-light.png"
+    },
+    {
+      "name": "browser-budgets-desktop-light",
+      "label": "Budgets und Kategorien",
+      "file": "docs/ui-screenshots/browser-budgets-desktop-light.png"
+    },
+    {
+      "name": "browser-profile-settings-desktop-light",
+      "label": "Profil und Einstellungen",
+      "file": "docs/ui-screenshots/browser-profile-settings-desktop-light.png"
+    },
+    {
+      "name": "browser-documents-desktop-light",
+      "label": "Belege, Dokumente, Suche und Prüfübersicht",
+      "file": "docs/ui-screenshots/browser-documents-desktop-light.png"
+    },
+    {
+      "name": "browser-ocr-confirmation-desktop-light",
+      "label": "OCR-/Belegvorschlag mit ausdrücklicher Prüfung",
+      "file": "docs/ui-screenshots/browser-ocr-confirmation-desktop-light.png"
+    },
+    {
+      "name": "browser-home-smartphone-light",
+      "label": "Startseite · synthetische Konten, Buchungen und Sparziel",
+      "file": "docs/ui-screenshots/browser-home-smartphone-light.png"
+    },
+    {
+      "name": "browser-finances-smartphone-light",
+      "label": "Finanzen · Plan/Ist, Einnahmen, Ausgaben und Buchungen",
+      "file": "docs/ui-screenshots/browser-finances-smartphone-light.png"
+    },
+    {
+      "name": "browser-booking-form-smartphone-light",
+      "label": "Buchungserfassung · Bestätigung vor Speicherung",
+      "file": "docs/ui-screenshots/browser-booking-form-smartphone-light.png"
+    },
+    {
+      "name": "browser-shared-smartphone-light",
+      "label": "Gemeinsamer Haushalt · synthetischer Vorschaufluss",
+      "file": "docs/ui-screenshots/browser-shared-smartphone-light.png"
+    },
+    {
+      "name": "browser-accounts-smartphone-light",
+      "label": "Konten · private und gemeinsame Planungsstände",
+      "file": "docs/ui-screenshots/browser-accounts-smartphone-light.png"
+    },
+    {
+      "name": "browser-fixed-subscriptions-loans-smartphone-light",
+      "label": "Fixkosten, Abonnements und Kredite",
+      "file": "docs/ui-screenshots/browser-fixed-subscriptions-loans-smartphone-light.png"
+    },
+    {
+      "name": "browser-budgets-smartphone-light",
+      "label": "Budgets und Kategorien",
+      "file": "docs/ui-screenshots/browser-budgets-smartphone-light.png"
+    },
+    {
+      "name": "browser-profile-settings-smartphone-light",
+      "label": "Profil und Einstellungen",
+      "file": "docs/ui-screenshots/browser-profile-settings-smartphone-light.png"
+    },
+    {
+      "name": "browser-documents-smartphone-light",
+      "label": "Belege, Dokumente, Suche und Prüfübersicht",
+      "file": "docs/ui-screenshots/browser-documents-smartphone-light.png"
+    },
+    {
+      "name": "browser-ocr-confirmation-smartphone-light",
+      "label": "OCR-/Belegvorschlag mit ausdrücklicher Prüfung",
+      "file": "docs/ui-screenshots/browser-ocr-confirmation-smartphone-light.png"
+    },
+    {
+      "name": "android-planning-smartphone",
+      "label": "Android · Planung & Rechner · synthetischer Ist/Plan-Nachweis",
+      "file": "docs/ui-screenshots/android-planning-smartphone.png"
+    },
+    {
+      "name": "android-shared-household-smartphone",
+      "label": "Android · Gemeinsamer Haushalt · Einladung und Cloud-Testansicht",
+      "file": "docs/ui-screenshots/android-shared-household-smartphone.png"
+    }
+  ]
+}

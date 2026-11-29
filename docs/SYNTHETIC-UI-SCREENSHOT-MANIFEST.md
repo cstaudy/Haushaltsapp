@@ -33,3 +33,11 @@ Dieses Manifest bereitet die spaetere Design- und UX-Abnahme vor. `PREPARED` bed
 - Dokumentdateien werden fuer einen spaeteren Bytevergleich aus festen Testbytes erzeugt; sie enthalten keine privaten Inhalte.
 - Recovery-Schlüssel werden nur innerhalb eines isolierten Testprozesses erzeugt und nie in Screenshot-Dateien, Argumenten oder Logs gespeichert.
 - Jeder spaetere Screenshot-Nachweis muss Fixture-Version, Commit, Plattform und Zustand nennen.
+
+## Ausgefuehrter Nachweis 29.11.2026
+
+- **PASS:** Die vorhandene Browser-Testoberflaeche wurde mit Fixture `synthetic-ui-v2` in einer isolierten Edge-Instanz mit temporaerem Profil aufgenommen: 10 Bereiche in Desktop-Light und Smartphone-Light, insgesamt 20 Browserbilder.
+- **PASS:** Zwei echte Android-Smartphoneaufnahmen (`android-planning-smartphone.png`, `android-shared-household-smartphone.png`) dokumentieren die bereits bedienten AVD-Teilfluesse.
+- **PASS:** `index.html` ist eine zentrale Galerie; `manifest.json` enthaelt Commit, Fixture, Plattform- und Ausfuehrungsstatus.
+- **NOT_AVAILABLE:** Der aktuelle Browser-Demo-Stand besitzt keinen Dunkelmodus-Schalter.
+- **NOT_RUN:** iOS-Aufnahmen, echte Hardware, Kamera und echte deutsche Audio-Transkription.

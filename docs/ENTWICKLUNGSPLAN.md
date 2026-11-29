@@ -1441,3 +1441,11 @@ Die sieben Phasen wurden gegen den aktuellen Checkout, die Tests und die Emulato
 - **PASS:** Backend- und Mobile-Audit melden 0 vulnerabilities; Expo Doctor besteht 20/20. `node scripts/run-full-regression.cjs` meldet 976/976 PASS.
 - **PASS:** Der aktuelle direkte Neon-E2E lief nach gezieltem CLI-Refresh der bestehenden Credential und des Rollenpassworts mit Exit-Code 0; TLS, verschlüsselter Upload/Download, Entschlüsselung, Restore und Benutzertrennung sind PASS. Keine automatische Löschung wurde ausgeführt.
 - **Nächster autonomer Schwerpunkt:** Zwei-Nutzer-Offlinesynchronisierung einschließlich konkurrierender UI-Änderungen, Löschsynchronisierung und Rechteentzug fachlich abschließen und danach mit zwei AVDs abnehmen. Die Design-/UX-Phase startet erst nach diesem Gate; bis dahin keine umfassende optische Neugestaltung.
+
+## Autonomer Nachweis 29.11.2026 – Zwei-Nutzer-Abnahme und UX-Vorbereitung
+
+- **PASS:** `scripts/two-user-practical-test.cjs` lief gegen einen frischen, lokalen synthetischen Datenbankprozess mit 11/11 PASS. Abgedeckt sind getrennte Sitzungen, Haushaltsrollen, private/gemeinsame Konten, Freigabe und Entzug, private/gemeinsame Buchungen, Idempotenz, Versionskonflikt, Zahler/Kostenaufteilung, bestätigte Löschsynchronisierung, Eigentumsübertragung, Austritt und erneute Einladung.
+- **PASS:** Zwei Android-AVDs bedienten den test-only Einladungs-/Annahmefluss und die gemeinsame Haushaltsansicht. Der Offline-Queue-/Wiederanlaufpfad wurde mit gestopptem Loopback-Server und anschließendem synthetischem Wiederanlauf tatsächlich bedient; die Buchung wurde einmalig übertragen.
+- **PASS:** `SharedHouseholds` enthält keine nicht definierte Logout-State-Referenz mehr. `SharedFinancePanel` zeigt Mitgliederlabels statt technischer IDs und kann centgenaue Zielanteile lesbar ausgeben.
+- **PASS:** Browser-Praxistest 2/2, Gesamtregression 976/976, npm Audit 0. Die reale UI-Galerie umfasst 22 Aufnahmen; der UX-Bericht dokumentiert alle erfassten Bereiche und offenen Nachweise.
+- **PARTIAL/NOT_RUN:** Die vollständige konkurrierende Zwei-AVD-UI-Sequenz für Konflikt, Löschsynchronisierung, Rechteentzug und Haushaltstrennung ist noch nicht als durchgängige Bedienabnahme durchgeführt. Deutsche Audio-Transkription, Kamerahardware, Dunkelmodus, iOS und reale Geräte bleiben offen.

@@ -103,7 +103,6 @@ function issueSyntheticCloudUiSession(index=null){
   const users=['1','2'].map(value=>{const e=`synthetic-household-user-${value}@example.invalid`;let u=query('SELECT id,email FROM users WHERE email=?',e);if(!u){const id=uid();const bootstrapSecret=crypto.randomBytes(32).toString('base64url');run('INSERT INTO users VALUES(?,?,?,?)',id,e,hashPassword(bootstrapSecret),new Date().toISOString());u={id,email:e}}return u});
   let household=query("SELECT id FROM households WHERE name='Synthetic two-user household'");
   if(!household){const id=uid();run('INSERT INTO households VALUES(?,?,?)',id,'Synthetic two-user household',users[0].id);run('INSERT INTO members VALUES(?,?,?)',id,users[0].id,'owner');run('INSERT INTO members VALUES(?,?,?)',id,users[1].id,'member');household={id}}
-  else for(const [i,user] of users.entries())run('INSERT OR IGNORE INTO members VALUES(?,?,?)',household.id,user.id,i===0?'owner':'member');
   const user=users[Number(index)-1];const bearer=token();run('INSERT INTO sessions VALUES(?,?,?)',digest(bearer),user.id,Date.now()+30*60*1000);return {token:bearer,user:{id:user.id,email:user.email}};
  }
  let user=query('SELECT id,email FROM users WHERE email=?',syntheticCloudUiEmail);
@@ -282,12 +281,12 @@ async function handler(req,res){try{
  let match=p.match(/^\/households\/([^/]+)\/invitations$/);
  if(m==='POST'&&match){const hid=match[1];admin(hid,userId);throttle('invite:'+userId,10,3600000);const method=b.method;if(!['email','code'].includes(method))fail(400,'method muss email oder code sein');const target=method==='email'?email(b.email):null;if(method==='email'&&(!/^\S+@\S+\.\S+$/.test(target)||target.length>254))fail(400,'GÃ¼ltige E-Mail erforderlich');if(pilotEmails&&(method!=='email'||!pilotAllowed(target)))fail(403,'Nur persÃ¶nliche Einladungen an die beiden Testkonten erlaubt');const t=token(),id=uid(),ttl=method==='email'?48*3600*1000:15*60*1000,expires=Date.now()+ttl;run('INSERT INTO invitations(id,household_id,invited_by,intended_email,token_hash,expires_at) VALUES(?,?,?,?,?,?)',id,hid,userId,target,digest(t),expires);return send(res,201,pilotEmails?{id,expires_at:new Date(expires).toISOString(),notice:'Einladung erscheint im angemeldeten Posteingang der eingeladenen Person.'}:{id,expires_at:new Date(expires).toISOString(),development_token:t,notice:'Nur Entwicklungsmodus: Token nicht produktiv in API-Antworten ausgeben. E-Mail-Versand fehlt.'})}
  if(m==='GET'&&p==='/invitations/inbox'){
-  if(!pilotEmails)fail(404,'Nur im geschlossenen Pilot verfÃ¼gbar');
+  if(!pilotEmails&&!twoUserUiTestEnabled)fail(404,'Nur im geschlossenen Pilot verfÃ¼gbar');
   const u=query('SELECT email FROM users WHERE id=?',userId);
   return send(res,200,all("SELECT i.id,h.name household_name,i.expires_at FROM invitations i JOIN households h ON h.id=i.household_id WHERE i.intended_email=? AND i.status='pending' AND i.expires_at>? ORDER BY i.expires_at DESC",u.email,Date.now()));
  }
  if(m==='POST'&&p==='/invitations/accept-by-id'){
-  if(!pilotEmails)fail(404,'Nur im geschlossenen Pilot verfÃ¼gbar');
+  if(!pilotEmails&&!twoUserUiTestEnabled)fail(404,'Nur im geschlossenen Pilot verfÃ¼gbar');
   throttle('accept:'+userId,20,60000);
   if(typeof b.id!=='string')fail(400,'Einladung fehlt');
   db.exec('BEGIN IMMEDIATE');

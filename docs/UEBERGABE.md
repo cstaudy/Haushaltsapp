@@ -1446,3 +1446,13 @@ PASS: **886/886** lokale Regression und **20/20** gezielte Cloud-/UI-/Recovery-P
 - **NOT_RUN:** Vollständiger Zwei-Nutzer-Offline-/Konflikt-/Lösch-/Rechteentzug-UI-Lauf, Kamerahardware, reale Geräte, iOS unter Windows und produktive Aktivierung. Diese Punkte bleiben in der Abnahmematrix offen.
 
 Vollständige Nachweise: `docs/PRAKTISCHE-ABNAHME-2026-11-29.md`. Der nächste funktionale Schwerpunkt bleibt der Zwei-Nutzer-Sync; die umfassende Design-/UX-Phase startet erst nach Schließen der wesentlichen Produktgates.
+
+## Aktueller Übergabestand 29.11.2026 – Zwei-Nutzer-Lauf und Screenshot-Galerie
+
+- **PASS:** Zentrale Regression 976/976; Browser-Praxistest 2/2; frischer synthetischer Zwei-Nutzer-Lauf 11/11. Der Lauf verwendet nur einen temporären lokalen Datenbankprozess und gibt keine Tokens oder Secrets aus.
+- **PASS:** Der tatsächliche Android-Teilfluss umfasst getrennte test-only Sitzungen, Einladungserstellung und Annahme auf dem zweiten AVD, gemeinsame Haushalts-/Finanzanzeige, Offline-Vormerkung bei unterbrochenem Loopback und genau einmalige Übertragung nach Wiederverbindung.
+- **PASS:** Die lokale Logout-Fehlerreferenz wurde entfernt. Gemeinsame Finanzanzeigen verwenden Mitgliedslabels statt technischer IDs; automatische Buchungen oder automatische Löschungen wurden nicht aktiviert.
+- **PASS:** `docs/ui-screenshots/index.html` und `docs/ui-screenshots/manifest.json` enthalten 22 reale Aufnahmen der bestehenden Oberfläche mit synthetischen Daten. Die UX-Bewertung steht in `docs/UI-UX-PRUEFBERICHT-2026-11-29.md`.
+- **FAIL:** kein Fehler im aktuellen Regression- oder Zwei-Nutzer-Lauf.
+- **BLOCKED:** keine lokale Codeaufgabe; iOS-Hardware/Xcode ist unter Windows nicht verfügbar.
+- **NOT_RUN:** vollständige Zwei-AVD-UI-Sequenz für konkurrierende Änderungen, Löschsynchronisierung, Rechteentzug und Trennung; echte Audioaufnahme, Kamera, Dunkelmodus, reale Geräte, iOS und produktive Aktivierung.

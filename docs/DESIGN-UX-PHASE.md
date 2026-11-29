@@ -43,3 +43,9 @@ Für jeden Manifest-Eintrag sind mindestens diese Zustände vorgesehen:
 - iOS-Aufnahmen werden unter Windows nur als `NOT_RUN` geführt, solange Xcode oder ein autorisiertes Apple-Testgerät fehlt.
 - Keine Aufnahme gilt ohne nachvollziehbaren Testschritt als abnahmebereit.
 - Die Designphase darf keine Sicherheitsgates, TLS-Prüfungen, Benutzertrennung, Fail-closed-Regeln oder ausdrückliche Restore-Bestätigungen abschwächen.
+
+## Vorbereitungsstand 29.11.2026
+
+Die Screenshot-Vorbereitung wurde mit der bestehenden Oberfläche und ausschließlich synthetischen Daten ausgeführt. `docs/ui-screenshots/index.html` ist eine zentrale Galerie mit 20 Browseraufnahmen (Desktop und Smartphone im Hellmodus) sowie zwei Android-AVD-Aufnahmen für Planung und gemeinsamen Haushalt. Das Maschinenmanifest steht in `docs/ui-screenshots/manifest.json`; die fachliche Bewertung je Ansicht steht in `docs/UI-UX-PRUEFBERICHT-2026-11-29.md`.
+
+Die Aufnahmen sind ein Vorbereitungsgate, keine pauschale Abnahme aller Produktanforderungen. Haustierplanung, Zukunftsrechner, Trends und Cloud-Sicherung sind in den vorhandenen kombinierten Planungs-/Startseiten bzw. im Android-Nachweis enthalten; eigenständige UI-Sequenzen sind in der Matrix weiterhin als Teilnachweis markiert. Ein Dunkelmodus ist in `public-demo` nicht implementiert und daher `NOT_AVAILABLE`; iOS bleibt unter Windows `NOT_RUN`.
