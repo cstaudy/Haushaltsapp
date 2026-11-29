@@ -202,3 +202,26 @@ Dieser Nachtrag ergänzt den vorherigen Verlauf. Historische BLOCKED-/NOT_RUN-An
 - **PASS:** responsive Design-Capture `12/12`, zwei echte synthetische AVD-Sitzungen (Owner/Member), Member-Datenaktualisierung und Synchronisationsdialog.
 - **BLOCKED:** vollständiger Zwei-AVD-UI-Lauf für konkurrierende Änderungen, Offline-Replay, Löschsynchronisierung, Rechteentzug und Haushaltstrennung.
 - **NOT_RUN:** iOS/Apple-Hardware, reale Geräte, echte Audioaufnahme, Kamerahardware und produktive Aktivierung.
+
+## Aktueller Nachtrag – kombinierte Finanzvorschau über alle Bereiche – 29.11.2026
+
+Dieser Nachtrag ergänzt den vorherigen Designnachweis. Die bestehende App wurde weiterhin nicht umfassend optisch übertragen; historische Status bleiben als Verlauf erhalten.
+
+| Anforderung | Implementierungsstatus | Automatisiert getestet | Browser | Android-Emulator | Abnahmebereit | Nachweis / offene Lücke |
+|---|---|---|---|---|---|---|
+| Kombinierte Designrichtung A+B+C | Implementiert | PASS (3 Vorschautests + Interaktionslauf) | PASS (48/48 Edge-Aufnahmen) | NOT_RUN | Nein | `variant=final` verbindet Finanzzentrale, Euro-Analyse und Schnellaktionen. Der Capture umfasst alle Preview-Bereiche in Smartphone/Desktop und Hell/Dunkel. |
+| Startseite, Finanzberechnung und Plan/Ist-Trennung | Implementiert | PASS | PASS | NOT_RUN | Nein | `4.260,00 € - 1.034,90 € - 180,00 € = 3.045,10 €` verfügbares Kontogeld; monatlicher Überschuss wird separat berechnet und erklärt. Bereits gebuchte Ist-Ausgaben werden nicht nochmals subtrahiert. |
+| Startseitenmodule und Darstellung | Implementiert | PASS (Interaktion) | PASS | NOT_RUN | Nein | Akzentfarben, Hell/Dunkel/System, Drag-and-drop-/Auf-Ab-Reihenfolge und Ausblenden sind in `Mehr`/`Darstellung` bedienbar. |
+| Vollständige Designvorschau der App-Bereiche | Implementiert | PASS (Capture-/Accessibility-Prüfung) | PASS | NOT_RUN | Nein | Finanzen, Erfassung, Planung, Mehr, Konten, Haushalt und Sicherheit/Einstellungen verwenden dasselbe Symbol-, Karten-, Farb- und Navigationssystem. |
+
+### Aktueller Nachweisstatus
+
+- **PASS:** kombinierte Vorschau `48/48`, responsive Viewport-/Overflow-/Touch-/Label-Prüfungen, interaktive Browserbedienung von Erfassung, Modulsteuerung, Darstellung und Akzentfarbe.
+- **BLOCKED:** vollständiger Zwei-AVD-UI-Lauf für Konflikt, Offline-Replay, Löschung, Rechteentzug und Haushaltstrennung bleibt ein separates funktionales Gate.
+- **NOT_RUN:** Übertragung des Designs in die bestehende App, iOS/Apple-Hardware, reale Geräte, echte Audioaufnahme, Kamerahardware und produktive Aktivierung.
+
+### Aktueller Zwei-AVD-Ausführungsnachweis – 29.11.2026
+
+- **PASS:** Owner-/Member-Teilfluss auf `emulator-5554` und `emulator-5556` mit lokalem Loopback-Testbackend: getrennte synthetische Anmeldung, Datenaktualisierung und bestätigter leerer Synchronisierungsdialog.
+- **PASS:** `node scripts/run-two-user-isolated-test.cjs` mit `11/11`; die fachlichen Folgeflüsse bleiben zusätzlich durch den isolierten Backend-Lauf belegt.
+- **BLOCKED / NOT_RUN (UI):** Vollständige native Konflikt-, Offline-Replay-, Lösch-, Rechteentzugs- und Haushaltstrennungssequenzen sind weiterhin kein abgeschlossener Gerätebeweis. Historische offene Status wurden nicht überschrieben.

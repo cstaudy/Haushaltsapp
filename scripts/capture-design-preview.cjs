@@ -46,7 +46,7 @@ async function inspectResponsiveState(page, viewport) {
       const rect = element.getBoundingClientRect();
       return style.display !== 'none' && style.visibility !== 'hidden' && rect.width > 0 && rect.height > 0;
     };
-    const named = element => Boolean(element.textContent.trim() || element.getAttribute('aria-label') || element.getAttribute('title'));
+    const named = element => Boolean(element.textContent.trim() || element.getAttribute('aria-label') || element.getAttribute('title') || (element.id && document.querySelector('label[for="' + element.id + '"]')) || element.closest('label'));
     const controls = Array.from(document.querySelectorAll('button, input, select'));
     const labels = Array.from(document.querySelectorAll('input, select')).every(element => {
       if (element.type === 'checkbox' || element.type === 'radio') return Boolean(element.getAttribute('aria-label'));
@@ -75,8 +75,8 @@ async function inspectResponsiveState(page, viewport) {
   assert.ok(result.horizontalOverflow <= 1, viewport.label + ' ' + viewport.theme + ' horizontal overflow: ' + result.horizontalOverflow);
   assert.equal(result.bottomNavigation, mobile ? 'grid' : 'none');
   assert.equal(result.desktopNavigation, mobile ? 'none' : 'flex');
-  assert.equal(result.allControlsNamed, true);
-  assert.equal(result.allInputsLabelled, true);
+  assert.equal(result.allControlsNamed, true, viewport.label + ' ' + viewport.theme + ' ' + (viewport.scene || '') + ' has unnamed controls: ' + JSON.stringify(result.touchTargets.filter(item => !item.named)));
+  assert.equal(result.allInputsLabelled, true, viewport.label + ' ' + viewport.theme + ' has unlabelled inputs');
   for (const target of result.touchTargets) assert.ok(target.width >= 40 && target.height >= 40, 'touch target too small: ' + target.tag + ' ' + target.width + 'x' + target.height);
   return result;
 }
@@ -95,25 +95,44 @@ async function main() {
     { label: 'smartphone', width: 390, height: 844 },
     { label: 'desktop', width: 1440, height: 1000 }
   ];
+  const jobs = [
+    ...['a', 'b', 'c'].map(variant => ({ variant, scene: 'overview', params: {} })),
+    { variant: 'final', scene: 'overview', params: {} },
+    { variant: 'final', scene: 'finances-actual', params: { nav: 'finances', financeTab: 'actual' } },
+    { variant: 'final', scene: 'finances-analysis', params: { nav: 'finances', financeTab: 'analysis' } },
+    { variant: 'final', scene: 'capture-booking', params: { nav: 'capture', captureTab: 'booking' } },
+    { variant: 'final', scene: 'planning-budgets', params: { nav: 'planning', planningTab: 'budgets' } },
+    { variant: 'final', scene: 'more-modules', params: { nav: 'more' } },
+    { variant: 'final', scene: 'accounts', params: { nav: 'accounts' } },
+    { variant: 'final', scene: 'household', params: { nav: 'household' } },
+    { variant: 'final', scene: 'settings', params: { nav: 'settings' } }
+  ];
   try {
-    for (const variant of ['a', 'b', 'c']) {
+    for (const job of jobs) {
       for (const theme of ['light', 'dark']) {
         for (const viewport of viewports) {
           const page = await context.newPage();
           await page.setViewportSize({ width: viewport.width, height: viewport.height });
-          const url = 'http://127.0.0.1:' + port + '/index.html?variant=' + variant + '&theme=' + theme;
+          const params = new URLSearchParams({ variant: job.variant, theme });
+          for (const [key, value] of Object.entries(job.params)) params.set(key, value);
+          const url = 'http://127.0.0.1:' + port + '/index.html?' + params.toString();
           await page.goto(url, { waitUntil: 'domcontentloaded' });
           await page.locator('[data-testid="nav-overview"]').waitFor({ state: 'attached' });
-          const responsive = await inspectResponsiveState(page, { ...viewport, theme });
-          const available = await page.locator('[data-testid="balance-available"]').innerText();
-          assert.ok(available.includes('3.045,10'), 'berechneter frei verfügbarer Betrag fehlt');
-          assert.equal(await page.evaluate(() => document.body.innerText.includes('Cloud')), false, 'Cloud-Hinweis in primärer Finanzübersicht');
-          const name = 'variant-' + variant + '-' + viewport.label + '-' + theme;
+          const responsive = await inspectResponsiveState(page, { ...viewport, theme, scene: job.scene });
+          const isOverview = !job.params.nav || job.params.nav === 'overview';
+          if (isOverview) {
+            const available = await page.locator('[data-testid="balance-available"]').innerText();
+            assert.ok(available.includes('3.045,10'), 'berechneter frei verfügbarer Betrag fehlt');
+            assert.equal(await page.evaluate(() => document.body.innerText.includes('Cloud')), false, 'Cloud-Hinweis in primärer Finanzübersicht');
+          }
+          const name = (job.variant === 'final' ? 'final-' + job.scene : 'variant-' + job.variant) + '-' + viewport.label + '-' + theme;
           const file = path.join(outputRoot, name + '.png');
+          if (viewport.label === 'smartphone') await page.evaluate(() => document.body.classList.add('capture-full-page'));
           await page.screenshot({ path: file, fullPage: true });
           screenshots.push({
             name,
-            variant,
+            variant: job.variant,
+            scene: job.scene,
             theme,
             viewport: viewport.label,
             viewportWidth: responsive.innerWidth,
@@ -134,9 +153,10 @@ async function main() {
   const manifest = {
     generatedAt: new Date().toISOString(),
     source: 'docs/design-preview/index.html',
-    fixture: 'synthetic-design-v2',
+    fixture: 'synthetic-design-v3-final-combined',
     commit: process.env.GIT_COMMIT || 'local-working-tree',
-    variants: ['a', 'b', 'c'],
+    variants: ['a', 'b', 'c', 'final'],
+    scenes: [...new Set(jobs.map(job => job.scene))],
     viewports: [
       { name: 'smartphone', width: 390, height: 844, breakpoint: 'mobile' },
       { name: 'desktop', width: 1440, height: 1000, breakpoint: 'desktop' }
@@ -144,8 +164,8 @@ async function main() {
     screenshots
   };
   fs.writeFileSync(path.join(previewRoot, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n', 'utf8');
-  const galleryItems = screenshots.map(item => '<figure><img src="screenshots/' + path.basename(item.file) + '" alt="' + item.name + '"><figcaption>Variante ' + item.variant.toUpperCase() + ' · ' + item.viewport + ' · ' + item.theme + '</figcaption><small>' + item.viewportWidth + '×' + item.viewportHeight + ' · ' + item.breakpoint + ' · Überlauf ' + item.horizontalOverflow + 'px</small></figure>').join('');
-  const gallery = '<!doctype html><html lang="de-AT"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Finanzzentrale · Designvergleich</title><style>body{font:15px system-ui,sans-serif;margin:0;padding:24px;background:#f5f7fb;color:#172433}main{max-width:1480px;margin:auto}h1{margin-top:0}.note{background:#e8f3ed;padding:14px;border-radius:14px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}figure{background:#fff;padding:12px;border-radius:16px;box-shadow:0 4px 18px #1f334f18;margin:0}img{display:block;width:100%;height:auto;border:1px solid #dce3ed;border-radius:11px}figcaption{padding-top:10px;font-weight:800}small{display:block;color:#687687;font-weight:400;margin-top:5px;word-break:break-word}</style><main><h1>Gerenderte Finanz-App-Varianten</h1><p class="note">Drei Varianten mit identischen berechneten synthetischen Finanzwerten. Jede Variante wurde als Smartphone und Desktop in Hell- und Dunkelmodus mit expliziter Viewport-Prüfung aufgenommen. Keine Netzwerkverbindung und keine echten Daten.</p><section class="grid">' + galleryItems + '</section></main></html>';
+  const galleryItems = screenshots.map(item => '<figure><img src="screenshots/' + path.basename(item.file) + '" alt="' + item.name + '"><figcaption>' + (item.variant === 'final' ? 'Kombiniert · ' + item.scene : 'Variante ' + item.variant.toUpperCase()) + ' · ' + item.viewport + ' · ' + item.theme + '</figcaption><small>' + item.viewportWidth + '×' + item.viewportHeight + ' · ' + item.breakpoint + ' · Überlauf ' + item.horizontalOverflow + 'px</small></figure>').join('');
+  const gallery = '<!doctype html><html lang="de-AT"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Finanzzentrale · Designvergleich</title><style>body{font:15px system-ui,sans-serif;margin:0;padding:24px;background:#f5f7fb;color:#172433}main{max-width:1480px;margin:auto}h1{margin-top:0}.note{background:#e8f3ed;padding:14px;border-radius:14px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}figure{background:#fff;padding:12px;border-radius:16px;box-shadow:0 4px 18px #1f334f18;margin:0}img{display:block;width:100%;height:auto;border:1px solid #dce3ed;border-radius:11px}figcaption{padding-top:10px;font-weight:800}small{display:block;color:#687687;font-weight:400;margin-top:5px;word-break:break-word}</style><main><h1>Gerenderte Finanz-App-Varianten</h1><p class="note">Die kombinierte Richtung verbindet die ruhige A-Finanzzentrale mit B-Analyse und C-Schnellaktionen. Alle Hauptbereiche, Einstellungen und privaten/gemeinsamen Ansichten wurden als Smartphone und Desktop in Hell- und Dunkelmodus aufgenommen. Keine Netzwerkverbindung und keine echten Daten.</p><section class="grid">' + galleryItems + '</section></main></html>';
   fs.writeFileSync(path.join(previewRoot, 'gallery.html'), gallery, 'utf8');
   console.log('PASS design-preview: ' + screenshots.length + ' Aufnahmen, Viewports und Accessibility geprüft');
 }

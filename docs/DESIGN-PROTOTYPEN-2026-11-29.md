@@ -78,3 +78,23 @@ Der Capture-Lauf setzt die Viewportgröße je Aufnahme ausdrücklich mit `page.s
 | C | Schnelle tägliche Aktionen mit dunklerem, kontrastreichem Teal-/Blaucharakter | `variant-c-smartphone-light/dark.png`, `variant-c-desktop-light/dark.png` |
 
 Die Prototypen bleiben eine Auswahlgrundlage. Die eigentliche App wurde nicht umfassend optisch umgebaut; die endgültige Richtung wird erst nach gemeinsamer Auswahl übertragen.
+
+## Aktueller Nachtrag – kombinierte Designrichtung und vollständige Preview-Bereiche – 29.11.2026
+
+Die kombinierte Richtung ist jetzt als `variant=final` bedienbar. Sie übernimmt die ruhige Informationshierarchie aus A, die Euro-skalierten Analysefunktionen aus B und die Schnellaktionen aus C. Die Startseite unterscheidet ausdrücklich zwischen `Verfügbarem Kontogeld` (aktueller Kontostand abzüglich offener Bindungen) und `Monatlichem Überschuss` (Einnahmen minus Ist-Ausgaben, Planwerte und Rücklagen).
+
+Ergänzt wurden:
+
+- ein gemeinsames SVG-Symbolsystem für Navigation, Konten, Belege, Sprache, Analyse, Haushalt und Einstellungen
+- individuell auswählbare Akzentfarben (`Teal`, `Blau`, `Violett`, `Koralle`)
+- `Hell`, `Dunkel` und `System` als Darstellungsmodi
+- verschiebbare Startseitenmodule per Drag-and-drop sowie barrierearme Auf-/Ab-Steuerung und Ausblenden
+- nächste fällige Zahlungen mit Datum, Bereich und Plan-Kennzeichnung
+- interaktive Diagramme mit Euro-Achsen, Zeitfenster und Monatsfokus
+- eine einheitliche Budget-Warnlogik: Grün `im Plan`, Gelb `aufmerksam`, Rot `überschritten`
+- vollständige Preview-Bereiche für Finanzen, Erfassung, Planung, Mehr, Konten, Haushalt und Darstellung/Sicherheit
+- Formulare für Buchung, Belegvorschlag, Spracheingabe, Fixkosten, Budgets, Sparziele, Konten und Haushaltseinladung
+
+Der aktuelle Capture-Lauf erzeugt `48/48 PASS`: historische A/B/C-Vergleichsaufnahmen sowie die kombinierte Richtung für Startseite, Ist-/Plan-/Analyseansichten, Buchungserfassung, Budgetplanung, Startseitenmodule, Konten, Haushalt und Einstellungen. Jede Aufnahme prüft `page.setViewportSize()`, `innerWidth`, `innerHeight`, Breakpoint, Overflow, Navigation, Touch-Ziele, Control-Namen und Formularlabels. Smartphone-Aufnahmen verwenden `390×844`, Desktop-Aufnahmen `1440×1000`; Hell- und Dunkelmodus sind enthalten. Fixture: `synthetic-design-v3-final-combined`.
+
+Die Vorschau bleibt lokal, synthetisch und reversibel. Die umfassende Übertragung in die eigentliche App ist weiterhin bis zur gemeinsamen Designauswahl gesperrt. Für die lokale Edge-Ausführung wird Playwright aus dem isolierten temporären Runner über `NODE_PATH` geladen; ohne diesen lokalen Runner wird kein externes Paket nachinstalliert und der Capture-Gate bleibt bewusst fehlgeschlagen.

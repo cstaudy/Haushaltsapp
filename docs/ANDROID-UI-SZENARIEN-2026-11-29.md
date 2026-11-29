@@ -25,6 +25,15 @@ Die instabilen langen Bediensequenzen werden durch kurze, isolierte Szenarien er
 | `revoke-access` | Rechteentzug und private Datentrennung | beide | NOT_RUN (UI): Backend PASS; Rechteentzug auf beiden sichtbaren Sitzungen nicht bedient |
 | `household-separation` | Haushalt verlassen, private Daten erhalten | Member | NOT_RUN (UI): Backend PASS; vollständiger sichtbarer Trennungsfluss nicht bedient |
 
+## Aktueller Ausführungsnachtrag – zwei AVDs mit Loopback-Backend – 29.11.2026
+
+Der Owner-/Member-Teilfluss wurde erneut auf den beiden frisch gestarteten, synthetischen AVDs ausgeführt. Die App war mit `EXPO_PUBLIC_MOBILE_TWO_USER_UI_TEST=1` gebündelt; das lokale Backend lief ausschließlich loopbackgebunden mit `MOBILE_TWO_USER_UI_TEST=1`, `NODE_ENV=test`, `DB_PATH=:memory:` und deaktiviertem Cloud-Backup.
+
+- `emulator-5554` (Owner): gemeinsamer Haushalt geöffnet, synthetisch als Testperson 1 angemeldet und Datenaktualisierung ausgelöst.
+- `emulator-5556` (Member): synthetisch als Testperson 2 angemeldet, Datenaktualisierung ausgelöst, `Jetzt synchronisieren` bedient und der Dialog `Keine vorgemerkten Buchungen.` ausdrücklich bestätigt.
+- Der unabhängige Backend-Nachweis `node scripts/run-two-user-isolated-test.cjs` besteht weiterhin mit `11/11 PASS`; er verwendet eine eigene In-Memory-Datenbank und keine Cloud-Zugangsdaten.
+- Die weitergehenden nativen Sequenzen `shared-account-permission`, `concurrent-conflict`, `offline-replay`, `delete-sync`, `revoke-access` und `household-separation` wurden in diesem Durchlauf nicht als vollständig bedient markiert. Es erfolgte keine automatische Löschung und kein Transport von Secrets über ADB, Dateien oder Logs.
+
 ## Status
 
 - **PASS:** Manifest- und Quellcodeprüfung `3/3`, zentrale Regression `985/985`, isolierter Zwei-Nutzer-Backendlauf `11/11`, Owner-/Member-Sitzung auf zwei frischen AVD-Fenstern.
