@@ -24,6 +24,17 @@ test('Android-UI-Szenarien sind kurz, isoliert und synthetisch', () => {
   }
 });
 
+test('Native Runner führt beobachtete UI-Aktionen aus und wertet Gerätefehler ehrlich', () => {
+  const runner = read('scripts/run-two-avd-native-ui.cjs');
+  assert.match(runner, /uiautomator/);
+  assert.match(runner, /input', 'tap/);
+  assert.match(runner, /input', 'text/);
+  assert.match(runner, /async confirm/);
+  assert.match(runner, /status: 'BLOCKED'/);
+  assert.match(runner, /status: ok \? 'PASS' :/);
+  assert.match(runner, /dataReset: false/);
+});
+
 test('mobile source exposes deterministic accessibility IDs for the scenarios', () => {
   const app = read('mobile/App.js');
   const shared = read('mobile/src/SharedHouseholds.js');

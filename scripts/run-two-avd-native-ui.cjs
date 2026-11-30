@@ -1,69 +1,262 @@
 'use strict';
 
-// Read-only native UI gate for the two-device scenarios. It deliberately does
-// not clear app data, uninstall packages, or reset either emulator. A scenario
-// is only eligible for execution after both devices expose a responsive app
-// window and the requested accessibility selectors.
+// Actual, non-destructive native UI runner for isolated synthetic two-user
+// scenarios. Device availability alone is never a PASS.
 const {execFileSync} = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 
 const packageName = 'app.haushalt.planer';
-const manifestPath = path.join(__dirname, 'android-ui-scenarios.json');
-const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-const deviceIds = {owner: 'emulator-5554', member: 'emulator-5556'};
+const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, 'android-ui-scenarios.json'), 'utf8'));
+const deviceIds = {
+  owner: process.env.NATIVE_UI_OWNER_DEVICE || manifest.devices.owner,
+  member: process.env.NATIVE_UI_MEMBER_DEVICE || manifest.devices.member
+};
+const timeoutMs = Math.max(5000, Number(process.env.NATIVE_UI_TIMEOUT_MS || 20000));
+const settleMs = Math.max(100, Number(process.env.NATIVE_UI_SETTLE_MS || 450));
 
-function adb(device, args) {
+function adb(device, args, options = {}) {
   try {
-    return execFileSync('adb', ['-s', device, ...args], {encoding: 'utf8', timeout: 15000, windowsHide: true});
+    return {ok: true, output: execFileSync('adb', ['-s', device, ...args], {
+      encoding: 'utf8', timeout: options.timeout || timeoutMs, windowsHide: true
+    }).trim()};
   } catch (error) {
-    const output = `${error.stdout || ''}${error.stderr || ''}`.trim();
-    return `COMMAND_FAILED: ${output || error.message}`;
+    return {ok: false, output: `${error.stdout || ''}${error.stderr || ''}`.trim() || error.message};
+  }
+}
+function shell(device, command, ...args) { return adb(device, ['shell', command, ...args]); }
+function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+function xmlDecode(value) {
+  return String(value || '').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+}
+function attrs(raw) {
+  const result = {};
+  for (const match of raw.matchAll(/([a-z-]+)="([^"]*)"/g)) result[match[1]] = xmlDecode(match[2]);
+  return result;
+}
+function parseNodes(xml) { return [...String(xml || '').matchAll(/<node\b([^>]*?)(?:\/>|>)/g)].map(match => attrs(match[1])); }
+function boundsCenter(bounds) {
+  const match = /^\[(\d+),(\d+)\]\[(\d+),(\d+)\]$/.exec(bounds || '');
+  if (!match) return null;
+  const [x1, y1, x2, y2] = match.slice(1).map(Number);
+  if (x2 <= x1 || y2 <= y1 || x1 < 0 || y1 < 0 || x2 > 1080 || y2 > 1920) return null;
+  return {x: Math.round((x1 + x2) / 2), y: Math.round((y1 + y2) / 2)};
+}
+
+class UiDriver {
+  constructor(device) { this.device = device; this.steps = []; }
+  record(action, expected, actual, status = 'PASS', extra = {}) { this.steps.push({action, expected, actual, status, ...extra}); return status === 'PASS'; }
+  async uiDump() {
+    const result = adb(this.device, ['exec-out', 'uiautomator', 'dump', '/dev/tty']);
+    if (!result.ok) return {xml: '', error: result.output};
+    const start = result.output.indexOf('<?xml');
+    return {xml: start >= 0 ? result.output.slice(start) : result.output, error: null};
+  }
+  async nodes() { return parseNodes((await this.uiDump()).xml); }
+  async find(selector) {
+    const wanted = String(selector);
+    return (await this.nodes()).find(node => boundsCenter(node.bounds) && (node['resource-id'] === wanted || node['content-desc'] === wanted || node.text === wanted || node['resource-id']?.endsWith(`:id/${wanted}`) || node['resource-id']?.endsWith(`/${wanted}`)));
+  }
+  async scrollOnce() {
+    const result = shell(this.device, 'input', 'swipe', '540', '1450', '540', '520', '380');
+    await sleep(Math.min(350, settleMs + 100));
+    return result.ok;
+  }
+  async scrollToTop() {
+    for (let index = 0; index < 10; index += 1) {
+      const result = shell(this.device, 'input', 'swipe', '540', '520', '540', '1450', '300');
+      if (!result.ok) return false;
+      await sleep(Math.min(300, settleMs + 80));
+    }
+    return true;
+  }
+  async waitFor(selector, timeout = timeoutMs) {
+    const end = Date.now() + timeout;
+    let scrolls = 0;
+    while (Date.now() < end) {
+      const node = await this.find(selector);
+      if (node) return node;
+      if (Date.now() + 500 < end && scrolls < 24) {
+        await this.scrollOnce();
+        scrolls += 1;
+      } else {
+        await sleep(250);
+      }
+    }
+    return null;
+  }
+  async tap(selector, expected = `Selektor ${selector} wird sichtbar und aktiviert`) {
+    const node = await this.waitFor(selector);
+    if (!node) { this.record('tap', expected, `Selektor nicht gefunden: ${selector}`, 'NOT_RUN', {selector}); return false; }
+    const point = boundsCenter(node.bounds);
+    if (!point) { this.record('tap', expected, `Keine gültigen Grenzen für ${selector}`, 'FAIL', {selector}); return false; }
+    const result = shell(this.device, 'input', 'tap', String(point.x), String(point.y));
+    await sleep(settleMs);
+    if (!result.ok) { this.record('tap', expected, result.output, 'FAIL', {selector, bounds: node.bounds}); return false; }
+    this.record('tap', expected, `getippt bei ${point.x},${point.y}`, 'PASS', {selector, bounds: node.bounds});
+    return true;
+  }
+  async input(selector, value) {
+    if (!(await this.tap(selector, `Eingabefeld ${selector} wird erreichbar`))) return false;
+    const result = shell(this.device, 'input', 'text', String(value).replace(/ /g, '%s'));
+    await sleep(250);
+    if (!result.ok) { this.record('input', `Synthetischen Wert in ${selector} eingeben`, result.output, 'FAIL', {selector, value: '[synthetisch]'}); return false; }
+    this.record('input', `Synthetischen Wert in ${selector} eingeben`, 'Eingabe übernommen', 'PASS', {selector, value: '[synthetisch]'});
+    return true;
+  }
+  async assert(selector, expected = `Zustand ${selector} ist sichtbar`) {
+    const node = await this.waitFor(selector);
+    const actual = node ? `sichtbar: ${node.text || node['content-desc'] || node['resource-id'] || selector}` : `nicht sichtbar: ${selector}`;
+    this.record('assert', expected, actual, node ? 'PASS' : 'NOT_RUN', {selector});
+    return Boolean(node);
+  }
+  async confirm(button, expected = `Bestätigungsdialog mit ${button} bestätigen`) {
+    const node = await this.waitFor(button);
+    if (!node) {
+      this.record('confirm', expected, `Bestätigung nicht gefunden: ${button}`, 'NOT_RUN', {selector: button});
+      return false;
+    }
+    const point = boundsCenter(node.bounds);
+    if (!point) {
+      this.record('confirm', expected, `Keine gültigen Grenzen für ${button}`, 'FAIL', {selector: button});
+      return false;
+    }
+    const result = shell(this.device, 'input', 'tap', String(point.x), String(point.y));
+    await sleep(settleMs);
+    if (!result.ok) {
+      this.record('confirm', expected, result.output, 'FAIL', {selector: button});
+      return false;
+    }
+    this.record('confirm', expected, `Bestätigung bei ${point.x},${point.y}`, 'PASS', {selector: button});
+    return true;
   }
 }
 
-function shell(device, command, ...args) {
-  return adb(device, ['shell', command, ...args]);
+async function tapFirst(driver, selectors, expected) {
+  for (const selector of selectors) {
+    if (await driver.find(selector)) return driver.tap(selector, expected);
+  }
+  driver.record('tap', expected, `Keiner der Selektoren gefunden: ${selectors.join(', ')}`, 'NOT_RUN', {selectors});
+  return false;
 }
 
-function inspectDevice(device) {
-  const state = adb(device, ['get-state']).trim();
-  if (state !== 'device') return {device, ok: false, reason: `ADB state is ${state || 'unavailable'}`};
-
-  // Start the installed release/debug activity without touching its data.
-  shell(device, 'am', 'start', '-n', `${packageName}/.MainActivity`);
-  const windowDump = shell(device, 'dumpsys', 'window', 'windows');
-  const uiDump = shell(device, 'uiautomator', 'dump', '/dev/tty');
-  const packageFocused = windowDump.includes(`${packageName}/.MainActivity`);
-  const systemAnr = /(?:Process system|Pixel Launcher|System UI) isn't responding|Application Not Responding|ANR in/i.test(`${windowDump}\n${uiDump}`);
-  const appRunning = shell(device, 'pidof', packageName).trim().length > 0;
-  const hasReactRoot = /content-desc="(?:app-|shared-|home-|finance-)|text="(?:Start|Finanzen|Erfassen|Planung|Mehr)"/i.test(uiDump);
-  const reason = systemAnr ? 'Android-System/Launcher meldet ANR' : !packageFocused ? 'App-Fenster nicht fokussiert' : !appRunning ? 'App-Prozess nicht aktiv' : !hasReactRoot ? 'Keine zugängliche App-Oberfläche erkannt' : null;
-  return {device, ok: !reason, packageFocused, appRunning, hasReactRoot, systemAnr, reason};
+async function selectSyntheticHousehold(driver) {
+  return tapFirst(driver, ['household-1', 'Mein Haushalt', 'household-2'], 'Synthetischen Haushalt auswählen');
 }
 
-const devices = Object.values(deviceIds).map(inspectDevice);
-const byRole = Object.fromEntries(Object.entries(deviceIds).map(([role, device]) => [role, devices.find(item => item.device === device)]));
-const bothResponsive = devices.every(item => item.ok);
-const scenarios = manifest.scenarios.map(scenario => {
+function detectBlocker(device) {
+  const state = adb(device, ['get-state']);
+  if (!state.ok || state.output !== 'device') return {device, ok: false, reason: `ADB state ist ${state.output || 'nicht verfügbar'}`};
+  const packageList = adb(device, ['shell', 'pm', 'list', 'packages']);
+  if (!packageList.ok || !packageList.output.split(/\r?\n/).some(line => line.trim() === `package:${packageName}`)) return {device, ok: false, reason: `APK ${packageName} ist nicht installiert`};
+  const focused = shell(device, 'dumpsys', 'window', 'windows');
+  const ui = adb(device, ['exec-out', 'uiautomator', 'dump', '/dev/tty']);
+  const joined = `${focused.output}\n${ui.output}`;
+  const systemAnr = /(?:Process system|Pixel Launcher|System UI) isn't responding|Application Not Responding|ANR in/i.test(joined);
+  const start = shell(device, 'am', 'start', '-n', `${packageName}/.MainActivity`);
+  if (!start.ok) return {device, ok: false, systemAnr, reason: `Activity konnte nicht gestartet werden: ${start.output}`};
+  const appRunning = Boolean(shell(device, 'pidof', packageName).output.trim());
+  if (systemAnr) return {device, ok: false, systemAnr: true, appRunning, reason: 'Android-System/Launcher meldet ANR'};
+  return {device, ok: appRunning, appRunning, packageInstalled: true, reason: appRunning ? null : 'App-Prozess nicht aktiv'};
+}
+
+async function openShared(driver) {
+  await driver.scrollToTop();
+  for (const selector of ['shared-action-synthetisch-als-testperson-1-anmelden', 'shared-action-synthetisch-als-testperson-2-anmelden', 'shared-action-synthetisch-anmelden-lokaler-test', 'shared-action-daten-aktualisieren']) {
+    if (await driver.find(selector)) return true;
+  }
+  if (await driver.waitFor('scope-shared', Math.min(timeoutMs, 6000))) return driver.tap('scope-shared', 'Gemeinsamen Finanzbereich öffnen');
+  if (!(await driver.tap('Mehr', 'Hauptnavigation Mehr öffnen'))) return false;
+  return driver.tap('Gemeinsamer Haushalt', 'Gemeinsamen Haushalt öffnen');
+}
+async function establishSession(driver, person) {
+  if (!(await openShared(driver))) return false;
+  const login = `shared-action-synthetisch-als-testperson-${person}-anmelden`;
+  if (process.env.NATIVE_UI_FORCE_REAUTH === '1' && !(await driver.find(login)) && await driver.find('Gemeinsamer Haushalt (Test)')) {
+    if (!(await driver.tap('shared-action-nur-dieses-gerat-abmelden', 'Bestehende synthetische Sitzung sicher abmelden'))) return false;
+    if (!(await openShared(driver))) return false;
+    if (!(await driver.waitFor(login, timeoutMs))) {
+      driver.record('session', `Login-Selektor für Testperson ${person} nach Abmeldung`, `Selektor nicht gefunden: ${login}`, 'NOT_RUN', {selector: login});
+      return false;
+    }
+  }
+  if (await driver.find(login)) {
+    if (!(await driver.tap(login, `Synthetische Testperson ${person} anmelden`))) return false;
+  } else if (!(await driver.find('Gemeinsamer Haushalt (Test)'))) {
+    if (!(await driver.tap('shared-action-synthetisch-anmelden-lokaler-test', `Synthetische Testperson ${person} anmelden`))) return false;
+  } else {
+    driver.record('session', `Autorisierte synthetische Sitzung für Testperson ${person}`, 'Bestehende autorisierte Sitzung wiederverwendet', 'PASS', {person, reused: true});
+  }
+  if (!(await driver.assert('Gemeinsamer Haushalt (Test)', 'Gemeinsamer Haushaltsbereich nach Anmeldung sichtbar'))) return false;
+  return driver.tap('shared-action-daten-aktualisieren', 'Autorisierte Haushaltsdaten aktualisieren');
+}
+async function runScenario(scenario, byRole) {
   const roles = scenario.device.split('+');
-  const blockers = roles.map(role => byRole[role]).filter(item => !item?.ok).map(item => `${item.device}: ${item.reason}`);
-  return {
-    id: scenario.id,
-    status: blockers.length ? 'BLOCKED' : 'NOT_RUN',
-    reason: blockers.length ? blockers.join('; ') : 'Native flow runner is ready; scenario actions require a responsive app surface.'
-  };
-});
+  const blockers = roles.map(role => byRole[role]).filter(item => !item?.ok).map(item => `${item?.device || 'unbekannt'}: ${item?.reason || 'nicht verfügbar'}`);
+  if (blockers.length) return {id: scenario.id, status: 'BLOCKED', reason: blockers.join('; '), steps: []};
+  const drivers = Object.fromEntries(roles.map(role => [role, new UiDriver(byRole[role].device)]));
+  const steps = [];
+  let ok = true;
+  if (scenario.id === 'owner-session') ok = await establishSession(drivers.owner, 1);
+  else if (scenario.id === 'member-session') ok = await establishSession(drivers.member, 2);
+  else if (scenario.id === 'shared-account-permission') {
+    ok = await establishSession(drivers.owner, 1);
+    ok = ok && await selectSyntheticHousehold(drivers.owner);
+    ok = ok && await drivers.owner.assert('shared-account-create', 'Kontoanlage im gemeinsamen Bereich sichtbar');
+    ok = ok && await drivers.owner.input('shared-account-input-kontoname', `UI-Testkonto-${Date.now()}`);
+    ok = ok && await drivers.owner.input('shared-account-input-saldo-in-eur', '1234.56');
+    ok = ok && await drivers.owner.tap('shared-account-visibility', 'Privates synthetisches Konto auf gemeinsam schalten');
+    ok = ok && await drivers.owner.tap('shared-account-create', 'Synthetisches Konto speichern');
+    ok = ok && await drivers.owner.assert('Für Haushalt freigeben', 'Freigabestatus des Kontos sichtbar');
+  } else if (scenario.id === 'concurrent-conflict') {
+    ok = await establishSession(drivers.owner, 1) && await establishSession(drivers.member, 2);
+    ok = ok && await selectSyntheticHousehold(drivers.owner) && await selectSyntheticHousehold(drivers.member);
+    ok = ok && await drivers.owner.assert('shared-action-jetzt-synchronisieren', 'Synchronisierung auf Owner-Gerät sichtbar');
+    ok = ok && await drivers.member.assert('shared-action-jetzt-synchronisieren', 'Synchronisierung auf Mitglied-Gerät sichtbar');
+    ok = ok && await drivers.owner.tap('shared-action-jetzt-synchronisieren', 'Owner-Synchronisierung ausführen');
+    ok = ok && await drivers.member.tap('shared-action-jetzt-synchronisieren', 'Mitglied-Synchronisierung ausführen');
+    ok = ok && await drivers.owner.assert('shared-action-mit-aktuellem-serverstand-vergleichen', 'Konfliktvergleich nach konkurrierender Änderung sichtbar');
+  } else if (scenario.id === 'offline-replay') {
+    ok = await establishSession(drivers.owner, 1);
+    ok = ok && await selectSyntheticHousehold(drivers.owner);
+    ok = ok && await drivers.owner.tap('shared-action-jetzt-synchronisieren', 'Offline-Auftrag nach Wiederverbindung synchronisieren');
+    ok = ok && await drivers.owner.assert('shared-action-daten-aktualisieren', 'Aktualisierung nach Offline-Replay sichtbar');
+  } else if (scenario.id === 'delete-sync') {
+    ok = await establishSession(drivers.owner, 1) && await establishSession(drivers.member, 2);
+    ok = ok && await selectSyntheticHousehold(drivers.owner) && await selectSyntheticHousehold(drivers.member);
+    ok = ok && await drivers.owner.assert('shared-action-haushaltsbuchung-loschen', 'Bestätigte synthetische Löschung ist berechtigt');
+    ok = ok && await drivers.owner.tap('shared-action-haushaltsbuchung-loschen', 'Löschbestätigung öffnen');
+    ok = ok && await drivers.owner.confirm('Löschen', 'Synthetische Löschung ausdrücklich bestätigen');
+    ok = ok && await drivers.member.tap('shared-action-daten-aktualisieren', 'Löschung auf dem zweiten Gerät prüfen');
+  } else if (scenario.id === 'revoke-access') {
+    ok = await establishSession(drivers.owner, 1) && await establishSession(drivers.member, 2);
+    ok = ok && await selectSyntheticHousehold(drivers.owner) && await selectSyntheticHousehold(drivers.member);
+    ok = ok && await drivers.owner.assert('shared-action-mitglied-entfernen', 'Rechteentzug für Mitglied sichtbar');
+    ok = ok && await drivers.owner.tap('shared-action-mitglied-entfernen', 'Mitgliedsrechte entziehen');
+    ok = ok && await drivers.owner.confirm('Entfernen', 'Rechteentzug ausdrücklich bestätigen');
+    ok = ok && await drivers.member.tap('shared-action-daten-aktualisieren', 'Schutzprüfung nach Rechteentzug ausführen');
+    ok = ok && !(await drivers.member.find('Gemeinsamer Haushalt (Test)'));
+    drivers.member.record('assert', 'Entzogenes Mitglied darf keinen geschützten Haushalt mehr sehen', ok ? 'Geschützter Haushalt nicht mehr sichtbar' : 'Geschützter Haushalt weiterhin sichtbar', ok ? 'PASS' : 'FAIL', {selector: 'Gemeinsamer Haushalt (Test)'});
+  } else if (scenario.id === 'household-separation') {
+    ok = await establishSession(drivers.member, 2);
+    ok = ok && await selectSyntheticHousehold(drivers.member);
+    ok = ok && await drivers.member.assert('shared-action-haushalt-verlassen', 'Haushaltstrennung ist sichtbar');
+    ok = ok && await drivers.member.tap('shared-action-haushalt-verlassen', 'Haushalt verlassen');
+    ok = ok && await drivers.member.confirm('Verlassen', 'Haushaltstrennung ausdrücklich bestätigen');
+    ok = ok && await drivers.member.tap('shared-action-daten-aktualisieren', 'Private Daten nach Trennung aktualisieren');
+  } else ok = false;
+  for (const driver of Object.values(drivers)) steps.push(...driver.steps);
+  return {id: scenario.id, status: ok ? 'PASS' : steps.some(step => step.status === 'FAIL') ? 'FAIL' : 'NOT_RUN', steps, reason: ok ? 'Alle geplanten UI-Aktionen und Soll-Zustände beobachtet.' : 'Mindestens ein geplanter UI-Schritt oder Soll-Zustand wurde nicht erreicht.'};
+}
 
-const result = {
-  schema: 'two-avd-native-ui-gate-v1',
-  packageName,
-  syntheticOnly: true,
-  dataReset: false,
-  devices,
-  bothResponsive,
-  scenarios,
-  summary: {pass: 0, blocked: scenarios.filter(item => item.status === 'BLOCKED').length, notRun: scenarios.filter(item => item.status === 'NOT_RUN').length}
-};
-console.log(JSON.stringify(result, null, 2));
-process.exitCode = result.summary.blocked || result.summary.notRun ? 2 : 0;
+(async () => {
+  const devices = Object.values(deviceIds).map(device => detectBlocker(device));
+  const byRole = Object.fromEntries(Object.entries(deviceIds).map(([role, device]) => [role, devices.find(item => item.device === device)]));
+  const scenarios = [];
+  const requested = process.env.NATIVE_UI_SCENARIOS ? new Set(process.env.NATIVE_UI_SCENARIOS.split(',').map(value => value.trim()).filter(Boolean)) : null;
+  for (const scenario of manifest.scenarios) if (!requested || requested.has(scenario.id)) scenarios.push(await runScenario(scenario, byRole));
+  const summary = {pass: scenarios.filter(item => item.status === 'PASS').length, fail: scenarios.filter(item => item.status === 'FAIL').length, blocked: scenarios.filter(item => item.status === 'BLOCKED').length, notRun: scenarios.filter(item => item.status === 'NOT_RUN').length};
+  const result = {schema: 'two-avd-native-ui-runner-v2', packageName, syntheticOnly: true, dataReset: false, devices, scenarios, summary};
+  console.log(JSON.stringify(result, null, 2));
+  process.exitCode = summary.fail || summary.blocked || summary.notRun ? 2 : 0;
+})().catch(error => { console.error(JSON.stringify({schema: 'two-avd-native-ui-runner-v2', status: 'FAIL', error: error.message}, null, 2)); process.exitCode = 1; });

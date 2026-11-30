@@ -317,3 +317,12 @@ Aktueller Gate-Stand: **1003/1003 Regression PASS**, Browser-Praxis **2/2 PASS**
 - **PASS:** Der neue nicht-destruktive Gate `node scripts/run-two-avd-native-ui.cjs` prueft beide AVDs, startet ausschliesslich die bestehende Activity und liest Fenster-/Accessibility-Zustand. Er loescht keine App-, Emulator- oder Datenbankdaten.
 - **BLOCKED:** Der aktuelle Gate-Lauf erkennt auf `emulator-5554` und `emulator-5556` eine Android-System-/Launcher-ANR; deshalb sind alle acht nativen UI-Szenarien korrekt **BLOCKED** und nicht als bestanden bewertet. Prozess und Activity sind vorhanden, aber keine belastbare zugaengliche App-Oberflaeche.
 - **NOT_RUN:** iOS/Apple-Toolchain und vollstaendige native Folgefluesse nach Wiederherstellung der AVD-Oberflaechen. Der isolierte Backend-Lauf 11/11 bleibt ein fachlicher Nachweis und ersetzt den UI-Nachweis nicht.
+
+## Aktueller Nachtrag - nativer Runner v2 und Emulator-Diagnose - 30.11.2026
+
+- **REGRESSION:** Nach dem Runner-Gate-Test umfasst `node scripts/run-full-regression.cjs` **1005/1005 PASS** (Root CJS 610, Root ESM 12, Mobile CJS 20, Mobile ESM 286, Backend 77).
+- **PASS:** Der native Runner führt nun echte Accessibility-basierte Taps, Eingaben, Scrolls und native Bestätigungen aus. Unsichtbare/off-screen uiautomator-Knoten werden verworfen; ein Szenario erhält nur bei beobachteten Soll-Zuständen den Status PASS.
+- **PASS:** Ein echter Dev-Client-Login auf `emulator-5560` wurde mit synthetischer Testperson 1 nach UI-Abmeldung und erneuter Anmeldung ausgeführt. `owner-session` meldet fünf von fünf geplanten Schritten PASS.
+- **PASS:** Der Browser-Zwei-Kontext-Lauf bestätigt die private Datentrennung für zwei synthetische Benutzer. Die statische Browser-Fixture liefert keinen Transportnachweis für Konflikt, Offline-Replay, Löschung, Rechteentzug oder Trennung; diese fünf Szenarien bleiben NOT_RUN.
+- **BLOCKED:** Ein zweites API-35-AVD konnte wegen des globalen Emulator-Feature-Flags-Locks und der Host-Ressourcenlage nicht parallel responsiv gestartet werden. Der vollständige native Zwei-AVD-Nachweis bleibt offen; es erfolgte keine Datenlöschung.
+- **SICHERHEIT:** Mobile-NPM-Audit mit `--audit-level=high` erfolgreich; sieben transitive Low-Severity-Hinweise der Expo/React-Native-CLI bleiben für ein separates kompatibles Toolchain-Upgrade offen. Kein automatisches Audit-Fix und keine produktive Aktivierung.
