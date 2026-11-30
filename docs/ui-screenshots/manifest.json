@@ -240,6 +240,36 @@
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
       "status": "actual-app-gallery"
+    },
+    {
+      "name": "actual-app-android-5554-current-synthetic",
+      "label": "Aktuelle echte Android-App – AVD 5554 – Startseite mit Mehrmonatsdaten",
+      "file": "docs/ui-screenshots/actual-app-android-5554-current-synthetic.png",
+      "platform": "android",
+      "device": "emulator-5554",
+      "fixture": "synthetic-multimonth-household-v1",
+      "mode": "light",
+      "status": "current-working-state"
+    },
+    {
+      "name": "actual-app-android-5554-current-entry",
+      "label": "Aktuelle echte Android-App – AVD 5554 – kompakte Buchungserfassung",
+      "file": "docs/ui-screenshots/actual-app-android-5554-current-entry.png",
+      "platform": "android",
+      "device": "emulator-5554",
+      "fixture": "synthetic-multimonth-household-v1",
+      "mode": "light",
+      "status": "current-working-state"
+    },
+    {
+      "name": "actual-app-android-5554-current-planning",
+      "label": "Aktuelle echte Android-App – AVD 5554 – Planung mit Zusammenfassungen",
+      "file": "docs/ui-screenshots/actual-app-android-5554-current-planning.png",
+      "platform": "android",
+      "device": "emulator-5554",
+      "fixture": "synthetic-multimonth-household-v1",
+      "mode": "light",
+      "status": "current-working-state"
     }
   ]
 }

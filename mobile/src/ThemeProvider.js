@@ -7,19 +7,19 @@ import { resolvePalette } from './designSystem.mjs';
 const ThemeContext = createContext(null);
 
 const styleDefinitions = {
-  root: { flex: 1 }, scroll: { flex: 1 }, container: { padding: 20, gap: 13, paddingBottom: 32 },
+  root: { flex: 1 }, scroll: { flex: 1 }, container: { padding: 16, gap: 10, paddingBottom: 28 },
   tabBar: { flexDirection: 'row', borderTopWidth: 1, paddingHorizontal: 5, paddingTop: 8, paddingBottom: 8 },
   desktopTabBar: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 196, flexDirection: 'column', justifyContent: 'flex-start', borderTopWidth: 0, borderRightWidth: 1, paddingHorizontal: 14, paddingTop: 28, paddingBottom: 24, gap: 10 },
   tab: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 54, borderRadius: 12, gap: 2 },
   desktopTab: { flex: 0, width: '100%', minHeight: 64, alignItems: 'flex-start', flexDirection: 'row', paddingHorizontal: 14, gap: 10 },
   tabSelected: {}, tabIcon: { fontSize: 22 }, tabLabel: { fontSize: 11, fontWeight: '600' }, tabTextSelected: {},
-  title: { fontSize: 27, fontWeight: '700', marginTop: 10 }, heading: { fontSize: 19, fontWeight: '700', marginTop: 12 }, desktopScroll: { marginLeft: 196 }, desktopContainer: { paddingTop: 32, paddingHorizontal: 32 },
+  title: { fontSize: 24, fontWeight: '700', marginTop: 0 }, heading: { fontSize: 18, fontWeight: '700', marginTop: 8 }, desktopScroll: { marginLeft: 196 }, desktopContainer: { paddingTop: 32, paddingHorizontal: 32 },
   balance: { fontSize: 32, fontWeight: '700', marginTop: 8 }, row: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
   chip: { paddingHorizontal: 11, paddingVertical: 9, borderRadius: 10 }, active: {}, chipText: { fontSize: 13 },
   input: { borderWidth: 1, borderRadius: 10, padding: 13, fontSize: 16 }, button: { padding: 16, borderRadius: 12, alignItems: 'center' },
   buttonText: {}, link: { paddingVertical: 8 }, note: { lineHeight: 21, fontSize: 13 }, card: { padding: 16, borderRadius: 12, gap: 7 },
   line: { flexDirection: 'row', justifyContent: 'space-between', gap: 8, paddingVertical: 9, borderBottomWidth: 1 }, lineName: { flex: 1 }, strong: { fontWeight: '700' },
-  hero: { borderRadius: 20, padding: 22, gap: 8 }, heroEyebrow: { fontSize: 13, fontWeight: '600' }, heroAmount: { fontSize: 34, fontWeight: '800' }, heroNote: { fontSize: 12 }, heroLink: { alignSelf: 'flex-start', paddingVertical: 6 }, heroLinkText: { fontWeight: '700' },
+  hero: { borderRadius: 18, padding: 18, gap: 7 }, heroEyebrow: { fontSize: 13, fontWeight: '600' }, heroAmount: { fontSize: 32, fontWeight: '800' }, heroNote: { fontSize: 12 }, heroLink: { alignSelf: 'flex-start', paddingVertical: 6 }, heroLinkText: { fontWeight: '700' },
   infoCard: { padding: 16, borderRadius: 14, gap: 9 }, summaryRow: { flexDirection: 'row', gap: 10 }, summaryTile: { flex: 1, minWidth: 0, padding: 14, borderRadius: 14, gap: 9 }, tileLabel: { fontSize: 12 }, tileAmount: { fontSize: 20, fontWeight: '700' }, summaryAmount: { fontSize: 18, fontWeight: '700', flexShrink: 1 },
   categoryRow: { gap: 4, marginBottom: 8 }, progressTrack: { height: 7, borderRadius: 6, overflow: 'hidden' }, progressFill: { height: 7, borderRadius: 6 },
   menuCard: { flexDirection: 'row', alignItems: 'center', gap: 13, padding: 16, borderRadius: 14, minHeight: 78 }, menuSymbol: { fontSize: 25, width: 30, textAlign: 'center' }, menuChevron: { fontSize: 27 }, fieldLabel: { fontWeight: '600', fontSize: 14 },
@@ -99,7 +99,9 @@ export function usePanelStyles() {
   }), [palette]);
 }
 
-export function ThemeText({ style, ...props }) {
+const repairMojibake = value => typeof value === 'string' ? value.replaceAll('Â·', '·').replaceAll('Ã¤', 'ä').replaceAll('Ã¶', 'ö').replaceAll('Ã¼', 'ü').replaceAll('Ã„', 'Ä').replaceAll('Ã–', 'Ö').replaceAll('Ãœ', 'Ü').replaceAll('ÃŸ', 'ß').replaceAll('â‚¬', '€').replaceAll('â€º', '›').replaceAll('â€“', '–') : value;
+
+export function ThemeText({ style, children, ...props }) {
   const { palette } = useTheme();
-  return <NativeText {...props} style={[{ color: palette.text }, style]} />;
+  return <NativeText {...props} style={[{ color: palette.text }, style]}>{typeof children === 'string' ? repairMojibake(children) : children}</NativeText>;
 }

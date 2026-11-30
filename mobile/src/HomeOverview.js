@@ -35,10 +35,11 @@ export default function HomeOverview({ order, enabled, accounts, costs, loans, s
   };
   const render = key => {
     if (key === 'accounts') return <View key={key} style={styles.card}>
-      <ThemeText style={styles.heading}>Kontostand</ThemeText>
-      <ThemeText style={styles.heroAmount}>{euro(summary.currentAccountBalanceCents)}</ThemeText>
-      <ThemeText style={styles.heroNote}>Erfasste Konten · kein Live-Bankzugriff</ThemeText>
-      <Pressable accessibilityRole="button" accessibilityLabel="Konten ansehen" onPress={() => onNavigate('accounts')} style={styles.heroLink}><ThemeText style={styles.heroLinkText}>Konten ansehen ›</ThemeText></Pressable>
+      <ThemeText style={styles.heading}>Deine Konten</ThemeText>
+      {accounts.slice(0, 3).map(account => <View key={account.id} style={styles.line}><ThemeText style={styles.lineName}>{account.name}</ThemeText><ThemeText style={styles.strong}>{euro(account.balance_cents)}</ThemeText></View>)}
+      {!accounts.length && <ThemeText style={styles.note}>Noch kein Konto erfasst.</ThemeText>}
+      <ThemeText style={styles.note}>Erfasste manuelle Salden · kein Live-Bankzugriff</ThemeText>
+      <Pressable accessibilityRole="button" accessibilityLabel="Konten ansehen" onPress={() => onNavigate('accounts')}><ThemeText style={styles.link}>Konten ansehen ›</ThemeText></Pressable>
     </View>;
     if (key === 'fixed') return <View key={key} style={styles.card}>
       <ThemeText style={styles.heading}>Offene fällige Zahlungen</ThemeText>
@@ -84,11 +85,11 @@ export default function HomeOverview({ order, enabled, accounts, costs, loans, s
       <ThemeText style={styles.heroAmount}>{euro(summary.availableAfterReservesCents)}</ThemeText>
       <ThemeText style={styles.heroNote}>Der wichtigste Orientierungswert für diesen Finanzbereich.</ThemeText>
       <Pressable accessibilityRole="button" accessibilityState={{ expanded: detailsOpen }} onPress={() => setDetailsOpen(value => !value)} style={styles.heroLink}><ThemeText style={styles.heroLinkText}>{detailsOpen ? 'Berechnung ausblenden' : 'Wie wird das berechnet?'} ›</ThemeText></Pressable>
-      {detailsOpen && <View style={styles.infoCard}><ThemeText style={styles.note}>Kontostand {euro(summary.currentAccountBalanceCents)} minus offene fällige Zahlungen {euro(summary.openFixedCostsCents)} und noch nicht fällige Rücklagen {euro(summary.plannedOnlyReserveCents)}. Bereits bezahlte Verpflichtungen reduzieren diese Rücklagen nicht.</ThemeText></View>}
+      {detailsOpen && <View style={styles.infoCard}><ThemeText style={styles.note}>Verfügbares Kontogeld: {euro(summary.availableAccountCents)} nach offenen Zahlungen. Davon bleiben {euro(summary.plannedOnlyReserveCents)} für noch nicht fällige Rücklagen reserviert; verfügbar nach Zahlungen und Rücklagen: {euro(summary.availableAfterReservesCents)}. Bereits bezahlte Verpflichtungen reduzieren diese Rücklagen nicht.</ThemeText></View>}
     </View>
     <View style={styles.summaryRow}>
       <View style={styles.summaryTile}><ThemeText style={styles.tileLabel}>Kontostand</ThemeText><ThemeText numberOfLines={1} adjustsFontSizeToFit style={styles.summaryAmount}>{euro(summary.currentAccountBalanceCents)}</ThemeText></View>
-      <View style={styles.summaryTile}><ThemeText style={styles.tileLabel}>Verfügbares Kontogeld</ThemeText><ThemeText numberOfLines={1} adjustsFontSizeToFit style={styles.summaryAmount}>{euro(summary.availableAccountCents)}</ThemeText></View>
+      <View style={styles.summaryTile}><ThemeText style={styles.tileLabel}>Offene Zahlungen</ThemeText><ThemeText numberOfLines={1} adjustsFontSizeToFit style={styles.summaryAmount}>{euro(summary.openFixedCostsCents)}</ThemeText></View>
       <View style={styles.summaryTile}><ThemeText style={styles.tileLabel}>Reserviert</ThemeText><ThemeText numberOfLines={1} adjustsFontSizeToFit style={styles.summaryAmount}>{euro(summary.reservedMoneyCents)}</ThemeText></View>
     </View>
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>

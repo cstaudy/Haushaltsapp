@@ -296,3 +296,15 @@ Dieser Nachtrag ergänzt den vorherigen Designnachweis. Die bestehende App wurde
 | Vollständige Zwei-AVD-UI-Folgeflüsse | OFFEN | Konflikt, Offline-Replay, Löschsynchronisierung, Rechteentzug und Haushaltstrennung noch nicht als durchgängiger sichtbarer UI-Nachweis ausgeführt. |
 
 Aktueller Gate-Stand: **1002/1002 Regression PASS**, Browser-Praxis **2/2 PASS**, Mobile-Audit **0 vulnerabilities**. iOS/Apple-Toolchain bleibt **NOT_RUN**.
+
+## Aktueller Nachtrag – Produktoberfläche und Planung – 30.11.2026
+
+| Anforderung | Status | Nachweis |
+|---|---|---|
+| Finanzhierarchie und Kontrast | PASS | Kontokarten nutzen dunkle Textbeträge auf hellen Flächen; Hero-Betrag bleibt auf Primärfläche kontrastreich. Vier Akzente und beide Modi sind durch den neuen Designsystemtest abgedeckt. |
+| Kompakte Buchungserfassung | PASS | Echte Android-Aufnahme `actual-app-android-5554-current-entry.png`; Ausgabe/Einnahme, Privat/Gemeinsam, Betrag, Datum, Konto, Kategorie, Beschreibung und Belegoption sind in der App vorhanden. |
+| Planung als Zusammenfassung | PASS | `PlanningPanel.js` zeigt gespeicherte Pläne zuerst und öffnet Kosten-, Haustier-, Szenario- und Ausgleichsformulare erst auf Anforderung. |
+| Zeichencodierung und doppelte Haushaltschips | PASS | Zentrale Darstellungskorrektur in `ThemeText` sowie deduplizierte Haushaltschips; echte Aufnahme `actual-app-android-5554-current-synthetic.png`. |
+| Vollständiger Zwei-AVD-UI-Nachweis | OFFEN | Beide AVDs sind verbunden; Fachlauf 11/11 PASS. Konflikt, Offline-Replay, Löschsynchronisierung, Rechteentzug und Haushaltstrennung bleiben als sichtbare native UI-Sequenzen offen. |
+
+Aktueller Gate-Stand: **1003/1003 Regression PASS**, Browser-Praxis **2/2 PASS**, Zwei-Nutzer-Fachlauf **11/11 PASS**, Android-Build **PASS**. iOS bleibt **NOT_RUN**.

@@ -108,5 +108,15 @@ Historische Ergebnisse in docs/ABNAHMEMATRIX-7-PHASEN.md und früheren Abnahmebe
 ### Sicherheits- und Regressionsstatus
 
 - Gesamtregression: **1000/1000 PASS**.
+
+## Aktueller Verifikationsnachtrag – Produktoberfläche und Planung
+
+- **PASS:** `node scripts/run-full-regression.cjs` meldet **1003/1003 PASS**; die gezielten Kontrasttests bestehen für vier Akzentfarben in Hell- und Dunkelmodus.
+- **PASS:** Webexport, Browser-Praxisprüfung (**2/2 PASS**), isolierter Zwei-Nutzer-Fachlauf (**11/11 PASS**), Secret-Scan und `git diff --check`.
+- **PASS:** Android-Debug-Build erfolgreich; der aktuelle APK wurde auf `emulator-5554` und `emulator-5556` aktualisiert, ohne App- oder Emulator-Daten zu löschen.
+- **PASS:** Echte Android-Aufnahmen zeigen die korrigierte Finanzhierarchie mit kontrastreichen Kontokarten, prominentem verfügbarem Betrag, getrennten Kennzahlen, bereinigter Haushaltsanzeige und kompakter Buchungserfassung. Die aktuelle Galerie enthält zusätzlich Startseite, Erfassung und Planung mit synthetischen Mehrmonatsdaten.
+- **PASS:** Planung zeigt gespeicherte Kostenpläne, Haustierpläne und Szenarien zuerst als Zusammenfassung. Umfangreiche Formulare werden je Bereich über eine Schaltfläche geöffnet. Mojibake in den Planungsbeschriftungen wird zentral in `ThemeText` repariert.
+- **WARNUNG:** Expo/Gradle meldet weiterhin SDK-/Plugin-Deprecations (`android.newDsl`, `android.builtInKotlin`, Legacy-Variant-APIs). Diese stammen aus der Toolchain und wurden nicht unterdrückt; eine Breaking-freie Aktualisierung ist ein separates Upgrade-Arbeitspaket.
+- **OFFEN:** Der vollständige sichtbare native Zwei-AVD-Nachweis für Konfliktlösung, Offline-Replay, Löschsynchronisierung, Rechteentzug und Haushaltstrennung ist weiterhin nicht abgeschlossen. Der 11/11-Fachlauf ersetzt diesen UI-Nachweis nicht.
 - npm Audit: **0 vulnerabilities**; Manifestprüfung, `git diff --check` und Secret-Scan: **PASS**.
 - iOS unter Windows: **NOT_RUN**. Cloud-Default, produktive Aktivierung, Deployment, automatische Löschung und `main` bleiben ausgeschlossen.
