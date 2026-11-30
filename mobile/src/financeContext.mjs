@@ -1,7 +1,7 @@
 import { monthlyReserveCents, reconcileRecurringPlanActuals, summarizePetPlans, summarizeRecurringPlans } from './phase4Planning.mjs';
 
 function scopeOf(row) {
-  return row?.scope || row?.visibility || null;
+  return row?.finance_scope || row?.scope || row?.visibility || null;
 }
 
 export function belongsToFinanceScope(row, scope = 'private') {
@@ -10,7 +10,8 @@ export function belongsToFinanceScope(row, scope = 'private') {
   return value === 'private' || value === 'personal';
 }
 
-function visibleInScope(row, scope, allowUnscopedLocal) {
+function visibleInScope(row, scope, allowUnscopedLocal, ownerUserKey) {
+  if (scope === 'private' && ownerUserKey && row?.owner_user_key && row.owner_user_key !== ownerUserKey && row.owner_user_key !== 'local-device') return false;
   const trustedLocal = typeof allowUnscopedLocal === 'function'
     ? allowUnscopedLocal(row) === true
     : allowUnscopedLocal === true && row?.source === 'local-device';
@@ -48,12 +49,12 @@ export function recurringPlanDueDateInMonth(plan, month) {
   return `${year}-${String(monthNumber).padStart(2, '0')}-${String(Math.min(Math.max(day, 1), lastDay)).padStart(2, '0')}`;
 }
 
-export function buildFinanceSummary({ scope = 'private', month, accounts = [], entries = [], recurringPlans = [], loans = [], pets = [], allowUnscopedLocal = false } = {}) {
-  const visibleAccounts = accounts.filter(row => visibleInScope(row, scope, allowUnscopedLocal));
-  const visibleEntries = entries.filter(row => visibleInScope(row, scope, allowUnscopedLocal));
-  const visiblePlans = recurringPlans.filter(row => visibleInScope(row, scope, allowUnscopedLocal));
-  const visibleLoans = loans.filter(row => visibleInScope(row, scope, allowUnscopedLocal));
-  const visiblePets = pets.filter(row => visibleInScope(row, scope, allowUnscopedLocal));
+export function buildFinanceSummary({ scope = 'private', month, accounts = [], entries = [], recurringPlans = [], loans = [], pets = [], allowUnscopedLocal = false, ownerUserKey = null } = {}) {
+  const visibleAccounts = accounts.filter(row => visibleInScope(row, scope, allowUnscopedLocal, ownerUserKey));
+  const visibleEntries = entries.filter(row => visibleInScope(row, scope, allowUnscopedLocal, ownerUserKey));
+  const visiblePlans = recurringPlans.filter(row => visibleInScope(row, scope, allowUnscopedLocal, ownerUserKey));
+  const visibleLoans = loans.filter(row => visibleInScope(row, scope, allowUnscopedLocal, ownerUserKey));
+  const visiblePets = pets.filter(row => visibleInScope(row, scope, allowUnscopedLocal, ownerUserKey));
   const monthEntries = visibleEntries.filter(row => typeof row?.booked_on === 'string' && row.booked_on.slice(0, 7) === month);
   const plans = [
     ...visiblePlans.map(plan => ({ id: plan.id, name: plan.name, amountCents: plan.amount_cents ?? plan.amountCents, intervalMonths: plan.interval_months ?? plan.intervalMonths ?? 1, annualExtraCents: plan.annual_extra_cents ?? plan.annualExtraCents ?? 0, dayOfMonth: plan.day_of_month ?? plan.dayOfMonth ?? 1, firstDueOn: plan.first_due_on ?? plan.firstDueOn ?? null })),

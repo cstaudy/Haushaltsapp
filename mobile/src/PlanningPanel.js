@@ -26,7 +26,7 @@ function Chips({ values, value, onChange }) {
   return <View style={styles.chips}>{values.map(([id, label]) => <Pressable key={String(id)} testID={`planning-chip-${stableId(id)}`} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: value === id }} onPress={() => onChange(id)} style={[styles.chip, value === id && styles.selected]}><Text>{label}</Text></Pressable>)}</View>;
 }
 
-export default function PlanningPanel({ householdId }) {
+export default function PlanningPanel({ householdId, financeScope = 'private', ownerUserKey = 'local-device' }) {
   const styles = usePanelStyles();
   const [plans, setPlans] = useState([]);
   const [pets, setPets] = useState([]);
@@ -58,10 +58,15 @@ export default function PlanningPanel({ householdId }) {
     if (!householdId) return;
     try {
       const [nextPlans, nextPets, nextScenarios, nextEntries] = await Promise.all([listRecurringPlans(householdId), listPets(householdId), listFutureScenarios(householdId), listPlanningEntries(householdId)]);
-      setPlans(nextPlans); setPets(nextPets); setScenarios(nextScenarios); setEntries(nextEntries);
+      const visible = row => {
+        const rowScope = row?.finance_scope || row?.scope || null;
+        if (financeScope === 'shared') return rowScope === 'shared' || rowScope === 'private_shared_funds';
+        return rowScope === 'private' && (!row?.owner_user_key || row.owner_user_key === ownerUserKey || row.owner_user_key === 'local-device');
+      };
+      setPlans(nextPlans.filter(visible)); setPets(nextPets.filter(visible)); setScenarios(nextScenarios.filter(visible)); setEntries(nextEntries.filter(visible));
     } catch (error) { Alert.alert('Planung', error.message || 'Planungsdaten konnten nicht geladen werden.'); }
   }
-  useEffect(() => { refresh(); }, [householdId]);
+  useEffect(() => { refresh(); }, [householdId, financeScope, ownerUserKey]);
 
   const currentMonth = new Date().toISOString().slice(0, 7);
   const currentEntries = useMemo(() => entries.filter(entry => entry.booked_on?.slice(0, 7) === currentMonth), [entries, currentMonth]);

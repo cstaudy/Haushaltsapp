@@ -31,6 +31,27 @@ test('unknown scope rows are excluded unless explicitly marked as trusted local 
   assert.equal(belongsToFinanceScope(row, 'private'), false);
 });
 
+test('private summaries honor the authenticated local owner key', () => {
+  const summary = buildFinanceSummary({
+    scope: 'private',
+    ownerUserKey: 'user-a',
+    month: '2026-11',
+    accounts: [
+      { id: 1, balance_cents: 125000, finance_scope: 'private', owner_user_key: 'user-a' },
+      { id: 2, balance_cents: 900000, finance_scope: 'private', owner_user_key: 'user-b' },
+      { id: 3, balance_cents: 500000, finance_scope: 'shared', owner_user_key: 'household' },
+    ],
+    entries: [
+      { kind: 'income', amount_cents: 220000, booked_on: '2026-11-01', finance_scope: 'private', owner_user_key: 'user-a' },
+      { kind: 'income', amount_cents: 990000, booked_on: '2026-11-01', finance_scope: 'private', owner_user_key: 'user-b' },
+    ],
+  });
+  assert.equal(summary.currentAccountBalanceCents, 125000);
+  assert.equal(summary.actualIncomeCents, 220000);
+  assert.equal(summary.visibleAccounts.length, 1);
+  assert.equal(summary.visibleEntries.length, 1);
+});
+
 test('paid recurring costs are matched and not subtracted again', () => {
   const summary = buildFinanceSummary({ scope: 'private', month: '2026-10', accounts: [{ balance_cents: 100000, visibility: 'private' }], entries: [{ id: 8, kind: 'expense', amount_cents: 80000, booked_on: '2026-10-02', description: 'Miete', visibility: 'private' }], recurringPlans: [{ id: 1, name: 'Miete', amount_cents: 80000, interval_months: 1 }] });
   assert.equal(summary.openFixedCostsCents, 0);

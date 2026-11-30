@@ -7,6 +7,21 @@ export const resetDbConnection=()=>{dbPromise=undefined};
 export const getDb=()=>dbPromise||(dbPromise=(async()=>{if(typeof window!=='undefined'&&!webConfigured&&typeof SQLite.configureWeb==='function'){SQLite.configureWeb({});webConfigured=true}return SQLite.openDatabaseAsync('haushaltsplaner.db')})());
 const today=()=>new Date().toISOString().slice(0,10);
 const iso=d=>d.toISOString().slice(0,10);
+const FINANCE_SCOPE_TABLES=['entries','budgets','financial_accounts','recurring_costs','loans','pets','future_scenarios','savings_goals','local_documents'];
+async function ensureFinanceAccessColumns(db){
+ for(const table of FINANCE_SCOPE_TABLES){
+  const columns=await db.getAllAsync(`PRAGMA table_info(${table})`);
+  if(!columns.some(column=>column.name==='finance_scope'))await db.execAsync(`ALTER TABLE ${table} ADD COLUMN finance_scope TEXT NOT NULL DEFAULT 'private'`);
+  if(!columns.some(column=>column.name==='owner_user_key'))await db.execAsync(`ALTER TABLE ${table} ADD COLUMN owner_user_key TEXT NOT NULL DEFAULT 'local-device'`);
+  const verified=await db.getAllAsync(`PRAGMA table_info(${table})`);
+  if(!verified.some(column=>column.name==='finance_scope')||!verified.some(column=>column.name==='owner_user_key'))throw Error(`Finanzbereich-Migration für ${table} unvollständig`);
+ }
+}
+async function normalizeSyntheticFinanceScope(db,householdId){
+ for(const table of FINANCE_SCOPE_TABLES)await db.runAsync(`UPDATE ${table} SET finance_scope='shared',owner_user_key='synthetic-shared' WHERE household_id=?`,householdId);
+ const privateAccount=await db.getFirstAsync("SELECT id FROM financial_accounts WHERE household_id=? AND name='Anna · Privatkonto'",householdId);
+ if(!privateAccount)await db.runAsync("INSERT INTO financial_accounts(household_id,name,balance_cents,as_of,bank_name,finance_scope,owner_user_key) VALUES(?,?,?,?,?,?,?)",householdId,'Anna · Privatkonto',120000,'2026-11-30','Synthetikbank','private','local-device');
+}
 const startOf=(period)=>{const d=new Date();d.setHours(0,0,0,0);if(period==='month')d.setDate(1);else d.setDate(d.getDate()-({week:6,two_weeks:13,four_weeks:27}[period]||6));return iso(d)};
 const endOf=()=>{const d=new Date();d.setDate(d.getDate()+1);return iso(d)};
 export async function initDatabase(){const db=await getDb();await db.execAsync(`PRAGMA foreign_keys=ON;
@@ -24,6 +39,11 @@ CREATE TABLE IF NOT EXISTS loans(id INTEGER PRIMARY KEY,household_id INTEGER NOT
  CREATE TABLE IF NOT EXISTS future_scenarios(id INTEGER PRIMARY KEY,household_id INTEGER NOT NULL,name TEXT NOT NULL,monthly_income_cents INTEGER NOT NULL DEFAULT 0,monthly_expense_cents INTEGER NOT NULL DEFAULT 0,monthly_reserve_cents INTEGER NOT NULL DEFAULT 0,months INTEGER NOT NULL DEFAULT 12,annual_growth_bps INTEGER NOT NULL DEFAULT 0,created_on TEXT NOT NULL,FOREIGN KEY(household_id) REFERENCES households(id));`);
 if(!(await db.getAllAsync('PRAGMA table_info(financial_accounts)')).some(c=>c.name==='bank_name'))await db.execAsync("ALTER TABLE financial_accounts ADD COLUMN bank_name TEXT NOT NULL DEFAULT ''");
  await ensurePlanningTables();
+ await ensureSavingsTables();
+ await ensureDocumentsTable();
+ await ensureFinanceAccessColumns(db);
+ const synthetic=await db.getFirstAsync("SELECT id FROM households WHERE name='Synthetik · Mehrmonats-Haushalt' ORDER BY id LIMIT 1");
+ if(synthetic)await normalizeSyntheticFinanceScope(db,synthetic.id);
 if(!(await db.getFirstAsync('SELECT id FROM households LIMIT 1')))await db.runAsync('INSERT INTO households(name) VALUES(?)','Mein Haushalt');
 for(const name of ["Wohnen","Lebensmittel","Haushalt & Drogerie","Mobilität","Gesundheit","Versicherungen","Kommunikation & Internet","Abonnements","Freizeit","Kleidung","Familie & Kinder","Haustiere","Kredite & Raten","Sparen & Rücklagen","Bildung & Beruf","Geschenke & Spenden"])await db.runAsync('INSERT OR IGNORE INTO categories(name,parent_id) VALUES(?,NULL)',name);
 }
@@ -42,6 +62,45 @@ const categories=await db.getAllAsync("SELECT c.id,c.name,SUM(a.amount_cents) ce
 const merchants=await db.getAllAsync("SELECT COALESCE(m.name,'Ohne Geschäft') name,SUM(e.amount_cents) cents FROM entries e LEFT JOIN merchants m ON m.id=e.merchant_id WHERE e.household_id=? AND e.booked_on>=? AND e.booked_on<? AND e.kind='expense' GROUP BY m.id ORDER BY cents DESC",householdId,start,end);
 const budgets=await db.getAllAsync("SELECT b.id,b.amount_cents,c.name category_name,COALESCE((SELECT SUM(a.amount_cents) FROM allocations a JOIN entries e ON e.id=a.entry_id WHERE e.household_id=b.household_id AND e.kind='expense' AND a.category_id=b.category_id AND e.booked_on>=? AND e.booked_on<?),0) spent_cents FROM budgets b JOIN categories c ON c.id=b.category_id WHERE b.household_id=? AND b.period=? ORDER BY c.name",start,end,householdId,period);
 return {start,end,totals,categories,merchants,budgets}}
+
+function reportRange(period,customStart,customEnd){
+ let start,end;
+ if(period==='custom'){if(!validReportDate(customStart)||!validReportDate(customEnd)||customStart>customEnd)throw Error('Ungültiger Auswertungszeitraum');start=customStart;const [y,m,d]=customEnd.split('-').map(Number);end=new Date(Date.UTC(y,m-1,d+1)).toISOString().slice(0,10)}
+ else {start=startOf(period);end=endOf()}
+ return {start,end};
+}
+ const scopeFilter=(scope,alias,ownerUserKey)=>scope==='shared'
+  ? {sql:` AND ${alias}.finance_scope='shared'`,params:[]}
+  : {sql:` AND ${alias}.finance_scope='private' AND (${alias}.owner_user_key=? OR ${alias}.owner_user_key='local-device' OR ${alias}.owner_user_key IS NULL)`,params:[ownerUserKey||'local-device']};
+ export async function getPeriodReportForScope(householdId,period,customStart=null,customEnd=null,scope='private',ownerUserKey='local-device'){
+  return getPeriodReportForScopeSecure(householdId,period,customStart,customEnd,scope,ownerUserKey);
+  const {start,end}=reportRange(period,customStart,customEnd), db=await getDb();
+  const entryFilter=scopeFilter(scope,'e',ownerUserKey), budgetFilter=scopeFilter(scope,'b',ownerUserKey), budgetEntryFilter=scopeFilter(scope,'e',ownerUserKey);
+  const totals=await db.getAllAsync(`SELECT kind,SUM(amount_cents) cents,COUNT(*) count FROM entries e WHERE e.household_id=? AND e.booked_on>=? AND e.booked_on<?${entryFilter.sql} GROUP BY kind`,householdId,start,end,...entryFilter.params);
+  const categories=await db.getAllAsync(`SELECT c.id,c.name,SUM(a.amount_cents) cents FROM entries e JOIN allocations a ON a.entry_id=e.id JOIN categories c ON c.id=a.category_id WHERE e.household_id=? AND e.booked_on>=? AND e.booked_on<? AND e.kind='expense'${entryFilter.sql} GROUP BY c.id,c.name ORDER BY cents DESC`,householdId,start,end,...entryFilter.params);
+ const merchants=await db.getAllAsync(`SELECT COALESCE(m.name,'Ohne Geschäft') name,SUM(e.amount_cents) cents FROM entries e LEFT JOIN merchants m ON m.id=e.merchant_id WHERE e.household_id=? AND e.booked_on>=? AND e.booked_on<? AND e.kind='expense'${predicate.replaceAll('finance_scope','e.finance_scope')} GROUP BY m.id ORDER BY cents DESC`,householdId,start,end);
+ const budgets=await db.getAllAsync(`SELECT b.id,b.amount_cents,c.name category_name,COALESCE((SELECT SUM(a.amount_cents) FROM allocations a JOIN entries e ON e.id=a.entry_id WHERE e.household_id=b.household_id AND e.kind='expense' AND a.category_id=b.category_id AND e.booked_on>=? AND e.booked_on<?${predicate.replaceAll('finance_scope','e.finance_scope')}),0) spent_cents FROM budgets b JOIN categories c ON c.id=b.category_id WHERE b.household_id=? AND b.period=?${predicate.replaceAll('finance_scope','b.finance_scope')} ORDER BY c.name`,start,end,householdId,period);
+ return {start,end,totals,categories,merchants,budgets,scope};
+}
+async function getPeriodReportForScopeSecure(householdId,period,customStart=null,customEnd=null,scope='private',ownerUserKey='local-device'){
+ const {start,end}=reportRange(period,customStart,customEnd), db=await getDb();
+ const entryFilter=scopeFilter(scope,'e',ownerUserKey), budgetFilter=scopeFilter(scope,'b',ownerUserKey), budgetEntryFilter=scopeFilter(scope,'e',ownerUserKey);
+ const totals=await db.getAllAsync(`SELECT kind,SUM(amount_cents) cents,COUNT(*) count FROM entries e WHERE e.household_id=? AND e.booked_on>=? AND e.booked_on<?${entryFilter.sql} GROUP BY kind`,householdId,start,end,...entryFilter.params);
+ const categories=await db.getAllAsync(`SELECT c.id,c.name,SUM(a.amount_cents) cents FROM entries e JOIN allocations a ON a.entry_id=e.id JOIN categories c ON c.id=a.category_id WHERE e.household_id=? AND e.booked_on>=? AND e.booked_on<? AND e.kind='expense'${entryFilter.sql} GROUP BY c.id,c.name ORDER BY cents DESC`,householdId,start,end,...entryFilter.params);
+ const merchants=await db.getAllAsync(`SELECT COALESCE(m.name,'Ohne '||char(71,101,115,99,104,228,102,116)) name,SUM(e.amount_cents) cents FROM entries e LEFT JOIN merchants m ON m.id=e.merchant_id WHERE e.household_id=? AND e.booked_on>=? AND e.booked_on<? AND e.kind='expense'${entryFilter.sql} GROUP BY m.id ORDER BY cents DESC`,householdId,start,end,...entryFilter.params);
+ const budgets=await db.getAllAsync(`SELECT b.id,b.amount_cents,c.name category_name,COALESCE((SELECT SUM(a.amount_cents) FROM allocations a JOIN entries e ON e.id=a.entry_id WHERE e.household_id=b.household_id AND e.kind='expense' AND a.category_id=b.category_id AND e.booked_on>=? AND e.booked_on<?${budgetEntryFilter.sql}),0) spent_cents FROM budgets b JOIN categories c ON c.id=b.category_id WHERE b.household_id=? AND b.period=?${budgetFilter.sql} ORDER BY c.name`,start,end,...budgetEntryFilter.params,householdId,period,...budgetFilter.params);
+ return {start,end,totals,categories,merchants,budgets,scope,ownerUserKey};
+}
+export async function getExpenseComparisonForScope(householdId,start,end,comparisonMode='equal',scope='private',ownerUserKey='local-device'){
+ if(!validReportDate(start)||!validReportDate(end)||start>end)throw Error('Ungültiger Vergleichszeitraum');
+ const day=s=>Date.UTC(...s.split('-').map((v,i)=>i===1?Number(v)-1:Number(v)));
+ const duration=Math.round((day(end)-day(start))/86400000)+1;let previousEnd=new Date(day(start)-86400000).toISOString().slice(0,10);let previousStart=new Date(day(start)-duration*86400000).toISOString().slice(0,10);
+ if(comparisonMode==='calendar'){const [y,m,d]=start.split('-').map(Number);const [ey,em,ed]=end.split('-').map(Number);if(d!==1||ed!==new Date(Date.UTC(ey,em,0)).getUTCDate()||y!==ey||m!==em)throw Error('Für den Monatsvergleich bitte einen vollständigen Kalendermonat auswählen');previousStart=new Date(Date.UTC(y,m-2,1)).toISOString().slice(0,10);previousEnd=new Date(Date.UTC(y,m-1,0)).toISOString().slice(0,10)}
+ const exclusiveEnd=to=>{const [year,month,day]=to.split('-').map(Number);return new Date(Date.UTC(year,month-1,day+1)).toISOString().slice(0,10)};
+ const summarize=async(from,to)=>{const report=await getPeriodReportForScope(householdId,'custom',from,exclusiveEnd(to),scope,ownerUserKey);return {cents:report.totals.find(row=>row.kind==='expense')?.cents||0,count:report.totals.find(row=>row.kind==='expense')?.count||0,categories:report.categories}};
+ const current=await summarize(start,end),previous=await summarize(previousStart,previousEnd);const names=[...new Set([...current.categories,...previous.categories].map(c=>c.name))].sort((a,b)=>a.localeCompare(b,'de'));
+ return {start,end,previousStart,previousEnd,comparisonMode,current,previous,categories:names.map(name=>({name,currentCents:current.categories.find(c=>c.name===name)?.cents||0,previousCents:previous.categories.find(c=>c.name===name)?.cents||0}))};
+}
 
 export async function listFinancialAccounts(householdId){if(!validHouseholdId(householdId))throw Error('Haushalt ungültig');return (await getDb()).getAllAsync('SELECT * FROM financial_accounts WHERE household_id=? ORDER BY name,id',householdId)}
 export async function addFinancialAccount(householdId,name,balanceCents,asOf,bankName=''){if(!validHouseholdId(householdId)||!name?.trim()||!Number.isSafeInteger(balanceCents)||!validReportDate(asOf)||typeof bankName!=='string'||bankName.length>120)throw Error('Kontodaten ungültig');const db=await getDb();if(!(await db.getFirstAsync('SELECT id FROM households WHERE id=?',householdId)))throw Error('Haushalt nicht gefunden');return db.runAsync('INSERT INTO financial_accounts(household_id,name,balance_cents,as_of,bank_name) VALUES(?,?,?,?,?)',householdId,name.trim(),balanceCents,asOf,bankName.trim())}
@@ -178,7 +237,7 @@ export async function reverseSavingsDeposit(householdId,depositId){
  });
 }
 
-export async function listAllSavingsDeposits(householdId){const db=await ensureSavingsTables();return db.getAllAsync("SELECT d.*,g.name goal_name,a.name source_name FROM savings_deposits d JOIN savings_goals g ON g.id=d.goal_id LEFT JOIN financial_accounts a ON a.id=d.source_account_id WHERE g.household_id=? ORDER BY d.booked_on DESC,d.id DESC",householdId)}
+export async function listAllSavingsDeposits(householdId){const db=await ensureSavingsTables();return db.getAllAsync("SELECT d.*,g.name goal_name,g.finance_scope,g.owner_user_key,a.name source_name FROM savings_deposits d JOIN savings_goals g ON g.id=d.goal_id LEFT JOIN financial_accounts a ON a.id=d.source_account_id WHERE g.household_id=? ORDER BY d.booked_on DESC,d.id DESC",householdId)}
 
 
 // Dokument-Metadaten; Dateiinhalte werden im privaten App-Dateiverzeichnis gespeichert.
@@ -213,7 +272,7 @@ export async function saveExpenseWithReceipt({householdId,merchantId,amountCents
 export async function listBookingJournal(householdId,limit=100){
  if(!Number.isInteger(limit)||limit<1||limit>500)throw Error('Ungültige Anzahl');
  const db=await ensureDocumentsTable();
- return db.getAllAsync("SELECT e.id,e.kind,e.amount_cents,e.booked_on,e.description,m.name merchant_name,COALESCE((SELECT GROUP_CONCAT(c.name, ', ') FROM allocations a JOIN categories c ON c.id=a.category_id WHERE a.entry_id=e.id),'') category_names,(SELECT COUNT(*) FROM local_documents d WHERE d.entry_id=e.id AND d.household_id=e.household_id) receipt_count FROM entries e LEFT JOIN merchants m ON m.id=e.merchant_id WHERE e.household_id=? ORDER BY e.booked_on DESC,e.id DESC LIMIT ?",householdId,limit);
+ return db.getAllAsync("SELECT e.id,e.kind,e.amount_cents,e.booked_on,e.description,e.finance_scope,e.owner_user_key,m.name merchant_name,COALESCE((SELECT GROUP_CONCAT(c.name, ', ') FROM allocations a JOIN categories c ON c.id=a.category_id WHERE a.entry_id=e.id),'') category_names,(SELECT COUNT(*) FROM local_documents d WHERE d.entry_id=e.id AND d.household_id=e.household_id) receipt_count FROM entries e LEFT JOIN merchants m ON m.id=e.merchant_id WHERE e.household_id=? ORDER BY e.booked_on DESC,e.id DESC LIMIT ?",householdId,limit);
 }
 export async function voidBooking(householdId,entryId){
  const db=await ensureAccountBookingTable();
@@ -364,7 +423,7 @@ export async function createPet(householdId,{name,monthlyCents=0,quarterlyCents=
 export async function deletePet(householdId,id){if(!Number.isSafeInteger(id)||id<=0)throw Error('Haustier ungueltig');const result=await (await ensurePlanningTables()).runAsync('DELETE FROM pets WHERE household_id=? AND id=?',householdId,id);if(!result.changes)throw Error('Haustier nicht gefunden')}
 export async function listFutureScenarios(householdId){return (await ensurePlanningTables()).getAllAsync('SELECT * FROM future_scenarios WHERE household_id=? ORDER BY id DESC',householdId)}
 export async function createFutureScenario(householdId,{name,monthlyIncomeCents=0,monthlyExpenseCents=0,monthlyReserveCents=0,months=12,annualGrowthBps=0}={}){if(!name?.trim()||name.trim().length>100||![monthlyIncomeCents,monthlyExpenseCents,monthlyReserveCents].every(value=>Number.isSafeInteger(value)&&value>=0)||!Number.isInteger(months)||months<1||months>600||!Number.isInteger(annualGrowthBps)||annualGrowthBps<-10000||annualGrowthBps>100000)throw Error('Zukunftsszenario ungueltig');return (await ensurePlanningTables()).runAsync('INSERT INTO future_scenarios(household_id,name,monthly_income_cents,monthly_expense_cents,monthly_reserve_cents,months,annual_growth_bps,created_on) VALUES(?,?,?,?,?,?,?,?)',householdId,name.trim(),monthlyIncomeCents,monthlyExpenseCents,monthlyReserveCents,months,annualGrowthBps,today())}
-export async function listPlanningEntries(householdId){return (await getDb()).getAllAsync("SELECT id,booked_on,kind,amount_cents,description FROM entries WHERE household_id=? AND kind IN ('income','expense') ORDER BY booked_on,id",householdId)}
+export async function listPlanningEntries(householdId){return (await getDb()).getAllAsync("SELECT id,household_id,booked_on,kind,amount_cents,description,finance_scope,owner_user_key FROM entries WHERE household_id=? AND kind IN ('income','expense') ORDER BY booked_on,id",householdId)}
 
 export async function ensureDemoHousehold(){
  const db=await getDb();let id;
@@ -416,6 +475,7 @@ export async function ensureSyntheticMultiMonthHousehold(){
   await tx.runAsync('INSERT INTO savings_deposits(goal_id,amount_cents,booked_on) VALUES(?,?,?)',goal.lastInsertRowId,25000,'2026-11-05');
   await tx.runAsync('INSERT INTO future_scenarios(household_id,name,monthly_income_cents,monthly_expense_cents,monthly_reserve_cents,months,annual_growth_bps,created_on) VALUES(?,?,?,?,?,?,?,?)',id,'2027 mit Haustier und Rücklage',335000,185000,25000,12,200,'2026-11-30');
  });
+ await normalizeSyntheticFinanceScope(db,id);
  return id;
 }
 

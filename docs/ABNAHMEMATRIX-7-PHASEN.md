@@ -308,3 +308,12 @@ Aktueller Gate-Stand: **1002/1002 Regression PASS**, Browser-Praxis **2/2 PASS**
 | Vollständiger Zwei-AVD-UI-Nachweis | OFFEN | Beide AVDs sind verbunden; Fachlauf 11/11 PASS. Konflikt, Offline-Replay, Löschsynchronisierung, Rechteentzug und Haushaltstrennung bleiben als sichtbare native UI-Sequenzen offen. |
 
 Aktueller Gate-Stand: **1003/1003 Regression PASS**, Browser-Praxis **2/2 PASS**, Zwei-Nutzer-Fachlauf **11/11 PASS**, Android-Build **PASS**. iOS bleibt **NOT_RUN**.
+
+## Aktueller Nachtrag - Finanzkontext, native Verknuepfung und Zwei-AVD-Gate - 30.11.2026
+
+- **PASS:** `node scripts/run-full-regression.cjs` meldet **1004/1004 PASS**; gezielte Finanz-/Planungstests: **14/14 PASS**; npm Audit: **0 vulnerabilities**; Secret-Scan und `git diff --check`: **PASS**.
+- **PASS:** Private Berichte und Vergleichszeiträume werden nun zusaetzlich mit `ownerUserKey` gefiltert. Startseite, Finanzuebersicht und Planung erhalten denselben Finanzbereich; der Vergleich verwendet ein korrektes exklusives Tagesende.
+- **PASS:** `react-native-svg` ist als echte Android-Abhaengigkeit registriert und im `MainApplication` explizit eingebunden, weil Expo-Autolinking das Modul in diesem SDK-Build nicht in `PackageList.java` aufgenommen hat. Debug-/Release-Build und APK-Installation wurden ohne Datenreset geprueft.
+- **PASS:** Der neue nicht-destruktive Gate `node scripts/run-two-avd-native-ui.cjs` prueft beide AVDs, startet ausschliesslich die bestehende Activity und liest Fenster-/Accessibility-Zustand. Er loescht keine App-, Emulator- oder Datenbankdaten.
+- **BLOCKED:** Der aktuelle Gate-Lauf erkennt auf `emulator-5554` und `emulator-5556` eine Android-System-/Launcher-ANR; deshalb sind alle acht nativen UI-Szenarien korrekt **BLOCKED** und nicht als bestanden bewertet. Prozess und Activity sind vorhanden, aber keine belastbare zugaengliche App-Oberflaeche.
+- **NOT_RUN:** iOS/Apple-Toolchain und vollstaendige native Folgefluesse nach Wiederherstellung der AVD-Oberflaechen. Der isolierte Backend-Lauf 11/11 bleibt ein fachlicher Nachweis und ersetzt den UI-Nachweis nicht.

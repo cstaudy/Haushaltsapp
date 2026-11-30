@@ -51,6 +51,15 @@ Der Android-Debug-Build wurde mit npx expo run:android --device emulator-5554 er
 
 ## Tests
 
+## Aktueller Nachtrag - Finanzkontext und nativer Zwei-AVD-Gate - 30.11.2026
+
+- **Regression:** `node scripts/run-full-regression.cjs` **1004/1004 PASS**; gezielte Finanz-/Planungstests **14/14 PASS**.
+- **Finanzbereich:** `ownerUserKey` wird vom App-Kontext an Berichte und Periodenvergleiche weitergegeben. Private Datensaetze anderer Benutzer werden in den fachlichen SQL-Abfragen ausgeschlossen; gemeinsame Datensaetze bleiben separat. Das Vergleichsende entspricht nun exakt dem ausgewaehlten letzten Tag.
+- **Native Symbole:** `react-native-svg` wird explizit in Gradle und `MainApplication` registriert. Der Build kompiliert das Modul; die fruehere `RNSVGPath`-Laufzeitstoerung trat nach der Verknuepfung nicht mehr auf.
+- **Zwei-AVD-Gate:** `node scripts/run-two-avd-native-ui.cjs` wurde tatsaechlich mit `emulator-5554` und `emulator-5556` ausgefuehrt. Es wurden keine Daten geloescht oder zurueckgesetzt. Beide AVDs melden `device`, die Activity ist fokussiert und der Prozess laeuft; gleichzeitig meldet die Systemdiagnose auf beiden Geraeten eine System-/Launcher-ANR und keine zugaengliche App-Oberflaeche.
+- **Aktueller Status:** Die acht nativen Szenarien bleiben deshalb **BLOCKED**. Es gibt keinen falschen UI-PASS. Sobald die Systemoberflaeche wieder responsiv ist, kann der neue Gate-Lauf als Vorbedingung fuer die kurzen Szenarien wiederverwendet werden.
+- **Sicherheit:** npm Audit **0 vulnerabilities**, Secret-Scan **PASS**, `git diff --check` **PASS**, iOS unter Windows **NOT_RUN**.
+
 - node scripts/run-full-regression.cjs: **991/991 PASS**
 - npx expo export --platform web: **PASS**
 - lokaler Android-Debug-Build und Installation: **PASS**

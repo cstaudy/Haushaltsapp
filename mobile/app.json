@@ -11,14 +11,12 @@
     "android": {
       "package": "app.haushalt.planer"
     },
-    "autolinking": {
-      "exclude": ["react-native-svg"]
-    },
     "plugins": [
       "expo-secure-store",
       "expo-sharing",
       "expo-sqlite",
       "expo-status-bar",
+      "./plugins/withReactNativeSvgAndroid",
       "expo-speech-recognition"
     ]
   }
