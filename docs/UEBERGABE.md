@@ -1565,9 +1565,9 @@ Naechste kleinste Stufe: Der Nutzer installiert das lokale Vertrauenszertifikat 
 ## Uebergabenachtrag 30.11.2026 - Firewall und iPhone-Testpaket aktualisiert
 
 - Der Host `https://10.0.0.169:8443/` laeuft. Strikte TLS-Pruefung ohne `rejectUnauthorized`-Umgehung: **PASS**; `__healthz`, Startseite, Service Worker, Expo-Worker und der echte `expo-sqlite`-WASM-Pfad liefern HTTP 200.
-- Header: COOP `same-origin`, COEP `credentialless`, CORP `same-origin`, `nosniff`; Zertifikat-Fingerprint `409D499A6104F72F1E21E8F8262C10CCF3AC5D11`, gueltig bis `04.03.2029 23:37:04`.
+- Header: COOP `same-origin`, COEP `credentialless`, CORP `same-origin`, `nosniff`; Zertifikat-Fingerprint `D4D9FD26DA22A63F6897F3D291DBDC02387F5ECE`, gueltig bis `30.11.2028 00:13:12`.
 - Die Windows-Regel `Haushaltsapp iPhone PWA 8443 Private LAN` ist nach UAC aktiv: Inbound Allow, Profil `Private`, TCP 8443, lokale Adresse `10.0.0.169`, Remote `10.0.0.0/24`, Programm `C:\Program Files\nodejs\node.exe`. Kein Portforwarding, keine oeffentliche Freigabe.
-- Das iPhone-Testpaket liegt in `C:\Users\cstau\Desktop\Haushaltsapp - iPhone PWA-Installation` und enthaelt nur `Haushaltsapp-Local-Server-Trust-8443-current.cer`, `pwa-url-qr-current.png`, `pwa-url.txt` und `Installationsanleitung-iPhone.md`.
+- Das Smartphone-Testpaket liegt in `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test` und enthaelt `Haushaltsapp-test-0.1.0.apk`, `Haushaltsapp-Local-Server-Trust-8443-current.cer`, `pwa-url-qr-current.png`, `pwa-url.txt` und `Installationsanleitung-Smartphones.md`.
 - Die acht praktischen iPhone-Schritte bleiben **NOT_RUN**, bis ein iPhone tatsaechlich bedient wurde: Safari, Home-Bildschirm, Standalone, Buchung, Persistenz, Offline, Dokumentimport und Hell-/Dunkelmodus.
 - Keine Code-, Datenbank-, Export-, Crypto-, Dependency-, Cloud- oder Produktionsaenderung. Argon2id bleibt **BLOCKED**; der bestehende APK-Signier-/Updatepfad bleibt unveraendert.
 

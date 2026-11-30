@@ -2,15 +2,15 @@
 
 ## Aktueller Hoststatus 30.11.2026
 
-- Lokale URL: `https://10.0.0.169:8443/`; Zertifikat-Fingerprint `409D499A6104F72F1E21E8F8262C10CCF3AC5D11`.
+- Lokale URL: `https://10.0.0.169:8443/`; Zertifikat-Fingerprint `D4D9FD26DA22A63F6897F3D291DBDC02387F5ECE`.
 - Die Windows-Regel `Haushaltsapp iPhone PWA 8443 Private LAN` ist nach UAC aktiv: nur Profil `Private`, TCP 8443, `10.0.0.0/24` nach `10.0.0.169`, Programm `C:\Program Files\nodejs\node.exe`.
-- Das aktuelle Testpaket liegt in `C:\Users\cstau\Desktop\Haushaltsapp - iPhone PWA-Installation` und enthaelt Zertifikat, QR-Code, URL und Anleitung; kein PFX und kein privater Schluessel.
+- Das aktuelle Smartphone-Testpaket liegt in `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test` und enthaelt Zertifikat, QR-Code, URL, APK und Anleitung; kein PFX und kein privater Schluessel.
 
 ## Aktueller lokaler Nachweis 30.11.2026
 
 - Kanonische Adresse fuer den bereitgestellten Testhost: `https://10.0.0.169:8443/`.
-- QR-Code: `C:\Users\cstau\Desktop\Haushaltsapp - iPhone PWA-Installation\pwa-url-qr-current.png`.
-- Oeffentliches Vertrauenszertifikat fuer diesen lokalen Host: `C:\Users\cstau\Desktop\Haushaltsapp - iPhone PWA-Installation\Haushaltsapp-Local-Server-Trust-8443-current.cer`. Nur dieses Zertifikat manuell auf dem iPhone installieren und danach in den iOS-Zertifikatsvertrauenseinstellungen aktivieren.
+- QR-Code: `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\pwa-url-qr-current.png`.
+- Oeffentliches Vertrauenszertifikat fuer diesen lokalen Host: `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\Haushaltsapp-Local-Server-Trust-8443-current.cer`. Nur dieses Zertifikat manuell auf dem iPhone installieren und danach in den iOS-Zertifikatsvertrauenseinstellungen aktivieren.
 - Der Host wurde nicht oeffentlich veroeffentlicht. Die eng begrenzte private LAN-Firewallregel fuer Port 8443 ist aktiv; es gibt kein Portforwarding und keine globale Firewallfreigabe.
 - Strikte Node-TLS-Pruefung des 8443-Hosts: **PASS**, HTTP 200, COOP `same-origin`, COEP `credentialless`, CORP `same-origin`, Allowlist 10 Assets.
 - Zusatzausfuehrung im Edge-Testfenster auf `https://10.0.0.169:8444/`: **PASS**; die echte Haushaltsapp zeigte die Startseite nach SQLite-WASM-/Worker-Initialisierung. Der verschachtelte WASM-Pfad wird durch die rekursive Host-Allowlist ausgeliefert.
