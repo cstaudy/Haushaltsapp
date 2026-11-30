@@ -1533,6 +1533,15 @@ Aktueller Gate: `node scripts/run-full-regression.cjs` **988/988 PASS**; Expo-We
 
 ### Verbindliche iPhone-/PWA-Grenzen
 
+## Autonomer Fortschrittsnachtrag 30.11.2026 - iPhone-Testhost und Firewall
+
+- **PASS:** Der lokale HTTPS-Testhost laeuft weiterhin auf `10.0.0.169:8443`. Die aktuelle strikte TLS-Pruefung liefert fuer `__healthz`, Startseite, Service Worker, Expo-Worker und den tatsaechlich exportierten `expo-sqlite`-WASM-Pfad HTTP 200.
+- **PASS:** Zertifikat `CN=10.0.0.169`, Fingerprint `409D499A6104F72F1E21E8F8262C10CCF3AC5D11`, gueltig `30.11.2026 23:27:05` bis `04.03.2029 23:37:04`. Keine Zertifikatspruefung wurde umgangen.
+- **PASS:** Eine UAC-bestaetigte Windows-Firewallregel erlaubt ausschliesslich eingehenden TCP-Port 8443 vom privaten Netz `10.0.0.0/24` zur lokalen Adresse `10.0.0.169`, nur fuer `C:\Program Files\nodejs\node.exe` und nur im Profil `Private`. Keine globale Deaktivierung und kein Portforwarding.
+- **PASS:** Der Desktop-Ordner `C:\Users\cstau\Desktop\Haushaltsapp - iPhone PWA-Installation` enthaelt Zertifikat, QR-Code, URL und Installationsanleitung; kein privater Schluessel und kein PFX.
+- **NOT_RUN:** Safari-Aufruf auf einem echten iPhone, Zertifikatsaktivierung, Home-Screen-Installation, Standalone-Start, synthetische Buchung, Neustart-Persistenz, Offline-Start, Dokumentimport sowie Hell-/Dunkelmodus auf iOS. Der Edge-Produktnachweis ist kein iPhone-Nachweis.
+- **OFFEN:** Echte Browserabsturz-, Quota- und Mehrtabtests, produktive Web-Datenbankverschluesselung, vollstaendig verschluesselter PWA-Backup-/Recovery-Export, Android-APK-Update auf einem Geraet und Android<->iPhone-Sync bleiben offen. Argon2id bleibt **BLOCKED**; Produktionsfreigabe bleibt **nein**.
+
 ## Autonomer Fortschrittsnachtrag 30.11.2026 - lokaler HTTPS-PWA-Host und SQLite-WASM
 
 - **PASS:** `npm.cmd --prefix mobile run pwa:build` erzeugt die echte PWA aus der gemeinsamen Expo-/React-Native-Codebasis. Build-Version `2cee95e4d1743f79`; 9 Shell-/Bundle-Assets werden explizit allowlisted. Die WASM-URL wird buildabhaengig absolut in der Bootstrap-Konfiguration gesetzt.

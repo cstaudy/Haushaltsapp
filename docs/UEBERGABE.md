@@ -1562,6 +1562,15 @@ Testergebnisse dieses Nachtrags:
 
 Naechste kleinste Stufe: Der Nutzer installiert das lokale Vertrauenszertifikat manuell auf dem iPhone, aktiviert das Vertrauen, oeffnet die Adresse in Safari, fuehrt den Home-Screen-/Offline-/Reload-/Dokumentimport-Smoke-Test mit synthetischen Daten durch und meldet das Ergebnis zur Dokumentation zurueck.
 
+## Uebergabenachtrag 30.11.2026 - Firewall und iPhone-Testpaket aktualisiert
+
+- Der Host `https://10.0.0.169:8443/` laeuft. Strikte TLS-Pruefung ohne `rejectUnauthorized`-Umgehung: **PASS**; `__healthz`, Startseite, Service Worker, Expo-Worker und der echte `expo-sqlite`-WASM-Pfad liefern HTTP 200.
+- Header: COOP `same-origin`, COEP `credentialless`, CORP `same-origin`, `nosniff`; Zertifikat-Fingerprint `409D499A6104F72F1E21E8F8262C10CCF3AC5D11`, gueltig bis `04.03.2029 23:37:04`.
+- Die Windows-Regel `Haushaltsapp iPhone PWA 8443 Private LAN` ist nach UAC aktiv: Inbound Allow, Profil `Private`, TCP 8443, lokale Adresse `10.0.0.169`, Remote `10.0.0.0/24`, Programm `C:\Program Files\nodejs\node.exe`. Kein Portforwarding, keine oeffentliche Freigabe.
+- Das iPhone-Testpaket liegt in `C:\Users\cstau\Desktop\Haushaltsapp - iPhone PWA-Installation` und enthaelt nur `Haushaltsapp-Local-Server-Trust-8443-current.cer`, `pwa-url-qr-current.png`, `pwa-url.txt` und `Installationsanleitung-iPhone.md`.
+- Die acht praktischen iPhone-Schritte bleiben **NOT_RUN**, bis ein iPhone tatsaechlich bedient wurde: Safari, Home-Bildschirm, Standalone, Buchung, Persistenz, Offline, Dokumentimport und Hell-/Dunkelmodus.
+- Keine Code-, Datenbank-, Export-, Crypto-, Dependency-, Cloud- oder Produktionsaenderung. Argon2id bleibt **BLOCKED**; der bestehende APK-Signier-/Updatepfad bleibt unveraendert.
+
 ## Uebergabenachtrag 30.11.2026 - Phase 1.5m IndexedDB-Sink abgeschlossen
 
 Die fuenf fachlich geprueften Dateien sind bereits im Commit `f4953589e959b414fe0d32bc8e6b26265790a3f0` enthalten:
