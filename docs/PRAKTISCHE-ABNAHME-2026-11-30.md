@@ -9,6 +9,7 @@
 - **PASS:** Reale Browser-App auf `http://127.0.0.1:8082`: Modul ausblenden, Reihenfolge über Auf-/Ab-Steuerung ändern, Seite neu laden und Reihenfolge wiederfinden, danach Standardansicht wiederherstellen; keine Browserfehler. Screenshot: `product-app-home-modules-configured.png`.
 - **PASS:** `emulator-5554` zeigt in der echten Android-App die Startseite, fünf beschriftete Hauptbereiche, `Startseite anpassen` und die realen Modulkennzahlen in der Accessibility-Hierarchie. `emulator-5556` bleibt wegen des sichtbaren Android-Dialogs `System UI isn't responding` blockiert; es wurden weder App- noch Emulator-Daten gelöscht.
 - **OFFEN:** Der vollständige Zwei-AVD-UI-Nachweis für Konflikt, Offline-Replay, Löschsynchronisierung, Rechteentzug und Haushaltstrennung ist weiterhin nicht abgeschlossen. Der isolierte Backend-Lauf bleibt davon getrennt.
+- **PASS:** Der abschließende Lauf `node scripts/run-full-regression.cjs` meldet **994/994 PASS**; `npm audit` meldet 0 Schwachstellen und der Secret-Scan findet keine Hochrisiko-Schlüsselmuster.
 
 Die Nachweise in docs/ui-screenshots/ stammen aus der laufenden echten App, nicht aus docs/design-preview/:
 
