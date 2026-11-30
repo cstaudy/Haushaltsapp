@@ -97,3 +97,8 @@
 - `npm.cmd --prefix mobile audit --omit=dev --audit-level=high` meldet **0 vulnerabilities**; der Expo-Webexport ist PASS.
 - Browser-Produktbedienung bleibt **NOT_RUN/BLOCKED**, weil die Expo-Web-App im isolierten Edge-Lauf beim Web-SQLite-Initialzustand blieb. Android bleibt **NOT_RUN**, weil der ADB-Dienst nicht startete; iOS bleibt unter Windows **NOT_RUN**.
 - Die vollständige Token-Übertragung in jedes Unterpanel, die fachliche Kennzahlenkarte ohne Doppelzählung und der vollständige Zwei-AVD-UI-Lauf bleiben die nächsten Arbeitspakete. Historische PASS-/BLOCKED-/NOT_RUN-Einträge bleiben Verlauf.
+-
+## Aktueller autonomer Arbeitsstand 30.11.2026 – Zwei-AVD-Prüfung
+
+- Die vorhandenen AVDs `emulator-5554` und `emulator-5556` wurden ohne Datenlöschung gestartet; beide melden `device` und der geprüfte Debug-APK ist auf beiden Geräten installiert.
+- `node scripts/run-two-user-isolated-test.cjs` besteht aktuell mit **11/11 PASS**. Der vollständige native UI-Lauf für Konflikt, Offline-Replay, Löschung, Rechteentzug und Haushaltstrennung bleibt trotz verbundener Geräte offen, bis jede Sequenz sichtbar über beide UI-Geräte bedient und dokumentiert wurde.

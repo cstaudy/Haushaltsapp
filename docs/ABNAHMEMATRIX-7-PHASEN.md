@@ -249,3 +249,9 @@ Dieser Nachtrag ergänzt den vorherigen Designnachweis. Die bestehende App wurde
 - **PASS:** 988/988 Gesamtregression, Expo-Webexport, 3/3 Designsystemtests, 6/6 gezielte Design-/Szenariotests und Mobile-Audit 0 vulnerabilities.
 - **BLOCKED/NOT_RUN:** Produktiver Browserlauf wartet auf die Web-SQLite-Initialisierung; ADB konnte nicht starten; vollständiger Zwei-AVD-UI-Lauf und iOS bleiben offen.
 - **NICHT GEÄNDERT:** Cloud-Default, Sicherheits-/Bestätigungspflichten, produktive Daten, Deployment, automatische Löschung und `main`-Branch.
+-
+### Aktueller Nachtrag 30.11.2026 – Zwei verbundene AVDs
+
+- **PASS:** `emulator-5554` und `emulator-5556` wurden ohne Datenlöschung gestartet; der geprüfte Debug-APK ist auf beiden AVDs installiert.
+- **PASS:** `node scripts/run-two-user-isolated-test.cjs` erreicht **11/11** im isolierten synthetischen Backend-Lauf.
+- **NOT_RUN:** Der vollständige sichtbare native UI-Lauf für konkurrierende Änderungen, Offline-Replay, Löschsynchronisierung, Rechteentzug und Haushaltstrennung ist noch nicht abgeschlossen. Die Geräteverbindung und der API-Lauf werden nicht als UI-Abnahme gewertet.

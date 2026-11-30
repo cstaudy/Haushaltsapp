@@ -1500,3 +1500,9 @@ Vollständige Nachweise: `docs/PRAKTISCHE-ABNAHME-2026-11-29.md`. Der nächste f
 - **PASS:** Gesamtregression **988/988**, gezielte Design-/Szenariotests **6/6**, Expo-Webexport PASS, Mobile-Audit **0 vulnerabilities**.
 - **BLOCKED/NOT_RUN:** Browser-Produktbedienung blieb beim Web-SQLite-Initialzustand; kein Ladebild wurde als Screenshot-Nachweis behalten. ADB/Android konnte in dieser Umgebung nicht gestartet werden, iOS bleibt ohne Apple-Toolchain NOT_RUN.
 - **OFFEN:** vollständige Unterpanel-Tokenisierung, fachlich vollständige Kennzahlenkarte ohne Doppelzählung, echte Produkt-Screenshots und Zwei-AVD-UI-Abnahme für Konflikt/Offline-Replay/Löschung/Rechteentzug/Trennung.
+-
+### Nachtrag 30.11.2026 – Zwei AVDs verbunden
+
+- **PASS:** Die vorhandenen AVDs `emulator-5554` und `emulator-5556` laufen ohne Datenlöschung; der lokale Debug-APK ist auf beiden installiert.
+- **PASS:** Der isolierte synthetische Zwei-Nutzer-Backendlauf besteht mit **11/11**.
+- **OFFEN:** Der sichtbare native UI-Nachweis aller Konflikt-, Offline-, Lösch-, Rechteentzugs- und Trennungssequenzen fehlt weiterhin.

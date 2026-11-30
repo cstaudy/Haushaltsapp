@@ -42,3 +42,9 @@ Der Android-Debug-Build wurde mit npx expo run:android --device emulator-5554 er
 - vollständiger Zwei-AVD-UI-Lauf: weiterhin **NOT_RUN/BLOCKED**, da nur ein AVD verbunden war
 
 Historische Ergebnisse in docs/ABNAHMEMATRIX-7-PHASEN.md und früheren Abnahmeberichten bleiben unverändert; dieser Nachweis beschreibt ausschließlich den Stand dieses Arbeitspakets.
+-
+## Nachtrag: Zwei verbundene AVDs
+
+- `emulator-5554` und `emulator-5556` sind als `device` verbunden. Der geprüfte lokale Debug-APK wurde auf dem zweiten AVD ohne Zurücksetzen vorhandener Daten installiert.
+- `node scripts/run-two-user-isolated-test.cjs`: **11/11 PASS** mit In-Memory-Datenbank und ausschließlich synthetischen Testidentitäten.
+- Die vollständige native UI-Abnahme der fünf offenen Sequenzen bleibt **NOT_RUN**; Geräteverbindung und API-Nachweis ersetzen keinen sichtbaren UI-Gerätenachweis.
