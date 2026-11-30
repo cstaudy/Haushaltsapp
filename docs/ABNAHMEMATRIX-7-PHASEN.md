@@ -320,6 +320,13 @@ Aktueller Gate-Stand: **1003/1003 Regression PASS**, Browser-Praxis **2/2 PASS**
 
 ## Aktueller Nachtrag - nativer Runner v2 und Emulator-Diagnose - 30.11.2026
 
+- **AKTUELLER BROWSER-NACHWEIS:** Der echte isolierte Browser-Transportlauf `node scripts/browser-two-user-ui-test.cjs` erreicht **8/8 PASS** mit zwei authentifizierten synthetischen Benutzern, frischem In-Memory-Backend je Szenario, echtem Offline-Replay, Konfliktstatus 409, Rechteentzug status 403, Loeschsynchronisierung und privater Datentrennung.
+- **AKTUELLER GATE-STAND:** `node scripts/run-full-regression.cjs` erreicht **1007/1007 PASS**; Expo-Webexport, `expo-doctor` **20/20**, Secret-Scan, `git diff --check` und npm Audit **0 vulnerabilities** sind PASS.
+- **REGRESSIONSSCHUTZ:** `scripts/browser-two-user-ui-test.test.cjs` prueft die Test- und Sicherheitsgrenzen. Die Test-CORS-Freigabe ist an `MOBILE_TWO_USER_UI_TEST=1`, Loopback und den synthetischen Header gebunden.
+- **LOKALER START:** `scripts/start-local-app.ps1` und `docs/LOKALE-APP-START.md` stellen einen reproduzierbaren lokalen Startpunkt fuer die echte App bereit.
+- **ABHAENGIGKEITEN:** Das Mobile-Lockfile verwendet `fast-xml-parser 5.12.1`; der autorisierte npm Audit meldet **0 vulnerabilities**. Ein CLI-Major-Upgrade wurde wegen des Breaking-Change-Risikos nicht vorgenommen.
+- **OFFEN/BLOCKED:** Native Zwei-AVD-Folgefluesse und Android-zu-Browser-Kombinationen bleiben wegen des fehlenden stabilen zweiten AVD getrennt offen; der Browsernachweis wird nicht als Android-Nachweis angerechnet.
+
 - **REGRESSION:** Nach dem Runner-Gate-Test umfasst `node scripts/run-full-regression.cjs` **1005/1005 PASS** (Root CJS 610, Root ESM 12, Mobile CJS 20, Mobile ESM 286, Backend 77).
 - **PASS:** Der native Runner führt nun echte Accessibility-basierte Taps, Eingaben, Scrolls und native Bestätigungen aus. Unsichtbare/off-screen uiautomator-Knoten werden verworfen; ein Szenario erhält nur bei beobachteten Soll-Zuständen den Status PASS.
 - **PASS:** Ein echter Dev-Client-Login auf `emulator-5560` wurde mit synthetischer Testperson 1 nach UI-Abmeldung und erneuter Anmeldung ausgeführt. `owner-session` meldet fünf von fünf geplanten Schritten PASS.

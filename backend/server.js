@@ -194,8 +194,10 @@ async function handler(req,res){try{
   const method=req.headers['access-control-request-method'];
   if(!['GET','POST','PATCH','DELETE'].includes(method))fail(405,'Methode nicht erlaubt');
   const requestedHeaders=String(req.headers['access-control-request-headers']||'').toLowerCase().split(',').map(x=>x.trim()).filter(Boolean);
-  if(requestedHeaders.some(h=>!['authorization','content-type'].includes(h)))fail(403,'Header nicht erlaubt');
-  res.writeHead(204,{'access-control-allow-origin':pilotWebOrigin,'access-control-allow-methods':'GET, POST, PATCH, DELETE','access-control-allow-headers':'Authorization, Content-Type','access-control-max-age':'600','vary':'Origin','cache-control':'no-store'});
+  const allowedHeaders=['authorization','content-type'];
+  if(twoUserUiTestEnabled)allowedHeaders.push('x-haushaltsapp-cloud-test');
+  if(requestedHeaders.some(h=>!allowedHeaders.includes(h)))fail(403,'Header nicht erlaubt');
+  res.writeHead(204,{'access-control-allow-origin':pilotWebOrigin,'access-control-allow-methods':'GET, POST, PATCH, DELETE','access-control-allow-headers':allowedHeaders.map(h=>h==='x-haushaltsapp-cloud-test'?'X-Haushaltsapp-Cloud-Test':h==='authorization'?'Authorization':'Content-Type').join(', '),'access-control-max-age':'600','vary':'Origin','cache-control':'no-store'});
   return res.end();
  }
  const url=new URL(req.url,'http://localhost');const p=url.pathname,m=req.method;
