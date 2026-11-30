@@ -270,6 +270,16 @@
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
       "status": "current-working-state"
+    },
+    {
+      "name": "actual-app-android-5554-current-synthetic-final",
+      "label": "Aktuelle echte Android-App - AVD 5554 - Mehrmonatsdaten mit Finanzhierarchie",
+      "file": "docs/ui-screenshots/actual-app-android-5554-synthetic-final.png",
+      "platform": "android",
+      "device": "emulator-5554",
+      "fixture": "synthetic-multimonth-household-v1",
+      "mode": "light",
+      "status": "current-working-state"
     }
   ]
 }
