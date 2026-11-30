@@ -78,6 +78,14 @@
 - Der zentrale reproduzierbare Zwei-Nutzer-Nachweis ist `node scripts/run-two-user-isolated-test.cjs`. Er verwendet eine In-Memory-Datenbank und keine Cloud-Zugangsdaten. `scripts/two-user-practical-test.cjs` verweigert einen nicht isolierten Aufruf ohne explizite `TWO_USER_TEST_BASE_URL`.
 - Plan-/Ist-Abgleich und UX-Vorbereitung gelten nur mit den Nachweisen aus `docs/ABNAHMEMATRIX-7-PHASEN.md` als bewertet. Nicht durchgeführte Plattform- oder Hardwaretests werden nicht als abgeschlossen markiert.
 -
+
+## Aktueller autonomer Arbeitsstand 30.11.2026 – echte App und lokale Blockaden
+
+- Die zentrale React-Theme-Schicht ist in der echten App aktiv: ThemeProvider, vier Akzentfarben, Hell/Dunkel/System, lokale Browser-Darstellungseinstellungen ohne SecureStore sowie native SecureStore-Schlüssel für die nativen Plattformen.
+- Die Expo-Webinitialisierung bindet SQLite-WASM/Worker und die COOP-/COEP-Middleware für Metro-Bundle-Anfragen ein. Der echte Browserlauf startet mit synthetischem Haushalt und erzeugt die Nachweise product-app-overview-light.png, product-app-mobile-overview-light.png und product-app-settings-dark-coral.png. Der Expo-HTML-Einstieg liefert die Header in dieser SDK-Version nicht weiter; die Browser-App läuft trotzdem, die Header-Anforderung bleibt für einen geeigneten statischen/Proxy-Host zu verifizieren.
+- Die responsive Navigation nutzt am Desktop eine linke Seitenleiste und am Smartphone die beschriftete untere Navigation. Der echte Android-Produktlauf baut erfolgreich, installiert auf HaushaltsappCryptoApi35 und erzeugt product-app-android-overview.png. iOS bleibt unter Windows NOT_RUN.
+- ADB war in der eingeschränkten Prozessumgebung durch den fehlerhaften .android-Pfad blockiert. Außerhalb dieser Einschränkung startet der vorhandene ADB-Dienst auf Port 5037; WHPX ist verfügbar und emulator-5554 meldet device. Es wurden keine Emulator- oder Datenbankdaten gelöscht.
+- node scripts/run-full-regression.cjs meldet aktuell 991/991 PASS: Root CJS 609/609, Root ESM 12/12, Mobile CJS 20/20, Mobile ESM 273/273, Backend 77/77. Expo-Webexport und lokaler Android-Debug-Build sind PASS; der vollständige Zwei-AVD-UI-Lauf bleibt bis zum tatsächlichen zweiten AVD-Nachweis offen.
 ## Aktueller autonomer Arbeitsstand 30.11.2026 – Produktübertragung begonnen
 
 - Die freigegebene kombinierte Designrichtung A+B+C wird jetzt in der echten Expo-/React-Native-App umgesetzt. `mobile/src/designSystem.mjs` enthält gemeinsame Farbrollen, vier Akzentfarben, Hell/Dunkel/System und österreichische Euroformatierung; Darstellung und Akzentfarbe werden lokal geschützt gespeichert.

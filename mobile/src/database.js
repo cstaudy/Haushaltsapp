@@ -1,7 +1,9 @@
 import {checkedBalanceChange} from './moneyRules';
 import * as SQLite from 'expo-sqlite';
 let dbPromise;
-export const getDb=()=>dbPromise||(dbPromise=SQLite.openDatabaseAsync('haushaltsplaner.db'));
+let webConfigured=false;
+export const resetDbConnection=()=>{dbPromise=undefined};
+export const getDb=()=>dbPromise||(dbPromise=(async()=>{if(typeof window!=='undefined'&&!webConfigured&&typeof SQLite.configureWeb==='function'){SQLite.configureWeb({});webConfigured=true}return SQLite.openDatabaseAsync('haushaltsplaner.db')})());
 const today=()=>new Date().toISOString().slice(0,10);
 const iso=d=>d.toISOString().slice(0,10);
 const startOf=(period)=>{const d=new Date();d.setHours(0,0,0,0);if(period==='month')d.setDate(1);else d.setDate(d.getDate()-({week:6,two_weeks:13,four_weeks:27}[period]||6));return iso(d)};

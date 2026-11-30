@@ -2,6 +2,8 @@
 
 Stand: 30.11.2026
 
+Nachtrag: Die ThemeProvider-Shell ist in der echten App aktiv. Desktop verwendet eine Seitenleiste, Smartphone eine beschriftete Unterleiste. Vier Akzentfarben wurden in Hell- und Dunkelmodus praktisch bedient; die vollständige Unterpanel-Tokenisierung bleibt als Folgepaket dokumentiert.
+
 Die freigegebene kombinierte Richtung A+B+C wird in der echten Expo-/React-Native-Shell umgesetzt. Die HTML-Vorschau ersetzt keine Funktion.
 
 ## Token und Plattformen

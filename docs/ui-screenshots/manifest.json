@@ -140,6 +140,26 @@
       "name": "android-shared-household-smartphone",
       "label": "Android · Gemeinsamer Haushalt · Einladung und Cloud-Testansicht",
       "file": "docs/ui-screenshots/android-shared-household-smartphone.png"
+    },
+    {
+      "name": "product-app-overview-light",
+      "label": "Tatsächliche App · Browser Desktop · synthetischer Startzustand",
+      "file": "docs/ui-screenshots/product-app-overview-light.png"
+    },
+    {
+      "name": "product-app-mobile-overview-light",
+      "label": "Tatsächliche App · Browser Smartphone · synthetischer Startzustand",
+      "file": "docs/ui-screenshots/product-app-mobile-overview-light.png"
+    },
+    {
+      "name": "product-app-settings-dark-coral",
+      "label": "Tatsächliche App · Browser Desktop · Dunkelmodus und Koralle",
+      "file": "docs/ui-screenshots/product-app-settings-dark-coral.png"
+    },
+    {
+      "name": "product-app-android-overview",
+      "label": "Tatsächliche App · Android AVD · synthetischer Startzustand",
+      "file": "docs/ui-screenshots/product-app-android-overview.png"
     }
   ]
 }

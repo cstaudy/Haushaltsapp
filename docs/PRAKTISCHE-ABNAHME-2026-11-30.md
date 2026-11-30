@@ -1,0 +1,38 @@
+# Praktische Abnahme – 30.11.2026
+
+## Echte Expo-/React-Native-App
+
+Die Nachweise in docs/ui-screenshots/ stammen aus der laufenden echten App, nicht aus docs/design-preview/:
+
+- product-app-overview-light.png: Browser, Desktop, synthetischer Haushalt
+- product-app-mobile-overview-light.png: Browser, Smartphone-Breite, synthetischer Haushalt
+- product-app-settings-dark-coral.png: Browser, Desktop, Dunkelmodus und Koralle
+- product-app-android-overview.png: Android-AVD, synthetischer Startzustand
+
+Der Browserlauf hat die App über http://127.0.0.1:8082 geöffnet, auf Meine Finanzen gewartet, die fünf Hauptbereiche gefunden und Darstellung/Akzentfarbe bedient. Keine JavaScript- oder Konsolenfehler wurden festgestellt. Desktop verwendet die linke Navigation, Smartphone die beschriftete untere Navigation.
+
+Der Android-Debug-Build wurde mit npx expo run:android --device emulator-5554 erstellt, installiert und auf app.haushalt.planer/.MainActivity geöffnet. sys.boot_completed=1; die Accessibility-Hierarchie enthält die Finanzbereichsschalter und alle fünf Hauptnavigationen.
+
+## Web-SQLite und Speicher
+
+- Expo exportiert SQLite-WASM und den Worker erfolgreich.
+- mobile/metro.config.js setzt COOP/COEP für Metro-Bundle-Anfragen.
+- Die echte App initialisiert im Browser erfolgreich und persistiert die Darstellungseinstellungen über localStorage; SecureStore wird im Browser nicht angefordert.
+- Der Expo-HTML-Einstieg der verwendeten SDK-58-Entwicklungsserverversion liefert die Header bei der Root-HTML-Antwort nicht weiter, obwohl Bundle-Antworten sie enthalten. Das ist für einen geeigneten statischen/Proxy-Host vor produktionsnaher Web-Abnahme weiter zu verifizieren.
+
+## Android-Tooling
+
+- SDK, Build Tools, Emulator und WHPX sind vorhanden.
+- Der ADB-Daemon startet außerhalb der eingeschränkten Prozessumgebung auf Port 5037.
+- emulator-5554 ist als device verbunden.
+- Es wurden keine AVD-Dateien, App-Datenbanken oder Emulator-Daten gelöscht.
+
+## Tests
+
+- node scripts/run-full-regression.cjs: **991/991 PASS**
+- npx expo export --platform web: **PASS**
+- lokaler Android-Debug-Build und Installation: **PASS**
+- iOS unter Windows: **NOT_RUN**, keine Apple-Toolchain
+- vollständiger Zwei-AVD-UI-Lauf: weiterhin **NOT_RUN/BLOCKED**, da nur ein AVD verbunden war
+
+Historische Ergebnisse in docs/ABNAHMEMATRIX-7-PHASEN.md und früheren Abnahmeberichten bleiben unverändert; dieser Nachweis beschreibt ausschließlich den Stand dieses Arbeitspakets.

@@ -1487,6 +1487,13 @@ Vollständige Nachweise: `docs/PRAKTISCHE-ABNAHME-2026-11-29.md`. Der nächste f
 -
 ## Übergabenachtrag 30.11.2026 – Produkt-Shell begonnen
 
+### Verifikation 30.11.2026 – echte App
+
+- **PASS:** Browser-Produktlauf mit synthetischem SQLite-Haushalt, responsiver Desktop-Seitenleiste, Smartphone-Unterleiste, Hell/Dunkel und Akzentbedienung; aktuelle Aufnahmen stehen im UI-Screenshot-Manifest.
+- **PASS:** Android-Debug-Build, Installation und sichtbare Accessibility-Hierarchie auf `emulator-5554`; ADB/WHPX sind außerhalb der eingeschränkten Prozessumgebung verfügbar.
+- **PASS:** Gesamtregression **991/991**, Expo-Webexport, npm-Audit **0 vulnerabilities** und Secret-Scan ohne private Schlüssel-/Tokenmuster.
+- **OFFEN:** Unterpanel-Tokenisierung, fachlicher durchgängiger Finanzkontext, vollständige Zwei-AVD-Sequenzen und iOS. Expo-HTML-Header bleiben für einen geeigneten statischen/Proxy-Host offen.
+
 - **PASS:** `mobile/src/designSystem.mjs` und `mobile/App.js` implementieren die erste echte Produktübertragung der kombinierten A+B+C-Richtung: gemeinsame Token, Hell/Dunkel/System, vier Akzentfarben, lokale Präferenzspeicherung und `Start · Finanzen · Erfassen · Planung · Mehr`.
 - **PASS:** Gesamtregression **988/988**, gezielte Design-/Szenariotests **6/6**, Expo-Webexport PASS, Mobile-Audit **0 vulnerabilities**.
 - **BLOCKED/NOT_RUN:** Browser-Produktbedienung blieb beim Web-SQLite-Initialzustand; kein Ladebild wurde als Screenshot-Nachweis behalten. ADB/Android konnte in dieser Umgebung nicht gestartet werden, iOS bleibt ohne Apple-Toolchain NOT_RUN.

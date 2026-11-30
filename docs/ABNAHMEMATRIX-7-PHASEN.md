@@ -167,6 +167,13 @@ Dieser Nachtrag ist für die genannten Anforderungen maßgeblich. Er ersetzt kei
 
 ### Aktueller Nachweisstatus
 
+### Aktueller Nachtrag 30.11.2026
+
+- **PASS:** Die echte Expo-/React-Native-App startet im Browser mit SQLite-WASM/Worker und im Android-AVD. Die Nachweise liegen in `docs/ui-screenshots/product-app-*.png`; sie enthalten ausschließlich synthetische Zustände.
+- **PASS:** Responsive Shell mit Desktop-Seitenleiste und beschrifteter Smartphone-Navigation; ThemeProvider mit Hell/Dunkel/System, vier Akzentfarben und plattformgerechtem Einstellungsadapter.
+- **PASS:** `node scripts/run-full-regression.cjs` **991/991**, Expo-Webexport PASS, Android-Debug-Build/Installation PASS, npm-Audit **0 vulnerabilities**, Secret-Scan PASS.
+- **OFFEN:** Expo-HTML-Root liefert COOP/COEP im verwendeten Dev-Server nicht weiter, obwohl Metro-Bundles die Header enthalten. Vollständige Unterpanel-Tokenisierung, durchgängiger Finanzkontext und Zwei-AVD-UI-Abnahme bleiben Folgepakete; iOS bleibt unter Windows `NOT_RUN`.
+
 ## Aktueller Nachtrag 29.11.2026 – isolierte UI-Szenarien und gerenderte Designvarianten
 
 Dieser Nachtrag aktualisiert nur die ausdrücklich genannten Nachweise. Historische Bewertungen bleiben als Verlauf erhalten.
