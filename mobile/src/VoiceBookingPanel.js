@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Alert, Platform, Pressable as NativePressable, Text, View } from 'react-native';
+import { Alert, Platform, Pressable as NativePressable, View } from 'react-native';
+import { ThemeText as Text, usePanelStyles } from './ThemeProvider';
 import { ExpoSpeechRecognitionModule, useSpeechRecognitionEvent } from 'expo-speech-recognition';
 import { parseVoiceIntent } from './voiceIntent.mjs';
 import { prepareConfirmedVoiceBooking } from './voiceBookingConfirmation.mjs';
@@ -9,6 +10,7 @@ const childLabel = children => { const first = Array.isArray(children) ? childre
 const Pressable = ({ testID, accessibilityLabel, children, ...props }) => <NativePressable {...props} testID={testID || `voice-action-${stableId(accessibilityLabel || childLabel(children))}`} accessibilityRole={props.accessibilityRole || 'button'} accessibilityLabel={accessibilityLabel || childLabel(children)}>{children}</NativePressable>;
 
 export default function VoiceBookingPanel({ onDraft }) {
+  const styles = usePanelStyles();
   const [listening, setListening] = useState(false);
   const [transcript, setTranscript] = useState('');
   const [draft, setDraft] = useState(null);
@@ -54,5 +56,3 @@ export default function VoiceBookingPanel({ onDraft }) {
     {issue && /Offline-Sprachmodell/.test(issue) && typeof ExpoSpeechRecognitionModule.androidTriggerOfflineModelDownload === 'function' ? <Pressable accessibilityRole="button" style={styles.secondary} onPress={() => ExpoSpeechRecognitionModule.androidTriggerOfflineModelDownload({ locale: 'de-DE' }).catch(error => setIssue(error?.message || 'Offline-Sprachmodell konnte nicht angefordert werden.'))}><Text>Offline-Sprachmodell anfordern</Text></Pressable> : null}
   </View>;
 }
-
-const styles = { card: { backgroundColor: '#edf5f0', padding: 14, borderRadius: 12, gap: 8 }, info: { backgroundColor: '#fff', padding: 11, borderRadius: 10, gap: 8 }, title: { fontWeight: '700', fontSize: 16 }, note: { color: '#667', lineHeight: 20, fontSize: 13 }, button: { backgroundColor: '#176b51', padding: 13, borderRadius: 10, alignItems: 'center' }, buttonText: { color: '#fff', fontWeight: '700' }, secondary: { padding: 10, backgroundColor: '#e3f4eb', borderRadius: 9 } };

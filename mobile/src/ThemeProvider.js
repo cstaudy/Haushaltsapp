@@ -17,9 +17,9 @@ const styleDefinitions = {
   balance: { fontSize: 32, fontWeight: '700', marginTop: 8 }, row: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
   chip: { paddingHorizontal: 11, paddingVertical: 9, borderRadius: 10 }, active: {}, chipText: { fontSize: 13 },
   input: { borderWidth: 1, borderRadius: 10, padding: 13, fontSize: 16 }, button: { padding: 16, borderRadius: 12, alignItems: 'center' },
-  buttonText: { color: 'white' }, link: { paddingVertical: 8 }, note: { lineHeight: 21, fontSize: 13 }, card: { padding: 16, borderRadius: 12, gap: 7 },
+  buttonText: {}, link: { paddingVertical: 8 }, note: { lineHeight: 21, fontSize: 13 }, card: { padding: 16, borderRadius: 12, gap: 7 },
   line: { flexDirection: 'row', justifyContent: 'space-between', gap: 8, paddingVertical: 9, borderBottomWidth: 1 }, lineName: { flex: 1 }, strong: { fontWeight: '700' },
-  hero: { borderRadius: 20, padding: 22, gap: 8 }, heroEyebrow: { fontSize: 13, fontWeight: '600' }, heroAmount: { color: '#fff', fontSize: 34, fontWeight: '800' }, heroNote: { fontSize: 12 }, heroLink: { alignSelf: 'flex-start', paddingVertical: 6 }, heroLinkText: { color: '#fff', fontWeight: '700' },
+  hero: { borderRadius: 20, padding: 22, gap: 8 }, heroEyebrow: { fontSize: 13, fontWeight: '600' }, heroAmount: { fontSize: 34, fontWeight: '800' }, heroNote: { fontSize: 12 }, heroLink: { alignSelf: 'flex-start', paddingVertical: 6 }, heroLinkText: { fontWeight: '700' },
   infoCard: { padding: 16, borderRadius: 14, gap: 9 }, summaryRow: { flexDirection: 'row', gap: 10 }, summaryTile: { flex: 1, padding: 14, borderRadius: 14, gap: 9 }, tileLabel: { fontSize: 12 }, tileAmount: { fontSize: 20, fontWeight: '700' },
   categoryRow: { gap: 4, marginBottom: 8 }, progressTrack: { height: 7, borderRadius: 6, overflow: 'hidden' }, progressFill: { height: 7, borderRadius: 6 },
   menuCard: { flexDirection: 'row', alignItems: 'center', gap: 13, padding: 16, borderRadius: 14, minHeight: 78 }, menuSymbol: { fontSize: 25, width: 30, textAlign: 'center' }, menuChevron: { fontSize: 27 }, fieldLabel: { fontWeight: '600', fontSize: 14 },
@@ -31,7 +31,7 @@ const styleDefinitions = {
 export function createStyles(p) {
   const themed = {
     root: { backgroundColor: p.background }, tabBar: { backgroundColor: p.surfaceRaised, borderTopColor: p.divider }, desktopTabBar: { borderRightColor: p.divider }, tabSelected: { backgroundColor: p.soft }, tabIcon: { color: p.muted }, tabLabel: { color: p.muted }, tabTextSelected: { color: p.primary },
-    title: { color: p.text }, heading: { color: p.text }, balance: { color: p.text }, chip: { backgroundColor: p.surface }, active: { backgroundColor: p.soft }, chipText: { color: p.text }, input: { backgroundColor: p.surfaceRaised, borderColor: p.border, color: p.text }, button: { backgroundColor: p.primary }, link: { color: p.primary }, note: { color: p.muted }, card: { backgroundColor: p.surface }, line: { borderColor: p.divider }, strong: { color: p.text }, hero: { backgroundColor: p.primary }, heroEyebrow: { color: p.soft }, heroNote: { color: p.soft }, infoCard: { backgroundColor: p.tint }, summaryTile: { backgroundColor: p.surface }, tileLabel: { color: p.muted }, tileAmount: { color: p.text }, progressTrack: { backgroundColor: p.track }, progressFill: { backgroundColor: p.primary }, menuCard: { backgroundColor: p.surface }, menuSymbol: { color: p.primary }, menuChevron: { color: p.muted }, fieldLabel: { color: p.text }, scopeSwitch: { backgroundColor: p.tint }, scopeChoice: { borderColor: p.border, backgroundColor: p.surfaceRaised }, scopeSelected: { backgroundColor: p.soft, borderColor: p.primary }, scopeChoiceText: { color: p.text }, colorChoiceText: { color: p.text }, startupError: { backgroundColor: p.warningSurface }, startupErrorTitle: { color: p.text },
+    title: { color: p.text }, heading: { color: p.text }, balance: { color: p.text }, chip: { backgroundColor: p.surface }, active: { backgroundColor: p.soft }, chipText: { color: p.text }, activeText: { color: p.primaryStrong }, input: { backgroundColor: p.surfaceRaised, borderColor: p.border, color: p.text }, button: { backgroundColor: p.primary }, buttonText: { color: p.onPrimary }, link: { color: p.primary }, note: { color: p.muted }, card: { backgroundColor: p.surface }, line: { borderColor: p.divider }, strong: { color: p.text }, hero: { backgroundColor: p.primary }, heroEyebrow: { color: p.soft }, heroAmount: { color: p.onPrimary }, heroNote: { color: p.soft }, heroLinkText: { color: p.onPrimary }, infoCard: { backgroundColor: p.tint }, summaryTile: { backgroundColor: p.surface }, tileLabel: { color: p.muted }, tileAmount: { color: p.text }, progressTrack: { backgroundColor: p.track }, progressFill: { backgroundColor: p.primary }, menuCard: { backgroundColor: p.surface }, menuSymbol: { color: p.primary }, menuChevron: { color: p.muted }, fieldLabel: { color: p.text }, scopeSwitch: { backgroundColor: p.tint }, scopeChoice: { borderColor: p.border, backgroundColor: p.surfaceRaised }, scopeSelected: { backgroundColor: p.surfaceRaised, borderColor: p.primary }, scopeChoiceText: { color: p.text }, colorChoiceText: { color: p.text }, startupError: { backgroundColor: p.warningSurface }, startupErrorTitle: { color: p.text },
   };
   return Object.fromEntries(Object.keys(styleDefinitions).map(key => [key, { ...styleDefinitions[key], ...(themed[key] || {}) }]));
 }
@@ -66,6 +66,37 @@ export function useStyles({ desktop = false } = {}) {
       tab: { ...styles.tab, ...styles.desktopTab },
     };
   }, [desktop, palette]);
+}
+
+export function usePanelStyles() {
+  const { palette } = useTheme();
+  return useMemo(() => ({
+    root: { flex: 1, backgroundColor: palette.background, gap: 13 },
+    card: { backgroundColor: palette.surface, padding: 16, borderRadius: 14, gap: 9 },
+    info: { backgroundColor: palette.tint, padding: 14, borderRadius: 12, gap: 8 },
+    input: { backgroundColor: palette.surfaceRaised, borderWidth: 1, borderColor: palette.border, color: palette.text, borderRadius: 10, padding: 12, fontSize: 16 },
+    button: { backgroundColor: palette.primary, padding: 14, borderRadius: 12, marginVertical: 6, alignItems: 'center' },
+    buttonText: { color: palette.onPrimary, fontWeight: '700', textAlign: 'center' },
+    secondary: { backgroundColor: palette.surfaceRaised, borderColor: palette.border, borderWidth: 1, borderRadius: 10, padding: 11 },
+    danger: { backgroundColor: palette.danger, padding: 11, borderRadius: 10, marginVertical: 5 },
+    disabled: { opacity: 0.5 },
+    note: { color: palette.muted, fontSize: 13, lineHeight: 20 },
+    title: { color: palette.text, fontSize: 19, fontWeight: '700', marginTop: 12 },
+    heading: { color: palette.text, fontSize: 19, fontWeight: '700', marginTop: 12 },
+    headingSmall: { color: palette.text, fontSize: 16, fontWeight: '700', marginTop: 10 },
+    strong: { color: palette.text, fontWeight: '700' },
+    label: { color: palette.text, fontWeight: '600', fontSize: 14 },
+    eyebrow: { color: palette.primary, fontSize: 12, fontWeight: '700' },
+    badge: { color: palette.primary, fontWeight: '700' },
+    row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
+    chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
+    chip: { backgroundColor: palette.surfaceRaised, borderColor: palette.border, borderWidth: 1, paddingHorizontal: 11, paddingVertical: 9, borderRadius: 10 },
+    selected: { backgroundColor: palette.surfaceRaised, borderColor: palette.primary },
+    field: { flex: 1, gap: 4 },
+    flex: { flex: 1 },
+    link: { color: palette.primary, paddingVertical: 8 },
+    warning: { backgroundColor: palette.warningSurface, color: palette.warning, borderRadius: 12, padding: 12, fontWeight: '600' },
+  }), [palette]);
 }
 
 export function ThemeText({ style, ...props }) {

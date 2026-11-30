@@ -1489,6 +1489,8 @@ Vollständige Nachweise: `docs/PRAKTISCHE-ABNAHME-2026-11-29.md`. Der nächste f
 
 ### Verifikation 30.11.2026 – echte App
 
+- **PASS:** Cloud, Profil, Planung, Sprachaufnahme sowie gemeinsame Finanz-/Kontenpanels nutzen die zentrale Tokenquelle; Auswahlkontraste im Dunkelmodus wurden nach visueller Prüfung korrigiert.
+
 - **PASS:** Browser-Produktlauf mit synthetischem SQLite-Haushalt, responsiver Desktop-Seitenleiste, Smartphone-Unterleiste, Hell/Dunkel und Akzentbedienung; aktuelle Aufnahmen stehen im UI-Screenshot-Manifest.
 - **PASS:** Android-Debug-Build, Installation und sichtbare Accessibility-Hierarchie auf `emulator-5554`; ADB/WHPX sind außerhalb der eingeschränkten Prozessumgebung verfügbar.
 - **PASS:** Gesamtregression **991/991**, Expo-Webexport, npm-Audit **0 vulnerabilities** und Secret-Scan ohne private Schlüssel-/Tokenmuster.

@@ -160,6 +160,16 @@
       "name": "product-app-android-overview",
       "label": "Tatsächliche App · Android AVD · synthetischer Startzustand",
       "file": "docs/ui-screenshots/product-app-android-overview.png"
+    },
+    {
+      "name": "product-app-settings-dark-violet",
+      "label": "Tatsächliche App · Browser Desktop · Dunkelmodus und Violett",
+      "file": "docs/ui-screenshots/product-app-settings-dark-violet.png"
+    },
+    {
+      "name": "product-app-shared-context-desktop",
+      "label": "Tatsächliche App · Browser Desktop · gemeinsamer Finanzbereich",
+      "file": "docs/ui-screenshots/product-app-shared-context-desktop.png"
     }
   ]
 }

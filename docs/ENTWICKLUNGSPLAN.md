@@ -1467,6 +1467,8 @@ Die sieben Phasen wurden gegen den aktuellen Checkout, die Tests und die Emulato
 -
 ## Autonomer Fortschrittsnachtrag 30.11.2026
 
+Weitere Umsetzung: Die echten Unterpanels beziehen ihre Darstellung jetzt aus usePanelStyles/useTheme; der gemeinsame Finanzbereich erhält einen klar getrennten Kontext und keine implizite persönliche Verfügbarkeitsdarstellung. Ein visueller Dunkelmodus-Check korrigierte die Lesbarkeit ausgewählter Chips und Bereichsschalter.
+
 Nachtrag: Die echte App ist jetzt im Browser und auf dem vorhandenen Android-AVD bedienbar. Die ThemeProvider-Shell verwendet am Desktop eine Seitenleiste und am Smartphone eine beschriftete Unterleiste; SQLite-WASM/Worker werden exportiert. Der aktuelle Gate-Lauf beträgt **991/991 PASS**. Produktaufnahmen und die offenen Header-/Zwei-AVD-Grenzen sind in `docs/PRAKTISCHE-ABNAHME-2026-11-30.md` festgehalten.
 
 Die freigegebene Designrichtung A+B+C wird in der echten App fortgeführt. Die erste Umsetzung zentralisiert die Shell-Token und die Hauptnavigation, ohne Daten- oder Sicherheitslogik zu ersetzen. Die vorhandenen Eingabe-, Dokument-, OCR-, Sprach-, Haushalts-, Cloud- und Planungsflüsse bleiben in ihren echten Panels.

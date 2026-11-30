@@ -1,7 +1,7 @@
 import React,{useCallback,useEffect,useState} from 'react';
-import {Alert,Pressable,StyleSheet,Text,TextInput as NativeTextInput,View} from 'react-native';
+import {Alert,Pressable,TextInput as NativeTextInput,View} from 'react-native';
+import {ThemeText as Text,usePanelStyles} from './ThemeProvider';
 
-const S=StyleSheet.create({card:{padding:13,backgroundColor:'#f4f6f5',borderRadius:10,marginVertical:6},input:{borderWidth:1,borderColor:'#ddd',borderRadius:10,padding:12,marginVertical:5},button:{backgroundColor:'#176b51',padding:11,borderRadius:10,marginVertical:5},danger:{backgroundColor:'#8f2f2f',padding:11,borderRadius:10,marginVertical:5},buttonText:{color:'#fff',fontWeight:'700',textAlign:'center'},title:{fontSize:18,fontWeight:'700',marginTop:12},note:{color:'#667',fontSize:13,lineHeight:19}});
 const stableId=value=>String(value||'field').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase()||'field';
 const TextInput=({testID,accessibilityLabel,placeholder,...props})=><NativeTextInput {...props} testID={testID||`shared-account-input-${stableId(accessibilityLabel||placeholder)}`} accessibilityLabel={accessibilityLabel||placeholder}/>;
 
@@ -15,6 +15,7 @@ function cents(value){
 function money(value){return (value/100).toLocaleString('de-DE',{style:'currency',currency:'EUR'});}
 
 export default function SharedAccountsPanel({api,householdId,userId,onChanged=()=>{}}){
+  const S=usePanelStyles();
   const [accounts,setAccounts]=useState([]);
   const [name,setName]=useState('');
   const [balance,setBalance]=useState('');

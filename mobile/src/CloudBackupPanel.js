@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Alert, Pressable as NativePressable, Text, TextInput as NativeTextInput, View } from 'react-native';
+import { Alert, Pressable as NativePressable, TextInput as NativeTextInput, View } from 'react-native';
+import { ThemeText as Text, usePanelStyles } from './ThemeProvider';
 import { isCloudBackupEnabled } from './cloudBackupConfig.mjs';
 
 const stableId = value => String(value || 'action').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'action';
@@ -10,6 +11,7 @@ const TextInput = ({ testID, accessibilityLabel, placeholder, ...props }) => <Na
 const intervals = [[0, 'Deaktiviert'], [60, 'Stündlich'], [360, 'Alle 6 Stunden'], [1440, 'Täglich'], [10080, 'Wöchentlich']];
 
 export default function CloudBackupPanel({ controller = null, testRecoveryKeyProvider = null, testRecoveryKeySetter = null, testFixtureSeeder = null, onRestoreCompleted = null }) {
+  const styles = usePanelStyles();
   const enabled = isCloudBackupEnabled({ production: !__DEV__ });
   const testHandoffEnabled = enabled && typeof __DEV__ !== 'undefined' && __DEV__ && typeof testRecoveryKeyProvider === 'function' && typeof testRecoveryKeySetter === 'function';
   const testFixtureEnabled = enabled && typeof __DEV__ !== 'undefined' && __DEV__ && typeof testFixtureSeeder === 'function';
@@ -81,5 +83,3 @@ export default function CloudBackupPanel({ controller = null, testRecoveryKeyPro
     {restorePreview && <View style={styles.info}><Text style={styles.note}>Vorschau: {Object.values(restorePreview.counts || {}).reduce((sum, value) => sum + value, 0)} Datensätze, Sicherung {restorePreview.backupId}.</Text><Pressable disabled={!enabled} style={[styles.button, !enabled && styles.disabled]} onPress={() => Alert.alert('Wiederherstellung bestätigen', 'Vorhandene Daten dieses Haushalts werden auf diesem Gerät ersetzt. Fortfahren?', [{ text: 'Abbrechen', style: 'cancel' }, { text: 'Ausdrücklich wiederherstellen', style: 'destructive', onPress: () => run('confirmRestore', { token: restorePreview.token, confirm: true }, () => { setRestorePreview(null); setStatus('Wiederhergestellt'); }) }])}><Text style={styles.buttonText}>Wiederherstellung ausdrücklich bestätigen</Text></Pressable></View>}
   </View>;
 }
-
-const styles = { card: { backgroundColor: '#f4f6f5', padding: 16, borderRadius: 12, gap: 9 }, info: { backgroundColor: '#edf5f0', padding: 12, borderRadius: 10, gap: 8 }, row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 }, eyebrow: { color: '#176b51', fontSize: 12, fontWeight: '700' }, heading: { fontSize: 19, fontWeight: '700' }, badge: { color: '#176b51', fontWeight: '700' }, note: { color: '#667', lineHeight: 21, fontSize: 13 }, label: { fontWeight: '700', fontSize: 14 }, chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 }, chip: { paddingHorizontal: 10, paddingVertical: 8, borderRadius: 10, backgroundColor: '#fff' }, selected: { backgroundColor: '#bce8d6' }, input: { borderWidth: 1, borderColor: '#ddd', borderRadius: 10, padding: 11, fontSize: 14 }, button: { backgroundColor: '#176b51', padding: 15, borderRadius: 12, alignItems: 'center' }, buttonText: { color: '#fff', fontWeight: '700' }, secondary: { backgroundColor: '#fff', borderRadius: 10, padding: 11 }, disabled: { opacity: 0.5 } };

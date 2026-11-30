@@ -24,12 +24,12 @@ const ACCENTS = Object.freeze({
 const PALETTES = Object.freeze({
   light: Object.freeze({
     background: '#FFFFFF', surface: '#F4F6F5', surfaceRaised: '#FFFFFF', text: '#17343A', muted: '#5E7066',
-    border: '#DDE6E1', divider: '#E7EEEA', warning: '#8A4B08', warningSurface: '#FFF3CF', danger: '#B42318',
+    border: '#DDE6E1', divider: '#E7EEEA', warning: '#8A4B08', warningSurface: '#FFF3CF', danger: '#B42318', onPrimary: '#FFFFFF',
     track: '#E5EBE7', shadow: '#17343A18', ...ACCENTS.teal,
   }),
   dark: Object.freeze({
     background: '#121916', surface: '#1D2522', surfaceRaised: '#26302C', text: '#F4F7F5', muted: '#B3C3BA',
-    border: '#3A4942', divider: '#34413B', warning: '#F5C06A', warningSurface: '#493914', danger: '#FF8A80',
+    border: '#3A4942', divider: '#34413B', warning: '#F5C06A', warningSurface: '#493914', danger: '#FF8A80', onPrimary: '#FFFFFF',
     track: '#3A4942', shadow: '#00000066', ...ACCENTS.teal,
   }),
 });

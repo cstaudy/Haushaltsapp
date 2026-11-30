@@ -1,7 +1,8 @@
 import React,{useEffect,useMemo,useRef,useState} from 'react';
 import * as SecureStore from 'expo-secure-store';
 import * as Crypto from 'expo-crypto';
-import {View,Text,TextInput as NativeTextInput,Pressable,Alert,StyleSheet,AppState} from 'react-native';
+import {View,TextInput as NativeTextInput,Pressable,Alert,AppState} from 'react-native';
+import {ThemeText as Text,usePanelStyles} from './ThemeProvider';
 import {createHouseholdApi} from './householdApi';
 import {enqueuePending,replacePending,discardPending,listPending,countPending,listSyncConflicts,syncPending,reconcilePending,reconcileReceipts} from './pendingSync';
 import SharedFinancePanel from './SharedFinancePanel';
@@ -9,7 +10,6 @@ import SharedAccountsPanel from './SharedAccountsPanel';
 const BASE_URL=process.env.EXPO_PUBLIC_API_URL||'http://127.0.0.1:8787';
 const SESSION_KEY='haushaltsapp_dev_session_v1';
 const LAST_VERIFIED_OWNER_KEY='haushaltsapp_dev_last_verified_owner_v1';
-const S=StyleSheet.create({input:{borderWidth:1,borderColor:'#ddd',borderRadius:10,padding:12,marginVertical:5},button:{backgroundColor:'#176b51',padding:13,borderRadius:10,marginVertical:6},buttonText:{color:'#fff',fontWeight:'700',textAlign:'center'},card:{padding:13,backgroundColor:'#f4f6f5',borderRadius:10,marginVertical:6},note:{color:'#667',fontSize:13,lineHeight:19},title:{fontSize:18,fontWeight:'700',marginTop:12}});
 const stableId=value=>String(value||'field').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase()||'field';
 const TextInput=({testID,accessibilityLabel,placeholder,...props})=><NativeTextInput {...props} testID={testID||`shared-input-${stableId(accessibilityLabel||placeholder)}`} accessibilityLabel={accessibilityLabel||placeholder}/>;
 function assertSnapshot(snapshot){
@@ -31,6 +31,7 @@ function assertSnapshot(snapshot){
  return snapshot;
 }
 export default function SharedHouseholds({draft=null,onDraftConsumed=()=>{},onSessionChange=()=>{},testLoginProvider=null}){
+const S=usePanelStyles();
 const [syncBusy,setSyncBusy]=useState(false),[pendingCount,setPendingCount]=useState(0),[pendingItems,setPendingItems]=useState([]),[syncIssue,setSyncIssue]=useState(null),[userId,setUserId]=useState(null),[restoring,setRestoring]=useState(true),[token,setToken]=useState(null),[email,setEmail]=useState(''),[password,setPassword]=useState(''),[households,setHouseholds]=useState([]),[name,setName]=useState(''),[selected,setSelected]=useState(null),[personalEntries,setPersonalEntries]=useState([]),[personalName,setPersonalName]=useState(''),[personalAmount,setPersonalAmount]=useState(''),[personalCategory,setPersonalCategory]=useState(''),[personalType,setPersonalType]=useState('expense'),[members,setMembers]=useState([]),[entries,setEntries]=useState([]),[entryName,setEntryName]=useState(''),[entryAmount,setEntryAmount]=useState(''),[entryCategory,setEntryCategory]=useState(''),[entryPrivate,setEntryPrivate]=useState(false);
 const [setupCode,setSetupCode]=useState('');
 const [oldPassword,setOldPassword]=useState(''),[newPassword,setNewPassword]=useState('');

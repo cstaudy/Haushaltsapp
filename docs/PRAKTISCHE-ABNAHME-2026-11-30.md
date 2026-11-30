@@ -27,6 +27,12 @@ Der Android-Debug-Build wurde mit npx expo run:android --device emulator-5554 er
 - emulator-5554 ist als device verbunden.
 - Es wurden keine AVD-Dateien, App-Datenbanken oder Emulator-Daten gelöscht.
 
+## Nachtrag nach Unterpanel-Übertragung
+
+- Cloud, Profil, Planung, Sprachaufnahme sowie gemeinsame Konten und Buchungen verwenden nun den zentralen Theme-Kontext statt fester Farbwerte.
+- Der gemeinsame Finanzbereich hat einen eigenen Kontexttitel und weist ausdrücklich darauf hin, dass gemeinsame Kontostände nicht automatisch persönlich verfügbares Geld sind.
+- Die Dunkelmodus-Sichtprüfung fand einen Kontrastfehler bei ausgewählten hellen Flächen; Auswahltext und Bereichsschalter wurden korrigiert. Die neuen Nachweise sind product-app-settings-dark-coral.png, product-app-settings-dark-violet.png und product-app-shared-context-desktop.png.
+
 ## Tests
 
 - node scripts/run-full-regression.cjs: **991/991 PASS**

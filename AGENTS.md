@@ -81,6 +81,9 @@
 
 ## Aktueller autonomer Arbeitsstand 30.11.2026 – echte App und lokale Blockaden
 
+- Nachtrag: Die echten Unterpanels Cloud, Profil, Planung, Sprache, gemeinsame Konten und gemeinsame Buchungen beziehen ihre Farben und Auswahlzustände jetzt aus dem zentralen ThemeProvider. Der gemeinsame Finanzbereich wird separat beschriftet und warnt vor einer Gleichsetzung gemeinsamer Salden mit persönlichem verfügbaren Geld.
+- Nach Kontrastkorrektur bestehen Expo-Webexport, Android-Debug-Build und die echte Browserbedienung erneut; die Gesamtregression bleibt 991/991 PASS. Die beiden AVD- und iOS-Grenzen bleiben unverändert dokumentiert.
+
 - Die zentrale React-Theme-Schicht ist in der echten App aktiv: ThemeProvider, vier Akzentfarben, Hell/Dunkel/System, lokale Browser-Darstellungseinstellungen ohne SecureStore sowie native SecureStore-Schlüssel für die nativen Plattformen.
 - Die Expo-Webinitialisierung bindet SQLite-WASM/Worker und die COOP-/COEP-Middleware für Metro-Bundle-Anfragen ein. Der echte Browserlauf startet mit synthetischem Haushalt und erzeugt die Nachweise product-app-overview-light.png, product-app-mobile-overview-light.png und product-app-settings-dark-coral.png. Der Expo-HTML-Einstieg liefert die Header in dieser SDK-Version nicht weiter; die Browser-App läuft trotzdem, die Header-Anforderung bleibt für einen geeigneten statischen/Proxy-Host zu verifizieren.
 - Die responsive Navigation nutzt am Desktop eine linke Seitenleiste und am Smartphone die beschriftete untere Navigation. Der echte Android-Produktlauf baut erfolgreich, installiert auf HaushaltsappCryptoApi35 und erzeugt product-app-android-overview.png. iOS bleibt unter Windows NOT_RUN.
