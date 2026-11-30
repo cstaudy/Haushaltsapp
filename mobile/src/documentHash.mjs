@@ -12,6 +12,16 @@ export function sha256Base64(value) {
   return Array.from(sha256(decodeBase64(value)), byte => byte.toString(16).padStart(2, '0')).join('');
 }
 
+export function sha256Bytes(value) {
+  if (!(value instanceof Uint8Array)) throw new Error('Dateibytes fehlen');
+  return Array.from(sha256(value), byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
+export async function sha256Blob(blob) {
+  if (!(blob instanceof Blob) || !blob.size) throw new Error('Datei-Hash ist nicht verfügbar');
+  return sha256Bytes(new Uint8Array(await blob.arrayBuffer()));
+}
+
 export async function sha256File(fileSystem, uri) {
   if (!fileSystem || typeof fileSystem.readAsStringAsync !== 'function' || typeof uri !== 'string' || !uri) throw new Error('Datei-Hash ist nicht verfügbar');
   const encoded = await fileSystem.readAsStringAsync(uri, { encoding: 'base64' });

@@ -1566,3 +1566,25 @@ Testergebnisse und Grenzen:
 - **BLOCKED:** Argon2id. Produktionsfreigabe: **nein**. PR #43 bleibt offen und Draft; kein Merge, Deployment oder `main`-Push.
 
 Die fuenf Code-/Testdateien bleiben unveraendert; der Abschlusscommit darf deshalb nur die zwei tatsaechlich geaenderten Dokumentationsdateien enthalten. Diese Aufteilung bewahrt die bestehende Implementierungshistorie, ohne fuer einen kuenstlichen Sieben-Dateien-Diff Code umzuschreiben.
+
+## Übergabenachtrag 30.11.2026 – tatsächliche Expo-PWA für iPhone vorbereitet
+
+Die bestehende Haushaltsapp kann jetzt als Web-/PWA-Artefakt gebaut werden:
+
+- Befehl: `npm.cmd --prefix mobile run pwa:build`
+- Artefakt: `mobile/dist/`
+- Enthalten: reale Expo-App, `manifest.webmanifest`, versionierter `service-worker.js`, `pwa-bootstrap.js`, Safari-`apple-touch-icon.png`, SVG-Icon und `viewport-fit=cover`/Safe-Area-Metadaten.
+- Die App bleibt lokal; Cloud-Default und produktive Synchronisierung sind deaktiviert. Der Service Worker cached nur die App-Shell, keine Finanz-, Session- oder Backup-Anfragen.
+- Web-Dokumente werden für PDF/JPG/PNG über Safari-kompatible Dateiauswahl/Kameraauswahl in einer separaten IndexedDB-Dateidatenbank gespeichert. Die fachliche SQLite-Datenbank bleibt der bestehende App-Pfad. OCR ist auf iPhone-Web derzeit als manuelle, bestätigungspflichtige Alternative ausgewiesen; native ML-Kit-OCR bleibt native-only.
+
+Sicherheits- und Plattformstatus:
+
+- **PASS:** PWA-Packaging-/Manifest-/Service-Worker-/IndexedDB-/iOS-Konfigurationstest, Syntaxprüfung und Expo-Webexport.
+- **PASS:** iOS-Konfiguration für späteren TestFlight-Schritt vorbereitet: `app.haushalt.planer.iphone.test`, Build `1`, App-Symbol, Kamera-/Fotomediathek-/Mikrofon-Hinweise. Kein Signieren, Upload oder Deployment.
+- **NOT_RUN:** Echtes iPhone-Safari, Home-Screen-Installation, Safari-Offline-/Reload-/Quota-/Crash-/Mehrtabtest, COOP/COEP-Hostbetrieb, PWA-Kamera/PDF sowie iOS Build/TestFlight.
+- **NICHT NACHGEWIESEN:** verschlüsselte Datenbankablage im Web, produktiver PWA-Backup-/Recovery-Export, produktive Speicheroptimierung und Android↔iPhone-Synchronisierung.
+- **BLOCKED:** Argon2id. Produktionsfreigabe: **nein**.
+
+WebKit/Safari-Risiken bleiben ausdrücklich dokumentiert: Web Locks sind vorhanden, aber der aktuelle Recovery-Sink bleibt bei fehlender Lock-API fail-closed; IndexedDB ist same-origin und transaktionsbasiert; Speicherquoten und Persistenz werden nur best effort angefragt. Der spätere Host muss HTTPS sowie COOP/COEP für SQLite-WASM liefern. Quellen: [Apple Safari Web Apps](https://developer.apple.com/library/archive/documentation/AppleApplications/Reference/SafariWebContent/ConfiguringWebApplications/ConfiguringWebApplications.html), [WebKit Storage Policy](https://webkit.org/blog/14403/updates-to-storage-policy/), [WebKit Safari 15.4 Web Locks](https://webkit.org/blog/12445/new-webkit-features-in-safari-15-4/), [MDN IndexedDB](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API/Using_IndexedDB).
+
+Nächste kleine Stufe: autorisierten HTTPS-Host mit den erforderlichen WASM-Headern bereitstellen und genau einen echten iPhone-Safari-Durchlauf mit ausschließlich synthetischen Daten dokumentieren. Keine öffentliche Freigabe, keine produktive Cloud-Aktivierung und kein Merge nach `main`.

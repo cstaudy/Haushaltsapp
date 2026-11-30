@@ -1,0 +1,17 @@
+{
+  "name": "Haushaltsplaner",
+  "short_name": "Haushalt",
+  "description": "Lokale Haushaltsapp für private und gemeinsame Finanzplanung.",
+  "lang": "de-AT",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f7f4ec",
+  "theme_color": "#0b6e69",
+  "categories": ["finance", "productivity"],
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" },
+    { "src": "./apple-touch-icon.png", "sizes": "180x180", "type": "image/png", "purpose": "any" }
+  ]
+}

@@ -6,7 +6,8 @@
   "scripts": {
     "start": "expo start",
     "android": "expo run:android",
-    "ios": "expo run:ios"
+    "ios": "expo run:ios",
+    "pwa:build": "expo export --platform web && node ../scripts/prepare-actual-pwa.cjs"
   },
   "dependencies": {
     "@noble/ciphers": "2.4.0",
