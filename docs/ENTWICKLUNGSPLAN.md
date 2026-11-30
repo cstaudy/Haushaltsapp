@@ -1498,3 +1498,10 @@ Aktueller Gate: `node scripts/run-full-regression.cjs` **988/988 PASS**; Expo-We
 - Die echte Android-App ist mit synthetischen Mehrmonatsdaten abgenommen; die Galerie dokumentiert die sichtbaren Produktansichten statt einer reinen Designvorschau.
 - Als nächste unabhängige Aufgaben verbleiben die vollständige native Zwei-AVD-UI-Sequenz, die Erweiterung der realen Galerie auf weitere Unterbereiche sowie die explizite Browser-Header-/WASM-Produktprüfung. Nicht verfügbare iOS-Prüfungen bleiben NOT_RUN.
 - Jeder weitere geprüfte Stand muss weiterhin Regression, Secret-Scan, diff-check und die Sicherheitsgrenzen erfüllen; `main`, Deployment, produktive Aktivierung und automatische Löschung bleiben ausgeschlossen.
+
+### Fortschrittsnachtrag 30.11.2026 – fachliche Korrektur und Gerätegalerie
+
+- **PASS:** `node scripts/run-full-regression.cjs` **1002/1002**, gezielte Fachtests **17/17**, Webexport, Browser **2/2**, Audit **0 vulnerabilities**, Secret-Scan und Diff-Check.
+- **PASS:** Rücklagen werden nach offen/fällig und zukünftigen Reserven getrennt; bezahlte fällige Kosten führen nicht mehr zu einem Abzug aus späteren Rücklagen. Tatsächliche `first_due_on`-Anker sind in Datenbank und Backup abgebildet.
+- **PASS:** Beide AVDs zeigen die echte App mit synthetischem Haushalt. Die geprüfte Galerie wurde auf die fünf Hauptbereiche beider Geräte erweitert.
+- **OFFEN:** Die fünf langen Zwei-AVD-UI-Szenarien bleiben unabhängig vom erfolgreichen Backend-Vertrag offen; iOS und reale Geräte sind unter Windows nicht ausführbar.

@@ -284,3 +284,15 @@ Dieser Nachtrag ergänzt den vorherigen Designnachweis. Die bestehende App wurde
 - **PASS:** Die echte App wurde mit dem synthetischen Mehrmonats-Seeder und einem synthetischen Dokumentfixture auf `emulator-5554` geprüft. Nachweis: `docs/ui-screenshots/product-app-android-multimonth-finance.png`.
 - **PASS:** Beide AVDs `emulator-5554` und `emulator-5556` sind als `device` verbunden und zeigen `app.haushalt.planer/.MainActivity`. Die Wiederherstellung des zweiten AVDs erfolgte ohne Zurücksetzen oder Löschen von Emulator-/Datenbankdaten.
 - **NOT_RUN:** Der vollständige sichtbare Zwei-AVD-UI-Nachweis für konkurrierende Änderungen, Konfliktlösung, Offline-Replay, Löschsynchronisierung, Rechteentzug und Haushaltstrennung ist weiterhin offen; der isolierte Backend-Lauf ersetzt diesen Nachweis nicht. iOS bleibt unter Windows NOT_RUN.
+
+## Aktueller Nachtrag – Finanzkorrektur und echte Android-Galerie – 30.11.2026
+
+| Anforderung | Status | Nachweis |
+|---|---|---|
+| Rücklagen-/Plan-Ist-Berechnung ohne Doppelabzug | PASS | `financeContext.mjs`, gezielte Fachtests 17/17; bezahlte fällige Kosten verbrauchen keine zukünftigen Rücklagen. |
+| Tatsächliche Fälligkeitsanker | PASS | `first_due_on` in Berechnung, SQLite-Migration und Backup; fehlende Anker werden nicht stillschweigend einem Monat zugeordnet. |
+| Echte Produktoberfläche | PASS | Android-Debug-Build auf beiden AVDs; Galerie mit geladenen synthetischen Ansichten für Start, Finanzen, Erfassen, Planung und Mehr. |
+| Safe-Area-/App-Warnungen | TEILWEISE PASS | App-SafeArea-Warnung behoben; verbleibende Hinweise stammen aus Expo-/Gradle-Abhängigkeiten. |
+| Vollständige Zwei-AVD-UI-Folgeflüsse | OFFEN | Konflikt, Offline-Replay, Löschsynchronisierung, Rechteentzug und Haushaltstrennung noch nicht als durchgängiger sichtbarer UI-Nachweis ausgeführt. |
+
+Aktueller Gate-Stand: **1002/1002 Regression PASS**, Browser-Praxis **2/2 PASS**, Mobile-Audit **0 vulnerabilities**. iOS/Apple-Toolchain bleibt **NOT_RUN**.

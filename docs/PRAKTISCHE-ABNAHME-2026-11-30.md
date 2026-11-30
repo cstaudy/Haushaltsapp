@@ -57,6 +57,16 @@ Der Android-Debug-Build wurde mit npx expo run:android --device emulator-5554 er
 - iOS unter Windows: **NOT_RUN**, keine Apple-Toolchain
 - vollständiger Zwei-AVD-UI-Lauf: weiterhin **NOT_RUN/BLOCKED**, da nur ein AVD verbunden war
 
+## Aktueller Verifikationsnachtrag – echte Produktaufnahme und Finanzkorrektur
+
+- **PASS:** `node scripts/run-full-regression.cjs` meldet **1002/1002 PASS**; die gezielten Finanz-/Recovery-Tests bestehen mit **17/17**.
+- **PASS:** `npx.cmd expo export --platform web` bündelt SQLite-WASM und Worker erfolgreich. Der isolierte Edge-/Playwright-Lauf meldet **2/2 PASS**; der Mobile-Audit meldet **0 vulnerabilities**.
+- **PASS:** Die Rücklagenberechnung zieht `matchedReserveCents` nicht mehr von zukünftigen Rücklagen ab. Fehlende Fälligkeitsanker bleiben ausdrücklich unberücksichtigt; ungültige Anker werden abgewiesen. `first_due_on` wird in SQLite und Backup migriert.
+- **PASS:** Der zentrale Android-Debug-Build wurde erfolgreich erstellt und ohne Datenreset auf `emulator-5554` und `emulator-5556` installiert. Beide AVDs zeigen die echte App mit synthetischen Mehrmonatsdaten; die neue Galerie enthält Start, Finanzen, Erfassen, Planung und Mehr für beide Geräte.
+- **PASS:** Die frühere React-Native-`SafeAreaView`-Warnung ist im App-Code beseitigt. In den Logcat-Filtern wurden keine App-`SafeAreaView`-/ReactNativeJS-Fehler gefunden; verbleibende Gradle-/Expo-Deprecation-Hinweise stammen aus der SDK-/Plugin-Kette und wurden nicht verschleiert.
+- **OFFEN:** Der vollständige native UI-Nachweis für konkurrierende Änderungen, Konfliktlösung, Offline-Replay, Löschsynchronisierung, Rechteentzug und Haushaltstrennung ist weiterhin nicht abgeschlossen. Backend-11/11 ersetzt diesen Gerätebeweis nicht.
+- **NOT_RUN:** iOS/Apple-Toolchain, reale Geräte und echte Audioaufnahme. Cloud-Default, Deployment und produktive Aktivierung bleiben deaktiviert.
+
 Historische Ergebnisse in docs/ABNAHMEMATRIX-7-PHASEN.md und früheren Abnahmeberichten bleiben unverändert; dieser Nachweis beschreibt ausschließlich den Stand dieses Arbeitspakets.
 -
 ## Nachtrag: Zwei verbundene AVDs

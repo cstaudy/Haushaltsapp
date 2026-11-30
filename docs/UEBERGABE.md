@@ -1532,3 +1532,10 @@ Vollständige Nachweise: `docs/PRAKTISCHE-ABNAHME-2026-11-29.md`. Der nächste f
 - Die Android-App zeigt den synthetischen Mehrmonats-Haushalt mit getrenntem Kontostand, verfügbarem Kontogeld, offenen Zahlungen und Rücklagen. Die neuen Aufnahmen sind in `docs/ui-screenshots/actual-app-gallery-2026-11-30.html` verlinkt.
 - Die lange Windows-CMake-Blockade des nativen SVG-Pakets ist durch den plattformgetrennten Iconpfad behoben; Android nutzt den sicheren nativen Fallback, Web SVG.
 - Beide AVDs sind verbunden; sichtbare Testperson-/Haushaltsanmeldung und Synchronisationsdialog wurden ausgeführt. Der isolierte Vertrag ist 11/11 PASS, die vollständige UI-Sequenz bleibt ehrlich NOT_RUN.
+
+### Übergabenachtrag 30.11.2026 – Finanzkorrektur und verifizierte Produktgalerie
+
+- **PASS:** Gesamtregression **1002/1002**, gezielte Finanz-/Recovery-Tests **17/17**, Browser-Praxis **2/2**, Webexport und Mobile-Audit **0 vulnerabilities**.
+- **PASS:** Die echte App zeigt auf beiden AVDs synthetische Mehrmonatsdaten. Kennzahlenkarten verwenden eine zentrale einzeilige Euro-Darstellung; die Galerie enthält geladene Hauptbereiche beider Geräte.
+- **PASS:** Fehlende oder ungültige Fälligkeitsanker werden nicht unbemerkt als Standardmonat interpretiert. Bezahlt zugeordnete Fixkosten reduzieren keine späteren Rücklagen.
+- **OFFEN:** SDK-/Expo-Deprecation-Warnungen bleiben abhängigkeitsbedingt; die eigene SafeArea-Warnung ist behoben. Der vollständige native UI-Nachweis der fünf offenen Zwei-AVD-Szenarien bleibt NOT_RUN.

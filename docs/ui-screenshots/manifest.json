@@ -210,6 +210,36 @@
       "fixture": "two-user-loopback-v1",
       "mode": "light",
       "status": "actual-app"
+    },
+    {
+      "name": "actual-app-android-5554-debug-synthetic",
+      "label": "Echte Android-App · AVD 5554 · Startseite Mehrmonatsdaten",
+      "file": "docs/ui-screenshots/actual-app-android-5554-debug-synthetic.png",
+      "platform": "android",
+      "device": "emulator-5554",
+      "fixture": "synthetic-multimonth-household-v1",
+      "mode": "light",
+      "status": "actual-app"
+    },
+    {
+      "name": "actual-app-android-5556-debug-synthetic",
+      "label": "Echte Android-App · AVD 5556 · Startseite Mehrmonatsdaten",
+      "file": "docs/ui-screenshots/actual-app-android-5556-debug-synthetic.png",
+      "platform": "android",
+      "device": "emulator-5556",
+      "fixture": "two-user-loopback-v1",
+      "mode": "light",
+      "status": "actual-app"
+    },
+    {
+      "name": "actual-app-android-main-areas-2026-11-30",
+      "label": "Echte Android-App · fünf Hauptbereiche auf zwei AVDs",
+      "file": "docs/ui-screenshots/actual-app-gallery-2026-11-30.html",
+      "platform": "android",
+      "device": "emulator-5554+5556",
+      "fixture": "synthetic-multimonth-household-v1",
+      "mode": "light",
+      "status": "actual-app-gallery"
     }
   ]
 }

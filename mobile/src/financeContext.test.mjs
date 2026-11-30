@@ -8,7 +8,7 @@ test('private and shared rows never mix in the financial summary', () => {
     month: '2026-10',
     accounts: [{ id: 1, balance_cents: 100000, visibility: 'private' }, { id: 2, balance_cents: 500000, visibility: 'shared' }],
     entries: [{ kind: 'income', amount_cents: 300000, booked_on: '2026-10-01', visibility: 'private' }, { kind: 'expense', amount_cents: 100000, booked_on: '2026-10-04', visibility: 'private' }, { kind: 'income', amount_cents: 900000, booked_on: '2026-09-01', visibility: 'private' }, { kind: 'expense', amount_cents: 50000, booked_on: '2026-10-05', visibility: 'shared' }],
-    recurringPlans: [{ id: 1, name: 'Miete', amount_cents: 80000, interval_months: 1, visibility: 'private' }, { id: 2, name: 'Versicherung', amount_cents: 120000, interval_months: 3, visibility: 'private' }],
+    recurringPlans: [{ id: 1, name: 'Miete', amount_cents: 80000, interval_months: 1, first_due_on: '2026-10-01', visibility: 'private' }, { id: 2, name: 'Versicherung', amount_cents: 120000, interval_months: 3, first_due_on: '2026-10-15', visibility: 'private' }],
     pets: [{ name: 'Milo', monthly_cents: 10000, visibility: 'private' }],
   });
   assert.equal(summary.currentAccountBalanceCents, 100000);
@@ -26,7 +26,8 @@ test('private and shared rows never mix in the financial summary', () => {
 test('unknown scope rows are excluded unless explicitly marked as trusted local data', () => {
   const row = { id: 9, balance_cents: 400000 };
   assert.equal(buildFinanceSummary({ scope: 'private', month: '2026-10', accounts: [row] }).currentAccountBalanceCents, 0);
-  assert.equal(buildFinanceSummary({ scope: 'private', month: '2026-10', accounts: [row], allowUnscopedLocal: true }).currentAccountBalanceCents, 400000);
+  assert.equal(buildFinanceSummary({ scope: 'private', month: '2026-10', accounts: [{ ...row, source: 'local-device' }], allowUnscopedLocal: true }).currentAccountBalanceCents, 400000);
+  assert.equal(buildFinanceSummary({ scope: 'private', month: '2026-10', accounts: [row], allowUnscopedLocal: () => true }).currentAccountBalanceCents, 400000);
   assert.equal(belongsToFinanceScope(row, 'private'), false);
 });
 
@@ -38,14 +39,43 @@ test('paid recurring costs are matched and not subtracted again', () => {
 });
 
 test('monthly, quarterly and yearly due dates are deterministic', () => {
-  assert.equal(recurringPlanDueInMonth({ intervalMonths: 1 }, '2026-11'), true);
-  assert.equal(recurringPlanDueInMonth({ intervalMonths: 3 }, '2026-10'), true);
-  assert.equal(recurringPlanDueInMonth({ intervalMonths: 3 }, '2026-11'), false);
-  assert.equal(recurringPlanDueInMonth({ intervalMonths: 12 }, '2026-01'), true);
-  assert.equal(recurringPlanDueInMonth({ intervalMonths: 12 }, '2026-12'), false);
+  assert.equal(recurringPlanDueInMonth({ intervalMonths: 1, firstDueOn: '2026-11-01' }, '2026-11'), true);
+  assert.equal(recurringPlanDueInMonth({ intervalMonths: 3, firstDueOn: '2026-10-10' }, '2026-10'), true);
+  assert.equal(recurringPlanDueInMonth({ intervalMonths: 3, firstDueOn: '2026-10-10' }, '2026-11'), false);
+  assert.equal(recurringPlanDueInMonth({ intervalMonths: 12, firstDueOn: '2026-01-15' }, '2026-01'), true);
+  assert.equal(recurringPlanDueInMonth({ intervalMonths: 12, firstDueOn: '2026-01-15' }, '2026-12'), false);
   assert.equal(recurringPlanDueInMonth({ intervalMonths: 3, firstDueOn: '2026-11-15' }, '2026-10'), false);
   assert.equal(recurringPlanDueInMonth({ intervalMonths: 3, firstDueOn: '2026-11-15' }, '2026-11'), true);
   assert.equal(recurringPlanDueInMonth({ intervalMonths: 3, firstDueOn: '2026-11-15' }, '2027-02'), true);
   assert.equal(recurringPlanDueDateInMonth({ intervalMonths: 12, firstDueOn: '2026-02-28', dayOfMonth: 31 }, '2027-02'), '2027-02-28');
+  assert.equal(recurringPlanDueInMonth({ intervalMonths: 12 }, '2026-01'), false);
+  assert.throws(() => recurringPlanDueInMonth({ intervalMonths: 12, firstDueOn: '2026-02-31' }, '2026-02'), /Fälligkeitsanker/);
   assert.equal(belongsToFinanceScope({ visibility: 'private_shared_funds' }, 'private'), false);
+});
+
+test('paid monthly cost does not consume future annual, loan or pet reserves', () => {
+  const summary = buildFinanceSummary({
+    scope: 'private',
+    month: '2026-11',
+    accounts: [{ balance_cents: 1000000, visibility: 'private' }],
+    entries: [
+      { id: 1, kind: 'income', amount_cents: 300000, booked_on: '2026-11-01', description: 'Gehalt', visibility: 'private' },
+      { id: 2, kind: 'expense', amount_cents: 120000, booked_on: '2026-11-05', description: 'Monatskosten', visibility: 'private' },
+    ],
+    recurringPlans: [
+      { id: 1, name: 'Monatskosten', amount_cents: 120000, interval_months: 1, first_due_on: '2026-11-05', visibility: 'private' },
+      { id: 2, name: 'Jahresversicherung', amount_cents: 1200000, interval_months: 12, first_due_on: '2027-01-10', visibility: 'private' },
+    ],
+    loans: [{ id: 3, name: 'Kreditrate', monthly_payment_cents: 50000, day_of_month: 15, first_due_on: '2026-11-15', visibility: 'private' }],
+    pets: [{ name: 'Milo', monthly_cents: 10000, quarterly_cents: 30000, yearly_cents: 120000, visibility: 'private' }],
+  });
+  assert.equal(summary.matchedReserveCents, 120000);
+  assert.equal(summary.plannedReserveCents, 300000);
+  assert.equal(summary.duePlanReserveCents, 170000);
+  assert.equal(summary.plannedOnlyReserveCents, 130000);
+  assert.equal(summary.openFixedCostsCents, 50000);
+  assert.equal(summary.reservedMoneyCents, 180000);
+  assert.equal(summary.availableAfterReservesCents, 820000);
+  assert.equal(summary.monthlySurplusCents, 180000);
+  assert.equal(summary.projectedMonthlySurplusCents, 0);
 });

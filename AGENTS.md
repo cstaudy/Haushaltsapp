@@ -131,3 +131,11 @@
 - Die echte Android-App wurde mit dem synthetischen Mehrmonats-Haushalt auf `emulator-5554` bedient. Sichtbar geprüft wurden unter anderem € 9.845,00 Kontostand, € 8.175,00 verfügbares Kontogeld, € 1.670,00 offene fällige Zahlungen und € 7.919,83 nach Zahlungen/Rücklagen. Die aktuelle Galerie liegt in `docs/ui-screenshots/actual-app-gallery-2026-11-30.html`.
 - Der native `react-native-svg`-Codegen-Fehler mit langen Windows-Pfaden wurde durch einen plattformgetrennten Iconpfad und den dokumentierten Android-Autolinking-Ausschluss behoben; Webexport und Android-Debug-Build sind PASS. Die Webansicht verwendet SVG-Icons, Android nutzt den sicheren nativen Fallback.
 - Beide AVDs (`emulator-5554`, `emulator-5556`) sind verbunden. Testperson 1/2, gemeinsamer Bereich, Aktualisierung und der bestätigte leere Synchronisationslauf wurden sichtbar bedient. Der isolierte synthetische Backend-Vertrag besteht 11/11; der vollständige sichtbare UI-Nachweis für Konflikt, Offline-Replay, Löschung, Rechteentzug und Haushaltstrennung bleibt **NOT_RUN** und wird nicht durch den Backendlauf ersetzt.
+
+## Aktueller autonomer Arbeitsstand 30.11.2026 – Finanzkorrektur und echte Produktgalerie
+
+- `node scripts/run-full-regression.cjs` besteht mit **1002/1002 PASS**; die gezielten Fachtests bestehen mit **17/17**. Webexport, Browser-Praxis **2/2**, Mobile-Audit **0 vulnerabilities**, Secret-Scan und Diff-Check sind PASS.
+- Die Finanzzusammenfassung verwendet tatsächliche Fälligkeitsanker, behandelt fehlende Anker fail-closed und lässt bezahlte fällige Verpflichtungen zukünftige Rücklagen nicht mehr reduzieren. `first_due_on` ist in SQLite-Migration und Backup enthalten.
+- Der zentrale ThemeProvider enthält die kompakte Kennzahlendarstellung ohne Umbruch langer österreichischer Eurobeträge. Die echte Android-App wurde auf beiden vorhandenen AVDs mit synthetischen Daten geprüft; die Galerie liegt in `docs/ui-screenshots/actual-app-gallery-2026-11-30.html`.
+- Die frühere App-SafeArea-Warnung wurde behoben. Verbleibende Android-Gradle-/Expo-Warnungen sind Abhängigkeiten/SDK-Deprecations und werden transparent als offen dokumentiert.
+- Der vollständige sichtbare Zwei-AVD-Nachweis für Konflikt, Offline-Replay, Löschsynchronisierung, Rechteentzug und Haushaltstrennung bleibt **NOT_RUN**; iOS unter Windows bleibt **NOT_RUN**.
