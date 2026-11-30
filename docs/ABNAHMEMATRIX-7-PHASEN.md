@@ -268,6 +268,14 @@ Dieser Nachtrag ergänzt den vorherigen Designnachweis. Die bestehende App wurde
 - **PASS:** `emulator-5554` und `emulator-5556` wurden ohne Datenlöschung gestartet; der geprüfte Debug-APK ist auf beiden AVDs installiert.
 - **PASS:** `node scripts/run-two-user-isolated-test.cjs` erreicht **11/11** im isolierten synthetischen Backend-Lauf.
 - **NOT_RUN:** Der vollständige sichtbare native UI-Lauf für konkurrierende Änderungen, Offline-Replay, Löschsynchronisierung, Rechteentzug und Haushaltstrennung ist noch nicht abgeschlossen. Die Geräteverbindung und der API-Lauf werden nicht als UI-Abnahme gewertet.
+
+### Aktueller Nachtrag 30.11.2026 – Finanzkontext und reale Produktaufnahmen
+
+- **PASS:** `financeContext.mjs` filtert nach privatem bzw. gemeinsamem Scope, verwendet tatsächliche Fälligkeitsanker für wiederkehrende Pläne und trennt Kontostand, verfügbare Mittel, offene Zahlungen, Rücklagen sowie Ist-/Prognoseüberschuss.
+- **PASS:** `household_module_preferences` ist benutzerbezogen (`household_id`, `user_key`, `module_key`) und wird in SQLite-Integration sowie Snapshot/Restore geprüft.
+- **PASS:** Die echte Android-App wurde mit synthetischen Mehrmonatsdaten auf AVD 5554 und der isolierte zweite Testnutzer auf AVD 5556 geprüft. Galerie: `docs/ui-screenshots/actual-app-gallery-2026-11-30.html`.
+- **PASS:** Regression **1000/1000**, Webexport, npm-Audit, Manifestprüfung, Diff-Check und Secret-Scan.
+- **NOT_RUN:** Vollständige sichtbare Zwei-AVD-Sequenzen für Konflikt, Offline-Replay, Löschung, Rechteentzug und Haushaltstrennung; iOS unter Windows.
 ### Aktueller Nachtrag 30.11.2026 - Finanzkontext, persönliche Module und echte App
 
 - **PASS:** `node scripts/run-full-regression.cjs` meldet **1000/1000 PASS** (609/609 Root CJS, 12/12 Root ESM, 20/20 Mobile CJS, 282/282 Mobile ESM, 77/77 Backend). Webexport, npm-Audit (0 vulnerabilities), Manifest-JSON, Diff- und Secret-Scan sind PASS.

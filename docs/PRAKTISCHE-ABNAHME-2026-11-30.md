@@ -72,3 +72,31 @@ Historische Ergebnisse in docs/ABNAHMEMATRIX-7-PHASEN.md und früheren Abnahmebe
 - **Echte Android-App:** Der synthetische Mehrmonats-Haushalt mit zwei Personen, Konten, Gehältern, Ausgaben, Fixkosten, Abos, Kredit, Haustier, Budgets, Sparziel und Dokumentfixture ist auf `emulator-5554` sichtbar. Screenshot: `docs/ui-screenshots/product-app-android-multimonth-finance.png`.
 - **Zweiter AVD:** `emulator-5556` wurde ohne Datenlöschung aus dem System-UI-Fehler durch Warten, Loopback-Reverse und Neustart wieder in `app.haushalt.planer/.MainActivity` gebracht. Beide Geräte melden `device`.
 - **Offen:** Kein vollständiger UI-Nachweis der fünf Zwei-AVD-Szenarien; der isolierte 11/11-Backendlauf wird nicht als UI-Nachweis gewertet. iOS/Apple-Toolchain bleibt NOT_RUN.
+
+## Aktueller Nachtrag – 30.11.2026 – echte App und Finanzkontext
+
+### Fachliche Umsetzung
+
+- Die Finanzzusammenfassung arbeitet mit dem gewählten Finanzbereich und schließt unmarkierte oder unbekannte Datensätze außerhalb des ausdrücklich lokalen synthetischen Seeders aus.
+- Kontostand, verfügbares Kontogeld, offene fällige Zahlungen, reserviertes Geld, monatlicher Ist-Überschuss und prognostizierter Monatsüberschuss werden getrennt geführt.
+- Wiederkehrende Pläne werden über `first_due_on`/`firstDueOn` auf den tatsächlichen Fälligkeitsmonat geprüft. Bereits zugeordnete und bezahlte Fixkosten werden nicht nochmals als offene Zahlung berücksichtigt.
+- Die SQLite-Integration und Backup-Wiederherstellung decken die benutzerbezogene Startseitenkonfiguration mit `household_id`, `user_key` und `module_key` ab.
+
+### Plattform- und Produktnachweis
+
+- Expo-Webexport mit WASM/Worker: **PASS**. Der Android-Codegen-Fehler von `react-native-svg` wurde behoben; der Debug-Build wurde auf beiden vorhandenen AVDs installiert.
+- Die echte App wurde mit dem synthetischen Mehrmonats-Haushalt auf `emulator-5554` geöffnet. Die sichtbaren Werte waren Kontostand € 9.845,00, verfügbares Kontogeld € 8.175,00, offene fällige Zahlungen € 1.670,00 und nach Zahlungen/Rücklagen € 7.919,83.
+- Neue echte App-Aufnahmen: `docs/ui-screenshots/actual-app-android-5554-seeded-finance.png`, `actual-app-android-5554-more.png` und `actual-app-android-5556-current.png`. Die Galerie ist `docs/ui-screenshots/actual-app-gallery-2026-11-30.html`; alle Fixtures sind synthetisch.
+- Auf beiden AVDs wurden die synthetischen Testpersonen und der gemeinsame Bereich sichtbar aufgerufen; Aktualisieren und der bestätigte leere Synchronisationslauf wurden ausgeführt.
+
+### Zwei-Nutzer-Abnahme
+
+- Isolierter Backend-Vertrag mit Loopback und In-Memory-Datenbank: **11/11 PASS**.
+- Sichtbar ausgeführt: Testperson 1/2, gemeinsamer Bereich, Aktualisierung und Synchronisationsdialog.
+- **NOT_RUN:** vollständige native UI-Sequenzen für konkurrierende Änderung/Konfliktauflösung, Offline-Replay, Löschsynchronisierung, Rechteentzug und Haushaltstrennung. Der Backendlauf wird ausdrücklich nicht als UI-Nachweis gezählt.
+
+### Sicherheits- und Regressionsstatus
+
+- Gesamtregression: **1000/1000 PASS**.
+- npm Audit: **0 vulnerabilities**; Manifestprüfung, `git diff --check` und Secret-Scan: **PASS**.
+- iOS unter Windows: **NOT_RUN**. Cloud-Default, produktive Aktivierung, Deployment, automatische Löschung und `main` bleiben ausgeschlossen.

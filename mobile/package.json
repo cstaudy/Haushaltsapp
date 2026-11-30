@@ -27,6 +27,9 @@
     "react-native": "0.88.1",
     "react-native-web": "^0.21.0"
   },
+  "devDependencies": {
+    "react-native-svg": "15.16.0"
+  },
   "overrides": {
     "minimatch": "11.0.1"
   },

@@ -1525,3 +1525,10 @@ Vollständige Nachweise: `docs/PRAKTISCHE-ABNAHME-2026-11-29.md`. Der nächste f
 - **PASS:** Startseitenmodule werden in `household_module_preferences` mit Benutzerkennung gespeichert; Legacy-/Backup-Kompatibilität ist erhalten und durch SQLite-Tests belegt.
 - **PASS:** Beide vorhandenen AVDs zeigen die echte App; der zweite AVD wurde ohne Datenreset wiederhergestellt.
 - **OFFEN:** Vollständige gemeinsame UI-Finanzprojektion sowie der sichtbare Zwei-AVD-Nachweis für Konflikt, Offline-Replay, Löschsynchronisierung, Rechteentzug und Haushaltstrennung. iOS bleibt NOT_RUN.
+
+### Übergabenachtrag 30.11.2026 – reale App-Abnahme
+
+- Die Finanzlogik verwendet echte SQLite-Daten und tatsächliche Fälligkeitsanker. Unbekannte Scopes werden nicht versehentlich privaten oder gemeinsamen Summen zugerechnet.
+- Die Android-App zeigt den synthetischen Mehrmonats-Haushalt mit getrenntem Kontostand, verfügbarem Kontogeld, offenen Zahlungen und Rücklagen. Die neuen Aufnahmen sind in `docs/ui-screenshots/actual-app-gallery-2026-11-30.html` verlinkt.
+- Die lange Windows-CMake-Blockade des nativen SVG-Pakets ist durch den plattformgetrennten Iconpfad behoben; Android nutzt den sicheren nativen Fallback, Web SVG.
+- Beide AVDs sind verbunden; sichtbare Testperson-/Haushaltsanmeldung und Synchronisationsdialog wurden ausgeführt. Der isolierte Vertrag ist 11/11 PASS, die vollständige UI-Sequenz bleibt ehrlich NOT_RUN.

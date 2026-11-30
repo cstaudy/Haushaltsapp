@@ -180,6 +180,36 @@
       "name": "product-app-android-multimonth-finance",
       "label": "Echte Android-App · synthetischer Mehrmonats-Finanzhaushalt",
       "file": "docs/ui-screenshots/product-app-android-multimonth-finance.png"
+    },
+    {
+      "name": "actual-app-android-5554-seeded-finance",
+      "label": "Echte Android-App · AVD 5554 · Mehrmonatsdaten und Finanzkontext",
+      "file": "docs/ui-screenshots/actual-app-android-5554-seeded-finance.png",
+      "platform": "android",
+      "device": "emulator-5554",
+      "fixture": "synthetic-multimonth-household-v1",
+      "mode": "light",
+      "status": "actual-app"
+    },
+    {
+      "name": "actual-app-android-5554-more",
+      "label": "Echte Android-App · AVD 5554 · Mehr und gemeinsame Funktionen",
+      "file": "docs/ui-screenshots/actual-app-android-5554-more.png",
+      "platform": "android",
+      "device": "emulator-5554",
+      "fixture": "synthetic-multimonth-household-v1",
+      "mode": "light",
+      "status": "actual-app"
+    },
+    {
+      "name": "actual-app-android-5556-current",
+      "label": "Echte Android-App · AVD 5556 · zweiter isolierter Testnutzer",
+      "file": "docs/ui-screenshots/actual-app-android-5556-current.png",
+      "platform": "android",
+      "device": "emulator-5556",
+      "fixture": "two-user-loopback-v1",
+      "mode": "light",
+      "status": "actual-app"
     }
   ]
 }

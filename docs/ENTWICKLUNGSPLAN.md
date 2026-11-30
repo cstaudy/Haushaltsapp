@@ -1491,3 +1491,10 @@ Aktueller Gate: `node scripts/run-full-regression.cjs` **988/988 PASS**; Expo-We
 - **PASS:** Persönliche Startseitenprofile sind benutzerbezogen gespeichert und in SQLite-/Backup-Pfaden berücksichtigt.
 - **PASS:** Der echte synthetische Mehrmonats-Haushalt ist auf Android sichtbar; beide vorhandenen AVDs sind als `device` verbunden. Der System-UI-Zustand des zweiten AVDs wurde ohne Datenlöschung behoben.
 - **OFFEN:** Vollständige native Zwei-AVD-Sequenzen, iOS, produktiver Browser-Header-Nachweis sowie die noch ausstehenden professionellen SVG-Symbole/Diagramm- und Schnellaktionsausbaustufen.
+
+## Autonomer Fortschrittsnachtrag 30.11.2026 – nächste überprüfbare Schritte
+
+- Finanzkontext, Fälligkeitsanker, Rücklagen-/Verfügbarkeitskennzahlen und Scope-Schutz sind implementiert und fachlich regressionsgeprüft.
+- Die echte Android-App ist mit synthetischen Mehrmonatsdaten abgenommen; die Galerie dokumentiert die sichtbaren Produktansichten statt einer reinen Designvorschau.
+- Als nächste unabhängige Aufgaben verbleiben die vollständige native Zwei-AVD-UI-Sequenz, die Erweiterung der realen Galerie auf weitere Unterbereiche sowie die explizite Browser-Header-/WASM-Produktprüfung. Nicht verfügbare iOS-Prüfungen bleiben NOT_RUN.
+- Jeder weitere geprüfte Stand muss weiterhin Regression, Secret-Scan, diff-check und die Sicherheitsgrenzen erfüllen; `main`, Deployment, produktive Aktivierung und automatische Löschung bleiben ausgeschlossen.
