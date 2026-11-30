@@ -1,4 +1,5 @@
 (() => {
+  window.__HAUSHALTSAPP_SQLITE_WASM_URL__ = new URL('__PWA_SQLITE_WASM_URL__', window.location.href).href;
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js', { scope: './' }).catch(() => {}));
   }

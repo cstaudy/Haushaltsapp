@@ -4,7 +4,7 @@ import * as SQLite from 'expo-sqlite';
 let dbPromise;
 let webConfigured=false;
 export const resetDbConnection=()=>{dbPromise=undefined};
-export const getDb=()=>dbPromise||(dbPromise=(async()=>{if(typeof window!=='undefined'&&!webConfigured&&typeof SQLite.configureWeb==='function'){SQLite.configureWeb({});webConfigured=true}return SQLite.openDatabaseAsync('haushaltsplaner.db')})());
+export const getDb=()=>dbPromise||(dbPromise=(async()=>{if(typeof window!=='undefined'&&!webConfigured&&typeof SQLite.configureWeb==='function'){const wasmURL=window.__HAUSHALTSAPP_SQLITE_WASM_URL__;SQLite.configureWeb(wasmURL?{wasmURL}:{});webConfigured=true}return SQLite.openDatabaseAsync('haushaltsplaner.db')})());
 const today=()=>new Date().toISOString().slice(0,10);
 const iso=d=>d.toISOString().slice(0,10);
 const FINANCE_SCOPE_TABLES=['entries','budgets','financial_accounts','recurring_costs','loans','pets','future_scenarios','savings_goals','local_documents'];

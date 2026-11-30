@@ -1,19 +1,20 @@
 /* PWA shell only. Financial data and encrypted backups are never cached here. */
-const VERSION = 'haushaltsplaner-pwa-v1';
+const VERSION = 'haushaltsplaner-pwa-__PWA_BUILD_VERSION__';
 const SHELL = `${VERSION}-shell`;
-const ASSETS = ['./', './index.html', './manifest.webmanifest', './pwa-bootstrap.js', './icon.svg', './apple-touch-icon.png'];
+const ASSET_ALLOWLIST = new Set(__PWA_ASSET_ALLOWLIST__);
+const ASSETS = [...ASSET_ALLOWLIST];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(SHELL).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', event => {
-  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key !== SHELL).map(key => caches.delete(key)))).then(() => self.clients.claim()));
+  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith('haushaltsplaner-pwa-') && key !== SHELL).map(key => caches.delete(key)))).then(() => self.clients.claim()));
 });
 
-function isAppAsset(request) {
+function relativePath(request) {
   const url = new URL(request.url);
-  return url.origin === self.location.origin && (url.pathname.includes('/_expo/') || url.pathname.endsWith('.wasm') || url.pathname.endsWith('.js') || url.pathname.endsWith('.css') || url.pathname.endsWith('.svg') || url.pathname.endsWith('.png'));
+  return url.origin === self.location.origin ? (url.pathname.replace(/^\/+/, '') || 'index.html') : null;
 }
 
 self.addEventListener('fetch', event => {
@@ -26,7 +27,8 @@ self.addEventListener('fetch', event => {
     }).catch(() => caches.match('./index.html')));
     return;
   }
-  if (!isAppAsset(request)) return;
+  const asset = relativePath(request);
+  if (!asset || !ASSET_ALLOWLIST.has(asset)) return;
   event.respondWith(caches.match(request).then(cached => {
     const network = fetch(request).then(response => { if (response.ok) caches.open(SHELL).then(cache => cache.put(request, response.clone())); return response; }).catch(() => cached);
     return cached || network;

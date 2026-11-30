@@ -1539,6 +1539,29 @@ Vollständige Nachweise: `docs/PRAKTISCHE-ABNAHME-2026-11-29.md`. Der nächste f
 - **PASS:** Die echte App zeigt auf beiden AVDs synthetische Mehrmonatsdaten. Kennzahlenkarten verwenden eine zentrale einzeilige Euro-Darstellung; die Galerie enthält geladene Hauptbereiche beider Geräte.
 - **PASS:** Fehlende oder ungültige Fälligkeitsanker werden nicht unbemerkt als Standardmonat interpretiert. Bezahlt zugeordnete Fixkosten reduzieren keine späteren Rücklagen.
 - **OFFEN:** SDK-/Expo-Deprecation-Warnungen bleiben abhängigkeitsbedingt; die eigene SafeArea-Warnung ist behoben. Der vollständige native UI-Nachweis der fünf offenen Zwei-AVD-Szenarien bleibt NOT_RUN.
+## Uebergabenachtrag 30.11.2026 - lokaler PWA-Host tatsaechlich geprueft
+
+Die bestehende Haushaltsapp wird jetzt ueber einen lokalen, nicht oeffentlichen HTTPS-Testhost angeboten:
+
+- Adresse: `https://10.0.0.169:8443/`
+- QR-Code: `C:\Users\cstau\Desktop\Haushaltsapp - iPhone PWA-Test\pwa-url-qr.png`
+- Lokales Vertrauenszertifikat: `C:\Users\cstau\Desktop\Haushaltsapp - iPhone PWA-Test-v2\Haushaltsapp-Local-Server-Trust-8443.cer`
+- Hostcode: `scripts/start-pwa-test-host.cjs`; Anleitung: `docs/IPHONE-PWA-LOKALTEST.md`
+
+Der Host setzt COOP `same-origin`, COEP `credentialless`, CORP `same-origin`, `nosniff` und eine private Kamera-/Mikrofon-Policy. Der Service Worker nutzt eine buildabhaengige Version (`2cee95e4d1743f79`) und eine explizite rekursive Asset-Allowlist. Die SQLite-WASM-Datei wird aus dem Export erkannt und ueber eine absolute buildabhaengige URL konfiguriert.
+
+Nachweis: Die echte PWA zeigte in Microsoft Edge auf dem lokalen HTTPS-Testhost die Startseite nach erfolgreicher SQLite-WASM-/Worker-Initialisierung. Die strikte Node-TLS-Pruefung des kanonischen 8443-Hosts bestand mit HTTP 200, COOP/COEP/CORP und `assetCount=10`. Eine Firewallfreigabe wurde wegen fehlender Administration nicht automatisch angelegt; der Host ist damit nicht automatisch von anderen LAN-Geraeten erreichbar.
+
+Testergebnisse dieses Nachtrags:
+
+- **PASS:** `node scripts/run-full-regression.cjs` **1008/1008**.
+- **PASS:** Expo-Webexport/PWA-Build, `scripts/check-pwa.cjs`, gezielter PWA-Test **1/1**, Syntaxpruefungen, Secret-Scan und `git diff --check`.
+- **NOT_RUN:** iPhone-Safari, manuelle Zertifikatsinstallation auf dem iPhone, Home-Screen-Installation, iOS-Offline-/Reload-/Persistenz-/Quota-/Crash-/Mehrtabtests, echte Browser-Quota-/Transaktionssimulation und Kamera-/Dokumentimport auf iOS.
+- **NICHT NACHGEWIESEN:** verschluesselte Web-Finanzdatenbank, vollstaendig verschluesseltes PWA-Backup/Recovery, produktive Speicheroptimierung und Android<->iPhone-Sync.
+- **BLOCKED:** Argon2id. Produktionsfreigabe: nein. Keine oeffentliche Bereitstellung, keine produktive Cloud-Aktivierung, kein Deployment und kein Merge nach `main`.
+
+Naechste kleinste Stufe: Der Nutzer installiert das lokale Vertrauenszertifikat manuell auf dem iPhone, aktiviert das Vertrauen, oeffnet die Adresse in Safari, fuehrt den Home-Screen-/Offline-/Reload-/Dokumentimport-Smoke-Test mit synthetischen Daten durch und meldet das Ergebnis zur Dokumentation zurueck.
+
 ## Uebergabenachtrag 30.11.2026 - Phase 1.5m IndexedDB-Sink abgeschlossen
 
 Die fuenf fachlich geprueften Dateien sind bereits im Commit `f4953589e959b414fe0d32bc8e6b26265790a3f0` enthalten:

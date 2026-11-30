@@ -18,11 +18,22 @@ assert.equal(manifest.lang, 'de-AT');
 assert.ok(manifest.icons.some(icon => icon.src.endsWith('apple-touch-icon.png')));
 for (const icon of manifest.icons) assert.ok(fs.existsSync(path.join(web, icon.src.replace(/^\.\//, ''))), `PWA icon missing: ${icon.src}`);
 
-const worker = read(path.join(web, 'service-worker.js'));
+const sourceWorker = read(path.join(web, 'service-worker.js'));
+const worker = read(path.join(dist, 'service-worker.js'));
+new vm.Script(sourceWorker, { filename: 'mobile/web/service-worker.js' });
 new vm.Script(worker, { filename: 'mobile/web/service-worker.js' });
 assert.match(worker, /request\.method !== 'GET'/);
 assert.match(worker, /request\.mode === 'navigate'/);
-assert.match(worker, /haushaltsplaner-pwa-v1/);
+assert.match(worker, /haushaltsplaner-pwa-[0-9a-f]{16}/);
+assert.match(worker, /const ASSET_ALLOWLIST = new Set\(\[/);
+assert.match(worker, /key\.startsWith\('haushaltsplaner-pwa-'/);
+assert.doesNotMatch(worker, /__PWA_/);
+assert.match(read(path.join(dist, 'pwa-bootstrap.js')), /__HAUSHALTSAPP_SQLITE_WASM_URL__\s*=\s*new URL\(['"]\.\/assets\/node_modules\/expo-sqlite\/web\/wa-sqlite\/[^'"]+\.wasm['"], window\.location\.href\)\.href/);
+assert.match(read(path.join(root, 'mobile', 'src', 'database.js')), /__HAUSHALTSAPP_SQLITE_WASM_URL__/);
+assert.match(read(path.join(root, 'scripts', 'start-pwa-test-host.cjs')), /function walkFiles\(directory, prefix = ''\)/);
+assert.match(read(path.join(root, 'scripts', 'start-pwa-test-host.cjs')), /walkFiles\(absolute\)/);
+assert.match(sourceWorker, /__PWA_BUILD_VERSION__/);
+assert.match(sourceWorker, /__PWA_ASSET_ALLOWLIST__/);
 assert.doesNotMatch(worker, /fetch\([^)]*backup|authorization|session/i);
 
 const bootstrap = read(path.join(web, 'pwa-bootstrap.js'));

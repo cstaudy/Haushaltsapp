@@ -1533,6 +1533,17 @@ Aktueller Gate: `node scripts/run-full-regression.cjs` **988/988 PASS**; Expo-We
 
 ### Verbindliche iPhone-/PWA-Grenzen
 
+## Autonomer Fortschrittsnachtrag 30.11.2026 - lokaler HTTPS-PWA-Host und SQLite-WASM
+
+- **PASS:** `npm.cmd --prefix mobile run pwa:build` erzeugt die echte PWA aus der gemeinsamen Expo-/React-Native-Codebasis. Build-Version `2cee95e4d1743f79`; 9 Shell-/Bundle-Assets werden explizit allowlisted. Die WASM-URL wird buildabhaengig absolut in der Bootstrap-Konfiguration gesetzt.
+- **PASS:** Der Service Worker loescht nur eigene `haushaltsplaner-pwa-*`-Caches, verwendet die buildabhaengige Version und cached nur die explizite Asset-Allowlist. Finanz-, Session-, API- und Backup-Anfragen bleiben ausserhalb des Caches.
+- **PASS:** Der lokale HTTPS-Testhost `scripts/start-pwa-test-host.cjs` bindet an `10.0.0.169`, nutzt eine rekursive explizite Allowlist, setzt COOP `same-origin`, COEP `credentialless`, CORP `same-origin`, `Permissions-Policy` und `nosniff`. Der kanonische Host ist `https://10.0.0.169:8443/`; QR und Zertifikat liegen ausserhalb des Git-Checkouts.
+- **PASS:** Strikte Node-TLS-Pruefung ohne `rejectUnauthorized`-Umgehung: HTTP 200, COOP/COEP/CORP korrekt, `assetCount=10`. Eine Windows-Firewallregel wurde wegen fehlender administrativer Berechtigung nicht automatisch gesetzt; keine oeffentliche Erreichbarkeit wurde hergestellt.
+- **PASS:** Edge-Produktnachweis auf dem lokalen HTTPS-Host: Die echte Startseite wurde nach SQLite-WASM-/Worker-Initialisierung angezeigt. Die vorherige `Invalid URL`-Fehlermeldung wurde auf die einstufige Host-Allowlist fuer den verschachtelten WASM-Pfad zurueckgefuehrt und behoben.
+- **PASS:** Syntaxpruefungen, `scripts/check-pwa.cjs`, gezielter PWA-Test **1/1**, `git diff --check` und `node scripts/run-full-regression.cjs` **1008/1008 PASS**. Keine Dependency-, AES-GCM-, SHA-256-, AAD-, Nonce- oder Backupformat-Aenderung.
+- **NOT_RUN:** Echtes iPhone-Safari, Zertifikatsinstallation auf dem iPhone, Home-Screen-Installation, Safari-Offline-/Reload-/Persistenz-/Quota-/Crash-/Mehrtabtests, Browser-Quota-/Transaktionssimulation und Kamera-/Dokumentimport auf iOS. Der Edge-Nachweis ist kein iPhone-Nachweis.
+- **OFFEN:** Web-Datenbankverschluesselung, vollstaendig verschluesselter PWA-Backup-/Recovery-Export, produktive Speicheroptimierung und Android<->iPhone-Synchronisierung sind nicht nachgewiesen. Argon2id bleibt **BLOCKED**; Produktionsfreigabe bleibt **nein**.
+
 Safari unterstützt Web App Manifest/Service Worker und Web Locks; trotzdem muss der Mehrtab- und Worker-Fall für jede kritische Recovery-Operation empirisch auf der Ziel-Safari-Version geprüft werden. Der aktuelle isolierte IndexedDB-Sink bleibt bei fehlenden Locks fail-closed. IndexedDB-Transaktionen werden atomar und kurz gehalten; Versionwechsel müssen offene App-Tabs zum Reload auffordern. Best-effort-Speicher kann unter Quota-/Speicherdruck evicted werden, daher bleiben verschlüsselte Backups und Recovery für die spätere Abnahme zwingend.
 
 Die kleinste nächste iPhone-Stufe ist ein autorisierter HTTPS-Host mit COOP/COEP, danach ein einzelner synthetischer Safari-Test auf einem iPhone: Installation, SQLite-Start, Buchung, Dokumentimport, Reload, Offline-Neustart und Export-/Recovery-Fehlerpfad. Erst danach folgt die native iOS-/TestFlight-Abnahme.
