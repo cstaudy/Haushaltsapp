@@ -1539,3 +1539,30 @@ Vollständige Nachweise: `docs/PRAKTISCHE-ABNAHME-2026-11-29.md`. Der nächste f
 - **PASS:** Die echte App zeigt auf beiden AVDs synthetische Mehrmonatsdaten. Kennzahlenkarten verwenden eine zentrale einzeilige Euro-Darstellung; die Galerie enthält geladene Hauptbereiche beider Geräte.
 - **PASS:** Fehlende oder ungültige Fälligkeitsanker werden nicht unbemerkt als Standardmonat interpretiert. Bezahlt zugeordnete Fixkosten reduzieren keine späteren Rücklagen.
 - **OFFEN:** SDK-/Expo-Deprecation-Warnungen bleiben abhängigkeitsbedingt; die eigene SafeArea-Warnung ist behoben. Der vollständige native UI-Nachweis der fünf offenen Zwei-AVD-Szenarien bleibt NOT_RUN.
+## Uebergabenachtrag 30.11.2026 - Phase 1.5m IndexedDB-Sink abgeschlossen
+
+Die fuenf fachlich geprueften Dateien sind bereits im Commit `f4953589e959b414fe0d32bc8e6b26265790a3f0` enthalten:
+
+- `public-demo/backup-v4-indexeddb-encrypted-chunk-sink.js`
+- `tests/backup-v4-indexeddb-encrypted-chunk-sink.test.cjs`
+- `public-demo/tests/backup-v4-indexeddb-sink-manual.html`
+- `public-demo/tests/backup-v4-indexeddb-sink-manual.mjs`
+- `tests/backup-v4-indexeddb-sink-manual-page.test.cjs`
+
+Die beiden Dokumentationsdateien wurden in diesem Arbeitspaket ergaenzt. Der Checkout stand vor der Dokumentation auf Branch `integration/complete-haushaltsapp-consolidation`, HEAD `f1b1c25f48f63a083d9b81b41a0b3dfdd9789ccb`; der genannte Ausgangs-HEAD `696a8a3bbae8e98e4bd6f25d1d70ea157eab0877` ist ein Vorfahr. Vorhandene ungetrackte Android-Screenshots ausserhalb des Arbeitspakets wurden weder geaendert noch geloescht.
+
+Sicherheitsabnahme:
+
+- **PASS:** Kein Zugriff auf produktive App-, Beleg-, Dokument- oder Recovery-Datenbanken. Der Sink nutzt nur seine eigene Datenbank mit `sessions`/`chunks`; der Harness bindet DB-Auswahl und Loeschung an sein synthetisches Testpraefix.
+- **PASS:** Keine CryptoKeys oder Klartextdaten in IndexedDB. Persistiert werden Ciphertext, Nonce, AAD-/Manifestbindungen, Groessen und Hashes. AES-GCM, SHA-256, AAD, Nonces und Backupformat wurden nicht geaendert.
+- **PASS:** Web-Locks, Unique-Nonce-Index, atomare IndexedDB-Transaktionen, Revisionen, Async-Reader, Reload und Cleanup sind im Code und Testvertrag abgedeckt. Vor vollstaendiger Verifikation wird keine Session als `complete` freigegeben.
+- **PASS:** Syntaxpruefungen, gezielter Sink-/Harness-Lauf **18/18**, vollstaendiger `node scripts/run-full-regression.cjs`-Lauf **1007/1007** und Secret-Scan bestanden. Der historische Phase-1.5m-Wert **332/332 PASS** wurde erneut ausgefuehrt und ist durch den aktuellen groesseren Collector ersetzt.
+
+Testergebnisse und Grenzen:
+
+- **PASS (manueller Nutzer-Nachweis):** Microsoft Edge **13 PASS, 0 FAIL, 1 NOT_RUN**. Quota-/Transaktionssimulation im Browser: **NOT_RUN**.
+- **NOT_RUN:** Echte Browserabsturz-, Quota- und Mehrtab-Tests sind nicht nachgewiesen. Expo-/Hermes-/Android-/iOS-Tests wurden nicht ausgefuehrt; iOS bleibt unter Windows ohne Apple-Toolchain `NOT_RUN`.
+- **NICHT NACHGEWIESEN:** produktive Speicheroptimierung. Der Sink ist weiterhin keine produktive Exportintegration.
+- **BLOCKED:** Argon2id. Produktionsfreigabe: **nein**. PR #43 bleibt offen und Draft; kein Merge, Deployment oder `main`-Push.
+
+Die fuenf Code-/Testdateien bleiben unveraendert; der Abschlusscommit darf deshalb nur die zwei tatsaechlich geaenderten Dokumentationsdateien enthalten. Diese Aufteilung bewahrt die bestehende Implementierungshistorie, ohne fuer einen kuenstlichen Sieben-Dateien-Diff Code umzuschreiben.
