@@ -98,3 +98,9 @@ Ergänzt wurden:
 Der aktuelle Capture-Lauf erzeugt `48/48 PASS`: historische A/B/C-Vergleichsaufnahmen sowie die kombinierte Richtung für Startseite, Ist-/Plan-/Analyseansichten, Buchungserfassung, Budgetplanung, Startseitenmodule, Konten, Haushalt und Einstellungen. Jede Aufnahme prüft `page.setViewportSize()`, `innerWidth`, `innerHeight`, Breakpoint, Overflow, Navigation, Touch-Ziele, Control-Namen und Formularlabels. Smartphone-Aufnahmen verwenden `390×844`, Desktop-Aufnahmen `1440×1000`; Hell- und Dunkelmodus sind enthalten. Fixture: `synthetic-design-v3-final-combined`.
 
 Die Vorschau bleibt lokal, synthetisch und reversibel. Die umfassende Übertragung in die eigentliche App ist weiterhin bis zur gemeinsamen Designauswahl gesperrt. Für die lokale Edge-Ausführung wird Playwright aus dem isolierten temporären Runner über `NODE_PATH` geladen; ohne diesen lokalen Runner wird kein externes Paket nachinstalliert und der Capture-Gate bleibt bewusst fehlgeschlagen.
+-
+## Aktueller Nachtrag 30.11.2026 – Übertragung in die echte App begonnen
+
+Die kombinierte Richtung A+B+C ist freigegeben. Die echte App-Shell verwendet nun die fünf Bereiche `Start · Finanzen · Erfassen · Planung · Mehr` und das gemeinsame Tokenmodul `mobile/src/designSystem.mjs` mit Hell/Dunkel/System und vier Akzentfarben. Die Preview bleibt synthetische Referenz; sie ersetzt keine Produktfunktion und keine Plattformabnahme.
+
+Der aktuelle Produktnachweis ist bewusst getrennt: Regression 988/988 und Expo-Webexport PASS, Browser-Realbedienung wegen Web-SQLite-Initialzustand NOT_RUN/BLOCKED, Android wegen nicht startendem ADB NOT_RUN und iOS unter Windows NOT_RUN. Neue echte App-Screenshots werden erst nach erfolgreicher Bedienung ergänzt.

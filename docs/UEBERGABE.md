@@ -1484,3 +1484,10 @@ Vollständige Nachweise: `docs/PRAKTISCHE-ABNAHME-2026-11-29.md`. Der nächste f
 - **FAIL (behoben):** Ein nicht isolierter Testlauf gegen den persistenten AVD-Server erzeugte vier Altbestandsfehler. Der direkte Runner ist nun ohne explizite Testbasis gesperrt; der In-Memory-Wrapper besteht 11/11.
 - **BLOCKED:** Die vollständige konkurrierende Zwei-AVD-UI-Sequenz für Konflikt, Rechteentzug und Haushaltstrennung ist noch nicht reproduzierbar abgeschlossen.
 - **NOT_RUN:** echte deutsche Audio-Transkription, Kamerahardware, Dunkelmodus, iOS/Apple-Hardware und reale Geräte. Produktive Aktivierung, Deployment, automatische Löschung und Merge nach `main` bleiben ausgeschlossen.
+-
+## Übergabenachtrag 30.11.2026 – Produkt-Shell begonnen
+
+- **PASS:** `mobile/src/designSystem.mjs` und `mobile/App.js` implementieren die erste echte Produktübertragung der kombinierten A+B+C-Richtung: gemeinsame Token, Hell/Dunkel/System, vier Akzentfarben, lokale Präferenzspeicherung und `Start · Finanzen · Erfassen · Planung · Mehr`.
+- **PASS:** Gesamtregression **988/988**, gezielte Design-/Szenariotests **6/6**, Expo-Webexport PASS, Mobile-Audit **0 vulnerabilities**.
+- **BLOCKED/NOT_RUN:** Browser-Produktbedienung blieb beim Web-SQLite-Initialzustand; kein Ladebild wurde als Screenshot-Nachweis behalten. ADB/Android konnte in dieser Umgebung nicht gestartet werden, iOS bleibt ohne Apple-Toolchain NOT_RUN.
+- **OFFEN:** vollständige Unterpanel-Tokenisierung, fachlich vollständige Kennzahlenkarte ohne Doppelzählung, echte Produkt-Screenshots und Zwei-AVD-UI-Abnahme für Konflikt/Offline-Replay/Löschung/Rechteentzug/Trennung.

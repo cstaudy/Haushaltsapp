@@ -112,3 +112,10 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
 - **PASS:** Eindeutige Plan-/Ist-Zuordnung für wiederkehrende Kosten verhindert doppelte Verrechnung; mehrdeutige Fälle bleiben prüfpflichtig. Die Design-/UX-Grundlage und 27 reale synthetische Screenshots sind dokumentiert.
 - **FAIL (behoben):** Ein Testlauf gegen einen persistenten, bereits für die Android-AVDs verwendeten Server war nicht isoliert und erzeugte vier Altbestandsfehler. Der zentrale Runner verweigert jetzt unisolierte Aufrufe und verwendet ausschließlich eine In-Memory-Testdatenbank.
 - **BLOCKED/NOT_RUN:** Vollständige Zwei-AVD-UI-Abnahme für Konflikt/Rechteentzug/Trennung, echte deutsche Audioaufnahme, Dunkelmodus, iOS und reale Geräte bleiben offen.
+-
+## Aktueller Nachtrag 30.11.2026 – echte App-Shell
+
+- **PASS:** Die freigegebene kombinierte Designrichtung ist in der echten Mobile-/Web-Shell begonnen umgesetzt: gemeinsame Token, Hell/Dunkel/System, vier Akzentfarben, persistierte Darstellungsauswahl und die fünf Bereiche Start/Finanzen/Erfassen/Planung/Mehr.
+- **PASS:** `node scripts/run-full-regression.cjs` **988/988**, Expo-Webexport PASS, Designsystem **3/3**, gezielte Design-/Szenariotests **6/6**, Mobile-Audit **0 vulnerabilities**.
+- **BLOCKED/NOT_RUN:** Isolierter Edge-Produktlauf blieb beim Web-SQLite-Initialzustand; deshalb keine neuen Produkt-Screenshots. ADB-Dienst startete nicht. iOS unter Windows bleibt NOT_RUN.
+- **OFFEN:** Vollständige Übertragung der Tokens in alle Funktionspanels, Kennzahlenkarte für Kontostand/Plan/Ist/Rücklagen/Verfügbarkeit ohne Doppelzählung und der vollständige Zwei-AVD-UI-Lauf.

@@ -49,3 +49,9 @@ Für jeden Manifest-Eintrag sind mindestens diese Zustände vorgesehen:
 Die Screenshot-Vorbereitung wurde mit der bestehenden Oberfläche und ausschließlich synthetischen Daten ausgeführt. `docs/ui-screenshots/index.html` ist eine zentrale Galerie mit 20 Browseraufnahmen (Desktop und Smartphone im Hellmodus) sowie zwei Android-AVD-Aufnahmen für Planung und gemeinsamen Haushalt. Das Maschinenmanifest steht in `docs/ui-screenshots/manifest.json`; die fachliche Bewertung je Ansicht steht in `docs/UI-UX-PRUEFBERICHT-2026-11-29.md`.
 
 Die Aufnahmen sind ein Vorbereitungsgate, keine pauschale Abnahme aller Produktanforderungen. Haustierplanung, Zukunftsrechner, Trends und Cloud-Sicherung sind in den vorhandenen kombinierten Planungs-/Startseiten bzw. im Android-Nachweis enthalten; eigenständige UI-Sequenzen sind in der Matrix weiterhin als Teilnachweis markiert. Ein Dunkelmodus ist in `public-demo` nicht implementiert und daher `NOT_AVAILABLE`; iOS bleibt unter Windows `NOT_RUN`.
+-
+## Freigabe und Produktübertragung 30.11.2026
+
+Die Auftraggeberfreigabe für die kombinierte Richtung A+B+C liegt vor. Die Übertragung in die echte App ist deshalb freigegeben und wurde mit dem gemeinsamen Tokenmodul `mobile/src/designSystem.mjs` sowie der fünfteiligen Hauptnavigation begonnen. Die Regeln dieses Dokuments bleiben für alle weiteren Panels verbindlich: synthetische Fixtures, klare Bestätigungen, verständliche Fehler, Touch-Ziele, Kontrast, Privat-/Gemeinsam-Kennzeichnung und ehrliche NOT_RUN-/BLOCKED-Dokumentation.
+
+Die Designvorschau bleibt Referenz und wird nicht als Produktnachweis gezählt. Neue Produkt-Screenshots werden erst nach einem erfolgreichen Browser-/Android-Realbedienungslauf in die Galerie aufgenommen.

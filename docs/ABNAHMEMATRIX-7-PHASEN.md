@@ -225,3 +225,18 @@ Dieser Nachtrag ergänzt den vorherigen Designnachweis. Die bestehende App wurde
 - **PASS:** Owner-/Member-Teilfluss auf `emulator-5554` und `emulator-5556` mit lokalem Loopback-Testbackend: getrennte synthetische Anmeldung, Datenaktualisierung und bestätigter leerer Synchronisierungsdialog.
 - **PASS:** `node scripts/run-two-user-isolated-test.cjs` mit `11/11`; die fachlichen Folgeflüsse bleiben zusätzlich durch den isolierten Backend-Lauf belegt.
 - **BLOCKED / NOT_RUN (UI):** Vollständige native Konflikt-, Offline-Replay-, Lösch-, Rechteentzugs- und Haushaltstrennungssequenzen sind weiterhin kein abgeschlossener Gerätebeweis. Historische offene Status wurden nicht überschrieben.
+-
+## Aktueller Nachtrag 30.11.2026 – Produkt-Designsystem und Hauptnavigation
+
+| Anforderung | Implementierungsstatus | Automatisiert getestet | Browser | Android-Emulator | Abnahmebereit | Nachweis / offene Lücke |
+|---|---|---|---|---|---|---|
+| Gemeinsames Designsystem in der echten App | Teilweise implementiert | PASS (3/3 Designsystemtests, 988/988 Gesamtregression) | Webexport PASS; Produktbedienung NOT_RUN/BLOCKED wegen Web-SQLite-Initialzustand | NOT_RUN (ADB-Dienst startet nicht) | Nein | `mobile/src/designSystem.mjs`, `mobile/App.js`, `docs/DESIGNSYSTEM.md`; vollständige Unterpanel-Übertragung und Produkt-Screenshot-Galerie fehlen noch. |
+| Hauptnavigation Start–Finanzen–Erfassen–Planung–Mehr | Implementiert | PASS | NOT_RUN | NOT_RUN | Nein | Echte Shell verwendet die fünf Labels und mappt auf bestehende Seiten; produktiver Browser-/Android-Bediennachweis steht noch aus. |
+| Hell/Dunkel/System und individuelle Akzentfarbe | Teilweise implementiert | PASS | NOT_RUN | NOT_RUN | Nein | Vier Akzentfarben und geschützte lokale Präferenzen sind in der Shell vorhanden; vollständige Plattformabnahme fehlt. |
+| Direkter Wechsel privat/gemeinsam | Teilweise implementiert | PASS | NOT_RUN | NOT_RUN | Nein | Sichtbarer Bereichsschalter in `mobile/App.js`; vollständiger Zwei-AVD-Rechte-/Trennungsnachweis bleibt offen. |
+
+### Aktueller Nachweisstatus
+
+- **PASS:** 988/988 Gesamtregression, Expo-Webexport, 3/3 Designsystemtests, 6/6 gezielte Design-/Szenariotests und Mobile-Audit 0 vulnerabilities.
+- **BLOCKED/NOT_RUN:** Produktiver Browserlauf wartet auf die Web-SQLite-Initialisierung; ADB konnte nicht starten; vollständiger Zwei-AVD-UI-Lauf und iOS bleiben offen.
+- **NICHT GEÄNDERT:** Cloud-Default, Sicherheits-/Bestätigungspflichten, produktive Daten, Deployment, automatische Löschung und `main`-Branch.

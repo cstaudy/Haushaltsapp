@@ -77,3 +77,12 @@
 - Der dauerhafte Generalauftrag gilt innerhalb der dokumentierten Sicherheitsgrenzen ohne erneute Zwischenfreigabe. Geprüfte lokale Stände dürfen auf den freigegebenen Entwicklungsbranch gepusht werden; `main`, Deployment und produktive Aktivierung bleiben ausgeschlossen.
 - Der zentrale reproduzierbare Zwei-Nutzer-Nachweis ist `node scripts/run-two-user-isolated-test.cjs`. Er verwendet eine In-Memory-Datenbank und keine Cloud-Zugangsdaten. `scripts/two-user-practical-test.cjs` verweigert einen nicht isolierten Aufruf ohne explizite `TWO_USER_TEST_BASE_URL`.
 - Plan-/Ist-Abgleich und UX-Vorbereitung gelten nur mit den Nachweisen aus `docs/ABNAHMEMATRIX-7-PHASEN.md` als bewertet. Nicht durchgeführte Plattform- oder Hardwaretests werden nicht als abgeschlossen markiert.
+-
+## Aktueller autonomer Arbeitsstand 30.11.2026 – Produktübertragung begonnen
+
+- Die freigegebene kombinierte Designrichtung A+B+C wird jetzt in der echten Expo-/React-Native-App umgesetzt. `mobile/src/designSystem.mjs` enthält gemeinsame Farbrollen, vier Akzentfarben, Hell/Dunkel/System und österreichische Euroformatierung; Darstellung und Akzentfarbe werden lokal geschützt gespeichert.
+- Die echte App verwendet die fünf Hauptbereiche `Start`, `Finanzen`, `Erfassen`, `Planung` und `Mehr`. Bestehende Panels, Datenbestände, Sicherheitsmechanismen und Bestätigungspflichten bleiben erreichbar; der Bereichsschalter für `Meine Finanzen`/`Gemeinsamer Haushalt` ist direkt sichtbar.
+- `node scripts/run-full-regression.cjs` meldet **988/988 PASS**: Root CJS 609/609, Root ESM 12/12, Mobile CJS 20/20, Mobile ESM 270/270, Backend 77/77. Designsystemtests bestehen 3/3; gezielte Design-/Szenariotests 6/6.
+- `npm.cmd --prefix mobile audit --omit=dev --audit-level=high` meldet **0 vulnerabilities**; der Expo-Webexport ist PASS.
+- Browser-Produktbedienung bleibt **NOT_RUN/BLOCKED**, weil die Expo-Web-App im isolierten Edge-Lauf beim Web-SQLite-Initialzustand blieb. Android bleibt **NOT_RUN**, weil der ADB-Dienst nicht startete; iOS bleibt unter Windows **NOT_RUN**.
+- Die vollständige Token-Übertragung in jedes Unterpanel, die fachliche Kennzahlenkarte ohne Doppelzählung und der vollständige Zwei-AVD-UI-Lauf bleiben die nächsten Arbeitspakete. Historische PASS-/BLOCKED-/NOT_RUN-Einträge bleiben Verlauf.

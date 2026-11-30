@@ -156,3 +156,9 @@ PASS: **20/20** gezielte neue Tests und **886/886** Gesamtregression bestanden. 
 - Normale Pushes auf `integration/complete-haushaltsapp-consolidation` sind ausdrücklich freigegeben und werden nach bestandenen Tests selbstständig ausgeführt.
 - Force-Push, Push/Merge nach `main`, Deployment und Produktivmigration bleiben ausgeschlossen.
 - Expo SDK 58.1.0 und alle passenden Expo-Module sind installiert; `npm audit --omit=dev`: **0 vulnerabilities**.
+-
+## Fortschreibung 30.11.2026 – Beginn der Produktübertragung
+
+Die kombinierte Designrichtung A+B+C ist durch die Auftraggeberfreigabe verbindliche Grundlage. Die echte App-Shell verwendet nun `Start · Finanzen · Erfassen · Planung · Mehr`; vorhandene fachliche Panels werden weiterverwendet. `mobile/src/designSystem.mjs` deckt Hell/Dunkel/System, vier Akzentfarben, gemeinsame Rollenfarben und de-AT-Euroformatierung ab. Der Darstellungsmodus wird geschützt lokal gespeichert.
+
+Nachweis: 988/988 Gesamtregression, Expo-Webexport PASS, Mobile-Audit 0 vulnerabilities. Die Produktbedienung im Browser blieb im Web-SQLite-Initialzustand, Android/ADB war nicht startfähig und iOS ist unter Windows nicht ausführbar; diese Punkte bleiben NOT_RUN/BLOCKED. Die vollständige Unterpanel-Übertragung, Produkt-Screenshots und der vollständige Zwei-AVD-UI-Lauf sind die nächsten Gates.
