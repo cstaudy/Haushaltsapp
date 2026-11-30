@@ -1580,6 +1580,7 @@ Die bestehende Haushaltsapp kann jetzt als Web-/PWA-Artefakt gebaut werden:
 Sicherheits- und Plattformstatus:
 
 - **PASS:** PWA-Packaging-/Manifest-/Service-Worker-/IndexedDB-/iOS-Konfigurationstest, Syntaxprüfung und Expo-Webexport.
+- **PASS:** Finaler Gate-Lauf: Root CJS 613/613, Root ESM 12/12, Mobile CJS 20/20, Mobile ESM 286/286, Backend 77/77 — insgesamt **1008/1008 PASS**. `scripts/check-pwa.cjs` und der gezielte PWA-Test **1/1** bestehen; npm Audit meldet **0 vulnerabilities**, Secret-Pattern-Scan und `git diff --check` sind PASS.
 - **PASS:** iOS-Konfiguration für späteren TestFlight-Schritt vorbereitet: `app.haushalt.planer.iphone.test`, Build `1`, App-Symbol, Kamera-/Fotomediathek-/Mikrofon-Hinweise. Kein Signieren, Upload oder Deployment.
 - **NOT_RUN:** Echtes iPhone-Safari, Home-Screen-Installation, Safari-Offline-/Reload-/Quota-/Crash-/Mehrtabtest, COOP/COEP-Hostbetrieb, PWA-Kamera/PDF sowie iOS Build/TestFlight.
 - **NICHT NACHGEWIESEN:** verschlüsselte Datenbankablage im Web, produktiver PWA-Backup-/Recovery-Export, produktive Speicheroptimierung und Android↔iPhone-Synchronisierung.
