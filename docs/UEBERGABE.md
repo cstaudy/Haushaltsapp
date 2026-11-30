@@ -8,6 +8,12 @@
 - `HomeOverview` rendert echte Konten, Fixkosten, Budgets, Sparziele, Journal und Zeitraum-Auswertung. Der neue Browser-Screenshot ist im Screenshot-Manifest ergänzt.
 - Vor dem abschließenden Gate bestanden die Layouttests mit 3/3, der Webexport und der Android-Debug-Build. Der vollständige Zwei-AVD-UI-Nachweis bleibt wegen des System-UI-Fehlers auf `emulator-5556` offen.
 
+## Aktueller autonomer Arbeitsstand 30.11.2026 – Finanzlogik
+
+- Die Startseite nutzt nun `buildFinanceSummary` mit bestehender Plan/Ist-Reconciliation. Private Konten und Buchungen werden getrennt von gemeinsamen Projektionen behandelt; bezahlte Fixkosten werden nicht erneut als offene Zahlung abgezogen.
+- Persönliche Modulprofile werden über `household_id` plus `user_key` gespeichert. Legacy-Moduleinstellungen werden beim ersten lokalen Zugriff übernommen; Cloud-Snapshot und Restore enthalten beide Tabellen.
+- Der synthetische Mehrmonats-Seeder wurde auf `emulator-5554` geöffnet und als echter Screenshot dokumentiert. `emulator-5556` ist nach „Wait“ und lokalem Metro-Neustart wieder fokussiert; die vollständigen Zwei-Nutzer-Szenarien bleiben ein separates Gate.
+
 **Phase 1 – Render-Browserfixture-Vorprüfung (20.11.2026):** Vier isolierte Testseiten mit externen und Inline-Skripten werden jetzt über `scripts/check-phase1-browser-fixtures.cjs` im Render-Build vorgeprüft. **4/4 statische Seitenprüfungen** im JS-Harness bestanden; kein echter Browser-/Render-Test. Render-Vorschau auf `main` bleibt `live` (Deploy `dep-dbvd148qsg7c73efdc8g`); kein neuer Deploy. [Details](PHASE1-RENDER-BACKUP-TESTS.md).
 
 **Phase 1 – Render als Testweg (20.11.2026):** Nutzer bestätigt iPhone-Backup-Export nach iCloud Drive. Render-Workspace `My Workspace` bestätigt; `haushaltsplaner-vorschau` veröffentlicht `main`. Isolierte Phase-1-Tests in `scripts/check-render-build.cjs` auf dem Entwicklungsbranch ergänzt, aber **noch kein Render-Testlauf/Deploy**. Vor Merge fehlen Restore-/IndexedDB-/Zwei-Tab-Abnahmen mit synthetischen Daten. GitHub Actions nicht maßgebliches Freigabekriterium. [Testplan](PHASE1-RENDER-BACKUP-TESTS.md).
@@ -1512,3 +1518,10 @@ Vollständige Nachweise: `docs/PRAKTISCHE-ABNAHME-2026-11-29.md`. Der nächste f
 - **PASS:** Die vorhandenen AVDs `emulator-5554` und `emulator-5556` laufen ohne Datenlöschung; der lokale Debug-APK ist auf beiden installiert.
 - **PASS:** Der isolierte synthetische Zwei-Nutzer-Backendlauf besteht mit **11/11**.
 - **OFFEN:** Der sichtbare native UI-Nachweis aller Konflikt-, Offline-, Lösch-, Rechteentzugs- und Trennungssequenzen fehlt weiterhin.
+### Übergabenachtrag 30.11.2026 - Finanzlogik und persönliche Startseitenprofile
+
+- **PASS:** Gesamtregression **1000/1000**, Expo-Webexport, npm-Audit 0 vulnerabilities, Secret-Scan und Diff-Prüfung.
+- **PASS:** Finanzzusammenfassung und Plan-/Ist-Abgleich verwenden echte SQLite-Daten; Monats-Istwerte werden nicht aus mehreren Monaten vermischt. Der synthetische Mehrmonats-Haushalt liefert den Android-Nachweis `docs/ui-screenshots/product-app-android-multimonth-finance.png`.
+- **PASS:** Startseitenmodule werden in `household_module_preferences` mit Benutzerkennung gespeichert; Legacy-/Backup-Kompatibilität ist erhalten und durch SQLite-Tests belegt.
+- **PASS:** Beide vorhandenen AVDs zeigen die echte App; der zweite AVD wurde ohne Datenreset wiederhergestellt.
+- **OFFEN:** Vollständige gemeinsame UI-Finanzprojektion sowie der sichtbare Zwei-AVD-Nachweis für Konflikt, Offline-Replay, Löschsynchronisierung, Rechteentzug und Haushaltstrennung. iOS bleibt NOT_RUN.

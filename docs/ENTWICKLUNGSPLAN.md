@@ -199,6 +199,11 @@
 - Die anpassbare Startseite ist in der echten App umgesetzt und speichert Modulreihenfolge sowie Sichtbarkeit getrennt von Finanzdaten.
 - Als Nächstes bleiben die vollständige Finanzbereichsfilterung in allen Unteransichten, die reale Zwei-AVD-UI-Abnahme und die visuelle Nachprüfung aller Module offen.
 
+## Aktueller autonomer Arbeitsstand 30.11.2026 – Finanzkontext
+
+- Die fachliche Kennzahlenbasis ist in `financeContext.mjs` zentralisiert und mit synthetischen Monats-/Intervallfällen regressionsgeprüft.
+- Die nächste unabhängige Restaufgabe ist die vollständige gemeinsame UI-Projektion einschließlich zweier test-only Sessions; die private Android-Mehrmonatsansicht ist bereits praktisch nachgewiesen.
+
 - Geldbeträge als sichere Integer-Centwerte; Buchungen müssen atomar und wiederholbar sein.
 - Keine automatische Bankverbindung behaupten, solange keine verifizierte Integration existiert.
 - Sicherheitsregeln **serverseitig** prüfen, nicht nur in der Benutzeroberfläche.
@@ -1479,3 +1484,10 @@ Nachtrag: Die echte App ist jetzt im Browser und auf dem vorhandenen Android-AVD
 Die freigegebene Designrichtung A+B+C wird in der echten App fortgeführt. Die erste Umsetzung zentralisiert die Shell-Token und die Hauptnavigation, ohne Daten- oder Sicherheitslogik zu ersetzen. Die vorhandenen Eingabe-, Dokument-, OCR-, Sprach-, Haushalts-, Cloud- und Planungsflüsse bleiben in ihren echten Panels.
 
 Aktueller Gate: `node scripts/run-full-regression.cjs` **988/988 PASS**; Expo-Webexport PASS; `npm.cmd --prefix mobile audit --omit=dev --audit-level=high` **0 vulnerabilities**. Browser-Produktlauf ist wegen Web-SQLite-Initialisierung NOT_RUN/BLOCKED, ADB/Android wegen nicht startendem Dienst NOT_RUN und iOS unter Windows NOT_RUN. Nächster Schwerpunkt ist die wiederverwendbare Komponentenübertragung in die Unterpanels plus belastbare Produkt-Screenshots.
+## Autonomer Fortschrittsnachtrag 30.11.2026 - aktuelle Fach- und Geräteprüfung
+
+- **PASS:** Der aktuelle Gate-Lauf beträgt **1000/1000 PASS**; Webexport, npm-Audit (0 vulnerabilities), Secret-Scan, Manifest-JSON und Diff-Prüfung sind PASS.
+- **PASS:** `financeContext.mjs` trennt Kontostand, verfügbares Kontogeld, offene fällige Zahlungen, geplante Rücklagen und monatsbezogenen Überschuss. Der bestehende Plan-/Ist-Abgleich verhindert Doppelabzüge.
+- **PASS:** Persönliche Startseitenprofile sind benutzerbezogen gespeichert und in SQLite-/Backup-Pfaden berücksichtigt.
+- **PASS:** Der echte synthetische Mehrmonats-Haushalt ist auf Android sichtbar; beide vorhandenen AVDs sind als `device` verbunden. Der System-UI-Zustand des zweiten AVDs wurde ohne Datenlöschung behoben.
+- **OFFEN:** Vollständige native Zwei-AVD-Sequenzen, iOS, produktiver Browser-Header-Nachweis sowie die noch ausstehenden professionellen SVG-Symbole/Diagramm- und Schnellaktionsausbaustufen.

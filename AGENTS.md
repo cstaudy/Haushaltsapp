@@ -67,6 +67,12 @@
 - Browser-Reihenfolge/Reload/Reset und Android-Accessibility auf `emulator-5554` sind belegt. `emulator-5556` zeigt aktuell `System UI isn't responding`; daher bleibt der vollständige Zwei-AVD-UI-Nachweis offen.
 - Der abschließende Gate-Lauf nach der Implementierung meldet `node scripts/run-full-regression.cjs` mit **994/994 PASS**; Mobile-Audit und Secret-Scan sind ebenfalls PASS.
 
+## Aktueller autonomer Arbeitsstand 30.11.2026 – Finanzlogik und persönliche Startseite
+
+- `mobile/src/financeContext.mjs` verwendet die bestehende Plan/Ist-Abstimmung für getrennte Kennzahlen: Kontostand, verfügbares Kontogeld, offene fällige Zahlungen, geplante Rücklagen und Monatsüberschuss werden nicht additiv vermischt.
+- `household_module_preferences` speichert Startseitenreihenfolge und Sichtbarkeit mit `user_key`; die alte haushaltsweite Tabelle wird für `local-device` migriert und in Snapshot/Restore rückwärtskompatibel behandelt.
+- `ensureSyntheticMultiMonthHousehold()` ist ein lokaler, synthetischer Seeder für sechs Monate. Keine echten Daten, keine automatische Löschung und kein produktiver Cloud-Pfad.
+
 - Die bestehende Oberfläche darf für die Designvorbereitung mit synthetischen Daten in isolierten Browser-/Android-Testprozessen aufgenommen werden. Die zentrale Galerie ist `docs/ui-screenshots/index.html`; das Manifest ist `docs/ui-screenshots/manifest.json`.
 - Diese Aufnahmen sind Nachweise des vorhandenen Stands, keine Freigabe für eine umfassende optische Neugestaltung und keine Abnahme fehlender Plattformflüsse. Dunkelmodus, iOS und reale Geräte müssen ehrlich als `NOT_AVAILABLE` oder `NOT_RUN` geführt werden.
 - Für gemeinsame Haushalte gilt: Der reproduzierbare synthetische Backend-Lauf muss vor einem Status `PASS` 11/11 Schritte erreichen; ein erfolgreicher API-Lauf darf einen fehlenden vollständigen Zwei-AVD-UI-Lauf nicht verdecken.
@@ -109,3 +115,11 @@
 
 - Die vorhandenen AVDs `emulator-5554` und `emulator-5556` wurden ohne Datenlöschung gestartet; beide melden `device` und der geprüfte Debug-APK ist auf beiden Geräten installiert.
 - `node scripts/run-two-user-isolated-test.cjs` besteht aktuell mit **11/11 PASS**. Der vollständige native UI-Lauf für Konflikt, Offline-Replay, Löschung, Rechteentzug und Haushaltstrennung bleibt trotz verbundener Geräte offen, bis jede Sequenz sichtbar über beide UI-Geräte bedient und dokumentiert wurde.
+## Aktueller autonomer Arbeitsstand 30.11.2026 - Finanzkontext und Abnahme
+
+- `node scripts/run-full-regression.cjs` besteht aktuell mit Root CJS 609/609, Root ESM 12/12, Mobile CJS 20/20, Mobile ESM 282/282 und Backend 77/77: insgesamt **1000/1000 PASS**.
+- Der Webexport `npx.cmd expo export --platform web` ist PASS; SQLite-WASM und Worker werden gebündelt. `npm.cmd --prefix mobile audit --omit=dev --audit-level=high` meldet **0 vulnerabilities**; Manifest-, Diff- und Secret-Scan sind PASS.
+- Die echte App verwendet die monatsbezogene Plan-/Ist-Zusammenfassung; Kontostand, verfügbares Kontogeld, offene fällige Zahlungen, geplante Rücklagen und Monatsüberschuss bleiben getrennte Kennzahlen.
+- `household_module_preferences` trennt Sichtbarkeit und Reihenfolge per `user_key`; SQLite-Integration prüft zwei unabhängige Benutzerprofile sowie Reset und Legacy-Migration.
+- `emulator-5554` und `emulator-5556` sind als `device` verbunden und zeigen die echte App. Der zweite AVD wurde durch nichtdestruktives Warten, `adb reverse` und App-Neustart wieder nutzbar gemacht; vorhandene Daten wurden nicht gelöscht. Der vollständige sichtbare Zwei-AVD-Lauf der offenen Sequenzen bleibt **NOT_RUN**.
+- Der aktuelle echte Android-Nachweis ist `docs/ui-screenshots/product-app-android-multimonth-finance.png`. iOS/Apple-Toolchain bleibt unter Windows **NOT_RUN**; Cloud-Default, Deployment und `main` bleiben ausgeschlossen.

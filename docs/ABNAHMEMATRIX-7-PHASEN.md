@@ -167,6 +167,19 @@ Dieser Nachtrag ist für die genannten Anforderungen maßgeblich. Er ersetzt kei
 
 ### Aktueller Nachweisstatus
 
+### Aktueller Nachtrag 30.11.2026 – Finanzkontext und persönliche Startseite
+
+| Anforderung | Implementierungsstatus | Automatisiert getestet | Browser | Android-Emulator | Abnahmebereit | Nachweis / offene Lücke |
+|---|---|---|---|---|---|---|
+| Private/gemeinsame Finanzfilterung und getrennte Kennzahlen | Teilweise implementiert | PASS (3 Fachfälle) | Teilweise | PASS für private synthetische Startseite | Nein | `mobile/src/financeContext.mjs` trennt Konten, Buchungen, Pläne und Rücklagen; die vollständige gemeinsame UI-Projektion über alle Unterbereiche bleibt offen. |
+| Fixkosten ohne Doppelzählung und Intervalle | Implementiert | PASS (17/17 gezielte Fachtests) | PASS (Webexport) | PASS (echte synthetische Kennzahlen sichtbar) | Nein | Bestehende `reconcileRecurringPlanActuals`-Logik wird verwendet; monatlich, vierteljährlich und jährlich werden getrennt behandelt. |
+| Persönliche Startseiten je Haushaltsmitglied | Implementiert | PASS (Migrations-/Scope-Tests) | Teilweise | Teilweise | Nein | `household_module_preferences(household_id,user_key,module_key)` erhält Altbestände und wird in Cloud-Snapshot/Restore aufgenommen. Gerätewechsel-/Restore-UI bleibt offen. |
+| Realistische synthetische Mehrmonatsdaten | Implementiert | PASS (Seeder-Syntax und Regression) | NOT_RUN | PASS (sichtbare echte Werte) | Nein | `ensureSyntheticMultiMonthHousehold()` erzeugt sechs Monate, zwei synthetische Personen, Konten, Fixkosten, Kredit, Haustier, Budgets, Sparziel und Szenario. Dokumentdatei-Import bleibt separat. |
+
+- **PASS:** Android-Screenshot `product-app-android-multimonth-finance.png` zeigt ausschließlich synthetische Daten und getrennte Werte für Kontostand, verfügbares Kontogeld, offene Zahlungen und Rücklagen.
+- **PASS:** `emulator-5556` wurde ohne Datenlöschung durch Auswahl von „Wait“, lokalen Metro-Reverse und App-Neustart wieder in einen funktionsfähigen App-Zustand gebracht.
+- **OFFEN:** Die vollständige Zwei-Nutzer-UI-Sequenz benötigt weiterhin den test-only Loopback-Transport und sichtbare Bediennachweise für alle acht Szenarien.
+
 ### Aktueller Nachtrag 30.11.2026
 
 - **PASS:** Weitere echte Unterpanels verwenden den ThemeProvider; gemeinsamer Finanzbereich und Dunkelmodus-Auswahlkontraste wurden praktisch geprüft.
@@ -255,3 +268,11 @@ Dieser Nachtrag ergänzt den vorherigen Designnachweis. Die bestehende App wurde
 - **PASS:** `emulator-5554` und `emulator-5556` wurden ohne Datenlöschung gestartet; der geprüfte Debug-APK ist auf beiden AVDs installiert.
 - **PASS:** `node scripts/run-two-user-isolated-test.cjs` erreicht **11/11** im isolierten synthetischen Backend-Lauf.
 - **NOT_RUN:** Der vollständige sichtbare native UI-Lauf für konkurrierende Änderungen, Offline-Replay, Löschsynchronisierung, Rechteentzug und Haushaltstrennung ist noch nicht abgeschlossen. Die Geräteverbindung und der API-Lauf werden nicht als UI-Abnahme gewertet.
+### Aktueller Nachtrag 30.11.2026 - Finanzkontext, persönliche Module und echte App
+
+- **PASS:** `node scripts/run-full-regression.cjs` meldet **1000/1000 PASS** (609/609 Root CJS, 12/12 Root ESM, 20/20 Mobile CJS, 282/282 Mobile ESM, 77/77 Backend). Webexport, npm-Audit (0 vulnerabilities), Manifest-JSON, Diff- und Secret-Scan sind PASS.
+- **PASS:** `mobile/src/financeContext.mjs` verwendet die bestehende Plan-/Ist-Abstimmung und begrenzt Monats-Istwerte auf den gewählten Monat. Die Fachtests decken private/gemeinsame Filterung, bezahlte Fixkosten ohne Doppelabzug und monatliche/vierteljährliche/jährliche Intervalle ab.
+- **PASS:** `household_module_preferences` speichert pro `household_id,user_key,module_key`; Legacy-Werte werden nur für `local-device` migriert. SQLite-Integration prüft zwei getrennte Benutzerprofile sowie Reset; Snapshot/Restore enthält die neue Tabelle.
+- **PASS:** Die echte App wurde mit dem synthetischen Mehrmonats-Seeder und einem synthetischen Dokumentfixture auf `emulator-5554` geprüft. Nachweis: `docs/ui-screenshots/product-app-android-multimonth-finance.png`.
+- **PASS:** Beide AVDs `emulator-5554` und `emulator-5556` sind als `device` verbunden und zeigen `app.haushalt.planer/.MainActivity`. Die Wiederherstellung des zweiten AVDs erfolgte ohne Zurücksetzen oder Löschen von Emulator-/Datenbankdaten.
+- **NOT_RUN:** Der vollständige sichtbare Zwei-AVD-UI-Nachweis für konkurrierende Änderungen, Konfliktlösung, Offline-Replay, Löschsynchronisierung, Rechteentzug und Haushaltstrennung ist weiterhin offen; der isolierte Backend-Lauf ersetzt diesen Nachweis nicht. iOS bleibt unter Windows NOT_RUN.

@@ -8,6 +8,8 @@ const {DatabaseSync}=require('node:sqlite');
 
 const money=fs.readFileSync(path.join(__dirname,'../src/moneyRules.js'),'utf8');
 const moneyUrl='data:text/javascript;base64,'+Buffer.from(money).toString('base64');
+const modulePreferences=fs.readFileSync(path.join(__dirname,'../src/modulePreferences.mjs'),'utf8');
+const modulePreferencesUrl='data:text/javascript;base64,'+Buffer.from(modulePreferences).toString('base64');
 let databaseSource=fs.readFileSync(path.join(__dirname,'../src/database.js'),'utf8');
 const fakeSQLite={openDatabaseAsync:async()=>adapter};
 const adapter={
@@ -20,6 +22,7 @@ const adapter={
 };
 const sqlite=new DatabaseSync(':memory:');
 databaseSource=databaseSource.replace("import {checkedBalanceChange} from './moneyRules';",'import {checkedBalanceChange} from '+JSON.stringify(moneyUrl)+';');
+databaseSource=databaseSource.replace("import {mergeLegacyModuleRows,modulePreferenceScope,normalizeModuleUserKey} from './modulePreferences.mjs';",'import {mergeLegacyModuleRows,modulePreferenceScope,normalizeModuleUserKey} from '+JSON.stringify(modulePreferencesUrl)+';');
 databaseSource=databaseSource.replace("import * as SQLite from 'expo-sqlite';",'const SQLite=globalThis.__testSQLite;');
 assert.ok(databaseSource.includes('globalThis.__testSQLite'),'Expo SQLite import replacement failed');
 globalThis.__testSQLite=fakeSQLite;
@@ -130,5 +133,11 @@ test('SQLite: posting validation, rollback, journal void and account guard',asyn
  await db.reverseAccountTransfer(householdId,transferId);
  assert.equal((await adapter.getFirstAsync('SELECT balance_cents FROM financial_accounts WHERE id=?',account.lastInsertRowId)).balance_cents,51000);
  await assert.rejects(db.reverseAccountTransfer(householdId,transferId));
+ await db.setModuleEnabled(householdId,'analysis',false,'user-a');
+ await db.setModuleEnabled(householdId,'analysis',true,'user-b');
+ assert.equal((await db.listEnabledModules(householdId,'user-a')).find(row=>row.module_key==='analysis').enabled,0);
+ assert.equal((await db.listEnabledModules(householdId,'user-b')).find(row=>row.module_key==='analysis').enabled,1);
+ await db.resetModulePreferences(householdId,'user-a');
+ assert.equal((await db.listEnabledModules(householdId,'user-a')).length,0);
 });
 

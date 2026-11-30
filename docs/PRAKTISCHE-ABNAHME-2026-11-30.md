@@ -11,6 +11,13 @@
 - **OFFEN:** Der vollständige Zwei-AVD-UI-Nachweis für Konflikt, Offline-Replay, Löschsynchronisierung, Rechteentzug und Haushaltstrennung ist weiterhin nicht abgeschlossen. Der isolierte Backend-Lauf bleibt davon getrennt.
 - **PASS:** Der abschließende Lauf `node scripts/run-full-regression.cjs` meldet **994/994 PASS**; `npm audit` meldet 0 Schwachstellen und der Secret-Scan findet keine Hochrisiko-Schlüsselmuster.
 
+## Nachtrag: Finanzkontext und synthetischer Mehrmonats-Haushalt
+
+- **PASS:** Die echte Android-App zeigt mit `Synthetik · Mehrmonats-Haushalt` sechs Monate synthetischer Einnahmen und Ausgaben. Sichtbar geprüft: Kontostand **9.845,00 €**, verfügbares Kontogeld **8.175,00 €**, offene fällige Zahlungen **1.670,00 €** und geplante Rücklagen **1.781,00 €**.
+- **PASS:** Der Screenshot `product-app-android-multimonth-finance.png` wurde aus der laufenden App erzeugt; keine Vorschauwerte oder echten Finanzdaten.
+- **PASS:** Der System-UI-Dialog auf `emulator-5556` wurde nicht durch App-Schließung oder Datenlöschung behandelt. „Wait“, lokaler Metro-Reverse und ein normaler App-Neustart stellten den App-Fokus wieder her.
+- **OFFEN:** Gemeinsame Daten werden weiterhin über `SharedHouseholds` und die autorisierten Backend-Projektionen geführt; die neue lokale Finanzübersicht ist bewusst privat. Eine vollständige gemeinsame Übersicht in allen lokalen Unteransichten ist noch Folgearbeit.
+
 Die Nachweise in docs/ui-screenshots/ stammen aus der laufenden echten App, nicht aus docs/design-preview/:
 
 - product-app-overview-light.png: Browser, Desktop, synthetischer Haushalt
@@ -57,3 +64,11 @@ Historische Ergebnisse in docs/ABNAHMEMATRIX-7-PHASEN.md und früheren Abnahmebe
 - `emulator-5554` und `emulator-5556` sind als `device` verbunden. Der geprüfte lokale Debug-APK wurde auf dem zweiten AVD ohne Zurücksetzen vorhandener Daten installiert.
 - `node scripts/run-two-user-isolated-test.cjs`: **11/11 PASS** mit In-Memory-Datenbank und ausschließlich synthetischen Testidentitäten.
 - Die vollständige native UI-Abnahme der fünf offenen Sequenzen bleibt **NOT_RUN**; Geräteverbindung und API-Nachweis ersetzen keinen sichtbaren UI-Gerätenachweis.
+## Aktueller Verifikationsnachtrag - 30.11.2026
+
+- **Gesamtregression:** `node scripts/run-full-regression.cjs` **1000/1000 PASS** (609/609 Root CJS, 12/12 Root ESM, 20/20 Mobile CJS, 282/282 Mobile ESM, 77/77 Backend).
+- **Web/Sicherheit:** Expo-Webexport PASS; npm Audit **0 vulnerabilities**; Manifest-JSON, `git diff --check` und Secret-Scan PASS.
+- **Finanzlogik:** Monats-Istwerte sind monatsbezogen; Plan-/Ist-Abgleich erkennt bezahlte Fixkosten nur bei eindeutiger Zuordnung und zieht sie nicht nochmals ab. Die neue persönliche Modulpräferenztabelle wird durch die SQLite-Integration gegen zwei Benutzerprofile geprüft.
+- **Echte Android-App:** Der synthetische Mehrmonats-Haushalt mit zwei Personen, Konten, Gehältern, Ausgaben, Fixkosten, Abos, Kredit, Haustier, Budgets, Sparziel und Dokumentfixture ist auf `emulator-5554` sichtbar. Screenshot: `docs/ui-screenshots/product-app-android-multimonth-finance.png`.
+- **Zweiter AVD:** `emulator-5556` wurde ohne Datenlöschung aus dem System-UI-Fehler durch Warten, Loopback-Reverse und Neustart wieder in `app.haushalt.planer/.MainActivity` gebracht. Beide Geräte melden `device`.
+- **Offen:** Kein vollständiger UI-Nachweis der fünf Zwei-AVD-Szenarien; der isolierte 11/11-Backendlauf wird nicht als UI-Nachweis gewertet. iOS/Apple-Toolchain bleibt NOT_RUN.

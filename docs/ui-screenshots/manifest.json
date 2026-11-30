@@ -175,6 +175,11 @@
       "name": "product-app-home-modules-configured",
       "label": "Anpassbare Startseite der echten App",
       "file": "docs/ui-screenshots/product-app-home-modules-configured.png"
+    },
+    {
+      "name": "product-app-android-multimonth-finance",
+      "label": "Echte Android-App · synthetischer Mehrmonats-Finanzhaushalt",
+      "file": "docs/ui-screenshots/product-app-android-multimonth-finance.png"
     }
   ]
 }
