@@ -170,6 +170,11 @@
       "name": "product-app-shared-context-desktop",
       "label": "Tatsächliche App · Browser Desktop · gemeinsamer Finanzbereich",
       "file": "docs/ui-screenshots/product-app-shared-context-desktop.png"
+    },
+    {
+      "name": "product-app-home-modules-configured",
+      "label": "Anpassbare Startseite der echten App",
+      "file": "docs/ui-screenshots/product-app-home-modules-configured.png"
     }
   ]
 }

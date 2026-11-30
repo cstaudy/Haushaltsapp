@@ -60,6 +60,12 @@
 
 ## Screenshot- und UX-Nachweis 29.11.2026
 
+## Aktueller autonomer Arbeitsstand 30.11.2026 – reale anpassbare Startseite
+
+- Die echte App enthält `HomeOverview` und `HomeModuleSettings` für Kontostände, fällige Zahlungen, Budgets, Sparziele/Rücklagen, letzte Buchungen, Finanzverlauf und Haustierplanung. Die Werte stammen aus bestehenden SQLite-Abfragen; keine synthetischen Vorschauwerte ersetzen Fachlogik.
+- `household_modules.position` speichert die Reihenfolge getrennt vom Finanzbestand. Browser-Drag-and-drop sowie barrierearme Auf-/Ab-Steuerung und Reset verwenden dieselben validierten Layoutfunktionen.
+- Browser-Reihenfolge/Reload/Reset und Android-Accessibility auf `emulator-5554` sind belegt. `emulator-5556` zeigt aktuell `System UI isn't responding`; daher bleibt der vollständige Zwei-AVD-UI-Nachweis offen.
+
 - Die bestehende Oberfläche darf für die Designvorbereitung mit synthetischen Daten in isolierten Browser-/Android-Testprozessen aufgenommen werden. Die zentrale Galerie ist `docs/ui-screenshots/index.html`; das Manifest ist `docs/ui-screenshots/manifest.json`.
 - Diese Aufnahmen sind Nachweise des vorhandenen Stands, keine Freigabe für eine umfassende optische Neugestaltung und keine Abnahme fehlender Plattformflüsse. Dunkelmodus, iOS und reale Geräte müssen ehrlich als `NOT_AVAILABLE` oder `NOT_RUN` geführt werden.
 - Für gemeinsame Haushalte gilt: Der reproduzierbare synthetische Backend-Lauf muss vor einem Status `PASS` 11/11 Schritte erreichen; ein erfolgreicher API-Lauf darf einen fehlenden vollständigen Zwei-AVD-UI-Lauf nicht verdecken.

@@ -2,6 +2,14 @@
 
 ## Echte Expo-/React-Native-App
 
+## Nachtrag: echte anpassbare Startseite
+
+- **Implementiert:** Die echte Startseite rendert Kontostände, fällige Zahlungen, Budgets, Sparziele/Rücklagen, letzte Buchungen und Finanzverlauf aus lokalen SQLite-Daten. Haustierplanung ist als echtes Planungsmodul zuschaltbar; Vorschauwerte wurden nicht eingebettet.
+- **Implementiert:** Modulreihenfolge, Aus-/Einblenden, Standardansicht und Reset werden je Haushalt in `household_modules` gespeichert. Die Migration ergänzt `position`, ohne Finanzdaten zu verändern. Browser-Drag-and-drop und barrierearme Auf-/Ab-Schaltflächen benutzen dieselbe persistente Reihenfolge.
+- **PASS:** Reale Browser-App auf `http://127.0.0.1:8082`: Modul ausblenden, Reihenfolge über Auf-/Ab-Steuerung ändern, Seite neu laden und Reihenfolge wiederfinden, danach Standardansicht wiederherstellen; keine Browserfehler. Screenshot: `product-app-home-modules-configured.png`.
+- **PASS:** `emulator-5554` zeigt in der echten Android-App die Startseite, fünf beschriftete Hauptbereiche, `Startseite anpassen` und die realen Modulkennzahlen in der Accessibility-Hierarchie. `emulator-5556` bleibt wegen des sichtbaren Android-Dialogs `System UI isn't responding` blockiert; es wurden weder App- noch Emulator-Daten gelöscht.
+- **OFFEN:** Der vollständige Zwei-AVD-UI-Nachweis für Konflikt, Offline-Replay, Löschsynchronisierung, Rechteentzug und Haushaltstrennung ist weiterhin nicht abgeschlossen. Der isolierte Backend-Lauf bleibt davon getrennt.
+
 Die Nachweise in docs/ui-screenshots/ stammen aus der laufenden echten App, nicht aus docs/design-preview/:
 
 - product-app-overview-light.png: Browser, Desktop, synthetischer Haushalt

@@ -194,6 +194,11 @@
 
 ## Qualitätsregeln
 
+## Aktueller autonomer Arbeitsstand 30.11.2026 – Implementierung Arbeitspaket 1
+
+- Die anpassbare Startseite ist in der echten App umgesetzt und speichert Modulreihenfolge sowie Sichtbarkeit getrennt von Finanzdaten.
+- Als Nächstes bleiben die vollständige Finanzbereichsfilterung in allen Unteransichten, die reale Zwei-AVD-UI-Abnahme und die visuelle Nachprüfung aller Module offen.
+
 - Geldbeträge als sichere Integer-Centwerte; Buchungen müssen atomar und wiederholbar sein.
 - Keine automatische Bankverbindung behaupten, solange keine verifizierte Integration existiert.
 - Sicherheitsregeln **serverseitig** prüfen, nicht nur in der Benutzeroberfläche.
