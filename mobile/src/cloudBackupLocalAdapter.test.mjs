@@ -106,6 +106,20 @@ test('restore rejects document hash tampering before opening the write path', as
   assert.equal(db.inserted.length, 0);
 });
 
+test('restore rejects invalid finance scope and owner metadata before staging files', async () => {
+  const bytes = Uint8Array.from([7, 8, 9]);
+  const { fs } = fileSystemFor(bytes);
+  const document = { id: 91, household_id: 7, name: 'synthetic.pdf', mime_type: 'application/pdf', document_type: 'receipt', relative_path: '7_1700000000000_abcdef.pdf', created_on: '2026-11-26', entry_id: 11 };
+  const snapshot = await createLocalCloudSnapshotAdapter({ db: sourceDb(document), fileSystem: fs, householdId: 7 }).create();
+  const db = restoreDb();
+  snapshot.settings.tables.entries[0].finance_scope = 'unknown';
+  await assert.rejects(() => createLocalCloudRestoreAdapter({ db, fileSystem: fs, householdId: 7 }).apply(snapshot, { explicitConfirmation: true }), /Finanzbereich/);
+  assert.equal(db.inserted.length, 0);
+  snapshot.settings.tables.entries[0].finance_scope = 'private';
+  snapshot.settings.tables.entries[0].owner_user_key = 'x'.repeat(121);
+  await assert.rejects(() => createLocalCloudRestoreAdapter({ db, fileSystem: fs, householdId: 7 }).preview(snapshot), /Besitzer/);
+});
+
 test('restore writes and verifies files before changing SQLite', async () => {
   const bytes = Uint8Array.from([4, 5, 6]);
   const { fs: sourceFs } = fileSystemFor(bytes);

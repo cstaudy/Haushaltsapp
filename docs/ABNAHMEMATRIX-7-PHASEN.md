@@ -942,3 +942,17 @@ Aktueller Gate-Stand: **1003/1003 Regression PASS**, Browser-Praxis **2/2 PASS**
   **0 vulnerabilities**, Diff-Check und Secret-Pattern-Scan **0
   Hochrisiko-Treffer**. Cloud-Aktivierung, Deployment und
   Produktivmigration bleiben ausgeschlossen.
+
+## Massgeblicher aktueller Nachtrag 01.12.2026 - Backup-Metadaten fail-closed
+
+- **PASS:** Der Restore weist `finance_scope` und `owner_user_key` aus einem
+  Snapshot vor Preview, Dateistaging und SQLite-Änderungen gegen die erlaubten
+  Werte und das bestehende Besitzerformat zurück. Ungültige Snapshot-Metadaten
+  werden damit fail-closed abgewiesen.
+- **NACHWEIS:** Gezielte Cloud-Backup-Adaptertests **5/5 PASS**; die zentrale
+  Regression **1052/1052 PASS** (638/638 Root CJS, 12/12 Root ESM, 20/20
+  Mobile CJS, 296/296 Mobile ESM, 86/86 Backend), PWA-Verpackung und
+  Browser-Praxis **2/2 PASS**.
+- **PLATTFORM/SICHERHEIT:** PWA-Version `19be29aa33aed0ea`, Android-
+  Debug-Build **BUILD SUCCESSFUL**. npm Audit **0 vulnerabilities**,
+  Diff-Check und Secret-Pattern-Scan **0 Hochrisiko-Treffer**.

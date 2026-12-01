@@ -663,3 +663,20 @@ npm Audit **0 vulnerabilities** und Secret-Pattern-Scan **0 Hochrisiko-Treffer**
   Deployment und Produktivmigration bleiben ausgeschlossen; der vollständige
   sichtbare Zwei-AVD-Folgefluss und iOS unter Windows bleiben offen bzw.
   `NOT_RUN`.
+
+## Massgeblicher aktueller Nachtrag 01.12.2026 - Backup-Metadaten fail-closed
+
+- **PASS:** Der lokale Restore validiert `finance_scope` und
+  `owner_user_key` aus dem Snapshot bereits bei Preview/Apply. Nicht erlaubte
+  Scope- oder Besitzerwerte werden vor Dateistaging und vor jeder SQLite-
+  Änderung zurückgewiesen; Legacy-Snapshots ohne diese optionalen Felder
+  behalten ihre sicheren Defaults.
+- **VERIFIKATION:** Cloud-Backup-Adaptertests **5/5 PASS**, Syntaxprüfung
+  **PASS**, zentrale Regression **1052/1052 PASS** (Root CJS 638, Root ESM
+  12, Mobile CJS 20, Mobile ESM 296, Backend 86), PWA-Verpackung und
+  Browser-Praxis **2/2 PASS**. PWA-Version `19be29aa33aed0ea`, Android-
+  Debug-Build **BUILD SUCCESSFUL**.
+- **SICHERHEIT/ABGRENZUNG:** npm Audit **0 vulnerabilities**, Diff-Check und
+  Secret-Pattern-Scan **0 Hochrisiko-Treffer**. Cloud-Defaults,
+  Deployment und Produktivmigration bleiben ausgeschlossen; Zwei-AVD-
+  Folgefluss und iOS unter Windows bleiben offen bzw. `NOT_RUN`.

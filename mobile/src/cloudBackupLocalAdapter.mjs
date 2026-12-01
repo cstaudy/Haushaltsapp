@@ -2,6 +2,8 @@ import { createCloudSnapshot, validateCloudSnapshot } from './cloudBackupSnapsho
 import { sha256 as nobleSha256 } from '@noble/hashes/sha2.js';
 
 const SAFE_PATH = /^[A-Za-z0-9][A-Za-z0-9._/-]{0,240}$/;
+const FINANCE_SCOPE = /^(private|shared)$/;
+const FINANCE_OWNER = /^[A-Za-z0-9._:-]{1,120}$/;
 const JSON_TABLES = Object.freeze([
   ['households', 'SELECT * FROM households WHERE id=?', true],
   ['categories', 'SELECT * FROM categories ORDER BY id', false],
@@ -170,7 +172,20 @@ export function createLocalCloudSnapshotAdapter({ db, fileSystem, householdId } 
     },
   });
 }
-function rows(snapshot) { validateCloudSnapshot(snapshot); const tables = snapshot.settings?.tables; if (!tables || typeof tables !== 'object') throw new Error('Cloud-Backup enthält keine vollständigen Tabellen'); return tables; }
+function rows(snapshot) {
+  validateCloudSnapshot(snapshot);
+  const tables = snapshot.settings?.tables;
+  if (!tables || typeof tables !== 'object') throw new Error('Cloud-Backup enthält keine vollständigen Tabellen');
+  for (const [table, records] of Object.entries(tables)) {
+    if (!Array.isArray(records)) continue;
+    for (const row of records) {
+      if (!row || typeof row !== 'object' || Array.isArray(row)) throw new Error(`Cloud-Backup-Tabelle ${table} enthält einen ungültigen Datensatz`);
+      if (row.finance_scope != null && !FINANCE_SCOPE.test(row.finance_scope)) throw new Error(`Ungültiger Finanzbereich in ${table}`);
+      if (row.owner_user_key != null && !FINANCE_OWNER.test(row.owner_user_key)) throw new Error(`Ungültiger Besitzer in ${table}`);
+    }
+  }
+  return tables;
+}
 
 export function createLocalCloudRestoreAdapter({ db, fileSystem, householdId } = {}) {
   const household = requireHousehold(householdId);
