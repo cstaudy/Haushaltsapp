@@ -12,7 +12,7 @@ function sourceDb(document) {
     households: [{ id: 7, name: 'Synthetischer Haushalt' }], categories: [{ id: 1, name: 'Test', parent_id: null }], merchants: [],
     entries: [{ id: 11, household_id: 7, kind: 'expense', merchant_id: null, amount_cents: 1234, booked_on: '2026-11-26', description: 'Synthetischer Beleg' }],
     allocations: [], budgets: [], financial_accounts: [{ id: 88, household_id: 7, name: 'Synthetik-Konto', balance_cents: 12345, as_of: '2026-11-26', bank_name: 'Synthetikbank', finance_scope: 'private', owner_user_key: 'user-a' }], recurring_costs: [{ id: 77, household_id: 7, name: 'Synthetisches Abo', amount_cents: 1299, day_of_month: 5, category_id: null, interval_months: 1, annual_extra_cents: 0, first_due_on: '2026-11-05', finance_scope: 'private', owner_user_key: 'user-a' }], loans: [{ id: 99, household_id: 7, name: 'Synthetischer Kredit', remaining_cents: 50000, monthly_payment_cents: 2500, day_of_month: 15, as_of: '2026-11-26', first_due_on: '2026-12-15', term_months: 24, annual_interest_percent: 3.5, start_date: '2026-01-15', finance_scope: 'private', owner_user_key: 'user-a' }], pets: [{ id: 66, household_id: 7, name: 'Synthetik-Hund', monthly_cents: 5000, quarterly_cents: 3000, yearly_cents: 12000, annual_extra_cents: 6000, created_on: '2026-11-26', finance_scope: 'private', owner_user_key: 'local-device' }], settings: [{ household_id: 7, detail: 'standard' }],
-    household_modules: [], joint_plan: [], joint_plan_budgets: [], savings_goals: [], savings_deposits: [], shopping_items: [{ id: 33, household_id: 7, name: 'Synthetische Milch', quantity: '2', estimated_cents: 399, purchased: 0, created_on: '2026-11-26' }], vehicle_plans: [{ id: 44, household_id: 7, name: 'Synthetik-Auto', vehicle_type: 'car', monthly_fuel_cents: 10000, annual_insurance_cents: 60000, annual_tax_cents: 12000, annual_maintenance_cents: 50000, created_on: '2026-11-26', finance_scope: 'private', owner_user_key: 'local-device' }], family_plans: [{ id: 55, household_id: 7, name: 'Synthetisches Kind', member_type: 'child', monthly_food_cents: 15000, monthly_care_cents: 5000, annual_education_cents: 24000, annual_health_cents: 12000, annual_activities_cents: 18000, created_on: '2026-11-26', finance_scope: 'private', owner_user_key: 'local-device' }], local_documents: [document],
+    household_modules: [], joint_plan: [], joint_plan_budgets: [], savings_goals: [{ id: 111, household_id: 7, name: 'Synthetische Rücklage', target_cents: 100000, opening_cents: 10000, monthly_plan_cents: 5000, target_date: '2027-12-31', created_on: '2026-11-26', finance_scope: 'private', owner_user_key: 'user-a' }], savings_deposits: [], shopping_items: [{ id: 33, household_id: 7, name: 'Synthetische Milch', quantity: '2', estimated_cents: 399, purchased: 0, created_on: '2026-11-26' }], vehicle_plans: [{ id: 44, household_id: 7, name: 'Synthetik-Auto', vehicle_type: 'car', monthly_fuel_cents: 10000, annual_insurance_cents: 60000, annual_tax_cents: 12000, annual_maintenance_cents: 50000, created_on: '2026-11-26', finance_scope: 'private', owner_user_key: 'local-device' }], family_plans: [{ id: 55, household_id: 7, name: 'Synthetisches Kind', member_type: 'child', monthly_food_cents: 15000, monthly_care_cents: 5000, annual_education_cents: 24000, annual_health_cents: 12000, annual_activities_cents: 18000, created_on: '2026-11-26', finance_scope: 'private', owner_user_key: 'local-device' }], local_documents: [document],
     booking_operation_keys: [], account_booking_links: [], account_transfers: [], account_balance_adjustments: [],
   };
   return {
@@ -68,6 +68,7 @@ test('snapshot and restore preserve document bytes, size and SHA-256 metadata', 
   assert.equal(snapshot.settings.tables.pets.length, 1);
   assert.equal(snapshot.settings.tables.financial_accounts[0].owner_user_key, 'user-a');
   assert.equal(snapshot.settings.tables.loans[0].owner_user_key, 'user-a');
+  assert.equal(snapshot.settings.tables.savings_goals[0].owner_user_key, 'user-a');
   assert.equal(snapshot.settings.tables.recurring_costs[0].owner_user_key, 'user-a');
 
   const restoredFiles = fileSystemFor(Uint8Array.from([9])).fs;
@@ -82,6 +83,7 @@ test('snapshot and restore preserve document bytes, size and SHA-256 metadata', 
   assert.ok(restoredDb.inserted.some(row => row.sql.startsWith('UPDATE recurring_costs SET finance_scope')));
   assert.ok(restoredDb.inserted.some(row => row.sql.startsWith('UPDATE financial_accounts SET finance_scope')));
   assert.ok(restoredDb.inserted.some(row => row.sql.startsWith('UPDATE loans SET finance_scope')));
+  assert.ok(restoredDb.inserted.some(row => row.sql.startsWith('UPDATE savings_goals SET finance_scope')));
   const restoredPath = `${restoredFiles.receiptsRoot}${document.relative_path}`;
   const restoredEncoded = await restoredFiles.readAsStringAsync(restoredPath, { encoding: 'base64' });
   assert.deepEqual(Uint8Array.from(Buffer.from(restoredEncoded, 'base64')), bytes);

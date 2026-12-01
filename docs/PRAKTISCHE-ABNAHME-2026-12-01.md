@@ -535,3 +535,18 @@ Der oben dokumentierte Scope-Nachweis für Konten und Kredite ist der aktuelle
 Stand dieses Abnahmetags: Gesamtregression **1048/1048 PASS**, PWA-Version
 `6686a20f33a6046c`, Browser **2/2 PASS**, Android **BUILD SUCCESSFUL**,
 npm Audit **0 vulnerabilities** und Secret-Pattern-Scan **0 Hochrisiko-Treffer**.
+
+## Maßgeblicher letzter Nachtrag – Sparziele und Einzahlungen
+
+- **PASS:** Sparziele, manuelle Einzahlungen, Kontoüberträge und Rücknahmen
+  prüfen jetzt ebenfalls `finance_scope` und `owner_user_key` in den lokalen
+  SQL-Lese- und Änderungsoperationen. Idempotenzschlüssel enthalten den
+  Finanzbereich und Besitzer.
+- **PASS:** Backup/Restore migriert und erhält die Scope-Felder von
+  `savings_goals`. Gezielte Sparziel-Idempotenztests **8/8 PASS**,
+  Strukturtests **17/17 PASS**, SQLite **1/1 PASS**, Backup **4/4 PASS**;
+  Gesamtregression **1049/1049 PASS**.
+- **PLATTFORM/SICHERHEIT:** PWA-Export **PASS**, Version
+  `de5a8a13cbb972ee`; Browser-Praxis **2/2 PASS**; Android-Debug-Build
+  **BUILD SUCCESSFUL**; npm Audit **0 vulnerabilities**; Secret-Pattern-Scan
+  **0 Hochrisiko-Treffer**.

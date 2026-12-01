@@ -174,24 +174,24 @@ async function ensureSavingsTables(){
   throw error;
  }
 }
-export async function listSavingsGoals(householdId){const db=await ensureSavingsTables();return db.getAllAsync("SELECT g.*,COALESCE((SELECT SUM(d.amount_cents) FROM savings_deposits d WHERE d.goal_id=g.id),0) deposited_cents FROM savings_goals g WHERE g.household_id=? ORDER BY g.id DESC",householdId)}
-export async function createSavingsGoalWithTargetDate(householdId,name,targetCents,openingCents,monthlyPlanCents,targetDate=null){if(!name?.trim()||name.trim().length>100||![targetCents,openingCents,monthlyPlanCents].every(n=>Number.isSafeInteger(n)&&n>=0)||(targetDate!==null&&!validReportDate(targetDate)))throw Error('Sparziel ungueltig');const db=await ensureSavingsTables();return db.runAsync("INSERT INTO savings_goals(household_id,name,target_cents,opening_cents,monthly_plan_cents,target_date,created_on) VALUES(?,?,?,?,?,?,date('now'))",householdId,name.trim(),targetCents,openingCents,monthlyPlanCents,targetDate)}
-export async function createSavingsGoal(householdId,name,targetCents,openingCents,monthlyPlanCents){if(!name?.trim()||name.trim().length>100||![targetCents,openingCents,monthlyPlanCents].every(n=>Number.isSafeInteger(n)&&n>=0))throw Error('Sparziel prüfen');const db=await ensureSavingsTables();return db.runAsync("INSERT INTO savings_goals(household_id,name,target_cents,opening_cents,monthly_plan_cents,created_on) VALUES(?,?,?,?,?,date('now'))",householdId,name.trim(),targetCents,openingCents,monthlyPlanCents)}
+export async function listSavingsGoals(householdId,financeScope='private',ownerUserKey='local-device'){if(!validHouseholdId(householdId)||!validFinanceScope(financeScope)||!validFinanceOwner(ownerUserKey))throw Error('Sparziel ungültig');const db=await ensureSavingsTables();const filter=scopedAccountWhere(financeScope,ownerUserKey);return db.getAllAsync(`SELECT g.*,COALESCE((SELECT SUM(d.amount_cents) FROM savings_deposits d WHERE d.goal_id=g.id),0) deposited_cents FROM savings_goals g WHERE g.household_id=? AND ${filter.sql.replaceAll('finance_scope','g.finance_scope').replaceAll('owner_user_key','g.owner_user_key')} ORDER BY g.id DESC`,householdId,...filter.args)}
+export async function createSavingsGoalWithTargetDate(householdId,name,targetCents,openingCents,monthlyPlanCents,targetDate=null,financeScope='private',ownerUserKey='local-device'){if(!validHouseholdId(householdId)||!validFinanceScope(financeScope)||!validFinanceOwner(ownerUserKey)||!name?.trim()||name.trim().length>100||![targetCents,openingCents,monthlyPlanCents].every(n=>Number.isSafeInteger(n)&&n>=0)||(targetDate!==null&&!validReportDate(targetDate)))throw Error('Sparziel ungueltig');const db=await ensureSavingsTables();return db.runAsync("INSERT INTO savings_goals(household_id,name,target_cents,opening_cents,monthly_plan_cents,target_date,created_on,finance_scope,owner_user_key) VALUES(?,?,?,?,?,?,date('now'),?,?)",householdId,name.trim(),targetCents,openingCents,monthlyPlanCents,targetDate,financeScope,ownerUserKey)}
+export async function createSavingsGoal(householdId,name,targetCents,openingCents,monthlyPlanCents,financeScope='private',ownerUserKey='local-device'){if(!validHouseholdId(householdId)||!validFinanceScope(financeScope)||!validFinanceOwner(ownerUserKey)||!name?.trim()||name.trim().length>100||![targetCents,openingCents,monthlyPlanCents].every(n=>Number.isSafeInteger(n)&&n>=0))throw Error('Sparziel prüfen');const db=await ensureSavingsTables();return db.runAsync("INSERT INTO savings_goals(household_id,name,target_cents,opening_cents,monthly_plan_cents,created_on,finance_scope,owner_user_key) VALUES(?,?,?,?,?,date('now'),?,?)",householdId,name.trim(),targetCents,openingCents,monthlyPlanCents,financeScope,ownerUserKey)}
 // Auch manuelle Sparzieleinzahlungen können mit einem stabilen Vorgangsschlüssel wiederholt werden.
 // Schlüssel und Einzahlung werden in derselben SQLite-Transaktion gespeichert.
-export async function addSavingsDeposit(householdId,goalId,amountCents,bookedOn,operationKey=null){
+export async function addSavingsDeposit(householdId,goalId,amountCents,bookedOn,operationKey=null,financeScope='private',ownerUserKey='local-device'){
  if(operationKey!==null&&!validOperationKey(operationKey))throw Error('Ungültiger Vorgangsschlüssel');
- if(!Number.isSafeInteger(householdId)||householdId<=0||!Number.isSafeInteger(goalId)||goalId<=0||!Number.isSafeInteger(amountCents)||amountCents<=0||!validReportDate(bookedOn))throw Error('Einzahlung prüfen');
+  if(!Number.isSafeInteger(householdId)||householdId<=0||!Number.isSafeInteger(goalId)||goalId<=0||!Number.isSafeInteger(amountCents)||amountCents<=0||!validReportDate(bookedOn)||!['private','shared'].includes(financeScope)||typeof ownerUserKey!=='string'||!/^[A-Za-z0-9._:-]{1,120}$/.test(ownerUserKey))throw Error('Einzahlung prüfen');
  const db=await ensureSavingsTables();
  if(operationKey)await ensureIdempotencyTable();
- const signature=bookingSignature([goalId,amountCents,bookedOn]);
+  const signature=bookingSignature([goalId,amountCents,bookedOn,financeScope,ownerUserKey]);
  let depositId;
  await db.withExclusiveTransactionAsync(async tx=>{
   if(operationKey){
    const existing=await existingOperation(tx,householdId,'savings_manual',operationKey,signature);
    if(existing!==null){depositId=existing;return}
   }
-  const goal=await tx.getFirstAsync('SELECT id FROM savings_goals WHERE id=? AND household_id=?',goalId,householdId);
+   const filter=financeScope==='shared'?{sql:'finance_scope=?',args:[financeScope]}:{sql:"finance_scope='private' AND (owner_user_key=? OR owner_user_key='local-device' OR owner_user_key IS NULL)",args:[ownerUserKey]};const goal=await tx.getFirstAsync(`SELECT id FROM savings_goals WHERE id=? AND household_id=? AND ${filter.sql}`,goalId,householdId,...filter.args);
   if(!goal)throw Error('Sparziel nicht gefunden');
   const deposit=await tx.runAsync('INSERT INTO savings_deposits(goal_id,amount_cents,booked_on) VALUES(?,?,?)',goalId,amountCents,bookedOn);
   depositId=deposit.lastInsertRowId;
@@ -199,31 +199,31 @@ export async function addSavingsDeposit(householdId,goalId,amountCents,bookedOn,
  });
  return depositId;
 }
-export async function listSavingsDeposits(householdId,goalId){const db=await ensureSavingsTables();return db.getAllAsync('SELECT d.* FROM savings_deposits d JOIN savings_goals g ON g.id=d.goal_id WHERE g.household_id=? AND g.id=? ORDER BY d.booked_on DESC,d.id DESC',householdId,goalId)}
+export async function listSavingsDeposits(householdId,goalId,financeScope='private',ownerUserKey='local-device'){if(!validFinanceScope(financeScope)||!validFinanceOwner(ownerUserKey))throw Error('Sparziel ungültig');const db=await ensureSavingsTables();const filter=scopedAccountWhere(financeScope,ownerUserKey);return db.getAllAsync(`SELECT d.* FROM savings_deposits d JOIN savings_goals g ON g.id=d.goal_id WHERE g.household_id=? AND g.id=? AND ${filter.sql.replaceAll('finance_scope','g.finance_scope').replaceAll('owner_user_key','g.owner_user_key')} ORDER BY d.booked_on DESC,d.id DESC`,householdId,goalId,...filter.args)}
 
 
 // Optionaler Transfer aus einem lokal geführten Konto in ein Sparziel.
 // Transaktion stellt sicher, dass Kontostand und Einzahlung nur gemeinsam geändert werden.
 // Optionaler stabiler Vorgangsschlüssel schützt Wiederholungen nach verlorenem Antwortsignal.
 // Ohne Schlüssel bleibt das alte Verhalten aus Kompatibilitätsgründen erhalten.
-export async function transferToSavingsGoal(householdId,accountId,goalId,amountCents,bookedOn,operationKey=null){
+export async function transferToSavingsGoal(householdId,accountId,goalId,amountCents,bookedOn,operationKey=null,financeScope='private',ownerUserKey='local-device'){
  if(operationKey!==null&&!validOperationKey(operationKey))throw Error('Ungültiger Vorgangsschlüssel');
- if(!Number.isSafeInteger(householdId)||householdId<=0||!Number.isSafeInteger(accountId)||accountId<=0||!Number.isSafeInteger(goalId)||goalId<=0||!Number.isSafeInteger(amountCents)||amountCents<=0||!validReportDate(bookedOn))throw Error('Übertrag prüfen');
+  if(!Number.isSafeInteger(householdId)||householdId<=0||!Number.isSafeInteger(accountId)||accountId<=0||!Number.isSafeInteger(goalId)||goalId<=0||!Number.isSafeInteger(amountCents)||amountCents<=0||!validReportDate(bookedOn)||!['private','shared'].includes(financeScope)||typeof ownerUserKey!=='string'||!/^[A-Za-z0-9._:-]{1,120}$/.test(ownerUserKey))throw Error('Übertrag prüfen');
  const db=await ensureSavingsTables();
  if(operationKey)await ensureIdempotencyTable();
- const signature=bookingSignature([accountId,goalId,amountCents,bookedOn]);
+  const signature=bookingSignature([accountId,goalId,amountCents,bookedOn,financeScope,ownerUserKey]);
  let depositId;
  await db.withExclusiveTransactionAsync(async tx=>{
   if(operationKey){
    const existing=await existingOperation(tx,householdId,'savings_transfer',operationKey,signature);
    if(existing!==null){depositId=existing;return}
   }
-  const account=await tx.getFirstAsync('SELECT id,balance_cents FROM financial_accounts WHERE id=? AND household_id=?',accountId,householdId);
-  const goal=await tx.getFirstAsync('SELECT id FROM savings_goals WHERE id=? AND household_id=?',goalId,householdId);
+   const filter=financeScope==='shared'?{sql:'finance_scope=?',args:[financeScope]}:{sql:"finance_scope='private' AND (owner_user_key=? OR owner_user_key='local-device' OR owner_user_key IS NULL)",args:[ownerUserKey]};const account=await tx.getFirstAsync(`SELECT id,balance_cents FROM financial_accounts WHERE id=? AND household_id=? AND ${filter.sql}`,accountId,householdId,...filter.args);
+   const goal=await tx.getFirstAsync(`SELECT id FROM savings_goals WHERE id=? AND household_id=? AND ${filter.sql}`,goalId,householdId,...filter.args);
   if(!account||!goal)throw Error('Konto oder Sparziel nicht gefunden');
   const nextBalance=checkedBalanceChange(account.balance_cents,amountCents,'out');
   if(nextBalance<0)throw Error('Übertrag würde das Quellkonto ins Minus bringen. Bitte Kontostand prüfen; Überziehung wird hier nicht automatisch erlaubt.');
-  const updated=await tx.runAsync('UPDATE financial_accounts SET balance_cents=balance_cents-?,as_of=? WHERE id=? AND household_id=? AND balance_cents>=?',amountCents,bookedOn,accountId,householdId,amountCents);
+   const updated=await tx.runAsync(`UPDATE financial_accounts SET balance_cents=balance_cents-?,as_of=? WHERE id=? AND household_id=? AND balance_cents>=? AND ${filter.sql}`,amountCents,bookedOn,accountId,householdId,amountCents,...filter.args);
   if(updated.changes!==1)throw Error('Kontostand konnte nicht aktualisiert werden');
   const deposit=await tx.runAsync('INSERT INTO savings_deposits(goal_id,amount_cents,booked_on,source_account_id) VALUES(?,?,?,?)',goalId,amountCents,bookedOn,accountId);
   depositId=deposit.lastInsertRowId;
@@ -233,24 +233,25 @@ export async function transferToSavingsGoal(householdId,accountId,goalId,amountC
 }
 
 // Nur vollständige Rücknahme; bei Kontoüberträgen wird der Betrag atomar zurückgebucht.
-export async function reverseSavingsDeposit(householdId,depositId){
+export async function reverseSavingsDeposit(householdId,depositId,financeScope='private',ownerUserKey='local-device'){
+  if(!validFinanceScope(financeScope)||!validFinanceOwner(ownerUserKey))throw Error('Sparziel ungültig');
  const db=await ensureSavingsTables();
  await db.withExclusiveTransactionAsync(async tx=>{
-  const d=await tx.getFirstAsync('SELECT d.id,d.amount_cents,d.source_account_id FROM savings_deposits d JOIN savings_goals g ON g.id=d.goal_id WHERE d.id=? AND g.household_id=?',depositId,householdId);
+   const filter=scopedAccountWhere(financeScope,ownerUserKey);const d=await tx.getFirstAsync(`SELECT d.id,d.amount_cents,d.source_account_id FROM savings_deposits d JOIN savings_goals g ON g.id=d.goal_id WHERE d.id=? AND g.household_id=? AND ${filter.sql.replaceAll('finance_scope','g.finance_scope').replaceAll('owner_user_key','g.owner_user_key')}`,depositId,householdId,...filter.args);
   if(!d)throw Error('Einzahlung nicht gefunden');
   if(d.source_account_id!=null){
-   const account=await tx.getFirstAsync('SELECT id FROM financial_accounts WHERE id=? AND household_id=?',d.source_account_id,householdId);
+    const account=await tx.getFirstAsync(`SELECT id FROM financial_accounts WHERE id=? AND household_id=? AND ${filter.sql}`,d.source_account_id,householdId,...filter.args);
    if(!account)throw Error('Quellkonto fehlt; Rücknahme nicht möglich');
-   const balance=await tx.getFirstAsync('SELECT balance_cents FROM financial_accounts WHERE id=? AND household_id=?',d.source_account_id,householdId);
+    const balance=await tx.getFirstAsync(`SELECT balance_cents FROM financial_accounts WHERE id=? AND household_id=? AND ${filter.sql}`,d.source_account_id,householdId,...filter.args);
    checkedBalanceChange(balance.balance_cents,d.amount_cents,'in');
-   await tx.runAsync('UPDATE financial_accounts SET balance_cents=balance_cents+? WHERE id=? AND household_id=?',d.amount_cents,d.source_account_id,householdId);
+    await tx.runAsync(`UPDATE financial_accounts SET balance_cents=balance_cents+? WHERE id=? AND household_id=? AND ${filter.sql}`,d.amount_cents,d.source_account_id,householdId,...filter.args);
   }
   const result=await tx.runAsync('DELETE FROM savings_deposits WHERE id=?',depositId);
   if(result.changes!==1)throw Error('Einzahlung konnte nicht zurückgenommen werden');
  });
 }
 
-export async function listAllSavingsDeposits(householdId){const db=await ensureSavingsTables();return db.getAllAsync("SELECT d.*,g.name goal_name,g.finance_scope,g.owner_user_key,a.name source_name FROM savings_deposits d JOIN savings_goals g ON g.id=d.goal_id LEFT JOIN financial_accounts a ON a.id=d.source_account_id WHERE g.household_id=? ORDER BY d.booked_on DESC,d.id DESC",householdId)}
+export async function listAllSavingsDeposits(householdId,financeScope='private',ownerUserKey='local-device'){if(!validFinanceScope(financeScope)||!validFinanceOwner(ownerUserKey))throw Error('Sparziel ungültig');const db=await ensureSavingsTables();const filter=scopedAccountWhere(financeScope,ownerUserKey);return db.getAllAsync(`SELECT d.*,g.name goal_name,g.finance_scope,g.owner_user_key,a.name source_name FROM savings_deposits d JOIN savings_goals g ON g.id=d.goal_id LEFT JOIN financial_accounts a ON a.id=d.source_account_id WHERE g.household_id=? AND ${filter.sql.replaceAll('finance_scope','g.finance_scope').replaceAll('owner_user_key','g.owner_user_key')} ORDER BY d.booked_on DESC,d.id DESC`,householdId,...filter.args)}
 
 
 // Dokument-Metadaten; Dateiinhalte werden im privaten App-Dateiverzeichnis gespeichert.

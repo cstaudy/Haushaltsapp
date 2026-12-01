@@ -821,3 +821,19 @@ Aktueller Gate-Stand: **1003/1003 Regression PASS**, Browser-Praxis **2/2 PASS**
   Cloud-Defaults, Deployment und Produktivmigration bleiben ausgeschlossen;
   der vollständige sichtbare Zwei-AVD-Folgefluss und iOS unter Windows
   bleiben offen bzw. `NOT_RUN`.
+
+## Maßgeblicher letzter Nachtrag 01.12.2026 – Sparziele gehärtet
+
+- **PASS:** Sparziele und Einzahlungen werden in Listen, manueller Erfassung,
+  Kontoübertrag und Rücknahme nach `finance_scope` und `owner_user_key`
+  getrennt. Idempotenzschlüssel binden Scope und Besitzer.
+- **PASS:** Snapshot-/Restore-Migration bewahrt die Scope-Felder von
+  `savings_goals`. Gezielte Sparziel-Idempotenztests **8/8 PASS**,
+  Strukturtests **17/17 PASS**, SQLite **1/1 PASS**, Backup **4/4 PASS**;
+  Gesamtregression **1049/1049 PASS**. PWA-Version
+  `de5a8a13cbb972ee`, Browser-Praxis **2/2 PASS**, Android-Debug-Build
+  **BUILD SUCCESSFUL**.
+- **SICHERHEIT/ABGRENZUNG:** npm Audit **0 vulnerabilities** und
+  Secret-Pattern-Scan **0 Hochrisiko-Treffer**. Cloud-Defaults, Deployment
+  und Produktivmigration bleiben ausgeschlossen; iOS unter Windows bleibt
+  `NOT_RUN`.
