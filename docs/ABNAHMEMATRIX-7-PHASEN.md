@@ -430,3 +430,6 @@ Aktueller Gate-Stand: **1003/1003 Regression PASS**, Browser-Praxis **2/2 PASS**
 - **PASS:** Der gezielte Accessibility-/Theme-Strukturtest besteht mit **5/5**;
   der zentrale Regression-Gate besteht mit **1015/1015 PASS**. Der PWA-Export
   wurde danach ebenfalls erfolgreich erzeugt.
+- **PASS:** Der isolierte Browser-Praxislauf besteht nach der Änderung erneut
+  mit **2/2 PASS**; synthetische Navigation, Finanzbuchung, Fixkosten, Planung,
+  Budget, Sparziel sowie Foto/PDF-Bestätigung wurden bedient.

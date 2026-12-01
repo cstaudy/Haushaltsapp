@@ -124,3 +124,7 @@ Einzel-AVD-Nachweise als erledigt markiert.
 - **PASS:** Der gezielte Accessibility-/Theme-Strukturtest besteht mit **5/5**;
   der zentrale Regression-Gate meldet **1015/1015 PASS**.
 - **PASS:** Der Expo-PWA-Export wurde nach der Änderung erfolgreich erzeugt.
+- **PASS:** Der isolierte Browser-Praxislauf wurde nach der Änderung mit dem
+  temporären Playwright-Runner wiederholt: **2/2 PASS**. Geprüft wurden
+  Navigation, Konto, Buchung, Fixkosten, Jahresplan, Budget, Sparziel sowie
+  synthetischer Foto/PDF-Import und Bestätigungszustände.
