@@ -2,7 +2,13 @@ import React,{useEffect,useState} from 'react';
 import {View,TextInput as NativeTextInput,Pressable as NativePressable} from 'react-native';
 import {ThemeText as Text,usePanelStyles} from './ThemeProvider';
 const stableId=value=>String(value||'action').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase()||'action';
-const childLabel=children=>{const first=React.Children.toArray(children)[0];const value=first?.props?.children;return typeof value==='string'?value:'action'};
+const childLabel = children => {
+  const collect = value => React.Children.toArray(value).flatMap(child => {
+    if (typeof child === 'string' || typeof child === 'number') return [String(child)];
+    return child?.props?.children ? collect(child.props.children) : [];
+  });
+  return collect(children).join(' ').replace(/\s+/g, ' ').trim() || 'action';
+};
 const TextInput=({testID,accessibilityLabel,placeholder,...props})=><NativeTextInput {...props} testID={testID||`shared-finance-input-${stableId(accessibilityLabel||placeholder)}`} accessibilityLabel={accessibilityLabel||placeholder}/>;
 const Pressable=({testID,accessibilityLabel,children,...props})=><NativePressable {...props} testID={testID||`shared-finance-action-${stableId(accessibilityLabel||childLabel(children))}`} accessibilityRole={props.accessibilityRole||'button'} accessibilityLabel={accessibilityLabel||childLabel(children)}>{children}</NativePressable>;
 const cents=s=>{const n=Number(String(s||'').replace(',','.'));return Number.isSafeInteger(Math.round(n*100))&&n>0?Math.round(n*100):0};

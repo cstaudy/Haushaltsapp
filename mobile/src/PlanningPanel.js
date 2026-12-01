@@ -7,7 +7,14 @@ import { recurringPlanDueInMonth } from './financeContext.mjs';
 
 const euro = cents => (cents / 100).toLocaleString('de-DE', { style: 'currency', currency: 'EUR' });
 const stableId = value => String(value || 'action').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'action';
-const Pressable = ({ testID, accessibilityLabel, children, ...props }) => <NativePressable {...props} testID={testID || `planning-action-${stableId(accessibilityLabel || (typeof children?.props?.children === 'string' ? children.props.children : 'action'))}`} accessibilityRole={props.accessibilityRole || 'button'} accessibilityLabel={accessibilityLabel || (typeof children?.props?.children === 'string' ? children.props.children : undefined)}>{children}</NativePressable>;
+const childLabel = children => {
+  const collect = value => React.Children.toArray(value).flatMap(child => {
+    if (typeof child === 'string' || typeof child === 'number') return [String(child)];
+    return child?.props?.children ? collect(child.props.children) : [];
+  });
+  return collect(children).join(' ').replace(/\s+/g, ' ').trim() || 'action';
+};
+const Pressable = ({ testID, accessibilityLabel, children, ...props }) => <NativePressable {...props} testID={testID || `planning-action-${stableId(accessibilityLabel || childLabel(children))}`} accessibilityRole={props.accessibilityRole || 'button'} accessibilityLabel={accessibilityLabel || childLabel(children)}>{children}</NativePressable>;
 const cents = value => {
   const normalized = String(value || '').trim().replace(',', '.');
   if (!/^\d+(\.\d{1,2})?$/.test(normalized)) return 0;

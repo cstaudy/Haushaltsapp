@@ -62,3 +62,16 @@ Einzel-AVD-Nachweise als erledigt markiert.
   `node scripts/run-full-regression.cjs` meldet danach **1011/1011 PASS**.
 - **PASS:** `npm.cmd run pwa:build` erzeugt den Expo-Webexport erfolgreich; npm
   Audit (inklusive `--omit=dev`) meldet **0 vulnerabilities**.
+
+## Nachtrag – dynamische Accessibility-Labels der mobilen App
+
+- **PASS:** Die gemeinsamen `Pressable`-Wrapper in `App.js`, Cloud-Backup,
+  Planung, gemeinsamer Finanzansicht und Spracheingabe lesen verschachtelte
+  und dynamische JSX-Texte rekursiv aus. Wechselnde Button-Texte werden dadurch
+  nicht mehr pauschal als `action` angekündigt; explizite Labels behalten Vorrang.
+- **PASS:** `scripts/mobile-ui-structure.test.cjs` prüft die rekursive
+  Textauflösung und den sicheren Fallback statisch; der aktuelle zentrale
+  Gate-Lauf beträgt **1012/1012 PASS**.
+- **PASS:** Syntaxprüfung, `git diff --check`, Secret-Scan und Expo-PWA-Export
+  bleiben erfolgreich. Der offene Zwei-AVD-Nachweis und iOS unter Windows
+  bleiben unverändert **BLOCKED/NOT_RUN**.

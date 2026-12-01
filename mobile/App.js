@@ -30,7 +30,13 @@ import {buildFinanceSummary} from './src/financeContext.mjs';
 import UiIcon from './src/UiIcon';
 const stableId=value=>String(value||'field').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase()||'field';
 import {ACCENT_OPTIONS,APPEARANCE_OPTIONS} from './src/designSystem.mjs';
-const childLabel=children=>{const first=Array.isArray(children)?children[0]:children;const value=first?.props?.children;return typeof value==='string'?value:'action'};
+const childLabel = children => {
+  const collect = value => React.Children.toArray(value).flatMap(child => {
+    if (typeof child === 'string' || typeof child === 'number') return [String(child)];
+    return child?.props?.children ? collect(child.props.children) : [];
+  });
+  return collect(children).join(' ').replace(/\s+/g, ' ').trim() || 'action';
+};
 const TextInput=({testID,accessibilityLabel,placeholder,...props})=><NativeTextInput {...props} testID={testID||`app-input-${stableId(accessibilityLabel||placeholder)}`} accessibilityLabel={accessibilityLabel||placeholder}/>;
 const Pressable=({testID,accessibilityLabel,children,...props})=><NativePressable {...props} testID={testID||`app-action-${stableId(accessibilityLabel||childLabel(children))}`} accessibilityRole={props.accessibilityRole||'button'} accessibilityLabel={accessibilityLabel||childLabel(children)}>{children}</NativePressable>;
 const eur=c=>(c/100).toLocaleString('de-AT',{style:'currency',currency:'EUR'});

@@ -368,3 +368,16 @@ Aktueller Gate-Stand: **1003/1003 Regression PASS**, Browser-Praxis **2/2 PASS**
 - **PASS:** Expo-Webexport und npm Audit (inklusive Produktionssicht) bleiben
   erfolgreich; der vollständige Zwei-AVD-Nachweis und iOS bleiben unverändert
   offen.
+
+## Aktueller Nachtrag 01.12.2026 – dynamische Accessibility-Labels
+
+- **PASS:** Die gemeinsamen mobilen `Pressable`-Wrapper in der Haupt-App,
+  Cloud-Backup, Planung, gemeinsamer Finanzansicht und Spracheingabe extrahieren
+  verschachtelte und dynamische JSX-Texte rekursiv. Explizite Accessibility-Labels
+  bleiben vorrangig.
+- **PASS:** `scripts/mobile-ui-structure.test.cjs` schützt diese Struktur;
+  `node scripts/run-full-regression.cjs` meldet **1012/1012 PASS**.
+- **PASS:** Expo-PWA-Export, Syntaxprüfung, Diff-Check und Secret-Scan sind
+  erfolgreich.
+- **OFFEN:** Der vollständige sichtbare Zwei-AVD-Nachweis sowie iOS/Apple-
+  Toolchain und echte deutsche Audioaufnahme bleiben **BLOCKED/NOT_RUN**.

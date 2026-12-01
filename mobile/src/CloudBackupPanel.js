@@ -4,7 +4,13 @@ import { ThemeText as Text, usePanelStyles } from './ThemeProvider';
 import { isCloudBackupEnabled } from './cloudBackupConfig.mjs';
 
 const stableId = value => String(value || 'action').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'action';
-const childLabel = children => { const first = Array.isArray(children) ? children[0] : children; const value = first?.props?.children; return typeof value === 'string' ? value : 'action'; };
+const childLabel = children => {
+  const collect = value => React.Children.toArray(value).flatMap(child => {
+    if (typeof child === 'string' || typeof child === 'number') return [String(child)];
+    return child?.props?.children ? collect(child.props.children) : [];
+  });
+  return collect(children).join(' ').replace(/\s+/g, ' ').trim() || 'action';
+};
 const Pressable = ({ testID, accessibilityLabel, children, ...props }) => <NativePressable {...props} testID={testID || `cloud-action-${stableId(accessibilityLabel || childLabel(children))}`} accessibilityRole={props.accessibilityRole || 'button'} accessibilityLabel={accessibilityLabel || childLabel(children)}>{children}</NativePressable>;
 const TextInput = ({ testID, accessibilityLabel, placeholder, ...props }) => <NativeTextInput {...props} testID={testID || `cloud-input-${stableId(accessibilityLabel || placeholder)}`} accessibilityLabel={accessibilityLabel || placeholder} />;
 
