@@ -52,6 +52,22 @@ aktualisierten Aufnahme, Baseline und dokumentierten Abnahme erfolgen.
 Diese offenen Punkte werden nicht durch Backend-, Browser- oder
 Einzel-AVD-Nachweise als erledigt markiert.
 
+## Aktueller Nachtrag 01.12.2026 – Dateisignatur vor Dokumentkopie
+
+- **PASS:** Lokale PDF-, JPEG- und PNG-Importe werden vor dem Kopieren anhand
+  ihrer tatsächlichen Byte-Signatur gegen den deklarierten MIME-Typ geprüft.
+  Leere, unbekannte oder widersprüchliche Inhalte werden fail-closed abgelehnt;
+  es werden keine Finanzbuchung und keine lokale Dokumentkopie angelegt.
+- **PASS:** `mobile/src/documentSignature.test.mjs` prüft gültige Signaturen,
+  leere Daten, MIME-Spoofing und nicht unterstützte Typen. Der zentrale
+  Regression-Gate meldet **1021/1021 PASS** (Root CJS 622, Root ESM 12,
+  Mobile CJS 20, Mobile ESM 290, Backend 77).
+- **PASS:** Expo-PWA-Export und Browserpraxis (**2/2 PASS**) wurden danach
+  erneut ausgeführt; Secret-Scan und `git diff --check` bleiben ausstehend bis
+  zum Commit und werden unmittelbar davor wiederholt.
+- **OFFEN:** Kamera-/Picker-Hardware, iOS und der vollständige Zwei-AVD-
+  Nachweis bleiben unverändert **NOT_RUN/BLOCKED**.
+
 ## Aktueller Nachtrag 01.12.2026 – benannte mobile Eingabefelder
 
 - **PASS:** Die bisher namenlosen numerischen und Notizfelder in der echten

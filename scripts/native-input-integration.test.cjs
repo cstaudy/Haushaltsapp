@@ -36,6 +36,17 @@ test('receipt OCR is native, local-only, and confirmation-gated by the app flow'
   assert.match(app, /sha256File/);
 });
 
+test('document imports verify file signatures before local copy', () => {
+  const signature = read('mobile/src/documentSignature.mjs');
+  const app = read('mobile/App.js');
+  assert.match(signature, /application\/pdf/);
+  assert.match(signature, /image\/jpeg/);
+  assert.match(signature, /image\/png/);
+  assert.match(signature, /assertDocumentSignature/);
+  assert.match(app, /assertDocumentSignature\(new Uint8Array\(await source\.file\.slice\(0,16\)\.arrayBuffer\(\)\),mime\)/);
+  assert.match(app, /assertDocumentSignature\(Uint8Array\.from\(binary/);
+});
+
 test('document metadata persists OCR state without exposing file bytes or secrets', () => {
   const db = read('mobile/src/database.js');
   assert.match(db, /ocr_status/);

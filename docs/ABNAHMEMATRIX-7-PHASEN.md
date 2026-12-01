@@ -382,6 +382,20 @@ Aktueller Gate-Stand: **1003/1003 Regression PASS**, Browser-Praxis **2/2 PASS**
 - **OFFEN:** Der vollständige sichtbare Zwei-AVD-Nachweis sowie iOS/Apple-
   Toolchain und echte deutsche Audioaufnahme bleiben **BLOCKED/NOT_RUN**.
 
+## Aktueller Nachtrag 01.12.2026 - Dateisignatur vor Dokumentkopie
+
+- **PASS:** `mobile/src/documentSignature.mjs` prüft PDF-, JPEG- und
+  PNG-Signaturen aus den tatsächlichen Dateibytes und vergleicht sie mit dem
+  deklarierten MIME-Typ. Der lokale Import kopiert erst nach erfolgreicher
+  Prüfung; unbekannte, leere oder manipulierte Inhalte werden fail-closed
+  abgelehnt.
+- **PASS:** Die neuen Byte-Tests prüfen gültige Formate und MIME-Spoofing.
+  `node scripts/run-full-regression.cjs` meldet **1021/1021 PASS** (Root CJS
+  622, Root ESM 12, Mobile CJS 20, Mobile ESM 290, Backend 77). PWA-Export und
+  Browserpraxis **2/2 PASS** wurden nach der Änderung wiederholt.
+- **OFFEN:** Echte Kamera-/Picker-Hardware, iOS/Apple-Toolchain und der
+  vollständige sichtbare Zwei-AVD-Folgefluss bleiben **NOT_RUN/BLOCKED**.
+
 ## Aktueller Nachtrag 01.12.2026 - benannte mobile Eingabefelder
 
 - **PASS:** Numerische, datumsbezogene und Notizfelder ohne Placeholder in der

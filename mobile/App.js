@@ -20,6 +20,7 @@ import {createAuthenticatedCloudBackupController} from './src/cloudBackupControl
 import {createLocalCloudSnapshotAdapter,createLocalCloudRestoreAdapter} from './src/cloudBackupLocalAdapter.mjs';
 import {createSecureCloudFileSystem} from './src/cloudBackupFileSystem.mjs';
 import {sha256File,sha256Blob} from './src/documentHash.mjs';
+import {assertDocumentSignature} from './src/documentSignature.mjs';
 import {createWebDocumentUrl,deleteWebDocument,getWebDocument,getWebDocumentInfo,listWebDocumentNames,putWebDocument,webDocumentUri} from './src/webDocumentStore.mjs';
 import {getDb,resetDbConnection,initDatabase,migrateV02,saveExpense,saveIncome,upsertBudget,getPeriodReport,getExpenseComparison,getPeriodReportForScope,getExpenseComparisonForScope,getDetailLevel,setDetailLevel,listFinancialAccounts,addFinancialAccount,listRecurringCosts,addRecurringCost,listLoans,addLoan,updateFinancialAccount,updateRecurringCost,updateLoan,listCategories,addCategory,renameCategory,listEnabledModules,setModuleEnabled,setModuleOrder,resetModulePreferences,ensureLoanDetails,saveLoanDetails,getJointPlan,saveJointContributions,saveJointBudget,deleteJointBudget,listSavingsGoals,createSavingsGoal,addSavingsDeposit,transferToSavingsGoal,reverseSavingsDeposit,listAllSavingsDeposits,listLocalDocuments,addLocalDocument,addLocalDocumentWithMetadata,deleteLocalDocument,listReceiptExpenses,saveExpenseWithReceipt,listBookingJournal,voidBooking,saveAccountLinkedBooking,listAccountBookingLinks,voidAccountLinkedBooking,transferBetweenAccounts,listAccountTransfers,reverseAccountTransfer,listBalanceAdjustments,listPlanningEntries,listPets,ensureDemoHousehold,ensureSyntheticMultiMonthHousehold} from './src/database';
 import {ThemeProvider,ThemeText as AppText,useStyles,useTheme} from './src/ThemeProvider';
@@ -55,9 +56,18 @@ const pickWebFile=source=>new Promise((resolve,reject)=>{
 });
 const localFileInfo=async uri=>{if(Platform.OS!=='web')return FileSystem.getInfoAsync(uri,{size:true});const info=await getWebDocumentInfo(webFileName(uri));return info?{exists:true,size:info.size,isDirectory:false}:{exists:false};};
 const storeLocalFile=async(source,filename)=>{
-  if(Platform.OS==='web')return {uri:await putWebDocument(filename,source.file),size:source.file.size};
+  if(Platform.OS==='web'){
+    const mime=source.mimeType||source.file?.type;
+    assertDocumentSignature(new Uint8Array(await source.file.slice(0,16).arrayBuffer()),mime);
+    return {uri:await putWebDocument(filename,source.file),size:source.file.size};
+  }
   const folder=FileSystem.documentDirectory+'receipts/'; const destination=folder+filename;
-  await FileSystem.makeDirectoryAsync(folder,{intermediates:true}); validateReceiptSize((await FileSystem.getInfoAsync(source.uri)).size); await FileSystem.copyAsync({from:source.uri,to:destination}); return {uri:destination,size:(await FileSystem.getInfoAsync(destination,{size:true})).size};
+  await FileSystem.makeDirectoryAsync(folder,{intermediates:true});
+  validateReceiptSize((await FileSystem.getInfoAsync(source.uri,{size:true})).size);
+  const encoded=await FileSystem.readAsStringAsync(source.uri,{encoding:'base64'});
+  const binary=atob(encoded.slice(0,32));
+  assertDocumentSignature(Uint8Array.from(binary,character=>character.charCodeAt(0)),source.mimeType);
+  await FileSystem.copyAsync({from:source.uri,to:destination}); return {uri:destination,size:(await FileSystem.getInfoAsync(destination,{size:true})).size};
 };
 const removeLocalFile=async uri=>Platform.OS==='web'?deleteWebDocument(webFileName(uri)):FileSystem.deleteAsync(uri,{idempotent:true});
 function SafeAreaView({children,style}){
