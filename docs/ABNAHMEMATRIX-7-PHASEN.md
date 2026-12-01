@@ -636,3 +636,13 @@ Aktueller Gate-Stand: **1003/1003 Regression PASS**, Browser-Praxis **2/2 PASS**
   bestehen mit **1029/1029 PASS** (Root CJS 627, Root ESM 12, Mobile CJS 20,
   Mobile ESM 291, Backend 79). Expo-PWA-Export PASS, Version
   `a6ca61dca180e571`.
+
+## Maßgeblicher aktueller Nachtrag 01.12.2026 – UUIDs für mobile Freigabe-Requests
+
+- **PASS:** `SharedFinancePanel` nutzt für neue und korrigierte gemeinsame
+  Buchungen `expo-crypto`-UUIDs als Idempotenzschlüssel. Die frühere
+  `Math.random()`-Konstruktion ist entfernt; der UI-Strukturtest schützt diese
+  Vorgabe gegen eine Wiedereinführung.
+- **PASS:** Gesamtregression **1029/1029**, Browser-Praxis **2/2** und
+  isolierter Zwei-Nutzer-Transport **8/8**; Expo-PWA-Export PASS, Version
+  `49dd2d17b88a537b`.

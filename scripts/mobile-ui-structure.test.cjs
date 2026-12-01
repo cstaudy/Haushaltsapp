@@ -103,4 +103,6 @@ test('mobile shared-finance panel renders the server-authoritative settlement', 
   assert.match(sharedFinance, /summaryData\.bookings/);
   assert.doesNotMatch(sharedFinance, /api\.listHouseholdEntries\(householdId\)/);
   assert.match(sharedFinance, /approved_by/);
+  assert.match(sharedFinance, /Crypto\.randomUUID\(\)/);
+  assert.doesNotMatch(sharedFinance, /Math\.random\(\)/);
 });

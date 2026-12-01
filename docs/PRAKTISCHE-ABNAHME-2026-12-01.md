@@ -338,3 +338,14 @@ Einzel-AVD-Nachweise als erledigt markiert.
   bestehen mit **1029/1029 PASS** (Root CJS 627, Root ESM 12, Mobile CJS 20,
   Mobile ESM 291, Backend 79). Der Expo-PWA-Export ist PASS, Version
   `a6ca61dca180e571`.
+
+## Nachtrag – UUIDs für mobile Freigabe-Requests
+
+- **PASS:** `SharedFinancePanel` erzeugt Create- und Korrektur-Requests jetzt
+  mit `expo-crypto`-UUIDs statt mit `Math.random()`-Fragmenten. Dadurch bleiben
+  Idempotenzschlüssel auch bei zeitgleichen lokalen Aktionen eindeutig und
+  nicht vorhersehbar.
+- **PASS:** Der UI-Strukturtest verbietet die frühere `Math.random()`-Erzeugung;
+  Gesamtregression **1029/1029 PASS**, Browser-Praxis **2/2 PASS** und der
+  isolierte Zwei-Nutzer-Transport **8/8 PASS**. Expo-PWA-Export PASS, Version
+  `49dd2d17b88a537b`.
