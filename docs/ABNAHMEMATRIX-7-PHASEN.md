@@ -859,3 +859,19 @@ Aktueller Gate-Stand: **1003/1003 Regression PASS**, Browser-Praxis **2/2 PASS**
   Cloud-Aktivierung, kein Deployment und keine
   Produktivmigration; sichtbarer Zwei-AVD-Folgefluss und iOS unter Windows
   bleiben offen bzw. `NOT_RUN`.
+
+## Massgeblicher aktueller Nachtrag 01.12.2026 - Planungsszenarien und Planungsplaene gehaertet
+
+- **PASS:** Fahrzeug- und Familienplaene erzwingen `finance_scope` und
+  `owner_user_key` auch bei Bearbeitung und Entfernung. Zukunftsszenarien und
+  die lokale Planungsliste sind bei Lesen und Anlage scope-getrennt.
+- **PASS:** Backup/Restore migriert und bewahrt die Scope-Felder von
+  `future_scenarios`. Gezielte Tests **31/31 PASS**; zentrale Regression
+  **1051/1051 PASS** (638/638 Root CJS, 12/12 Root ESM, 20/20 Mobile CJS,
+  295/295 Mobile ESM, 86/86 Backend).
+- **PLATTFORM:** PWA-Version `3c14a7d75fe479e7`, Browser-Praxis **2/2 PASS**,
+  Android-Debug-Build **BUILD SUCCESSFUL**.
+- **ABGRENZUNG:** npm Audit **0 vulnerabilities**, Diff-Check und
+  Secret-Pattern-Scan **0 Hochrisiko-Treffer**. Keine Cloud-Aktivierung, kein
+  Deployment und keine Produktivmigration; sichtbarer Zwei-AVD-Folgefluss und
+  iOS unter Windows bleiben offen bzw. `NOT_RUN`.

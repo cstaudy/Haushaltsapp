@@ -576,3 +576,20 @@ npm Audit **0 vulnerabilities** und Secret-Pattern-Scan **0 Hochrisiko-Treffer**
   Deployment und Produktivmigration bleiben ausgeschlossen. Der vollstaendige
   sichtbare Zwei-AVD-Folgefluss und iOS unter Windows bleiben offen bzw.
   `NOT_RUN`.
+
+## Massgeblicher aktueller Nachtrag 01.12.2026 - Planungsszenarien und Planungsplaene gehaertet
+
+- **PASS:** Fahrzeug- und Familienplaene erzwingen `finance_scope` und
+  `owner_user_key` jetzt auch bei Bearbeitung und Entfernung. Zukunftsszenarien
+  und die lokale Planungsliste verwenden denselben Scope bei Lesen und Anlage;
+  fremde private Datensaetze bleiben fail-closed.
+- **PASS:** Backup/Restore migriert und bewahrt die Scope-Felder von
+  `future_scenarios`. Gezielte Guard-, Struktur-, SQLite- und Backup-Tests
+  bestehen **31/31 PASS**; die Gesamtregression meldet **1051/1051 PASS**
+  (Root CJS 638, Root ESM 12, Mobile CJS 20, Mobile ESM 295, Backend 86).
+- **PLATTFORM:** Expo-PWA-Export **PASS**, Version `3c14a7d75fe479e7`;
+  Browser-Praxis **2/2 PASS**; Android-Debug-Build **BUILD SUCCESSFUL**.
+- **SICHERHEIT/ABGRENZUNG:** npm Audit **0 vulnerabilities**, Diff-Check und
+  Secret-Pattern-Scan **0 Hochrisiko-Treffer**; Cloud-Defaults, Deployment
+  und Produktivmigration bleiben ausgeschlossen. Zwei-AVD-Folgefluss und iOS
+  unter Windows bleiben offen bzw. `NOT_RUN`.

@@ -47,12 +47,12 @@ export default function VehiclePlanningPanel({ householdId, financeScope = 'priv
   async function save() {
     const values = { name, vehicleType, monthlyFuelCents: parseCents(monthlyFuel), annualInsuranceCents: parseCents(annualInsurance), annualTaxCents: parseCents(annualTax), annualMaintenanceCents: parseCents(annualMaintenance) };
     if ([values.monthlyFuelCents, values.annualInsuranceCents, values.annualTaxCents, values.annualMaintenanceCents].some(value => value === null)) return setIssue('Bitte in jedem Kostenfeld einen gültigen Betrag eingeben oder 0 eintragen.');
-    try { if (editingId) await updateVehiclePlan(householdId, editingId, values); else await addVehiclePlan(householdId, { ...values, financeScope, ownerUserKey }); resetForm(); await refresh(); } catch (error) { setIssue(error.message || 'Fahrzeugplan konnte nicht gespeichert werden.'); }
+    try { if (editingId) await updateVehiclePlan(householdId, editingId, { ...values, financeScope, ownerUserKey }); else await addVehiclePlan(householdId, { ...values, financeScope, ownerUserKey }); resetForm(); await refresh(); } catch (error) { setIssue(error.message || 'Fahrzeugplan konnte nicht gespeichert werden.'); }
   }
   function confirmDelete(vehicle) {
     Alert.alert('Fahrzeugplan entfernen', `„${vehicle.name}“ und seine Planwerte entfernen? Bereits erfasste Buchungen bleiben unverändert.`, [
       { text: 'Abbrechen', style: 'cancel' },
-      { text: 'Entfernen', style: 'destructive', onPress: async () => { try { await deleteVehiclePlan(householdId, vehicle.id); if (editingId === vehicle.id) resetForm(); await refresh(); } catch (error) { setIssue(error.message || 'Fahrzeugplan konnte nicht entfernt werden.'); } } },
+      { text: 'Entfernen', style: 'destructive', onPress: async () => { try { await deleteVehiclePlan(householdId, vehicle.id, financeScope, ownerUserKey); if (editingId === vehicle.id) resetForm(); await refresh(); } catch (error) { setIssue(error.message || 'Fahrzeugplan konnte nicht entfernt werden.'); } } },
     ]);
   }
 

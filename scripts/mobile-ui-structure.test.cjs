@@ -155,9 +155,11 @@ test('vehicle planning exposes scoped cost reserves and explicit deletion', () =
   assert.match(vehicle, /listVehiclePlans/);
   assert.match(vehicle, /summarizeVehiclePlans/);
   assert.match(vehicle, /Alert\.alert\('Fahrzeugplan entfernen'/);
+  assert.match(vehicle, /updateVehiclePlan\(householdId, editingId, \{ \.\.\.values, financeScope, ownerUserKey \}\)/);
+  assert.match(vehicle, /deleteVehiclePlan\(householdId, vehicle\.id, financeScope, ownerUserKey\)/);
   assert.match(rules, /monthlyReserveCents/);
   assert.match(database, /CREATE TABLE IF NOT EXISTS vehicle_plans/);
-  assert.match(database, /export async function updateVehiclePlan/);
+  assert.match(database, /export async function updateVehiclePlan\(householdId,id,[\s\S]*financeScope='private',ownerUserKey='local-device'/);
 });
 
 test('family planning exposes scoped cost reserves and explicit deletion', () => {
@@ -169,9 +171,11 @@ test('family planning exposes scoped cost reserves and explicit deletion', () =>
   assert.match(family, /listFamilyPlans/);
   assert.match(family, /summarizeFamilyPlans/);
   assert.match(family, /Alert\.alert\('Familienplan entfernen'/);
+  assert.match(family, /updateFamilyPlan\(householdId, editingId, \{ \.\.\.values, financeScope, ownerUserKey \}\)/);
+  assert.match(family, /deleteFamilyPlan\(householdId, member\.id, financeScope, ownerUserKey\)/);
   assert.match(rules, /monthlyReserveCents/);
   assert.match(database, /CREATE TABLE IF NOT EXISTS family_plans/);
-  assert.match(database, /export async function updateFamilyPlan/);
+  assert.match(database, /export async function updateFamilyPlan\(householdId,id,[\s\S]*financeScope='private',ownerUserKey='local-device'/);
 });
 
 test('pet planning enforces scope, supports editing and confirms deletion', () => {
@@ -184,6 +188,17 @@ test('pet planning enforces scope, supports editing and confirms deletion', () =
   assert.match(planning, /Alert\.alert\('Haustierplan entfernen\?/);
   assert.match(database, /export async function updatePet/);
   assert.match(database, /owner_user_key=\? OR owner_user_key='local-device'/);
+});
+
+test('planning scenarios and entries enforce finance scope', () => {
+  const planning = fs.readFileSync(path.join(__dirname, '../mobile/src/PlanningPanel.js'), 'utf8');
+  const database = fs.readFileSync(path.join(__dirname, '../mobile/src/database.js'), 'utf8');
+  assert.match(planning, /listFutureScenarios\(householdId, financeScope, ownerUserKey\)/);
+  assert.match(planning, /listPlanningEntries\(householdId, financeScope, ownerUserKey\)/);
+  assert.match(planning, /financeScope, ownerUserKey \}\)/);
+  assert.match(database, /export async function listFutureScenarios\(householdId,financeScope='private',ownerUserKey='local-device'\)/);
+  assert.match(database, /export async function createFutureScenario\(householdId,[\s\S]*financeScope='private',ownerUserKey='local-device'/);
+  assert.match(database, /CREATE TABLE IF NOT EXISTS future_scenarios/);
 });
 
 test('recurring costs and subscriptions enforce scope and explicit deletion', () => {

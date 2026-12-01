@@ -60,7 +60,7 @@ export default function PlanningPanel({ householdId, financeScope = 'private', o
   async function refresh() {
     if (!householdId) return;
     try {
-      const [nextPlans, nextPets, nextScenarios, nextEntries] = await Promise.all([listRecurringPlans(householdId, financeScope, ownerUserKey), listPets(householdId, financeScope, ownerUserKey), listFutureScenarios(householdId), listPlanningEntries(householdId)]);
+      const [nextPlans, nextPets, nextScenarios, nextEntries] = await Promise.all([listRecurringPlans(householdId, financeScope, ownerUserKey), listPets(householdId, financeScope, ownerUserKey), listFutureScenarios(householdId, financeScope, ownerUserKey), listPlanningEntries(householdId, financeScope, ownerUserKey)]);
       const visible = row => {
         const rowScope = row?.finance_scope || row?.scope || null;
         if (financeScope === 'shared') return rowScope === 'shared' || rowScope === 'private_shared_funds';
@@ -96,7 +96,7 @@ export default function PlanningPanel({ householdId, financeScope = 'private', o
   function cancelEditPet() { setEditingPet(null); setPetName(''); setPetMonthly(''); setPetQuarterly(''); setPetYearly(''); setPetExtra(''); setOpenForm(null); }
   function confirmDeletePet(pet) { Alert.alert('Haustierplan entfernen?', `Der Plan für „${pet.name}“ wird lokal aus diesem Finanzbereich entfernt.`, [{ text: 'Abbrechen', style: 'cancel' }, { text: 'Entfernen', style: 'destructive', onPress: async () => { try { await deletePet(householdId, pet.id, financeScope, ownerUserKey); if (editingPet?.id === pet.id) cancelEditPet(); await refresh(); } catch (error) { Alert.alert('Haustierplanung', error.message); } } }]); }
   async function saveScenario() {
-    try { await createFutureScenario(householdId, { name: scenarioName, monthlyIncomeCents: cents(scenarioIncome), monthlyExpenseCents: cents(scenarioExpense), monthlyReserveCents: cents(scenarioReserve), months: Number(scenarioMonths) || 0 }); setScenarioName(''); await refresh(); } catch (error) { Alert.alert('Zukunftsrechner', error.message); }
+    try { await createFutureScenario(householdId, { name: scenarioName, monthlyIncomeCents: cents(scenarioIncome), monthlyExpenseCents: cents(scenarioExpense), monthlyReserveCents: cents(scenarioReserve), months: Number(scenarioMonths) || 0, financeScope, ownerUserKey }); setScenarioName(''); await refresh(); } catch (error) { Alert.alert('Zukunftsrechner', error.message); }
   }
 
   return <View style={styles.root}>

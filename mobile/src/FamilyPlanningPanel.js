@@ -47,10 +47,10 @@ export default function FamilyPlanningPanel({ householdId, financeScope = 'priva
   async function save() {
     const values = { name, memberType, monthlyFoodCents: parseCents(monthlyFood), monthlyCareCents: parseCents(monthlyCare), annualEducationCents: parseCents(annualEducation), annualHealthCents: parseCents(annualHealth), annualActivitiesCents: parseCents(annualActivities) };
     if ([values.monthlyFoodCents, values.monthlyCareCents, values.annualEducationCents, values.annualHealthCents, values.annualActivitiesCents].some(value => value === null)) return setIssue('Bitte in jedem Kostenfeld einen gültigen Betrag eingeben oder 0 eintragen.');
-    try { if (editingId) await updateFamilyPlan(householdId, editingId, values); else await addFamilyPlan(householdId, { ...values, financeScope, ownerUserKey }); resetForm(); await refresh(); } catch (error) { setIssue(error.message || 'Familienplan konnte nicht gespeichert werden.'); }
+    try { if (editingId) await updateFamilyPlan(householdId, editingId, { ...values, financeScope, ownerUserKey }); else await addFamilyPlan(householdId, { ...values, financeScope, ownerUserKey }); resetForm(); await refresh(); } catch (error) { setIssue(error.message || 'Familienplan konnte nicht gespeichert werden.'); }
   }
   function confirmDelete(member) {
-    Alert.alert('Familienplan entfernen', `„${member.name}“ und seine Planwerte entfernen? Bereits erfasste Buchungen bleiben unverändert.`, [{ text: 'Abbrechen', style: 'cancel' }, { text: 'Entfernen', style: 'destructive', onPress: async () => { try { await deleteFamilyPlan(householdId, member.id); if (editingId === member.id) resetForm(); await refresh(); } catch (error) { setIssue(error.message || 'Familienplan konnte nicht entfernt werden.'); } } }]);
+    Alert.alert('Familienplan entfernen', `„${member.name}“ und seine Planwerte entfernen? Bereits erfasste Buchungen bleiben unverändert.`, [{ text: 'Abbrechen', style: 'cancel' }, { text: 'Entfernen', style: 'destructive', onPress: async () => { try { await deleteFamilyPlan(householdId, member.id, financeScope, ownerUserKey); if (editingId === member.id) resetForm(); await refresh(); } catch (error) { setIssue(error.message || 'Familienplan konnte nicht entfernt werden.'); } } }]);
   }
 
   return <View style={styles.root}>
