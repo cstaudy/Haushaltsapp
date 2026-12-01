@@ -402,3 +402,14 @@ Einzel-AVD-Nachweise als erledigt markiert.
 - **SICHERHEIT:** Der CORS-Test lässt `PUT` nur für den exakt passenden
   `/households/:id/joint-plan`-Pfad zu; `PUT` auf anderen Endpunkten bleibt im
   Preflight mit 405 gesperrt.
+
+## Nachtrag – Gemeinsame Einnahmen aus dem zentralen Erfassungsflow
+
+- **PASS:** Der Bereich „Erfassen“ blockiert gemeinsame Einnahmen nicht mehr.
+  Der Erfassungsentwurf übergibt Typ, Betrag, Beschreibung und Kategorie an
+  den autoritativen gemeinsamen Finanzbereich; dieser übernimmt die Angaben
+  sichtbar in die Einnahme-/Ausgabe-Auswahl vor der ausdrücklichen Speicherung
+  und Freigabe.
+- **PASS:** Der mobile Strukturtest prüft die Weitergabe von `kind` und die
+  Entwurfsübernahme; die Gesamtregression besteht mit **1038/1038 PASS**.
+  Expo-PWA-Export PASS, Version `02d70bc9c4db475e`.

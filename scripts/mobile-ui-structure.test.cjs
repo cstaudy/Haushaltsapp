@@ -121,3 +121,11 @@ test('mobile shared planning panel exposes versioned shared contributions and bu
   assert.match(apiSource, /getSharedPlan/);
   assert.match(apiSource, /saveSharedPlan/);
 });
+
+test('shared capture forwards income drafts to the authoritative finance panel', () => {
+  assert.doesNotMatch(app, /Gemeinsame Einnahmen sind .*noch nicht vorgesehen/);
+  assert.match(app, /kind:entryType/);
+  const sharedFinance = fs.readFileSync(path.join(__dirname, '../mobile/src/SharedFinancePanel.js'), 'utf8');
+  assert.match(sharedFinance, /draft\.kind==='income'/);
+  assert.match(sharedHouseholds, /draft=\{draft\}/);
+});

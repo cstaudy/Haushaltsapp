@@ -131,8 +131,7 @@ async function saveEntry(){
   if(!cents)return Alert.alert('Betrag prüfen','Bitte einen positiven Euro-Betrag eingeben.');
   if(!validIsoDate(entryDate))return Alert.alert('Datum prüfen','Bitte ein gültiges Datum im Format JJJJ-MM-TT eingeben.');
   if(entryScope==='shared'){
-    if(entryType!=='expense')return Alert.alert('Gemeinsam erfassen','Gemeinsame Einnahmen sind in diesem Testformular noch nicht vorgesehen.');
-    setSharedDraft({amount,merchant:merchant?.name||search.trim()||description.trim()||'Ausgabe',category:categories.find(x=>x.id===category)?.name||''});
+    setSharedDraft({amount,kind:entryType,merchant:merchant?.name||search.trim()||description.trim()||(entryType==='income'?'Einnahme':'Ausgabe'),category:categories.find(x=>x.id===category)?.name||''});
     navigate('shared');
     return;
   }

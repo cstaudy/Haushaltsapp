@@ -693,3 +693,13 @@ Aktueller Gate-Stand: **1003/1003 Regression PASS**, Browser-Praxis **2/2 PASS**
 - **SICHERHEIT:** Die CORS-Allowlist erweitert `PUT` ausschließlich für den
   konkreten Joint-Plan-Pfad. Ein fremder `PUT`-Preflight bleibt 405; der
   Browser-Origin-Test besteht im Gesamtgate.
+
+## Maßgeblicher aktueller Nachtrag 01.12.2026 – Erfassung gemeinsamer Einnahmen
+
+- **PASS:** Der zentrale Erfassungsflow leitet gemeinsame Einnahmen nicht mehr
+  in eine veraltete Fehlermeldung. Typ, Betrag, Beschreibung und Kategorie
+  werden als Entwurf an den autoritativen Shared-Finance-Bereich übergeben und
+  dort vor Speicherung/Freigabe vorausgefüllt.
+- **PASS:** Der mobile Integrationsstrukturtest schützt die Weitergabe und
+  Entwurfsübernahme; Gesamtregression **1038/1038 PASS**, Expo-PWA-Export PASS,
+  Version `02d70bc9c4db475e`.
