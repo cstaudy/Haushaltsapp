@@ -956,3 +956,20 @@ Aktueller Gate-Stand: **1003/1003 Regression PASS**, Browser-Praxis **2/2 PASS**
 - **PLATTFORM/SICHERHEIT:** PWA-Version `19be29aa33aed0ea`, Android-
   Debug-Build **BUILD SUCCESSFUL**. npm Audit **0 vulnerabilities**,
   Diff-Check und Secret-Pattern-Scan **0 Hochrisiko-Treffer**.
+
+## Massgeblicher aktueller Nachtrag 01.12.2026 - Zwei-AVD-UI-Nachweis erneut versucht
+
+- **NACHWEIS:** `node scripts/run-two-user-isolated-test.cjs` besteht weiterhin
+  mit **11/11 PASS** im rein synthetischen In-Memory-Backend. Das ist kein
+  Ersatz für die sichtbare native Bedienung.
+- **NATIVE UI:** Der aktuelle Lauf von `node scripts/run-two-avd-native-ui.cjs`
+  meldet **0 PASS, 5 BLOCKED, 3 NOT_RUN**. `emulator-5554` ist als `device`
+  verbunden und die App ist installiert; `emulator-5556` ist nicht vorhanden.
+  Auf dem ersten AVD fehlte im aktuellen Accessibility-Zustand der Selektor
+  `Mehr`, daher wurden die abhängigen Schritte nicht als bestanden gewertet.
+- **BLOCKER:** Mehrere nicht-destruktive Starts des vorhandenen zweiten API-35-
+  AVDs ohne `-wipe-data` scheiterten am Emulator-Lock mit Fehler 5
+  (`emu-last-feature-flags.protobuf.lock`), sowohl im Standard- als auch im
+  isolierten Emulator-Home. Es wurden keine App-, Emulator- oder Datenbankdaten
+  gelöscht; Konflikt, Offline-Replay, Löschsynchronisierung, Rechteentzug und
+  Haushaltstrennung bleiben **BLOCKED/NOT_RUN**.

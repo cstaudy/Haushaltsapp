@@ -680,3 +680,18 @@ npm Audit **0 vulnerabilities** und Secret-Pattern-Scan **0 Hochrisiko-Treffer**
   Secret-Pattern-Scan **0 Hochrisiko-Treffer**. Cloud-Defaults,
   Deployment und Produktivmigration bleiben ausgeschlossen; Zwei-AVD-
   Folgefluss und iOS unter Windows bleiben offen bzw. `NOT_RUN`.
+
+## Massgeblicher aktueller Nachtrag 01.12.2026 - Zwei-AVD-UI-Nachweis erneut versucht
+
+- **FACHLICH:** Der isolierte synthetische Vertrag `node scripts/run-two-user-isolated-test.cjs`
+  besteht weiterhin mit **11/11 PASS**. Er verwendet eine In-Memory-Datenbank
+  und keine Cloud-Zugangsdaten.
+- **NATIVE:** Der aktuelle native Runner meldet **0 PASS, 5 BLOCKED, 3 NOT_RUN**:
+  `emulator-5554` ist online und die APK installiert, `emulator-5556` fehlt;
+  auf dem ersten AVD war `Mehr` im aktuellen Accessibility-Zustand nicht
+  auffindbar. Die Folgeflüsse wurden deshalb nicht künstlich hochgestuft.
+- **UMGEBUNG:** Nicht-destruktive Starts von `HaushaltsappCryptoApi35Fresh2`
+  auf Port 5556 ohne Snapshot-Speicherung und ohne `-wipe-data` scheiterten
+  am Emulator-Lock (Fehler 5). Auch ein isoliertes Emulator-Home änderte den
+  Zustand nicht. Keine App-, Emulator- oder Datenbankdaten wurden gelöscht;
+  iOS unter Windows bleibt `NOT_RUN`.
