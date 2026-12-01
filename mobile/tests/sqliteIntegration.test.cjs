@@ -218,6 +218,8 @@ test('SQLite: posting validation, rollback, journal void and account guard',asyn
   const scopedReportB=await db.getPeriodReport(householdId,'custom',date,date,'private','user-b');
   assert.equal(scopedReportA.totals.find(row=>row.kind==='expense')?.cents,1100);
   assert.equal(scopedReportB.totals.find(row=>row.kind==='expense')?.cents||0,0);
+  const nextDate=new Date(Date.parse(`${date}T00:00:00Z`)+86400000).toISOString().slice(0,10);
+  await db.saveExpense({householdId,amountCents:500,date:nextDate,description:'Folgetag nicht im Vergleich',allocations:[{categoryId,amountCents:500}],financeScope:'private',ownerUserKey:'user-a'});
   const scopedComparison=await db.getExpenseComparison(householdId,date,date,'equal','private','user-a');
   assert.equal(scopedComparison.current.cents,1100);
   await db.upsertBudget({householdId,categoryId,period:'month',amountCents:7000,financeScope:'private',ownerUserKey:'user-a'});

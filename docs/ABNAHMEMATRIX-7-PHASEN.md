@@ -903,3 +903,14 @@ Aktueller Gate-Stand: **1003/1003 Regression PASS**, Browser-Praxis **2/2 PASS**
 - **PLATTFORM:** PWA-Export **PASS**, Version `cb7421bf604af425`.
   npm Audit, Secret-Scan und Diff-Check sind PASS; Cloud-Aktivierung,
   Deployment und Produktivmigration bleiben ausgeschlossen.
+
+## Massgeblicher aktueller Nachtrag 01.12.2026 - Vergleichszeiträume korrigiert
+
+- **PASS:** Die scope-sichere Vergleichsauswertung reicht das Ende des
+  ausgewählten Zeitraums nun inklusiv an die Report-API weiter. Ein
+  synthetischer Folgetag wird dadurch nicht mehr mitgezählt.
+- **NACHWEIS:** SQLite-Folgetag-Regression, Syntax-/Strukturprüfung und
+  zentrale Regression **1051/1051 PASS**; Browser-Praxis **2/2 PASS**.
+- **PLATTFORM:** Aktualisierter PWA-Export **PASS**, Version
+  `f42699b40ace7816`; Android-Build und die übrigen Sicherheitsnachweise
+  bleiben Bestandteil des aktuellen Gates.

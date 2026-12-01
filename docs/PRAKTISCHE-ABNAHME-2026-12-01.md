@@ -623,3 +623,14 @@ npm Audit **0 vulnerabilities** und Secret-Pattern-Scan **0 Hochrisiko-Treffer**
 - **PLATTFORM:** Aktualisierter Expo-PWA-Export **PASS**, Version
   `cb7421bf604af425`. Cloud-Aktivierung, Deployment und
   Produktivmigration bleiben ausgeschlossen.
+
+## Massgeblicher aktueller Nachtrag 01.12.2026 - Vergleichszeiträume korrigiert
+
+- **PASS:** `getExpenseComparisonForScope` übergibt das Ende eines
+  Vergleichszeitraums jetzt inklusiv an die Report-API. Ein synthetischer
+  Folgetag wird nicht mehr versehentlich in den aktuellen Vergleich
+  einbezogen; Monats- und Tagesvergleiche bleiben centgenau.
+- **VERIFIKATION:** SQLite-Folgetag-Regression, Syntaxprüfung,
+  Strukturprüfung und zentrale Regression **1051/1051 PASS**. Browser-Praxis
+  **2/2 PASS**; der aktualisierte Expo-PWA-Export ist **PASS**, Version
+  `f42699b40ace7816`.
