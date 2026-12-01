@@ -277,7 +277,9 @@ async function selectSyntheticHousehold(driver) {
             if (!(await driver.tap('shared-action-daten-aktualisieren', 'Haushaltsdaten nach transientem Ladefehler aktualisieren'))) return false;
           }
         }
-        return Boolean(await driver.waitFor('shared-input-geschaft-beschreibung', Math.min(timeoutMs, 12000)));
+        const formVisible = Boolean(await driver.waitFor('shared-input-geschaft-beschreibung', Math.min(timeoutMs, 12000)));
+        if (!formVisible) driver.record('wait', 'Haushaltsbuchungsformular nach Haushaltsauswahl sichtbar', 'Buchungsformular nicht sichtbar', 'NOT_RUN', {selector: 'shared-input-geschaft-beschreibung'});
+        return formVisible;
       }
     }
     if (attempt < 9 && !(await driver.scrollOnce())) break;
@@ -316,7 +318,7 @@ async function openShared(driver) {
 async function establishSession(driver, person) {
   if (!(await openShared(driver))) return false;
   const login = `shared-action-synthetisch-als-testperson-${person}-anmelden`;
-  if (process.env.NATIVE_UI_FORCE_REAUTH === '1' && !(await driver.find(login)) && await driver.find('Gemeinsamer Haushalt (Test)')) {
+  if (process.env.NATIVE_UI_FORCE_REAUTH === '1' && !(await driver.find(login)) && await driver.find('shared-action-daten-aktualisieren')) {
     if (!(await driver.tap('shared-action-nur-dieses-gerat-abmelden', 'Bestehende synthetische Sitzung sicher abmelden'))) return false;
     if (!(await openShared(driver))) return false;
     if (!(await driver.waitFor(login, timeoutMs))) {
@@ -326,7 +328,7 @@ async function establishSession(driver, person) {
   }
   if (await driver.find(login)) {
     if (!(await driver.tap(login, `Synthetische Testperson ${person} anmelden`))) return false;
-  } else if (!(await driver.find('Gemeinsamer Haushalt (Test)'))) {
+  } else if (!(await driver.find('shared-action-daten-aktualisieren'))) {
     if (!(await driver.tap('shared-action-synthetisch-anmelden-lokaler-test', `Synthetische Testperson ${person} anmelden`))) return false;
   } else {
     driver.record('session', `Autorisierte synthetische Sitzung für Testperson ${person}`, 'Bestehende autorisierte Sitzung wiederverwendet', 'PASS', {person, reused: true});
@@ -370,6 +372,7 @@ async function runScenario(scenario, byRole) {
     ok = ok && await selectSyntheticHousehold(drivers.owner);
     const offlineLabel = `UI-Offline-Replay-${Date.now()}`;
     ok = ok && await queueOfflineHouseholdBooking(drivers.owner, offlineLabel, '17.34');
+    ok = ok && await drivers.owner.scrollToTop();
     ok = ok && await drivers.owner.tap('shared-action-jetzt-synchronisieren', 'Vorgemerkte Offline-Buchung nach Wiederverbindung synchronisieren');
     ok = ok && await drivers.owner.waitAndDismissAlertMessage('Synchronisierung', 'Synchronisierungsbestaetigung schliessen');
     ok = ok && await drivers.owner.assert(offlineLabel, 'Offline-Buchung nach Wiederverbindung sichtbar');

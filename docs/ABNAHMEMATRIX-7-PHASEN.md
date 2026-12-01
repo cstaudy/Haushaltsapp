@@ -1092,3 +1092,20 @@ Aktueller Gate-Stand: **1003/1003 Regression PASS**, Browser-Praxis **2/2 PASS**
   **14/14 PASS**, zentrale Regression **1053/1053 PASS**, Diff-Check und
   Secret-Pattern-Scan **0 Hochrisiko-Treffer**. Es wurden keine App-, AVD-
   oder Datenbankdaten geloescht; iOS unter Windows bleibt **NOT_RUN**.
+
+## Massgeblicher aktueller Nachtrag 01.12.2026 - Native Offline-Replay bestanden
+
+- **PASS:** Das isolierte Szenario `offline-replay` besteht auf
+  `emulator-5554` mit **1/1 PASS**. Mit synthetischer Testperson 1 wurde eine
+  synthetische Haushaltsbuchung ohne API-Reverse lokal vorgemerkt, nach der
+  Wiederverbindung synchronisiert, bestaetigt und anschliessend wieder in der
+  sichtbaren Haushaltsliste gefunden.
+- **FIX:** Der Runner setzt Betrag vor Beschreibung, bestaetigt den sichtbaren
+  nativen Textwert, schliesst die Tastatur, erkennt authentifizierte Sitzungen
+  nur noch ueber echte Aktions-Selektoren und scrollt vor der Replay-Aktion
+  deterministisch an den Synchronisierungsbutton. Der statische Text-/State-
+  Mismatch ist damit fuer diesen reproduzierbaren Ablauf behoben.
+- **ABGRENZUNG:** Dies ist ein Owner-Teilnachweis auf einem AVD. Der
+  vollstaendige Zwei-AVD-Lauf fuer Konflikt, Loeschsynchronisierung,
+  Rechteentzug und Haushaltstrennung bleibt wegen `emulator-5556`
+  **BLOCKED/NOT_RUN**; iOS unter Windows bleibt **NOT_RUN**.
