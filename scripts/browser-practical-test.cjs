@@ -140,6 +140,9 @@ async function testPublicDemo(page, base) {
 
   await page.locator('[data-tab="entries"]').click();
   await waitForText(page, /Dein Geld im Überblick|Buchungen im Monat/, 'Finanzbereich fehlt');
+  const monthText = await page.locator('body').innerText();
+  const selectedMonth = monthText.match(/Monatsplan bearbeiten · (\d{4}-\d{2})/)?.[1];
+  assert.match(selectedMonth || '', /^\d{4}-(0[1-9]|1[0-2])$/, 'Angezeigter Testmonat fehlt');
   await page.locator('[data-action="quick-entry"]').click();
   const entry = page.locator('#edit-form');
   await entry.locator('input[name="label"]').fill('Browser-Testausgabe');
@@ -147,7 +150,7 @@ async function testPublicDemo(page, base) {
   await entry.locator('select[name="category"]').selectOption({ index: 0 });
   await entry.locator('select[name="scope"]').selectOption('private');
   await entry.locator('select[name="kind"]').selectOption('expense');
-  await entry.locator('input[name="date"]').fill('2026-11-28');
+  await entry.locator('input[name="date"]').fill(`${selectedMonth}-28`);
   await entry.locator('button[type="submit"]').click();
   await waitForText(page, /Browser-Testausgabe/, 'Öffentliche Demo-Buchung wurde nicht angezeigt');
 

@@ -1621,3 +1621,32 @@ Sicherheits- und Plattformstatus:
 WebKit/Safari-Risiken bleiben ausdrücklich dokumentiert: Web Locks sind vorhanden, aber der aktuelle Recovery-Sink bleibt bei fehlender Lock-API fail-closed; IndexedDB ist same-origin und transaktionsbasiert; Speicherquoten und Persistenz werden nur best effort angefragt. Der spätere Host muss HTTPS sowie COOP/COEP für SQLite-WASM liefern. Quellen: [Apple Safari Web Apps](https://developer.apple.com/library/archive/documentation/AppleApplications/Reference/SafariWebContent/ConfiguringWebApplications/ConfiguringWebApplications.html), [WebKit Storage Policy](https://webkit.org/blog/14403/updates-to-storage-policy/), [WebKit Safari 15.4 Web Locks](https://webkit.org/blog/12445/new-webkit-features-in-safari-15-4/), [MDN IndexedDB](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API/Using_IndexedDB).
 
 Nächste kleine Stufe: autorisierten HTTPS-Host mit den erforderlichen WASM-Headern bereitstellen und genau einen echten iPhone-Safari-Durchlauf mit ausschließlich synthetischen Daten dokumentieren. Keine öffentliche Freigabe, keine produktive Cloud-Aktivierung und kein Merge nach `main`.
+
+## Übergabenachtrag 01.12.2026 – Qualitäts-, Ordnungs- und Verständlichkeitsprüfung
+
+Die tatsächliche App wurde vor der persönlichen Smartphone-Abnahme gezielt auf Struktur, Sichtbarkeit und Alltagssprache geprüft. Die fünf Hauptbereiche `Start`, `Finanzen`, `Erfassen`, `Planung` und `Mehr` bleiben die einzige Hauptnavigation. Zusätzliche Werkzeuge und Einstellungen sind in `Mehr` gruppiert; der Finanzkontext wird dort und in `Darstellung` nicht mehr unnötig wiederholt.
+
+Umgesetzt und geprüft:
+
+- `mobile/App.js`: doppelte Kontextzeile in `Mehr`/`Darstellung` entfernt; die klare Trennung zwischen privaten und gemeinsamen Finanzbereichen bleibt in den fachlichen Ansichten erhalten; die Meldung zur noch nicht verfügbaren Bankanbindung wurde in verständliche deutsche Alltagssprache überführt.
+- `mobile/src/ProfilePanel.js`: sichtbare Ersatzschreibweisen wie `Persoenliches`/`Fuer` durch natürliche deutsche Texte ersetzt.
+- `mobile/src/database.js`: ein leerer, bereits angelegter synthetischer Haushalt wird sicher vervollständigt. Bestehende Daten werden nur gelesen und nicht gelöscht; eine befüllte oder nicht-synthetische Datenbasis wird nicht neu besät.
+- `docs/ui-screenshots/qualitaetspruefung-2026-12-01.html`: aktuelle Galerie mit vorhandenen Android- und Browseraufnahmen sowie den geprüften Darstellungszuständen.
+
+Testergebnisse:
+
+- **PASS:** `node scripts/run-full-regression.cjs` — Root CJS **613/613**, Root ESM **12/12**, Mobile CJS **20/20**, Mobile ESM **286/286**, Backend **77/77**, gesamt **1008/1008 PASS**.
+- **PASS:** `npm.cmd --prefix mobile run pwa:build` — aktuelle PWA in `mobile/dist`, Build-Version `ccf5f431b6a118dc`.
+- **PASS:** `node scripts/actual-pwa.test.cjs`, `node scripts/check-pwa.cjs`, Syntaxprüfungen, `git diff --check`, Secret-Pattern-Scan und Android-Debug-Kompilierung.
+- **PASS:** Live-PWA-Prüfung in lokalem Edge-Browser: Startseite, `Mehr`, `Darstellung`, natürliche Profiltexte, Hell-/Dunkel-/Systemauswahl und SQLite-WASM-Start. Dies ist kein iPhone- oder Safari-Nachweis.
+- **PASS:** Der synthetische Android-/Browser-Testbestand und die bestehende Galerie enthalten Mehrmonats-, Finanz-, Erfassungs-, Planungs-, Dokument- und gemeinsame Haushaltsansichten. Die Testdaten sind ausschließlich synthetisch.
+- **HISTORISCHER MANUELLER NACHWEIS:** Microsoft Edge **13 PASS, 0 FAIL, 1 NOT_RUN**; der NOT_RUN-Fall betrifft die Quota-/Transaktionssimulation im Browser. Echte Browserabsturz-, Quota- und Mehrtabtests sind weiterhin nicht nachgewiesen.
+- **HISTORISCHE GRENZEN:** Expo-/Hermes-/Android-/iOS-Tests des IndexedDB-Sink-Arbeitspakets waren **NOT_RUN**; produktive Speicheroptimierung ist nicht nachgewiesen. Der historische Node-Lauf **332/332 PASS** bleibt als Verlauf dokumentiert.
+- **NOT_RUN:** Echtes Android-Smartphone und echtes iPhone; Safari-Home-Screen, Offline-Neustart, persistente Buchung, Dokumentimport, Speicherquote, Browserabsturz und Mehrtab; produktive Web-Verschlüsselung, produktive Backup-/Recovery-Optimierung und plattformübergreifende Synchronisierung.
+- **BLOCKED:** Argon2id. Produktionsfreigabe: **nein**.
+
+APK-Hinweis: Die vorhandene signierte Test-APK bleibt unverändert, weil die geschützten Release-Keystore-Zugangsdaten in der aktuellen Prozessumgebung nicht vorliegen. Der Android-Debug-Build wurde nur zur Quell-/Kompilierungsprüfung mit dem Projekt-Debugschlüssel erzeugt und nicht als Update oder Auslieferungsartefakt verwendet. Dadurch bleibt die bestehende Signaturkette geschützt.
+
+Sicherheitsgrenzen: keine produktive Exportintegration, keine Änderung an AES-GCM/SHA-256/AAD/Nonce/Backupformat, keine neuen Abhängigkeiten, keine echten Finanzdaten, kein Deployment und kein Merge nach `main`. PR #43 bleibt offen und Draft.
+
+Nächste kleinste Stufe: geschützten Release-Keystore ausschließlich über den lokalen Secret-Store bereitstellen, daraus die aktuelle APK reproduzierbar signieren und auf einem echten Android-Gerät als Update prüfen; danach den bereits laufenden privaten HTTPS-PWA-Host auf einem echten iPhone abnehmen.

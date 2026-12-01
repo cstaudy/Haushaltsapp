@@ -450,8 +450,20 @@ export async function ensureSyntheticMultiMonthHousehold(){
  await ensurePlanningTables();
  await db.withExclusiveTransactionAsync(async tx=>{
   const found=await tx.getFirstAsync("SELECT id FROM households WHERE name='Synthetik · Mehrmonats-Haushalt' ORDER BY id LIMIT 1");
-  if(found){id=found.id;return}
-  const h=await tx.runAsync("INSERT INTO households(name) VALUES('Synthetik · Mehrmonats-Haushalt')");id=h.lastInsertRowId;
+  if(found){
+   id=found.id;
+   // Keep existing user data untouched. A previous interrupted demo setup may
+   // have left only the household row; in that case complete the fixture once.
+   const existing=await tx.getFirstAsync(`SELECT
+     (SELECT COUNT(*) FROM financial_accounts WHERE household_id=?) AS accounts,
+     (SELECT COUNT(*) FROM entries WHERE household_id=?) AS entries,
+     (SELECT COUNT(*) FROM recurring_costs WHERE household_id=?) AS recurring,
+     (SELECT COUNT(*) FROM loans WHERE household_id=?) AS loans,
+     (SELECT COUNT(*) FROM savings_goals WHERE household_id=?) AS savings`,id,id,id,id,id);
+   if(Object.values(existing||{}).some(value=>Number(value)>0))return;
+  }else{
+   const h=await tx.runAsync("INSERT INTO households(name) VALUES('Synthetik · Mehrmonats-Haushalt')");id=h.lastInsertRowId;
+  }
   await tx.execAsync("CREATE TABLE IF NOT EXISTS savings_goals(id INTEGER PRIMARY KEY,household_id INTEGER NOT NULL,name TEXT NOT NULL,target_cents INTEGER NOT NULL DEFAULT 0,opening_cents INTEGER NOT NULL DEFAULT 0,monthly_plan_cents INTEGER NOT NULL DEFAULT 0,target_date TEXT,created_on TEXT NOT NULL);CREATE TABLE IF NOT EXISTS savings_deposits(id INTEGER PRIMARY KEY,goal_id INTEGER NOT NULL,amount_cents INTEGER NOT NULL,booked_on TEXT NOT NULL,source_account_id INTEGER)");
   const categories=await tx.getAllAsync("SELECT id,name FROM categories WHERE name IN ('Lebensmittel','Wohnen','Mobilität','Haustiere','Abonnements','Sparen & Rücklagen','Kredite & Raten')");
   const categoryId=Object.fromEntries(categories.map(row=>[row.name,row.id]));
