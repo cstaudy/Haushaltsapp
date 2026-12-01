@@ -1,0 +1,46 @@
+# Praktische Abnahme – 01.12.2026
+
+Dieser Nachtrag bewertet ausschließlich den aktuellen Checkout auf
+`integration/complete-haushaltsapp-consolidation`. Es wurden nur synthetische
+Daten verwendet; Cloud-Default, Deployment, Produktivmigration und `main`
+bleiben ausgeschlossen.
+
+## Aktuelle Gates
+
+- `node scripts/run-full-regression.cjs`: **1010/1010 PASS** inklusive des neuen visuellen Gates (Root CJS 615, Root ESM 12, Mobile CJS 20, Mobile ESM 286, Backend 77).
+- `node scripts/browser-practical-test.cjs` mit dem vorhandenen lokalen Playwright-Runner: **2/2 PASS**.
+- `node scripts/android-ui-scenarios.test.cjs`: **4/4 PASS**.
+- `node scripts/check-pwa.cjs`: **PASS**.
+- `node --test scripts/visual-regression.test.cjs`: **2/2 PASS**; zusätzlich im Gesamtcollector enthalten.
+- `npm audit --prefix mobile --audit-level=high` und `--omit=dev`: **0 vulnerabilities**. Die kritische transitive `cross-spawn`-Version wurde durch den gezielten Override auf `7.1.2` behoben.
+- `npx expo-doctor`: **20/20 PASS**; `npx expo export --platform web`: **PASS**.
+
+## Neuer visueller Gate
+
+`docs/ui-screenshots/visual-baselines.json` versioniert vier repräsentative
+Produktaufnahmen der tatsächlichen App. `scripts/visual-regression.test.cjs`
+prüft beim Regressionlauf:
+
+- dass jede Baseline im Galerie-Manifest vorhanden ist,
+- dass alle Galeriepfade innerhalb des Repositorys liegen,
+- dass die PNG-Signatur und der IHDR gültig sind,
+- dass die erwartete Desktop-/Smartphone-Größe erhalten bleibt,
+- dass die SHA-256-Signatur der Referenzaufnahme unverändert ist.
+
+Eine bewusst gewünschte visuelle Änderung muss daher zusammen mit einer
+aktualisierten Aufnahme, Baseline und dokumentierten Abnahme erfolgen.
+
+## Aktuelle offene Nachweise
+
+- Vollständiger nativer Zwei-AVD-Nachweis für Konflikt, Offline-Replay,
+  Löschungssynchronisierung, Rechteentzug und Haushaltstrennung: **BLOCKED /
+  NOT_RUN**, solange kein zweites responsives AVD stabil parallel verfügbar ist.
+- Echte iPhone-/Safari-Geräteausführung und Apple-Toolchain unter Windows:
+  **NOT_RUN**.
+- Echte Audioquelle für die lokale deutsche Spracheingabe:
+  **NOT_RUN**; ohne Audio gibt es keinen Transkriptionsnachweis.
+- Die iPhone-/Safari-Geräteabnahme bleibt offen; sie ist unabhängig vom
+  erfolgreichen lokalen PWA-Export.
+
+Diese offenen Punkte werden nicht durch Backend-, Browser- oder
+Einzel-AVD-Nachweise als erledigt markiert.

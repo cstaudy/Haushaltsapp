@@ -333,3 +333,12 @@ Aktueller Gate-Stand: **1003/1003 Regression PASS**, Browser-Praxis **2/2 PASS**
 - **PASS:** Der Browser-Zwei-Kontext-Lauf bestätigt die private Datentrennung für zwei synthetische Benutzer. Die statische Browser-Fixture liefert keinen Transportnachweis für Konflikt, Offline-Replay, Löschung, Rechteentzug oder Trennung; diese fünf Szenarien bleiben NOT_RUN.
 - **BLOCKED:** Ein zweites API-35-AVD konnte wegen des globalen Emulator-Feature-Flags-Locks und der Host-Ressourcenlage nicht parallel responsiv gestartet werden. Der vollständige native Zwei-AVD-Nachweis bleibt offen; es erfolgte keine Datenlöschung.
 - **SICHERHEIT:** Mobile-NPM-Audit mit `--audit-level=high` erfolgreich; sieben transitive Low-Severity-Hinweise der Expo/React-Native-CLI bleiben für ein separates kompatibles Toolchain-Upgrade offen. Kein automatisches Audit-Fix und keine produktive Aktivierung.
+## Aktueller Nachtrag 01.12.2026 – unabhängige Qualitätsprüfung
+
+- **PASS:** Der aktuelle zentrale Lauf inklusive des visuellen Tests besteht mit `node scripts/run-full-regression.cjs` in **1010/1010** (Root CJS 615, Root ESM 12, Mobile CJS 20, Mobile ESM 286, Backend 77).
+- **PASS:** Die lokale Browser-Praxisprüfung wurde mit dem vorhandenen isolierten Playwright-Runner wiederholt: **2/2 PASS**. Geprüft wurden Browser-Vorschau sowie die öffentliche synthetische Demo mit Navigation, Buchungen, Fixkosten, Jahresplan, Budget, Sparziel, Foto-/PDF-Vorschau und Bestätigungszuständen.
+- **PASS:** `scripts/check-pwa.cjs` und die Android-Szenario-Prüfung mit **4/4** bestehen.
+- **PASS:** Ein neuer visueller Regressionstest prüft Manifest-Vollständigkeit, Pfadsicherheit, PNG-Integrität, feste Desktop-/Smartphone-Viewports und SHA-256-Baselines für vier aktuelle Produktaufnahmen. Der gezielte Lauf besteht mit **2/2 PASS**; durch die Dateinamenskonvention wird er auch vom zentralen CJS-Collector erfasst.
+- **PASS:** `npm audit --prefix mobile --audit-level=high` und `--omit=dev` melden nach dem gezielten `cross-spawn`-Override auf `7.1.2` jeweils **0 vulnerabilities**. `npx expo-doctor` besteht mit **20/20**, der Expo-Webexport ist **PASS**.
+- **BLOCKED/NOT_RUN:** Vollständiger sichtbarer Zwei-AVD-Nachweis der negativen Mehrbenutzerszenarien bleibt offen, bis ein zweites AVD stabil parallel responsiv bedienbar ist.
+- **NOT_RUN:** Echte iPhone-/Safari-Ausführung und echte deutsche Audioaufnahme bleiben unter Windows ohne geeignete externe Hardware/Toolchain offen.
