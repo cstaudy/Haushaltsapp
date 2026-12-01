@@ -279,6 +279,7 @@ async function runScenario(scenario, byRole) {
     ok = ok && await selectSyntheticHousehold(drivers.owner);
     ok = ok && await drivers.owner.tap('shared-action-jetzt-synchronisieren', 'Offline-Auftrag nach Wiederverbindung synchronisieren');
     ok = ok && await drivers.owner.dismissAlertMessage('Keine vorgemerkten Buchungen.', 'Informationshinweis zum leeren Offline-Auftrag schließen');
+    ok = ok && await drivers.owner.scrollToTop();
     ok = ok && await drivers.owner.assert('shared-action-daten-aktualisieren', 'Aktualisierung nach Offline-Replay sichtbar');
   } else if (scenario.id === 'delete-sync') {
     ok = await establishSession(drivers.owner, 1) && await establishSession(drivers.member, 2);

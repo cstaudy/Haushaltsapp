@@ -757,3 +757,22 @@ npm Audit **0 vulnerabilities** und Secret-Pattern-Scan **0 Hochrisiko-Treffer**
   **BLOCKED/NOT_RUN**; der einzelne Owner-Konto-Teilnachweis wird nicht als
   vollstaendige Zwei-AVD-Abnahme gewertet. iOS unter Windows bleibt
   **NOT_RUN**.
+
+## Massgeblicher aktueller Nachtrag 01.12.2026 - Native Offline-Reconnect-Teilnachweis
+
+- **PASS:** Das isolierte Szenario `offline-replay` besteht auf
+  `emulator-5554` mit **1/1 PASS**. Sichtbar wurden der gemeinsame Bereich,
+  die synthetische Haushaltsauswahl, die Synchronisierungsaktion, der
+  kontrollierte Hinweis fuer eine leere Offline-Warteschlange und danach
+  wieder `Daten aktualisieren` bedient.
+- **FIX:** Der Runner setzt nach dem Hinweis den Scrollstand auf den Anfang
+  zurueck, weil die Aktualisierungsaktion oberhalb des Synchronisierungs-
+  buttons liegt. Der Test bleibt nicht-destruktiv und verwendet keine
+  Recovery-Schluessel oder echten Finanzdaten.
+- **ABGRENZUNG:** Dieser Lauf belegt den leeren-Outbox-/Wiederanlauf-
+  Teilfluss auf einem AVD, nicht das Erzeugen und spaetere Replay einer
+  echten Offline-Buchung und nicht die vollstaendige Zwei-AVD-Abnahme.
+  `emulator-5556` fehlt weiterhin; Konflikt, Loeschsynchronisierung,
+  Rechteentzug und Haushaltstrennung bleiben **BLOCKED/NOT_RUN**.
+- **VERIFIKATION:** Die gezielten Struktur-/Sicherheitstests bleiben
+  **24/24 PASS**, die zentrale Regression **1053/1053 PASS**.
