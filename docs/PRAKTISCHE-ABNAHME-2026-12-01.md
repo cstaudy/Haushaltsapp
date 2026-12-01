@@ -813,6 +813,24 @@ npm Audit **0 vulnerabilities** und Secret-Pattern-Scan **0 Hochrisiko-Treffer**
   Secret-Pattern-Scan **0 Hochrisiko-Treffer**. Es wurden keine App-, AVD-
   oder Datenbankdaten geloescht; iOS unter Windows bleibt **NOT_RUN**.
 
+## Massgeblicher aktueller Nachtrag 01.12.2026 - Eingabegrenzen und Kontowechsel
+
+- **FIX:** Die mobilen Haushalts- und Finanz-TextInput-Wrapper begrenzen
+  Beschreibungen, Kategorien, Beträge, Datumswerte, E-Mail-Adressen und
+  Passwörter auf die serverseitig akzeptierten Längen. Der persönliche
+  Einrichtungscode bleibt bewusst ungekürzt, damit lokale Testzugänge nicht
+  durch eine UI-Annahme abgeschnitten werden.
+- **FIX:** Der ausgewählte Zahler im gemeinsamen Finanzbereich wird bei einem
+  Wechsel der authentifizierten Benutzer-ID zurückgesetzt; ein vorheriger
+  Benutzer kann dadurch nicht versehentlich als Zahler übernommen werden.
+- **VERIFIKATION:** Mobile-Strukturtests **21/21 PASS**, zentrale Regression
+  `node scripts/run-full-regression.cjs` **1055/1055 PASS**, Syntaxprüfung,
+  `git diff --check` und Secret-Pattern-Scan **0 Hochrisiko-Treffer**.
+- **ABGRENZUNG:** Die bestehende Bewertung bleibt unverändert: der vollständige
+  sichtbare Zwei-AVD-Lauf bleibt wegen `emulator-5556` **BLOCKED/NOT_RUN**;
+  iOS unter Windows bleibt **NOT_RUN**. Es wurden keine App-, AVD- oder
+  Datenbankdaten gelöscht.
+
 ## Massgeblicher aktueller Nachtrag 01.12.2026 - Native Offline-Replay bestanden
 
 - **PASS:** Das isolierte Szenario `offline-replay` besteht auf

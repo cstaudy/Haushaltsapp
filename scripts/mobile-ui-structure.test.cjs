@@ -88,6 +88,23 @@ test('mobile text inputs expose an accessible name', () => {
   assert.match(labelSources[3], /accessibilityLabel="Korrekturbetrag in Euro"/);
 });
 
+test('mobile shared inputs enforce server-aligned length bounds', () => {
+  const sharedFinance = fs.readFileSync(path.join(__dirname, '../mobile/src/SharedFinancePanel.js'), 'utf8');
+  assert.match(sharedFinance, /financeInputLimit=.*prozent.*return 3/);
+  assert.match(sharedFinance, /label\.includes\('betrag'\).*return 12/);
+  assert.match(sharedFinance, /maxLength=\{maxLength\?\?financeInputLimit/);
+  assert.match(sharedHouseholds, /householdInputLimit=.*einrichtungscode.*return undefined/);
+  assert.match(sharedHouseholds, /label\.includes\('passwort'\).*return 256/);
+  assert.match(sharedHouseholds, /label\.includes\('kategorie'\).*return 80/);
+  assert.match(sharedHouseholds, /label\.includes\('betrag'\).*return 12/);
+  assert.match(sharedHouseholds, /maxLength=\{maxLength\?\?householdInputLimit/);
+});
+
+test('shared finance resets the selected payer when the authenticated user changes', () => {
+  const sharedFinance = fs.readFileSync(path.join(__dirname, '../mobile/src/SharedFinancePanel.js'), 'utf8');
+  assert.match(sharedFinance, /useEffect\(\(\)=>\{setPayer\(String\(userId\|\|''\)\)\},\[userId\]\)/);
+});
+
 test('mobile household administration exposes safe pending-invitation controls', () => {
   assert.match(fs.readFileSync(path.join(__dirname, '../mobile/src/householdApi.js'), 'utf8'), /listHouseholdInvitations/);
   assert.match(fs.readFileSync(path.join(__dirname, '../mobile/src/householdApi.js'), 'utf8'), /revokeInvitation/);

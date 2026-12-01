@@ -12,7 +12,8 @@ const BASE_URL=process.env.EXPO_PUBLIC_API_URL||'http://127.0.0.1:8787';
 const SESSION_KEY='haushaltsapp_dev_session_v1';
 const LAST_VERIFIED_OWNER_KEY='haushaltsapp_dev_last_verified_owner_v1';
 const stableId=value=>String(value||'field').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase()||'field';
-const TextInput=({testID,accessibilityLabel,placeholder,placeholderTextColor,...props})=>{const {palette}=useTheme();return <NativeTextInput {...props} testID={testID||`shared-input-${stableId(accessibilityLabel||placeholder)}`} accessibilityLabel={accessibilityLabel||placeholder} placeholderTextColor={placeholderTextColor||palette.muted}/>};
+const householdInputLimit=value=>{const label=String(value||'').toLowerCase();if(label.includes('einrichtungscode'))return undefined;if(label.includes('passwort'))return 256;if(label.includes('e-mail')||label.includes('email'))return 254;if(label.includes('kategorie'))return 80;if(label.includes('betrag'))return 12;if(label.includes('datum')||/^20\d\d-\d\d-\d\d$/.test(label)||label.includes('jjjj-mm-tt'))return 10;return 120};
+const TextInput=({testID,accessibilityLabel,placeholder,placeholderTextColor,maxLength,...props})=>{const {palette}=useTheme();return <NativeTextInput {...props} maxLength={maxLength??householdInputLimit(accessibilityLabel||placeholder)} testID={testID||`shared-input-${stableId(accessibilityLabel||placeholder)}`} accessibilityLabel={accessibilityLabel||placeholder} placeholderTextColor={placeholderTextColor||palette.muted}/>};
 function assertSnapshot(snapshot){
  if(!snapshot||!Number.isSafeInteger(snapshot.snapshot_version)||snapshot.snapshot_version<1||!Array.isArray(snapshot.households)||!Array.isArray(snapshot.personal_entries)||!Array.isArray(snapshot.shared_entries))throw new Error('Unbekanntes Synchronisierungsformat');
  const allowed=new Set(snapshot.households.map(h=>h?.id));
