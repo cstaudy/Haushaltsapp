@@ -180,6 +180,8 @@ test('vehicle planning exposes scoped cost reserves and explicit deletion', () =
   assert.match(vehicle, /Alert\.alert\('Fahrzeugplan entfernen'/);
   assert.match(vehicle, /updateVehiclePlan\(householdId, editingId, \{ \.\.\.values, financeScope, ownerUserKey \}\)/);
   assert.match(vehicle, /deleteVehiclePlan\(householdId, vehicle\.id, financeScope, ownerUserKey\)/);
+  assert.match(vehicle, /planningInputLimit\s*=.*12/);
+  assert.match(vehicle, /maxLength=\{planningInputLimit\(label\)\}/);
   assert.match(rules, /monthlyReserveCents/);
   assert.match(database, /CREATE TABLE IF NOT EXISTS vehicle_plans/);
   assert.match(database, /export async function updateVehiclePlan\(householdId,id,[\s\S]*financeScope='private',ownerUserKey='local-device'/);
@@ -196,6 +198,8 @@ test('family planning exposes scoped cost reserves and explicit deletion', () =>
   assert.match(family, /Alert\.alert\('Familienplan entfernen'/);
   assert.match(family, /updateFamilyPlan\(householdId, editingId, \{ \.\.\.values, financeScope, ownerUserKey \}\)/);
   assert.match(family, /deleteFamilyPlan\(householdId, member\.id, financeScope, ownerUserKey\)/);
+  assert.match(family, /planningInputLimit\s*=.*12/);
+  assert.match(family, /maxLength=\{planningInputLimit\(label\)\}/);
   assert.match(rules, /monthlyReserveCents/);
   assert.match(database, /CREATE TABLE IF NOT EXISTS family_plans/);
   assert.match(database, /export async function updateFamilyPlan\(householdId,id,[\s\S]*financeScope='private',ownerUserKey='local-device'/);
@@ -222,6 +226,9 @@ test('planning scenarios and entries enforce finance scope', () => {
   assert.match(database, /export async function listFutureScenarios\(householdId,financeScope='private',ownerUserKey='local-device'\)/);
   assert.match(database, /export async function createFutureScenario\(householdId,[\s\S]*financeScope='private',ownerUserKey='local-device'/);
   assert.match(database, /CREATE TABLE IF NOT EXISTS future_scenarios/);
+  assert.match(planning, /planningInputLimit\s*=.*12/);
+  assert.match(planning, /maxLength=\{planningInputLimit\(label\)\}/);
+  assert.match(planning, /maxLength=\{3\}/);
 });
 
 test('recurring costs and subscriptions enforce scope and explicit deletion', () => {

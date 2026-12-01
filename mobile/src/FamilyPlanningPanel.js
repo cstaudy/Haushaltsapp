@@ -14,12 +14,13 @@ const parseCents = value => {
   return Number.isSafeInteger(cents) ? cents : null;
 };
 const childLabel = accessibleText;
+const planningInputLimit = value => { const label = String(value || '').toLocaleLowerCase('de-AT'); return label.includes('kosten') || label.includes('betrag') || label.includes('eur') || label.includes('euro') ? 12 : 80; };
 const Pressable = ({ accessibilityLabel, children, ...props }) => <NativePressable {...props} accessibilityRole="button" accessibilityLabel={accessibilityLabel || childLabel(children)}>{children}</NativePressable>;
 const typeLabel = type => FAMILY_MEMBER_TYPES.find(item => item.id === type)?.label || 'Sonstige Person';
 
 function Field({ label, value, onChangeText, placeholder }) {
   const styles = usePanelStyles();
-  return <View style={styles.field}><Text style={styles.label}>{label}</Text><TextInput accessibilityLabel={label} style={styles.input} value={value} onChangeText={onChangeText} placeholder={placeholder} keyboardType="decimal-pad" /></View>;
+  return <View style={styles.field}><Text style={styles.label}>{label}</Text><TextInput accessibilityLabel={label} maxLength={planningInputLimit(label)} style={styles.input} value={value} onChangeText={onChangeText} placeholder={placeholder} keyboardType="decimal-pad" /></View>;
 }
 
 export default function FamilyPlanningPanel({ householdId, financeScope = 'private', ownerUserKey = 'local-device' }) {

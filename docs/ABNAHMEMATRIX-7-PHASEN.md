@@ -1180,3 +1180,17 @@ jüngsten Nachträge darüber.
 - **ABGRENZUNG:** Die Grenze verhindert überlange UI-Eingaben, ersetzt aber
   nicht die serverseitige Validierung. Zwei-AVD-Folgefluss und iOS unter
   Windows bleiben unverändert **BLOCKED/NOT_RUN** bzw. **NOT_RUN**.
+
+## Massgeblicher aktueller Nachtrag 01.12.2026 - Planungsfelder vollständig begrenzt
+
+- **FIX:** Auch die lokale Kosten-, Haustier-, Zukunfts-, Fahrzeug- und
+  Familienplanung verwendet jetzt explizite Eingabegrenzen: 80 Zeichen für
+  Namen, 100 für Zukunftsszenarien, 12 für Eurobeträge, 10 für ISO-Daten und
+  3 für die Szenariomonate. Die Grenzen ergänzen die bereits vorhandenen
+  SQLite-Validierungen und verhindern abgeschnittene bzw. unkontrolliert lange
+  Eingaben in den echten Produktpanels.
+- **VERIFIKATION:** Mobile-Strukturtests **21/21 PASS**, zentrale Regression
+  **1055/1055 PASS** und Syntaxprüfung der vier geänderten JavaScript-Dateien
+  erfolgreich.
+- **ABGRENZUNG:** Die fachliche Geräteabnahme der Planungsformulare und der
+  vollständige Zwei-AVD-Lauf bleiben wegen `emulator-5556` offen.

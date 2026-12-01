@@ -889,3 +889,17 @@ npm Audit **0 vulnerabilities** und Secret-Pattern-Scan **0 Hochrisiko-Treffer**
   PASS; keine Secrets, echten Finanzdaten oder produktiven Dienste wurden
   verwendet. Zwei-AVD-Folgefluss bleibt wegen `emulator-5556`
   **BLOCKED/NOT_RUN**, iOS unter Windows **NOT_RUN**.
+
+## Massgeblicher aktueller Nachtrag 01.12.2026 - Planungsfelder vollständig begrenzt
+
+- **FIX:** Die echten lokalen Planungsformulare begrenzen nun Namen auf 80
+  Zeichen, Zukunftsszenarien auf 100, Eurobeträge auf 12, ISO-Daten auf 10 und
+  Szenariomonate auf 3 Zeichen. Das betrifft Kosten-, Haustier-, Fahrzeug-,
+  Familien- und Zukunftsplanung und entspricht den vorhandenen Datenbank-
+  Grenzen.
+- **VERIFIKATION:** Mobile-Strukturtests **21/21 PASS**, Syntaxprüfung und
+  zentrale Regression `node scripts/run-full-regression.cjs` **1055/1055 PASS**.
+- **SICHERHEIT/ABGRENZUNG:** Es wurden keine Persistenzregeln gelockert und
+  keine echten Daten verwendet. Die praktische Planungsabnahme auf Geräten
+  sowie der vollständige Zwei-AVD-Lauf bleiben offen; iOS unter Windows bleibt
+  **NOT_RUN**.
