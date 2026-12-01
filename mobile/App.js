@@ -295,8 +295,7 @@ const cloudController=useMemo(()=>{
 },[ready,cloudSession,household]);
 const cloudTestRecoveryKeyProvider=useMemo(()=>{
  if(!cloudUiTestEnabled||!cloudSession)return null;
- const baseUrl=process.env.EXPO_PUBLIC_API_URL||'';
- if(!baseUrl)return null;
+ const baseUrl=process.env.EXPO_PUBLIC_API_URL||'http://127.0.0.1:8787';
  return async()=>{const response=await fetch(`${baseUrl}/test/recovery-key`,{headers:{Authorization:`Bearer ${cloudSession.token}`,'X-Haushaltsapp-Cloud-Test':'1'}});let data={};try{data=await response.json()}catch(_){data={}}if(!response.ok||typeof data.recoveryKey!=='string')throw new Error(`Synthetischer Wiederherstellungsschlüssel ist im lokalen Testtransport nicht verfügbar (HTTP ${response.status}).`);return data.recoveryKey};
 },[cloudSession]);
 const cloudTestRecoveryKeySetter=useMemo(()=>{
@@ -306,8 +305,7 @@ const cloudTestRecoveryKeySetter=useMemo(()=>{
 },[cloudSession,household]);
 const cloudTestLoginProvider=useMemo(()=>{
  if(!cloudUiTestEnabled)return null;
- const baseUrl=process.env.EXPO_PUBLIC_API_URL||'';
- if(!baseUrl)return null;
+ const baseUrl=process.env.EXPO_PUBLIC_API_URL||'http://127.0.0.1:8787';
  return async(selectedUser='1')=>{const endpoint=process.env.EXPO_PUBLIC_MOBILE_TWO_USER_UI_TEST==='1'&&['1','2'].includes(String(selectedUser))?`${baseUrl}/test/login?user=${encodeURIComponent(selectedUser)}`:`${baseUrl}/test/login`;const response=await fetch(endpoint,{headers:{'X-Haushaltsapp-Cloud-Test':'1'}});let data={};try{data=await response.json()}catch(_){data={}}if(!response.ok||typeof data.token!=='string'||!data.user?.id)throw new Error('Lokale synthetische Testsitzung ist nicht verfügbar.');return data};
 },[]);
 const cloudTestFixtureSeeder=useMemo(()=>{

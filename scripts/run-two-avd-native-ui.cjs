@@ -58,6 +58,48 @@ class UiDriver {
     const wanted = String(selector);
     return (await this.nodes()).find(node => boundsCenter(node.bounds) && (node['resource-id'] === wanted || node['content-desc'] === wanted || node.text === wanted || node['resource-id']?.endsWith(`:id/${wanted}`) || node['resource-id']?.endsWith(`/${wanted}`)));
   }
+  async dismissExpiredSessionAlert() {
+    if (!(await this.find('Sitzung ungültig oder abgelaufen'))) return true;
+    const node = await this.find('OK');
+    if (!node) {
+      this.record('dismiss', 'Abgelaufenen synthetischen Sitzungshinweis schließen', 'OK-Schaltfläche nicht gefunden', 'NOT_RUN', {selector: 'OK'});
+      return false;
+    }
+    const point = boundsCenter(node.bounds);
+    if (!point) {
+      this.record('dismiss', 'Abgelaufenen synthetischen Sitzungshinweis schließen', 'Keine gültigen Grenzen für OK', 'FAIL', {selector: 'OK'});
+      return false;
+    }
+    const result = shell(this.device, 'input', 'tap', String(point.x), String(point.y));
+    await sleep(settleMs);
+    if (!result.ok) {
+      this.record('dismiss', 'Abgelaufenen synthetischen Sitzungshinweis schließen', result.output, 'FAIL', {selector: 'OK'});
+      return false;
+    }
+    this.record('dismiss', 'Abgelaufenen synthetischen Sitzungshinweis schließen', 'Dialog geschlossen', 'PASS', {selector: 'Sitzung ungültig oder abgelaufen'});
+    return true;
+  }
+  async dismissAlertMessage(message, expected = `Hinweis „${message}“ schließen`) {
+    if (!(await this.find(message))) return true;
+    const node = await this.find('OK');
+    if (!node) {
+      this.record('dismiss', expected, 'OK-Schaltfläche nicht gefunden', 'NOT_RUN', {selector: 'OK'});
+      return false;
+    }
+    const point = boundsCenter(node.bounds);
+    if (!point) {
+      this.record('dismiss', expected, 'Keine gültigen Grenzen für OK', 'FAIL', {selector: 'OK'});
+      return false;
+    }
+    const result = shell(this.device, 'input', 'tap', String(point.x), String(point.y));
+    await sleep(settleMs);
+    if (!result.ok) {
+      this.record('dismiss', expected, result.output, 'FAIL', {selector: 'OK'});
+      return false;
+    }
+    this.record('dismiss', expected, 'Dialog geschlossen', 'PASS', {selector: message});
+    return true;
+  }
   async scrollOnce() {
     const result = shell(this.device, 'input', 'swipe', '540', '1450', '540', '520', '380');
     await sleep(Math.min(350, settleMs + 100));
@@ -77,7 +119,7 @@ class UiDriver {
     while (Date.now() < end) {
       const node = await this.find(selector);
       if (node) return node;
-      if (Date.now() + 500 < end && scrolls < 24) {
+      if (Date.now() + 500 < end && scrolls < 60) {
         await this.scrollOnce();
         scrolls += 1;
       } else {
@@ -141,8 +183,19 @@ async function tapFirst(driver, selectors, expected) {
   return false;
 }
 
+// Select only the server-created synthetic household; never fall back to the
+// local SQLite household because that would make a native scenario misleading.
 async function selectSyntheticHousehold(driver) {
-  return tapFirst(driver, ['household-1', 'Mein Haushalt', 'household-2'], 'Synthetischen Haushalt auswählen');
+  for (let attempt = 0; attempt < 10; attempt += 1) {
+    const node = (await driver.nodes()).find(item => boundsCenter(item.bounds) && /Synthetic two-user household/.test(`${item['content-desc'] || ''} ${item.text || ''}`));
+    if (node) {
+      const selector = node['content-desc'] || node.text;
+      if (selector && await driver.tap(selector, 'Synthetischen Online-Haushalt auswählen')) return true;
+    }
+    if (attempt < 9 && !(await driver.scrollOnce())) break;
+  }
+  driver.record('tap', 'Synthetischen Online-Haushalt auswählen', 'Synthetischer Haushalt nicht sichtbar', 'NOT_RUN', {selector: 'Synthetic two-user household'});
+  return false;
 }
 
 function detectBlocker(device) {
@@ -162,6 +215,8 @@ function detectBlocker(device) {
 }
 
 async function openShared(driver) {
+  if (!(await driver.dismissExpiredSessionAlert())) return false;
+  if (!(await driver.dismissAlertMessage('Keine vorgemerkten Buchungen.', 'Informationshinweis zum leeren Offline-Auftrag schließen'))) return false;
   await driver.scrollToTop();
   for (const selector of ['shared-action-synthetisch-als-testperson-1-anmelden', 'shared-action-synthetisch-als-testperson-2-anmelden', 'shared-action-synthetisch-anmelden-lokaler-test', 'shared-action-daten-aktualisieren']) {
     if (await driver.find(selector)) return true;
@@ -221,6 +276,7 @@ async function runScenario(scenario, byRole) {
     ok = await establishSession(drivers.owner, 1);
     ok = ok && await selectSyntheticHousehold(drivers.owner);
     ok = ok && await drivers.owner.tap('shared-action-jetzt-synchronisieren', 'Offline-Auftrag nach Wiederverbindung synchronisieren');
+    ok = ok && await drivers.owner.dismissAlertMessage('Keine vorgemerkten Buchungen.', 'Informationshinweis zum leeren Offline-Auftrag schließen');
     ok = ok && await drivers.owner.assert('shared-action-daten-aktualisieren', 'Aktualisierung nach Offline-Replay sichtbar');
   } else if (scenario.id === 'delete-sync') {
     ok = await establishSession(drivers.owner, 1) && await establishSession(drivers.member, 2);

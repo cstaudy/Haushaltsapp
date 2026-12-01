@@ -709,3 +709,27 @@ npm Audit **0 vulnerabilities** und Secret-Pattern-Scan **0 Hochrisiko-Treffer**
   am Emulator-Lock (Fehler 5). Auch ein isoliertes Emulator-Home änderte den
   Zustand nicht. Keine App-, Emulator- oder Datenbankdaten wurden gelöscht;
   iOS unter Windows bleibt `NOT_RUN`.
+
+## Massgeblicher aktueller Nachtrag 01.12.2026 - Native Loopback-Teilnachweis und sichere Szenarioauswahl
+
+- **PASS:** Der native Owner-Session-Teilnachweis wurde auf
+  `emulator-5554` mit lokalem Loopback-Backend, Metro-Dev-Client und
+  expliziten Testschaltern erneut bedient. Synthetische Anmeldung als
+  Testperson 1, gemeinsamer Bereich und Auswahl des serverseitig erzeugten
+  synthetischen Online-Haushalts waren sichtbar.
+- **SICHERHEIT:** Der Runner behandelt abgelaufene Sitzungshinweise und den
+  leeren Offline-Auftrag kontrolliert. Die Haushaltsauswahl faellt nicht mehr
+  auf `household-1` oder einen anderen lokalen SQLite-Haushalt zurueck,
+  sondern akzeptiert nur den synthetischen Zwei-Nutzer-Haushalt.
+- **NOT_RUN/BLOCKED:** `emulator-5556` fehlt weiterhin. Das Element
+  `shared-account-create` wurde im langen gemeinsamen Bereich auch mit
+  erweitertem Scroll-/Wartebudget nicht sichtbar erreicht. Daher werden
+  Konto-Freigabe sowie die vollstaendigen sichtbaren Zwei-AVD-Sequenzen fuer
+  Konflikt, Offline-Replay, Loeschsynchronisierung, Rechteentzug und
+  Haushaltstrennung nicht als bestanden ausgewiesen. Keine App-, Emulator-
+  oder Datenbankdaten wurden geloescht.
+- **VERIFIKATION:** Android-Szenario-Strukturtests **4/4 PASS**, zentrale
+  Regression **1052/1052 PASS**, PWA-Test **1/1 PASS**, Browser-Praxis
+  **2/2 PASS**, npm Audit **0 vulnerabilities**, Diff-Check und
+  Secret-Pattern-Scan **0 Hochrisiko-Treffer**. iOS unter Windows bleibt
+  **NOT_RUN**.

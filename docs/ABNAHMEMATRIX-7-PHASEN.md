@@ -989,3 +989,27 @@ Aktueller Gate-Stand: **1003/1003 Regression PASS**, Browser-Praxis **2/2 PASS**
   **0 Hochrisiko-Treffer** und Diff-Check **PASS**. Der sichtbare Zwei-AVD-
   Nachweis sowie iOS unter Windows bleiben entsprechend dem vorherigen
   Nachtrag offen bzw. `NOT_RUN`.
+
+## Massgeblicher aktueller Nachtrag 01.12.2026 - Native Loopback-Teilnachweis und sichere Szenarioauswahl
+
+- **PASS:** Der native Owner-Session-Teilnachweis wurde auf `emulator-5554`
+  mit lokalem Loopback-Backend, Metro-Dev-Client und ausschliesslich
+  expliziten Testschaltern erneut bedient. Anmeldung als synthetische
+  Testperson 1, Anzeige des gemeinsamen Bereichs und Auswahl des
+  synthetischen Online-Haushalts wurden sichtbar bestaetigt.
+- **SICHERHEIT:** Der Runner schliesst bekannte abgelaufene Sitzungshinweise
+  und den leeren Offline-Auftrag kontrolliert. Die Haushaltsauswahl akzeptiert
+  nur den serverseitig erzeugten synthetischen Zwei-Nutzer-Haushalt und faellt
+  nicht mehr auf den lokalen SQLite-Haushalt zurueck.
+- **OFFEN:** `emulator-5556` ist weiterhin nicht als ADB-Geraet verfuegbar.
+  Die Kontoanlage im langen gemeinsamen Bereich (`shared-account-create`)
+  wurde auch mit erweitertem Scroll-/Wartebudget nicht sichtbar erreicht;
+  deshalb bleiben Konto-Freigabe, Konflikt, Offline-Replay,
+  Loeschsynchronisierung, Rechteentzug und Haushaltstrennung als vollstaendige
+  sichtbare Zwei-AVD-Abnahme **BLOCKED/NOT_RUN**. Es wurden keine lokalen
+  Daten zurueckgesetzt oder geloescht.
+- **VERIFIKATION:** Android-Szenario-Strukturtests **4/4 PASS**, zentrale
+  Regression **1052/1052 PASS**, PWA-Test **1/1 PASS**, Browser-Praxis
+  **2/2 PASS**, npm Audit **0 vulnerabilities**, Diff-Check und
+  Secret-Pattern-Scan **0 Hochrisiko-Treffer**. iOS unter Windows bleibt
+  **NOT_RUN**.
