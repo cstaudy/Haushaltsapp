@@ -528,3 +528,10 @@ Aktueller Gate-Stand: **1003/1003 Regression PASS**, Browser-Praxis **2/2 PASS**
 - **NOT_RUN:** iOS/Apple-Toolchain, reale Geräte, echte Kameraausführung und
   echte deutsche Audioaufnahme. Cloud-Default, Deployment, produktive
   Migration und echte Finanzdaten bleiben ausgeschlossen.
+- **PASS:** `node scripts/browser-two-user-ui-test.cjs` besteht isoliert mit
+  **8/8 PASS** in zwei echten Edge-Kontexten gegen einen frischen Loopback-
+  Server mit In-Memory-Datenbank. Konflikt-409, Offline-Replay, Löschsync,
+  Kontofreigabe, Rechteentzug, Haushaltstrennung und private Datentrennung
+  wurden unabhängig geprüft.
+- **EINSCHRÄNKUNG:** Dieser Transport-/Servernachweis ist kein sichtbarer
+  Zwei-AVD-UI-Nachweis und ändert den offenen nativen Status nicht.

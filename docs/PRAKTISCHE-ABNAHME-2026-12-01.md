@@ -216,3 +216,14 @@ Einzel-AVD-Nachweise als erledigt markiert.
   denied`; deshalb bleibt der aktuelle Debug-APK-Nachweis offen.
 - **PASS:** Die temporäre Junction wurde nach dem Lauf entfernt. Checkout,
   Emulator- und Datenbankdaten wurden nicht gelöscht oder zurückgesetzt.
+
+## Nachtrag – unabhängiger Zwei-Nutzer-Browser-Transport
+
+- **PASS:** `node scripts/browser-two-user-ui-test.cjs` besteht mit **8/8 PASS**
+  in zwei echten Edge-Kontexten gegen einen frischen Loopback-Server und eine
+  In-Memory-Datenbank. Geprüft wurden Identität/Haushalt, Konflikt-409,
+  Offline-Replay, Löschsynchronisierung, Kontofreigabe, Rechteentzug,
+  Haushaltstrennung und private Datentrennung.
+- **EINSCHRÄNKUNG:** Der Lauf ist ein unabhängiger Server-/Transportnachweis
+  mit synthetischen Daten. Er ersetzt nicht die noch offene sichtbare
+  Zwei-AVD-Bedienung.
