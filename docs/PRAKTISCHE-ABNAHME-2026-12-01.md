@@ -489,6 +489,28 @@ Einzel-AVD-Nachweise als erledigt markiert.
 - **BROWSER:** Der isolierte Browser-Praxistest besteht nach der
   Navigationsanpassung weiterhin mit **2/2 PASS**.
 
+## Nachtrag – Konten und Kredite: Scope bis in mutierende Operationen
+
+- **PASS:** Finanzkonten und Kredite erzwingen `finance_scope` und
+  `owner_user_key` jetzt in lokalen Listen, Anlage, Änderung und Kreditdetails.
+  Fremde private Datensätze sind auch bei direktem SQLite-CRUD nicht sichtbar
+  oder änderbar.
+- **PASS:** Der Scope wird zusätzlich in kontogebundenen Buchungen,
+  Umbuchungen, Stornierungen, manuellen Kontostandskorrekturen sowie deren
+  Journalabfragen geprüft. Idempotenzschlüssel binden den Finanzbereich und
+  Benutzerkontext mit ein.
+- **PASS:** Snapshot/Restore migriert und erhält die Scope-Felder von
+  `financial_accounts` und `loans`. Gezielte Struktur-, Guard-, SQLite- und
+  Backup-Tests bestehen zusammen **28/28 PASS**; die Gesamtregression meldet
+  **1048/1048 PASS** (Root CJS 635, Root ESM 12, Mobile CJS 20,
+  Mobile ESM 295, Backend 86).
+- **PLATTFORM:** Expo-PWA-Export **PASS**, Version `6686a20f33a6046c`;
+  Browser-Praxis **2/2 PASS**; Android-Debug-Build **BUILD SUCCESSFUL**.
+  Mobile-Produktionsaudit: **0 vulnerabilities**.
+- **SICHERHEIT/ABGRENZUNG:** `git diff --check` und Secret-Pattern-Scan
+  bestehen mit **0 Hochrisiko-Treffern**. Keine Cloud-Aktivierung, kein
+  Deployment, keine Produktivmigration; iOS unter Windows bleibt `NOT_RUN`.
+
 ## Nachtrag – Fixkosten und Abonnements: Scope und Entfernung
 
 - **PASS:** Wiederkehrende Kosten und Abonnements werden nun bereits in den
@@ -506,3 +528,10 @@ Einzel-AVD-Nachweise als erledigt markiert.
 - **PLATTFORM/SICHERHEIT:** Der Android-Debug-Build ist
   **BUILD SUCCESSFUL**. Diff-Check und Secret-Scan bleiben PASS mit 0
   credential-förmigen Treffern.
+
+## Maßgeblicher letzter Nachtrag – Konten und Kredite
+
+Der oben dokumentierte Scope-Nachweis für Konten und Kredite ist der aktuelle
+Stand dieses Abnahmetags: Gesamtregression **1048/1048 PASS**, PWA-Version
+`6686a20f33a6046c`, Browser **2/2 PASS**, Android **BUILD SUCCESSFUL**,
+npm Audit **0 vulnerabilities** und Secret-Pattern-Scan **0 Hochrisiko-Treffer**.

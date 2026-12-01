@@ -800,3 +800,24 @@ Aktueller Gate-Stand: **1003/1003 Regression PASS**, Browser-Praxis **2/2 PASS**
   credential-förmige Treffer. Cloud-Defaults, Deployment, automatische
   Löschung außerhalb bestätigter Benutzeraktionen, Zwei-AVD-Folgefluss und
   iOS bleiben unverändert begrenzt bzw. offen.
+
+## Maßgeblicher aktueller Nachtrag 01.12.2026 – Konten und Kredite gehärtet
+
+- **PASS:** `financial_accounts` und `loans` werden in lokalen Listen,
+  Anlage, Änderung und Kreditdetail-Updates nach `finance_scope` und
+  `owner_user_key` getrennt. Fremde private Datensätze bleiben fail-closed.
+- **PASS:** Kontobuchungen, Umbuchungen, Rückgängigmachungen,
+  Kontostandsabgleiche und Journalabfragen prüfen denselben Scope auch in
+  den mutierenden SQL-Operationen. Idempotenzschlüssel sind zusätzlich an
+  Scope und Besitzer gebunden.
+- **PASS:** Backup-/Restore-Migration und Nachbearbeitung bewahren die
+  Scope-Felder für Konten und Kredite. Gezielte Struktur-, Guard-, SQLite-
+  und Backup-Tests **28/28 PASS**; Gesamtregression **1048/1048 PASS**
+  (Root CJS 635, Root ESM 12, Mobile CJS 20, Mobile ESM 295, Backend 86).
+  Expo-PWA-Export Version `6686a20f33a6046c`, Browser-Praxis **2/2 PASS**,
+  Android-Debug-Build **BUILD SUCCESSFUL**.
+- **SICHERHEIT/ABGRENZUNG:** npm Audit **0 vulnerabilities**,
+  `git diff --check` und Secret-Pattern-Scan PASS mit 0 Hochrisiko-Treffern.
+  Cloud-Defaults, Deployment und Produktivmigration bleiben ausgeschlossen;
+  der vollständige sichtbare Zwei-AVD-Folgefluss und iOS unter Windows
+  bleiben offen bzw. `NOT_RUN`.
