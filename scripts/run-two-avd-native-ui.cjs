@@ -40,7 +40,10 @@ function boundsCenter(bounds) {
   const match = /^\[(\d+),(\d+)\]\[(\d+),(\d+)\]$/.exec(bounds || '');
   if (!match) return null;
   const [x1, y1, x2, y2] = match.slice(1).map(Number);
-  if (x2 <= x1 || y2 <= y1 || x1 < 0 || y1 < 0 || x2 > 1080 || y2 > 1920) return null;
+  // The configured AVDs are 1080x2400. Keep a generous upper bound so the
+  // runner accepts valid navigation controls on tall devices without
+  // accepting malformed, implausibly large accessibility rectangles.
+  if (x2 <= x1 || y2 <= y1 || x1 < 0 || y1 < 0 || x2 > 4096 || y2 > 4096) return null;
   return {x: Math.round((x1 + x2) / 2), y: Math.round((y1 + y2) / 2)};
 }
 

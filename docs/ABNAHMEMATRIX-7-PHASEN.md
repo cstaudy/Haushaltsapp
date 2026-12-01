@@ -1056,3 +1056,20 @@ Aktueller Gate-Stand: **1003/1003 Regression PASS**, Browser-Praxis **2/2 PASS**
   Rechteentzug und Haushaltstrennung bleiben **BLOCKED/NOT_RUN**.
 - **VERIFIKATION:** Die gezielten Struktur-/Sicherheitstests bleiben
   **24/24 PASS**, die zentrale Regression **1053/1053 PASS**.
+
+## Massgeblicher aktueller Nachtrag 01.12.2026 - Native Bounds und AVD-Blockade
+
+- **FIX:** Der native Runner akzeptiert jetzt auch gueltige Accessibility-
+  Grenzen der konfigurierten 1080x2400-AVDs. Die bisherige Obergrenze von
+  1920 Pixeln verwarf die untere Hauptnavigation und war ein Harness-Fehler.
+- **PASS:** Der korrigierte Owner-Session-Smoke auf `emulator-5554` besteht
+  mit lokalem synthetischem Loopback-Backend und Metro mit **1/1 PASS**.
+  Sichtbar bestaetigt wurden `Mehr`, `Gemeinsamer Haushalt`, die synthetische
+  Sitzung sowie `Daten aktualisieren`.
+- **BLOCKED/NOT_RUN:** `emulator-5556` und der read-only Ersatz-AVD auf
+  Port 5558 zeigen `Pixel Launcher isn't responding`; der Lite-AVD war nach
+  dem Boot nicht stabil per ADB bedienbar. Deshalb bleiben Konflikt,
+  Loeschsynchronisierung, Rechteentzug und Haushaltstrennung als sichtbarer
+  Zwei-AVD-Nachweis offen. Es wurden keine AVD- oder App-Daten geloescht.
+- **VERIFIKATION:** Gezielte Android-/Native-Tests **14/14 PASS** und
+  zentrale Regression **1053/1053 PASS**.
