@@ -114,3 +114,13 @@ Einzel-AVD-Nachweise als erledigt markiert.
   **4/4 PASS**.
 - **PASS:** Der zentrale Regression-Gate besteht danach mit **1014/1014 PASS**
   (Root CJS 619, Root ESM 12, Mobile CJS 20, Mobile ESM 286, Backend 77).
+
+## Nachtrag – zentrale Theme-Farbrollen in der echten App
+
+- **PASS:** Die gemeinsame Ausgabenübersicht verwendet für Trennlinien jetzt
+  `palette.divider` statt eines festen `#ddd`; die Akzentfarbauswahl verwendet
+  `palette.onPrimary` statt eines festen Weißwerts. Damit bleiben Hell-/Dunkel-
+  modus und alle vier Akzentfarben an den ThemeProvider gebunden.
+- **PASS:** Der gezielte Accessibility-/Theme-Strukturtest besteht mit **5/5**;
+  der zentrale Regression-Gate meldet **1015/1015 PASS**.
+- **PASS:** Der Expo-PWA-Export wurde nach der Änderung erfolgreich erzeugt.

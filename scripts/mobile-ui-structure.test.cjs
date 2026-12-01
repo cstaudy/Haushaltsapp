@@ -65,3 +65,11 @@ test('all raw mobile pressables carry explicit accessibility labels', () => {
     for (const props of pressables) assert.match(props, /\baccessibilityLabel=/);
   }
 });
+
+test('mobile display surfaces use theme palette roles for contrast colors', () => {
+  assert.match(app, /palette\.onPrimary/);
+  assert.doesNotMatch(app, /color:'#[0-9A-Fa-f]{3,8}'/);
+  assert.match(sharedHouseholds, /const \{palette\}=useTheme\(\);/);
+  assert.match(sharedHouseholds, /borderColor:palette\.divider/);
+  assert.doesNotMatch(sharedHouseholds, /borderColor:'#ddd'/);
+});
