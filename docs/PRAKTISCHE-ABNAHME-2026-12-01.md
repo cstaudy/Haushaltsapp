@@ -634,3 +634,15 @@ npm Audit **0 vulnerabilities** und Secret-Pattern-Scan **0 Hochrisiko-Treffer**
   Strukturprüfung und zentrale Regression **1051/1051 PASS**. Browser-Praxis
   **2/2 PASS**; der aktualisierte Expo-PWA-Export ist **PASS**, Version
   `f42699b40ace7816`.
+
+## Massgeblicher aktueller Nachtrag 01.12.2026 - Kryptografische Backup-IDs
+
+- **PASS:** Restore-Vorschau-Token und HTTP-Backup-Request-IDs verwenden
+  jetzt kryptografisch sichere Zufallsbytes statt `Math.random()`. Der
+  Restore bleibt an Vorschau, erneuten Download, Integritätsprüfung und
+  ausdrückliche Bestätigung gebunden; Cloud bleibt deaktiviert.
+- **VERIFIKATION:** Gezielte Cloud-Controller-/Transporttests **5/5 PASS**,
+  zentrale Regression **1051/1051 PASS**, Browser-Praxis **2/2 PASS** und
+  Android-Debug-Build **BUILD SUCCESSFUL**. Der PWA-Export ist **PASS**,
+  Version `5eeb81e8182df42d`; im Cloud-Backup-Code verbleiben keine
+  `Math.random()`-Aufrufe.

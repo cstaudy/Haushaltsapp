@@ -25,6 +25,12 @@ export async function generateRecoveryKey() {
   return btoa(value).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '').slice(0, 43);
 }
 
+export async function generateSecureId(prefix = '') {
+  if (typeof prefix !== 'string' || !/^[A-Za-z0-9_-]{0,32}$/.test(prefix)) throw new Error('Ungültiger sicherer ID-Präfix');
+  const bytes = await secureRandomBytes(16);
+  return prefix + Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
 export function isRecoveryKey(value) { return typeof value === 'string' && RECOVERY_KEY.test(value); }
 
 export async function encryptCloudSnapshot(snapshot, recoveryKey) {

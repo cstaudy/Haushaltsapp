@@ -1,5 +1,5 @@
 import { createCloudSnapshot, validateCloudSnapshot } from './cloudBackupSnapshot.mjs';
-import { decryptCloudSnapshot, encryptCloudSnapshot, generateRecoveryKey, isRecoveryKey } from './cloudBackupCrypto.mjs';
+import { decryptCloudSnapshot, encryptCloudSnapshot, generateRecoveryKey, generateSecureId, isRecoveryKey } from './cloudBackupCrypto.mjs';
 import { sha256 as nobleSha256 } from '@noble/hashes/sha2.js';
 
 const OWNER = /^[A-Za-z0-9_-]{1,128}$/;
@@ -85,7 +85,7 @@ export function createAuthenticatedCloudBackupController({ transport, owner, sna
     if ((selected.ciphertextSha256 && checksum !== selected.ciphertextSha256) || encrypted.length !== Number(selected.bytes ?? selected.expectedBytes)) throw new Error('Sicherungsintegrität fehlgeschlagen');
     const snapshot = await decryptCloudSnapshot(encrypted, key);
     const preview = await restoreProvider.preview(snapshot);
-    const token = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+    const token = await generateSecureId('restore-');
     previews.set(token, { backupId: selected.id, checksum });
     return Object.freeze({ token, backupId: selected.id, exportedAt: snapshot.exportedAt, counts: preview.counts || {} });
   }

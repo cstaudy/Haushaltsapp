@@ -914,3 +914,14 @@ Aktueller Gate-Stand: **1003/1003 Regression PASS**, Browser-Praxis **2/2 PASS**
 - **PLATTFORM:** Aktualisierter PWA-Export **PASS**, Version
   `f42699b40ace7816`; Android-Build und die übrigen Sicherheitsnachweise
   bleiben Bestandteil des aktuellen Gates.
+
+## Massgeblicher aktueller Nachtrag 01.12.2026 - Kryptografische Backup-IDs
+
+- **PASS:** Restore-Vorschau-Token und HTTP-Backup-Request-IDs werden aus
+  kryptografisch sicheren Zufallsbytes erzeugt; `Math.random()` wird für
+  sicherheitsrelevante Backup-IDs nicht mehr verwendet. Cloud bleibt
+  standardmäßig deaktiviert.
+- **NACHWEIS:** Gezielte Cloud-Controller-/Transporttests **5/5 PASS**,
+  zentrale Regression **1051/1051 PASS**, Browser-Praxis **2/2 PASS** und
+  Android-Debug-Build **BUILD SUCCESSFUL**.
+- **PLATTFORM:** PWA-Export **PASS**, Version `5eeb81e8182df42d`.

@@ -27,7 +27,7 @@ test('authenticated controller encrypts before upload and reports progress', asy
 });
 test('controller requires explicit restore confirmation and re-downloads after preview', async () => {
   const { controller } = fixture(); await controller.setupRecoveryKey(); await controller.createNow();
-  const preview = await controller.prepareRestore({}); assert.ok(preview.token); await assert.rejects(() => controller.confirmRestore({ token: preview.token }), /ausdrückliche Wiederherstellungsbestätigung/i);
+  const preview = await controller.prepareRestore({}); assert.match(preview.token, /^restore-[0-9a-f]{32}$/); await assert.rejects(() => controller.confirmRestore({ token: preview.token }), /ausdrückliche Wiederherstellungsbestätigung/i);
   const restored = await controller.confirmRestore({ token: preview.token, confirm: true }); assert.equal(restored.restored, true); await assert.rejects(() => controller.confirmRestore({ token: preview.token, confirm: true }), /Wiederherstellungsvorschau abgelaufen/);
 });
 test('controller rejects tampered encrypted bytes and foreign owner identifiers', async () => {
