@@ -342,3 +342,18 @@ Aktueller Gate-Stand: **1003/1003 Regression PASS**, Browser-Praxis **2/2 PASS**
 - **PASS:** `npm audit --prefix mobile --audit-level=high` und `--omit=dev` melden nach dem gezielten `cross-spawn`-Override auf `7.1.2` jeweils **0 vulnerabilities**. `npx expo-doctor` besteht mit **20/20**, der Expo-Webexport ist **PASS**.
 - **BLOCKED/NOT_RUN:** Vollständiger sichtbarer Zwei-AVD-Nachweis der negativen Mehrbenutzerszenarien bleibt offen, bis ein zweites AVD stabil parallel responsiv bedienbar ist.
 - **NOT_RUN:** Echte iPhone-/Safari-Ausführung und echte deutsche Audioaufnahme bleiben unter Windows ohne geeignete externe Hardware/Toolchain offen.
+
+## Aktueller Nachtrag 01.12.2026 – echter lokaler Android-Owner-Smoke-Test
+
+- **PASS:** Der native Runner `node scripts/run-two-avd-native-ui.cjs` meldet für
+  `owner-session` auf `emulator-5554` **1/1 PASS**. Verwendet wurden ausschließlich
+  synthetische Testdaten, der lokale Metro-Server mit
+  `EXPO_PUBLIC_MOBILE_TWO_USER_UI_TEST=1` und das loopbackgebundene Backend mit
+  `MOBILE_TWO_USER_UI_TEST=1`, `DB_PATH=:memory:` und deaktiviertem Cloud-Backup.
+- **PASS:** Accessibility-Nachweise bestätigen die synthetische Testperson-1-
+  Sitzung, `Gemeinsamer Haushalt (Test)` und die sichtbare Aktion
+  `shared-action-daten-aktualisieren`. Kein Recovery-Schlüssel, Passwort oder
+  sonstiges Secret wurde als Toolargument, Datei oder Log ausgegeben.
+- **OFFEN:** Dies ist bewusst nur ein Einzel-AVD-Smoke-Test. Konflikt, Offline-
+  Replay, Löschungssynchronisierung, Rechteentzug und Haushaltstrennung bleiben
+  als vollständiger sichtbarer Zwei-AVD-Nachweis **NOT_RUN/BLOCKED**.

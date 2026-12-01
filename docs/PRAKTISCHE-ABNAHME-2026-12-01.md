@@ -14,6 +14,11 @@ bleiben ausgeschlossen.
 - `node --test scripts/visual-regression.test.cjs`: **2/2 PASS**; zusätzlich im Gesamtcollector enthalten.
 - `npm audit --prefix mobile --audit-level=high` und `--omit=dev`: **0 vulnerabilities**. Die kritische transitive `cross-spawn`-Version wurde durch den gezielten Override auf `7.1.2` behoben.
 - `npx expo-doctor`: **20/20 PASS**; `npx expo export --platform web`: **PASS**.
+- Native Owner-UI-Smoke auf `emulator-5554`: **1/1 PASS** mit lokalem Metro-Server,
+  `adb reverse` für 8081/8787 und synthetischem Loopback-Backend. Sichtbar bestätigt
+  wurden die synthetische Testperson-1-Sitzung, der geschützte Haushaltsbereich und
+  `shared-action-daten-aktualisieren`. Der APK-Debug-Container wird ohne Metro nicht
+  als Produktabnahme gewertet.
 
 ## Neuer visueller Gate
 
@@ -35,6 +40,8 @@ aktualisierten Aufnahme, Baseline und dokumentierten Abnahme erfolgen.
 - Vollständiger nativer Zwei-AVD-Nachweis für Konflikt, Offline-Replay,
   Löschungssynchronisierung, Rechteentzug und Haushaltstrennung: **BLOCKED /
   NOT_RUN**, solange kein zweites responsives AVD stabil parallel verfügbar ist.
+- Der einzelne Owner-Smoke-Test ist davon getrennt und ersetzt keinen Zwei-AVD-
+  Nachweis. Das isolierte Backend bleibt fachlich mit 11/11 belegt.
 - Echte iPhone-/Safari-Geräteausführung und Apple-Toolchain unter Windows:
   **NOT_RUN**.
 - Echte Audioquelle für die lokale deutsche Spracheingabe:
