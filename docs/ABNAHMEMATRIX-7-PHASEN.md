@@ -392,3 +392,13 @@ Aktueller Gate-Stand: **1003/1003 Regression PASS**, Browser-Praxis **2/2 PASS**
 - **OFFEN:** Ein vollständiger manueller Screenreader-Lauf auf Android/iOS ist
   weiterhin nicht durchgeführt; iOS/Apple-Toolchain bleibt unter Windows
   **NOT_RUN**.
+
+## Aktueller Nachtrag 01.12.2026 - nativer Member-Smoke
+
+- **PASS:** Das isolierte Szenario `member-session` des nativen Runners besteht
+  auf `emulator-5554` mit **1/1 PASS**. Testperson 2, gemeinsamer Haushalt und
+  Datenaktualisierung wurden über Accessibility-Knoten bedient.
+- **EINSCHRÄNKUNG:** Der Lauf verwendete Owner und Member nacheinander auf
+  demselben AVD. Er ist daher kein Zwei-AVD-Nachweis; konkurrierende Konflikt-,
+  Offline-, Lösch-, Rechteentzugs- und Trennungsszenarien bleiben
+  **BLOCKED/NOT_RUN**.

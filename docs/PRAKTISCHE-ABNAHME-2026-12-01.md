@@ -85,3 +85,13 @@ Einzel-AVD-Nachweise als erledigt markiert.
   der zentrale Gate-Lauf meldet danach **1013/1013 PASS**.
 - **OFFEN:** Dies verbessert die statische Accessibility-Abdeckung, ersetzt
   aber keinen vollständigen manuellen Screenreader-Lauf auf Android/iOS.
+
+## Nachtrag – nativer Member-Smoke auf dem verfügbaren AVD
+
+- **PASS:** `node scripts/run-two-avd-native-ui.cjs` wurde mit dem isolierten
+  Szenario `member-session` auf `emulator-5554` ausgeführt: **1/1 PASS**.
+  Testperson 2, der gemeinsame Haushalt und die Aktion zur Datenaktualisierung
+  waren über den Accessibility-Baum sichtbar und bedienbar.
+- **Einschränkung:** Owner und Member wurden dabei bewusst nacheinander auf
+  demselben verfügbaren AVD geprüft. Der konkurrierende Zwei-AVD-Nachweis bleibt
+  deshalb **BLOCKED/NOT_RUN**; es wurden keine Daten zurückgesetzt oder gelöscht.
