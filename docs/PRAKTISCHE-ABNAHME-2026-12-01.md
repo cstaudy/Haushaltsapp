@@ -823,7 +823,8 @@ npm Audit **0 vulnerabilities** und Secret-Pattern-Scan **0 Hochrisiko-Treffer**
 
 ## Massgeblicher aktueller Nachtrag 01.12.2026 - Eingabegrenzen und Kontowechsel
 
-- **FIX:** Die mobilen Haushalts- und Finanz-TextInput-Wrapper begrenzen
+- **FIX:** Die zentrale mobile App sowie die Haushalts- und Finanz-TextInput-
+  Wrapper begrenzen
   Beschreibungen, Kategorien, Beträge, Datumswerte, E-Mail-Adressen und
   Passwörter auf die serverseitig akzeptierten Längen. Der persönliche
   Einrichtungscode bleibt bewusst ungekürzt, damit lokale Testzugänge nicht

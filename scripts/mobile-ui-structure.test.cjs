@@ -89,6 +89,10 @@ test('mobile text inputs expose an accessible name', () => {
 });
 
 test('mobile shared inputs enforce server-aligned length bounds', () => {
+  assert.match(app, /appInputLimit=.*passwort.*return 256/);
+  assert.match(app, /label\.includes\('kategorie'\).*return 80/);
+  assert.match(app, /label\.includes\('betrag'\).*return 12/);
+  assert.match(app, /maxLength=\{maxLength\?\?appInputLimit/);
   const sharedFinance = fs.readFileSync(path.join(__dirname, '../mobile/src/SharedFinancePanel.js'), 'utf8');
   assert.match(sharedFinance, /financeInputLimit=.*prozent.*return 3/);
   assert.match(sharedFinance, /label\.includes\('betrag'\).*return 12/);

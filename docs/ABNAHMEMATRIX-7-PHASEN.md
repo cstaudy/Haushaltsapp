@@ -1095,7 +1095,8 @@ Aktueller Gate-Stand: **1003/1003 Regression PASS**, Browser-Praxis **2/2 PASS**
 
 ## Massgeblicher aktueller Nachtrag 01.12.2026 - Eingabegrenzen und Kontowechsel
 
-- **FIX:** Die mobilen Haushalts- und Finanz-TextInput-Wrapper begrenzen
+- **FIX:** Die zentrale mobile App sowie die Haushalts- und Finanz-TextInput-
+  Wrapper begrenzen
   Beschreibungen, Kategorien, Beträge, Datumswerte, E-Mail-Adressen und
   Passwörter auf die serverseitig akzeptierten Längen. Der persönliche
   Einrichtungscode bleibt bewusst ungekürzt.
