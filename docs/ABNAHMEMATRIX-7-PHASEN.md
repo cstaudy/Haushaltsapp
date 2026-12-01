@@ -736,3 +736,24 @@ Aktueller Gate-Stand: **1003/1003 Regression PASS**, Browser-Praxis **2/2 PASS**
 - **PLATTFORM:** Der lokale Android-Debug-Build mit deaktivierter New
   Architecture für den x86_64-Emulator war **BUILD SUCCESSFUL**; das APK
   liegt unter `mobile/android/app/build/outputs/apk/debug/app-debug.apk`.
+
+## Maßgeblicher aktueller Nachtrag 01.12.2026 – Familienkostenplanung
+
+- **PASS:** Die App bietet eine lokale Planung für Familienkosten und
+  Rücklagen. Monatliche Lebenshaltung sowie jährliche Bildung, Gesundheit und
+  Aktivitäten werden mit validierten Centwerten zu Jahreskosten und einer
+  monatlichen Rücklage zusammengeführt. Es werden keine Profile, Buchungen
+  oder automatischen Finanzänderungen erzeugt.
+- **PASS:** `family_plans` ist haushaltsbezogen und nach
+  `finance_scope`/`owner_user_key` getrennt. Bearbeiten und Löschen sind
+  möglich; Löschen verlangt eine ausdrückliche Bestätigung. Snapshot und
+  Restore berücksichtigen die neue Tabelle.
+- **PASS:** Gesamtregression **1045/1045 PASS** (Root CJS 632, Root ESM 12,
+  Mobile CJS 20, Mobile ESM 295, Backend 86); Expo-PWA-Export PASS,
+  Version `ad0a078115b89d6c`. Der Android-Debug-Build mit
+  `assembleDebug -PnewArchEnabled=false -PreactNativeArchitectures=x86_64`
+  ist **BUILD SUCCESSFUL**.
+- **SICHERHEIT/ABGRENZUNG:** Diff-Check und Secret-Scan sind PASS mit 0
+  credential-förmigen Treffern. Cloud-/Shared-Defaults bleiben unverändert
+  deaktiviert; der vollständige sichtbare Zwei-AVD-Nachweis und iOS unter
+  Windows bleiben wie zuvor offen bzw. `NOT_RUN`.

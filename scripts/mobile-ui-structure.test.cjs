@@ -15,6 +15,7 @@ const labelSources = [
   'mobile/src/SharedPlanningPanel.js',
   'mobile/src/ShoppingPanel.js',
   'mobile/src/VehiclePlanningPanel.js',
+  'mobile/src/FamilyPlanningPanel.js',
   'mobile/src/VoiceBookingPanel.js',
 ].map(relative => fs.readFileSync(path.join(__dirname, '..', relative), 'utf8'));
 
@@ -157,4 +158,18 @@ test('vehicle planning exposes scoped cost reserves and explicit deletion', () =
   assert.match(rules, /monthlyReserveCents/);
   assert.match(database, /CREATE TABLE IF NOT EXISTS vehicle_plans/);
   assert.match(database, /export async function updateVehiclePlan/);
+});
+
+test('family planning exposes scoped cost reserves and explicit deletion', () => {
+  const family = fs.readFileSync(path.join(__dirname, '../mobile/src/FamilyPlanningPanel.js'), 'utf8');
+  const rules = fs.readFileSync(path.join(__dirname, '../mobile/src/familyRules.mjs'), 'utf8');
+  const database = fs.readFileSync(path.join(__dirname, '../mobile/src/database.js'), 'utf8');
+  assert.match(app, /FamilyPlanningPanel/);
+  assert.match(app, /Familienkostenplanung öffnen/);
+  assert.match(family, /listFamilyPlans/);
+  assert.match(family, /summarizeFamilyPlans/);
+  assert.match(family, /Alert\.alert\('Familienplan entfernen'/);
+  assert.match(rules, /monthlyReserveCents/);
+  assert.match(database, /CREATE TABLE IF NOT EXISTS family_plans/);
+  assert.match(database, /export async function updateFamilyPlan/);
 });

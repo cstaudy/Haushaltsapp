@@ -446,3 +446,23 @@ Einzel-AVD-Nachweise als erledigt markiert.
   `assembleDebug -PnewArchEnabled=false -PreactNativeArchitectures=x86_64`
   ist **PASS**; das APK wurde unter
   `mobile/android/app/build/outputs/apk/debug/app-debug.apk` erzeugt.
+
+## Nachtrag – Familienkostenplanung und Rücklagen
+
+- **PASS:** Die echte App enthält eine lokale Familienkostenplanung für
+  synthetische Haushaltsdaten. Monatliche Lebenshaltung sowie jährliche
+  Bildung, Gesundheit und Aktivitäten werden validiert und zu einer
+  nachvollziehbaren Jahres- und Monatsrücklage zusammengeführt.
+- **PASS:** Familienpläne werden haushaltsbezogen sowie nach
+  `finance_scope` und `owner_user_key` gefiltert, können bearbeitet und nur
+  nach ausdrücklicher Bestätigung entfernt werden. Die Funktion speichert
+  keine sensiblen Profile, erzeugt keine automatischen Buchungen und behauptet
+  keine aktivierte Online-Synchronisierung.
+- **PASS:** Die Tabelle `family_plans` ist in lokaler Snapshot-/Restore-Logik
+  enthalten. Regel-, SQLite-, Backup- und UI-Strukturtests bestehen; die
+  zentrale Regression meldet **1045/1045 PASS** (Root CJS 632, Root ESM 12,
+  Mobile CJS 20, Mobile ESM 295, Backend 86). Der Expo-PWA-Export ist PASS,
+  Version `ad0a078115b89d6c`.
+- **PLATTFORM/SICHERHEIT:** Der lokale Android-Debug-Build ist nach der
+  Änderung **BUILD SUCCESSFUL**. `git diff --check` und der Secret-Scan sind
+  PASS; der Scan meldet 0 credential-förmige Treffer.
