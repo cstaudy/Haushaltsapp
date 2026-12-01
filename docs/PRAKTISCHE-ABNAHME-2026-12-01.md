@@ -366,3 +366,39 @@ Einzel-AVD-Nachweise als erledigt markiert.
   **2/2 PASS**, isolierter Zwei-Nutzer-Transport **8/8 PASS**, Expo-PWA-Export
   PASS, Version `91fb86b8c690db68`. Keine Produktions- oder Cloud-Defaults
   wurden aktiviert.
+
+## Nachtrag – Versionsgebundene gemeinsame Planung
+
+- **PASS:** Die gemeinsame Planung nutzt eine serverseitige SQLite-Strecke mit
+  per Mitglied gespeicherten Beiträgen, gemeinsam sichtbaren Budgets und einer
+  Haushaltsversion. Die mobile Haushaltsansicht kann Beiträge und Budgets
+  lesen, hinzufügen und entfernen; lokale Planwerte werden dabei nicht als
+  gemeinsame Serverwerte ausgegeben.
+- **PASS:** Speichern ist mit `request_id` idempotent und mit
+  `expected_version` gegen konkurrierende Geräte geschützt. Ein veralteter
+  Schreibstand wird fail-closed mit HTTP 409 abgewiesen; der gezielte Store-
+  und HTTP-Lauf besteht **4/4 PASS**.
+- **ABGRENZUNG:** Die Planung bleibt hinter demselben lokalen
+  `SHARED_FINANCE_EXPERIMENTAL`-Entwicklungsflag wie die freigabepflichtige
+  Shared-Finance-Strecke. Kein Produktions- oder Cloud-Default wurde aktiviert.
+
+## Nachtrag – Browsernachweis für gemeinsame Planung
+
+- **PASS:** Der isolierte echte Edge-Mehrnutzerlauf enthält jetzt das Szenario
+  `shared-planning-sync`: Owner-Beitrag und gemeinsames Budget werden im
+  Member-Kontext sichtbar; ein veralteter Planstand wird mit HTTP 409
+  abgewiesen. Der Lauf besteht mit **9/9 PASS**.
+- **ABGRENZUNG:** Dies ist ein synthetischer Browser-/Transportnachweis in
+  zwei unabhängigen Kontexten. Der vollständige sichtbare Zwei-AVD-Lauf der
+  offenen Konflikt-/Offline-/Löschsequenzen bleibt davon unberührt.
+
+## Nachtrag – Aktueller Gate-Stand nach gemeinsamer Planung
+
+- **PASS:** `node scripts/run-full-regression.cjs` meldet **1037/1037 PASS**
+  (Root CJS 628, Root ESM 12, Mobile CJS 20, Mobile ESM 291, Backend 86).
+  Der Browser-Transportrunner v3 besteht mit **9/9 PASS** einschließlich
+  `shared-planning-sync`; der Expo-PWA-Export ist PASS, Version
+  `e908b23e41796ef1`.
+- **SICHERHEIT:** Der CORS-Test lässt `PUT` nur für den exakt passenden
+  `/households/:id/joint-plan`-Pfad zu; `PUT` auf anderen Endpunkten bleibt im
+  Preflight mit 405 gesperrt.

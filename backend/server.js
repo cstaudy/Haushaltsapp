@@ -6,6 +6,7 @@ const { DatabaseSync } = require('node:sqlite');
 const path = require('node:path');
 const {createSharedFinanceEndpoints}=require('./shared-finance-endpoints');
 const sharedFinanceStore=require('./shared-finance-store');
+const sharedPlanningStore=require('./shared-planning-store');
 const {createPersistentCloudStorage}=require('./cloud-storage/persistent.cjs');
 const {createS3ObjectStore}=require('./cloud-storage/s3-object-store.cjs');
 const {createCloudBackupHttpRoutes}=require('./cloud-storage/http-routes.cjs');
@@ -26,6 +27,7 @@ CREATE TABLE IF NOT EXISTS request_dedup(user_id TEXT NOT NULL,request_key TEXT 
 CREATE INDEX IF NOT EXISTS idx_entries_household ON household_entries(household_id);
 CREATE INDEX IF NOT EXISTS idx_invites_token ON invitations(token_hash);`);
 if(sharedFinanceEnabled)sharedFinanceStore.migrateSharedFinanceV1(db);
+if(sharedFinanceEnabled)sharedPlanningStore.migrateSharedPlanningV1(db);
 // Migrate existing development databases without dropping entries.
 for(const table of ['personal_entries','household_entries']){
  if(!db.prepare(`PRAGMA table_info(${table})`).all().some(column=>column.name==='version'))
@@ -192,18 +194,20 @@ async function handler(req,res){try{
  if(req.method==='OPTIONS'){
   if(!requestOrigin||req.headers['access-control-request-method']===undefined)fail(403,'Preflight nicht erlaubt');
   const method=req.headers['access-control-request-method'];
-  if(!['GET','POST','PATCH','DELETE'].includes(method))fail(405,'Methode nicht erlaubt');
+  const planPreflight=sharedFinanceEnabled&&/^\/households\/[^/]+\/joint-plan$/.test(new URL(req.url,'http://localhost').pathname);
+  const allowedMethods=['GET','POST','PATCH','DELETE',...(planPreflight?['PUT']:[])];
+  if(!allowedMethods.includes(method))fail(405,'Methode nicht erlaubt');
   const requestedHeaders=String(req.headers['access-control-request-headers']||'').toLowerCase().split(',').map(x=>x.trim()).filter(Boolean);
   const allowedHeaders=['authorization','content-type'];
   if(twoUserUiTestEnabled)allowedHeaders.push('x-haushaltsapp-cloud-test');
   if(requestedHeaders.some(h=>!allowedHeaders.includes(h)))fail(403,'Header nicht erlaubt');
-  res.writeHead(204,{'access-control-allow-origin':pilotWebOrigin,'access-control-allow-methods':'GET, POST, PATCH, DELETE','access-control-allow-headers':allowedHeaders.map(h=>h==='x-haushaltsapp-cloud-test'?'X-Haushaltsapp-Cloud-Test':h==='authorization'?'Authorization':'Content-Type').join(', '),'access-control-max-age':'600','vary':'Origin','cache-control':'no-store'});
+  res.writeHead(204,{'access-control-allow-origin':pilotWebOrigin,'access-control-allow-methods':allowedMethods.join(', '),'access-control-allow-headers':allowedHeaders.map(h=>h==='x-haushaltsapp-cloud-test'?'X-Haushaltsapp-Cloud-Test':h==='authorization'?'Authorization':'Content-Type').join(', '),'access-control-max-age':'600','vary':'Origin','cache-control':'no-store'});
   return res.end();
  }
  const url=new URL(req.url,'http://localhost');const p=url.pathname,m=req.method;
  if(cloudBackupRoutes&&await cloudBackupRoutes.handle({req,res,path:p,method:m}))return;
  if(m==='GET'&&p==='/health')return send(res,200,{ok:true,mode:'development'});
- const b=['POST','PATCH','DELETE'].includes(m)?await body(req):{};
+ const b=['POST','PATCH','PUT','DELETE'].includes(m)?await body(req):{};
  const ip=req.socket.remoteAddress||'unknown';
  if(m==='GET'&&p==='/test/login'&&cloudUiTestRequest(req)){const requested=new URL(req.url,'http://localhost').searchParams.get('user');if(requested!==null&&!['1','2'].includes(requested))fail(400,'Synthetische Testperson ungültig');return send(res,200,issueSyntheticCloudUiSession(requested));}
  if(m==='POST'&&p==='/auth/register'){
@@ -261,6 +265,10 @@ async function handler(req,res){try{
   if(sharedMatch&&m==='POST')return send(res,200,sharedFinanceApi.approve({actorId:userId,householdId:sharedMatch[1],bookingId:sharedMatch[2],expectedVersion:b.expected_version}));
   sharedMatch=p.match(/^\/households\/([^/]+)\/shared-bookings\/([^/]+)$/);
   if(sharedMatch&&m==='PATCH')return send(res,200,sharedFinanceApi.update({actorId:userId,householdId:sharedMatch[1],bookingId:sharedMatch[2],requestId:b.request_id,expectedVersion:b.expected_version,changes:b.changes||{}}));
+ }
+ if(sharedFinanceEnabled){
+  const planMatch=p.match(/^\/households\/([^/]+)\/joint-plan$/);
+  if(planMatch){const hid=planMatch[1];const memberRows=all('SELECT user_id FROM members WHERE household_id=? ORDER BY user_id',hid);const memberIds=memberRows.map(row=>row.user_id);membership(hid,userId);if(m==='GET')return send(res,200,sharedPlanningStore.getSharedPlan({db,householdId:hid,members:memberIds}));if(m==='PUT')return send(res,200,sharedPlanningStore.saveSharedPlan({db,actorId:userId,householdId:hid,members:memberIds,requestId:b.request_id,expectedVersion:b.expected_version,contributionCents:b.contribution_cents,budgets:b.budgets}))}
  }
  // Read-only acknowledgement of already committed idempotent mutations.
  // This is not an entry lookup: only request IDs created by the authenticated account are visible.

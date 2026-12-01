@@ -20,6 +20,9 @@ test('Browser-Zwei-Nutzer-Runner nutzt echten isolierten Testtransport', () => {
   assert.match(runner, /syncOutbox/);
   assert.match(runner, /delete-sync/);
   assert.match(runner, /private-data-protection/);
+  assert.match(runner, /shared-planning-sync/);
+  assert.match(runner, /joint-plan/);
+  assert.match(runner, /method:'PUT'/);
   assert.doesNotMatch(runner, /(?:window\.)?localStorage\s*\./);
   assert.doesNotMatch(runner, /static browser fixture/i);
 });

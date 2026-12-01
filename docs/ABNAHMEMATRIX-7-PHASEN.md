@@ -661,3 +661,35 @@ Aktueller Gate-Stand: **1003/1003 Regression PASS**, Browser-Praxis **2/2 PASS**
   Mobile CJS 20, Mobile ESM 291, Backend 82), Browser-Praxis **2/2 PASS**,
   isolierter Zwei-Nutzer-Transport **8/8 PASS**, Expo-PWA-Export PASS,
   Version `91fb86b8c690db68`.
+
+## Maßgeblicher aktueller Nachtrag 01.12.2026 – Gemeinsame Planung synchronisiert
+
+- **PASS:** Gemeinsame Beiträge werden pro Haushaltsmitglied serverseitig
+  gespeichert; gemeinsame Budgets werden mit Haushaltsversion gelesen und
+  geschrieben. Die mobile Haushaltsansicht ist an diesen API-Pfad angebunden.
+- **PASS:** `request_id` schützt Wiederholungen, `expected_version` schützt
+  konkurrierende Änderungen. Der gezielte Store-/HTTP-Satz besteht **4/4
+  PASS**; veraltete Schreibstände werden mit HTTP 409 abgewiesen.
+- **ABGRENZUNG:** Der Pfad bleibt hinter `SHARED_FINANCE_EXPERIMENTAL` und
+  damit im lokalen Entwicklungs-/Testbetrieb. Produktive Cloud-Aktivierung,
+  Deployment und automatische Löschung bleiben ausgeschlossen.
+
+## Maßgeblicher aktueller Nachtrag 01.12.2026 – Browsernachweis gemeinsame Planung
+
+- **PASS:** Das isolierte Edge-Szenario `shared-planning-sync` prüft die
+  geräteübergreifende Sichtbarkeit eines Owner-Beitrags und gemeinsamen Budgets
+  sowie die 409-Sperre für einen veralteten Planstand. Der gesamte
+  Zwei-Nutzer-Browserlauf besteht mit **9/9 PASS**.
+- **ABGRENZUNG:** Der Browsernachweis ersetzt nicht den weiterhin offenen
+  vollständigen sichtbaren Zwei-AVD-Lauf für konkurrierende UI-Änderungen,
+  Offline-Replay, Löschsynchronisierung, Rechteentzug und Haushaltstrennung.
+
+## Maßgeblicher aktueller Nachtrag 01.12.2026 – Gate nach gemeinsamer Planung
+
+- **PASS:** Gesamtregression **1037/1037** (Root CJS 628, Root ESM 12,
+  Mobile CJS 20, Mobile ESM 291, Backend 86); Browser-Transportrunner v3
+  **9/9 PASS** inklusive `shared-planning-sync`; Expo-PWA-Export PASS,
+  Version `e908b23e41796ef1`.
+- **SICHERHEIT:** Die CORS-Allowlist erweitert `PUT` ausschließlich für den
+  konkreten Joint-Plan-Pfad. Ein fremder `PUT`-Preflight bleibt 405; der
+  Browser-Origin-Test besteht im Gesamtgate.

@@ -12,6 +12,7 @@ const labelSources = [
   'mobile/src/CloudBackupPanel.js',
   'mobile/src/PlanningPanel.js',
   'mobile/src/SharedFinancePanel.js',
+  'mobile/src/SharedPlanningPanel.js',
   'mobile/src/VoiceBookingPanel.js',
 ].map(relative => fs.readFileSync(path.join(__dirname, '..', relative), 'utf8'));
 
@@ -23,6 +24,7 @@ const rawPressableSources = [
   'mobile/src/HomeOverview.js',
   'mobile/src/ProfilePanel.js',
   'mobile/src/SharedAccountsPanel.js',
+  'mobile/src/SharedPlanningPanel.js',
   'mobile/src/SharedHouseholds.js',
 ].map(relative => fs.readFileSync(path.join(__dirname, '..', relative), 'utf8'));
 
@@ -107,4 +109,15 @@ test('mobile shared-finance panel renders the server-authoritative settlement', 
   assert.match(sharedFinance, /summary\.income_cents/);
   assert.match(sharedFinance, /Crypto\.randomUUID\(\)/);
   assert.doesNotMatch(sharedFinance, /Math\.random\(\)/);
+});
+
+test('mobile shared planning panel exposes versioned shared contributions and budgets', () => {
+  const planning = fs.readFileSync(path.join(__dirname, '../mobile/src/SharedPlanningPanel.js'), 'utf8');
+  const apiSource = fs.readFileSync(path.join(__dirname, '../mobile/src/householdApi.js'), 'utf8');
+  assert.match(planning, /getSharedPlan/);
+  assert.match(planning, /expected_version/);
+  assert.match(planning, /Gemeinsame Planung speichern/);
+  assert.match(planning, /Gemeinsames Budget hinzufügen/);
+  assert.match(apiSource, /getSharedPlan/);
+  assert.match(apiSource, /saveSharedPlan/);
 });

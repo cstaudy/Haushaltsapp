@@ -42,11 +42,14 @@ async function createPersonal(label,amount,requestId){return api('/personal-entr
 async function listPersonal(){return api('/personal-entries');}
 async function createAccount(name,visibility){return api('/households/'+encodeURIComponent(state.household.id)+'/accounts',{method:'POST',body:JSON.stringify({name,balance_cents:12345,as_of:'2026-11-30',visibility})});}
 async function updateAccount(id,version,visibility){return api('/households/'+encodeURIComponent(state.household.id)+'/accounts/'+encodeURIComponent(id),{method:'PATCH',body:JSON.stringify({expected_version:version,visibility})});}
+async function getSharedPlan(){return api('/households/'+encodeURIComponent(state.household.id)+'/joint-plan');}
+async function saveSharedPlan(contributionCents,budgets,expectedVersion,requestId){return api('/households/'+encodeURIComponent(state.household.id)+'/joint-plan',{method:'PUT',body:JSON.stringify({request_id:requestId,expected_version:expectedVersion,contribution_cents:contributionCents,budgets})});}
+async function saveSharedPlanRaw(contributionCents,budgets,expectedVersion,requestId){return raw('/households/'+encodeURIComponent(state.household.id)+'/joint-plan',{method:'PUT',body:JSON.stringify({request_id:requestId,expected_version:expectedVersion,contribution_cents:contributionCents,budgets})});}
 async function removeMember(id){return api('/households/'+encodeURIComponent(state.household.id)+'/members/'+encodeURIComponent(id),{method:'DELETE'});}
 async function leave(){const result=await api('/households/'+encodeURIComponent(state.household.id)+'/leave',{method:'POST'});await refresh();return result;}
 async function queueShared(label,amount,requestId){const payload={request_id:requestId,amount_cents:amount,booked_on:'2026-11-30',visibility:'shared',merchant:label,category:'Test'};try{await api('/households/'+encodeURIComponent(state.household.id)+'/entries',{method:'POST',body:JSON.stringify(payload)});await refresh();return {queued:false,sent:1}}catch(error){if(error.name!=='TypeError'&&![502,503].includes(error.status))throw error;state.outbox.push(payload);show('Offline vorgemerkt');return {queued:true,sent:0}}}
 async function syncOutbox(){let sent=0;for(const payload of [...state.outbox]){await api('/households/'+encodeURIComponent(state.household.id)+'/entries',{method:'POST',body:JSON.stringify(payload)});state.outbox=state.outbox.filter(item=>item.request_id!==payload.request_id);sent+=1}await refresh();return {sent,remaining:state.outbox.length,entries:state.entries}}
-window.harness={state,raw,api,login,refresh,createShared,updateShared,deleteShared,createPersonal,listPersonal,createAccount,updateAccount,removeMember,leave,queueShared,syncOutbox};
+window.harness={state,raw,api,login,refresh,createShared,updateShared,deleteShared,createPersonal,listPersonal,createAccount,updateAccount,getSharedPlan,saveSharedPlan,saveSharedPlanRaw,removeMember,leave,queueShared,syncOutbox};
 show('Bereit');
 </script></body></html>`;
 }
@@ -199,8 +202,21 @@ async function main() {
     assert.ok(ownPersonal.some(entry => entry.id === personal.id)); assert.equal(otherPersonal.some(entry => entry.id === personal.id), false);
     return {expected: 'Private Buchungen bleiben nutzerbezogen', actual: 'Private Liste getrennt, gemeinsame Details nur im gemeinsamen Datensatz sichtbar'};
   }));
+  scenarios.push(await runScenario(browser, 'shared-planning-sync', async pages => {
+    await setup(pages);
+    const initial = await req(pages.owner, 'getSharedPlan');
+    assert.equal(initial.version, 1);
+    const saved = await req(pages.owner, 'saveSharedPlan', 125000, [{category: 'Browser Planung', amount_cents: 50000}], initial.version, 'browser-plan-' + crypto.randomUUID());
+    assert.equal(saved.version, 2);
+    const memberView = await req(pages.member, 'getSharedPlan');
+    assert.equal(memberView.contributions.find(item => item.user_id === saved.plan.contributions.find(row => row.amount_cents === 125000).user_id).amount_cents, 125000);
+    assert.deepEqual(memberView.budgets, [{category: 'Browser Planung', amount_cents: 50000}]);
+    const stale = await req(pages.member, 'saveSharedPlanRaw', 25000, memberView.budgets, 1, 'browser-plan-stale-' + crypto.randomUUID());
+    assert.equal(stale.status, 409);
+    return {expected: 'Gemeinsame Beiträge und Budgets werden versionsgebunden synchronisiert', actual: 'Owner-Änderung im Member-Kontext sichtbar, veraltete Änderung mit HTTP 409 abgewiesen'};
+  }));
   await browser.close();
-  console.log(JSON.stringify({schema: 'two-user-browser-transport-v2', syntheticOnly: true, dataReset: false, scenarios}, null, 2));
+  console.log(JSON.stringify({schema: 'two-user-browser-transport-v3', syntheticOnly: true, dataReset: false, scenarios}, null, 2));
   process.exitCode = scenarios.some(item => item.status !== 'PASS') ? 1 : 0;
 }
 

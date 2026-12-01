@@ -71,6 +71,8 @@ export function createHouseholdApi(baseUrl, getSessionToken) {
     getSharedFinanceSummary: (id) => request('GET', `/households/${encodeURIComponent(id)}/shared-bookings`),
     approveSharedFinanceBooking: (id, bookingId, expectedVersion) => request('POST', `/households/${encodeURIComponent(id)}/shared-bookings/${encodeURIComponent(bookingId)}/approve`, { expected_version: expectedVersion }),
     updateSharedFinanceBooking: (id, bookingId, requestId, expectedVersion, changes) => request('PATCH', `/households/${encodeURIComponent(id)}/shared-bookings/${encodeURIComponent(bookingId)}`, { request_id: requestId, expected_version: expectedVersion, changes }),
+    getSharedPlan: (id) => request('GET', `/households/${encodeURIComponent(id)}/joint-plan`),
+    saveSharedPlan: (id, plan) => request('PUT', `/households/${encodeURIComponent(id)}/joint-plan`, plan),
   };
 }
 
