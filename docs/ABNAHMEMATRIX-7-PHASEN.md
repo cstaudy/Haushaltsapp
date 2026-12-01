@@ -402,3 +402,13 @@ Aktueller Gate-Stand: **1003/1003 Regression PASS**, Browser-Praxis **2/2 PASS**
   demselben AVD. Er ist daher kein Zwei-AVD-Nachweis; konkurrierende Konflikt-,
   Offline-, Lösch-, Rechteentzugs- und Trennungsszenarien bleiben
   **BLOCKED/NOT_RUN**.
+
+## Aktueller Nachtrag 01.12.2026 - erneuter Zweit-AVD-Start
+
+- **BLOCKED:** `HaushaltsappCryptoApi35Fresh2` konnte auf Port 5556 ohne
+  `-wipe-data` und mit `-no-snapshot-save` nicht registriert werden. Obwohl WHPX
+  verfügbar ist, scheitert der Emulator wiederholt an
+  `emu-last-feature-flags.protobuf.lock` mit `error: 5`.
+- **PASS:** Der von diesem Versuch gestartete Prozess wurde gezielt beendet;
+  `emulator-5554` blieb verbunden. Es erfolgte keine Datenlöschung oder ein
+  Zurücksetzen eines AVDs.

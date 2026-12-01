@@ -95,3 +95,13 @@ Einzel-AVD-Nachweise als erledigt markiert.
 - **Einschränkung:** Owner und Member wurden dabei bewusst nacheinander auf
   demselben verfügbaren AVD geprüft. Der konkurrierende Zwei-AVD-Nachweis bleibt
   deshalb **BLOCKED/NOT_RUN**; es wurden keine Daten zurückgesetzt oder gelöscht.
+
+## Nachtrag – erneuter nicht-destruktiver Zweit-AVD-Start
+
+- **BLOCKED:** `HaushaltsappCryptoApi35Fresh2` wurde auf Port 5556 ohne
+  `-wipe-data` und mit `-no-snapshot-save` gestartet. WHPX wurde als verfügbar
+  erkannt, aber der Emulator konnte die globale Datei
+  `emu-last-feature-flags.protobuf.lock` nicht anlegen (`error: 5`).
+- **PASS:** Der gestartete Prozess wurde anschließend gezielt beendet; der
+  bestehende AVD `emulator-5554` blieb unverändert verbunden. Es wurden keine
+  Emulator-, App- oder Datenbankdaten gelöscht.
