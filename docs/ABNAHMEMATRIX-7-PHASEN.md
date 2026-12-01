@@ -433,3 +433,17 @@ Aktueller Gate-Stand: **1003/1003 Regression PASS**, Browser-Praxis **2/2 PASS**
 - **PASS:** Der isolierte Browser-Praxislauf besteht nach der Änderung erneut
   mit **2/2 PASS**; synthetische Navigation, Finanzbuchung, Fixkosten, Planung,
   Budget, Sparziel sowie Foto/PDF-Bestätigung wurden bedient.
+
+## Aktueller Nachtrag 01.12.2026 - zentraler Accessibility-Texthelfer
+
+- **PASS:** Die gemeinsame rekursive Label-Auflösung der mobilen `Pressable`-
+  Wrapper wurde nach `mobile/src/accessibilityText.mjs` verschoben. Der Helfer
+  verarbeitet verschachtelte Kinder, normalisiert Leerraum und hält den sicheren
+  Fallback `action`; explizite Labels behalten Vorrang.
+- **PASS:** `mobile/src/accessibilityText.test.mjs` und der mobile
+  Strukturtest bestehen. `node scripts/run-full-regression.cjs` meldet
+  **1017/1017 PASS** (Root CJS 620, Root ESM 12, Mobile CJS 20, Mobile ESM
+  288, Backend 77). Expo-PWA-Export und Browser-Praxis **2/2 PASS** wurden
+  nach der Änderung erneut geprüft; Secret-Scan und Diff-Check sind PASS.
+- **OFFEN:** Der vollständige sichtbare Zwei-AVD-Nachweis sowie iOS/Apple-
+  Toolchain und echte deutsche Audioaufnahme bleiben **BLOCKED/NOT_RUN**.

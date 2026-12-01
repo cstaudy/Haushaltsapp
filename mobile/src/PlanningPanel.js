@@ -4,16 +4,11 @@ import { ThemeText as Text, usePanelStyles } from './ThemeProvider';
 import { addRecurringPlan, createFutureScenario, createPet, deletePet, listFutureScenarios, listPets, listPlanningEntries, listRecurringPlans } from './database';
 import { calculateSettlement, forecastScenario, reconcileRecurringPlanActuals, summarizeMonthlyTrends, summarizePetPlans, summarizePlanActual, summarizeRecurringPlans } from './phase4Planning.mjs';
 import { recurringPlanDueInMonth } from './financeContext.mjs';
+import { accessibleText } from './accessibilityText.mjs';
 
 const euro = cents => (cents / 100).toLocaleString('de-DE', { style: 'currency', currency: 'EUR' });
 const stableId = value => String(value || 'action').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'action';
-const childLabel = children => {
-  const collect = value => React.Children.toArray(value).flatMap(child => {
-    if (typeof child === 'string' || typeof child === 'number') return [String(child)];
-    return child?.props?.children ? collect(child.props.children) : [];
-  });
-  return collect(children).join(' ').replace(/\s+/g, ' ').trim() || 'action';
-};
+const childLabel = accessibleText;
 const Pressable = ({ testID, accessibilityLabel, children, ...props }) => <NativePressable {...props} testID={testID || `planning-action-${stableId(accessibilityLabel || childLabel(children))}`} accessibilityRole={props.accessibilityRole || 'button'} accessibilityLabel={accessibilityLabel || childLabel(children)}>{children}</NativePressable>;
 const cents = value => {
   const normalized = String(value || '').trim().replace(',', '.');

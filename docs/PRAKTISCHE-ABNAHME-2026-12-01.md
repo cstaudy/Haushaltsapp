@@ -52,6 +52,21 @@ aktualisierten Aufnahme, Baseline und dokumentierten Abnahme erfolgen.
 Diese offenen Punkte werden nicht durch Backend-, Browser- oder
 Einzel-AVD-Nachweise als erledigt markiert.
 
+## Aktueller Nachtrag 01.12.2026 – zentraler Accessibility-Texthelfer
+
+- **PASS:** Die rekursive Label-Auflösung der fünf mobilen `Pressable`-Wrapper
+  liegt jetzt gemeinsam in `mobile/src/accessibilityText.mjs`; der Helfer ist
+  ohne React-Abhängigkeit mit verschachtelten React-ähnlichen Kindern getestet.
+- **PASS:** Der neue Verhaltenstest `mobile/src/accessibilityText.test.mjs`,
+  der mobile Strukturtest und die Syntaxprüfungen bestehen; der zentrale Gate-
+  Lauf meldet **1017/1017 PASS** (Root CJS 620, Root ESM 12, Mobile CJS 20,
+  Mobile ESM 288, Backend 77).
+- **PASS:** `npm.cmd run pwa:build` erzeugt den Expo-Webexport und die PWA erneut
+  erfolgreich (368 Module); der praktische Browserlauf bleibt mit **2/2 PASS**
+  grün. Secret-Scan und `git diff --check` sind ebenfalls PASS.
+- **OFFEN:** Der vollständige sichtbare Zwei-AVD-Nachweis, iOS/Apple-
+  Toolchain und echte Audioaufnahme bleiben unverändert **BLOCKED/NOT_RUN**.
+
 ## Nachtrag – Fixkosten-Darstellung der echten mobilen App
 
 - **PASS:** Nicht als Abonnement klassifizierte wiederkehrende Zahlungen werden

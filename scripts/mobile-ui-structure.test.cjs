@@ -40,11 +40,8 @@ test('mobile recurring payments render their actual item data', () => {
 
 test('mobile pressable fallbacks expose nested dynamic text as accessibility labels', () => {
   for (const source of labelSources) {
-    assert.match(source, /const childLabel/);
-    assert.match(source, /React\.Children\.toArray/);
-    assert.match(source, /collect\(child\.props\.children\)/);
-    assert.match(source, /replace\(\/\\s\+\/g, ' '\)/);
-    assert.match(source, /trim\(\) \|\| 'action'/);
+    assert.match(source, /accessibilityText\.mjs/);
+    assert.match(source, /const childLabel\s*=\s*accessibleText/);
   }
 });
 

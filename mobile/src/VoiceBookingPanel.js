@@ -4,15 +4,10 @@ import { ThemeText as Text, usePanelStyles } from './ThemeProvider';
 import { ExpoSpeechRecognitionModule, useSpeechRecognitionEvent } from 'expo-speech-recognition';
 import { parseVoiceIntent } from './voiceIntent.mjs';
 import { prepareConfirmedVoiceBooking } from './voiceBookingConfirmation.mjs';
+import { accessibleText } from './accessibilityText.mjs';
 
 const stableId = value => String(value || 'action').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'action';
-const childLabel = children => {
-  const collect = value => React.Children.toArray(value).flatMap(child => {
-    if (typeof child === 'string' || typeof child === 'number') return [String(child)];
-    return child?.props?.children ? collect(child.props.children) : [];
-  });
-  return collect(children).join(' ').replace(/\s+/g, ' ').trim() || 'action';
-};
+const childLabel = accessibleText;
 const Pressable = ({ testID, accessibilityLabel, children, ...props }) => <NativePressable {...props} testID={testID || `voice-action-${stableId(accessibilityLabel || childLabel(children))}`} accessibilityRole={props.accessibilityRole || 'button'} accessibilityLabel={accessibilityLabel || childLabel(children)}>{children}</NativePressable>;
 
 export default function VoiceBookingPanel({ onDraft }) {
