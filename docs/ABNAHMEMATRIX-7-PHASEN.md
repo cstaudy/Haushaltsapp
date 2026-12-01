@@ -388,6 +388,8 @@ Aktueller Gate-Stand: **1003/1003 Regression PASS**, Browser-Praxis **2/2 PASS**
   Test-Signaturvariablen nur für Release-/Bundle-Aufgaben. `gradlew.bat help`
   besteht mit lokalen Benutzerverzeichnissen; der statische Konfigurationstest
   schützt Debug- und Release-Verhalten.
+- **PASS:** Der zentrale Regression-Gate meldet danach **1024/1024 PASS**
+  (Root CJS 624, Root ESM 12, Mobile CJS 20, Mobile ESM 291, Backend 77).
 - **BLOCKED:** `assembleDebug -PnewArchEnabled=false
   -PreactNativeArchitectures=arm64-v8a` scheitert in der nativen CMake-/Ninja-
   Phase reproduzierbar an der Windows-Pfadgrenze von 260 Zeichen im Gradle-

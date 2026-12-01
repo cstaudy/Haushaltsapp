@@ -196,6 +196,9 @@ Einzel-AVD-Nachweise als erledigt markiert.
   Konfigurationslauf mit `gradlew.bat help` war mit lokalen Gradle-/Android-
   Benutzerverzeichnissen erfolgreich, ohne Release-Secrets zu lesen oder zu
   erzeugen. Der statische Konfigurationstest besteht.
+- **PASS:** `node scripts/run-full-regression.cjs` meldet nach diesem Test
+  **1024/1024 PASS** (Root CJS 624, Root ESM 12, Mobile CJS 20, Mobile ESM
+  291, Backend 77).
 - **BLOCKED:** Der Debug-Build mit `assembleDebug -PnewArchEnabled=false
   -PreactNativeArchitectures=arm64-v8a` erreicht die native CMake-Phase, bricht
   aber reproduzierbar an `Filename longer than 260 characters` im Gradle-
