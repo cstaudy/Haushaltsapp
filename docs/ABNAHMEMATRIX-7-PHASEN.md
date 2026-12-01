@@ -1131,3 +1131,28 @@ Aktueller Gate-Stand: **1003/1003 Regression PASS**, Browser-Praxis **2/2 PASS**
   `HaushaltsappCryptoApi35Fresh` auf Port 5556 blieb nach 60 Sekunden ohne
   ADB-Geraet und ohne offenen TCP-Port; nur die gestarteten Emulator-/QEMU-
   Prozesse wurden beendet, keine AVD-Daten.
+
+## Konsolidierte aktuelle Qualitätsmatrix – 01.12.2026
+
+Diese Tabelle ist die aktuelle Kurzbewertung des Generalauftrags. Historische
+Einzelstände bleiben als Verlauf erhalten; maßgeblich sind diese Zeilen und die
+jüngsten Nachträge darüber.
+
+| Phase | Aktueller Status | Belastbarer Nachweis | Verbleibende Lücke |
+|---|---|---|---|
+| 1 · Inventar, Backup, Recovery | Implementiert, teilweise praktisch geprüft | Versionierte lokale/mobile Backup-Verträge, Hash-/Signaturprüfung, Restore-Rollback, visuelles Gate | Vollständiger Browser-/iOS-/Abbruchnachweis auf realen Plattformen |
+| 2 · Cloud, Offline, Synchronisierung | Implementiert, Geräteabnahme teilweise | Regression **1055/1055**, isolierter Zwei-Nutzer-Vertrag **11/11**, Owner-Offline-Replay **1/1** | Vollständiger sichtbarer Zwei-AVD-Lauf für Konflikt, Löschung, Rechteentzug und Trennung |
+| 3 · Persönlicher und gemeinsamer Haushalt | Implementiert, UI teilweise geprüft | Rollen-/Scope-Tests, Shared Finance, native Konto-Freigabe, getrennte private/gemeinsame Daten | Vollständiger konkurrierender Zwei-Geräte-UI-Nachweis |
+| 4 · Finanzplanung und Auswertungen | Fachlogik implementiert, Praxis teilweise | Centgenaue Plan-/Ist- und Fälligkeitslogik, Rücklagen, Ziele, Kredite, Budgets, Trends in Regressionstests | Vollständiger Rundgang aller Planungs- und Auswertungszustände auf Geräten |
+| 5 · Dokumente, OCR, Sprache | Implementiert, Plattformnachweis teilweise | Synthetischer PDF-/PNG-Import, Byte-/SHA-256-Prüfung, lokale OCR mit Bestätigung, Offline-Sprachpfad | Kamera-/Picker-Realbetrieb und echte Audioquelle; deutsche Transkription bleibt `NOT_RUN` |
+| 6 · Navigation, Design, Accessibility | Produktübertragung aktiv, teilweise abgenommen | Fünf Hauptbereiche, ThemeProvider, Baseline-/Visual-Gate, Accessibility-Strukturtests **21/21** | Vollständiger Accessibility-/Tastatur-/Großschrift-Rundgang auf allen Zielplattformen |
+| 7 · Sicherheit und Betrieb | Sicherheitsgates PASS, Produktivbetrieb bewusst ausgeschlossen | Secret-Scan **0**, Diff-Check PASS, npm Audit **0 vulnerabilities**, Cloud-Default deaktiviert | Keine produktive Migration, Veröffentlichung oder externe Datenschutz-/Betriebsfreigabe im Auftrag |
+
+### Aktuelle nächste Arbeitspakete
+
+1. Zweites responsives AVD wieder verfügbar machen und den vollständigen
+   Zwei-Nutzer-UI-Lauf sichtbar durchführen; keine Datenlöschung als Mittel.
+2. Danach Browser-/Android-Screenshots je Manifestzustand aktualisieren und
+   mit Plattform, Fixture-Version und Commit dokumentieren.
+3. iOS, echte Kamera, echte Audioquelle und reale Geräte nur mit vorhandener
+   Apple-/Hardware-Toolchain prüfen; andernfalls ehrlich `NOT_RUN` belassen.

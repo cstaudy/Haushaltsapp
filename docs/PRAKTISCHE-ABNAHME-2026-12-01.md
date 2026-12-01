@@ -7,18 +7,25 @@ bleiben ausgeschlossen.
 
 ## Aktuelle Gates
 
-- `node scripts/run-full-regression.cjs`: **1010/1010 PASS** inklusive des neuen visuellen Gates (Root CJS 615, Root ESM 12, Mobile CJS 20, Mobile ESM 286, Backend 77).
+- `node scripts/run-full-regression.cjs`: **1055/1055 PASS** inklusive des visuellen Gates (Root CJS 641, Root ESM 12, Mobile CJS 20, Mobile ESM 296, Backend 86).
 - `node scripts/browser-practical-test.cjs` mit dem vorhandenen lokalen Playwright-Runner: **2/2 PASS**.
 - `node scripts/android-ui-scenarios.test.cjs`: **4/4 PASS**.
+- `node --test scripts/mobile-ui-structure.test.cjs`: **21/21 PASS**.
+- Gezielte Android-/Native-Tests (`android-ui-scenarios.test.cjs`,
+  `android-build-config.test.cjs`, `native-input-integration.test.cjs`):
+  **14/14 PASS**.
+- `node scripts/run-two-user-isolated-test.cjs`: **11/11 PASS** in frischer
+  In-Memory-Datenbank; keine Cloud-Zugangsdaten.
 - `node scripts/check-pwa.cjs`: **PASS**.
 - `node --test scripts/visual-regression.test.cjs`: **2/2 PASS**; zusätzlich im Gesamtcollector enthalten.
 - `npm audit --prefix mobile --audit-level=high` und `--omit=dev`: **0 vulnerabilities**. Die kritische transitive `cross-spawn`-Version wurde durch den gezielten Override auf `7.1.2` behoben.
 - `npx expo-doctor`: **20/20 PASS**; `npx expo export --platform web`: **PASS**.
-- Native Owner-UI-Smoke auf `emulator-5554`: **1/1 PASS** mit lokalem Metro-Server,
-  `adb reverse` für 8081/8787 und synthetischem Loopback-Backend. Sichtbar bestätigt
-  wurden die synthetische Testperson-1-Sitzung, der geschützte Haushaltsbereich und
-  `shared-action-daten-aktualisieren`. Der APK-Debug-Container wird ohne Metro nicht
-  als Produktabnahme gewertet.
+- Native Owner-UI-Smoke und isoliertes Offline-Replay auf `emulator-5554`:
+  **1/1 PASS** mit lokalem Metro-Server, `adb reverse` für 8081/8787 und
+  synthetischem Loopback-Backend. Eine synthetische Haushaltsbuchung wurde offline
+  vorgemerkt, nach Wiederverbindung synchronisiert und in der Haushaltsliste
+  wiedergefunden. Der APK-Debug-Container wird ohne Metro nicht als Produktabnahme
+  gewertet.
 
 ## Neuer visueller Gate
 
@@ -39,7 +46,8 @@ aktualisierten Aufnahme, Baseline und dokumentierten Abnahme erfolgen.
 
 - Vollständiger nativer Zwei-AVD-Nachweis für Konflikt, Offline-Replay,
   Löschungssynchronisierung, Rechteentzug und Haushaltstrennung: **BLOCKED /
-  NOT_RUN**, solange kein zweites responsives AVD stabil parallel verfügbar ist.
+  NOT_RUN**, weil `emulator-5556` auch nach einem frischen nichtdestruktiven
+  Startversuch kein stabiles ADB-Gerät bereitstellte.
 - Der einzelne Owner-Smoke-Test ist davon getrennt und ersetzt keinen Zwei-AVD-
   Nachweis. Das isolierte Backend bleibt fachlich mit 11/11 belegt.
 - Echte iPhone-/Safari-Geräteausführung und Apple-Toolchain unter Windows:
