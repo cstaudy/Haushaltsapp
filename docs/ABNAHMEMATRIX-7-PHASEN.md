@@ -535,3 +535,19 @@ Aktueller Gate-Stand: **1003/1003 Regression PASS**, Browser-Praxis **2/2 PASS**
   wurden unabhängig geprüft.
 - **EINSCHRÄNKUNG:** Dieser Transport-/Servernachweis ist kein sichtbarer
   Zwei-AVD-UI-Nachweis und ändert den offenen nativen Status nicht.
+
+## Maßgeblicher aktueller Nachtrag 01.12.2026 - Einladungsverwaltung
+
+- **PASS:** Die Haushaltsverwaltung kann offene persönliche Einladungen jetzt
+  sicher auflisten und vor Annahme widerrufen. Der neue Lese-Endpunkt ist auf
+  Eigentümer/Administratoren beschränkt und gibt keine Einladungstoken aus;
+  die mobile Oberfläche zeigt die Aktion nur in diesen Rollen und bestätigt
+  den Widerruf.
+- **PASS:** Backend-, Accessibility-/UI-Struktur- und Syntaxprüfungen decken
+  den neuen Pfad ab. Der zentrale Gate-Lauf steht bei **1025/1025 PASS**
+  (Root CJS 625, Root ESM 12, Mobile CJS 20, Mobile ESM 291, Backend 77).
+- **OFFEN:** Die bereits dokumentierten Grenzen bleiben unverändert:
+  sichtbarer Zwei-AVD-Folgefluss **BLOCKED/NOT_RUN**, iOS/Apple-Toolchain,
+  reale Geräte, Kamera und echte Audioaufnahme **NOT_RUN**; Cloud-Default,
+  Deployment, produktive Migration und echte Finanzdaten bleiben außerhalb
+  des Auftrags.

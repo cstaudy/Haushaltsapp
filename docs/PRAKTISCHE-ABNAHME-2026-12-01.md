@@ -227,3 +227,20 @@ Einzel-AVD-Nachweise als erledigt markiert.
 - **EINSCHRÄNKUNG:** Der Lauf ist ein unabhängiger Server-/Transportnachweis
   mit synthetischen Daten. Er ersetzt nicht die noch offene sichtbare
   Zwei-AVD-Bedienung.
+
+## Nachtrag – offene Einladungen sicher verwalten
+
+- **PASS:** Eigentümer und Administratoren können offene persönliche
+  Einladungen über `GET /households/:id/invitations` einsehen und über den
+  bestehenden Widerruf-Endpunkt zurückziehen. Die Antwort enthält nur ID,
+  Zieladresse und Ablaufzeit; insbesondere werden keine Einladungstoken an
+  den Verwaltungsclient zurückgegeben.
+- **PASS:** Die mobile Haushaltsansicht zeigt offene Einladungen nur für
+  berechtigte Rollen, verlangt vor dem Widerruf eine Bestätigung und lädt den
+  Bestand anschließend neu. Der gezielte Backend-/UI-Strukturtest besteht mit
+  **8/8 PASS**; `node scripts/run-full-regression.cjs` meldet danach
+  **1025/1025 PASS** (Root CJS 625, Root ESM 12, Mobile CJS 20,
+  Mobile ESM 291, Backend 77).
+- **SICHERHEIT:** Der Backend-Test prüft zusätzlich, dass Nichtmitglieder
+  keinen Bestand lesen können und dass ein widerrufenes Token nicht in der
+  offenen Liste verbleibt.

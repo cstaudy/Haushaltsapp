@@ -82,3 +82,11 @@ test('mobile text inputs expose an accessible name', () => {
   assert.match(labelSources[2], /accessibilityLabel="Anzahl Monate im Szenario"/);
   assert.match(labelSources[3], /accessibilityLabel="Korrekturbetrag in Euro"/);
 });
+
+test('mobile household administration exposes safe pending-invitation controls', () => {
+  assert.match(fs.readFileSync(path.join(__dirname, '../mobile/src/householdApi.js'), 'utf8'), /listHouseholdInvitations/);
+  assert.match(fs.readFileSync(path.join(__dirname, '../mobile/src/householdApi.js'), 'utf8'), /revokeInvitation/);
+  assert.match(sharedHouseholds, /Offene Einladungen/);
+  assert.match(sharedHouseholds, /Einladung für \$\{item\.intended_email\} widerrufen/);
+  assert.match(sharedHouseholds, /api\.revokeInvitation\(selected,item\.id\)/);
+});

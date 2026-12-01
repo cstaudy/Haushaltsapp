@@ -42,6 +42,8 @@ export function createHouseholdApi(baseUrl, getSessionToken) {
     createHousehold: (name) => request('POST', '/households', { name }),
     listHouseholds: () => request('GET', '/households'),
     inviteByEmail: (id, email) => request('POST', `/households/${encodeURIComponent(id)}/invitations`, { method: 'email', email }),
+    listHouseholdInvitations: (id) => request('GET', `/households/${encodeURIComponent(id)}/invitations`),
+    revokeInvitation: (householdId, invitationId) => request('POST', `/households/${encodeURIComponent(householdId)}/invitations/${encodeURIComponent(invitationId)}/revoke`),
     listInvitations: () => request('GET', '/invitations/inbox'),
     acceptInvitationById: (id) => request('POST', '/invitations/accept-by-id', { id }),
     createInviteCode: (id) => request('POST', `/households/${encodeURIComponent(id)}/invitations`, { method: 'code' }),

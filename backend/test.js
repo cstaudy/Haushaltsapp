@@ -98,6 +98,12 @@ try{
  assert.equal((await call('POST',`/households/${hid}/leave`,{},b)).status,200);
  assert.equal((await call('GET',`/households/${hid}/entries`,null,b)).status,403);
  const revoke=(await call('POST',`/households/${hid}/invitations`,{method:'code'},a)).data;
+ const pendingInvites=await call('GET',`/households/${hid}/invitations`,null,a);
+ assert.equal(pendingInvites.status,200);
+ assert.equal(pendingInvites.data.some(item=>item.id===revoke.id),true);
+ assert.equal(Object.hasOwn(pendingInvites.data.find(item=>item.id===revoke.id),'development_token'),false);
+ assert.equal((await call('GET',`/households/${hid}/invitations`,null,c)).status,403);
  assert.equal((await call('POST',`/households/${hid}/invitations/${revoke.id}/revoke`,{},a)).status,200);
+ assert.equal((await call('GET',`/households/${hid}/invitations`,null,a)).data.some(item=>item.id===revoke.id),false);
  assert.equal((await call('POST','/invitations/accept',{token:revoke.development_token},c)).status,410);
 }finally{await new Promise(r=>server.close(r))}});
