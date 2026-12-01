@@ -1109,6 +1109,9 @@ Aktueller Gate-Stand: **1003/1003 Regression PASS**, Browser-Praxis **2/2 PASS**
   vollstaendige Zwei-AVD-Lauf fuer Konflikt, Loeschsynchronisierung,
   Rechteentzug und Haushaltstrennung bleibt wegen `emulator-5556`
   **BLOCKED/NOT_RUN**; iOS unter Windows bleibt **NOT_RUN**.
+- **FACHLICHER VERTRAG:** `node scripts/run-two-user-isolated-test.cjs`
+  besteht aktuell mit **11/11 PASS** in einer frischen In-Memory-Datenbank;
+  dieser API-Nachweis ersetzt ausdruecklich nicht den offenen UI-Nachweis.
 - **AKTUELLER GERAETESTATUS:** Ein erneuter nichtdestruktiver Start von
   `HaushaltsappCryptoApi35Fresh` auf Port 5556 blieb nach 60 Sekunden ohne
   ADB-Geraet und ohne offenen TCP-Port; nur die gestarteten Emulator-/QEMU-
