@@ -821,6 +821,17 @@ npm Audit **0 vulnerabilities** und Secret-Pattern-Scan **0 Hochrisiko-Treffer**
   Secret-Pattern-Scan **0 Hochrisiko-Treffer**. Es wurden keine App-, AVD-
   oder Datenbankdaten geloescht; iOS unter Windows bleibt **NOT_RUN**.
 
+## Massgeblicher aktueller Nachtrag 01.12.2026 - Android-Build und Eingabegrenzen
+
+- **PASS:** `npx.cmd expo export --platform web` bleibt erfolgreich. Der lokale
+  Android-Debug-Build mit `gradlew.bat assembleDebug
+  -PreactNativeArchitectures=arm64-v8a` endet über einen temporären kurzen
+  Laufwerksalias mit **BUILD SUCCESSFUL**. Der Alias wurde danach entfernt.
+- **ABGRENZUNG:** Ein Build im normalen langen Checkoutpfad und die vollständige
+  Mehrarchitekturvariante stoßen bei CMake/Ninja auf die Windows-260-Zeichen-
+  Grenze in React-Native-/Boost-Headerpfaden. Das ist als Toolchain-/Pfadlimit
+  dokumentiert; es wurde keine Android-Konfiguration geändert, um es zu umgehen.
+
 ## Massgeblicher aktueller Nachtrag 01.12.2026 - Eingabegrenzen und Kontowechsel
 
 - **FIX:** Die zentrale mobile App sowie die Haushalts- und Finanz-TextInput-
