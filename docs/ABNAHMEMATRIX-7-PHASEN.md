@@ -925,3 +925,20 @@ Aktueller Gate-Stand: **1003/1003 Regression PASS**, Browser-Praxis **2/2 PASS**
   zentrale Regression **1051/1051 PASS**, Browser-Praxis **2/2 PASS** und
   Android-Debug-Build **BUILD SUCCESSFUL**.
 - **PLATTFORM:** PWA-Export **PASS**, Version `5eeb81e8182df42d`.
+
+## Massgeblicher aktueller Nachtrag 01.12.2026 - Backup-Restore atomar scope-sicher
+
+- **PASS:** Der lokale Backup-Restore schreibt `finance_scope` und
+  `owner_user_key` jetzt direkt in den INSERTs innerhalb derselben exklusiven
+  SQLite-Transaktion. Nachgelagerte Scope-Updates außerhalb der Transaktion
+  wurden entfernt; der Restore kann dadurch keine zwischenzeitlich falsch
+  klassifizierten Datensätze sichtbar machen.
+- **NACHWEIS:** Gezielte Cloud-Backup-Adaptertests **4/4 PASS** und
+  `node --check` PASS; die zentrale Regression bleibt **1051/1051 PASS**
+  (638/638 Root CJS, 12/12 Root ESM, 20/20 Mobile CJS, 295/295 Mobile ESM,
+  86/86 Backend). Browser-Praxis **2/2 PASS**.
+- **PLATTFORM/SICHERHEIT:** Expo-PWA-Export **PASS**, Version
+  `09d25f161e80e906`; Android-Debug-Build **BUILD SUCCESSFUL**, npm Audit
+  **0 vulnerabilities**, Diff-Check und Secret-Pattern-Scan **0
+  Hochrisiko-Treffer**. Cloud-Aktivierung, Deployment und
+  Produktivmigration bleiben ausgeschlossen.

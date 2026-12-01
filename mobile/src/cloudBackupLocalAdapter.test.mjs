@@ -84,14 +84,10 @@ test('snapshot and restore preserve document bytes, size and SHA-256 metadata', 
   assert.ok(restoredDb.inserted.some(row => row.sql.startsWith('INSERT INTO vehicle_plans')));
   assert.ok(restoredDb.inserted.some(row => row.sql.startsWith('INSERT INTO family_plans')));
   assert.ok(restoredDb.inserted.some(row => row.sql.startsWith('INSERT INTO pets')));
-  assert.ok(restoredDb.inserted.some(row => row.sql.startsWith('UPDATE recurring_costs SET finance_scope')));
-  assert.ok(restoredDb.inserted.some(row => row.sql.startsWith('UPDATE financial_accounts SET finance_scope')));
-  assert.ok(restoredDb.inserted.some(row => row.sql.startsWith('UPDATE loans SET finance_scope')));
-  assert.ok(restoredDb.inserted.some(row => row.sql.startsWith('UPDATE savings_goals SET finance_scope')));
-  assert.ok(restoredDb.inserted.some(row => row.sql.startsWith('UPDATE entries SET finance_scope')));
-  assert.ok(restoredDb.inserted.some(row => row.sql.startsWith('UPDATE budgets SET finance_scope')));
-  assert.ok(restoredDb.inserted.some(row => row.sql.startsWith('UPDATE local_documents SET finance_scope')));
-  assert.ok(restoredDb.inserted.some(row => row.sql.startsWith('UPDATE future_scenarios SET finance_scope')));
+  for (const table of ['recurring_costs', 'financial_accounts', 'loans', 'savings_goals', 'entries', 'budgets', 'local_documents', 'future_scenarios']) {
+    assert.ok(restoredDb.inserted.some(row => row.sql.startsWith(`INSERT INTO ${table}(`) && row.sql.includes('finance_scope,owner_user_key')), `Scope-Spalten fehlen bei ${table}`);
+  }
+  assert.equal(restoredDb.inserted.filter(row => row.sql.includes('UPDATE ') && row.sql.includes('finance_scope')).length, 0, 'Scope darf nicht nachgelagert ausserhalb des Restore-Transaktionsblocks gesetzt werden');
   const restoredPath = `${restoredFiles.receiptsRoot}${document.relative_path}`;
   const restoredEncoded = await restoredFiles.readAsStringAsync(restoredPath, { encoding: 'base64' });
   assert.deepEqual(Uint8Array.from(Buffer.from(restoredEncoded, 'base64')), bytes);

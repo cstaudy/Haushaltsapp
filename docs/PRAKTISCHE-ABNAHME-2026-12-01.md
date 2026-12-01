@@ -646,3 +646,20 @@ npm Audit **0 vulnerabilities** und Secret-Pattern-Scan **0 Hochrisiko-Treffer**
   Android-Debug-Build **BUILD SUCCESSFUL**. Der PWA-Export ist **PASS**,
   Version `5eeb81e8182df42d`; im Cloud-Backup-Code verbleiben keine
   `Math.random()`-Aufrufe.
+
+## Massgeblicher aktueller Nachtrag 01.12.2026 - Backup-Restore atomar scope-sicher
+
+- **PASS:** Alle Scope-/Besitzerfelder des lokalen Backup-Restores werden
+  direkt innerhalb der exklusiven SQLite-Transaktion eingefügt. Die früheren
+  nachgelagerten `UPDATE`-Schritte wurden entfernt; auch der Transfer-Import
+  verwendet seine Spaltenliste jetzt eindeutig.
+- **VERIFIKATION:** Cloud-Backup-Adaptertests **4/4 PASS**, Syntaxprüfung
+  **PASS**, zentrale Regression **1051/1051 PASS** (Root CJS 638, Root ESM
+  12, Mobile CJS 20, Mobile ESM 295, Backend 86), Browser-Praxis **2/2
+  PASS**. Der Expo-PWA-Export ist **PASS**, Version
+  `09d25f161e80e906`; der Android-Debug-Build ist **BUILD SUCCESSFUL**.
+- **SICHERHEIT/ABGRENZUNG:** npm Audit **0 vulnerabilities**, Diff-Check und
+  Secret-Pattern-Scan **0 Hochrisiko-Treffer**. Cloud-Defaults,
+  Deployment und Produktivmigration bleiben ausgeschlossen; der vollständige
+  sichtbare Zwei-AVD-Folgefluss und iOS unter Windows bleiben offen bzw.
+  `NOT_RUN`.
