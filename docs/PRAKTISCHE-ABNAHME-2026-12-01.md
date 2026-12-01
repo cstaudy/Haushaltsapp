@@ -105,3 +105,12 @@ Einzel-AVD-Nachweise als erledigt markiert.
 - **PASS:** Der gestartete Prozess wurde anschließend gezielt beendet; der
   bestehende AVD `emulator-5554` blieb unverändert verbunden. Es wurden keine
   Emulator-, App- oder Datenbankdaten gelöscht.
+
+## Nachtrag – vollständiger statischer Raw-Pressable-Audit
+
+- **PASS:** `scripts/mobile-ui-structure.test.cjs` prüft jetzt alle fünf
+  Module mit direkt importiertem React-Native-`Pressable` und verlangt für jede
+  Instanz ein explizites `accessibilityLabel`. Der gezielte Lauf besteht mit
+  **4/4 PASS**.
+- **PASS:** Der zentrale Regression-Gate besteht danach mit **1014/1014 PASS**
+  (Root CJS 619, Root ESM 12, Mobile CJS 20, Mobile ESM 286, Backend 77).

@@ -18,6 +18,13 @@ const labelSources = [
 const homeOverview = fs.readFileSync(path.join(__dirname, '../mobile/src/HomeOverview.js'), 'utf8');
 const profilePanel = fs.readFileSync(path.join(__dirname, '../mobile/src/ProfilePanel.js'), 'utf8');
 const sharedHouseholds = fs.readFileSync(path.join(__dirname, '../mobile/src/SharedHouseholds.js'), 'utf8');
+const rawPressableSources = [
+  'mobile/src/HomeModuleSettings.js',
+  'mobile/src/HomeOverview.js',
+  'mobile/src/ProfilePanel.js',
+  'mobile/src/SharedAccountsPanel.js',
+  'mobile/src/SharedHouseholds.js',
+].map(relative => fs.readFileSync(path.join(__dirname, '..', relative), 'utf8'));
 
 test('mobile recurring payments render their actual item data', () => {
   const start = app.indexOf('<Heading>Weitere regel');
@@ -49,4 +56,12 @@ test('mobile raw pressables expose labels and selected state', () => {
   assert.match(profilePanel, /accessibilityLabel="Profil speichern"/);
   assert.match(sharedHouseholds, /accessibilityLabel=\{`\$\{h\.name\}, \$\{h\.role\}`\}/);
   assert.match(sharedHouseholds, /accessibilityState=\{\{selected:selected===h\.id\}\}/);
+});
+
+test('all raw mobile pressables carry explicit accessibility labels', () => {
+  for (const source of rawPressableSources) {
+    const pressables = [...source.matchAll(/<Pressable\b([^>]*)>/g)].map(match => match[1]);
+    assert.ok(pressables.length > 0, 'expected at least one raw Pressable');
+    for (const props of pressables) assert.match(props, /\baccessibilityLabel=/);
+  }
 });

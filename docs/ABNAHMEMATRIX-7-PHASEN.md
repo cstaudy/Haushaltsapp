@@ -412,3 +412,12 @@ Aktueller Gate-Stand: **1003/1003 Regression PASS**, Browser-Praxis **2/2 PASS**
 - **PASS:** Der von diesem Versuch gestartete Prozess wurde gezielt beendet;
   `emulator-5554` blieb verbunden. Es erfolgte keine Datenlöschung oder ein
   Zurücksetzen eines AVDs.
+
+## Aktueller Nachtrag 01.12.2026 - vollständiger Raw-Pressable-Audit
+
+- **PASS:** `scripts/mobile-ui-structure.test.cjs` prüft alle fünf Module mit
+  direkt importiertem React-Native-`Pressable` und verlangt für jede Instanz ein
+  explizites `accessibilityLabel`; der gezielte Lauf besteht mit **4/4 PASS**.
+- **PASS:** `node scripts/run-full-regression.cjs` meldet danach
+  **1014/1014 PASS** (Root CJS 619, Root ESM 12, Mobile CJS 20, Mobile ESM 286,
+  Backend 77).
