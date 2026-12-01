@@ -382,6 +382,21 @@ Aktueller Gate-Stand: **1003/1003 Regression PASS**, Browser-Praxis **2/2 PASS**
 - **OFFEN:** Der vollständige sichtbare Zwei-AVD-Nachweis sowie iOS/Apple-
   Toolchain und echte deutsche Audioaufnahme bleiben **BLOCKED/NOT_RUN**.
 
+## Aktueller Nachtrag 01.12.2026 - Android-Build und geschützte Signatur
+
+- **PASS:** Die Android-Gradle-Konfiguration verlangt geschützte lokale
+  Test-Signaturvariablen nur für Release-/Bundle-Aufgaben. `gradlew.bat help`
+  besteht mit lokalen Benutzerverzeichnissen; der statische Konfigurationstest
+  schützt Debug- und Release-Verhalten.
+- **BLOCKED:** `assembleDebug -PnewArchEnabled=false
+  -PreactNativeArchitectures=arm64-v8a` scheitert in der nativen CMake-/Ninja-
+  Phase reproduzierbar an der Windows-Pfadgrenze von 260 Zeichen im Gradle-
+  Cache. Das ist ein Umgebungsblocker; kein APK-Nachweis für diesen Lauf wird
+  behauptet.
+- **SICHERHEIT:** Release wurde ohne geschützte Signaturwerte nicht gebaut.
+  Es wurden keine Ersatzschlüssel erstellt, keine Secrets ausgegeben und
+  keine produktiven Signatur- oder Deployment-Schritte ausgeführt.
+
 ## Aktueller Nachtrag 01.12.2026 - Hashprüfung beim Öffnen lokaler Dokumente
 
 - **PASS:** Der lokale Dokumentpfad berechnet beim Öffnen erneut SHA-256 über

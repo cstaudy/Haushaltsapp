@@ -188,3 +188,19 @@ Einzel-AVD-Nachweise als erledigt markiert.
   temporären Playwright-Runner wiederholt: **2/2 PASS**. Geprüft wurden
   Navigation, Konto, Buchung, Fixkosten, Jahresplan, Budget, Sparziel sowie
   synthetischer Foto/PDF-Import und Bestätigungszustände.
+
+## Nachtrag – Android-Signaturkonfiguration und Windows-Buildgrenze
+
+- **PASS:** `mobile/android/app/build.gradle` wertet geschützte lokale
+  Release-Signaturvariablen nur bei Release-/Bundle-Aufgaben aus. Ein
+  Konfigurationslauf mit `gradlew.bat help` war mit lokalen Gradle-/Android-
+  Benutzerverzeichnissen erfolgreich, ohne Release-Secrets zu lesen oder zu
+  erzeugen. Der statische Konfigurationstest besteht.
+- **BLOCKED:** Der Debug-Build mit `assembleDebug -PnewArchEnabled=false
+  -PreactNativeArchitectures=arm64-v8a` erreicht die native CMake-Phase, bricht
+  aber reproduzierbar an `Filename longer than 260 characters` im Gradle-
+  Cache ab. Der APK-Pfad wird deshalb nicht als Nachweis dieses aktuellen
+  Commits gewertet.
+- **SICHERHEIT:** Ein Release-Build wurde nicht gestartet. Ohne geschützte
+  lokale Test-Signaturvariablen bleibt er fail-closed; es wurden keine
+  Ersatzschlüssel erzeugt und keine Signaturwerte protokolliert.
