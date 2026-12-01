@@ -757,3 +757,26 @@ Aktueller Gate-Stand: **1003/1003 Regression PASS**, Browser-Praxis **2/2 PASS**
   credential-förmigen Treffern. Cloud-/Shared-Defaults bleiben unverändert
   deaktiviert; der vollständige sichtbare Zwei-AVD-Nachweis und iOS unter
   Windows bleiben wie zuvor offen bzw. `NOT_RUN`.
+
+## Maßgeblicher aktueller Nachtrag 01.12.2026 – Haustierplanung gehärtet
+
+- **PASS:** Haustierpläne werden in den lokalen SQLite-Abfragen nach
+  `finance_scope` und `owner_user_key` gefiltert. Private Pläne eines anderen
+  Benutzers sind weder sichtbar noch veränderbar; der gemeinsame Scope wird
+  separat behandelt. Bestehende lokale Datensätze erhalten sichere Default-
+  Werte über die vorhandene Finanzbereichsmigration.
+- **PASS:** Die echte Planung unterstützt Bearbeiten und verlangt vor dem
+  Löschen eine ausdrückliche Bestätigung. Monatsrücklagen werden je stabiler
+  Datensatz-ID berechnet und dargestellt.
+- **PASS:** Snapshot-/Restore-Logik enthält die Scope-Felder von `pets`,
+  einschließlich Migration älterer Tabellen. Gezielte Tests **19/19 PASS**;
+  Gesamtregression **1046/1046 PASS** (Root CJS 633, Root ESM 12,
+  Mobile CJS 20, Mobile ESM 295, Backend 86); Expo-PWA-Export PASS,
+  Version `8a7beb4094d16fd6`. Android-Debug-Build **BUILD SUCCESSFUL**.
+- **SICHERHEIT/ABGRENZUNG:** Diff-Check und Secret-Scan: PASS, 0
+  credential-förmige Treffer. Keine Cloud-Aktivierung, kein Deployment und
+  keine automatische Löschung; Zwei-AVD-Folgefluss und iOS bleiben offen bzw.
+  `NOT_RUN`.
+
+- **BROWSER:** Der isolierte Browser-Praxistest besteht nach der
+  Navigationsanpassung weiterhin mit **2/2 PASS**.

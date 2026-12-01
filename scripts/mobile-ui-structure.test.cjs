@@ -173,3 +173,15 @@ test('family planning exposes scoped cost reserves and explicit deletion', () =>
   assert.match(database, /CREATE TABLE IF NOT EXISTS family_plans/);
   assert.match(database, /export async function updateFamilyPlan/);
 });
+
+test('pet planning enforces scope, supports editing and confirms deletion', () => {
+  const planning = fs.readFileSync(path.join(__dirname, '../mobile/src/PlanningPanel.js'), 'utf8');
+  const database = fs.readFileSync(path.join(__dirname, '../mobile/src/database.js'), 'utf8');
+  assert.match(app, /'pets'.*Haustierplanung/);
+  assert.match(app, /next==='planning'\|\|next==='pets'/);
+  assert.match(planning, /listPets\(householdId, financeScope, ownerUserKey\)/);
+  assert.match(planning, /updatePet/);
+  assert.match(planning, /Alert\.alert\('Haustierplan entfernen\?/);
+  assert.match(database, /export async function updatePet/);
+  assert.match(database, /owner_user_key=\? OR owner_user_key='local-device'/);
+});

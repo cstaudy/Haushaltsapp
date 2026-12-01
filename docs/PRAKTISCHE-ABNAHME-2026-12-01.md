@@ -466,3 +466,25 @@ Einzel-AVD-Nachweise als erledigt markiert.
 - **PLATTFORM/SICHERHEIT:** Der lokale Android-Debug-Build ist nach der
   Änderung **BUILD SUCCESSFUL**. `git diff --check` und der Secret-Scan sind
   PASS; der Scan meldet 0 credential-förmige Treffer.
+
+## Nachtrag – Haustierplanung: Scope, Bearbeitung und sichere Entfernung
+
+- **PASS:** Haustierpläne werden jetzt bereits in den lokalen SQLite-CRUD-
+  Abfragen nach Finanzbereich und `owner_user_key` gefiltert. Ein Benutzer kann
+  keinen fremden privaten Plan ändern oder löschen; gemeinsame Pläne bleiben
+  auf den gemeinsamen Scope begrenzt.
+- **PASS:** Die Planung bietet Bearbeiten und eine ausdrückliche
+  Löschbestätigung. Die Anzeige ordnet die Monatsrücklage je Datensatz über
+  die stabile ID zu und verwechselt gleichnamige Tiere nicht.
+- **PASS:** Backup/Restore migriert und erhält `finance_scope` und
+  `owner_user_key` der Tabelle `pets`. Gezielte SQLite-, Backup- und
+  Accessibility-/UI-Strukturtests bestehen **19/19 PASS**; die zentrale
+  Regression meldet **1046/1046 PASS** (Root CJS 633, Root ESM 12,
+  Mobile CJS 20, Mobile ESM 295, Backend 86). Der Expo-PWA-Export ist PASS,
+  Version `8a7beb4094d16fd6`.
+- **PLATTFORM/SICHERHEIT:** Der Android-Debug-Build ist erneut
+  **BUILD SUCCESSFUL**. Diff-Check und Secret-Scan sind PASS mit 0
+  credential-förmigen Treffern.
+
+- **BROWSER:** Der isolierte Browser-Praxistest besteht nach der
+  Navigationsanpassung weiterhin mit **2/2 PASS**.

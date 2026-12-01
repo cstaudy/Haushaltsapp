@@ -161,5 +161,14 @@ test('SQLite: posting validation, rollback, journal void and account guard',asyn
  assert.equal((await db.listFamilyPlans(householdId,'private','user-a')).find(item=>item.id===family.lastInsertRowId).name,'Synthetisches Kind neu');
  await assert.rejects(db.addFamilyPlan(householdId,{name:'',monthlyFoodCents:1}));
  await db.deleteFamilyPlan(householdId,family.lastInsertRowId);
+ const pet=await db.createPet(householdId,{name:'Synthetik-Hund',monthlyCents:5000,quarterlyCents:3000,yearlyCents:12000,annualExtraCents:6000,financeScope:'private',ownerUserKey:'user-a'});
+ assert.equal((await db.listPets(householdId,'private','user-a')).find(item=>item.id===pet.lastInsertRowId).name,'Synthetik-Hund');
+ assert.equal((await db.listPets(householdId,'private','user-b')).some(item=>item.id===pet.lastInsertRowId),false);
+ await db.updatePet(householdId,pet.lastInsertRowId,{name:'Synthetik-Hund neu',monthlyCents:6000,quarterlyCents:3000,yearlyCents:12000,annualExtraCents:6000,financeScope:'private',ownerUserKey:'user-a'});
+ assert.equal((await db.listPets(householdId,'private','user-a')).find(item=>item.id===pet.lastInsertRowId).name,'Synthetik-Hund neu');
+ await assert.rejects(db.createPet(householdId,{name:'',monthlyCents:1}));
+ await assert.rejects(db.updatePet(householdId,pet.lastInsertRowId,{name:'Fremder Versuch',monthlyCents:1,financeScope:'private',ownerUserKey:'user-b'}));
+ await db.deletePet(householdId,pet.lastInsertRowId,'private','user-a');
+ assert.equal((await db.listPets(householdId,'private','user-a')).some(item=>item.id===pet.lastInsertRowId),false);
 });
 
