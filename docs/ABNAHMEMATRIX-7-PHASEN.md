@@ -1013,3 +1013,27 @@ Aktueller Gate-Stand: **1003/1003 Regression PASS**, Browser-Praxis **2/2 PASS**
   **2/2 PASS**, npm Audit **0 vulnerabilities**, Diff-Check und
   Secret-Pattern-Scan **0 Hochrisiko-Treffer**. iOS unter Windows bleibt
   **NOT_RUN**.
+
+## Massgeblicher aktueller Nachtrag 01.12.2026 - Native Konto-Freigabe und Synchronisations-Race
+
+- **PASS:** Das isolierte native Szenario `shared-account-permission` besteht
+  auf `emulator-5554` mit **1/1 PASS**. Sichtbar bedient wurden die Auswahl
+  des serverseitigen synthetischen Haushalts, Kontoanlage, Freigabe auf
+  gemeinsam (`Privat machen`) und die anschliessende Ruecknahme
+  (`Fuer Haushalt freigeben`). Es wurden nur synthetische Kontowerte
+  verwendet.
+- **FIX:** Die Kontenaktualisierung ruft nach einer erfolgreichen Aenderung
+  keinen konfliktanfälligen Pending-Reconcile mehr auf, wenn parallel die
+  laufende Offline-Synchronisation die per-Konto-Sperre haelt. Dadurch bleibt
+  die erfolgreiche Kontoaenderung sichtbar, ohne einen irrefuehrenden
+  `Synchronisierung oder Bearbeitung läuft`-Hinweis zu erzeugen.
+- **VERIFIKATION:** Gezielte Struktur-/Sicherheitstests **24/24 PASS**,
+  zentrale Regression **1053/1053 PASS**, PWA-Test **1/1 PASS**,
+  Browser-Praxis **2/2 PASS**, PWA-Version `8fdc093f3603d4e5`,
+  Android-Debug-Build **BUILD SUCCESSFUL**,
+  npm Audit **0 vulnerabilities** und Diff-Check **PASS**.
+- **ABGRENZUNG:** `emulator-5556` fehlt weiterhin. Damit ist der sichtbare
+  Zwei-AVD-Konflikt-/Offline-/Loesch-/Rechteentzug-/Trennlauf weiterhin
+  **BLOCKED/NOT_RUN**; der einzelne Owner-Konto-Teilnachweis wird nicht als
+  vollstaendige Zwei-AVD-Abnahme gewertet. iOS unter Windows bleibt
+  **NOT_RUN**.

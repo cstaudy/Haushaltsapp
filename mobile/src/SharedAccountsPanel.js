@@ -49,7 +49,7 @@ export default function SharedAccountsPanel({api,householdId,userId,onChanged=()
     {!accounts.length&&<Text style={S.note}>Noch kein Haushaltskonto angelegt.</Text>}
     <Text style={S.title}>{editing?'Konto ändern':'Konto hinzufügen'}</Text>
     <TextInput style={S.input} placeholder="Kontoname" value={name} onChangeText={setName}/>
-    <TextInput style={S.input} placeholder="Saldo in €" keyboardType="decimal-pad" value={balance} onChangeText={setBalance}/>
+    <TextInput style={S.input} accessibilityLabel="Saldo in EUR" placeholder="Saldo in €" keyboardType="decimal-pad" value={balance} onChangeText={setBalance}/>
     <TextInput style={S.input} placeholder="Stand JJJJ-MM-TT" value={asOf} onChangeText={setAsOf}/>
     <Pressable testID="shared-account-visibility" accessibilityRole="button" accessibilityLabel={visibility==='private'?'Privat, antippen zum Freigeben':'Gemeinsam, antippen zum Einschränken'} style={S.button} disabled={busy} onPress={()=>setVisibility(value=>value==='private'?'shared':'private')}><Text style={S.buttonText}>{visibility==='private'?'Privat (antippen zum Freigeben)':'Gemeinsam (antippen zum Einschränken)'}</Text></Pressable>
     <Pressable testID={editing?'shared-account-save-edit':'shared-account-create'} accessibilityRole="button" accessibilityLabel={editing?'Änderungen speichern':'Konto anlegen'} style={S.button} disabled={busy} onPress={()=>perform(save)}><Text style={S.buttonText}>{editing?'Änderungen speichern':'Konto anlegen'}</Text></Pressable>

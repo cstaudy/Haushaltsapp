@@ -30,7 +30,7 @@ test('mobile refresh uses authorized snapshot and clears revoked household data'
  assert.match(app,/selectedRef\.current=null;setSelected\(null\);setEntries\(\[\]\);setMembers\(\[\]\)/);
  assert.match(app,/reconcilePending\(userId,snapshot\.personal_entries,byHousehold\)/);
  assert.match(app,/setConflictReview\(review=>review\?\.householdId&&!allowed\.has\(review\.householdId\)\?null:review\)/);
- const reload=app.slice(app.indexOf('async function reload()'),app.indexOf('async function synchronize('));
+ const reload=app.slice(app.indexOf('async function reload('),app.indexOf('async function synchronize('));
  assert.match(reload,/Object\.hasOwn\(byHousehold,group\.household_id\)/);
  assert.match(api,/getSyncSnapshot:.*'\/sync\/snapshot'/);
  assert.doesNotMatch(app,/async function reload\(\)\{\s*const \[householdList,privateList\]/);

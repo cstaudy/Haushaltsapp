@@ -75,3 +75,10 @@ test('two-user emulator login is explicitly test-flagged and creates no app cred
   assert.match(app, /EXPO_PUBLIC_MOBILE_TWO_USER_UI_TEST/);
   assert.doesNotMatch(app, /password.*test\/login/i);
 });
+
+test('shared account refresh does not race the pending-write reconciliation lock', () => {
+  const shared = read('mobile/src/SharedHouseholds.js');
+  assert.match(shared, /async function reload\(\{reconcilePendingWrites=true\}=\{\}\)/);
+  assert.match(shared, /if\(userId&&reconcilePendingWrites\)await reconcilePending/);
+  assert.match(shared, /reload\(\{reconcilePendingWrites:false\}\)/);
+});

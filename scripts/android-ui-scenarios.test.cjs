@@ -30,9 +30,12 @@ test('Native Runner führt beobachtete UI-Aktionen aus und wertet Gerätefehler 
   assert.match(runner, /input', 'tap/);
   assert.match(runner, /input', 'text/);
   assert.match(runner, /async confirm/);
+  assert.match(runner, /NATIVE_UI_TIMEOUT_MS \|\| 60000/);
   assert.match(runner, /dismissExpiredSessionAlert/);
   assert.match(runner, /Synthetic two-user household/);
   assert.match(runner, /Keine vorgemerkten Buchungen\./);
+  assert.match(runner, /Privat machen/);
+  assert.match(runner, /Für Haushalt freigeben/);
   assert.match(runner, /status: 'BLOCKED'/);
   assert.match(runner, /status: ok \? 'PASS' :/);
   assert.match(runner, /dataReset: false/);

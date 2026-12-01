@@ -13,7 +13,7 @@ const deviceIds = {
   owner: process.env.NATIVE_UI_OWNER_DEVICE || manifest.devices.owner,
   member: process.env.NATIVE_UI_MEMBER_DEVICE || manifest.devices.member
 };
-const timeoutMs = Math.max(5000, Number(process.env.NATIVE_UI_TIMEOUT_MS || 20000));
+const timeoutMs = Math.max(5000, Number(process.env.NATIVE_UI_TIMEOUT_MS || 60000));
 const settleMs = Math.max(100, Number(process.env.NATIVE_UI_SETTLE_MS || 450));
 
 function adb(device, args, options = {}) {
@@ -263,7 +263,9 @@ async function runScenario(scenario, byRole) {
     ok = ok && await drivers.owner.input('shared-account-input-saldo-in-eur', '1234.56');
     ok = ok && await drivers.owner.tap('shared-account-visibility', 'Privates synthetisches Konto auf gemeinsam schalten');
     ok = ok && await drivers.owner.tap('shared-account-create', 'Synthetisches Konto speichern');
-    ok = ok && await drivers.owner.assert('Für Haushalt freigeben', 'Freigabestatus des Kontos sichtbar');
+    ok = ok && await drivers.owner.assert('Privat machen', 'Freigabestatus gemeinsam sichtbar');
+    ok = ok && await drivers.owner.tap('Privat machen', 'Synthetisches Konto wieder auf privat schalten');
+    ok = ok && await drivers.owner.assert('Für Haushalt freigeben', 'Freigabestatus privat sichtbar');
   } else if (scenario.id === 'concurrent-conflict') {
     ok = await establishSession(drivers.owner, 1) && await establishSession(drivers.member, 2);
     ok = ok && await selectSyntheticHousehold(drivers.owner) && await selectSyntheticHousehold(drivers.member);
