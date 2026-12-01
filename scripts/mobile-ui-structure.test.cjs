@@ -14,6 +14,7 @@ const labelSources = [
   'mobile/src/SharedFinancePanel.js',
   'mobile/src/SharedPlanningPanel.js',
   'mobile/src/ShoppingPanel.js',
+  'mobile/src/VehiclePlanningPanel.js',
   'mobile/src/VoiceBookingPanel.js',
 ].map(relative => fs.readFileSync(path.join(__dirname, '..', relative), 'utf8'));
 
@@ -142,4 +143,18 @@ test('shopping list exposes local persistence, estimates and explicit deletion',
   assert.match(shopping, /Alert\.alert\('Artikel entfernen'/);
   assert.match(database, /CREATE TABLE IF NOT EXISTS shopping_items/);
   assert.match(database, /export async function deleteShoppingItem/);
+});
+
+test('vehicle planning exposes scoped cost reserves and explicit deletion', () => {
+  const vehicle = fs.readFileSync(path.join(__dirname, '../mobile/src/VehiclePlanningPanel.js'), 'utf8');
+  const rules = fs.readFileSync(path.join(__dirname, '../mobile/src/vehicleRules.mjs'), 'utf8');
+  const database = fs.readFileSync(path.join(__dirname, '../mobile/src/database.js'), 'utf8');
+  assert.match(app, /VehiclePlanningPanel/);
+  assert.match(app, /Fahrzeugplanung öffnen/);
+  assert.match(vehicle, /listVehiclePlans/);
+  assert.match(vehicle, /summarizeVehiclePlans/);
+  assert.match(vehicle, /Alert\.alert\('Fahrzeugplan entfernen'/);
+  assert.match(rules, /monthlyReserveCents/);
+  assert.match(database, /CREATE TABLE IF NOT EXISTS vehicle_plans/);
+  assert.match(database, /export async function updateVehiclePlan/);
 });

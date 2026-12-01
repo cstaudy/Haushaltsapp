@@ -718,3 +718,18 @@ Aktueller Gate-Stand: **1003/1003 Regression PASS**, Browser-Praxis **2/2 PASS**
 - **PASS:** `node scripts/run-full-regression.cjs` meldet **1039/1039 PASS**
   (Root CJS 630, Root ESM 12, Mobile CJS 20, Mobile ESM 291, Backend 86).
   Der Expo-PWA-Export ist PASS, Version `2269c8b81e045580`.
+
+## Maßgeblicher aktueller Nachtrag 01.12.2026 – Fahrzeugplanung
+
+- **PASS:** Die Fahrzeugplanung unterstützt mehrere Fahrzeugarten und trennt
+  monatliche laufende Kosten von jährlichen Versicherung-, Abgaben- und
+  Wartungskosten. Die Darstellung zeigt Jahreskosten und die daraus
+  abgeleitete Monatsrücklage ohne Doppelzählung in Kontostand oder Buchungen.
+- **PASS:** Die Tabelle `vehicle_plans` ist in lokale Snapshot-/Restore-Logik
+  aufgenommen. Private Pläne werden nach `owner_user_key` gefiltert;
+  gemeinsame lokale Pläne bleiben hinter dem bestehenden Scope und werden
+  nicht als Online-Synchronisierung ausgegeben. Bearbeitung und Entfernung
+  sind bestätigt bzw. klar bedienbar.
+- **PASS:** `node scripts/run-full-regression.cjs` meldet **1042/1042 PASS**
+  (Root CJS 631, Root ESM 12, Mobile CJS 20, Mobile ESM 293, Backend 86).
+  Der Expo-PWA-Export ist PASS, Version `44e6c16050e7c7b6`.

@@ -147,5 +147,12 @@ test('SQLite: posting validation, rollback, journal void and account guard',asyn
  await assert.rejects(db.toggleShoppingItem(householdId,shoppingId,'yes'));
  await db.deleteShoppingItem(householdId,shoppingId);
  assert.equal((await db.listShoppingItems(householdId)).some(item=>item.id===shoppingId),false);
+ const vehicle=await db.addVehiclePlan(householdId,{name:'Synthetik-Auto',vehicleType:'car',monthlyFuelCents:10000,annualInsuranceCents:60000,annualTaxCents:12000,annualMaintenanceCents:50000,financeScope:'private',ownerUserKey:'user-a'});
+ assert.equal((await db.listVehiclePlans(householdId,'private','user-a')).find(item=>item.id===vehicle.lastInsertRowId).name,'Synthetik-Auto');
+ assert.equal((await db.listVehiclePlans(householdId,'private','user-b')).some(item=>item.id===vehicle.lastInsertRowId),false);
+ await db.updateVehiclePlan(householdId,vehicle.lastInsertRowId,{name:'Synthetik-Auto neu',vehicleType:'car',monthlyFuelCents:9000,annualInsuranceCents:60000,annualTaxCents:12000,annualMaintenanceCents:50000});
+ assert.equal((await db.listVehiclePlans(householdId,'private','user-a')).find(item=>item.id===vehicle.lastInsertRowId).name,'Synthetik-Auto neu');
+ await assert.rejects(db.addVehiclePlan(householdId,{name:'',monthlyFuelCents:1}));
+ await db.deleteVehiclePlan(householdId,vehicle.lastInsertRowId);
 });
 

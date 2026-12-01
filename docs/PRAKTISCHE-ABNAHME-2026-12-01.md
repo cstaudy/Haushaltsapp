@@ -427,3 +427,18 @@ Einzel-AVD-Nachweise als erledigt markiert.
   die Gesamtregression meldet **1039/1039 PASS** (Root CJS 630, Root ESM 12,
   Mobile CJS 20, Mobile ESM 291, Backend 86). Der Expo-PWA-Export ist PASS,
   Version `2269c8b81e045580`.
+
+## Nachtrag – Fahrzeugplanung und Scope-Trennung
+
+- **PASS:** Die echte App enthält eine Fahrzeugplanung für Auto, Motorrad,
+  Fahrrad, öffentliche Verkehrsmittel und sonstige Fahrzeuge. Monatliche
+  laufende Kosten sowie jährliche Versicherung, Abgaben und Wartung werden
+  centgenau zu einer monatlichen Rücklage zusammengeführt.
+- **PASS:** Fahrzeugpläne werden mit `finance_scope` und `owner_user_key`
+  haushaltsbezogen gefiltert, bearbeitet und ausdrücklich gelöscht. Die
+  Planung erzeugt keine Buchung, verändert keinen Kontostand und behauptet
+  keine aktivierte Online-Synchronisierung.
+- **PASS:** Regel-, SQLite-, Backup- und UI-Strukturtests bestehen; die
+  Gesamtregression meldet **1042/1042 PASS** (Root CJS 631, Root ESM 12,
+  Mobile CJS 20, Mobile ESM 293, Backend 86). Der Expo-PWA-Export ist PASS,
+  Version `44e6c16050e7c7b6`.
