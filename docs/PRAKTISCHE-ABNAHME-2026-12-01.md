@@ -829,3 +829,7 @@ npm Audit **0 vulnerabilities** und Secret-Pattern-Scan **0 Hochrisiko-Treffer**
   vollstaendige Zwei-AVD-Lauf fuer Konflikt, Loeschsynchronisierung,
   Rechteentzug und Haushaltstrennung bleibt wegen `emulator-5556`
   **BLOCKED/NOT_RUN**; iOS unter Windows bleibt **NOT_RUN**.
+- **AKTUELLER GERAETESTATUS:** Ein erneuter nichtdestruktiver Start von
+  `HaushaltsappCryptoApi35Fresh` auf Port 5556 blieb nach 60 Sekunden ohne
+  ADB-Geraet und ohne offenen TCP-Port; nur die gestarteten Emulator-/QEMU-
+  Prozesse wurden beendet, keine AVD-Daten.
