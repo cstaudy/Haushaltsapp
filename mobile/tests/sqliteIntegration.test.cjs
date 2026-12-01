@@ -161,6 +161,14 @@ test('SQLite: posting validation, rollback, journal void and account guard',asyn
  assert.equal((await db.listFamilyPlans(householdId,'private','user-a')).find(item=>item.id===family.lastInsertRowId).name,'Synthetisches Kind neu');
  await assert.rejects(db.addFamilyPlan(householdId,{name:'',monthlyFoodCents:1}));
  await db.deleteFamilyPlan(householdId,family.lastInsertRowId);
+ const recurring=await db.addRecurringCost(householdId,'Synthetisches Abo',1299,5,null,'2026-11-05','private','user-a');
+ assert.equal((await db.listRecurringCosts(householdId,'private','user-a')).find(item=>item.id===recurring.lastInsertRowId).name,'Synthetisches Abo');
+ assert.equal((await db.listRecurringCosts(householdId,'private','user-b')).some(item=>item.id===recurring.lastInsertRowId),false);
+ await db.updateRecurringCost(householdId,recurring.lastInsertRowId,'Synthetisches Abo neu',1399,5,null,'2026-11-05','private','user-a');
+ assert.equal((await db.listRecurringCosts(householdId,'private','user-a')).find(item=>item.id===recurring.lastInsertRowId).name,'Synthetisches Abo neu');
+ await assert.rejects(db.updateRecurringCost(householdId,recurring.lastInsertRowId,'Fremder Versuch',1,5,null,'2026-11-05','private','user-b'));
+ await db.deleteRecurringCost(householdId,recurring.lastInsertRowId,'private','user-a');
+ assert.equal((await db.listRecurringCosts(householdId,'private','user-a')).some(item=>item.id===recurring.lastInsertRowId),false);
  const pet=await db.createPet(householdId,{name:'Synthetik-Hund',monthlyCents:5000,quarterlyCents:3000,yearlyCents:12000,annualExtraCents:6000,financeScope:'private',ownerUserKey:'user-a'});
  assert.equal((await db.listPets(householdId,'private','user-a')).find(item=>item.id===pet.lastInsertRowId).name,'Synthetik-Hund');
  assert.equal((await db.listPets(householdId,'private','user-b')).some(item=>item.id===pet.lastInsertRowId),false);

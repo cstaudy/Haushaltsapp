@@ -60,7 +60,7 @@ export default function PlanningPanel({ householdId, financeScope = 'private', o
   async function refresh() {
     if (!householdId) return;
     try {
-      const [nextPlans, nextPets, nextScenarios, nextEntries] = await Promise.all([listRecurringPlans(householdId), listPets(householdId, financeScope, ownerUserKey), listFutureScenarios(householdId), listPlanningEntries(householdId)]);
+      const [nextPlans, nextPets, nextScenarios, nextEntries] = await Promise.all([listRecurringPlans(householdId, financeScope, ownerUserKey), listPets(householdId, financeScope, ownerUserKey), listFutureScenarios(householdId), listPlanningEntries(householdId)]);
       const visible = row => {
         const rowScope = row?.finance_scope || row?.scope || null;
         if (financeScope === 'shared') return rowScope === 'shared' || rowScope === 'private_shared_funds';
@@ -87,7 +87,7 @@ export default function PlanningPanel({ householdId, financeScope = 'private', o
   try { if (settlementAmount && cents(settlementAmount)) settlement = calculateSettlement({ amountCents: cents(settlementAmount), payerId: settlementPayer, memberIds: ['Ich', 'Partner'], mode: settlementMode, shares: settlementMode === 'percentage' ? { Ich: Number(settlementMine), Partner: Number(settlementPartner) } : settlementMode === 'amounts' ? { Ich: cents(settlementMine), Partner: cents(settlementPartner) } : null }); } catch (_) { settlement = null; }
 
   async function savePlan() {
-    try { await addRecurringPlan(householdId, { name: planName, amountCents: cents(planAmount), intervalMonths: planInterval, annualExtraCents: cents(planExtra), firstDueOn: planFirstDueOn.trim() || null }); setPlanName(''); setPlanAmount(''); setPlanExtra(''); setPlanFirstDueOn(''); await refresh(); } catch (error) { Alert.alert('Kostenplan', error.message); }
+    try { await addRecurringPlan(householdId, { name: planName, amountCents: cents(planAmount), intervalMonths: planInterval, annualExtraCents: cents(planExtra), firstDueOn: planFirstDueOn.trim() || null, financeScope, ownerUserKey }); setPlanName(''); setPlanAmount(''); setPlanExtra(''); setPlanFirstDueOn(''); await refresh(); } catch (error) { Alert.alert('Kostenplan', error.message); }
   }
   async function savePet() {
     try { const values = { name: petName, monthlyCents: cents(petMonthly), quarterlyCents: cents(petQuarterly), yearlyCents: cents(petYearly), annualExtraCents: cents(petExtra), financeScope, ownerUserKey }; if (editingPet) await updatePet(householdId, editingPet.id, values); else await createPet(householdId, values); setEditingPet(null); setPetName(''); setPetMonthly(''); setPetQuarterly(''); setPetYearly(''); setPetExtra(''); await refresh(); } catch (error) { Alert.alert('Haustierplanung', error.message); }

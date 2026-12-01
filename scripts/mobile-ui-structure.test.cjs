@@ -185,3 +185,13 @@ test('pet planning enforces scope, supports editing and confirms deletion', () =
   assert.match(database, /export async function updatePet/);
   assert.match(database, /owner_user_key=\? OR owner_user_key='local-device'/);
 });
+
+test('recurring costs and subscriptions enforce scope and explicit deletion', () => {
+  const database = fs.readFileSync(path.join(__dirname, '../mobile/src/database.js'), 'utf8');
+  assert.match(app, /listRecurringCosts\(household,financeScope,financeOwnerKey\)/);
+  assert.match(app, /deleteRecurringCost/);
+  assert.match(app, /confirmCostRemoval/);
+  assert.match(database, /export async function deleteRecurringCost/);
+  assert.match(database, /export async function updateRecurringCost/);
+  assert.match(database, /r\.owner_user_key=\? OR r\.owner_user_key='local-device'/);
+});

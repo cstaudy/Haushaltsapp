@@ -488,3 +488,21 @@ Einzel-AVD-Nachweise als erledigt markiert.
 
 - **BROWSER:** Der isolierte Browser-Praxistest besteht nach der
   Navigationsanpassung weiterhin mit **2/2 PASS**.
+
+## Nachtrag – Fixkosten und Abonnements: Scope und Entfernung
+
+- **PASS:** Wiederkehrende Kosten und Abonnements werden nun bereits in den
+  lokalen SQLite-Abfragen nach `finance_scope` und `owner_user_key` gefiltert.
+  Änderungen oder Löschungen eines fremden privaten Plans werden fail-closed
+  abgewiesen; die Darstellung in Fixkosten und Planung nutzt denselben Scope.
+- **PASS:** Das Bearbeiten eines Fixkosten-/Abo-Plans bietet eine ausdrücklich
+  bestätigte Entfernung. Bereits gebuchte Buchungen bleiben dabei erhalten;
+  nur der zukünftige Planwert wird entfernt.
+- **PASS:** Snapshot/Restore migriert und erhält die Besitzerfelder für
+  `recurring_costs`. Gezielte Tests bestehen **20/20 PASS**; die zentrale
+  Regression meldet **1047/1047 PASS** (Root CJS 634, Root ESM 12,
+  Mobile CJS 20, Mobile ESM 295, Backend 86). Der Expo-PWA-Export ist PASS,
+  Version `3de2613b4ab731b3`; Browser-Praxis **2/2 PASS**.
+- **PLATTFORM/SICHERHEIT:** Der Android-Debug-Build ist
+  **BUILD SUCCESSFUL**. Diff-Check und Secret-Scan bleiben PASS mit 0
+  credential-förmigen Treffern.

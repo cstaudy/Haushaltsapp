@@ -11,7 +11,7 @@ function sourceDb(document) {
   const tables = {
     households: [{ id: 7, name: 'Synthetischer Haushalt' }], categories: [{ id: 1, name: 'Test', parent_id: null }], merchants: [],
     entries: [{ id: 11, household_id: 7, kind: 'expense', merchant_id: null, amount_cents: 1234, booked_on: '2026-11-26', description: 'Synthetischer Beleg' }],
-    allocations: [], budgets: [], financial_accounts: [], recurring_costs: [], loans: [], pets: [{ id: 66, household_id: 7, name: 'Synthetik-Hund', monthly_cents: 5000, quarterly_cents: 3000, yearly_cents: 12000, annual_extra_cents: 6000, created_on: '2026-11-26', finance_scope: 'private', owner_user_key: 'local-device' }], settings: [{ household_id: 7, detail: 'standard' }],
+    allocations: [], budgets: [], financial_accounts: [], recurring_costs: [{ id: 77, household_id: 7, name: 'Synthetisches Abo', amount_cents: 1299, day_of_month: 5, category_id: null, interval_months: 1, annual_extra_cents: 0, first_due_on: '2026-11-05', finance_scope: 'private', owner_user_key: 'user-a' }], loans: [], pets: [{ id: 66, household_id: 7, name: 'Synthetik-Hund', monthly_cents: 5000, quarterly_cents: 3000, yearly_cents: 12000, annual_extra_cents: 6000, created_on: '2026-11-26', finance_scope: 'private', owner_user_key: 'local-device' }], settings: [{ household_id: 7, detail: 'standard' }],
     household_modules: [], joint_plan: [], joint_plan_budgets: [], savings_goals: [], savings_deposits: [], shopping_items: [{ id: 33, household_id: 7, name: 'Synthetische Milch', quantity: '2', estimated_cents: 399, purchased: 0, created_on: '2026-11-26' }], vehicle_plans: [{ id: 44, household_id: 7, name: 'Synthetik-Auto', vehicle_type: 'car', monthly_fuel_cents: 10000, annual_insurance_cents: 60000, annual_tax_cents: 12000, annual_maintenance_cents: 50000, created_on: '2026-11-26', finance_scope: 'private', owner_user_key: 'local-device' }], family_plans: [{ id: 55, household_id: 7, name: 'Synthetisches Kind', member_type: 'child', monthly_food_cents: 15000, monthly_care_cents: 5000, annual_education_cents: 24000, annual_health_cents: 12000, annual_activities_cents: 18000, created_on: '2026-11-26', finance_scope: 'private', owner_user_key: 'local-device' }], local_documents: [document],
     booking_operation_keys: [], account_booking_links: [], account_transfers: [], account_balance_adjustments: [],
   };
@@ -33,6 +33,7 @@ function restoreDb() {
     async execAsync() {},
     async getAllAsync(sql) { return sql.startsWith('PRAGMA') ? [{ name: 'term_months' }, { name: 'annual_interest_percent' }, { name: 'start_date' }] : []; },
     async getFirstAsync() { return null; },
+    async runAsync(sql, ...args) { inserted.push({ sql, args }); },
     async withExclusiveTransactionAsync(callback) { await callback({ async runAsync(sql, ...args) { inserted.push({ sql, args }); } }); },
   };
   return db;
@@ -65,6 +66,7 @@ test('snapshot and restore preserve document bytes, size and SHA-256 metadata', 
   assert.equal(snapshot.settings.tables.vehicle_plans.length, 1);
   assert.equal(snapshot.settings.tables.family_plans.length, 1);
   assert.equal(snapshot.settings.tables.pets.length, 1);
+  assert.equal(snapshot.settings.tables.recurring_costs[0].owner_user_key, 'user-a');
 
   const restoredFiles = fileSystemFor(Uint8Array.from([9])).fs;
   const restoredDb = restoreDb();
@@ -75,6 +77,7 @@ test('snapshot and restore preserve document bytes, size and SHA-256 metadata', 
   assert.ok(restoredDb.inserted.some(row => row.sql.startsWith('INSERT INTO vehicle_plans')));
   assert.ok(restoredDb.inserted.some(row => row.sql.startsWith('INSERT INTO family_plans')));
   assert.ok(restoredDb.inserted.some(row => row.sql.startsWith('INSERT INTO pets')));
+  assert.ok(restoredDb.inserted.some(row => row.sql.startsWith('UPDATE recurring_costs SET finance_scope')));
   const restoredPath = `${restoredFiles.receiptsRoot}${document.relative_path}`;
   const restoredEncoded = await restoredFiles.readAsStringAsync(restoredPath, { encoding: 'base64' });
   assert.deepEqual(Uint8Array.from(Buffer.from(restoredEncoded, 'base64')), bytes);

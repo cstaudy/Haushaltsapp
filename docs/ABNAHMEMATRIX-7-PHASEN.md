@@ -780,3 +780,23 @@ Aktueller Gate-Stand: **1003/1003 Regression PASS**, Browser-Praxis **2/2 PASS**
 
 - **BROWSER:** Der isolierte Browser-Praxistest besteht nach der
   Navigationsanpassung weiterhin mit **2/2 PASS**.
+
+## Maßgeblicher aktueller Nachtrag 01.12.2026 – Fixkosten und Abos gehärtet
+
+- **PASS:** Wiederkehrende Kosten und Abonnements erzwingen bei Lesen,
+  Änderung und Löschung die Trennung nach `finance_scope` und
+  `owner_user_key`. Ein fremder privater Plan wird auch bei direktem lokalen
+  CRUD-Aufruf nicht verändert oder entfernt.
+- **PASS:** Die Bearbeitungsansicht bietet eine ausdrücklich bestätigte
+  Entfernung. Bestehende Buchungen werden nicht gelöscht; nur der Planwert
+  für zukünftige Fälligkeiten endet.
+- **PASS:** Backup/Restore migriert und erhält die Scope-Felder von
+  `recurring_costs`. Gezielte Tests **20/20 PASS**, Gesamtregression
+  **1047/1047 PASS** (Root CJS 634, Root ESM 12, Mobile CJS 20,
+  Mobile ESM 295, Backend 86), Expo-PWA-Export PASS Version
+  `3de2613b4ab731b3`, Browser-Praxis **2/2 PASS**; Android-Debug-Build
+  **BUILD SUCCESSFUL**.
+- **SICHERHEIT/ABGRENZUNG:** Diff-Check und Secret-Scan: PASS, 0
+  credential-förmige Treffer. Cloud-Defaults, Deployment, automatische
+  Löschung außerhalb bestätigter Benutzeraktionen, Zwei-AVD-Folgefluss und
+  iOS bleiben unverändert begrenzt bzw. offen.
