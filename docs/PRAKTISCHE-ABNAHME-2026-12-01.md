@@ -874,3 +874,18 @@ npm Audit **0 vulnerabilities** und Secret-Pattern-Scan **0 Hochrisiko-Treffer**
   `HaushaltsappCryptoApi35Fresh` auf Port 5556 blieb nach 60 Sekunden ohne
   ADB-Geraet und ohne offenen TCP-Port; nur die gestarteten Emulator-/QEMU-
   Prozesse wurden beendet, keine AVD-Daten.
+
+## Massgeblicher aktueller Nachtrag 01.12.2026 - Gemeinsame Planung mit Eingabegrenzen
+
+- **FIX:** `SharedPlanningPanel` begrenzt Budgetkategorien auf 80 Zeichen und
+  eigene Beiträge sowie Budgetbeträge auf 12 Zeichen. Die Grenzen entsprechen
+  der Backend-Normalisierung; serverseitige Validierung bleibt weiterhin aktiv.
+- **VERIFIKATION:** Mobile-Strukturtests **21/21 PASS** und zentrale Regression
+  `node scripts/run-full-regression.cjs` **1055/1055 PASS**. Der PWA-Test war
+  zunächst nur wegen des fehlenden vorbereiteten `mobile/dist` nicht startfähig;
+  der lokale Ablauf `npm.cmd run pwa:build` wurde danach erfolgreich ausgeführt
+  und `scripts/actual-pwa.test.cjs` bestand **1/1 PASS**.
+- **SICHERHEIT/ABGRENZUNG:** `git diff --check` und Secret-Pattern-Scan bleiben
+  PASS; keine Secrets, echten Finanzdaten oder produktiven Dienste wurden
+  verwendet. Zwei-AVD-Folgefluss bleibt wegen `emulator-5556`
+  **BLOCKED/NOT_RUN**, iOS unter Windows **NOT_RUN**.

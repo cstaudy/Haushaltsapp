@@ -142,6 +142,8 @@ test('mobile shared planning panel exposes versioned shared contributions and bu
   assert.match(planning, /expected_version/);
   assert.match(planning, /Gemeinsame Planung speichern/);
   assert.match(planning, /Gemeinsames Budget hinzufügen/);
+  assert.match(planning, /planningInputLimit=.*return 12/);
+  assert.match(planning, /maxLength=\{maxLength\?\?planningInputLimit/);
   assert.match(apiSource, /getSharedPlan/);
   assert.match(apiSource, /saveSharedPlan/);
 });

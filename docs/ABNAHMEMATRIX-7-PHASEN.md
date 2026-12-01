@@ -1167,3 +1167,16 @@ jüngsten Nachträge darüber.
    mit Plattform, Fixture-Version und Commit dokumentieren.
 3. iOS, echte Kamera, echte Audioquelle und reale Geräte nur mit vorhandener
    Apple-/Hardware-Toolchain prüfen; andernfalls ehrlich `NOT_RUN` belassen.
+
+## Massgeblicher aktueller Nachtrag 01.12.2026 - Gemeinsame Planung mit Eingabegrenzen
+
+- **FIX:** `SharedPlanningPanel` begrenzt Budgetkategorien auf die serverseitig
+  akzeptierten 80 Zeichen sowie eigene Beiträge und Budgetbeträge auf 12
+  Zeichen. Explizite `maxLength`-Vorgaben bleiben für Wiederverwendung möglich;
+  der persönliche Betrag wird weiterhin vor dem Speichern centgenau validiert.
+- **VERIFIKATION:** Mobile-Strukturtests **21/21 PASS**, zentrale Regression
+  **1055/1055 PASS**; der erforderliche Expo-PWA-Export wurde über das lokale
+  `mobile`-CLI mit anschließender PWA-Aufbereitung erfolgreich erneuert.
+- **ABGRENZUNG:** Die Grenze verhindert überlange UI-Eingaben, ersetzt aber
+  nicht die serverseitige Validierung. Zwei-AVD-Folgefluss und iOS unter
+  Windows bleiben unverändert **BLOCKED/NOT_RUN** bzw. **NOT_RUN**.
