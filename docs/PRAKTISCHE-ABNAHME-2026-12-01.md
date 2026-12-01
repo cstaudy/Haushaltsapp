@@ -349,3 +349,20 @@ Einzel-AVD-Nachweise als erledigt markiert.
   Gesamtregression **1029/1029 PASS**, Browser-Praxis **2/2 PASS** und der
   isolierte Zwei-Nutzer-Transport **8/8 PASS**. Expo-PWA-Export PASS, Version
   `49dd2d17b88a537b`.
+
+## Nachtrag – Gemeinsame Einnahmen in der Freigabestrecke
+
+- **PASS:** Gemeinsame Buchungen tragen nun einen validierten Typ `expense` oder
+  `income`; ältere Datensätze migrieren mit dem sicheren Default `expense`.
+  Unbekannte Typen werden abgewiesen. Die mobile Oberfläche bietet eine
+  eindeutige Auswahl für Ausgabe oder Einnahme.
+- **PASS:** Vollständig freigegebene Einnahmen werden separat mit Summe,
+  Anzahl und Empfänger-/Zahlerzuordnung ausgewiesen. Sie erscheinen weiterhin
+  im autoritativen Freigabe-Feed, werden aber weder als Ausgabe noch im
+  Kostenausgleich verwendet. Kostenaufteilungen bleiben auf Ausgaben begrenzt.
+- **PASS:** Vertrags-, Store-, HTTP- und UI-Strukturtests bestehen **23/23**;
+  die zentrale Regression besteht mit **1032/1032 PASS** (Root CJS 627,
+  Root ESM 12, Mobile CJS 20, Mobile ESM 291, Backend 82). Browser-Praxis
+  **2/2 PASS**, isolierter Zwei-Nutzer-Transport **8/8 PASS**, Expo-PWA-Export
+  PASS, Version `91fb86b8c690db68`. Keine Produktions- oder Cloud-Defaults
+  wurden aktiviert.

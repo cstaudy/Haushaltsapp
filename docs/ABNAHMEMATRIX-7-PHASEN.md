@@ -646,3 +646,18 @@ Aktueller Gate-Stand: **1003/1003 Regression PASS**, Browser-Praxis **2/2 PASS**
 - **PASS:** Gesamtregression **1029/1029**, Browser-Praxis **2/2** und
   isolierter Zwei-Nutzer-Transport **8/8**; Expo-PWA-Export PASS, Version
   `49dd2d17b88a537b`.
+
+## Maßgeblicher aktueller Nachtrag 01.12.2026 – Gemeinsame Einnahmen
+
+- **PASS:** Die freigabepflichtige Shared-Finance-Strecke speichert und
+  validiert `expense`/`income`; Bestandsdaten erhalten bei der Migration den
+  Default `expense`, unbekannte Typen werden fail-closed abgewiesen. Die
+  mobile Oberfläche macht die Auswahl sichtbar und zugänglich.
+- **PASS:** Freigegebene Einnahmen werden getrennt von Ausgaben summiert und
+  im Feed gekennzeichnet. Sie gehen nicht in Kostenaufteilung, Settlement oder
+  Ausgabensummen ein; Aufteilungen bleiben ausschließlich für Ausgaben aktiv.
+- **PASS:** Gezielte Vertrags-, Store-, HTTP- und UI-Strukturtests **23/23**;
+  zentrale Regression **1032/1032 PASS** (Root CJS 627, Root ESM 12,
+  Mobile CJS 20, Mobile ESM 291, Backend 82), Browser-Praxis **2/2 PASS**,
+  isolierter Zwei-Nutzer-Transport **8/8 PASS**, Expo-PWA-Export PASS,
+  Version `91fb86b8c690db68`.
