@@ -59,6 +59,10 @@ async function ensureBackupTables(db) {
   for (const [name, type] of [['finance_scope', "TEXT NOT NULL DEFAULT 'private'"], ['owner_user_key', "TEXT NOT NULL DEFAULT 'local-device'"]]) if (!petColumns.some(column => column.name === name)) await db.execAsync(`ALTER TABLE pets ADD COLUMN ${name} ${type}`);
   const savingsGoalColumns = await db.getAllAsync('PRAGMA table_info(savings_goals)');
   for (const [name, type] of [['finance_scope', "TEXT NOT NULL DEFAULT 'private'"], ['owner_user_key', "TEXT NOT NULL DEFAULT 'local-device'"]]) if (!savingsGoalColumns.some(column => column.name === name)) await db.execAsync(`ALTER TABLE savings_goals ADD COLUMN ${name} ${type}`);
+  for (const table of ['entries', 'budgets']) {
+    const columns = await db.getAllAsync(`PRAGMA table_info(${table})`);
+    for (const [name, type] of [['finance_scope', "TEXT NOT NULL DEFAULT 'private'"], ['owner_user_key', "TEXT NOT NULL DEFAULT 'local-device'"]]) if (!columns.some(column => column.name === name)) await db.execAsync(`ALTER TABLE ${table} ADD COLUMN ${name} ${type}`);
+  }
   for (const table of ['financial_accounts', 'loans']) {
     const columns = await db.getAllAsync(`PRAGMA table_info(${table})`);
     for (const [name, type] of [['finance_scope', "TEXT NOT NULL DEFAULT 'private'"], ['owner_user_key', "TEXT NOT NULL DEFAULT 'local-device'"]]) if (!columns.some(column => column.name === name)) await db.execAsync(`ALTER TABLE ${table} ADD COLUMN ${name} ${type}`);
@@ -68,7 +72,7 @@ async function ensureBackupTables(db) {
   const goalColumns = await db.getAllAsync('PRAGMA table_info(savings_goals)');
   if (!goalColumns.some(column => column.name === 'target_date')) await db.execAsync('ALTER TABLE savings_goals ADD COLUMN target_date TEXT');
   const documentColumns = await db.getAllAsync('PRAGMA table_info(local_documents)');
-  for (const [name, type] of [['document_date', 'TEXT'], ['amount_cents', 'INTEGER'], ['category', 'TEXT'], ['counterparty', 'TEXT'], ['ocr_text', 'TEXT'], ['ocr_status', "TEXT NOT NULL DEFAULT 'not_requested'"], ['sha256', 'TEXT']]) if (!documentColumns.some(column => column.name === name)) await db.execAsync(`ALTER TABLE local_documents ADD COLUMN ${name} ${type}`);
+  for (const [name, type] of [['document_date', 'TEXT'], ['amount_cents', 'INTEGER'], ['category', 'TEXT'], ['counterparty', 'TEXT'], ['ocr_text', 'TEXT'], ['ocr_status', "TEXT NOT NULL DEFAULT 'not_requested'"], ['sha256', 'TEXT'], ['finance_scope', "TEXT NOT NULL DEFAULT 'private'"], ['owner_user_key', "TEXT NOT NULL DEFAULT 'local-device'"]]) if (!documentColumns.some(column => column.name === name)) await db.execAsync(`ALTER TABLE local_documents ADD COLUMN ${name} ${type}`);
 }
 function requireHousehold(value) { if (!Number.isSafeInteger(value) || value <= 0) throw new Error('Haushalt für Cloud-Backup ungültig'); return value; }
 function requirePath(value) { if (typeof value !== 'string' || !SAFE_PATH.test(value) || value.includes('..') || value.includes('\\')) throw new Error('Unsicherer Dokumentpfad'); return value; }
@@ -223,6 +227,9 @@ export function createLocalCloudRestoreAdapter({ db, fileSystem, householdId } =
        for (const row of tables.financial_accounts || []) await database.runAsync('UPDATE financial_accounts SET finance_scope=?,owner_user_key=? WHERE id=? AND household_id=?', row.finance_scope || 'private', row.owner_user_key || 'local-device', row.id, household);
        for (const row of tables.loans || []) await database.runAsync('UPDATE loans SET finance_scope=?,owner_user_key=? WHERE id=? AND household_id=?', row.finance_scope || 'private', row.owner_user_key || 'local-device', row.id, household);
        for (const row of tables.savings_goals || []) await database.runAsync('UPDATE savings_goals SET finance_scope=?,owner_user_key=? WHERE id=? AND household_id=?', row.finance_scope || 'private', row.owner_user_key || 'local-device', row.id, household);
+       for (const row of tables.entries || []) await database.runAsync('UPDATE entries SET finance_scope=?,owner_user_key=? WHERE id=? AND household_id=?', row.finance_scope || 'private', row.owner_user_key || 'local-device', row.id, household);
+       for (const row of tables.budgets || []) await database.runAsync('UPDATE budgets SET finance_scope=?,owner_user_key=? WHERE id=? AND household_id=?', row.finance_scope || 'private', row.owner_user_key || 'local-device', row.id, household);
+       for (const row of tables.local_documents || []) await database.runAsync('UPDATE local_documents SET finance_scope=?,owner_user_key=? WHERE id=? AND household_id=?', row.finance_scope || 'private', row.owner_user_key || 'local-device', row.id, household);
       if (documents.length && (!fileSystem || fileSystem.symlinkSafeRead !== true || fileSystem.securityAttestation !== 'expo-private-canonical-root-v1' || typeof fileSystem.makeDirectoryAsync !== 'function' || typeof fileSystem.writeAsStringAsync !== 'function')) throw new Error('Sicheres Schreiben lokaler Dokumente ist nicht verfügbar');
       } catch (error) {
         let rollbackError = null;

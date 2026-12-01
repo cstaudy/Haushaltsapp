@@ -198,5 +198,17 @@ test('SQLite: posting validation, rollback, journal void and account guard',asyn
   assert.equal((await db.listAllSavingsDeposits(householdId,'private','user-b')).some(item=>item.id===savingsDeposit),false);
   await assert.rejects(db.addSavingsDeposit(householdId,savings.lastInsertRowId,500,date,'sqlite_savings_02','private','user-b'),/Sparziel nicht gefunden/);
   await assert.rejects(db.reverseSavingsDeposit(householdId,savingsDeposit,'private','user-b'),/Einzahlung nicht gefunden/);
+  await db.saveIncome({householdId,amountCents:13000,date,description:'Private Nutzerlohn',financeScope:'private',ownerUserKey:'user-a'});
+  await db.saveExpense({householdId,amountCents:1100,date,description:'Private Nutzerausgabe',allocations:[{categoryId,amountCents:1100}],financeScope:'private',ownerUserKey:'user-a'});
+  assert.equal((await db.listPlanningEntries(householdId,'private','user-a')).filter(row=>row.description?.startsWith('Private Nutzer')).length,2);
+  assert.equal((await db.listPlanningEntries(householdId,'private','user-b')).some(row=>row.description?.startsWith('Private Nutzer')),false);
+  await db.upsertBudget({householdId,categoryId,period:'month',amountCents:7000,financeScope:'private',ownerUserKey:'user-a'});
+  await db.upsertBudget({householdId,categoryId,period:'month',amountCents:9000,financeScope:'shared',ownerUserKey:'user-a'});
+  assert.equal((await adapter.getFirstAsync("SELECT amount_cents FROM budgets WHERE household_id=? AND category_id=? AND period=? AND finance_scope='private' AND owner_user_key='user-a'",householdId,categoryId,'month')).amount_cents,7000);
+  assert.equal((await adapter.getFirstAsync("SELECT amount_cents FROM budgets WHERE household_id=? AND category_id=? AND period=? AND finance_scope='shared'",householdId,categoryId,'month')).amount_cents,9000);
+  const scopedDocument=await db.addLocalDocumentWithMetadata(householdId,'synthetic-scope.pdf','application/pdf','receipt','scope-document.pdf',null,{ocrStatus:'not_requested'},'private','user-a');
+  assert.equal((await db.listLocalDocuments(householdId,'private','user-a')).some(row=>row.id===scopedDocument.lastInsertRowId),true);
+  assert.equal((await db.listLocalDocuments(householdId,'private','user-b')).some(row=>row.id===scopedDocument.lastInsertRowId),false);
+  await assert.rejects(db.updateLocalDocumentMetadata(householdId,scopedDocument.lastInsertRowId,{ocrStatus:'confirmed'},'private','user-b'),/Dokument nicht gefunden/);
 });
 

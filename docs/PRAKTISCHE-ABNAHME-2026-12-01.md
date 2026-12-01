@@ -550,3 +550,29 @@ npm Audit **0 vulnerabilities** und Secret-Pattern-Scan **0 Hochrisiko-Treffer**
   `de5a8a13cbb972ee`; Browser-Praxis **2/2 PASS**; Android-Debug-Build
   **BUILD SUCCESSFUL**; npm Audit **0 vulnerabilities**; Secret-Pattern-Scan
   **0 Hochrisiko-Treffer**.
+
+## Massgeblicher aktueller Nachtrag 01.12.2026 - Buchungen, Budgets und Dokumente gehaertet
+
+- **PASS:** Lokale Einnahmen, Ausgaben, Planungslisten, Journalabfragen und
+  Stornierungen erzwingen jetzt `finance_scope` und `owner_user_key` bis in
+  die mutierenden SQLite-Operationen. Fremde private Buchungen koennen damit
+  weder ueber direkte lokale CRUD-Aufrufe sichtbar gemacht noch veraendert
+  oder storniert werden.
+- **PASS:** Budgets erhalten eine scope-sichere Eindeutigkeit. Private
+  Budgets werden je Besitzer getrennt, gemeinsame Budgets bleiben je Haushalt
+  eindeutig; die Migration bewahrt vorhandene Zeilen. Lokale Dokumente und
+  Belegverknuepfungen pruefen denselben Scope bei Anlage, Anzeige,
+  Metadaten-Aenderung und Entfernung.
+- **PASS:** Backup/Restore migriert und bewahrt die Scope-Felder fuer
+  `entries`, `budgets` und `local_documents`. Gezielte Guards, Struktur-,
+  SQLite- und Backup-Tests bestehen **30/30 PASS**; die Gesamtregression
+  meldet **1050/1050 PASS** (Root CJS 637, Root ESM 12, Mobile CJS 20,
+  Mobile ESM 295, Backend 86).
+- **PLATTFORM:** Expo-PWA-Export **PASS**, Version
+  `661834eaf569a99d`; Browser-Praxis **2/2 PASS**; Android-Debug-Build
+  **BUILD SUCCESSFUL**.
+- **SICHERHEIT/ABGRENZUNG:** npm Audit **0 vulnerabilities**, Diff-Check und
+  Secret-Pattern-Scan **0 Hochrisiko-Treffer** sind PASS; Cloud-Defaults,
+  Deployment und Produktivmigration bleiben ausgeschlossen. Der vollstaendige
+  sichtbare Zwei-AVD-Folgefluss und iOS unter Windows bleiben offen bzw.
+  `NOT_RUN`.

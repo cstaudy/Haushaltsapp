@@ -837,3 +837,25 @@ Aktueller Gate-Stand: **1003/1003 Regression PASS**, Browser-Praxis **2/2 PASS**
   Secret-Pattern-Scan **0 Hochrisiko-Treffer**. Cloud-Defaults, Deployment
   und Produktivmigration bleiben ausgeschlossen; iOS unter Windows bleibt
   `NOT_RUN`.
+
+## Massgeblicher aktueller Nachtrag 01.12.2026 - Buchungen, Budgets und Dokumente gehaertet
+
+- **PASS:** Einnahmen, Ausgaben, Planungslisten, Journalabfragen und
+  Stornierungen erzwingen `finance_scope` und `owner_user_key` auch in den
+  lokalen mutierenden SQLite-Operationen. Private Finanzdaten eines anderen
+  Benutzers bleiben fail-closed verborgen und unveraenderbar.
+- **PASS:** Die Budgetmigration trennt private Budgets pro Besitzer und haelt
+  gemeinsame Budgets je Haushalt eindeutig. Lokale Dokumente und
+  Belegverknuepfungen tragen Scope-Felder und pruefen sie bei Anlage,
+  Anzeige, Metadaten-Aenderung und Entfernung.
+- **PASS:** Backup/Restore bewahrt die Scope-Felder fuer `entries`, `budgets`
+  und `local_documents`. Gezielte Tests **30/30 PASS**; zentrale Regression
+  **1050/1050 PASS** (637/637 Root CJS, 12/12 Root ESM, 20/20 Mobile CJS,
+  295/295 Mobile ESM, 86/86 Backend).
+- **PLATTFORM:** PWA-Version `661834eaf569a99d`, Browser-Praxis **2/2 PASS**,
+  Android-Debug-Build **BUILD SUCCESSFUL**.
+- **ABGRENZUNG:** npm Audit **0 vulnerabilities**, Diff-Check und
+  Secret-Pattern-Scan **0 Hochrisiko-Treffer** sind PASS. Keine
+  Cloud-Aktivierung, kein Deployment und keine
+  Produktivmigration; sichtbarer Zwei-AVD-Folgefluss und iOS unter Windows
+  bleiben offen bzw. `NOT_RUN`.
