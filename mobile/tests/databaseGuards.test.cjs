@@ -8,14 +8,20 @@ test('ordinary journal void refuses account-linked bookings',()=>{
  const fn=body('voidBooking');
  assert.match(fn,/SELECT entry_id FROM account_booking_links/);
  assert.match(fn,/if\(linked\)throw Error/);
- assert.match(fn,/withExclusiveTransactionAsync/);
+ assert.match(fn,/withLocalTransaction\(db,async tx=>/);
 });
 test('all balance-changing reversals and corrections are serialized',()=>{
  for(const name of ['voidAccountLinkedBooking','reverseAccountTransfer','reconcileAccountBalance']){
   const fn=body(name);
-  assert.match(fn,/withExclusiveTransactionAsync\(async tx=>/);
+  assert.match(fn,/withLocalTransaction\(db,async tx=>/);
   assert.doesNotMatch(fn,/await db\.(?:getFirstAsync|runAsync)\(/);
  }
+});
+
+test('SQLite transaction adapter keeps web support and native exclusivity',()=>{
+ assert.match(source,/async function withLocalTransaction\(db,work\)/);
+ assert.match(source,/typeof window!=='undefined'.*withTransactionAsync/);
+ assert.match(source,/db\.withExclusiveTransactionAsync\(work\)/);
 });
 
 test('standalone postings validate positive integer cents and calendar dates',()=>{
@@ -29,14 +35,14 @@ test('standalone postings validate positive integer cents and calendar dates',()
 test('expense and receipt postings use exclusive transactions',()=>{
  for(const name of ['saveExpense','saveExpenseWithReceipt']){
   const fn=body(name);
-  assert.match(fn,/withExclusiveTransactionAsync\(async tx=>/);
+  assert.match(fn,/withLocalTransaction\(db,async tx=>/);
   assert.doesNotMatch(fn,/await db\.runAsync\(/);
  }
 });
 
 test('manual account edits serialize read, audit and balance update',()=>{
  const fn=body('updateFinancialAccount');
- assert.match(fn,/withExclusiveTransactionAsync\(async tx=>/);
+ assert.match(fn,/withLocalTransaction\(db,async tx=>/);
  assert.match(fn,/account_balance_adjustments/);
  assert.doesNotMatch(fn,/await db\.(?:getFirstAsync|runAsync)\(/);
 });

@@ -5,6 +5,7 @@ let dbPromise;
 let webConfigured=false;
 export const resetDbConnection=()=>{dbPromise=undefined};
 export const getDb=()=>dbPromise||(dbPromise=(async()=>{if(typeof window!=='undefined'&&!webConfigured&&typeof SQLite.configureWeb==='function'){const wasmURL=window.__HAUSHALTSAPP_SQLITE_WASM_URL__;SQLite.configureWeb(wasmURL?{wasmURL}:{});webConfigured=true}return SQLite.openDatabaseAsync('haushaltsplaner.db')})());
+async function withLocalTransaction(db,work){if(typeof window!=='undefined'&&typeof db.withTransactionAsync==='function')return db.withTransactionAsync(()=>work(db));if(typeof db.withExclusiveTransactionAsync==='function')return db.withExclusiveTransactionAsync(work);return work(db)}
 const today=()=>new Date().toISOString().slice(0,10);
 const iso=d=>d.toISOString().slice(0,10);
 const FINANCE_SCOPE_TABLES=['entries','budgets','financial_accounts','recurring_costs','loans','pets','future_scenarios','savings_goals','local_documents','vehicle_plans','family_plans'];
@@ -69,7 +70,7 @@ export async function addShoppingItem(householdId,{name,quantity='',estimatedCen
 export async function toggleShoppingItem(householdId,id,purchased){if(!validHouseholdId(householdId)||!Number.isSafeInteger(id)||id<=0||typeof purchased!=='boolean')throw Error('Einkaufsartikel ungültig');const result=await (await ensureShoppingTable()).runAsync('UPDATE shopping_items SET purchased=? WHERE household_id=? AND id=?',purchased?1:0,householdId,id);if(!result.changes)throw Error('Einkaufsartikel nicht gefunden')}
 export async function deleteShoppingItem(householdId,id){if(!validHouseholdId(householdId)||!Number.isSafeInteger(id)||id<=0)throw Error('Einkaufsartikel ungültig');const result=await (await ensureShoppingTable()).runAsync('DELETE FROM shopping_items WHERE household_id=? AND id=?',householdId,id);if(!result.changes)throw Error('Einkaufsartikel nicht gefunden')}
 export async function saveIncome({householdId,amountCents,date,description,financeScope='private',ownerUserKey='local-device'}){if(!validHouseholdId(householdId)||!Number.isSafeInteger(amountCents)||amountCents<=0||!validReportDate(date)||!validFinanceScope(financeScope)||!validFinanceOwner(ownerUserKey))throw Error('Einnahmenbetrag oder Haushalt ungültig');const db=await getDb();await db.runAsync("INSERT INTO entries(household_id,kind,amount_cents,booked_on,description,finance_scope,owner_user_key) VALUES(?,'income',?,?,?, ?,?)",householdId,amountCents,date,description||'',financeScope,ownerUserKey)}
-export async function saveExpense({householdId,merchantId,amountCents,date,description,allocations,financeScope='private',ownerUserKey='local-device'}){if(!validHouseholdId(householdId)||!Number.isSafeInteger(amountCents)||amountCents<=0||!validReportDate(date)||!validFinanceScope(financeScope)||!validFinanceOwner(ownerUserKey))throw Error('Ausgabenbetrag oder Haushalt ungültig');if(!allocations?.length||allocations.some(a=>!Number.isSafeInteger(a.amountCents)||a.amountCents<=0||!Number.isSafeInteger(a.categoryId)||a.categoryId<=0)||!Number.isSafeInteger(allocations.reduce((sum,a)=>sum+a.amountCents,0))||allocations.reduce((sum,a)=>sum+a.amountCents,0)!==amountCents)throw Error('Kategorien müssen dem Gesamtbetrag entsprechen');const db=await getDb();await db.withExclusiveTransactionAsync(async tx=>{const result=await tx.runAsync("INSERT INTO entries(household_id,kind,merchant_id,amount_cents,booked_on,description,finance_scope,owner_user_key) VALUES(?,'expense',?,?,?,?,?,?)",householdId,merchantId||null,amountCents,date,description||'',financeScope,ownerUserKey);for(const a of allocations)await tx.runAsync('INSERT INTO allocations(entry_id,category_id,amount_cents) VALUES(?,?,?)',result.lastInsertRowId,a.categoryId,a.amountCents)})}
+export async function saveExpense({householdId,merchantId,amountCents,date,description,allocations,financeScope='private',ownerUserKey='local-device'}){if(!validHouseholdId(householdId)||!Number.isSafeInteger(amountCents)||amountCents<=0||!validReportDate(date)||!validFinanceScope(financeScope)||!validFinanceOwner(ownerUserKey))throw Error('Ausgabenbetrag oder Haushalt ungültig');if(!allocations?.length||allocations.some(a=>!Number.isSafeInteger(a.amountCents)||a.amountCents<=0||!Number.isSafeInteger(a.categoryId)||a.categoryId<=0)||!Number.isSafeInteger(allocations.reduce((sum,a)=>sum+a.amountCents,0))||allocations.reduce((sum,a)=>sum+a.amountCents,0)!==amountCents)throw Error('Kategorien müssen dem Gesamtbetrag entsprechen');const db=await getDb();await withLocalTransaction(db,async tx=>{const result=await tx.runAsync("INSERT INTO entries(household_id,kind,merchant_id,amount_cents,booked_on,description,finance_scope,owner_user_key) VALUES(?,'expense',?,?,?,?,?,?)",householdId,merchantId||null,amountCents,date,description||'',financeScope,ownerUserKey);for(const a of allocations)await tx.runAsync('INSERT INTO allocations(entry_id,category_id,amount_cents) VALUES(?,?,?)',result.lastInsertRowId,a.categoryId,a.amountCents)})}
 export async function upsertBudget({householdId,categoryId,period,amountCents,financeScope='private',ownerUserKey='local-device'}){if(!validHouseholdId(householdId)||!Number.isSafeInteger(categoryId)||categoryId<=0||!['week','two_weeks','four_weeks','month','custom'].includes(period)||!Number.isSafeInteger(amountCents)||amountCents<0||!validFinanceScope(financeScope)||!validFinanceOwner(ownerUserKey))throw Error('Budgetdaten ungültig');const db=await getDb();if(!(await db.getFirstAsync('SELECT id FROM households WHERE id=?',householdId)))throw Error('Haushalt nicht gefunden');if(!(await db.getFirstAsync('SELECT id FROM categories WHERE id=?',categoryId)))throw Error('Kategorie nicht gefunden');await db.runAsync('INSERT INTO budgets(household_id,category_id,period,amount_cents,finance_scope,owner_user_key) VALUES(?,?,?,?,?,?) ON CONFLICT DO UPDATE SET amount_cents=excluded.amount_cents',householdId,categoryId,period,amountCents,financeScope,ownerUserKey)}
 export async function getExpenseComparison(householdId,start,end,comparisonMode='equal',scope='private',ownerUserKey='local-device'){return getExpenseComparisonForScope(householdId,start,end,comparisonMode,scope,ownerUserKey)}
 export async function getDetailLevel(householdId){const db=await getDb();return (await db.getFirstAsync('SELECT detail FROM settings WHERE household_id=?',householdId))?.detail||'standard'}
@@ -119,7 +120,7 @@ export async function addRecurringCost(householdId,name,amountCents,dayOfMonth,c
 export async function listLoans(householdId,financeScope='private',ownerUserKey='local-device'){if(!validHouseholdId(householdId)||!validFinanceScope(financeScope)||!validFinanceOwner(ownerUserKey))throw Error('Kreditdaten ungültig');const db=await getDb();const filter=scopedAccountWhere(financeScope,ownerUserKey);return db.getAllAsync(`SELECT * FROM loans WHERE household_id=? AND ${filter.sql} ORDER BY name,id`,householdId,...filter.args)}
 export async function addLoan(householdId,name,remainingCents,monthlyPaymentCents,dayOfMonth,asOf,financeScope='private',ownerUserKey='local-device'){if(!validHouseholdId(householdId)||!validFinanceScope(financeScope)||!validFinanceOwner(ownerUserKey)||!name?.trim()||!Number.isSafeInteger(remainingCents)||remainingCents<0||!Number.isSafeInteger(monthlyPaymentCents)||monthlyPaymentCents<=0||!Number.isInteger(dayOfMonth)||dayOfMonth<1||dayOfMonth>31||!/^\d{4}-\d{2}-\d{2}$/.test(asOf))throw Error('Kreditdaten ungültig');return (await getDb()).runAsync('INSERT INTO loans(household_id,name,remaining_cents,monthly_payment_cents,day_of_month,as_of,finance_scope,owner_user_key) VALUES(?,?,?,?,?,?,?,?)',householdId,name.trim(),remainingCents,monthlyPaymentCents,dayOfMonth,asOf,financeScope,ownerUserKey)}
 
-export async function updateFinancialAccount(householdId,id,name,balanceCents,asOf,bankName='',financeScope='private',ownerUserKey='local-device'){if(!validHouseholdId(householdId)||!Number.isSafeInteger(id)||id<=0||!validFinanceScope(financeScope)||!validFinanceOwner(ownerUserKey))throw Error('Haushalt oder Konto ungültig');if(typeof bankName!=='string'||bankName.length>120)throw Error('Bankname ungültig');if(!name?.trim()||!Number.isSafeInteger(balanceCents)||!validReportDate(asOf))throw Error('Kontodaten ungültig');const db=await ensureBalanceAdjustments();const filter=scopedAccountWhere(financeScope,ownerUserKey);await db.withExclusiveTransactionAsync(async tx=>{const old=await tx.getFirstAsync(`SELECT balance_cents FROM financial_accounts WHERE id=? AND household_id=? AND ${filter.sql}`,id,householdId,...filter.args);if(!old)throw Error('Konto nicht gefunden');if(old.balance_cents!==balanceCents)await tx.runAsync('INSERT INTO account_balance_adjustments(household_id,account_id,old_balance_cents,new_balance_cents,changed_on,note) VALUES(?,?,?,?,?,?)',householdId,id,old.balance_cents,balanceCents,asOf,'Manuelle Kontostandskorrektur');await tx.runAsync(`UPDATE financial_accounts SET name=?,balance_cents=?,as_of=?,bank_name=? WHERE id=? AND household_id=? AND ${filter.sql}`,name.trim(),balanceCents,asOf,bankName.trim(),id,householdId,...filter.args)})}
+export async function updateFinancialAccount(householdId,id,name,balanceCents,asOf,bankName='',financeScope='private',ownerUserKey='local-device'){if(!validHouseholdId(householdId)||!Number.isSafeInteger(id)||id<=0||!validFinanceScope(financeScope)||!validFinanceOwner(ownerUserKey))throw Error('Haushalt oder Konto ungültig');if(typeof bankName!=='string'||bankName.length>120)throw Error('Bankname ungültig');if(!name?.trim()||!Number.isSafeInteger(balanceCents)||!validReportDate(asOf))throw Error('Kontodaten ungültig');const db=await ensureBalanceAdjustments();const filter=scopedAccountWhere(financeScope,ownerUserKey);await withLocalTransaction(db,async tx=>{const old=await tx.getFirstAsync(`SELECT balance_cents FROM financial_accounts WHERE id=? AND household_id=? AND ${filter.sql}`,id,householdId,...filter.args);if(!old)throw Error('Konto nicht gefunden');if(old.balance_cents!==balanceCents)await tx.runAsync('INSERT INTO account_balance_adjustments(household_id,account_id,old_balance_cents,new_balance_cents,changed_on,note) VALUES(?,?,?,?,?,?)',householdId,id,old.balance_cents,balanceCents,asOf,'Manuelle Kontostandskorrektur');await tx.runAsync(`UPDATE financial_accounts SET name=?,balance_cents=?,as_of=?,bank_name=? WHERE id=? AND household_id=? AND ${filter.sql}`,name.trim(),balanceCents,asOf,bankName.trim(),id,householdId,...filter.args)})}
 export async function updateRecurringCost(householdId,id,name,amountCents,dayOfMonth,categoryId,firstDueOn=null,financeScope='private',ownerUserKey='local-device'){if(!validHouseholdId(householdId)||!Number.isSafeInteger(id)||id<=0||!validRecurringScope(financeScope)||!validRecurringOwner(ownerUserKey)||!name?.trim()||!Number.isSafeInteger(amountCents)||amountCents<=0||!Number.isInteger(dayOfMonth)||dayOfMonth<1||dayOfMonth>31|| (firstDueOn!==null&&!validReportDate(firstDueOn)))throw Error('Fixkostendaten ungültig');const db=await ensurePlanningTables();const r=financeScope==='shared'?await db.runAsync('UPDATE recurring_costs SET name=?,amount_cents=?,day_of_month=?,category_id=?,first_due_on=? WHERE id=? AND household_id=? AND finance_scope=?',name.trim(),amountCents,dayOfMonth,categoryId||null,firstDueOn,id,householdId,financeScope):await db.runAsync("UPDATE recurring_costs SET name=?,amount_cents=?,day_of_month=?,category_id=?,first_due_on=? WHERE id=? AND household_id=? AND finance_scope='private' AND (owner_user_key=? OR owner_user_key='local-device' OR owner_user_key IS NULL)",name.trim(),amountCents,dayOfMonth,categoryId||null,firstDueOn,id,householdId,ownerUserKey);if(!r.changes)throw Error('Fixkosten nicht gefunden')}
 export async function deleteRecurringCost(householdId,id,financeScope='private',ownerUserKey='local-device'){if(!validHouseholdId(householdId)||!Number.isSafeInteger(id)||id<=0||!validRecurringScope(financeScope)||!validRecurringOwner(ownerUserKey))throw Error('Fixkosten ungültig');const db=await ensurePlanningTables();const r=financeScope==='shared'?await db.runAsync('DELETE FROM recurring_costs WHERE id=? AND household_id=? AND finance_scope=?',id,householdId,financeScope):await db.runAsync("DELETE FROM recurring_costs WHERE id=? AND household_id=? AND finance_scope='private' AND (owner_user_key=? OR owner_user_key='local-device' OR owner_user_key IS NULL)",id,householdId,ownerUserKey);if(!r.changes)throw Error('Fixkosten nicht gefunden')}
 export async function updateLoan(householdId,id,name,remainingCents,monthlyPaymentCents,dayOfMonth,asOf,financeScope='private',ownerUserKey='local-device'){if(!validHouseholdId(householdId)||!Number.isSafeInteger(id)||id<=0||!validFinanceScope(financeScope)||!validFinanceOwner(ownerUserKey)||!name?.trim()||!Number.isSafeInteger(remainingCents)||remainingCents<0||!Number.isSafeInteger(monthlyPaymentCents)||monthlyPaymentCents<=0||!Number.isInteger(dayOfMonth)||dayOfMonth<1||dayOfMonth>31||!/^\d{4}-\d{2}-\d{2}$/.test(asOf))throw Error('Kreditdaten ungültig');const filter=scopedAccountWhere(financeScope,ownerUserKey);const r=await (await getDb()).runAsync(`UPDATE loans SET name=?,remaining_cents=?,monthly_payment_cents=?,day_of_month=?,as_of=? WHERE id=? AND household_id=? AND ${filter.sql}`,name.trim(),remainingCents,monthlyPaymentCents,dayOfMonth,asOf,id,householdId,...filter.args);if(!r.changes)throw Error('Kredit nicht gefunden')}
@@ -183,7 +184,7 @@ export async function addSavingsDeposit(householdId,goalId,amountCents,bookedOn,
  if(operationKey)await ensureIdempotencyTable();
   const signature=bookingSignature([goalId,amountCents,bookedOn,financeScope,ownerUserKey]);
  let depositId;
- await db.withExclusiveTransactionAsync(async tx=>{
+ await withLocalTransaction(db,async tx=>{
   if(operationKey){
    const existing=await existingOperation(tx,householdId,'savings_manual',operationKey,signature);
    if(existing!==null){depositId=existing;return}
@@ -210,7 +211,7 @@ export async function transferToSavingsGoal(householdId,accountId,goalId,amountC
  if(operationKey)await ensureIdempotencyTable();
   const signature=bookingSignature([accountId,goalId,amountCents,bookedOn,financeScope,ownerUserKey]);
  let depositId;
- await db.withExclusiveTransactionAsync(async tx=>{
+ await withLocalTransaction(db,async tx=>{
   if(operationKey){
    const existing=await existingOperation(tx,householdId,'savings_transfer',operationKey,signature);
    if(existing!==null){depositId=existing;return}
@@ -233,7 +234,7 @@ export async function transferToSavingsGoal(householdId,accountId,goalId,amountC
 export async function reverseSavingsDeposit(householdId,depositId,financeScope='private',ownerUserKey='local-device'){
   if(!validFinanceScope(financeScope)||!validFinanceOwner(ownerUserKey))throw Error('Sparziel ungültig');
  const db=await ensureSavingsTables();
- await db.withExclusiveTransactionAsync(async tx=>{
+ await withLocalTransaction(db,async tx=>{
    const filter=scopedAccountWhere(financeScope,ownerUserKey);const d=await tx.getFirstAsync(`SELECT d.id,d.amount_cents,d.source_account_id FROM savings_deposits d JOIN savings_goals g ON g.id=d.goal_id WHERE d.id=? AND g.household_id=? AND ${filter.sql.replaceAll('finance_scope','g.finance_scope').replaceAll('owner_user_key','g.owner_user_key')}`,depositId,householdId,...filter.args);
   if(!d)throw Error('Einzahlung nicht gefunden');
   if(d.source_account_id!=null){
@@ -269,7 +270,7 @@ export async function saveExpenseWithReceipt({householdId,merchantId,amountCents
  if(!receipt?.name?.trim()||!receipt?.relativePath?.trim()||!['application/pdf','image/jpeg','image/png'].includes(receipt.mimeType))throw Error('Beleg ungültig');
  const db=await ensureDocumentsTable();
  let entryId;
- await db.withExclusiveTransactionAsync(async tx=>{
+ await withLocalTransaction(db,async tx=>{
    const result=await tx.runAsync("INSERT INTO entries(household_id,kind,merchant_id,amount_cents,booked_on,description,finance_scope,owner_user_key) VALUES(?,'expense',?,?,?,?,?,?)",householdId,merchantId||null,amountCents,date,description||'',financeScope,ownerUserKey);
   entryId=result.lastInsertRowId;
   for(const a of allocations)await tx.runAsync('INSERT INTO allocations(entry_id,category_id,amount_cents) VALUES(?,?,?)',entryId,a.categoryId,a.amountCents);
@@ -290,7 +291,7 @@ export async function listBookingJournal(householdId,limit=100,financeScope='pri
 export async function voidBooking(householdId,entryId,financeScope='private',ownerUserKey='local-device'){
   if(!validFinanceScope(financeScope)||!validFinanceOwner(ownerUserKey))throw Error('Buchungsbereich ungültig');
  const db=await ensureAccountBookingTable();
- await db.withExclusiveTransactionAsync(async tx=>{
+ await withLocalTransaction(db,async tx=>{
    const filter=scopedAccountWhere(financeScope,ownerUserKey);const entry=await tx.getFirstAsync(`SELECT id,kind FROM entries WHERE id=? AND household_id=? AND ${filter.sql}`,entryId,householdId,...filter.args);
   if(!entry)throw Error('Buchung nicht gefunden');
   if(!['expense','income'].includes(entry.kind))throw Error('Buchung wurde bereits storniert oder kann nicht storniert werden');
@@ -317,7 +318,7 @@ export async function saveAccountLinkedBooking({householdId,accountId,kind,amoun
  if(receipt&&(!receipt.name?.trim()||!receipt.relativePath?.trim()||!['application/pdf','image/jpeg','image/png'].includes(receipt.mimeType)))throw Error('Beleg ungültig');
  const db=await ensureAccountBookingTable();let entryId;
   const signature=bookingSignature([accountId,kind,amountCents,date,description||'',merchantId||null,categoryId||null,receipt?.relativePath||null,financeScope,ownerUserKey]);
- await db.withExclusiveTransactionAsync(async(tx)=>{
+ await withLocalTransaction(db,async(tx)=>{
   if(operationKey){const existing=await existingOperation(tx,householdId,'account_booking',operationKey,signature);if(existing!==null){entryId=existing;return}}
    const filter=scopedAccountWhere(financeScope,ownerUserKey);const account=await tx.getFirstAsync(`SELECT id,balance_cents FROM financial_accounts WHERE id=? AND household_id=? AND ${filter.sql}`,accountId,householdId,...filter.args);
   if(!account)throw Error('Konto nicht gefunden');
@@ -338,7 +339,7 @@ export async function listAccountBookingLinks(householdId,financeScope='private'
 export async function voidAccountLinkedBooking(householdId,entryId,financeScope='private',ownerUserKey='local-device'){
  if(!validFinanceScope(financeScope)||!validFinanceOwner(ownerUserKey))throw Error('Buchungsbereich ungueltig');
  const db=await ensureAccountBookingTable();
- await db.withExclusiveTransactionAsync(async tx=>{
+ await withLocalTransaction(db,async tx=>{
    const filter=scopedAccountWhere(financeScope,ownerUserKey);const entry=await tx.getFirstAsync(`SELECT id,kind FROM entries WHERE id=? AND household_id=? AND ${filter.sql}`,entryId,householdId,...filter.args);
   if(!entry||!['income','expense'].includes(entry.kind))throw Error('Buchung bereits storniert oder nicht vorhanden');
    const link=await tx.getFirstAsync(`SELECT l.* FROM account_booking_links l JOIN financial_accounts a ON a.id=l.account_id WHERE l.entry_id=? AND l.household_id=? AND l.voided_at IS NULL AND ${filter.sql.replaceAll('finance_scope','a.finance_scope').replaceAll('owner_user_key','a.owner_user_key')}`,entryId,householdId,...filter.args);
@@ -361,7 +362,7 @@ export async function transferBetweenAccounts(householdId,fromId,toId,amountCent
   if(!Number.isSafeInteger(householdId)||householdId<=0||!Number.isSafeInteger(fromId)||fromId<=0||!Number.isSafeInteger(toId)||toId<=0||!Number.isSafeInteger(amountCents)||amountCents<=0||fromId===toId||!validReportDate(bookedOn)||!validFinanceScope(financeScope)||!validFinanceOwner(ownerUserKey))throw Error('Ungültige Umbuchung');
  const db=await ensureAccountTransferTable();let transferId;
   const signature=bookingSignature([fromId,toId,amountCents,bookedOn,String(note||'').slice(0,500),financeScope,ownerUserKey]);
- await db.withExclusiveTransactionAsync(async(tx)=>{
+ await withLocalTransaction(db,async(tx)=>{
   if(operationKey){const existing=await existingOperation(tx,householdId,'transfer',operationKey,signature);if(existing!==null){transferId=existing;return}}
    const filter=scopedAccountWhere(financeScope,ownerUserKey);const from=await tx.getFirstAsync(`SELECT balance_cents FROM financial_accounts WHERE household_id=? AND id=? AND ${filter.sql}`,householdId,fromId,...filter.args);
    const to=await tx.getFirstAsync(`SELECT balance_cents FROM financial_accounts WHERE household_id=? AND id=? AND ${filter.sql}`,householdId,toId,...filter.args);
@@ -379,7 +380,7 @@ export async function transferBetweenAccounts(householdId,fromId,toId,amountCent
 export async function listAccountTransfers(householdId,financeScope='private',ownerUserKey='local-device'){if(!validFinanceScope(financeScope)||!validFinanceOwner(ownerUserKey))throw Error('Umbuchungsbereich ungültig');const db=await ensureAccountTransferTable();const filter=scopedAccountWhere(financeScope,ownerUserKey);const sql=filter.sql.replaceAll('finance_scope','f.finance_scope').replaceAll('owner_user_key','f.owner_user_key');return db.getAllAsync(`SELECT t.*,f.name from_name,z.name to_name FROM account_transfers t JOIN financial_accounts f ON f.id=t.from_account_id JOIN financial_accounts z ON z.id=t.to_account_id WHERE t.household_id=? AND ${sql} AND ${filter.sql.replaceAll('finance_scope','z.finance_scope').replaceAll('owner_user_key','z.owner_user_key')} ORDER BY t.booked_on DESC,t.id DESC LIMIT 100`,householdId,...filter.args,...filter.args)}
 export async function reverseAccountTransfer(householdId,transferId,financeScope='private',ownerUserKey='local-device'){
  const db=await ensureAccountTransferTable();
- await db.withExclusiveTransactionAsync(async tx=>{
+ await withLocalTransaction(db,async tx=>{
    const filter=scopedAccountWhere(financeScope,ownerUserKey);const t=await tx.getFirstAsync(`SELECT t.* FROM account_transfers t JOIN financial_accounts f ON f.id=t.from_account_id JOIN financial_accounts z ON z.id=t.to_account_id WHERE t.household_id=? AND t.id=? AND t.voided_at IS NULL AND ${filter.sql.replaceAll('finance_scope','f.finance_scope').replaceAll('owner_user_key','f.owner_user_key')} AND ${filter.sql.replaceAll('finance_scope','z.finance_scope').replaceAll('owner_user_key','z.owner_user_key')}`,householdId,transferId,...filter.args,...filter.args);
   if(!t)throw Error('Umbuchung nicht vorhanden oder bereits storniert');
    const from=await tx.getFirstAsync(`SELECT balance_cents FROM financial_accounts WHERE household_id=? AND id=? AND ${filter.sql}`,householdId,t.from_account_id,...filter.args);
@@ -400,7 +401,7 @@ async function ensureBalanceAdjustments(){const db=await ensureAccountTransferTa
 export async function reconcileAccountBalance(householdId,accountId,newBalanceCents,changedOn,note='',financeScope='private',ownerUserKey='local-device'){
   if(!validHouseholdId(householdId)||!Number.isSafeInteger(accountId)||accountId<=0||!Number.isSafeInteger(newBalanceCents)||!validReportDate(changedOn)||!validFinanceScope(financeScope)||!validFinanceOwner(ownerUserKey))throw Error('Kontostand, Konto oder Haushalt ungültig');
  const db=await ensureBalanceAdjustments();
- await db.withExclusiveTransactionAsync(async tx=>{
+ await withLocalTransaction(db,async tx=>{
    const filter=scopedAccountWhere(financeScope,ownerUserKey);const old=await tx.getFirstAsync(`SELECT balance_cents FROM financial_accounts WHERE household_id=? AND id=? AND ${filter.sql}`,householdId,accountId,...filter.args);
   if(!old)throw Error('Konto nicht gefunden');
   if(old.balance_cents===newBalanceCents)throw Error('Kontostand ist bereits identisch');
@@ -458,7 +459,7 @@ export async function listPlanningEntries(householdId,financeScope='private',own
 
 export async function ensureDemoHousehold(){
  const db=await getDb();let id;
- await db.withExclusiveTransactionAsync(async tx=>{
+ await withLocalTransaction(db,async tx=>{
   const found=await tx.getFirstAsync("SELECT id FROM households WHERE name='Demo · Beispielhaushalt' ORDER BY id LIMIT 1");
   if(found){id=found.id;return}
   const h=await tx.runAsync("INSERT INTO households(name) VALUES('Demo · Beispielhaushalt')");id=h.lastInsertRowId;
@@ -479,7 +480,7 @@ export async function ensureDemoHousehold(){
 export async function ensureSyntheticMultiMonthHousehold(){
  const db=await getDb();let id;
  await ensurePlanningTables();
- await db.withExclusiveTransactionAsync(async tx=>{
+ await withLocalTransaction(db,async tx=>{
   const found=await tx.getFirstAsync("SELECT id FROM households WHERE name='Synthetik · Mehrmonats-Haushalt' ORDER BY id LIMIT 1");
   if(found){
    id=found.id;

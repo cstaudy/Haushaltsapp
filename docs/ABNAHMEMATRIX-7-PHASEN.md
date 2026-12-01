@@ -1115,6 +1115,29 @@ Aktueller Gate-Stand: **1003/1003 Regression PASS**, Browser-Praxis **2/2 PASS**
 - **VERIFIKATION:** Mobile-Strukturtests **21/21 PASS**, zentrale Regression
   **1055/1055 PASS**, Syntaxprüfung, `git diff --check` und Secret-Pattern-Scan
   **0 Hochrisiko-Treffer**.
+
+## Massgeblicher aktueller Nachtrag 01.12.2026 - Web-PWA-Transaktionen und Demohaushalt
+
+- **FIX:** Der lokale SQLite-Transaktionsadapter verwendet im Browser
+  `withTransactionAsync` und bewahrt auf nativen Plattformen
+  `withExclusiveTransactionAsync`. Atomare Buchungen, Kontokorrekturen und
+  Sparziel-Transfers scheitern im Expo-Weblauf damit nicht mehr an einer
+  nativen-only API.
+- **FIX:** Der synthetische Demohaushalt ueberspringt im Browser nur die
+  native Dokumentdatei und zeigt diesen Unterschied ehrlich an; die lokalen
+  synthetischen Haushalts- und Finanzdaten werden trotzdem erzeugt.
+- **PASS:** `npm.cmd run pwa:build` wurde erfolgreich ausgefuehrt. Ein frischer
+  Edge-Produktlauf auf der echten Expo-PWA oeffnete ueber `Mehr` den
+  `Beispielhaushalt`, navigierte zu `Start` und zeigte
+  `Synthetik - Mehrmonats-Haushalt`, `EUR 1.200,00` und `Anna - Privatkonto`.
+  Dialoge und Browserfehler: **0**.
+- **VERIFIKATION:** Mobile-Strukturtests **22/22 PASS**, die kombinierten
+  Transaktions-/UI-Guards **30/30 PASS**, zentrale Regression
+  `node scripts/run-full-regression.cjs` **1057/1057 PASS**; Syntaxpruefung
+  und `git diff --check` bleiben PASS.
+- **ABGRENZUNG:** Der Browsernachweis ersetzt nicht den vollstaendigen
+  sichtbaren Zwei-AVD-Lauf. `emulator-5556` bleibt **BLOCKED/NOT_RUN**;
+  iOS, echte Kamera und echte Audioquelle bleiben unter Windows **NOT_RUN**.
 - **ABGRENZUNG:** Der vollständige sichtbare Zwei-AVD-Lauf bleibt wegen
   `emulator-5556` **BLOCKED/NOT_RUN**; iOS unter Windows bleibt **NOT_RUN**.
   Keine App-, AVD- oder Datenbankdaten wurden gelöscht.

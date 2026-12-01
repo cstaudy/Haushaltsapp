@@ -156,6 +156,13 @@ test('shared capture forwards income drafts to the authoritative finance panel',
   assert.match(sharedHouseholds, /draft=\{draft\}/);
 });
 
+test('browser synthetic demo skips native-only document fixture without blocking the household', () => {
+  assert.match(app, /if\(Platform\.OS==='web'\)return false/);
+  assert.match(app, /const documentFixture=await ensureSyntheticDocumentFixture\(demoId\)/);
+  assert.match(app, /documentFixture\?' Ein synthetisches Dokument wurde ebenfalls angelegt\.'/);
+  assert.match(app, /Im Browser wird die native Dokumentdatei nicht automatisch angelegt/);
+});
+
 test('shopping list exposes local persistence, estimates and explicit deletion', () => {
   const shopping = fs.readFileSync(path.join(__dirname, '../mobile/src/ShoppingPanel.js'), 'utf8');
   const database = fs.readFileSync(path.join(__dirname, '../mobile/src/database.js'), 'utf8');
