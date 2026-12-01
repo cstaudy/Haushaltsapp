@@ -573,3 +573,23 @@ Aktueller Gate-Stand: **1003/1003 Regression PASS**, Browser-Praxis **2/2 PASS**
   erfolgreichem Einzel-AVD-Build und Smoke **BLOCKED/NOT_RUN**, solange ein
   zweiter AVD nicht stabil parallel bedienbar ist. iOS/Apple-Toolchain,
   reale Geräte, Kamera und echte Audioaufnahme bleiben **NOT_RUN**.
+
+## Maßgeblicher aktueller Nachtrag 01.12.2026 – Zwei-AVD-Gate mit read-only Zweit-AVD
+
+- **PASS:** Ein zweiter API-35-x86_64-AVD wurde ohne `-wipe-data` und ohne
+  Zurücksetzen bestehender AVD-Daten auf Port 5556 gestartet. Der x86_64-
+  Test-APK `app.haushalt.planer.test` wurde auf beide AVDs installiert; beide
+  meldeten zunächst `device` und der Bootstatus war abgeschlossen.
+- **BLOCKED:** `node scripts/run-two-avd-native-ui.cjs` erreichte auf
+  `emulator-5556` einen Android-System-/Launcher-ANR. Das Ergebnis des
+  Schemas `two-avd-native-ui-runner-v2` lautet **0 PASS, 5 BLOCKED,
+  3 NOT_RUN**. `emulator-5554` blieb erreichbar, aber die parallele
+  Bedienoberfläche des Zweit-AVD war nicht belastbar zugänglich.
+- **ABNAHMESTATUS:** Der sichtbare native Nachweis für Konflikt,
+  Offline-Replay, Löschsynchronisierung, Rechteentzug und Haushaltstrennung
+  bleibt deshalb **BLOCKED/NOT_RUN**. Der unabhängige Browser-Transportlauf
+  **8/8 PASS** und der Backendvertrag **11/11 PASS** werden weiterhin nicht
+  als Android-UI-Nachweis angerechnet.
+- **AUFRÄUMEN:** Loopback-/Metro-Sitzung und Zweit-AVD wurden beendet;
+  `emulator-5554` blieb unangetastet. Keine Repository-, Emulator- oder
+  Datenbankdaten wurden gelöscht.
