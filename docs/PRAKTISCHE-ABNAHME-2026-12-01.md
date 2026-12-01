@@ -207,3 +207,12 @@ Einzel-AVD-Nachweise als erledigt markiert.
 - **SICHERHEIT:** Ein Release-Build wurde nicht gestartet. Ohne geschützte
   lokale Test-Signaturvariablen bleibt er fail-closed; es wurden keine
   Ersatzschlüssel erzeugt und keine Signaturwerte protokolliert.
+
+## Nachtrag – erneuter Android-Diagnosebuild mit kurzem Cachepfad
+
+- **BLOCKED:** Ein temporärer Junction-Pfad für `GRADLE_USER_HOME` umging die
+  zuvor nachgewiesene Pfadlängenbegrenzung. Die native CMake-Phase scheitert in
+  der verwalteten Windows-Umgebung anschließend an `clang++.exe: Permission
+  denied`; deshalb bleibt der aktuelle Debug-APK-Nachweis offen.
+- **PASS:** Die temporäre Junction wurde nach dem Lauf entfernt. Checkout,
+  Emulator- und Datenbankdaten wurden nicht gelöscht oder zurückgesetzt.

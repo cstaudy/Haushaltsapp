@@ -506,3 +506,25 @@ Aktueller Gate-Stand: **1003/1003 Regression PASS**, Browser-Praxis **2/2 PASS**
   nach der Änderung erneut geprüft; Secret-Scan und Diff-Check sind PASS.
 - **OFFEN:** Der vollständige sichtbare Zwei-AVD-Nachweis sowie iOS/Apple-
   Toolchain und echte deutsche Audioaufnahme bleiben **BLOCKED/NOT_RUN**.
+
+## Maßgeblicher aktueller Stand 01.12.2026
+
+- **PASS:** Der reproduzierbare Regression-Gate steht bei **1024/1024 PASS**
+  (Root CJS 624, Root ESM 12, Mobile CJS 20, Mobile ESM 291, Backend 77).
+  Secret-Scan, Diff-Check, PWA-Export und der synthetische Browser-Praxislauf
+  (**2/2 PASS**) sind nach den letzten Codeänderungen belegt.
+- **PASS:** Lokale Dokumentimporte prüfen Dateisignatur, Pfadsicherheit und
+  SHA-256 beim Öffnen fail-closed. Die mobile Shell verwendet zentrale
+  Accessibility- und Theme-Wrapper; private und gemeinsame Finanzbereiche
+  bleiben getrennt.
+- **PASS mit Einschränkung:** Der native Owner-/Member-Smoke besteht auf dem
+  verfügbaren AVD. Der isolierte synthetische Zwei-Nutzer-Backendvertrag steht
+  bei **11/11 PASS**; dies ist kein Ersatz für die sichtbare Mehrgeräte-UI.
+- **BLOCKED:** Der vollständige sichtbare Zwei-AVD-Lauf für Konflikt,
+  Offline-Replay, Löschsynchronisierung, Rechteentzug und Haushaltstrennung
+  bleibt offen. Der zweite AVD scheitert aktuell am Emulator-Feature-Flags-
+  Lock; ein kurzer Gradle-Cache umgeht zwar die Pfadgrenze, endet aber in der
+  verwalteten Umgebung an `clang++.exe: Permission denied`.
+- **NOT_RUN:** iOS/Apple-Toolchain, reale Geräte, echte Kameraausführung und
+  echte deutsche Audioaufnahme. Cloud-Default, Deployment, produktive
+  Migration und echte Finanzdaten bleiben ausgeschlossen.
