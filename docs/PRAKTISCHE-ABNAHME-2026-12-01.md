@@ -593,3 +593,19 @@ npm Audit **0 vulnerabilities** und Secret-Pattern-Scan **0 Hochrisiko-Treffer**
   Secret-Pattern-Scan **0 Hochrisiko-Treffer**; Cloud-Defaults, Deployment
   und Produktivmigration bleiben ausgeschlossen. Zwei-AVD-Folgefluss und iOS
   unter Windows bleiben offen bzw. `NOT_RUN`.
+
+## Massgeblicher aktueller Nachtrag 01.12.2026 - Legacy-Reports scope-sicher delegiert
+
+- **PASS:** Die weiterhin exportierten Legacy-Funktionen `getPeriodReport`
+  und `getExpenseComparison` delegieren jetzt an die scope-sicheren
+  Implementierungen. Private Reportdaten und Vergleiche werden damit auch
+  ueber die alte API je `owner_user_key` getrennt; der SQLite-Nachweis prueft
+  synthetisch Benutzer A gegen Benutzer B.
+- **VERIFIKATION:** Syntaxpruefung, SQLite-Integrationstest und mobile
+  Strukturtests bestehen; die zentrale Regression bleibt **1051/1051 PASS**
+  (638/638 Root CJS, 12/12 Root ESM, 20/20 Mobile CJS, 295/295 Mobile ESM,
+  86/86 Backend). Cloud-Defaults, Deployment und Produktivmigration bleiben
+  ausgeschlossen.
+- **PLATTFORM:** Der aktualisierte Expo-PWA-Export ist **PASS**, Version
+  `6d9b6efd56ae9550`; die Browser-Praxis bleibt **2/2 PASS**, der
+  Android-Debug-Build ist **BUILD SUCCESSFUL**.

@@ -875,3 +875,18 @@ Aktueller Gate-Stand: **1003/1003 Regression PASS**, Browser-Praxis **2/2 PASS**
   Secret-Pattern-Scan **0 Hochrisiko-Treffer**. Keine Cloud-Aktivierung, kein
   Deployment und keine Produktivmigration; sichtbarer Zwei-AVD-Folgefluss und
   iOS unter Windows bleiben offen bzw. `NOT_RUN`.
+
+## Massgeblicher aktueller Nachtrag 01.12.2026 - Legacy-Reports scope-sicher delegiert
+
+- **PASS:** Die exportierten Legacy-APIs `getPeriodReport` und
+  `getExpenseComparison` verwenden nun dieselben scope-sicheren Abfragen wie
+  die aktuellen Aufrufer. Private synthetische Reportdaten werden damit je
+  `owner_user_key` getrennt; Benutzer-A/B-Assertions bestehen im SQLite-Test.
+- **NACHWEIS:** Syntaxpruefung, SQLite-Integrationstest, mobile
+  Strukturpruefung und zentrale Regression **1051/1051 PASS**. Die offenen
+  Zwei-AVD-, iOS- und echten Hardware-Nachweise bleiben unveraendert offen;
+  Cloud-Aktivierung, Deployment und Produktivmigration sind weiterhin
+  ausgeschlossen.
+- **PLATTFORM:** Aktualisierter Expo-PWA-Export **PASS**, Version
+  `6d9b6efd56ae9550`; Browser-Praxis **2/2 PASS** und Android-Debug-Build
+  **BUILD SUCCESSFUL**.

@@ -209,6 +209,12 @@ test('SQLite: posting validation, rollback, journal void and account guard',asyn
   await db.saveExpense({householdId,amountCents:1100,date,description:'Private Nutzerausgabe',allocations:[{categoryId,amountCents:1100}],financeScope:'private',ownerUserKey:'user-a'});
   assert.equal((await db.listPlanningEntries(householdId,'private','user-a')).filter(row=>row.description?.startsWith('Private Nutzer')).length,2);
   assert.equal((await db.listPlanningEntries(householdId,'private','user-b')).some(row=>row.description?.startsWith('Private Nutzer')),false);
+  const scopedReportA=await db.getPeriodReport(householdId,'custom',date,date,'private','user-a');
+  const scopedReportB=await db.getPeriodReport(householdId,'custom',date,date,'private','user-b');
+  assert.equal(scopedReportA.totals.find(row=>row.kind==='expense')?.cents,1100);
+  assert.equal(scopedReportB.totals.find(row=>row.kind==='expense')?.cents||0,0);
+  const scopedComparison=await db.getExpenseComparison(householdId,date,date,'equal','private','user-a');
+  assert.equal(scopedComparison.current.cents,1100);
   await db.upsertBudget({householdId,categoryId,period:'month',amountCents:7000,financeScope:'private',ownerUserKey:'user-a'});
   await db.upsertBudget({householdId,categoryId,period:'month',amountCents:9000,financeScope:'shared',ownerUserKey:'user-a'});
   assert.equal((await adapter.getFirstAsync("SELECT amount_cents FROM budgets WHERE household_id=? AND category_id=? AND period=? AND finance_scope='private' AND owner_user_key='user-a'",householdId,categoryId,'month')).amount_cents,7000);

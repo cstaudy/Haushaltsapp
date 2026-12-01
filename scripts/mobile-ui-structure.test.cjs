@@ -244,6 +244,8 @@ test('bookings, budgets and documents persist and enforce finance scope', () => 
   assert.match(app, /listLocalDocuments\(household,financeScope,financeOwnerKey\)/);
   assert.match(database, /export async function saveIncome\(\{householdId,amountCents,date,description,financeScope='private',ownerUserKey='local-device'\}\)/);
   assert.match(database, /export async function saveExpense\(\{householdId,merchantId,amountCents,date,description,allocations,financeScope='private',ownerUserKey='local-device'\}\)/);
+  assert.match(database, /export async function getPeriodReport\(householdId,period,customStart=null,customEnd=null,scope='private',ownerUserKey='local-device'\)/);
+  assert.match(database, /export async function getExpenseComparison\(householdId,start,end,comparisonMode='equal',scope='private',ownerUserKey='local-device'\)/);
   assert.match(database, /export async function upsertBudget\(\{householdId,categoryId,period,amountCents,financeScope='private',ownerUserKey='local-device'\}\)/);
   assert.match(database, /export async function listLocalDocuments\(householdId,financeScope='private',ownerUserKey='local-device'\)/);
   assert.match(database, /finance_scope TEXT NOT NULL DEFAULT 'private'/);
