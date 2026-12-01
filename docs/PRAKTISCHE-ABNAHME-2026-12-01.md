@@ -793,3 +793,22 @@ npm Audit **0 vulnerabilities** und Secret-Pattern-Scan **0 Hochrisiko-Treffer**
   Zwei-AVD-Nachweis offen. Es wurden keine AVD- oder App-Daten geloescht.
 - **VERIFIKATION:** Gezielte Android-/Native-Tests **14/14 PASS** und
   zentrale Regression **1053/1053 PASS**.
+
+## Massgeblicher aktueller Nachtrag 01.12.2026 - Native Eingabepruefung im Offline-Szenario
+
+- **FIX:** Der native Runner verifiziert jetzt jeden synthetischen Textwert
+  nach der ADB-Eingabe im Accessibility-Baum, schliesst die Android-Tastatur
+  kontrolliert und behandelt geklippt gemeldete Accessibility-Grenzen erst
+  nach erneutem Scroll als klickbar. Die Szenarien fuer Offline-Replay,
+  Konflikt und Loeschsynchronisierung legen dafuer echte synthetische
+  Vorbedingungen an.
+- **NOT_RUN:** Auf `emulator-5554` wurden Betrag und Beschreibung sichtbar
+  uebernommen, unmittelbar vor dem Speichern war die Beschreibung sichtbar;
+  der App-Submit meldete dennoch `Beschreibung fehlt`. Das ist ein offener
+  React-Native-State-/ADB-Eingabemismatch, kein bestaetigter Offline-PASS.
+  Weitere Versuche waren zudem durch die bekannte AVD-Scroll-/Session-
+  Instabilitaet verlangsamt. `emulator-5556` bleibt nicht verfuegbar.
+- **VERIFIKATION:** Node-Syntaxpruefung, gezielte Android-/Native-Tests
+  **14/14 PASS**, zentrale Regression **1053/1053 PASS**, Diff-Check und
+  Secret-Pattern-Scan **0 Hochrisiko-Treffer**. Es wurden keine App-, AVD-
+  oder Datenbankdaten geloescht; iOS unter Windows bleibt **NOT_RUN**.

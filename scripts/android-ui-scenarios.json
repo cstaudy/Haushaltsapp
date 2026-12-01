@@ -47,7 +47,7 @@
       "maxSteps": 8,
       "isolated": true,
       "reset": "scenario-fixture",
-      "selectors": ["shared-action-jetzt-synchronisieren", "shared-action-mit-aktuellem-serverstand-vergleichen", "shared-action-prufung-schliessen-auftrag-behalten"]
+      "selectors": ["shared-action-haushaltsbuchung-speichern", "shared-action-bearbeiten", "shared-action-anderungen-speichern", "shared-action-mit-aktuellem-serverstand-vergleichen"]
     },
     {
       "id": "offline-replay",
@@ -56,7 +56,7 @@
       "maxSteps": 7,
       "isolated": true,
       "reset": "scenario-fixture",
-      "selectors": ["shared-action-jetzt-synchronisieren", "shared-action-daten-aktualisieren"]
+      "selectors": ["shared-input-geschaft-beschreibung", "shared-action-haushaltsbuchung-speichern", "shared-action-jetzt-synchronisieren", "shared-action-daten-aktualisieren"]
     },
     {
       "id": "delete-sync",
@@ -65,7 +65,7 @@
       "maxSteps": 8,
       "isolated": true,
       "reset": "scenario-fixture",
-      "selectors": ["shared-action-haushaltsbuchung-loschen", "shared-action-daten-aktualisieren"]
+      "selectors": ["shared-action-haushaltsbuchung-speichern", "shared-action-haushaltsbuchung-loschen", "shared-action-daten-aktualisieren"]
     },
     {
       "id": "revoke-access",

@@ -103,6 +103,13 @@ class UiDriver {
     this.record('dismiss', expected, 'Dialog geschlossen', 'PASS', {selector: message});
     return true;
   }
+  async waitAndDismissAlertMessage(message, expected = `Hinweis „${message}“ schließen`, timeout = 10000) {
+    if (!(await this.waitFor(message, timeout))) {
+      this.record('dismiss', expected, `Hinweis nicht erschienen: ${message}`, 'NOT_RUN', {selector: message});
+      return false;
+    }
+    return this.dismissAlertMessage(message, expected);
+  }
   async scrollOnce() {
     const result = shell(this.device, 'input', 'swipe', '540', '1450', '540', '520', '380');
     await sleep(Math.min(350, settleMs + 100));
@@ -132,7 +139,13 @@ class UiDriver {
     return null;
   }
   async tap(selector, expected = `Selektor ${selector} wird sichtbar und aktiviert`) {
-    const node = await this.waitFor(selector);
+    let node = await this.waitFor(selector);
+    if (!node) {
+      for (let attempt = 0; attempt < 3 && !node; attempt += 1) {
+        if (!(await this.scrollOnce())) break;
+        node = await this.find(selector);
+      }
+    }
     if (!node) { this.record('tap', expected, `Selektor nicht gefunden: ${selector}`, 'NOT_RUN', {selector}); return false; }
     const point = boundsCenter(node.bounds);
     if (!point) { this.record('tap', expected, `Keine gültigen Grenzen für ${selector}`, 'FAIL', {selector}); return false; }
@@ -144,9 +157,18 @@ class UiDriver {
   }
   async input(selector, value) {
     if (!(await this.tap(selector, `Eingabefeld ${selector} wird erreichbar`))) return false;
-    const result = shell(this.device, 'input', 'text', String(value).replace(/ /g, '%s'));
-    await sleep(250);
+    const expectedValue = String(value);
+    const result = shell(this.device, 'input', 'text', expectedValue.replace(/ /g, '%s'));
+    await sleep(Math.min(1200, Math.max(250, settleMs)));
     if (!result.ok) { this.record('input', `Synthetischen Wert in ${selector} eingeben`, result.output, 'FAIL', {selector, value: '[synthetisch]'}); return false; }
+    const keyboardDismissed = shell(this.device, 'input', 'keyevent', '4');
+    await sleep(Math.min(700, Math.max(250, settleMs)));
+    if (!keyboardDismissed.ok) { this.record('input', `Synthetischen Wert in ${selector} eingeben`, 'Tastatur konnte nicht geschlossen werden', 'FAIL', {selector, value: '[synthetisch]'}); return false; }
+    const node = await this.find(selector);
+    if (!node || node.text !== expectedValue) {
+      this.record('input', `Synthetischen Wert in ${selector} eingeben`, `UI-Wert nicht bestaetigt (${node?.text ? 'abweichend' : 'leer'})`, 'FAIL', {selector, value: '[synthetisch]'});
+      return false;
+    }
     this.record('input', `Synthetischen Wert in ${selector} eingeben`, 'Eingabe übernommen', 'PASS', {selector, value: '[synthetisch]'});
     return true;
   }
@@ -155,6 +177,12 @@ class UiDriver {
     const actual = node ? `sichtbar: ${node.text || node['content-desc'] || node['resource-id'] || selector}` : `nicht sichtbar: ${selector}`;
     this.record('assert', expected, actual, node ? 'PASS' : 'NOT_RUN', {selector});
     return Boolean(node);
+  }
+  async assertAbsent(selector, expected = `Zustand ${selector} ist nicht sichtbar`) {
+    const node = await this.find(selector);
+    const actual = node ? `weiterhin sichtbar: ${node.text || node['content-desc'] || node['resource-id'] || selector}` : `nicht sichtbar: ${selector}`;
+    this.record('assert-absent', expected, actual, node ? 'FAIL' : 'PASS', {selector});
+    return !node;
   }
   async confirm(button, expected = `Bestätigungsdialog mit ${button} bestätigen`) {
     const node = await this.waitFor(button);
@@ -186,6 +214,54 @@ async function tapFirst(driver, selectors, expected) {
   return false;
 }
 
+function setApiReverse(device, online) {
+  return online
+    ? adb(device, ['reverse', 'tcp:8787', 'tcp:8787']).ok
+    : adb(device, ['reverse', '--remove', 'tcp:8787']).ok;
+}
+
+async function createHouseholdBooking(driver, label, amount) {
+  let ok = await driver.input('shared-input-betrag-in', amount);
+  ok = ok && await driver.input('shared-input-geschaft-beschreibung', label);
+  ok = ok && await driver.assert(label, 'Synthetische Buchungsbeschreibung unmittelbar vor dem Speichern sichtbar');
+  ok = ok && await driver.tap('shared-action-haushaltsbuchung-speichern', 'Synthetische Haushaltsbuchung speichern');
+  ok = ok && await driver.assert(label, 'Synthetische Haushaltsbuchung sichtbar');
+  return ok;
+}
+
+async function queueOfflineHouseholdBooking(driver, label, amount) {
+  if (!setApiReverse(driver.device, false)) {
+    driver.record('network', 'Lokale API-Verbindung fuer Offline-Test trennen', 'adb reverse konnte nicht entfernt werden', 'FAIL', {device: driver.device});
+    return false;
+  }
+  try {
+    let ok = await driver.input('shared-input-betrag-in', amount);
+    ok = ok && await driver.input('shared-input-geschaft-beschreibung', label);
+    ok = ok && await driver.assert(label, 'Synthetische Offline-Buchungsbeschreibung unmittelbar vor dem Vormerken sichtbar');
+    ok = ok && await driver.tap('shared-action-haushaltsbuchung-speichern', 'Synthetische Offline-Buchung vormerken');
+    ok = ok && await driver.waitAndDismissAlertMessage('Buchung vorgemerkt', 'Hinweis zur lokal vorgemerkten Offline-Buchung schliessen');
+    return ok;
+  } finally {
+    setApiReverse(driver.device, true);
+  }
+}
+
+async function editHouseholdBooking(driver, amount, offline = false) {
+  if (offline && !setApiReverse(driver.device, false)) {
+    driver.record('network', 'Lokale API-Verbindung fuer Konflikttest trennen', 'adb reverse konnte nicht entfernt werden', 'FAIL', {device: driver.device});
+    return false;
+  }
+  try {
+    let ok = await driver.tap('shared-action-bearbeiten', 'Synthetische Haushaltsbuchung bearbeiten');
+    ok = ok && await driver.input('shared-input-betrag-eur', amount);
+    ok = ok && await driver.tap('shared-action-anderungen-speichern', 'Synthetische Buchungsaenderung speichern');
+    if (offline) ok = ok && await driver.waitAndDismissAlertMessage('Buchung vorgemerkt', 'Hinweis zur lokal vorgemerkten Aenderung schliessen');
+    return ok;
+  } finally {
+    if (offline) setApiReverse(driver.device, true);
+  }
+}
+
 // Select only the server-created synthetic household; never fall back to the
 // local SQLite household because that would make a native scenario misleading.
 async function selectSyntheticHousehold(driver) {
@@ -193,7 +269,16 @@ async function selectSyntheticHousehold(driver) {
     const node = (await driver.nodes()).find(item => boundsCenter(item.bounds) && /Synthetic two-user household/.test(`${item['content-desc'] || ''} ${item.text || ''}`));
     if (node) {
       const selector = node['content-desc'] || node.text;
-      if (selector && await driver.tap(selector, 'Synthetischen Online-Haushalt auswählen')) return true;
+      if (selector && await driver.tap(selector, 'Synthetischen Online-Haushalt auswählen')) {
+        await sleep(Math.max(1200, settleMs));
+        if (await driver.find('Verbindung oder Eingabe')) {
+          if (!(await driver.dismissAlertMessage('Verbindung oder Eingabe', 'Transiente Ladefehlermeldung im Testlauf schliessen'))) return false;
+          if (await driver.find('shared-action-daten-aktualisieren')) {
+            if (!(await driver.tap('shared-action-daten-aktualisieren', 'Haushaltsdaten nach transientem Ladefehler aktualisieren'))) return false;
+          }
+        }
+        return Boolean(await driver.waitFor('shared-input-geschaft-beschreibung', Math.min(timeoutMs, 12000)));
+      }
     }
     if (attempt < 9 && !(await driver.scrollOnce())) break;
   }
@@ -224,7 +309,7 @@ async function openShared(driver) {
   for (const selector of ['shared-action-synthetisch-als-testperson-1-anmelden', 'shared-action-synthetisch-als-testperson-2-anmelden', 'shared-action-synthetisch-anmelden-lokaler-test', 'shared-action-daten-aktualisieren']) {
     if (await driver.find(selector)) return true;
   }
-  if (await driver.waitFor('scope-shared', Math.min(timeoutMs, 6000))) return driver.tap('scope-shared', 'Gemeinsamen Finanzbereich öffnen');
+  if (await driver.find('scope-shared') && await driver.tap('scope-shared', 'Gemeinsamen Finanzbereich öffnen')) return true;
   if (!(await driver.tap('Mehr', 'Hauptnavigation Mehr öffnen'))) return false;
   return driver.tap('Gemeinsamer Haushalt', 'Gemeinsamen Haushalt öffnen');
 }
@@ -272,25 +357,34 @@ async function runScenario(scenario, byRole) {
   } else if (scenario.id === 'concurrent-conflict') {
     ok = await establishSession(drivers.owner, 1) && await establishSession(drivers.member, 2);
     ok = ok && await selectSyntheticHousehold(drivers.owner) && await selectSyntheticHousehold(drivers.member);
-    ok = ok && await drivers.owner.assert('shared-action-jetzt-synchronisieren', 'Synchronisierung auf Owner-Gerät sichtbar');
-    ok = ok && await drivers.member.assert('shared-action-jetzt-synchronisieren', 'Synchronisierung auf Mitglied-Gerät sichtbar');
-    ok = ok && await drivers.owner.tap('shared-action-jetzt-synchronisieren', 'Owner-Synchronisierung ausführen');
-    ok = ok && await drivers.member.tap('shared-action-jetzt-synchronisieren', 'Mitglied-Synchronisierung ausführen');
-    ok = ok && await drivers.owner.assert('shared-action-mit-aktuellem-serverstand-vergleichen', 'Konfliktvergleich nach konkurrierender Änderung sichtbar');
+    const conflictLabel = `UI-Konflikt-${Date.now()}`;
+    ok = ok && await createHouseholdBooking(drivers.member, conflictLabel, '23.45');
+    ok = ok && await drivers.owner.tap('shared-action-daten-aktualisieren', 'Owner-Daten fuer Konflikttest aktualisieren');
+    ok = ok && await editHouseholdBooking(drivers.owner, '24.45', true);
+    ok = ok && await editHouseholdBooking(drivers.member, '25.45');
+    ok = ok && await drivers.owner.tap('shared-action-jetzt-synchronisieren', 'Konfliktbehaftete Owner-Aenderung synchronisieren');
+    ok = ok && await drivers.owner.dismissAlertMessage('Synchronisierung unvollständig', 'Konflikt-Hinweis schliessen');
+    ok = ok && await drivers.owner.assert('shared-action-mit-aktuellem-serverstand-vergleichen', 'Konfliktvergleich nach konkurrierender Aenderung sichtbar');
   } else if (scenario.id === 'offline-replay') {
     ok = await establishSession(drivers.owner, 1);
     ok = ok && await selectSyntheticHousehold(drivers.owner);
-    ok = ok && await drivers.owner.tap('shared-action-jetzt-synchronisieren', 'Offline-Auftrag nach Wiederverbindung synchronisieren');
-    ok = ok && await drivers.owner.dismissAlertMessage('Keine vorgemerkten Buchungen.', 'Informationshinweis zum leeren Offline-Auftrag schließen');
+    const offlineLabel = `UI-Offline-Replay-${Date.now()}`;
+    ok = ok && await queueOfflineHouseholdBooking(drivers.owner, offlineLabel, '17.34');
+    ok = ok && await drivers.owner.tap('shared-action-jetzt-synchronisieren', 'Vorgemerkte Offline-Buchung nach Wiederverbindung synchronisieren');
+    ok = ok && await drivers.owner.waitAndDismissAlertMessage('Synchronisierung', 'Synchronisierungsbestaetigung schliessen');
+    ok = ok && await drivers.owner.assert(offlineLabel, 'Offline-Buchung nach Wiederverbindung sichtbar');
     ok = ok && await drivers.owner.scrollToTop();
     ok = ok && await drivers.owner.assert('shared-action-daten-aktualisieren', 'Aktualisierung nach Offline-Replay sichtbar');
   } else if (scenario.id === 'delete-sync') {
     ok = await establishSession(drivers.owner, 1) && await establishSession(drivers.member, 2);
     ok = ok && await selectSyntheticHousehold(drivers.owner) && await selectSyntheticHousehold(drivers.member);
+    const deleteLabel = `UI-Loeschsynchronisierung-${Date.now()}`;
+    ok = ok && await createHouseholdBooking(drivers.owner, deleteLabel, '31.45');
     ok = ok && await drivers.owner.assert('shared-action-haushaltsbuchung-loschen', 'Bestätigte synthetische Löschung ist berechtigt');
     ok = ok && await drivers.owner.tap('shared-action-haushaltsbuchung-loschen', 'Löschbestätigung öffnen');
     ok = ok && await drivers.owner.confirm('Löschen', 'Synthetische Löschung ausdrücklich bestätigen');
     ok = ok && await drivers.member.tap('shared-action-daten-aktualisieren', 'Löschung auf dem zweiten Gerät prüfen');
+    ok = ok && await drivers.member.assertAbsent(deleteLabel, 'Gelöschte synthetische Buchung auf dem zweiten Gerät nicht mehr sichtbar');
   } else if (scenario.id === 'revoke-access') {
     ok = await establishSession(drivers.owner, 1) && await establishSession(drivers.member, 2);
     ok = ok && await selectSyntheticHousehold(drivers.owner) && await selectSyntheticHousehold(drivers.member);

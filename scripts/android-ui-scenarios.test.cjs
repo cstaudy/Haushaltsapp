@@ -37,6 +37,10 @@ test('Native Runner führt beobachtete UI-Aktionen aus und wertet Gerätefehler 
   assert.match(runner, /Privat machen/);
   assert.match(runner, /Für Haushalt freigeben/);
   assert.match(runner, /x2 > 4096 \|\| y2 > 4096/);
+  assert.match(runner, /queueOfflineHouseholdBooking/);
+  assert.match(runner, /assertAbsent/);
+  assert.match(runner, /setApiReverse/);
+  assert.match(runner, /shared-input-geschaft-beschreibung/);
   assert.match(runner, /status: 'BLOCKED'/);
   assert.match(runner, /status: ok \? 'PASS' :/);
   assert.match(runner, /dataReset: false/);
