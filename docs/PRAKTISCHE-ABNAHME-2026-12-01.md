@@ -75,3 +75,13 @@ Einzel-AVD-Nachweise als erledigt markiert.
 - **PASS:** Syntaxprüfung, `git diff --check`, Secret-Scan und Expo-PWA-Export
   bleiben erfolgreich. Der offene Zwei-AVD-Nachweis und iOS unter Windows
   bleiben unverändert **BLOCKED/NOT_RUN**.
+
+## Nachtrag – explizite Labels für rohe mobile Aktionen
+
+- **PASS:** Startseitenkarten, Zeitraumchips, Profilsprachwahl, Profilspeichern
+  und Haushaltsauswahl setzen jetzt eigene `accessibilityLabel`-Werte; ausgewählte
+  Zeiträume und Haushalte liefern zusätzlich einen ausgewählten Zustand.
+- **PASS:** Der Strukturtest deckt die gezielten rohen `Pressable`-Stellen ab;
+  der zentrale Gate-Lauf meldet danach **1013/1013 PASS**.
+- **OFFEN:** Dies verbessert die statische Accessibility-Abdeckung, ersetzt
+  aber keinen vollständigen manuellen Screenreader-Lauf auf Android/iOS.

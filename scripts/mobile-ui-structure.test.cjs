@@ -15,6 +15,10 @@ const labelSources = [
   'mobile/src/VoiceBookingPanel.js',
 ].map(relative => fs.readFileSync(path.join(__dirname, '..', relative), 'utf8'));
 
+const homeOverview = fs.readFileSync(path.join(__dirname, '../mobile/src/HomeOverview.js'), 'utf8');
+const profilePanel = fs.readFileSync(path.join(__dirname, '../mobile/src/ProfilePanel.js'), 'utf8');
+const sharedHouseholds = fs.readFileSync(path.join(__dirname, '../mobile/src/SharedHouseholds.js'), 'utf8');
+
 test('mobile recurring payments render their actual item data', () => {
   const start = app.indexOf('<Heading>Weitere regel');
   const end = app.indexOf('<Heading>{editingCost?', start);
@@ -35,4 +39,14 @@ test('mobile pressable fallbacks expose nested dynamic text as accessibility lab
     assert.match(source, /replace\(\/\\s\+\/g, ' '\)/);
     assert.match(source, /trim\(\) \|\| 'action'/);
   }
+});
+
+test('mobile raw pressables expose labels and selected state', () => {
+  assert.match(homeOverview, /accessibilityLabel="Fixkosten ansehen"/);
+  assert.match(homeOverview, /accessibilityLabel=\{label\}/);
+  assert.match(homeOverview, /accessibilityLabel=\{detailsOpen \? 'Berechnung ausblenden' : 'Wie wird das berechnet\?'\}/);
+  assert.match(profilePanel, /accessibilityLabel=\{label\}/);
+  assert.match(profilePanel, /accessibilityLabel="Profil speichern"/);
+  assert.match(sharedHouseholds, /accessibilityLabel=\{`\$\{h\.name\}, \$\{h\.role\}`\}/);
+  assert.match(sharedHouseholds, /accessibilityState=\{\{selected:selected===h\.id\}\}/);
 });

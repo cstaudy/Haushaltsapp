@@ -381,3 +381,14 @@ Aktueller Gate-Stand: **1003/1003 Regression PASS**, Browser-Praxis **2/2 PASS**
   erfolgreich.
 - **OFFEN:** Der vollständige sichtbare Zwei-AVD-Nachweis sowie iOS/Apple-
   Toolchain und echte deutsche Audioaufnahme bleiben **BLOCKED/NOT_RUN**.
+
+## Aktueller Nachtrag 01.12.2026 - explizite Labels fuer rohe mobile Aktionen
+
+- **PASS:** Startseitenkarten, Zeitraumchips, Profilsprachwahl, Profilspeichern
+  und Haushaltsauswahl verwenden jetzt eigene `accessibilityLabel`-Werte;
+  Auswahlzustände werden für Zeitraum und Haushalt gesetzt.
+- **PASS:** `scripts/mobile-ui-structure.test.cjs` prüft diese Stellen; der
+  zentrale Gate-Lauf besteht mit **1013/1013 PASS**.
+- **OFFEN:** Ein vollständiger manueller Screenreader-Lauf auf Android/iOS ist
+  weiterhin nicht durchgeführt; iOS/Apple-Toolchain bleibt unter Windows
+  **NOT_RUN**.

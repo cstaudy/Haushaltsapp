@@ -47,14 +47,14 @@ export default function HomeOverview({ order, enabled, accounts, costs, loans, s
       {(summary.duePayments || []).slice(0, 3).map(item => <View key={String(item.id)} style={styles.line}><ThemeText style={styles.lineName}>{item.name} · {dateAt(item.dueOn)}</ThemeText><ThemeText style={styles.strong}>{item.paid ? 'bezahlt' : euro(item.amountCents)}</ThemeText></View>)}
       {(summary.missingDueDates || []).length > 0 && <ThemeText style={styles.warning}>Bei {summary.missingDueDates.length} Kostenplan(en) fehlt die erste Fälligkeit. Sie werden nicht automatisch eingerechnet.</ThemeText>}
       <ThemeText style={styles.note}>Bereits gebuchte Fixkosten werden nicht nochmals abgezogen.</ThemeText>
-      <Pressable accessibilityRole="button" onPress={() => onNavigate('fixed')}><ThemeText style={styles.link}>Fixkosten ansehen ›</ThemeText></Pressable>
+      <Pressable accessibilityRole="button" accessibilityLabel="Fixkosten ansehen" onPress={() => onNavigate('fixed')}><ThemeText style={styles.link}>Fixkosten ansehen ›</ThemeText></Pressable>
     </View>;
     if (key === 'budgets') return <View key={key} style={styles.card}>
       <ThemeText style={styles.heading}>Budgets</ThemeText>
       {report?.budgets?.length ? report.budgets.slice(0, 3).map(item => <View style={styles.categoryRow} key={item.id}><View style={styles.line}><ThemeText style={styles.lineName}>{item.category_name}</ThemeText><ThemeText style={styles.strong}>{euro(Math.max(0, item.amount_cents - item.spent_cents))} übrig</ThemeText></View><View style={styles.progressTrack}><View style={[styles.progressFill, { width: `${ratio(item.spent_cents, item.amount_cents) * 100}%` }]} /></View></View>) : <ThemeText style={styles.note}>Noch keine Budgets für diesen Zeitraum erfasst.</ThemeText>}
-      <Pressable accessibilityRole="button" onPress={() => onNavigate('budgets')}><ThemeText style={styles.link}>Budgets verwalten ›</ThemeText></Pressable>
+      <Pressable accessibilityRole="button" accessibilityLabel="Budgets verwalten" onPress={() => onNavigate('budgets')}><ThemeText style={styles.link}>Budgets verwalten ›</ThemeText></Pressable>
     </View>;
-    if (key === 'goals') return <Pressable key={key} accessibilityRole="button" style={styles.card} onPress={() => onNavigate('savings')}>
+    if (key === 'goals') return <Pressable key={key} accessibilityRole="button" accessibilityLabel="Sparziele und Rücklagen" style={styles.card} onPress={() => onNavigate('savings')}>
       <ThemeText style={styles.heading}>Sparziele und Rücklagen</ThemeText>
       <View style={styles.line}><ThemeText>Erfasst</ThemeText><ThemeText style={styles.strong}>{euro(savingsTotal)}</ThemeText></View>
       <View style={styles.line}><ThemeText>Einzahlungen diesen Monat</ThemeText><ThemeText style={styles.strong}>{euro(monthlySavings)}</ThemeText></View>
@@ -64,7 +64,7 @@ export default function HomeOverview({ order, enabled, accounts, costs, loans, s
     if (key === 'journal') return <View key={key} style={styles.card}>
       <ThemeText style={styles.heading}>Letzte Buchungen</ThemeText>
       {bookingJournal.length ? bookingJournal.slice(0, 5).map(item => <View style={styles.line} key={item.id}><ThemeText style={styles.lineName}>{item.description || item.category_names || (item.kind === 'income' ? 'Einnahme' : 'Ausgabe')}</ThemeText><ThemeText style={styles.strong}>{item.kind === 'income' ? '+' : '-'}{euro(item.amount_cents)}</ThemeText></View>) : <ThemeText style={styles.note}>Noch keine Buchungen erfasst.</ThemeText>}
-      <Pressable accessibilityRole="button" onPress={() => onNavigate('journal')}><ThemeText style={styles.link}>Buchungsjournal öffnen ›</ThemeText></Pressable>
+      <Pressable accessibilityRole="button" accessibilityLabel="Buchungsjournal öffnen" onPress={() => onNavigate('journal')}><ThemeText style={styles.link}>Buchungsjournal öffnen ›</ThemeText></Pressable>
     </View>;
     if (key === 'analysis') return <View key={key} style={styles.card}>
       <ThemeText style={styles.heading}>Finanzverlauf</ThemeText>
@@ -74,9 +74,9 @@ export default function HomeOverview({ order, enabled, accounts, costs, loans, s
       <View style={styles.line}><ThemeText>Prognostizierter Überschuss</ThemeText><ThemeText style={styles.strong}>{euro(summary.projectedMonthlySurplusCents)}</ThemeText></View>
       <ThemeText style={styles.note}>Der prognostizierte Wert berücksichtigt offene Zahlungen und noch nicht fällige Rücklagen.</ThemeText>
       {report?.categories?.slice(0, 3).map(item => <View style={styles.line} key={item.id}><ThemeText style={styles.lineName}>{item.name}</ThemeText><ThemeText style={styles.strong}>{euro(item.cents)}</ThemeText></View>)}
-      <Pressable accessibilityRole="button" onPress={() => onNavigate('analysis')}><ThemeText style={styles.link}>Alle Ausgaben analysieren ›</ThemeText></Pressable>
+      <Pressable accessibilityRole="button" accessibilityLabel="Alle Ausgaben analysieren" onPress={() => onNavigate('analysis')}><ThemeText style={styles.link}>Alle Ausgaben analysieren ›</ThemeText></Pressable>
     </View>;
-    if (key === 'pets') return <View key={key} style={styles.card}><ThemeText style={styles.heading}>Haustierplanung</ThemeText><ThemeText style={styles.note}>Monatliche Rücklagen und Tierkosten werden in Planung & Rechner geführt.</ThemeText><Pressable accessibilityRole="button" onPress={() => onNavigate('planning')}><ThemeText style={styles.link}>Haustierplanung öffnen ›</ThemeText></Pressable></View>;
+    if (key === 'pets') return <View key={key} style={styles.card}><ThemeText style={styles.heading}>Haustierplanung</ThemeText><ThemeText style={styles.note}>Monatliche Rücklagen und Tierkosten werden in Planung & Rechner geführt.</ThemeText><Pressable accessibilityRole="button" accessibilityLabel="Haustierplanung öffnen" onPress={() => onNavigate('planning')}><ThemeText style={styles.link}>Haustierplanung öffnen ›</ThemeText></Pressable></View>;
     return null;
   };
   return <View style={{ gap: 13 }}>
@@ -84,7 +84,7 @@ export default function HomeOverview({ order, enabled, accounts, costs, loans, s
       <ThemeText style={styles.heroEyebrow}>Verfügbar nach Zahlungen & Rücklagen</ThemeText>
       <ThemeText style={styles.heroAmount}>{euro(summary.availableAfterReservesCents)}</ThemeText>
       <ThemeText style={styles.heroNote}>Der wichtigste Orientierungswert für diesen Finanzbereich.</ThemeText>
-      <Pressable accessibilityRole="button" accessibilityState={{ expanded: detailsOpen }} onPress={() => setDetailsOpen(value => !value)} style={styles.heroLink}><ThemeText style={styles.heroLinkText}>{detailsOpen ? 'Berechnung ausblenden' : 'Wie wird das berechnet?'} ›</ThemeText></Pressable>
+      <Pressable accessibilityRole="button" accessibilityLabel={detailsOpen ? 'Berechnung ausblenden' : 'Wie wird das berechnet?'} accessibilityState={{ expanded: detailsOpen }} onPress={() => setDetailsOpen(value => !value)} style={styles.heroLink}><ThemeText style={styles.heroLinkText}>{detailsOpen ? 'Berechnung ausblenden' : 'Wie wird das berechnet?'} ›</ThemeText></Pressable>
       {detailsOpen && <View style={styles.infoCard}><ThemeText style={styles.note}>Verfügbares Kontogeld: {euro(summary.availableAccountCents)} nach offenen Zahlungen. Davon bleiben {euro(summary.plannedOnlyReserveCents)} für noch nicht fällige Rücklagen reserviert; verfügbar nach Zahlungen und Rücklagen: {euro(summary.availableAfterReservesCents)}. Bereits bezahlte Verpflichtungen reduzieren diese Rücklagen nicht.</ThemeText></View>}
     </View>
     <View style={styles.summaryRow}>
@@ -99,6 +99,6 @@ export default function HomeOverview({ order, enabled, accounts, costs, loans, s
     </View>
     <Pressable accessibilityRole="button" accessibilityLabel="Startseite anpassen" onPress={() => onNavigate('modules')} style={styles.scopeChoice}><ThemeText style={styles.scopeChoiceText}>Startseite anpassen</ThemeText></Pressable>
     {visible.map(render)}
-    <View style={styles.card}><ThemeText style={styles.heading}>Zeitraum</ThemeText><View style={styles.row}>{periods.map(([id, label]) => <Pressable key={id} accessibilityRole="button" accessibilityState={{ selected: period === id }} onPress={() => onPeriodChange(id)} style={[styles.chip, period === id && styles.active]}><ThemeText style={[styles.chipText, period === id && styles.activeText]}>{label}</ThemeText></Pressable>)}</View></View>
+    <View style={styles.card}><ThemeText style={styles.heading}>Zeitraum</ThemeText><View style={styles.row}>{periods.map(([id, label]) => <Pressable key={id} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: period === id }} onPress={() => onPeriodChange(id)} style={[styles.chip, period === id && styles.active]}><ThemeText style={[styles.chipText, period === id && styles.activeText]}>{label}</ThemeText></Pressable>)}</View></View>
   </View>;
 }
