@@ -681,6 +681,20 @@ npm Audit **0 vulnerabilities** und Secret-Pattern-Scan **0 Hochrisiko-Treffer**
   Deployment und Produktivmigration bleiben ausgeschlossen; Zwei-AVD-
   Folgefluss und iOS unter Windows bleiben offen bzw. `NOT_RUN`.
 
+## Massgeblicher aktueller Nachtrag 01.12.2026 - Auswertungsbereich fail-closed
+
+- **SICHERHEIT:** Die lokale Auswertungs-API weist unbekannte Finanzbereiche,
+  ungültige Besitzerkennungen und ungültige Haushalts-IDs vor der SQL-
+  Ausführung zurück. Ein unbekannter Bereich wird nicht stillschweigend als
+  privat interpretiert.
+- **VERIFIKATION:** SQLite-Integrationstest **1/1 PASS**, zentrale Regression
+  weiterhin **1052/1052 PASS** (Root CJS 638, Root ESM 12, Mobile CJS 20,
+  Mobile ESM 296, Backend 86), PWA-Neuverpackung und Browser-Praxis
+  **2/2 PASS**. Aktuelle PWA-Version: `30bf83d283d363e8`.
+- **SICHERHEIT/ABGRENZUNG:** npm Audit **0 vulnerabilities**, Secret-Scan
+  **0 Hochrisiko-Treffer**, Diff-Check **PASS**. Der sichtbare Zwei-AVD-
+  Nachweis sowie iOS unter Windows bleiben offen bzw. `NOT_RUN`.
+
 ## Massgeblicher aktueller Nachtrag 01.12.2026 - Zwei-AVD-UI-Nachweis erneut versucht
 
 - **FACHLICH:** Der isolierte synthetische Vertrag `node scripts/run-two-user-isolated-test.cjs`

@@ -87,6 +87,7 @@ function reportRange(period,customStart,customEnd){
  return {start,end};
 }
 async function getPeriodReportForScopeSecure(householdId,period,customStart=null,customEnd=null,scope='private',ownerUserKey='local-device'){
+ if(!validHouseholdId(householdId)||!validFinanceScope(scope)||!validFinanceOwner(ownerUserKey))throw Error('Auswertungsbereich ungültig');
  const {start,end}=reportRange(period,customStart,customEnd), db=await getDb();
  const entryFilter=scopeFilter(scope,'e',ownerUserKey), budgetFilter=scopeFilter(scope,'b',ownerUserKey), budgetEntryFilter=scopeFilter(scope,'e',ownerUserKey);
  const totals=await db.getAllAsync(`SELECT kind,SUM(amount_cents) cents,COUNT(*) count FROM entries e WHERE e.household_id=? AND e.booked_on>=? AND e.booked_on<?${entryFilter.sql} GROUP BY kind`,householdId,start,end,...entryFilter.params);

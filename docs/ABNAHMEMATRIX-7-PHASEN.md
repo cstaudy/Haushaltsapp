@@ -969,7 +969,23 @@ Aktueller Gate-Stand: **1003/1003 Regression PASS**, Browser-Praxis **2/2 PASS**
   `Mehr`, daher wurden die abhängigen Schritte nicht als bestanden gewertet.
 - **BLOCKER:** Mehrere nicht-destruktive Starts des vorhandenen zweiten API-35-
   AVDs ohne `-wipe-data` scheiterten am Emulator-Lock mit Fehler 5
+
   (`emu-last-feature-flags.protobuf.lock`), sowohl im Standard- als auch im
   isolierten Emulator-Home. Es wurden keine App-, Emulator- oder Datenbankdaten
   gelöscht; Konflikt, Offline-Replay, Löschsynchronisierung, Rechteentzug und
   Haushaltstrennung bleiben **BLOCKED/NOT_RUN**.
+
+## Massgeblicher aktueller Nachtrag 01.12.2026 - Auswertungsbereich fail-closed
+
+- **SICHERHEIT:** Die lokale Auswertungs-API weist unbekannte Finanzbereiche,
+  ungültige Besitzerkennungen und ungültige Haushalts-IDs jetzt vor der
+  SQL-Ausführung zurück. Ein unbekannter Bereich wird damit nicht mehr
+  stillschweigend als privat behandelt.
+- **VERIFIKATION:** SQLite-Integrationstest **1/1 PASS**, zentrale Regression
+  weiterhin **1052/1052 PASS** (638/638 Root CJS, 12/12 Root ESM, 20/20
+  Mobile CJS, 296/296 Mobile ESM, 86/86 Backend). PWA-Neuverpackung und
+  Browser-Praxis **2/2 PASS**, aktuelle PWA-Version `30bf83d283d363e8`.
+- **SICHERHEIT/ABGRENZUNG:** npm Audit **0 vulnerabilities**, Secret-Scan
+  **0 Hochrisiko-Treffer** und Diff-Check **PASS**. Der sichtbare Zwei-AVD-
+  Nachweis sowie iOS unter Windows bleiben entsprechend dem vorherigen
+  Nachtrag offen bzw. `NOT_RUN`.
