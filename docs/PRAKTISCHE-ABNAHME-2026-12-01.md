@@ -51,3 +51,14 @@ aktualisierten Aufnahme, Baseline und dokumentierten Abnahme erfolgen.
 
 Diese offenen Punkte werden nicht durch Backend-, Browser- oder
 Einzel-AVD-Nachweise als erledigt markiert.
+
+## Nachtrag – Fixkosten-Darstellung der echten mobilen App
+
+- **PASS:** Nicht als Abonnement klassifizierte wiederkehrende Zahlungen werden
+  in `mobile/App.js` jetzt einzeln mit Bezeichnung, Abbuchungstag, Kategorie,
+  Betrag und Bearbeiten-Aktion dargestellt. Der bisher wiederholte generische
+  Hinweis wurde entfernt.
+- **PASS:** Der neue Strukturtest `scripts/mobile-ui-structure.test.cjs` besteht;
+  `node scripts/run-full-regression.cjs` meldet danach **1011/1011 PASS**.
+- **PASS:** `npm.cmd run pwa:build` erzeugt den Expo-Webexport erfolgreich; npm
+  Audit (inklusive `--omit=dev`) meldet **0 vulnerabilities**.

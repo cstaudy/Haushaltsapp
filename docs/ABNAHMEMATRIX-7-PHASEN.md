@@ -357,3 +357,14 @@ Aktueller Gate-Stand: **1003/1003 Regression PASS**, Browser-Praxis **2/2 PASS**
 - **OFFEN:** Dies ist bewusst nur ein Einzel-AVD-Smoke-Test. Konflikt, Offline-
   Replay, Löschungssynchronisierung, Rechteentzug und Haushaltstrennung bleiben
   als vollständiger sichtbarer Zwei-AVD-Nachweis **NOT_RUN/BLOCKED**.
+
+## Aktueller Nachtrag 01.12.2026 – Fixkosten-Darstellung
+
+- **PASS:** Die echte mobile Fixkostenansicht listet Nicht-Abo-Zahlungen nun als
+  eigene Karten mit Name, Abbuchungstag, Kategorie, Betrag und Bearbeiten-Aktion.
+  Der zuvor pro Eintrag wiederholte allgemeine Hinweis wurde entfernt.
+- **PASS:** `scripts/mobile-ui-structure.test.cjs` schützt die Darstellung
+  statisch; der aktuelle zentrale Gate-Lauf beträgt **1011/1011 PASS**.
+- **PASS:** Expo-Webexport und npm Audit (inklusive Produktionssicht) bleiben
+  erfolgreich; der vollständige Zwei-AVD-Nachweis und iOS bleiben unverändert
+  offen.
