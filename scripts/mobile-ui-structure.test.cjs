@@ -100,4 +100,7 @@ test('mobile shared-finance panel renders the server-authoritative settlement', 
   assert.match(sharedFinance, /members\.length>=2/);
   assert.match(sharedFinance, /splitShares/);
   assert.match(sharedFinance, /members\.map\(member=>\<TextInput/);
+  assert.match(sharedFinance, /summaryData\.bookings/);
+  assert.doesNotMatch(sharedFinance, /api\.listHouseholdEntries\(householdId\)/);
+  assert.match(sharedFinance, /approved_by/);
 });

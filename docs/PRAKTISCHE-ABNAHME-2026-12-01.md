@@ -322,3 +322,19 @@ Einzel-AVD-Nachweise als erledigt markiert.
   Strukturtest, Expo-PWA-Export und Gesamtregression bestehen erneut; der
   aktuelle Gate-Stand bleibt **1028/1028 PASS**. PWA-Version:
   `190f09a1271343bb`.
+
+## Nachtrag – Autoritativer Feed für ausstehende gemeinsame Freigaben
+
+- **PASS:** `GET /households/:id/shared-bookings` liefert jetzt neben den
+  bestätigten Summen auch den berechtigten Booking-Feed mit Version,
+  Freigabezähler, erforderlicher Freigabeanzahl und freigebenden Mitgliedern.
+  Ausstehende Buchungen werden nicht in bestätigte Summen oder den
+  Kostenausgleich eingerechnet.
+- **PASS:** `SharedFinancePanel` verwendet ausschließlich diesen Feed. Die
+  alte, fachlich getrennte Haushaltsbuchungsliste wird nicht mehr verwendet,
+  um IDs an den Freigabe-Endpunkt zu senden. Dadurch sind `0/N`- und `N/N`-
+  Zustände sichtbar und Freigaben bleiben versionsgebunden.
+- **PASS:** Store-, HTTP- und UI-Strukturtests sowie der zentrale Gate-Lauf
+  bestehen mit **1029/1029 PASS** (Root CJS 627, Root ESM 12, Mobile CJS 20,
+  Mobile ESM 291, Backend 79). Der Expo-PWA-Export ist PASS, Version
+  `a6ca61dca180e571`.

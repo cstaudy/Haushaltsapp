@@ -621,3 +621,18 @@ Aktueller Gate-Stand: **1003/1003 Regression PASS**, Browser-Praxis **2/2 PASS**
   werden vor dem Speichern abgewiesen. Strukturtest, Expo-PWA-Export und
   Gesamtregression bestehen erneut; aktueller Gate-Stand **1028/1028 PASS**,
   PWA-Version `190f09a1271343bb`.
+
+## Maßgeblicher aktueller Nachtrag 01.12.2026 – Autoritativer Freigabe-Feed
+
+- **PASS:** `GET /households/:id/shared-bookings` liefert zusätzlich zu den
+  bestätigten Summen den berechtigten Booking-Feed mit Version,
+  Freigabezähler, erforderlicher Freigabeanzahl und freigebenden Mitgliedern.
+  Ausstehende Buchungen bleiben aus bestätigten Summen und Ausgleich heraus.
+- **PASS:** `SharedFinancePanel` liest und bestätigt ausschließlich diesen
+  Feed. Die frühere Vermischung mit der separaten Haushaltsbuchungsliste ist
+  beseitigt; `0/N`- und `N/N`-Freigabestatus sind sichtbar und bleiben an die
+  Serverversion gebunden.
+- **PASS:** Store-, HTTP- und UI-Strukturtests sowie der zentrale Gate-Lauf
+  bestehen mit **1029/1029 PASS** (Root CJS 627, Root ESM 12, Mobile CJS 20,
+  Mobile ESM 291, Backend 79). Expo-PWA-Export PASS, Version
+  `a6ca61dca180e571`.
