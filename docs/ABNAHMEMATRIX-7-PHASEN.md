@@ -551,3 +551,25 @@ Aktueller Gate-Stand: **1003/1003 Regression PASS**, Browser-Praxis **2/2 PASS**
   reale Geräte, Kamera und echte Audioaufnahme **NOT_RUN**; Cloud-Default,
   Deployment, produktive Migration und echte Finanzdaten bleiben außerhalb
   des Auftrags.
+
+## Maßgeblicher aktueller Nachtrag 01.12.2026 - Android-Build und Paketabgleich
+
+- **PASS:** Der Android-Debug-Build wurde über einen temporären kurzen
+  Junction-Pfad mit der tatsächlich verbundenen x86_64-Architektur erfolgreich
+  erstellt. Der APK ist als `app.haushalt.planer.test` paketiert; die frühere
+  arm64-only Variante wurde nicht als AVD-Nachweis verwendet.
+- **PASS:** Expo-Konfiguration, Gradle-`applicationId` und nativer Runner sind
+  auf das Testpaket abgestimmt. Der Runner startet die reale Activity
+  `app.haushalt.planer.MainActivity` und erlaubt weiterhin explizite
+  Paket-/Activity-Overrides für isolierte Teststände.
+- **PASS:** Der frisch gebaute x86_64-APK wurde nicht-destruktiv per `adb -r`
+  auf `emulator-5554` installiert; der Owner-Smoke besteht mit **1/1 PASS**.
+  Der Accessibility-Baum belegte Testperson 1, den gemeinsamen Haushalt,
+  Navigation und Datenaktualisierung.
+- **PASS:** Der zentrale Regression-Gate steht nach diesem Abgleich bei
+  **1026/1026 PASS** (Root CJS 626, Root ESM 12, Mobile CJS 20,
+  Mobile ESM 291, Backend 77).
+- **OFFEN:** Der vollständige sichtbare Zwei-AVD-Folgefluss bleibt trotz
+  erfolgreichem Einzel-AVD-Build und Smoke **BLOCKED/NOT_RUN**, solange ein
+  zweiter AVD nicht stabil parallel bedienbar ist. iOS/Apple-Toolchain,
+  reale Geräte, Kamera und echte Audioaufnahme bleiben **NOT_RUN**.

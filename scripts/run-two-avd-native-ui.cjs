@@ -6,7 +6,8 @@ const {execFileSync} = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const packageName = 'app.haushalt.planer';
+const packageName = process.env.NATIVE_UI_PACKAGE || 'app.haushalt.planer.test';
+const activityName = process.env.NATIVE_UI_ACTIVITY || 'app.haushalt.planer.MainActivity';
 const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, 'android-ui-scenarios.json'), 'utf8'));
 const deviceIds = {
   owner: process.env.NATIVE_UI_OWNER_DEVICE || manifest.devices.owner,
@@ -153,7 +154,7 @@ function detectBlocker(device) {
   const ui = adb(device, ['exec-out', 'uiautomator', 'dump', '/dev/tty']);
   const joined = `${focused.output}\n${ui.output}`;
   const systemAnr = /(?:Process system|Pixel Launcher|System UI) isn't responding|Application Not Responding|ANR in/i.test(joined);
-  const start = shell(device, 'am', 'start', '-n', `${packageName}/.MainActivity`);
+  const start = shell(device, 'am', 'start', '-n', `${packageName}/${activityName}`);
   if (!start.ok) return {device, ok: false, systemAnr, reason: `Activity konnte nicht gestartet werden: ${start.output}`};
   const appRunning = Boolean(shell(device, 'pidof', packageName).output.trim());
   if (systemAnr) return {device, ok: false, systemAnr: true, appRunning, reason: 'Android-System/Launcher meldet ANR'};
@@ -256,7 +257,7 @@ async function runScenario(scenario, byRole) {
   const requested = process.env.NATIVE_UI_SCENARIOS ? new Set(process.env.NATIVE_UI_SCENARIOS.split(',').map(value => value.trim()).filter(Boolean)) : null;
   for (const scenario of manifest.scenarios) if (!requested || requested.has(scenario.id)) scenarios.push(await runScenario(scenario, byRole));
   const summary = {pass: scenarios.filter(item => item.status === 'PASS').length, fail: scenarios.filter(item => item.status === 'FAIL').length, blocked: scenarios.filter(item => item.status === 'BLOCKED').length, notRun: scenarios.filter(item => item.status === 'NOT_RUN').length};
-  const result = {schema: 'two-avd-native-ui-runner-v2', packageName, syntheticOnly: true, dataReset: false, devices, scenarios, summary};
+  const result = {schema: 'two-avd-native-ui-runner-v2', packageName, activityName, syntheticOnly: true, dataReset: false, devices, scenarios, summary};
   console.log(JSON.stringify(result, null, 2));
   process.exitCode = summary.fail || summary.blocked || summary.notRun ? 2 : 0;
 })().catch(error => { console.error(JSON.stringify({schema: 'two-avd-native-ui-runner-v2', status: 'FAIL', error: error.message}, null, 2)); process.exitCode = 1; });

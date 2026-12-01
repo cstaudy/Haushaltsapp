@@ -20,7 +20,7 @@
       }
     },
     "android": {
-      "package": "app.haushalt.planer"
+      "package": "app.haushalt.planer.test"
     },
     "plugins": [
       "expo-secure-store",

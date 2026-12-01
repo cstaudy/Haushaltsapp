@@ -244,3 +244,27 @@ Einzel-AVD-Nachweise als erledigt markiert.
 - **SICHERHEIT:** Der Backend-Test prüft zusätzlich, dass Nichtmitglieder
   keinen Bestand lesen können und dass ein widerrufenes Token nicht in der
   offenen Liste verbleibt.
+
+## Nachtrag – Android-APK, Paketkonsistenz und Owner-Smoke
+
+- **PASS:** Der Android-Debug-Build wurde über einen temporären kurzen
+  Junction-Pfad mit `assembleDebug -PnewArchEnabled=false
+  -PreactNativeArchitectures=x86_64` erfolgreich abgeschlossen. Der erzeugte
+  APK enthält das erwartete Testpaket `app.haushalt.planer.test`; die direkte
+  Compilerprüfung und der Gradle-Lauf waren erfolgreich. Die temporäre
+  Junction wurde anschließend entfernt.
+- **PASS:** `mobile/app.json`, `mobile/android/app/build.gradle` und der
+  native UI-Runner verwenden jetzt konsistent das Testpaket. Der Runner nutzt
+  außerdem die tatsächliche Activity-Klasse
+  `app.haushalt.planer.MainActivity`, die bei einem Testpaket bewusst unter
+  dem Namespace ohne `.test` bleibt.
+- **PASS:** Der x86_64-APK wurde mit `adb -r` auf `emulator-5554` aktualisiert
+  und ohne Datenlöschung gestartet. Der isolierte Owner-Smoke des nativen
+  Runners besteht mit **1/1 PASS**; Accessibility-Baum, Testperson-Login,
+  gemeinsamer Bereich und Datenaktualisierung waren sichtbar bedienbar.
+- **PASS:** Der zentrale Regression-Gate steht nach dem Paket-/Runner-Abgleich
+  bei **1026/1026 PASS** (Root CJS 626, Root ESM 12, Mobile CJS 20,
+  Mobile ESM 291, Backend 77).
+- **OFFEN:** Der vollständige konkurrierende Zwei-AVD-Lauf bleibt weiterhin
+  **BLOCKED/NOT_RUN**, weil nur ein AVD stabil registriert ist. iOS,
+  reale Geräte, Kamera und echte Audioaufnahme bleiben **NOT_RUN**.
