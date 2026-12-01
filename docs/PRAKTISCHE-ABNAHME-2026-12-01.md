@@ -442,3 +442,7 @@ Einzel-AVD-Nachweise als erledigt markiert.
   Gesamtregression meldet **1042/1042 PASS** (Root CJS 631, Root ESM 12,
   Mobile CJS 20, Mobile ESM 293, Backend 86). Der Expo-PWA-Export ist PASS,
   Version `44e6c16050e7c7b6`.
+- **PLATTFORM:** Der lokale Android-Debug-Build mit
+  `assembleDebug -PnewArchEnabled=false -PreactNativeArchitectures=x86_64`
+  ist **PASS**; das APK wurde unter
+  `mobile/android/app/build/outputs/apk/debug/app-debug.apk` erzeugt.

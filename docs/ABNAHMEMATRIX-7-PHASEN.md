@@ -733,3 +733,6 @@ Aktueller Gate-Stand: **1003/1003 Regression PASS**, Browser-Praxis **2/2 PASS**
 - **PASS:** `node scripts/run-full-regression.cjs` meldet **1042/1042 PASS**
   (Root CJS 631, Root ESM 12, Mobile CJS 20, Mobile ESM 293, Backend 86).
   Der Expo-PWA-Export ist PASS, Version `44e6c16050e7c7b6`.
+- **PLATTFORM:** Der lokale Android-Debug-Build mit deaktivierter New
+  Architecture für den x86_64-Emulator war **BUILD SUCCESSFUL**; das APK
+  liegt unter `mobile/android/app/build/outputs/apk/debug/app-debug.apk`.
