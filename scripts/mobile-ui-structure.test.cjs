@@ -70,3 +70,15 @@ test('mobile display surfaces use theme palette roles for contrast colors', () =
   assert.match(sharedHouseholds, /borderColor:palette\.divider/);
   assert.doesNotMatch(sharedHouseholds, /borderColor:'#ddd'/);
 });
+
+test('mobile text inputs expose an accessible name', () => {
+  const sources = [app, ...labelSources, homeOverview, profilePanel, sharedHouseholds];
+  for (const source of sources) {
+    const inputs = [...source.matchAll(/<TextInput\b([^>]*)>/g)].map(match => match[1]);
+    for (const props of inputs) assert.match(props, /\b(accessibilityLabel|placeholder)=/, `unnamed TextInput: ${props.slice(0, 100)}`);
+  }
+  assert.match(app, /accessibilityLabel="Umbuchungsbetrag in Euro"/);
+  assert.match(app, /accessibilityLabel="Gemeinsames Budget in Euro"/);
+  assert.match(labelSources[2], /accessibilityLabel="Anzahl Monate im Szenario"/);
+  assert.match(labelSources[3], /accessibilityLabel="Korrekturbetrag in Euro"/);
+});

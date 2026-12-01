@@ -382,6 +382,21 @@ Aktueller Gate-Stand: **1003/1003 Regression PASS**, Browser-Praxis **2/2 PASS**
 - **OFFEN:** Der vollständige sichtbare Zwei-AVD-Nachweis sowie iOS/Apple-
   Toolchain und echte deutsche Audioaufnahme bleiben **BLOCKED/NOT_RUN**.
 
+## Aktueller Nachtrag 01.12.2026 - benannte mobile Eingabefelder
+
+- **PASS:** Numerische, datumsbezogene und Notizfelder ohne Placeholder in der
+  echten App, Planung und gemeinsamer Finanzkorrektur haben explizite
+  `accessibilityLabel`-Werte erhalten. Damit bleibt der sichtbare Feldname auch
+  bei leerem Eingabefeld für assistive Technologien verfügbar.
+- **PASS:** `scripts/mobile-ui-structure.test.cjs` prüft alle erkannten mobilen
+  `<TextInput>`-Instanzen auf einen zugänglichen Namen und besteht mit **6/6**.
+  Der zentrale Gate-Lauf meldet **1018/1018 PASS** (Root CJS 621, Root ESM 12,
+  Mobile CJS 20, Mobile ESM 288, Backend 77). PWA-Export und Browserpraxis
+  **2/2 PASS** wurden danach erneut geprüft.
+- **OFFEN:** Der manuelle Screenreader-Nachweis, der vollständige sichtbare
+  Zwei-AVD-Lauf sowie iOS/Apple-Toolchain und echte Audioaufnahme bleiben
+  **BLOCKED/NOT_RUN**.
+
 ## Aktueller Nachtrag 01.12.2026 - explizite Labels fuer rohe mobile Aktionen
 
 - **PASS:** Startseitenkarten, Zeitraumchips, Profilsprachwahl, Profilspeichern

@@ -52,6 +52,21 @@ aktualisierten Aufnahme, Baseline und dokumentierten Abnahme erfolgen.
 Diese offenen Punkte werden nicht durch Backend-, Browser- oder
 Einzel-AVD-Nachweise als erledigt markiert.
 
+## Aktueller Nachtrag 01.12.2026 – benannte mobile Eingabefelder
+
+- **PASS:** Die bisher namenlosen numerischen und Notizfelder in der echten
+  mobilen App, der Planung und der gemeinsamen Finanzkorrektur verwenden jetzt
+  explizite `accessibilityLabel`-Werte; Placeholder bleiben ergänzende Hinweise.
+- **PASS:** Der Strukturtest prüft alle erkannten mobilen `<TextInput>`-Stellen
+  auf `accessibilityLabel` oder `placeholder` und besteht mit **6/6**. Der
+  zentrale Gate-Lauf meldet **1018/1018 PASS** (Root CJS 621, Root ESM 12,
+  Mobile CJS 20, Mobile ESM 288, Backend 77).
+- **PASS:** Expo-PWA-Export und Browser-Praxis (**2/2 PASS**) wurden nach der
+  Änderung erneut ausgeführt; Secret-Scan und `git diff --check` bleiben PASS.
+- **OFFEN:** Ein vollständiger manueller Screenreader-Lauf auf Android/iOS ist
+  weiterhin nicht durchgeführt; Zwei-AVD-Folgeflüsse und iOS bleiben
+  **BLOCKED/NOT_RUN**.
+
 ## Aktueller Nachtrag 01.12.2026 – zentraler Accessibility-Texthelfer
 
 - **PASS:** Die rekursive Label-Auflösung der fünf mobilen `Pressable`-Wrapper
