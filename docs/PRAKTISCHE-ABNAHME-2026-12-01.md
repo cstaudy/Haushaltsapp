@@ -290,3 +290,23 @@ Einzel-AVD-Nachweise als erledigt markiert.
 - **AUFRÄUMEN:** Die temporäre Loopback-/Metro-Sitzung und der Zweit-AVD
   wurden beendet; `emulator-5554` blieb unangetastet. Es wurden keine
   Repository-, Emulator- oder Datenbankdaten gelöscht.
+
+## Nachtrag – centgenauer Kostenausgleich im gemeinsamen Haushalt
+
+- **PASS:** Der autoritative Server-Summary berechnet für bestätigte
+  gemeinsame Buchungen mit expliziter Prozentaufteilung je Mitglied
+  bezahlte Summe, Sollanteil, Netto-Saldo und deterministische
+  Überweisungsvorschläge. Cent-Restbeträge werden reproduzierbar dem letzten
+  Mitglied zugeordnet.
+- **PASS:** Buchungen ohne ausdrückliche Aufteilung werden nicht geraten oder
+  in einen falschen Ausgleich einbezogen. Sie erscheinen als nicht aufgeteilt;
+  die mobile Oberfläche zeigt den offenen Betrag und erklärt, warum noch kein
+  Ausgleich vorgeschlagen wird.
+- **PASS:** Der gezielte Backend-/UI-Satz besteht mit **14/14 PASS**; der
+  zentrale Gate-Lauf danach mit **1028/1028 PASS** (Root CJS 627, Root ESM 12,
+  Mobile CJS 20, Mobile ESM 291, Backend 78). Expo-PWA-Export und
+  Browser-Praxis (**2/2 PASS**) wurden anschließend erfolgreich ausgeführt.
+- **ABGRENZUNG:** Die Berechnung betrifft nur serverseitig bestätigte,
+  sichtbare gemeinsame Buchungen. Private oder nicht aufgeteilte Einträge
+  werden nicht offengelegt und nicht als scheinbar geklärter Ausgleich
+  dargestellt.

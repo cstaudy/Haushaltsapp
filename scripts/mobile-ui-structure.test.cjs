@@ -90,3 +90,11 @@ test('mobile household administration exposes safe pending-invitation controls',
   assert.match(sharedHouseholds, /Einladung für \$\{item\.intended_email\} widerrufen/);
   assert.match(sharedHouseholds, /api\.revokeInvitation\(selected,item\.id\)/);
 });
+
+test('mobile shared-finance panel renders the server-authoritative settlement', () => {
+  const sharedFinance = fs.readFileSync(path.join(__dirname, '../mobile/src/SharedFinancePanel.js'), 'utf8');
+  assert.match(sharedFinance, /summary\?\.settlement/);
+  assert.match(sharedFinance, /unallocated_cents/);
+  assert.match(sharedFinance, /transfers\.map/);
+  assert.match(sharedFinance, /Empfohlene Überweisungen/);
+});

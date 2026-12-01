@@ -593,3 +593,20 @@ Aktueller Gate-Stand: **1003/1003 Regression PASS**, Browser-Praxis **2/2 PASS**
 - **AUFRÄUMEN:** Loopback-/Metro-Sitzung und Zweit-AVD wurden beendet;
   `emulator-5554` blieb unangetastet. Keine Repository-, Emulator- oder
   Datenbankdaten wurden gelöscht.
+
+## Maßgeblicher aktueller Nachtrag 01.12.2026 – centgenauer Kostenausgleich
+
+- **PASS:** Der Server-Summary berechnet für bestätigte gemeinsame Buchungen
+  mit expliziter Prozentaufteilung je Mitglied bezahlte Summe, Sollanteil,
+  Netto-Saldo und deterministische Überweisungsvorschläge. Cent-Restbeträge
+  werden reproduzierbar dem letzten Mitglied zugeordnet.
+- **PASS:** Buchungen ohne ausdrückliche Aufteilung werden fail-closed als
+  nicht aufgeteilt gezählt. Die mobile Oberfläche zeigt den offenen Betrag
+  und schlägt dafür keinen scheinpräzisen Ausgleich vor.
+- **PASS:** Der gezielte Backend-/UI-Satz besteht mit **14/14 PASS**; der
+  zentrale Gate-Lauf danach mit **1028/1028 PASS** (Root CJS 627, Root ESM 12,
+  Mobile CJS 20, Mobile ESM 291, Backend 78). Expo-PWA-Export und
+  Browser-Praxis **2/2 PASS** wurden ebenfalls erneut ausgeführt.
+- **ABGRENZUNG:** Der Ausgleich verwendet ausschließlich bestätigte,
+  sichtbare gemeinsame Buchungen. Private, fremde oder nicht aufgeteilte
+  Details werden weder offengelegt noch automatisch zugerechnet.
