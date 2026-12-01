@@ -97,4 +97,7 @@ test('mobile shared-finance panel renders the server-authoritative settlement', 
   assert.match(sharedFinance, /unallocated_cents/);
   assert.match(sharedFinance, /transfers\.map/);
   assert.match(sharedFinance, /Empfohlene Überweisungen/);
+  assert.match(sharedFinance, /members\.length>=2/);
+  assert.match(sharedFinance, /splitShares/);
+  assert.match(sharedFinance, /members\.map\(member=>\<TextInput/);
 });

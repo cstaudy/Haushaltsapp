@@ -310,3 +310,15 @@ Einzel-AVD-Nachweise als erledigt markiert.
   sichtbare gemeinsame Buchungen. Private oder nicht aufgeteilte Einträge
   werden nicht offengelegt und nicht als scheinbar geklärter Ausgleich
   dargestellt.
+
+## Nachtrag – Kostenanteile für beliebig viele Haushaltsmitglieder
+
+- **PASS:** Die mobile gemeinsame Buchung rendert bei zwei oder mehr
+  Mitgliedern für jede Person ein eigenes, zugängliches Prozentfeld. Die
+  Eingaben werden als mitgliederbezogene Map an denselben Serververtrag
+  übergeben; die bestehende Zwei-Nutzer-Eingabe bleibt kompatibel.
+- **PASS:** Leere/ungültige Anteile werden nicht stillschweigend als gültige
+  Aufteilung gespeichert; die Summe muss weiterhin exakt 100 Prozent ergeben.
+  Strukturtest, Expo-PWA-Export und Gesamtregression bestehen erneut; der
+  aktuelle Gate-Stand bleibt **1028/1028 PASS**. PWA-Version:
+  `190f09a1271343bb`.

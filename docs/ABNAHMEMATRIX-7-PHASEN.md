@@ -610,3 +610,14 @@ Aktueller Gate-Stand: **1003/1003 Regression PASS**, Browser-Praxis **2/2 PASS**
 - **ABGRENZUNG:** Der Ausgleich verwendet ausschließlich bestätigte,
   sichtbare gemeinsame Buchungen. Private, fremde oder nicht aufgeteilte
   Details werden weder offengelegt noch automatisch zugerechnet.
+
+## Maßgeblicher aktueller Nachtrag 01.12.2026 – Kostenanteile für mehrere Mitglieder
+
+- **PASS:** Die mobile gemeinsame Buchung rendert für zwei oder mehr
+  Haushaltsmitglieder je ein zugängliches Prozentfeld und übergibt die
+  mitgliederbezogene Aufteilung an denselben validierten Serververtrag. Die
+  bisherige Zwei-Nutzer-Eingabe bleibt kompatibel.
+- **PASS:** Ungültige oder nicht auf 100 Prozent summierende Aufteilungen
+  werden vor dem Speichern abgewiesen. Strukturtest, Expo-PWA-Export und
+  Gesamtregression bestehen erneut; aktueller Gate-Stand **1028/1028 PASS**,
+  PWA-Version `190f09a1271343bb`.
