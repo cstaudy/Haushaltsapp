@@ -1138,6 +1138,20 @@ Aktueller Gate-Stand: **1003/1003 Regression PASS**, Browser-Praxis **2/2 PASS**
 - **ABGRENZUNG:** Der Browsernachweis ersetzt nicht den vollstaendigen
   sichtbaren Zwei-AVD-Lauf. `emulator-5556` bleibt **BLOCKED/NOT_RUN**;
   iOS, echte Kamera und echte Audioquelle bleiben unter Windows **NOT_RUN**.
+
+## Massgeblicher aktueller Nachtrag 01.12.2026 - Aktuelle echte PWA-Galerie
+
+- **PASS:** Vier neue Aufnahmen der echten Expo-PWA wurden mit dem Commit
+  `c1c5086` und der Fixture `synthetic-multimonth-household-v1` erstellt:
+  Desktop-Startseite, Smartphone-Startseite, Desktop-Planung und Desktop-
+  Mehrbereich.
+- **PASS:** `docs/ui-screenshots/manifest.json` fuehrt fuer jede Aufnahme
+  Plattform, Browser, Viewport, Modus, Commit und SHA-256-Hash. Der visuelle
+  Integritaetslauf besteht mit **2/2 PASS**; alle vier Dateien sind vorhanden.
+- **ABGRENZUNG:** Diese Galerie erweitert den Browsernachweis und ersetzt
+  weder die offene vollstaendige Zwei-AVD-Sequenz noch iOS, Darkmode auf der
+  aktuellen PWA, Kamera oder Audioquelle. Diese bleiben **NOT_RUN** bzw.
+  **NOT_CAPTURED**.
 - **ABGRENZUNG:** Der vollständige sichtbare Zwei-AVD-Lauf bleibt wegen
   `emulator-5556` **BLOCKED/NOT_RUN**; iOS unter Windows bleibt **NOT_RUN**.
   Keine App-, AVD- oder Datenbankdaten wurden gelöscht.

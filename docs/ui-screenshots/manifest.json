@@ -5,6 +5,15 @@
   "commit": "f52b0d0",
   "darkMode": "NOT_AVAILABLE: public-demo has no dark-mode implementation or toggle",
   "ios": "NOT_RUN: Xcode/Apple device unavailable on Windows",
+  "currentActualApp": {
+    "source": "mobile/dist served through the local COOP/COEP PWA host",
+    "commit": "c1c5086",
+    "fixture": "synthetic-multimonth-household-v1",
+    "capturedAt": "2026-12-01T22:46:59.723Z",
+    "browser": "Microsoft Edge",
+    "darkMode": "NOT_CAPTURED in this update",
+    "ios": "NOT_RUN: Xcode/Apple device unavailable on Windows"
+  },
   "screenshots": [
     {
       "name": "browser-home-desktop-light",
@@ -280,6 +289,58 @@
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
       "status": "current-working-state"
+    },
+    {
+      "name": "product-app-current-overview-desktop-light",
+      "label": "Aktuelle echte Expo-PWA - Desktop - Startseite mit synthetischem Mehrmonats-Haushalt",
+      "file": "docs/ui-screenshots/product-app-current-overview-desktop-light.png",
+      "platform": "browser",
+      "browser": "Microsoft Edge",
+      "viewport": "1440x1100",
+      "fixture": "synthetic-multimonth-household-v1",
+      "mode": "light",
+      "commit": "c1c5086",
+      "status": "current-actual-app",
+      "sha256": "FC3415CA174F695D65229C484B53583638787107D0EBB69C74138A38560D5F83"
+    },
+    {
+      "name": "product-app-current-overview-mobile-light",
+      "label": "Aktuelle echte Expo-PWA - Smartphone - Startseite mit synthetischem Mehrmonats-Haushalt",
+      "file": "docs/ui-screenshots/product-app-current-overview-mobile-light.png",
+      "platform": "browser",
+      "browser": "Microsoft Edge",
+      "viewport": "390x844",
+      "fixture": "synthetic-multimonth-household-v1",
+      "mode": "light",
+      "commit": "c1c5086",
+      "status": "current-actual-app",
+      "sha256": "E37A7D7FA645BF47B13197527713117E7ABB9F0E35D6E24F73215EE69B21929D"
+    },
+    {
+      "name": "product-app-current-planning-desktop-light",
+      "label": "Aktuelle echte Expo-PWA - Desktop - Planung mit synthetischen Daten",
+      "file": "docs/ui-screenshots/product-app-current-planning-desktop-light.png",
+      "platform": "browser",
+      "browser": "Microsoft Edge",
+      "viewport": "1440x1100",
+      "fixture": "synthetic-multimonth-household-v1",
+      "mode": "light",
+      "commit": "c1c5086",
+      "status": "current-actual-app",
+      "sha256": "0C097AC2EA0B43EB1A904ABDB8EA21DAC7712659409F912DA3D754ED0CE9BD96"
+    },
+    {
+      "name": "product-app-current-more-desktop-light",
+      "label": "Aktuelle echte Expo-PWA - Desktop - Mehr und Einstellungen",
+      "file": "docs/ui-screenshots/product-app-current-more-desktop-light.png",
+      "platform": "browser",
+      "browser": "Microsoft Edge",
+      "viewport": "1440x1100",
+      "fixture": "synthetic-multimonth-household-v1",
+      "mode": "light",
+      "commit": "c1c5086",
+      "status": "current-actual-app",
+      "sha256": "531AFBD11AFBBE6B4438A82689203C8B40B90D7D0DF3EEB33BA5CD7180DA04F5"
     }
   ]
 }
