@@ -52,6 +52,20 @@ aktualisierten Aufnahme, Baseline und dokumentierten Abnahme erfolgen.
 Diese offenen Punkte werden nicht durch Backend-, Browser- oder
 Einzel-AVD-Nachweise als erledigt markiert.
 
+## Aktueller Nachtrag 01.12.2026 – Hashprüfung beim Öffnen lokaler Dokumente
+
+- **PASS:** Beim Öffnen eines lokalen Dokuments werden die tatsächlichen Bytes
+  erneut gehasht und gegen den gespeicherten SHA-256-Wert geprüft. Ein fehlender
+  oder veränderter Hash verhindert die Anzeige; ältere Einträge ohne Hash werden
+  erst nach erfolgreicher Prüfung rückwärtskompatibel aktualisiert.
+- **PASS:** Hash-Unit-Tests und der native Dokument-/OCR-Integrationssatz
+  bestehen mit **10/10**; der zentrale Gate-Lauf meldet **1023/1023 PASS**
+  (Root CJS 623, Root ESM 12, Mobile CJS 20, Mobile ESM 291, Backend 77).
+- **PASS:** Expo-PWA-Export und Browserpraxis (**2/2 PASS**) wurden danach
+  erneut ausgeführt. Secret-Scan und `git diff --check` bleiben PASS.
+- **OFFEN:** Hardware-, iOS- und vollständige Zwei-AVD-Nachweise bleiben
+  unverändert **NOT_RUN/BLOCKED**.
+
 ## Aktueller Nachtrag 01.12.2026 – Dateisignatur vor Dokumentkopie
 
 - **PASS:** Lokale PDF-, JPEG- und PNG-Importe werden vor dem Kopieren anhand

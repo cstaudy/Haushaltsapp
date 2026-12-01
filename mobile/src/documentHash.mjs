@@ -17,6 +17,11 @@ export function sha256Bytes(value) {
   return Array.from(sha256(value), byte => byte.toString(16).padStart(2, '0')).join('');
 }
 
+export function assertSha256(expected, actual) {
+  if (!/^[0-9a-f]{64}$/.test(String(expected || '')) || actual !== expected) throw new Error('Dateiintegrität konnte nicht bestätigt werden');
+  return true;
+}
+
 export async function sha256Blob(blob) {
   if (!(blob instanceof Blob) || !blob.size) throw new Error('Datei-Hash ist nicht verfügbar');
   return sha256Bytes(new Uint8Array(await blob.arrayBuffer()));

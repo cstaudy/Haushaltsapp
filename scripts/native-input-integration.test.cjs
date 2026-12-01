@@ -47,6 +47,15 @@ test('document imports verify file signatures before local copy', () => {
   assert.match(app, /assertDocumentSignature\(Uint8Array\.from\(binary/);
 });
 
+test('opening a local document verifies its stored hash before display', () => {
+  const hash = read('mobile/src/documentHash.mjs');
+  const app = read('mobile/App.js');
+  assert.match(hash, /export function assertSha256/);
+  assert.match(app, /async function verifyLocalDocument\(item\)/);
+  assert.match(app, /if\(item\.sha256\)assertSha256\(item\.sha256,actualHash\)/);
+  assert.match(app, /sha256:actualHash/);
+});
+
 test('document metadata persists OCR state without exposing file bytes or secrets', () => {
   const db = read('mobile/src/database.js');
   assert.match(db, /ocr_status/);

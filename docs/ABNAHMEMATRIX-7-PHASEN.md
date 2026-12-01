@@ -382,6 +382,19 @@ Aktueller Gate-Stand: **1003/1003 Regression PASS**, Browser-Praxis **2/2 PASS**
 - **OFFEN:** Der vollständige sichtbare Zwei-AVD-Nachweis sowie iOS/Apple-
   Toolchain und echte deutsche Audioaufnahme bleiben **BLOCKED/NOT_RUN**.
 
+## Aktueller Nachtrag 01.12.2026 - Hashprüfung beim Öffnen lokaler Dokumente
+
+- **PASS:** Der lokale Dokumentpfad berechnet beim Öffnen erneut SHA-256 über
+  die tatsächlichen Bytes und verweigert die Anzeige bei fehlender Datei,
+  ungültigem Hash oder Inhaltsänderung. Legacy-Dokumente ohne gespeicherten
+  Hash werden erst nach erfolgreicher Prüfung ergänzt.
+- **PASS:** `assertSha256` ist unit-getestet; der zentrale Lauf meldet
+  **1023/1023 PASS** (Root CJS 623, Root ESM 12, Mobile CJS 20, Mobile ESM
+  291, Backend 77). PWA-Export und Browserpraxis **2/2 PASS** wurden nach der
+  Änderung erneut geprüft.
+- **OFFEN:** Ein vollständiger Geräte-/Kamera-/iOS-Nachweis und der native
+  Zwei-AVD-Folgefluss bleiben **NOT_RUN/BLOCKED**.
+
 ## Aktueller Nachtrag 01.12.2026 - Dateisignatur vor Dokumentkopie
 
 - **PASS:** `mobile/src/documentSignature.mjs` prüft PDF-, JPEG- und
