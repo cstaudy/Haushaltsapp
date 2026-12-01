@@ -104,6 +104,11 @@ test('SQLite: posting validation, rollback, journal void and account guard',asyn
   await db.updateFinancialAccount(householdId,scopedAccount.lastInsertRowId,'Privates Nutzerkonto neu',26000,date,'Testbank','private','user-a');
   await assert.rejects(db.updateFinancialAccount(householdId,scopedAccount.lastInsertRowId,'Fremder Versuch',27000,date,'Testbank','private','user-b'),/Konto nicht gefunden/);
   await assert.rejects(db.saveAccountLinkedBooking({householdId,accountId:scopedAccount.lastInsertRowId,kind:'income',amountCents:100,date,categoryId,financeScope:'private',ownerUserKey:'user-b'}),/Konto nicht gefunden/);
+  const scopedAccountEntry=await db.saveAccountLinkedBooking({householdId,accountId:scopedAccount.lastInsertRowId,kind:'income',amountCents:1000,date,description:'Private Kontoeinnahme',operationKey:'sqlite_scope_account_01',financeScope:'private',ownerUserKey:'user-a'});
+  assert.equal((await adapter.getFirstAsync('SELECT finance_scope,owner_user_key FROM entries WHERE id=?',scopedAccountEntry)).owner_user_key,'user-a');
+  assert.equal((await db.listBookingJournal(householdId,100,'private','user-b')).some(row=>row.id===scopedAccountEntry),false);
+  await assert.rejects(db.voidAccountLinkedBooking(householdId,scopedAccountEntry,'private','user-b'),/Buchung bereits storniert|nicht vorhanden/);
+  await db.voidAccountLinkedBooking(householdId,scopedAccountEntry,'private','user-a');
   const scopedLoan=await db.addLoan(householdId,'Privater Kredit',50000,2500,15,date,'private','user-a');
   assert.equal((await db.listLoans(householdId,'private','user-a')).some(row=>row.id===scopedLoan.lastInsertRowId),true);
   assert.equal((await db.listLoans(householdId,'private','user-b')).some(row=>row.id===scopedLoan.lastInsertRowId),false);

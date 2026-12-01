@@ -890,3 +890,16 @@ Aktueller Gate-Stand: **1003/1003 Regression PASS**, Browser-Praxis **2/2 PASS**
 - **PLATTFORM:** Aktualisierter Expo-PWA-Export **PASS**, Version
   `6d9b6efd56ae9550`; Browser-Praxis **2/2 PASS** und Android-Debug-Build
   **BUILD SUCCESSFUL**.
+
+## Massgeblicher aktueller Nachtrag 01.12.2026 - Kontobuchungen scope-sicher
+
+- **PASS:** Konto-verknuepfte Entries und Belege tragen bei Anlage nun
+  `finance_scope` und `owner_user_key`. Die Kontostornierung validiert den
+  Scope vor der atomaren Rueckbuchung; fremde private Nutzer erhalten keinen
+  Zugriff.
+- **NACHWEIS:** SQLite-Integrationstest, Strukturtest und zentrale
+  Regression **1051/1051 PASS**; Browser-Praxis **2/2 PASS** und
+  Android-Debug-Build **BUILD SUCCESSFUL**.
+- **PLATTFORM:** PWA-Export **PASS**, Version `cb7421bf604af425`.
+  npm Audit, Secret-Scan und Diff-Check sind PASS; Cloud-Aktivierung,
+  Deployment und Produktivmigration bleiben ausgeschlossen.

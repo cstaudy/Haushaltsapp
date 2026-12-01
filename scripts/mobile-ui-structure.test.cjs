@@ -248,5 +248,7 @@ test('bookings, budgets and documents persist and enforce finance scope', () => 
   assert.match(database, /export async function getExpenseComparison\(householdId,start,end,comparisonMode='equal',scope='private',ownerUserKey='local-device'\)/);
   assert.match(database, /export async function upsertBudget\(\{householdId,categoryId,period,amountCents,financeScope='private',ownerUserKey='local-device'\}\)/);
   assert.match(database, /export async function listLocalDocuments\(householdId,financeScope='private',ownerUserKey='local-device'\)/);
+  assert.match(database, /INSERT INTO entries\(household_id,kind,merchant_id,amount_cents,booked_on,description,finance_scope,owner_user_key\)/);
+  assert.match(database, /export async function voidAccountLinkedBooking\(householdId,entryId,financeScope='private',ownerUserKey='local-device'\)/);
   assert.match(database, /finance_scope TEXT NOT NULL DEFAULT 'private'/);
 });

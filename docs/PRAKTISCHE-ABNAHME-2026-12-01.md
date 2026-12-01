@@ -609,3 +609,17 @@ npm Audit **0 vulnerabilities** und Secret-Pattern-Scan **0 Hochrisiko-Treffer**
 - **PLATTFORM:** Der aktualisierte Expo-PWA-Export ist **PASS**, Version
   `6d9b6efd56ae9550`; die Browser-Praxis bleibt **2/2 PASS**, der
   Android-Debug-Build ist **BUILD SUCCESSFUL**.
+
+## Massgeblicher aktueller Nachtrag 01.12.2026 - Kontobuchungen scope-sicher
+
+- **PASS:** Konto-verknuepfte Einnahmen und Ausgaben schreiben nun den
+  Finanzscope und Besitzer auch auf Entry- und Belegebene. Die atomare
+  Kontostornierung prueft denselben Scope vor Rueckbuchung und bleibt fuer
+  fremde private Nutzer fail-closed.
+- **VERIFIKATION:** SQLite-Integrationstest, Strukturtest und zentrale
+  Regression bestehen **1051/1051 PASS**. Browser-Praxis **2/2 PASS** und
+  Android-Debug-Build **BUILD SUCCESSFUL**; npm Audit bleibt bei **0
+  vulnerabilities**, Secret-Pattern-Scan und Diff-Check sind PASS.
+- **PLATTFORM:** Aktualisierter Expo-PWA-Export **PASS**, Version
+  `cb7421bf604af425`. Cloud-Aktivierung, Deployment und
+  Produktivmigration bleiben ausgeschlossen.

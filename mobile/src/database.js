@@ -323,10 +323,10 @@ export async function saveAccountLinkedBooking({householdId,accountId,kind,amoun
   if(!account)throw Error('Konto nicht gefunden');
   const delta=kind==='income'?amountCents:-amountCents;
   const next=checkedBalanceChange(account.balance_cents,amountCents,kind==='income'?'in':'out');
-  const entry=await tx.runAsync("INSERT INTO entries(household_id,kind,merchant_id,amount_cents,booked_on,description) VALUES(?,?,?,?,?,?)",householdId,kind,kind==='expense'?(merchantId||null):null,amountCents,date,description||'');
+  const entry=await tx.runAsync("INSERT INTO entries(household_id,kind,merchant_id,amount_cents,booked_on,description,finance_scope,owner_user_key) VALUES(?,?,?,?,?,?,?,?)",householdId,kind,kind==='expense'?(merchantId||null):null,amountCents,date,description||'',financeScope,ownerUserKey);
   entryId=entry.lastInsertRowId;
   if(kind==='expense')await tx.runAsync('INSERT INTO allocations(entry_id,category_id,amount_cents) VALUES(?,?,?)',entryId,categoryId,amountCents);
-  if(receipt)await tx.runAsync("INSERT INTO local_documents(household_id,name,mime_type,document_type,relative_path,created_on,entry_id) VALUES(?,?,?,?,?,date('now'),?)",householdId,receipt.name.trim(),receipt.mimeType,'receipt',receipt.relativePath,entryId);
+  if(receipt)await tx.runAsync("INSERT INTO local_documents(household_id,name,mime_type,document_type,relative_path,created_on,entry_id,finance_scope,owner_user_key) VALUES(?,?,?,?,?,date('now'),?,?,?)",householdId,receipt.name.trim(),receipt.mimeType,'receipt',receipt.relativePath,entryId,financeScope,ownerUserKey);
   await tx.runAsync('INSERT INTO account_booking_links(entry_id,household_id,account_id,delta_cents) VALUES(?,?,?,?)',entryId,householdId,accountId,delta);
    const update=await tx.runAsync(`UPDATE financial_accounts SET balance_cents=?,as_of=? WHERE id=? AND household_id=? AND ${filter.sql}`,next,date,accountId,householdId,...filter.args);
   if(update.changes!==1)throw Error('Kontostand konnte nicht aktualisiert werden');
@@ -336,18 +336,19 @@ export async function saveAccountLinkedBooking({householdId,accountId,kind,amoun
 }
 export async function listAccountBookingLinks(householdId,financeScope='private',ownerUserKey='local-device'){if(!validFinanceScope(financeScope)||!validFinanceOwner(ownerUserKey))throw Error('Buchungsbereich ungültig');const db=await ensureAccountBookingTable();const filter=scopedAccountWhere(financeScope,ownerUserKey);return db.getAllAsync(`SELECT l.*,a.name account_name FROM account_booking_links l LEFT JOIN financial_accounts a ON a.id=l.account_id WHERE l.household_id=? AND ${filter.sql.replaceAll('finance_scope','a.finance_scope').replaceAll('owner_user_key','a.owner_user_key')}`,householdId,...filter.args)}
 export async function voidAccountLinkedBooking(householdId,entryId,financeScope='private',ownerUserKey='local-device'){
+ if(!validFinanceScope(financeScope)||!validFinanceOwner(ownerUserKey))throw Error('Buchungsbereich ungueltig');
  const db=await ensureAccountBookingTable();
  await db.withExclusiveTransactionAsync(async tx=>{
-  const entry=await tx.getFirstAsync('SELECT id,kind FROM entries WHERE id=? AND household_id=?',entryId,householdId);
+   const filter=scopedAccountWhere(financeScope,ownerUserKey);const entry=await tx.getFirstAsync(`SELECT id,kind FROM entries WHERE id=? AND household_id=? AND ${filter.sql}`,entryId,householdId,...filter.args);
   if(!entry||!['income','expense'].includes(entry.kind))throw Error('Buchung bereits storniert oder nicht vorhanden');
-   const filter=scopedAccountWhere(financeScope,ownerUserKey);const link=await tx.getFirstAsync(`SELECT l.* FROM account_booking_links l JOIN financial_accounts a ON a.id=l.account_id WHERE l.entry_id=? AND l.household_id=? AND l.voided_at IS NULL AND ${filter.sql.replaceAll('finance_scope','a.finance_scope').replaceAll('owner_user_key','a.owner_user_key')}`,entryId,householdId,...filter.args);
+   const link=await tx.getFirstAsync(`SELECT l.* FROM account_booking_links l JOIN financial_accounts a ON a.id=l.account_id WHERE l.entry_id=? AND l.household_id=? AND l.voided_at IS NULL AND ${filter.sql.replaceAll('finance_scope','a.finance_scope').replaceAll('owner_user_key','a.owner_user_key')}`,entryId,householdId,...filter.args);
   if(!link)throw Error('Keine aktive Kontobuchung gefunden');
    const account=await tx.getFirstAsync(`SELECT balance_cents FROM financial_accounts WHERE id=? AND household_id=? AND ${filter.sql}`,link.account_id,householdId,...filter.args);
   if(!account)throw Error('Konto nicht gefunden');
   const next=checkedBalanceChange(account.balance_cents,Math.abs(link.delta_cents),link.delta_cents>0?'out':'in');
    const a=await tx.runAsync(`UPDATE financial_accounts SET balance_cents=? WHERE id=? AND household_id=? AND ${filter.sql}`,next,link.account_id,householdId,...filter.args);
   const l=await tx.runAsync('UPDATE account_booking_links SET voided_at=CURRENT_TIMESTAMP WHERE entry_id=? AND voided_at IS NULL',entryId);
-  const e=await tx.runAsync('UPDATE entries SET kind=? WHERE id=? AND household_id=? AND kind=?','void_'+entry.kind,entryId,householdId,entry.kind);
+  const e=await tx.runAsync(`UPDATE entries SET kind=? WHERE id=? AND household_id=? AND kind=? AND ${filter.sql}`,'void_'+entry.kind,entryId,householdId,entry.kind,...filter.args);
   if(a.changes!==1||l.changes!==1||e.changes!==1)throw Error('Stornierung unvollständig');
  });
 }
