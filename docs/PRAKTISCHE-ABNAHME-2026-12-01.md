@@ -413,3 +413,17 @@ Einzel-AVD-Nachweise als erledigt markiert.
 - **PASS:** Der mobile Strukturtest prüft die Weitergabe von `kind` und die
   Entwurfsübernahme; die Gesamtregression besteht mit **1038/1038 PASS**.
   Expo-PWA-Export PASS, Version `02d70bc9c4db475e`.
+
+## Nachtrag – Lokale Einkaufsliste und Backup-Abdeckung
+
+- **PASS:** Die echte App enthält jetzt eine lokale Einkaufsliste mit Artikel,
+  Menge, optionalem Schätzwert, erledigtem Zustand und explizit bestätigter
+  Entfernung. Schätzwerte verändern weder Kontostände noch Buchungen.
+- **PASS:** `shopping_items` ist haushaltsbezogen persistiert und wird in den
+  lokalen Cloud-Snapshot-/Restore-Tabellen mitgeführt. Die Funktion bleibt
+  ausdrücklich lokal; eine gemeinsame Online-Synchronisierung ist nicht
+  vorgetäuscht oder aktiviert.
+- **PASS:** SQLite-Integrations-, Backup- und UI-Strukturprüfungen bestehen;
+  die Gesamtregression meldet **1039/1039 PASS** (Root CJS 630, Root ESM 12,
+  Mobile CJS 20, Mobile ESM 291, Backend 86). Der Expo-PWA-Export ist PASS,
+  Version `2269c8b81e045580`.

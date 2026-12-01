@@ -703,3 +703,18 @@ Aktueller Gate-Stand: **1003/1003 Regression PASS**, Browser-Praxis **2/2 PASS**
 - **PASS:** Der mobile Integrationsstrukturtest schützt die Weitergabe und
   Entwurfsübernahme; Gesamtregression **1038/1038 PASS**, Expo-PWA-Export PASS,
   Version `02d70bc9c4db475e`.
+
+## Maßgeblicher aktueller Nachtrag 01.12.2026 – Lokale Einkaufsliste
+
+- **PASS:** Die App bietet eine persistierte Einkaufsliste für den gewählten
+  Haushalt. Artikelname und Menge sind begrenzt validiert; optionale
+  Schätzwerte werden nur als Planung angezeigt. Erledigen, Wiederöffnen und
+  das Entfernen erfordern klar beschriftete Bedienaktionen; das Entfernen ist
+  zusätzlich ausdrücklich zu bestätigen.
+- **PASS:** Die neue Tabelle `shopping_items` ist in lokaler Snapshot- und
+  Restore-Logik enthalten. Haushaltsfilter verhindern die Anzeige fremder
+  Listen; die Funktion erzeugt keine Finanzbuchung und aktiviert keinen
+  Cloud-/Shared-Default.
+- **PASS:** `node scripts/run-full-regression.cjs` meldet **1039/1039 PASS**
+  (Root CJS 630, Root ESM 12, Mobile CJS 20, Mobile ESM 291, Backend 86).
+  Der Expo-PWA-Export ist PASS, Version `2269c8b81e045580`.

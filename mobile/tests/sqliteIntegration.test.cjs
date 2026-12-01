@@ -139,5 +139,13 @@ test('SQLite: posting validation, rollback, journal void and account guard',asyn
  assert.equal((await db.listEnabledModules(householdId,'user-b')).find(row=>row.module_key==='analysis').enabled,1);
  await db.resetModulePreferences(householdId,'user-a');
  assert.equal((await db.listEnabledModules(householdId,'user-a')).length,0);
+ const shoppingId=await db.addShoppingItem(householdId,{name:'Hafermilch',quantity:'2 Packungen',estimatedCents:499});
+ assert.equal((await db.listShoppingItems(householdId)).find(item=>item.id===shoppingId).purchased,0);
+ await db.toggleShoppingItem(householdId,shoppingId,true);
+ assert.equal((await db.listShoppingItems(householdId)).find(item=>item.id===shoppingId).purchased,1);
+ await assert.rejects(db.addShoppingItem(householdId,{name:'',quantity:'',estimatedCents:0}));
+ await assert.rejects(db.toggleShoppingItem(householdId,shoppingId,'yes'));
+ await db.deleteShoppingItem(householdId,shoppingId);
+ assert.equal((await db.listShoppingItems(householdId)).some(item=>item.id===shoppingId),false);
 });
 

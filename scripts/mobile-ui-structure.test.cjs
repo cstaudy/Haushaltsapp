@@ -13,6 +13,7 @@ const labelSources = [
   'mobile/src/PlanningPanel.js',
   'mobile/src/SharedFinancePanel.js',
   'mobile/src/SharedPlanningPanel.js',
+  'mobile/src/ShoppingPanel.js',
   'mobile/src/VoiceBookingPanel.js',
 ].map(relative => fs.readFileSync(path.join(__dirname, '..', relative), 'utf8'));
 
@@ -128,4 +129,17 @@ test('shared capture forwards income drafts to the authoritative finance panel',
   const sharedFinance = fs.readFileSync(path.join(__dirname, '../mobile/src/SharedFinancePanel.js'), 'utf8');
   assert.match(sharedFinance, /draft\.kind==='income'/);
   assert.match(sharedHouseholds, /draft=\{draft\}/);
+});
+
+test('shopping list exposes local persistence, estimates and explicit deletion', () => {
+  const shopping = fs.readFileSync(path.join(__dirname, '../mobile/src/ShoppingPanel.js'), 'utf8');
+  const database = fs.readFileSync(path.join(__dirname, '../mobile/src/database.js'), 'utf8');
+  assert.match(app, /ShoppingPanel/);
+  assert.match(app, /\['shopping','▣','Einkaufsliste'/);
+  assert.match(shopping, /listShoppingItems/);
+  assert.match(shopping, /addShoppingItem/);
+  assert.match(shopping, /toggleShoppingItem/);
+  assert.match(shopping, /Alert\.alert\('Artikel entfernen'/);
+  assert.match(database, /CREATE TABLE IF NOT EXISTS shopping_items/);
+  assert.match(database, /export async function deleteShoppingItem/);
 });
