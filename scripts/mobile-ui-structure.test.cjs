@@ -135,6 +135,13 @@ test('mobile shared-finance panel renders the server-authoritative settlement', 
   assert.doesNotMatch(sharedFinance, /Math\.random\(\)/);
 });
 
+test('mobile overview keeps long euro metrics visible on narrow screens', () => {
+  assert.match(homeOverview, /useWindowDimensions/);
+  assert.match(homeOverview, /windowWidth <= 420/);
+  assert.match(homeOverview, /fontSize: 15, letterSpacing: -0\.2/);
+  assert.equal((homeOverview.match(/style=\{summaryMetricAmount\}/g) || []).length, 3);
+});
+
 test('mobile shared planning panel exposes versioned shared contributions and budgets', () => {
   const planning = fs.readFileSync(path.join(__dirname, '../mobile/src/SharedPlanningPanel.js'), 'utf8');
   const apiSource = fs.readFileSync(path.join(__dirname, '../mobile/src/householdApi.js'), 'utf8');

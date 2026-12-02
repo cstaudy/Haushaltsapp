@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, View, useWindowDimensions } from 'react-native';
 import { ThemeText, useStyles } from './ThemeProvider';
 import { HOME_MODULES } from './homeModuleLayout.mjs';
 import UiIcon from './UiIcon';
@@ -13,6 +13,10 @@ const dateAt = value => {
 
 export default function HomeOverview({ order, enabled, accounts, costs, loans, savingsGoals, savingsHistory, bookingJournal, report, financeSummary, period, periods, onPeriodChange, euro, onNavigate }) {
   const styles = useStyles();
+  const { width: windowWidth } = useWindowDimensions();
+  const summaryMetricAmount = windowWidth <= 420
+    ? { ...styles.summaryAmount, fontSize: 15, letterSpacing: -0.2 }
+    : styles.summaryAmount;
   const [detailsOpen, setDetailsOpen] = useState(false);
   const visible = order.filter(key => moduleEnabled(enabled, key));
   const savingsTotal = savingsGoals.reduce((sum, goal) => sum + goal.opening_cents + goal.deposited_cents, 0);
@@ -88,9 +92,9 @@ export default function HomeOverview({ order, enabled, accounts, costs, loans, s
       {detailsOpen && <View style={styles.infoCard}><ThemeText style={styles.note}>Verfügbares Kontogeld: {euro(summary.availableAccountCents)} nach offenen Zahlungen. Davon bleiben {euro(summary.plannedOnlyReserveCents)} für noch nicht fällige Rücklagen reserviert; verfügbar nach Zahlungen und Rücklagen: {euro(summary.availableAfterReservesCents)}. Bereits bezahlte Verpflichtungen reduzieren diese Rücklagen nicht.</ThemeText></View>}
     </View>
     <View style={styles.summaryRow}>
-      <View style={styles.summaryTile}><ThemeText style={styles.tileLabel}>Kontostand</ThemeText><ThemeText numberOfLines={1} adjustsFontSizeToFit style={styles.summaryAmount}>{euro(summary.currentAccountBalanceCents)}</ThemeText></View>
-      <View style={styles.summaryTile}><ThemeText style={styles.tileLabel}>Offene Zahlungen</ThemeText><ThemeText numberOfLines={1} adjustsFontSizeToFit style={styles.summaryAmount}>{euro(summary.openFixedCostsCents)}</ThemeText></View>
-      <View style={styles.summaryTile}><ThemeText style={styles.tileLabel}>Reserviert</ThemeText><ThemeText numberOfLines={1} adjustsFontSizeToFit style={styles.summaryAmount}>{euro(summary.reservedMoneyCents)}</ThemeText></View>
+      <View style={styles.summaryTile}><ThemeText style={styles.tileLabel}>Kontostand</ThemeText><ThemeText numberOfLines={1} adjustsFontSizeToFit style={summaryMetricAmount}>{euro(summary.currentAccountBalanceCents)}</ThemeText></View>
+      <View style={styles.summaryTile}><ThemeText style={styles.tileLabel}>Offene Zahlungen</ThemeText><ThemeText numberOfLines={1} adjustsFontSizeToFit style={summaryMetricAmount}>{euro(summary.openFixedCostsCents)}</ThemeText></View>
+      <View style={styles.summaryTile}><ThemeText style={styles.tileLabel}>Reserviert</ThemeText><ThemeText numberOfLines={1} adjustsFontSizeToFit style={summaryMetricAmount}>{euro(summary.reservedMoneyCents)}</ThemeText></View>
     </View>
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
       <Pressable accessibilityRole="button" accessibilityLabel="Neue Buchung erfassen" style={[styles.button, { flex: 1, minWidth: 150, flexDirection: 'row', gap: 8 }]} onPress={() => onNavigate('entry')}><UiIcon name="plus" size={18} color={styles.buttonText.color} /><ThemeText style={styles.buttonText}>Buchung</ThemeText></Pressable>
