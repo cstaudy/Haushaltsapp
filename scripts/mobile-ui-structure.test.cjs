@@ -20,6 +20,7 @@ const labelSources = [
 ].map(relative => fs.readFileSync(path.join(__dirname, '..', relative), 'utf8'));
 
 const homeOverview = fs.readFileSync(path.join(__dirname, '../mobile/src/HomeOverview.js'), 'utf8');
+const themeProvider = fs.readFileSync(path.join(__dirname, '../mobile/src/ThemeProvider.js'), 'utf8');
 const profilePanel = fs.readFileSync(path.join(__dirname, '../mobile/src/ProfilePanel.js'), 'utf8');
 const sharedHouseholds = fs.readFileSync(path.join(__dirname, '../mobile/src/SharedHouseholds.js'), 'utf8');
 const rawPressableSources = [
@@ -140,6 +141,11 @@ test('mobile overview keeps long euro metrics visible on narrow screens', () => 
   assert.match(homeOverview, /windowWidth <= 420/);
   assert.match(homeOverview, /fontSize: 15, letterSpacing: -0\.2/);
   assert.equal((homeOverview.match(/style=\{summaryMetricAmount\}/g) || []).length, 3);
+});
+
+test('hero supporting text uses the primary-surface contrast role', () => {
+  assert.match(themeProvider, /heroEyebrow: \{ color: p\.onPrimary \}/);
+  assert.match(themeProvider, /heroNote: \{ color: p\.onPrimary \}/);
 });
 
 test('mobile shared planning panel exposes versioned shared contributions and budgets', () => {
