@@ -1,0 +1,169 @@
+'use strict';
+
+// Runs every native UI scenario against a fresh loopback-only in-memory
+// backend process. The Android app is only force-stopped and relaunched;
+// package data, emulator data and persistent databases are never cleared.
+// This is intentionally test-only and must not be used with a persistent or
+// remote backend.
+const {execFileSync, spawn} = require('node:child_process');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.resolve(__dirname, '..');
+const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, 'android-ui-scenarios.json'), 'utf8'));
+const backendPort = Number(process.env.NATIVE_UI_ISOLATED_API_PORT || 8787);
+const devices = [manifest.devices.owner, manifest.devices.member];
+
+function wait(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+
+function adb(device, args) {
+  return execFileSync('adb', ['-s', device, ...args], {
+    cwd: root,
+    encoding: 'utf8',
+    timeout: 30000,
+    windowsHide: true
+  });
+}
+
+function restartApp(device) {
+  adb(device, ['shell', 'am', 'force-stop', 'app.haushalt.planer.test']);
+  adb(device, ['shell', 'am', 'start', '-n', 'app.haushalt.planer.test/app.haushalt.planer.MainActivity']);
+}
+
+function safeBackendEnvironment() {
+  const env = {
+    ...process.env,
+    PORT: String(backendPort),
+    DEV_HOST: '127.0.0.1',
+    DB_PATH: ':memory:',
+    NODE_ENV: 'test',
+    MOBILE_TWO_USER_UI_TEST: '1',
+    SHARED_FINANCE_EXPERIMENTAL: '1',
+    CLOUD_BACKUP_FEATURE_ENABLED: '0',
+    CLOUD_STORAGE_EXPERIMENTAL: '0'
+  };
+  for (const name of [
+    'DATABASE_URL', 'PGPASSWORD', 'NEON_API_KEY', 'NEON_API_TOKEN',
+    'AWS_ACCESS_KEY_ID', 'AWS_SECRET_ACCESS_KEY', 'AWS_SESSION_TOKEN',
+    'CLOUD_STORAGE_ACCESS_KEY_ID', 'CLOUD_STORAGE_SECRET_ACCESS_KEY'
+  ]) delete env[name];
+  return env;
+}
+
+async function waitForHealth() {
+  for (let attempt = 0; attempt < 60; attempt += 1) {
+    try {
+      const response = await fetch(`http://127.0.0.1:${backendPort}/health`);
+      if (response.ok) return;
+    } catch (_) {
+      // The isolated backend may still be starting.
+    }
+    await wait(250);
+  }
+  throw new Error('isolierter Native-UI-Testserver wurde nicht bereit');
+}
+
+async function assertBackendPortFree() {
+  try {
+    const response = await fetch(`http://127.0.0.1:${backendPort}/health`);
+    throw new Error(`isolierter Testport ${backendPort} ist bereits belegt (HTTP ${response.status})`);
+  } catch (error) {
+    if (error?.message?.startsWith('isolierter Testport')) throw error;
+    // A refused connection is the expected precondition for a fresh backend.
+  }
+}
+
+function startBackend() {
+  return spawn(process.execPath, ['backend/server.js'], {
+    cwd: root,
+    env: safeBackendEnvironment(),
+    stdio: ['ignore', 'ignore', 'ignore'],
+    windowsHide: true
+  });
+}
+
+async function stopBackend(server) {
+  if (!server || server.exitCode !== null) return;
+  server.kill();
+  await new Promise(resolve => {
+    const timer = setTimeout(resolve, 3000);
+    server.once('close', () => {
+      clearTimeout(timer);
+      resolve();
+    });
+  });
+}
+
+function runScenario(id) {
+  return new Promise((resolve, reject) => {
+    const output = [];
+    const runner = spawn(process.execPath, ['scripts/run-two-avd-native-ui.cjs'], {
+      cwd: root,
+      env: {
+        ...process.env,
+        NATIVE_UI_SCENARIOS: id,
+        NATIVE_UI_FORCE_REAUTH: '1'
+      },
+      stdio: ['ignore', 'pipe', 'pipe'],
+      windowsHide: true
+    });
+    runner.stdout.on('data', chunk => output.push(String(chunk)));
+    runner.stderr.on('data', chunk => output.push(String(chunk)));
+    runner.once('error', reject);
+    runner.once('close', code => {
+      const text = output.join('').trim();
+      const jsonStart = text.lastIndexOf('\n{');
+      const jsonText = jsonStart >= 0 ? text.slice(jsonStart + 1) : text;
+      try {
+        const result = JSON.parse(jsonText);
+        resolve({id, exitCode: code, result});
+      } catch (error) {
+        reject(new Error(`Szenario ${id} lieferte keinen JSON-Bericht: ${error.message}`));
+      }
+    });
+  });
+}
+
+async function main() {
+  if (process.env.NODE_ENV === 'production' || process.env.DB_PATH && process.env.DB_PATH !== ':memory:') {
+    throw new Error('Isolierter Native-UI-Lauf erfordert NODE_ENV!=production und DB_PATH=:memory:');
+  }
+  const scenarios = [];
+  const requested = process.env.NATIVE_UI_ISOLATED_SCENARIOS
+    ? new Set(process.env.NATIVE_UI_ISOLATED_SCENARIOS.split(',').map(value => value.trim()).filter(Boolean))
+    : null;
+  for (const scenario of manifest.scenarios.filter(item => !requested || requested.has(item.id))) {
+    let server;
+    try {
+      await assertBackendPortFree();
+      server = startBackend();
+      await waitForHealth();
+      for (const device of devices) restartApp(device);
+      await wait(1500);
+      scenarios.push((await runScenario(scenario.id)).result.scenarios[0]);
+    } finally {
+      await stopBackend(server);
+    }
+  }
+  const summary = {
+    pass: scenarios.filter(item => item.status === 'PASS').length,
+    fail: scenarios.filter(item => item.status === 'FAIL').length,
+    blocked: scenarios.filter(item => item.status === 'BLOCKED').length,
+    notRun: scenarios.filter(item => item.status === 'NOT_RUN').length
+  };
+  console.log(JSON.stringify({
+    schema: 'two-avd-native-ui-isolated-v1',
+    syntheticOnly: true,
+    persistentDataTouched: false,
+    appDataReset: false,
+    backendStorage: ':memory: fresh process per scenario',
+    scenarios,
+    summary
+  }, null, 2));
+  process.exitCode = summary.fail || summary.blocked || summary.notRun ? 2 : 0;
+}
+
+main().catch(error => {
+  console.error(JSON.stringify({schema: 'two-avd-native-ui-isolated-v1', status: 'FAIL', error: error.message}, null, 2));
+  process.exitCode = 1;
+});

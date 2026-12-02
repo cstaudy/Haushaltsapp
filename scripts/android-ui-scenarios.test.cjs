@@ -48,6 +48,18 @@ test('Native Runner führt beobachtete UI-Aktionen aus und wertet Gerätefehler 
   assert.match(runner, /dataReset: false/);
 });
 
+test('Isolierter Native-UI-Orchestrator nutzt nur frische In-Memory-Backends', () => {
+  const orchestrator = read('scripts/run-two-avd-native-ui-isolated.cjs');
+  assert.match(orchestrator, /DB_PATH: ':memory:'/);
+  assert.match(orchestrator, /backendStorage: ':memory: fresh process per scenario'/);
+  assert.match(orchestrator, /persistentDataTouched: false/);
+  assert.match(orchestrator, /appDataReset: false/);
+  assert.match(orchestrator, /NATIVE_UI_ISOLATED_SCENARIOS/);
+  assert.match(orchestrator, /am', 'force-stop'/);
+  assert.doesNotMatch(orchestrator, /pm', 'clear'/);
+  assert.doesNotMatch(orchestrator, /wipe-data/);
+});
+
 test('mobile source exposes deterministic accessibility IDs for the scenarios', () => {
   const app = read('mobile/App.js');
   const shared = read('mobile/src/SharedHouseholds.js');

@@ -283,7 +283,10 @@ async function editHouseholdBooking(driver, amount, offline = false) {
   }
   try {
     let ok = await driver.tap('shared-action-bearbeiten', 'Synthetische Haushaltsbuchung bearbeiten');
-    ok = ok && await driver.input('shared-input-betrag-eur', amount);
+    ok = ok && await driver.scrollToTop();
+    ok = ok && await driver.assert('Buchung bearbeiten (online)', 'Bearbeitungsformular nach dem Öffnen sichtbar');
+    ok = ok && await driver.scrollToTop();
+    ok = ok && await driver.input('shared-input-betrag', amount);
     ok = ok && await driver.tap('shared-action-anderungen-speichern', 'Synthetische Buchungsaenderung speichern');
     if (offline) ok = ok && await driver.waitAndDismissAlertMessage('Buchung vorgemerkt', 'Hinweis zur lokal vorgemerkten Aenderung schliessen');
     return ok;
@@ -393,6 +396,7 @@ async function runScenario(scenario, byRole) {
     ok = ok && await selectSyntheticHousehold(drivers.owner) && await selectSyntheticHousehold(drivers.member);
     const conflictLabel = `UI-Konflikt-${Date.now()}`;
     ok = ok && await createHouseholdBooking(drivers.member, conflictLabel, '23.45');
+    ok = ok && await drivers.owner.scrollToTop();
     ok = ok && await drivers.owner.tap('shared-action-daten-aktualisieren', 'Owner-Daten fuer Konflikttest aktualisieren');
     ok = ok && await editHouseholdBooking(drivers.owner, '24.45', true);
     ok = ok && await editHouseholdBooking(drivers.member, '25.45');
@@ -418,6 +422,7 @@ async function runScenario(scenario, byRole) {
     ok = ok && await drivers.owner.assert('shared-action-haushaltsbuchung-loschen', 'Bestätigte synthetische Löschung ist berechtigt');
     ok = ok && await drivers.owner.tap('shared-action-haushaltsbuchung-loschen', 'Löschbestätigung öffnen');
     ok = ok && await drivers.owner.confirm('Löschen', 'Synthetische Löschung ausdrücklich bestätigen');
+    ok = ok && await drivers.member.scrollToTop();
     ok = ok && await drivers.member.tap('shared-action-daten-aktualisieren', 'Löschung auf dem zweiten Gerät prüfen');
     ok = ok && await drivers.member.assertAbsent(deleteLabel, 'Gelöschte synthetische Buchung auf dem zweiten Gerät nicht mehr sichtbar');
   } else if (scenario.id === 'revoke-access') {
@@ -426,15 +431,18 @@ async function runScenario(scenario, byRole) {
     ok = ok && await drivers.owner.assert('shared-action-mitglied-entfernen', 'Rechteentzug für Mitglied sichtbar');
     ok = ok && await drivers.owner.tap('shared-action-mitglied-entfernen', 'Mitgliedsrechte entziehen');
     ok = ok && await drivers.owner.confirm('Entfernen', 'Rechteentzug ausdrücklich bestätigen');
+    ok = ok && await drivers.member.scrollToTop();
     ok = ok && await drivers.member.tap('shared-action-daten-aktualisieren', 'Schutzprüfung nach Rechteentzug ausführen');
-    ok = ok && !(await drivers.member.find('Gemeinsamer Haushalt (Test)'));
-    drivers.member.record('assert', 'Entzogenes Mitglied darf keinen geschützten Haushalt mehr sehen', ok ? 'Geschützter Haushalt nicht mehr sichtbar' : 'Geschützter Haushalt weiterhin sichtbar', ok ? 'PASS' : 'FAIL', {selector: 'Gemeinsamer Haushalt (Test)'});
+    // The generic panel heading remains visible for the signed-in test area.
+    // The protected household itself must disappear after the server refresh.
+    ok = ok && await drivers.member.assertAbsent('Synthetic two-user household', 'Entzogenes Mitglied darf keinen geschützten Haushalt mehr sehen');
   } else if (scenario.id === 'household-separation') {
     ok = await establishSession(drivers.member, 2);
     ok = ok && await selectSyntheticHousehold(drivers.member);
     ok = ok && await drivers.member.assert('shared-action-haushalt-verlassen', 'Haushaltstrennung ist sichtbar');
     ok = ok && await drivers.member.tap('shared-action-haushalt-verlassen', 'Haushalt verlassen');
     ok = ok && await drivers.member.confirm('Verlassen', 'Haushaltstrennung ausdrücklich bestätigen');
+    ok = ok && await drivers.member.scrollToTop();
     ok = ok && await drivers.member.tap('shared-action-daten-aktualisieren', 'Private Daten nach Trennung aktualisieren');
   } else ok = false;
   for (const driver of Object.values(drivers)) steps.push(...driver.steps);

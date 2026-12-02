@@ -1270,3 +1270,11 @@ jüngsten Nachträge darüber.
 - **VERIFIKATION:** Node-Syntaxprüfung, gezielte Android-/Harness-Tests
   **6/6 PASS** und zentrale Regression **1057/1057 PASS**; keine App-, AVD-
   oder Datenbankdaten wurden gelöscht.
+
+## Massgeblicher aktueller Nachtrag 02.12.2026 - unabhängige Native-Zwei-AVD-Abnahme
+
+- **PASS:** Der vollständige unabhängige Lauf `node scripts/run-two-avd-native-ui-isolated.cjs` besteht mit **8/8 PASS, 0 FAIL, 0 NOT_RUN, 0 BLOCKED**. Die acht synthetischen Szenarien wurden sichtbar auf `emulator-5554` und `emulator-5556` ausgeführt: Sitzungen, Kontofreigabe, Konflikt, Offline-Replay, Löschung, Rechteentzug und Haushaltstrennung.
+- **ISOLATION:** Vor jedem Szenario startet der Orchestrator einen frischen loopback-only Backendprozess mit `DB_PATH=:memory:` und prüft, dass der Testport frei ist. `persistentDataTouched: false` und `appDataReset: false` sind Bestandteil des maschinenlesbaren Berichts; `pm clear`, Wipe, Cloud-Zugangsdaten und produktive Pfade werden nicht verwendet.
+- **FIX:** Die Rechteentzugsprüfung unterscheidet die immer sichtbare Bereichsüberschrift vom geschützten Haushaltsdatensatz und bestätigt nach der Aktualisierung, dass `Synthetic two-user household` nicht mehr sichtbar ist.
+- **VERIFIKATION:** Syntaxprüfungen und Android-/Harness-Tests **7/7 PASS**; zentrale Regression `node scripts/run-full-regression.cjs` **1058/1058 PASS**. Keine App-, AVD- oder Datenbankdaten wurden gelöscht.
+- **AKTUELLER MATRIX-STATUS:** Phase 2 (Cloud/Offline/Synchronisierung) und Phase 3 (persönlicher/gemeinsamer Haushalt) haben damit den sichtbaren synthetischen Zwei-AVD-Nachweis **PASS**. iOS unter Windows, reale Geräte, Kamera und echte Audioquelle sind **NOT_RUN**; Cloud-Default, Deployment und Produktivbetrieb bleiben ausgeschlossen.
