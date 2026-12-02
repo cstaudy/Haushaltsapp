@@ -7,13 +7,13 @@ bleiben ausgeschlossen.
 
 ## Aktuelle Gates
 
-- `node scripts/run-full-regression.cjs`: **1055/1055 PASS** inklusive des visuellen Gates (Root CJS 641, Root ESM 12, Mobile CJS 20, Mobile ESM 296, Backend 86).
+- `node scripts/run-full-regression.cjs`: **1060/1060 PASS** inklusive des visuellen Gates (Root CJS 645, Root ESM 12, Mobile CJS 21, Mobile ESM 296, Backend 86).
 - `node scripts/browser-practical-test.cjs` mit dem vorhandenen lokalen Playwright-Runner: **2/2 PASS**.
 - `node scripts/android-ui-scenarios.test.cjs`: **4/4 PASS**.
 - `node --test scripts/mobile-ui-structure.test.cjs`: **21/21 PASS**.
 - Gezielte Android-/Native-Tests (`android-ui-scenarios.test.cjs`,
   `android-build-config.test.cjs`, `native-input-integration.test.cjs`):
-  **14/14 PASS**.
+  **16/16 PASS**.
 - `node scripts/run-two-user-isolated-test.cjs`: **11/11 PASS** in frischer
   In-Memory-Datenbank; keine Cloud-Zugangsdaten.
 - `node scripts/check-pwa.cjs`: **PASS**.
@@ -74,8 +74,27 @@ aktualisierten Aufnahme, Baseline und dokumentierten Abnahme erfolgen.
 - **FIX:** `scripts/run-two-avd-native-ui-isolated.cjs` führt jedes Szenario gegen einen frisch gestarteten loopback-only Backendprozess mit `DB_PATH=:memory:` aus. Vor jedem Start wird geprüft, dass der Testport frei ist. Auf den AVDs werden ausschließlich `am force-stop` und `am start` eingesetzt; es gibt kein `pm clear`, kein Wipe und keine automatische Löschung bestehender App-, AVD- oder Datenbankdaten.
 - **FIX:** Der Rechteentzug prüft den geschützten synthetischen Haushaltsnamen. Die stets sichtbare Bereichsüberschrift `Gemeinsamer Haushalt (Test)` ist kein Beleg für eine noch vorhandene Haushaltsberechtigung.
 - **PASS:** Der vollständige unabhängige Native-UI-Lauf besteht mit **8/8 PASS, 0 FAIL, 0 NOT_RUN, 0 BLOCKED**. Owner-/Member-Sitzung, Kontofreigabe, Versionskonflikt, Offline-Replay, Löschsynchronisierung, Rechteentzug und Haushaltstrennung wurden sichtbar auf den beiden AVDs ausgeführt.
-- **VERIFIKATION:** Die isolierte Ausgabe weist `syntheticOnly: true`, `persistentDataTouched: false`, `appDataReset: false` und `backendStorage: :memory: fresh process per scenario` aus. Syntaxprüfungen bestehen; Android-/Harness-Tests **7/7 PASS**; zentrale Regression `node scripts/run-full-regression.cjs` **1059/1059 PASS**.
+- **VERIFIKATION:** Die isolierte Ausgabe weist `syntheticOnly: true`, `persistentDataTouched: false`, `appDataReset: false` und `backendStorage: :memory: fresh process per scenario` aus. Syntaxprüfungen bestehen; Android-/Harness-Tests **7/7 PASS**; zentrale Regression `node scripts/run-full-regression.cjs` **1060/1060 PASS**.
 - **ABGRENZUNG:** Die Abnahme verwendet ausschließlich synthetische Testdaten und den lokalen Testserver. iOS unter Windows, reale Geräte, Kamera und echte Audioquelle bleiben **NOT_RUN**; Cloud-Default, Deployment und Produktivmigration bleiben deaktiviert.
+
+## Massgeblicher aktueller Nachtrag 02.12.2026 - Android-Artefakt und Release-Fail-Closed
+
+- **HÄRTUNG:** Die Gradle-Erkennung behandelt jetzt auch qualifizierte Aufgaben
+  wie `:app:build`, `:app:assemble` und `:app:bundle` als Release-gefährdet.
+  Ohne geschützte lokale Test-Signaturvariablen wird die Konfiguration
+  abgebrochen; Debug-Aufgaben bleiben ohne diese Variablen ausführbar.
+- **PASS:** Der Negativtest `gradlew.bat :app:build` ohne
+  `HAUSHALTSAPP_TEST_*`-Variablen brach reproduzierbar mit
+  `Protected local test signing variables are required for a release task`
+  ab. Es wurden keine Schlüsselwerte ausgegeben, erzeugt oder gespeichert.
+- **PASS:** Der x86_64-Debug-Build wurde mit dem vorhandenen lokalen Gradle-
+  Cache erneut verifiziert. Die Test-APK `app.haushalt.planer.test` hat die
+  SHA-256 `51AFA7EB320353F66EC9D4F65DA605EF2B7A636FF3C09E0F43A4B19EDF4E9CEF`.
+  Der Build ist kein Produktions- oder Release-Artefakt.
+- **VERIFIKATION:** `scripts/android-build-config.test.cjs` besteht **3/3**;
+  `scripts/actual-pwa.test.cjs` besteht **1/1**. Die aktuelle PWA-Galerie
+  bleibt an synthetische Fixtures und den Web-Nachweis gebunden. iOS unter
+  Windows und reale Smartphone-/Apple-Installationen bleiben **NOT_RUN**.
 
 ## Massgeblicher aktueller Nachtrag 01.12.2026 - Web-PWA-Transaktionen und Demohaushalt
 

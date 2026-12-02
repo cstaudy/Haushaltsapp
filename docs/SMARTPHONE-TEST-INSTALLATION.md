@@ -1,5 +1,26 @@
 # Haushaltsapp - Smartphone-Test
 
+## Aktueller Artefakt- und Signaturstand 02.12.2026
+
+- Der aktuelle Artefaktstand enthält die versionierte Release-Signaturhärtung
+  aus `mobile/plugins/withProtectedAndroidSigning.js`; die APK-Provenienz ist
+  der zuvor dokumentierte synthetische App-Quellstand.
+- Der reproduzierbare lokale x86_64-Debug-Build wurde mit
+  `gradlew.bat assembleDebug -PnewArchEnabled=false -PreactNativeArchitectures=x86_64`
+  erstellt. Paket `app.haushalt.planer.test`, Version `0.1.0-test`,
+  VersionCode `1`, SHA-256
+  `51AFA7EB320353F66EC9D4F65DA605EF2B7A636FF3C09E0F43A4B19EDF4E9CEF`.
+- Dieser APK ist ausschließlich ein lokales Test-/AVD-Artefakt. Eine
+  geschützte Produktions- oder Release-Signatur wurde nicht verwendet und
+  kein Ersatzschlüssel erzeugt.
+- Der Negativtest `gradlew.bat :app:build` ohne geschützte
+  Signaturvariablen bricht bereits bei der Gradle-Konfiguration mit
+  `Protected local test signing variables are required for a release task`
+  ab. Auch Pfade wie `:app:build` und `:app:assemble` sind damit fail-closed.
+- Die aktuelle PWA-Verpackung besteht über `scripts/actual-pwa.test.cjs`;
+  die aktuelle synthetische Browser-Galerie ist in
+  `docs/ui-screenshots/current-product-gallery-2026-12-02.html` dokumentiert.
+
 ## Teststand
 
 - Gemeinsame Codebasis: Commit `b8e0f8d8dd865d93f625f2c808481b031d83123b`.

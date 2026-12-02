@@ -28,6 +28,7 @@
       "expo-sqlite",
       "expo-status-bar",
       "./plugins/withReactNativeSvgAndroid",
+      "./plugins/withProtectedAndroidSigning",
       "expo-speech-recognition"
     ]
   }

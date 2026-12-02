@@ -1291,5 +1291,23 @@ jüngsten Nachträge darüber.
 - **PASS:** Der vollständige unabhängige Lauf `node scripts/run-two-avd-native-ui-isolated.cjs` besteht mit **8/8 PASS, 0 FAIL, 0 NOT_RUN, 0 BLOCKED**. Die acht synthetischen Szenarien wurden sichtbar auf `emulator-5554` und `emulator-5556` ausgeführt: Sitzungen, Kontofreigabe, Konflikt, Offline-Replay, Löschung, Rechteentzug und Haushaltstrennung.
 - **ISOLATION:** Vor jedem Szenario startet der Orchestrator einen frischen loopback-only Backendprozess mit `DB_PATH=:memory:` und prüft, dass der Testport frei ist. `persistentDataTouched: false` und `appDataReset: false` sind Bestandteil des maschinenlesbaren Berichts; `pm clear`, Wipe, Cloud-Zugangsdaten und produktive Pfade werden nicht verwendet.
 - **FIX:** Die Rechteentzugsprüfung unterscheidet die immer sichtbare Bereichsüberschrift vom geschützten Haushaltsdatensatz und bestätigt nach der Aktualisierung, dass `Synthetic two-user household` nicht mehr sichtbar ist.
-- **VERIFIKATION:** Syntaxprüfungen und Android-/Harness-Tests **7/7 PASS**; zentrale Regression `node scripts/run-full-regression.cjs` **1059/1059 PASS**. Keine App-, AVD- oder Datenbankdaten wurden gelöscht.
+- **VERIFIKATION:** Syntaxprüfungen und Android-/Harness-Tests **7/7 PASS**; zentrale Regression `node scripts/run-full-regression.cjs` **1060/1060 PASS**. Keine App-, AVD- oder Datenbankdaten wurden gelöscht.
 - **AKTUELLER MATRIX-STATUS:** Phase 2 (Cloud/Offline/Synchronisierung) und Phase 3 (persönlicher/gemeinsamer Haushalt) haben damit den sichtbaren synthetischen Zwei-AVD-Nachweis **PASS**. iOS unter Windows, reale Geräte, Kamera und echte Audioquelle sind **NOT_RUN**; Cloud-Default, Deployment und Produktivbetrieb bleiben ausgeschlossen.
+
+## Massgeblicher aktueller Nachtrag 02.12.2026 - Android-Artefakt und Release-Fail-Closed
+
+- **HÄRTUNG:** Die Gradle-Signaturprüfung erkennt neben direkten Release-
+  Aufgaben auch qualifizierte `:app:build`, `:app:assemble` und `:app:bundle`-
+  Aufgaben. Ohne geschützte lokale Test-Signaturvariablen wird fail-closed
+  abgebrochen; Debug-Aufgaben bleiben ohne diese Variablen möglich.
+- **PASS:** Der Negativtest `gradlew.bat :app:build` ohne geschützte
+  `HAUSHALTSAPP_TEST_*`-Variablen endete erwartungsgemäß mit dem geschützten
+  Konfigurationsfehler. Keine Signaturwerte wurden protokolliert oder erzeugt.
+- **PASS:** Der x86_64-Debug-APK wurde mit dem bestehenden lokalen Gradle-Cache
+  verifiziert. Paket `app.haushalt.planer.test`, Version `0.1.0-test`,
+  SHA-256 `51AFA7EB320353F66EC9D4F65DA605EF2B7A636FF3C09E0F43A4B19EDF4E9CEF`.
+  Das ist ein lokales Testartefakt, keine Produktionsfreigabe.
+- **VERIFIKATION:** Android-Signatur-/Pakettests **3/3 PASS** und PWA-
+  Verpackungstest **1/1 PASS**. iOS/Apple-Toolchain, echte Smartphone-
+  Installation und produktive Release-Signierung bleiben **NOT_RUN** bzw.
+  geschützt offen.
