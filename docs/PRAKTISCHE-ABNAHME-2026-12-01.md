@@ -7,7 +7,7 @@ bleiben ausgeschlossen.
 
 ## Aktuelle Gates
 
-- `node scripts/run-full-regression.cjs`: **1061/1061 PASS** inklusive des visuellen Gates (Root CJS 646, Root ESM 12, Mobile CJS 21, Mobile ESM 296, Backend 86).
+- `node scripts/run-full-regression.cjs`: **1062/1062 PASS** inklusive des visuellen Gates (Root CJS 647, Root ESM 12, Mobile CJS 21, Mobile ESM 296, Backend 86).
 - `node scripts/browser-practical-test.cjs` mit dem vorhandenen lokalen Playwright-Runner: **2/2 PASS**.
 - `node scripts/android-ui-scenarios.test.cjs`: **4/4 PASS**.
 - `node --test scripts/mobile-ui-structure.test.cjs`: **21/21 PASS**.
@@ -124,6 +124,18 @@ aktualisierten Aufnahme, Baseline und dokumentierten Abnahme erfolgen.
 - **VERIFIKATION:** `mobile/src/designSystem.test.mjs` prüft die Tint-Kontraste
   für alle vier Akzentfarben in Hell- und Dunkelmodus. Die zentrale Regression
   bleibt bei **1061/1061 PASS**.
+
+## Massgeblicher aktueller Nachtrag 02.12.2026 - Hero-Kontrast aller Akzentfarben
+
+- **FIX:** Die Hero-Unterzeilen verwenden auf der Primärfläche jetzt die
+  kontrastgesicherte `onPrimary`-Farbrolle statt der akzentabhängigen Soft-
+  Fläche. Damit bleibt auch Koralle bei normaler kleiner Schrift lesbar.
+- **PASS:** Die Kontrastprüfung berechnet die Rollen für Teal, Blau, Violett
+  und Koralle in Hell- und Dunkelmodus; die PWA-Galerie wurde mit Quellcommit
+  `13c9ba7` erneut mit **10/10** Aufnahmen, 0 Dialogen und 0 Browserfehlern
+  erzeugt.
+- **VERIFIKATION:** Mobile-UI-Strukturtests **24/24**, zentrale Regression
+  **1062/1062 PASS**. Keine Finanz- oder Sicherheitslogik wurde verändert.
 
 ## Massgeblicher aktueller Nachtrag 01.12.2026 - Web-PWA-Transaktionen und Demohaushalt
 

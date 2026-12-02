@@ -77,3 +77,11 @@ aufgenommen (**10/10**, 0 Dialoge, 0 Browser-/JavaScriptfehler). Der
 Smartphone-Bereichsschalter bleibt dadurch im Dunkelmodus lesbar. Die
 vollständige manuelle Screenreader-, iOS-, Kamera- und Audioabnahme bleibt
 unter Windows **NOT_RUN**.
+
+## Aktueller Hero-Kontrastnachweis 02.12.2026
+
+Die Hero-Unterzeilen verwenden jetzt `onPrimary` statt der akzentabhängigen
+Soft-Fläche. Die Kontrastberechnung deckt alle vier Akzentfarben in Hell- und
+Dunkelmodus ab; die echte Galerie wurde mit Quellcommit `13c9ba7` erneut
+aufgenommen (**10/10**, 0 Dialoge, 0 Browser-/JavaScriptfehler). Die manuelle
+Screenreader-, iOS-, Kamera- und Audioabnahme bleibt **NOT_RUN**.

@@ -1339,3 +1339,15 @@ jüngsten Nachträge darüber.
 - **VERIFIKATION:** Der Kontrasttest deckt alle vier Akzentfarben in Hell- und
   Dunkelmodus ab; zentrale Regression **1061/1061 PASS**. Keine Finanzlogik,
   Benutzertrennung oder Sicherheitsregel wurde verändert.
+
+## Massgeblicher aktueller Nachtrag 02.12.2026 - Hero-Kontrast aller Akzentfarben
+
+- **FIX:** Hero-Unterzeilen verwenden auf der Primärfläche die
+  kontrastgesicherte `onPrimary`-Rolle. Die Darstellung bleibt damit auch bei
+  der Korallen-Akzentfarbe und kleiner Schrift lesbar.
+- **PASS:** Kontrastberechnung für Teal, Blau, Violett und Koralle in Hell- und
+  Dunkelmodus sowie echte PWA-Aufnahme mit Quellcommit `13c9ba7`: **10/10**
+  synthetische Galerieaufnahmen, 0 Dialoge, 0 Browser-/JavaScriptfehler.
+- **VERIFIKATION:** Mobile-UI-Strukturtests **24/24**, zentrale Regression
+  **1062/1062 PASS**. Keine Finanzlogik, Benutzertrennung oder
+  Sicherheitsregel wurde geändert.
