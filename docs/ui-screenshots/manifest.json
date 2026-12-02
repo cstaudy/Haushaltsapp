@@ -11,7 +11,7 @@
     "fixture": "synthetic-multimonth-household-v1",
     "capturedAt": "2026-12-01T22:46:59.723Z",
     "browser": "Microsoft Edge",
-    "darkMode": "NOT_CAPTURED in this update",
+    "darkMode": "PASS: product-app-current-settings-desktop-dark",
     "ios": "NOT_RUN: Xcode/Apple device unavailable on Windows"
   },
   "screenshots": [
@@ -341,6 +341,19 @@
       "commit": "c1c5086",
       "status": "current-actual-app",
       "sha256": "531AFBD11AFBBE6B4438A82689203C8B40B90D7D0DF3EEB33BA5CD7180DA04F5"
+    },
+    {
+      "name": "product-app-current-settings-desktop-dark",
+      "label": "Aktuelle echte Expo-PWA - Desktop - Darstellung im Dunkelmodus",
+      "file": "docs/ui-screenshots/product-app-current-settings-desktop-dark.png",
+      "platform": "browser",
+      "browser": "Microsoft Edge",
+      "viewport": "1440x1100",
+      "fixture": "synthetic-multimonth-household-v1",
+      "mode": "dark",
+      "commit": "c1c5086",
+      "status": "current-actual-app",
+      "sha256": "C766F155A86CDC6C86BF6E8D0D3C9EEA1A2E00D47DEF74724A4E2F8B0B8BFC5C"
     }
   ]
 }

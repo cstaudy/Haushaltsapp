@@ -97,6 +97,19 @@ aktualisierten Aufnahme, Baseline und dokumentierten Abnahme erfolgen.
 Diese offenen Punkte werden nicht durch Backend-, Browser- oder
 Einzel-AVD-Nachweise als erledigt markiert.
 
+## Massgeblicher aktueller Nachtrag 02.12.2026 - Echte PWA-Dunkelmodus-Abnahme
+
+- **PASS:** Der echte Expo-PWA-Produktlauf oeffnete mit synthetischem
+  Mehrmonats-Haushalt `Mehr -> Darstellung -> Dunkel`. Die Darstellungseite
+  wurde im Dunkelmodus visuell geprueft; Browserfehler und Dialoge: **0**.
+- **PASS:** Die Aufnahme
+  `product-app-current-settings-desktop-dark.png` ist mit Viewport
+  `1440x1100`, Microsoft Edge, Fixture `synthetic-multimonth-household-v1`,
+  Commit `c1c5086` und SHA-256 im Manifest verknuepft.
+- **ABGRENZUNG:** Dies ist ein Browsernachweis fuer den echten Produktpfad.
+  iOS, echte Kamera, Audioquelle und der vollstaendige Zwei-AVD-Lauf bleiben
+  unveraendert **NOT_RUN** bzw. **BLOCKED/NOT_RUN**.
+
 ## Aktueller Nachtrag 01.12.2026 – Hashprüfung beim Öffnen lokaler Dokumente
 
 - **PASS:** Beim Öffnen eines lokalen Dokuments werden die tatsächlichen Bytes

@@ -1149,9 +1149,16 @@ Aktueller Gate-Stand: **1003/1003 Regression PASS**, Browser-Praxis **2/2 PASS**
   Plattform, Browser, Viewport, Modus, Commit und SHA-256-Hash. Der visuelle
   Integritaetslauf besteht mit **2/2 PASS**; alle vier Dateien sind vorhanden.
 - **ABGRENZUNG:** Diese Galerie erweitert den Browsernachweis und ersetzt
-  weder die offene vollstaendige Zwei-AVD-Sequenz noch iOS, Darkmode auf der
-  aktuellen PWA, Kamera oder Audioquelle. Diese bleiben **NOT_RUN** bzw.
+  weder die offene vollstaendige Zwei-AVD-Sequenz noch iOS, Kamera oder
+  Audioquelle. Diese bleiben **NOT_RUN** bzw.
   **NOT_CAPTURED**.
+- **PASS:** Der echte Expo-PWA-Produktlauf oeffnete mit synthetischem
+  Mehrmonats-Haushalt `Mehr -> Darstellung -> Dunkel`. Die Darstellungseite
+  wurde im Dunkelmodus visuell geprueft; Browserfehler und Dialoge: **0**.
+- **PASS:** Die Aufnahme `product-app-current-settings-desktop-dark.png`
+  ist mit Viewport `1440x1100`, Microsoft Edge, Fixture
+  `synthetic-multimonth-household-v1`, Commit `c1c5086` und SHA-256 im
+  Manifest verknuepft.
 - **ABGRENZUNG:** Der vollständige sichtbare Zwei-AVD-Lauf bleibt wegen
   `emulator-5556` **BLOCKED/NOT_RUN**; iOS unter Windows bleibt **NOT_RUN**.
   Keine App-, AVD- oder Datenbankdaten wurden gelöscht.
