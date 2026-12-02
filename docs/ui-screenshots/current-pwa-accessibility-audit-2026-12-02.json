@@ -1,0 +1,57 @@
+{
+  "schema": "haushaltsapp.current-pwa-accessibility-audit.v1",
+  "generatedAt": "2026-12-02T19:11:59.373Z",
+  "commit": "13c9ba7",
+  "fixture": "synthetic-multimonth-household-v1",
+  "viewport": "390x844",
+  "routes": [
+    {
+      "label": "Start",
+      "controls": 25,
+      "disabled": 0,
+      "unnamed": [],
+      "focusFailures": []
+    },
+    {
+      "label": "Finanzen",
+      "controls": 16,
+      "disabled": 0,
+      "unnamed": [],
+      "focusFailures": []
+    },
+    {
+      "label": "Erfassen",
+      "controls": 41,
+      "disabled": 0,
+      "unnamed": [],
+      "focusFailures": []
+    },
+    {
+      "label": "Planung",
+      "controls": 14,
+      "disabled": 0,
+      "unnamed": [],
+      "focusFailures": []
+    },
+    {
+      "label": "Mehr",
+      "controls": 24,
+      "disabled": 0,
+      "unnamed": [],
+      "focusFailures": []
+    },
+    {
+      "label": "Darstellung",
+      "controls": 28,
+      "disabled": 11,
+      "unnamed": [],
+      "focusFailures": []
+    }
+  ],
+  "controls": 148,
+  "disabledControls": 11,
+  "unnamed": 0,
+  "focusFailures": 0,
+  "errors": 0,
+  "ios": "NOT_RUN: Xcode/Apple device unavailable on Windows"
+}

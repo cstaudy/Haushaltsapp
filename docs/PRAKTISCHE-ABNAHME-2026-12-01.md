@@ -7,7 +7,7 @@ bleiben ausgeschlossen.
 
 ## Aktuelle Gates
 
-- `node scripts/run-full-regression.cjs`: **1062/1062 PASS** inklusive des visuellen Gates (Root CJS 647, Root ESM 12, Mobile CJS 21, Mobile ESM 296, Backend 86).
+- `node scripts/run-full-regression.cjs`: **1064/1064 PASS** inklusive des visuellen Gates (Root CJS 649, Root ESM 12, Mobile CJS 21, Mobile ESM 296, Backend 86).
 - `node scripts/browser-practical-test.cjs` mit dem vorhandenen lokalen Playwright-Runner: **2/2 PASS**.
 - `node scripts/android-ui-scenarios.test.cjs`: **4/4 PASS**.
 - `node --test scripts/mobile-ui-structure.test.cjs`: **21/21 PASS**.

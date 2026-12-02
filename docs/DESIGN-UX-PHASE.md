@@ -85,3 +85,18 @@ Soft-Fläche. Die Kontrastberechnung deckt alle vier Akzentfarben in Hell- und
 Dunkelmodus ab; die echte Galerie wurde mit Quellcommit `13c9ba7` erneut
 aufgenommen (**10/10**, 0 Dialoge, 0 Browser-/JavaScriptfehler). Die manuelle
 Screenreader-, iOS-, Kamera- und Audioabnahme bleibt **NOT_RUN**.
+
+## Aktueller automatisierter Accessibility-Nachweis 02.12.2026
+
+Die echte Expo-PWA wurde mit einer synthetischen Fixture in Edge bei `390x844`
+auf Start, Finanzen, Erfassen, Planung, Mehr und Darstellung bedient. Der
+automatisierte Smoke-Test fand **148** sichtbare Controls, **0** unbenannte
+Controls, **0** Fokusfehler, **11** deaktivierte Controls und **0**
+Browser-/JavaScriptfehler. Der Bericht ist in
+`docs/ui-screenshots/current-pwa-accessibility-audit-2026-12-02.json` mit
+Fixture-Version, Viewport und Quellcommit `13c9ba7` abgelegt.
+
+Der Nachweis deckt Accessible Names und programmatischen Tastaturfokus ab; er
+ersetzt keine manuelle Screenreader- oder echte Geräteprüfung. iOS, echte
+Smartphones, Kamera, Audio und die manuelle Screenreader-Abnahme bleiben unter
+Windows **NOT_RUN**.

@@ -1351,3 +1351,21 @@ jüngsten Nachträge darüber.
 - **VERIFIKATION:** Mobile-UI-Strukturtests **24/24**, zentrale Regression
   **1062/1062 PASS**. Keine Finanzlogik, Benutzertrennung oder
   Sicherheitsregel wurde geändert.
+## Massgeblicher aktueller Nachtrag 02.12.2026 - automatisierter PWA-Accessibility-Audit
+
+- **PASS:** Die echte Expo-PWA wurde mit
+  `scripts/current-pwa-accessibility-audit.cjs` auf sechs Bereichen (Start,
+  Finanzen, Erfassen, Planung, Mehr und Darstellung) in Edge bei `390x844`
+  bedient. Der Lauf verwendete ausschliesslich die synthetische Fixture
+  `synthetic-multimonth-household-v1` und meldete **148** sichtbare Controls,
+  **0** unbenannte Controls, **0** Fokusfehler, **11** deaktivierte Controls und
+  **0** Browser-/JavaScriptfehler.
+- **NACHWEIS:** Der maschinenlesbare Bericht liegt in
+  `docs/ui-screenshots/current-pwa-accessibility-audit-2026-12-02.json` und ist
+  mit Quellcommit `13c9ba7`, Viewport und Fixture-Version verknuepft.
+- **ABGRENZUNG:** Dies ist ein automatisierter Accessible-Name-/Tastaturfokus-
+  Smoke-Test der PWA, keine manuelle Screenreader-Abnahme. iOS, echte
+  Smartphones und die manuelle Screenreader-Pruefung bleiben unter Windows
+  `NOT_RUN`.
+- **VERIFIKATION:** Der Vertragstest besteht mit **2/2 PASS**; die zentrale
+  Regression nach Aufnahme des Nachweises umfasst **1064/1064 PASS**.
