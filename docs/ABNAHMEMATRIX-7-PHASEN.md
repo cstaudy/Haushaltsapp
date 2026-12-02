@@ -1271,10 +1271,25 @@ jüngsten Nachträge darüber.
   **6/6 PASS** und zentrale Regression **1057/1057 PASS**; keine App-, AVD-
   oder Datenbankdaten wurden gelöscht.
 
+## Massgeblicher aktueller Nachtrag 02.12.2026 - aktuelle Produktgalerie
+
+- **PASS:** Die echte Expo-PWA wurde mit
+  `scripts/capture-current-product-gallery.cjs` in einer isolierten Edge-
+  Instanz aus `mobile/dist` bedient. Der synthetische Mehrmonats-Haushalt
+  erzeugte **10/10** aktuelle Aufnahmen ohne Browserdialoge oder
+  JavaScript-/Konsolenfehler.
+- **PASS:** Die Aufnahmen decken Start, Finanzen, Erfassung, Planung, Mehr und
+  Darstellung ab; Desktop `1440x1100` und Smartphone `390x844` sowie Hell- und
+  Dunkelmodus sind im Maschinenmanifest mit Fixture, Quellcommit und SHA-256
+  verknüpft. Vertragstest: **10/10 PASS**.
+- **ABGRENZUNG:** Dies ist ein aktueller Browser-/PWA-Nachweis der echten App,
+  keine Designvorschau und kein iOS-Hardwaretest. iOS unter Windows bleibt
+  `NOT_RUN`; Android wird separat über die beiden AVD-Nachweise bewertet.
+
 ## Massgeblicher aktueller Nachtrag 02.12.2026 - unabhängige Native-Zwei-AVD-Abnahme
 
 - **PASS:** Der vollständige unabhängige Lauf `node scripts/run-two-avd-native-ui-isolated.cjs` besteht mit **8/8 PASS, 0 FAIL, 0 NOT_RUN, 0 BLOCKED**. Die acht synthetischen Szenarien wurden sichtbar auf `emulator-5554` und `emulator-5556` ausgeführt: Sitzungen, Kontofreigabe, Konflikt, Offline-Replay, Löschung, Rechteentzug und Haushaltstrennung.
 - **ISOLATION:** Vor jedem Szenario startet der Orchestrator einen frischen loopback-only Backendprozess mit `DB_PATH=:memory:` und prüft, dass der Testport frei ist. `persistentDataTouched: false` und `appDataReset: false` sind Bestandteil des maschinenlesbaren Berichts; `pm clear`, Wipe, Cloud-Zugangsdaten und produktive Pfade werden nicht verwendet.
 - **FIX:** Die Rechteentzugsprüfung unterscheidet die immer sichtbare Bereichsüberschrift vom geschützten Haushaltsdatensatz und bestätigt nach der Aktualisierung, dass `Synthetic two-user household` nicht mehr sichtbar ist.
-- **VERIFIKATION:** Syntaxprüfungen und Android-/Harness-Tests **7/7 PASS**; zentrale Regression `node scripts/run-full-regression.cjs` **1058/1058 PASS**. Keine App-, AVD- oder Datenbankdaten wurden gelöscht.
+- **VERIFIKATION:** Syntaxprüfungen und Android-/Harness-Tests **7/7 PASS**; zentrale Regression `node scripts/run-full-regression.cjs` **1059/1059 PASS**. Keine App-, AVD- oder Datenbankdaten wurden gelöscht.
 - **AKTUELLER MATRIX-STATUS:** Phase 2 (Cloud/Offline/Synchronisierung) und Phase 3 (persönlicher/gemeinsamer Haushalt) haben damit den sichtbaren synthetischen Zwei-AVD-Nachweis **PASS**. iOS unter Windows, reale Geräte, Kamera und echte Audioquelle sind **NOT_RUN**; Cloud-Default, Deployment und Produktivbetrieb bleiben ausgeschlossen.

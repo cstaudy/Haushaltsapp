@@ -53,12 +53,28 @@ aktualisierten Aufnahme, Baseline und dokumentierten Abnahme erfolgen.
 - Echte iPhone-/Safari-Geräteausführung und Apple-Toolchain unter Windows:
   **NOT_RUN**.
 
+## Massgeblicher aktueller Nachtrag 02.12.2026 - aktuelle Produktgalerie
+
+- **PASS:** `scripts/capture-current-product-gallery.cjs` bedient die echte
+  Expo-PWA aus `mobile/dist` in einer isolierten Edge-Instanz mit COOP/COEP,
+  temporärem Browserprofil und der synthetischen Fixture
+  `synthetic-multimonth-household-v1`. Der Lauf erzeugte **10 aktuelle
+  Aufnahmen**, ohne Browserdialoge oder JavaScript-/Konsolenfehler.
+- **PASS:** Die Galerie deckt Start, Finanzen, Erfassung, Planung, Mehr und
+  Darstellung ab, jeweils mit Desktop-/Smartphonezuständen sowie Hell-/Dunkel-
+  varianten. Manifest, Viewport, Fixture, Quellcommit und SHA-256 stehen in
+  `docs/ui-screenshots/current-product-gallery-2026-12-02.json`; die sichtbare
+  Galerie liegt in `current-product-gallery-2026-12-02.html`.
+- **VERIFIKATION:** Der Galerievertrag prüft **10/10** Bilder, PNG-Signaturen,
+  Viewports, Pfadsicherheit und Hashes. iOS bleibt unter Windows ausdrücklich
+  `NOT_RUN`; Android-Aufnahmen bleiben separat als AVD-Nachweise dokumentiert.
+
 ## Massgeblicher aktueller Nachtrag 02.12.2026 - unabhängige Native-Zwei-AVD-Abnahme
 
 - **FIX:** `scripts/run-two-avd-native-ui-isolated.cjs` führt jedes Szenario gegen einen frisch gestarteten loopback-only Backendprozess mit `DB_PATH=:memory:` aus. Vor jedem Start wird geprüft, dass der Testport frei ist. Auf den AVDs werden ausschließlich `am force-stop` und `am start` eingesetzt; es gibt kein `pm clear`, kein Wipe und keine automatische Löschung bestehender App-, AVD- oder Datenbankdaten.
 - **FIX:** Der Rechteentzug prüft den geschützten synthetischen Haushaltsnamen. Die stets sichtbare Bereichsüberschrift `Gemeinsamer Haushalt (Test)` ist kein Beleg für eine noch vorhandene Haushaltsberechtigung.
 - **PASS:** Der vollständige unabhängige Native-UI-Lauf besteht mit **8/8 PASS, 0 FAIL, 0 NOT_RUN, 0 BLOCKED**. Owner-/Member-Sitzung, Kontofreigabe, Versionskonflikt, Offline-Replay, Löschsynchronisierung, Rechteentzug und Haushaltstrennung wurden sichtbar auf den beiden AVDs ausgeführt.
-- **VERIFIKATION:** Die isolierte Ausgabe weist `syntheticOnly: true`, `persistentDataTouched: false`, `appDataReset: false` und `backendStorage: :memory: fresh process per scenario` aus. Syntaxprüfungen bestehen; Android-/Harness-Tests **7/7 PASS**; zentrale Regression `node scripts/run-full-regression.cjs` **1058/1058 PASS**.
+- **VERIFIKATION:** Die isolierte Ausgabe weist `syntheticOnly: true`, `persistentDataTouched: false`, `appDataReset: false` und `backendStorage: :memory: fresh process per scenario` aus. Syntaxprüfungen bestehen; Android-/Harness-Tests **7/7 PASS**; zentrale Regression `node scripts/run-full-regression.cjs` **1059/1059 PASS**.
 - **ABGRENZUNG:** Die Abnahme verwendet ausschließlich synthetische Testdaten und den lokalen Testserver. iOS unter Windows, reale Geräte, Kamera und echte Audioquelle bleiben **NOT_RUN**; Cloud-Default, Deployment und Produktivmigration bleiben deaktiviert.
 
 ## Massgeblicher aktueller Nachtrag 01.12.2026 - Web-PWA-Transaktionen und Demohaushalt
