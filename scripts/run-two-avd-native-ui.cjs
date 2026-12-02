@@ -61,6 +61,12 @@ class UiDriver {
     const wanted = String(selector);
     return (await this.nodes()).find(node => boundsCenter(node.bounds) && (node['resource-id'] === wanted || node['content-desc'] === wanted || node.text === wanted || node['resource-id']?.endsWith(`:id/${wanted}`) || node['resource-id']?.endsWith(`/${wanted}`)));
   }
+  async findCaseInsensitive(selector) {
+    const wanted = String(selector).trim().toLocaleLowerCase('de-DE');
+    return (await this.nodes()).find(node => boundsCenter(node.bounds) && [node.text, node['content-desc'], node['resource-id']]
+      .filter(Boolean)
+      .some(value => String(value).trim().toLocaleLowerCase('de-DE') === wanted));
+  }
   async dismissExpiredSessionAlert() {
     if (!(await this.find('Sitzung ungültig oder abgelaufen'))) return true;
     const node = await this.find('OK');
@@ -138,6 +144,17 @@ class UiDriver {
     }
     return null;
   }
+  async waitForAny(selectors, timeout = timeoutMs) {
+    const end = Date.now() + timeout;
+    while (Date.now() < end) {
+      for (const selector of selectors) {
+        const node = await this.find(selector);
+        if (node) return node;
+      }
+      await sleep(250);
+    }
+    return null;
+  }
   async tap(selector, expected = `Selektor ${selector} wird sichtbar und aktiviert`) {
     let node = await this.waitFor(selector);
     if (!node) {
@@ -157,6 +174,14 @@ class UiDriver {
   }
   async input(selector, value) {
     if (!(await this.tap(selector, `Eingabefeld ${selector} wird erreichbar`))) return false;
+    const currentNode = await this.find(selector);
+    if (currentNode?.text) {
+      shell(this.device, 'input', 'keyevent', 'KEYCODE_MOVE_END');
+      for (let index = 0; index < currentNode.text.length; index += 1) {
+        shell(this.device, 'input', 'keyevent', 'KEYCODE_DEL');
+      }
+      await sleep(Math.min(500, Math.max(150, settleMs)));
+    }
     const expectedValue = String(value);
     const result = shell(this.device, 'input', 'text', expectedValue.replace(/ /g, '%s'));
     await sleep(Math.min(1200, Math.max(250, settleMs)));
@@ -185,7 +210,12 @@ class UiDriver {
     return !node;
   }
   async confirm(button, expected = `Bestätigungsdialog mit ${button} bestätigen`) {
-    const node = await this.waitFor(button);
+    let node = await this.find(button);
+    const end = Date.now() + timeoutMs;
+    while (!node && Date.now() < end) {
+      node = await this.findCaseInsensitive(button);
+      if (!node) await sleep(250);
+    }
     if (!node) {
       this.record('confirm', expected, `Bestätigung nicht gefunden: ${button}`, 'NOT_RUN', {selector: button});
       return false;
@@ -277,7 +307,7 @@ async function selectSyntheticHousehold(driver) {
             if (!(await driver.tap('shared-action-daten-aktualisieren', 'Haushaltsdaten nach transientem Ladefehler aktualisieren'))) return false;
           }
         }
-        const formVisible = Boolean(await driver.waitFor('shared-input-geschaft-beschreibung', Math.min(timeoutMs, 12000)));
+        const formVisible = Boolean(await driver.waitFor('shared-input-geschaft-beschreibung', Math.min(timeoutMs, 30000)));
         if (!formVisible) driver.record('wait', 'Haushaltsbuchungsformular nach Haushaltsauswahl sichtbar', 'Buchungsformular nicht sichtbar', 'NOT_RUN', {selector: 'shared-input-geschaft-beschreibung'});
         return formVisible;
       }
@@ -308,12 +338,14 @@ async function openShared(driver) {
   if (!(await driver.dismissExpiredSessionAlert())) return false;
   if (!(await driver.dismissAlertMessage('Keine vorgemerkten Buchungen.', 'Informationshinweis zum leeren Offline-Auftrag schließen'))) return false;
   await driver.scrollToTop();
-  for (const selector of ['shared-action-synthetisch-als-testperson-1-anmelden', 'shared-action-synthetisch-als-testperson-2-anmelden', 'shared-action-synthetisch-anmelden-lokaler-test', 'shared-action-daten-aktualisieren']) {
-    if (await driver.find(selector)) return true;
+  const sharedReadySelectors = ['shared-action-synthetisch-als-testperson-1-anmelden', 'shared-action-synthetisch-als-testperson-2-anmelden', 'shared-action-synthetisch-anmelden-lokaler-test', 'shared-action-daten-aktualisieren'];
+  if (await driver.waitForAny(sharedReadySelectors, Math.min(timeoutMs, 5000))) return true;
+  if (await driver.find('scope-shared') && await driver.tap('scope-shared', 'Gemeinsamen Finanzbereich öffnen')) {
+    return Boolean(await driver.waitForAny(sharedReadySelectors));
   }
-  if (await driver.find('scope-shared') && await driver.tap('scope-shared', 'Gemeinsamen Finanzbereich öffnen')) return true;
   if (!(await driver.tap('Mehr', 'Hauptnavigation Mehr öffnen'))) return false;
-  return driver.tap('Gemeinsamer Haushalt', 'Gemeinsamen Haushalt öffnen');
+  if (!(await driver.tap('Gemeinsamer Haushalt', 'Gemeinsamen Haushalt öffnen'))) return false;
+  return Boolean(await driver.waitForAny(sharedReadySelectors));
 }
 async function establishSession(driver, person) {
   if (!(await openShared(driver))) return false;

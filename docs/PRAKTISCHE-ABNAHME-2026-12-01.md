@@ -953,3 +953,41 @@ npm Audit **0 vulnerabilities** und Secret-Pattern-Scan **0 Hochrisiko-Treffer**
   keine echten Daten verwendet. Die praktische Planungsabnahme auf Geräten
   sowie der vollständige Zwei-AVD-Lauf bleiben offen; iOS unter Windows bleibt
   **NOT_RUN**.
+
+## Massgeblicher aktueller Nachtrag 02.12.2026 - x86_64-AVD und Native-UI-Harness
+
+- **FIX:** Der lokale Android-Debug-Build wurde passend zu den beiden laufenden
+  x86_64-AVDs mit
+  `gradlew.bat assembleDebug -PnewArchEnabled=false -PreactNativeArchitectures=x86_64`
+  erfolgreich erstellt. Die APK enthält `lib/x86_64/libreactnative.so` und hat
+  SHA-256
+  `51AFA7EB320353F66EC9D4F65DA605EF2B7A636FF3C09E0F43A4B19EDF4E9CEF`.
+  Beide AVDs (`emulator-5554`, `emulator-5556`) meldeten `device`, die echte
+  App war installiert und `Meine Finanzen`, `Mehr` und `Start` waren sichtbar;
+  keine System-UI-ANR wurde beobachtet.
+- **FIX:** Der nicht-produktive Native-UI-Runner leert synthetische Eingabefelder
+  vor `adb input text`, wartet nach der Haushaltsauswahl bis zu 30 Sekunden auf
+  das dynamische Formular, wartet nach der Navigation auf belastbare Shared-
+  Selektoren und erkennt native Bestätigungsbuttons unabhängig von der
+  Android-Großschreibung (`LÖSCHEN`, `ENTFERNEN`, `VERLASSEN`).
+- **PASS:** Der aktuelle gezielte Konto-/Berechtigungsfluss besteht mit **1/1
+  PASS**, der Owner-Session-Smoke mit **1/1 PASS**. Im vollständigen Lauf
+  wurden `member-session`, `shared-account-permission` und `offline-replay`
+  sichtbar bestanden; die Dialogbestätigungen für Löschen und Rechteentzug
+  wurden ebenfalls sichtbar ausgeführt.
+- **AKTUELLER GESAMTSTATUS:** Der vollständige Lauf meldete **3 PASS, 1 FAIL,
+  4 NOT_RUN, 0 BLOCKED**. `concurrent-conflict` scheiterte am nachgelagerten
+  Bearbeitungsfeld, `delete-sync` und `revoke-access` erreichten die zweite
+  Geräteprüfung nicht, und `household-separation` konnte nach dem veränderten
+  Mitgliedszustand nicht mehr starten. Der Lauf ist deshalb ausdrücklich kein
+  8/8-PASS.
+- **OFFENE BLOCKADE:** Die Szenarien laufen derzeit in einer gemeinsamen
+  In-Memory-Testsession. Rechteentzug, Haushaltstrennung und UI-Unterpanel-
+  Zustand beeinflussen dadurch nachfolgende Szenarien; ein automatisches
+  Zurücksetzen oder Löschen bestehender Testobjekte wurde nicht eingeführt.
+  Der vollständige unabhängige Zwei-AVD-Nachweis bleibt damit **NOT_RUN**.
+- **VERIFIKATION:** `node --check scripts/run-two-avd-native-ui.cjs`, die
+  gezielten Android-/Harness-Tests **6/6 PASS** und
+  `node scripts/run-full-regression.cjs` **1057/1057 PASS**. Es wurden keine
+  App-, AVD- oder Datenbankdaten gelöscht; iOS unter Windows bleibt
+  **NOT_RUN**.

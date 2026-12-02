@@ -1238,3 +1238,35 @@ jüngsten Nachträge darüber.
   erfolgreich.
 - **ABGRENZUNG:** Die fachliche Geräteabnahme der Planungsformulare und der
   vollständige Zwei-AVD-Lauf bleiben wegen `emulator-5556` offen.
+
+## Massgeblicher aktueller Nachtrag 02.12.2026 - x86_64-AVD und Native-UI-Harness
+
+- **FIX:** Der Android-Debug-Build für die beiden lokalen x86_64-AVDs wurde mit
+  `gradlew.bat assembleDebug -PnewArchEnabled=false -PreactNativeArchitectures=x86_64`
+  erfolgreich erstellt. Die APK enthält `lib/x86_64/libreactnative.so`;
+  SHA-256:
+  `51AFA7EB320353F66EC9D4F65DA605EF2B7A636FF3C09E0F43A4B19EDF4E9CEF`.
+  Beide Geräte waren als `device` verbunden, die echte App lief und zeigte
+  `Meine Finanzen`, `Mehr` und `Start`; keine System-UI-ANR wurde beobachtet.
+- **FIX:** Der Native-UI-Runner leert synthetische Textfelder vor der ADB-
+  Eingabe, wartet auf langsam nachladende Haushaltsformulare und Shared-
+  Navigation und erkennt native Bestätigungsbuttons case-insensitiv. Die
+  Änderungen bleiben auf den test-only Runner beschränkt.
+- **PASS:** Gezielt bestehen Konto-/Berechtigungsfluss und Owner-Session mit
+  jeweils **1/1 PASS**. Im vollständigen Lauf bestanden `member-session`,
+  `shared-account-permission` und `offline-replay`; die sichtbaren nativen
+  Dialogbestätigungen für Löschen und Rechteentzug wurden ausgeführt.
+- **AKTUELLER GESAMTSTATUS:** Der vollständige Native-UI-Lauf meldete
+  **3 PASS, 1 FAIL, 4 NOT_RUN, 0 BLOCKED**. `concurrent-conflict`,
+  `delete-sync`, `revoke-access` und `household-separation` liefern wegen
+  fehlender unabhängiger Szenario-Isolation noch keinen belastbaren Abschluss;
+  der Lauf gilt nicht als 8/8-PASS.
+- **OFFENE BLOCKADE:** Der Runner verwendet weiterhin eine gemeinsame
+  synthetische In-Memory-Testsession. Nach Rechteentzug oder Unterpanel-
+  Änderungen sind nachfolgende Szenarien fachlich beeinflusst. Es wurde kein
+  automatisches Zurücksetzen und keine automatische Löschung bestehender
+  Testobjekte eingeführt. Der unabhängige Zwei-AVD-Nachweis bleibt
+  **NOT_RUN**; iOS unter Windows bleibt **NOT_RUN**.
+- **VERIFIKATION:** Node-Syntaxprüfung, gezielte Android-/Harness-Tests
+  **6/6 PASS** und zentrale Regression **1057/1057 PASS**; keine App-, AVD-
+  oder Datenbankdaten wurden gelöscht.
