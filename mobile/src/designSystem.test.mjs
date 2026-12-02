@@ -38,6 +38,7 @@ test('Alle Akzentfarben bleiben in Hell- und Dunkelmodus kontrastreich', () => {
       assert.ok(contrast(palette.onPrimary, palette.primary) >= 4.5, `${accent}/${mode}: Primärfläche`);
       assert.ok(contrast(palette.text, palette.background) >= 4.5, `${accent}/${mode}: Haupttext`);
       assert.ok(contrast(palette.primaryStrong, palette.soft) >= 4.5, `${accent}/${mode}: Auswahltext`);
+      assert.ok(contrast(palette.text, palette.tint) >= 4.5, `${accent}/${mode}: getönte Oberfläche`);
     }
   }
 });

@@ -21,6 +21,13 @@ const ACCENTS = Object.freeze({
   coral: Object.freeze({ primary: '#B45545', primaryStrong: '#82372C', soft: '#FBE1DB', tint: '#FFF3F0' }),
 });
 
+const DARK_TINTS = Object.freeze({
+  teal: '#20352D',
+  blue: '#1D2E42',
+  violet: '#2D263F',
+  coral: '#402723',
+});
+
 const PALETTES = Object.freeze({
   light: Object.freeze({
     background: '#FFFFFF', surface: '#F4F6F5', surfaceRaised: '#FFFFFF', text: '#17343A', muted: '#5E7066',
@@ -37,7 +44,9 @@ const PALETTES = Object.freeze({
 export function resolvePalette(mode = 'system', systemScheme = 'light', accent = 'teal') {
   const effectiveMode = mode === 'system' ? (systemScheme === 'dark' ? 'dark' : 'light') : mode;
   const base = PALETTES[effectiveMode] || PALETTES.light;
-  const accentTokens = ACCENTS[accent] || ACCENTS.teal;
+  const accentTokens = effectiveMode === 'dark'
+    ? { ...(ACCENTS[accent] || ACCENTS.teal), tint: DARK_TINTS[accent] || DARK_TINTS.teal }
+    : (ACCENTS[accent] || ACCENTS.teal);
   return Object.freeze({ ...base, ...accentTokens, mode: effectiveMode, accent });
 }
 
