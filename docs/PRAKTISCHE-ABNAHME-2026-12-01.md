@@ -7,7 +7,7 @@ bleiben ausgeschlossen.
 
 ## Aktuelle Gates
 
-- `node scripts/run-full-regression.cjs`: **1060/1060 PASS** inklusive des visuellen Gates (Root CJS 645, Root ESM 12, Mobile CJS 21, Mobile ESM 296, Backend 86).
+- `node scripts/run-full-regression.cjs`: **1061/1061 PASS** inklusive des visuellen Gates (Root CJS 646, Root ESM 12, Mobile CJS 21, Mobile ESM 296, Backend 86).
 - `node scripts/browser-practical-test.cjs` mit dem vorhandenen lokalen Playwright-Runner: **2/2 PASS**.
 - `node scripts/android-ui-scenarios.test.cjs`: **4/4 PASS**.
 - `node --test scripts/mobile-ui-structure.test.cjs`: **21/21 PASS**.
@@ -95,6 +95,21 @@ aktualisierten Aufnahme, Baseline und dokumentierten Abnahme erfolgen.
   `scripts/actual-pwa.test.cjs` besteht **1/1**. Die aktuelle PWA-Galerie
   bleibt an synthetische Fixtures und den Web-Nachweis gebunden. iOS unter
   Windows und reale Smartphone-/Apple-Installationen bleiben **NOT_RUN**.
+
+## Massgeblicher aktueller Nachtrag 02.12.2026 - Responsive Finanzkennzahlen
+
+- **FIX:** Auf Smartphone-Breiten bis 420px verwendet `HomeOverview` eine
+  kompakte, weiterhin einzeilige Kennzahlendarstellung. Dadurch wird der
+  österreichische Eurobetrag in der Kontostand-Karte nicht mehr als
+  `€ 1.200,...` abgeschnitten.
+- **PASS:** Die echte Expo-PWA wurde nach dem Fix neu exportiert und mit
+  `GIT_COMMIT=36362b3` in einer isolierten Edge-Instanz erneut aufgenommen:
+  **10/10** Galerieaufnahmen, **0** Dialoge, **0** Browser-/JavaScriptfehler.
+  Die Smartphone-Aufnahme zeigt `€ 1.200,00` vollständig.
+- **VERIFIKATION:** `scripts/mobile-ui-structure.test.cjs` besteht **23/23**;
+  der zentrale Gate-Lauf `node scripts/run-full-regression.cjs` besteht mit
+  **1061/1061 PASS**. Die Änderung ist auf die Darstellung begrenzt und
+  verändert keine Finanzberechnung oder Sicherheitsregel.
 
 ## Massgeblicher aktueller Nachtrag 01.12.2026 - Web-PWA-Transaktionen und Demohaushalt
 

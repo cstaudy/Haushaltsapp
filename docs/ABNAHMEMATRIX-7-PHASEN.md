@@ -1311,3 +1311,17 @@ jüngsten Nachträge darüber.
   Verpackungstest **1/1 PASS**. iOS/Apple-Toolchain, echte Smartphone-
   Installation und produktive Release-Signierung bleiben **NOT_RUN** bzw.
   geschützt offen.
+
+## Massgeblicher aktueller Nachtrag 02.12.2026 - Responsive Finanzkennzahlen
+
+- **FIX:** Die drei Startseiten-Kennzahlen reduzieren auf Smartphone-Breiten
+  bis 420px ihre Schriftbreite kontrolliert, bleiben einzeilig und zeigen
+  lange österreichische Eurobeträge vollständig. Der zuvor sichtbare Wert
+  `€ 1.200,...` ist damit behoben.
+- **PASS:** Der echte PWA-Produktlauf wurde nach dem Fix mit synthetischer
+  Fixture und Quellcommit `36362b3` in Edge wiederholt: **10/10** aktuelle
+  Aufnahmen, keine Dialoge und keine Browser-/JavaScriptfehler. Die korrigierte
+  Smartphone-Ansicht ist im aktuellen Galerie-Manifest verknüpft.
+- **VERIFIKATION:** Mobile-UI-Strukturtests **23/23 PASS**, Galerievertrag
+  **3/3 PASS**, zentrale Regression **1061/1061 PASS**. Keine fachliche
+  Finanzlogik oder Sicherheitsgrenze wurde geändert.

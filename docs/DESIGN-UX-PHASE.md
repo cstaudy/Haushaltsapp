@@ -55,3 +55,15 @@ Die Aufnahmen sind ein Vorbereitungsgate, keine pauschale Abnahme aller Produkta
 Die Auftraggeberfreigabe für die kombinierte Richtung A+B+C liegt vor. Die Übertragung in die echte App ist deshalb freigegeben und wurde mit dem gemeinsamen Tokenmodul `mobile/src/designSystem.mjs` sowie der fünfteiligen Hauptnavigation begonnen. Die Regeln dieses Dokuments bleiben für alle weiteren Panels verbindlich: synthetische Fixtures, klare Bestätigungen, verständliche Fehler, Touch-Ziele, Kontrast, Privat-/Gemeinsam-Kennzeichnung und ehrliche NOT_RUN-/BLOCKED-Dokumentation.
 
 Die Designvorschau bleibt Referenz und wird nicht als Produktnachweis gezählt. Neue Produkt-Screenshots werden erst nach einem erfolgreichen Browser-/Android-Realbedienungslauf in die Galerie aufgenommen.
+
+## Aktueller UX-Nachweis 02.12.2026
+
+Die echte Expo-PWA wurde nach einem konkreten responsiven Darstellungsfix mit
+der synthetischen Fixture `synthetic-multimonth-household-v1` erneut in Edge
+bedient. Das Maschinenmanifest `docs/ui-screenshots/current-product-gallery-2026-12-02.json`
+verknüpft **10/10** Aufnahmen mit Viewport, Modus, Fixture, Quellcommit
+`36362b3` und SHA-256; der Lauf meldete 0 Dialoge und 0 Browser-/JavaScript-
+Fehler. Auf der Smartphone-Ansicht bleibt der Betrag `€ 1.200,00` vollständig
+lesbar. Dies ist ein aktueller Browser-/Responsive-Nachweis, aber keine
+vollständige iOS-, Kamera-, Audio- oder manuelle Screenreader-Abnahme; diese
+Status bleiben unter Windows **NOT_RUN**.
