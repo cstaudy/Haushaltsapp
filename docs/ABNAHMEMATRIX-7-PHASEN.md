@@ -1325,3 +1325,17 @@ jüngsten Nachträge darüber.
 - **VERIFIKATION:** Mobile-UI-Strukturtests **23/23 PASS**, Galerievertrag
   **3/3 PASS**, zentrale Regression **1061/1061 PASS**. Keine fachliche
   Finanzlogik oder Sicherheitsgrenze wurde geändert.
+
+## Massgeblicher aktueller Nachtrag 02.12.2026 - Dark-Mode-Kontrast
+
+- **FIX:** Getönte Flächen der dunklen Palette verwenden jetzt akzentbezogene
+  dunkle Oberflächen. Haupttext bleibt auf Bereichsschalter und Infoflächen
+  lesbar; die bestehenden Auswahl- und Primärflächen behalten ihre
+  kontrastgesicherten Rollen.
+- **PASS:** Der echte PWA-Produktlauf mit Quellcommit `6e985ba` erzeugte nach
+  dem Fix **10/10** aktuelle synthetische Aufnahmen ohne Dialoge oder
+  Browser-/JavaScriptfehler. Die aktualisierte Smartphone-Dunkelansicht ist
+  im Manifest mit SHA-256 dokumentiert.
+- **VERIFIKATION:** Der Kontrasttest deckt alle vier Akzentfarben in Hell- und
+  Dunkelmodus ab; zentrale Regression **1061/1061 PASS**. Keine Finanzlogik,
+  Benutzertrennung oder Sicherheitsregel wurde verändert.

@@ -111,6 +111,20 @@ aktualisierten Aufnahme, Baseline und dokumentierten Abnahme erfolgen.
   **1061/1061 PASS**. Die Änderung ist auf die Darstellung begrenzt und
   verändert keine Finanzberechnung oder Sicherheitsregel.
 
+## Massgeblicher aktueller Nachtrag 02.12.2026 - Dark-Mode-Kontrast
+
+- **FIX:** Die dunkle Farbpalette verwendet für getönte Oberflächen jetzt
+  akzentbezogene dunkle Tint-Flächen. Heller Haupttext auf dem Bereichsschalter
+  und den Informationsflächen bleibt damit kontrastreich; die hellen
+  Auswahlflächen und die Primärkarte behalten ihre eigene Textrolle.
+- **PASS:** Die echte Expo-PWA wurde mit Quellcommit `6e985ba` erneut in Edge
+  bedient. Die Galerie umfasst **10/10** Aufnahmen ohne Dialoge oder
+  Browser-/JavaScriptfehler; die aktualisierte Smartphone-Dunkelaufnahme zeigt
+  den Bereichsschalter lesbar.
+- **VERIFIKATION:** `mobile/src/designSystem.test.mjs` prüft die Tint-Kontraste
+  für alle vier Akzentfarben in Hell- und Dunkelmodus. Die zentrale Regression
+  bleibt bei **1061/1061 PASS**.
+
 ## Massgeblicher aktueller Nachtrag 01.12.2026 - Web-PWA-Transaktionen und Demohaushalt
 
 - **FIX:** Der lokale SQLite-Transaktionsadapter verwendet im Browser

@@ -67,3 +67,13 @@ Fehler. Auf der Smartphone-Ansicht bleibt der Betrag `€ 1.200,00` vollständig
 lesbar. Dies ist ein aktueller Browser-/Responsive-Nachweis, aber keine
 vollständige iOS-, Kamera-, Audio- oder manuelle Screenreader-Abnahme; diese
 Status bleiben unter Windows **NOT_RUN**.
+
+## Aktueller Kontrastnachweis 02.12.2026
+
+Die Dunkelpalette verwendet für getönte Oberflächen akzentbezogene dunkle
+Tint-Flächen. Der Kontrasttest prüft alle vier Akzentfarben in Hell- und
+Dunkelmodus; die echte PWA-Galerie wurde mit Quellcommit `6e985ba` erneut
+aufgenommen (**10/10**, 0 Dialoge, 0 Browser-/JavaScriptfehler). Der
+Smartphone-Bereichsschalter bleibt dadurch im Dunkelmodus lesbar. Die
+vollständige manuelle Screenreader-, iOS-, Kamera- und Audioabnahme bleibt
+unter Windows **NOT_RUN**.
