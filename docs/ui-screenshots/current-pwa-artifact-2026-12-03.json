@@ -1,8 +1,8 @@
 {
   "schema": "haushaltsapp.current-pwa-artifact.v1",
-  "generatedAt": "2026-12-03T18:16:44.586Z",
+  "generatedAt": "2026-12-03T18:21:48.114Z",
   "source": "mobile/dist actual Expo PWA",
-  "commit": "c46d43c",
+  "commit": "fcbcab0",
   "buildVersion": "0bc3b3864b1ad680",
   "allowlistedAssetCount": 9,
   "runtimeVerified": true,
@@ -50,8 +50,8 @@
     },
     {
       "file": "pwa-bootstrap.js",
-      "bytes": 885,
-      "sha256": "56BE3870AEA38A3F670F28B1D4AF532015A81EF1F3352E456696A35A51C23AE2"
+      "bytes": 926,
+      "sha256": "811F510DDD32980BD0976A9B03A6AA603CB13CBA3DC182579090899D07A90254"
     },
     {
       "file": "service-worker.js",

@@ -39,6 +39,7 @@ assert.doesNotMatch(worker, /fetch\([^)]*backup|authorization|session/i);
 const bootstrap = read(path.join(web, 'pwa-bootstrap.js'));
 new vm.Script(bootstrap, { filename: 'mobile/web/pwa-bootstrap.js' });
 assert.match(bootstrap, /serviceWorker\.register\('\.\/service-worker\.js'/);
+assert.match(bootstrap, /updateViaCache:\s*['"]none['"]/);
 assert.match(bootstrap, /navigator\.storage\.persist/);
 
 const index = read(path.join(dist, 'index.html'));
