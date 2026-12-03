@@ -77,7 +77,7 @@ aktualisierten Aufnahme, Baseline und dokumentierten Abnahme erfolgen.
   besteht **1/1 PASS** und prüft 52 PNGs, Pfade, Abmessungen, SHA-256-Hashes,
   Fixture, Commitformat und Secretmuster. Der Test ist in der zentralen
   Root-CJS-Regression enthalten; der aktuelle Gesamtgate besteht mit
-  **1067/1067 PASS** (652/652 Root CJS, 12/12 Root ESM, 21/21 Mobile CJS,
+  **1068/1068 PASS** (653/653 Root CJS, 12/12 Root ESM, 21/21 Mobile CJS,
   296/296 Mobile ESM, 86/86 Backend).
 - **ACCESSIBILITY:** Der aktualisierte PWA-Smoke-Test bei `390x844` bestätigt
   **148 sichtbare Controls, 0 unbenannte Controls, 0 Fokusfehler, 11
@@ -1141,6 +1141,10 @@ npm Audit **0 vulnerabilities** und Secret-Pattern-Scan **0 Hochrisiko-Treffer**
 - **UPDATE:** Die Service-Worker-Registrierung verwendet `updateViaCache: 'none'`;
   damit wird der Update-Check nicht durch einen alten HTTP-Cache verdeckt. Das
   Verhalten ist im aktuellen PWA-Packaging-Test vertraglich abgesichert.
+- **PRAXIS:** Der separate Lauf `scripts/pwa-update-practical-test.cjs` besteht
+  in einem frischen Edge-Profil mit **2/2 PASS**. Registrierung, aktiver
+  versionierter Shell-Cache, Allowlist, Reload und Fehlerfreiheit wurden gegen
+  `mobile/dist` geprüft; das temporäre Profil wird danach entfernt.
 - **ABGRENZUNG:** Das ist ein lokales synthetisches Artefakt, keine produktive
   Signierung, Veröffentlichung oder iPhone-Installation. iOS und echte
   Geräte bleiben **NOT_RUN**.

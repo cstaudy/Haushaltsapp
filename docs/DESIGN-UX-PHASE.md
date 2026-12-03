@@ -129,7 +129,7 @@ ersetzen keine iOS-Ausführung. iOS, reale Smartphones, Kamera, Audio und die
 manuelle Screenreader-Abnahme bleiben unter Windows **NOT_RUN**.
 
 Der anschließende Gesamtgate `node scripts/run-full-regression.cjs` besteht mit
-**1067/1067 PASS**; Galerie-, Accessibility- und PWA-Artefaktvertragstest sind in Root
+**1068/1068 PASS**; Galerie-, Accessibility- und PWA-Artefaktvertragstest sind in Root
 CJS enthalten.
 
 Der ergänzende Accessibility-Lauf deckt dieselben 23 echten PWA-Routen bei
@@ -148,6 +148,8 @@ ohne Abhängigkeit von `mobile/dist`; der direkte Laufzeitabgleich gegen den
 lokalen Export erfolgt mit `PWA_ARTIFACT_REQUIRE_DIST=1`. Dabei wird zusätzlich
 geprüft, dass keine Backup-, Session- oder Autorisierungsdaten gecacht werden.
 Die Registrierung erzwingt mit `updateViaCache: 'none'` einen frischen
-Service-Worker-Updatecheck.
+Der praktische Installations-/Update-Smoke-Test besteht mit `2/2 PASS` in einem
+frischen Edge-Profil und prüft den aktiven Service Worker, den Allowlist-Cache
+und einen Reload ohne Browser-/JavaScriptfehler.
 Der Nachweis ist lokal und synthetisch; produktive Signierung, Veröffentlichung
 und iPhone-Ausführung bleiben ausgeschlossen bzw. **NOT_RUN**.
