@@ -39,9 +39,24 @@ function safeFile(relative) {
   return resolved;
 }
 
-function startServer() {
+function startServer(workerSource, getWorkerVersion) {
+  const requestedPaths = [];
   const server = http.createServer((request, response) => {
     const pathname = new URL(request.url || '/', 'http://localhost').pathname;
+    requestedPaths.push(pathname);
+    if (pathname === '/service-worker.js') {
+      const body = workerSource.replace(
+        /const VERSION = '[^']+';/,
+        `const VERSION = '${getWorkerVersion()}';`,
+      );
+      response.writeHead(200, {
+        'cache-control': 'no-store',
+        'content-type': 'text/javascript; charset=utf-8',
+        'x-content-type-options': 'nosniff',
+      });
+      response.end(body);
+      return;
+    }
     const file = safeFile(pathname === '/' ? '/index.html' : pathname);
     if (!file || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
       response.writeHead(404, {'content-type': 'text/plain; charset=utf-8'});
@@ -57,6 +72,7 @@ function startServer() {
   });
   return new Promise((resolve, reject) => {
     server.once('error', reject);
+    server.requestedPaths = requestedPaths;
     server.listen(0, 'localhost', () => resolve(server));
   });
 }
@@ -77,7 +93,9 @@ async function main() {
   const allowlistSource = worker.match(/const ASSET_ALLOWLIST = new Set\((\[[\s\S]*?\])\);/);
   assert.ok(version && allowlistSource, 'Version oder PWA-Allowlist fehlt');
   const allowlist = new Set(JSON.parse(allowlistSource[1]));
-  const server = await startServer();
+  let servedVersion = version;
+  const rotatedVersion = 'haushaltsplaner-pwa-1111111111111111';
+  const server = await startServer(worker, () => servedVersion);
   const port = server.address().port;
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'haushaltsapp-pwa-update-'));
   const browser = await chromium.launch({executablePath: edge, headless: true});
@@ -114,9 +132,66 @@ async function main() {
     assert.deepEqual(errors, [], `PWA meldete Browser-/JavaScriptfehler: ${errors.join(' | ')}`);
     await page.reload({waitUntil: 'networkidle'});
     await page.waitForFunction(() => Boolean(navigator.serviceWorker?.controller), null, {timeout: 15000});
-    const cachedAssets = [...new Set(state.entries.map(entry => new URL(entry.url).pathname.replace(/^\/+/, '')))].sort();
+    servedVersion = rotatedVersion;
+    const updateActivated = await page.evaluate(async () => {
+      const registration = await navigator.serviceWorker.ready;
+      const activation = new Promise(resolve => {
+        let finished = false;
+        const finish = value => {
+          if (finished) return;
+          finished = true;
+          clearInterval(timer);
+          resolve(value);
+        };
+        const timer = setInterval(() => {
+          if (!registration.installing && !registration.waiting && registration.active?.state === 'activated') finish(true);
+        }, 50);
+        navigator.serviceWorker.addEventListener('controllerchange', () => finish(true), {once: true});
+        setTimeout(() => finish(false), 30000);
+      });
+      await registration.update();
+      return activation;
+    });
+    assert.equal(updateActivated, true, 'Service-Worker-Versionrotation wurde nicht aktiviert');
+    await page.waitForFunction(({oldCache, newCache}) => Promise.all([
+      caches.keys(),
+      navigator.serviceWorker.ready,
+    ]).then(([keys, registration]) => keys.includes(newCache) && !keys.includes(oldCache) && !registration.installing && !registration.waiting && registration.active?.state === 'activated'), {
+      oldCache: `${version}-shell`,
+      newCache: `${rotatedVersion}-shell`,
+    }, {timeout: 30000});
+    await page.waitForTimeout(1000);
+    const rotatedState = await page.evaluate(async () => {
+      const registration = await navigator.serviceWorker.ready;
+      const cacheNames = await caches.keys();
+      const entries = [];
+      for (const name of cacheNames) {
+        for (const request of await (await caches.open(name)).keys()) entries.push({name, url: request.url});
+      }
+      return {scriptUrl: registration.active?.scriptURL || '', cacheNames, entries};
+    });
+    const registrationState = await page.evaluate(async () => {
+      const registration = await navigator.serviceWorker.getRegistration();
+      return {
+        active: registration?.active?.state || null,
+        activeScript: registration?.active?.scriptURL || null,
+        installing: registration?.installing?.state || null,
+        installingScript: registration?.installing?.scriptURL || null,
+        waiting: registration?.waiting?.state || null,
+        controller: Boolean(navigator.serviceWorker.controller),
+      };
+    });
+    assert.ok(rotatedState.cacheNames.includes(`${rotatedVersion}-shell`), `Rotierter PWA-Shell-Cache fehlt: ${rotatedState.cacheNames.join(', ')}`);
+    assert.ok(!rotatedState.cacheNames.includes(`${version}-shell`), `Alter PWA-Shell-Cache wurde nicht entfernt: ${rotatedState.cacheNames.join(', ')}; worker=${JSON.stringify(registrationState)}; requests=${server.requestedPaths.join(',')}`);
+    assert.match(rotatedState.scriptUrl, /\/service-worker\.js$/);
+    for (const entry of rotatedState.entries) {
+      const relative = new URL(entry.url).pathname.replace(/^\/+/, '');
+      assert.ok(allowlist.has(relative), `Nicht erlaubtes rotiertes PWA-Asset im Cache: ${relative}`);
+      assert.doesNotMatch(relative, /(?:backup|session|token|authorization)/i);
+    }
+    const cachedAssets = [...new Set(rotatedState.entries.map(entry => new URL(entry.url).pathname.replace(/^\/+/, '')))].sort();
     const report = {
-      schema: 'haushaltsapp.current-pwa-install-update.v1',
+      schema: 'haushaltsapp.current-pwa-install-update.v2',
       generatedAt: new Date().toISOString(),
       source: 'mobile/dist actual Expo PWA',
       commit: process.env.GIT_COMMIT || execFileSync('git', ['rev-parse', '--short', 'HEAD'], {cwd: root, encoding: 'utf8'}).trim(),
@@ -124,16 +199,20 @@ async function main() {
       browser: 'Microsoft Edge',
       viewport: '1280x900',
       serviceWorkerVersion: version,
+      rotatedServiceWorkerVersion: rotatedVersion,
       scope: state.scope,
       activeServiceWorker: true,
       reloadVerified: true,
-      cacheNames: state.cacheNames,
+      rotationVerified: true,
+      oldCacheRemoved: !rotatedState.cacheNames.includes(`${version}-shell`),
+      initialCacheNames: state.cacheNames,
+      cacheNames: rotatedState.cacheNames,
       cachedAssets,
       browserErrors: errors,
       ios: 'NOT_RUN: Xcode/Apple device unavailable on Windows',
     };
     fs.writeFileSync(output, `${JSON.stringify(report, null, 2)}\n`, 'utf8');
-    console.log(JSON.stringify({tests: 2, pass: 2, fail: 0, version, cachedEntries: state.entries.length, output: path.relative(root, output)}));
+    console.log(JSON.stringify({tests: 3, pass: 3, fail: 0, version, rotatedVersion, cachedEntries: rotatedState.entries.length, output: path.relative(root, output)}));
   } finally {
     await context.close().catch(() => {});
     await browser.close().catch(() => {});

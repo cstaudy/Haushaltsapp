@@ -1142,8 +1142,9 @@ npm Audit **0 vulnerabilities** und Secret-Pattern-Scan **0 Hochrisiko-Treffer**
   damit wird der Update-Check nicht durch einen alten HTTP-Cache verdeckt. Das
   Verhalten ist im aktuellen PWA-Packaging-Test vertraglich abgesichert.
 - **PRAXIS:** Der separate Lauf `scripts/pwa-update-practical-test.cjs` besteht
-  in einem frischen Edge-Profil mit **2/2 PASS**. Registrierung, aktiver
-  versionierter Shell-Cache, Allowlist, Reload und Fehlerfreiheit wurden gegen
+  in einem frischen Edge-Profil mit **3/3 PASS**. Registrierung, aktiver
+  versionierter Shell-Cache, Allowlist, Reload, echte Versionsrotation mit
+  Entfernung des alten Shell-Caches und Fehlerfreiheit wurden gegen
   `mobile/dist` geprüft; das temporäre Profil wird danach entfernt.
 - **REPORT:** Der Lauf ist in
   `docs/ui-screenshots/current-pwa-install-update-2026-12-03.json` mit

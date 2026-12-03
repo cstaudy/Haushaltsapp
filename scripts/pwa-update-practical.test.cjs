@@ -14,6 +14,8 @@ test('PWA update smoke runner is isolated and exercises the real service worker'
   assert.match(script, /serviceWorkers:\s*['"]allow['"]/);
   assert.match(script, /mkdtempSync/);
   assert.match(script, /serviceWorker\?\.controller/);
+  assert.match(script, /registration\.update\(\)/);
+  assert.match(script, /oldCacheRemoved/);
   assert.match(script, /caches\.keys\(\)/);
   assert.match(script, /ASSET_ALLOWLIST/);
   assert.match(script, /fs\.rmSync\(profile/);
@@ -24,14 +26,18 @@ test('PWA update smoke runner is isolated and exercises the real service worker'
 test('PWA install/update evidence is versioned and secret-free', () => {
   assert.ok(fs.existsSync(reportPath), 'PWA-Installationsnachweis fehlt');
   const report = JSON.parse(fs.readFileSync(reportPath, 'utf8'));
-  assert.equal(report.schema, 'haushaltsapp.current-pwa-install-update.v1');
+  assert.equal(report.schema, 'haushaltsapp.current-pwa-install-update.v2');
   assert.match(report.commit, /^[0-9a-f]{7,40}$/i);
   assert.equal(report.fixture, 'synthetic-pwa-shell-v1');
   assert.equal(report.browser, 'Microsoft Edge');
   assert.equal(report.activeServiceWorker, true);
   assert.equal(report.reloadVerified, true);
+  assert.equal(report.rotationVerified, true);
+  assert.equal(report.oldCacheRemoved, true);
   assert.deepEqual(report.browserErrors, []);
   assert.match(report.serviceWorkerVersion, /^haushaltsplaner-pwa-[0-9a-f]{16}$/);
+  assert.match(report.rotatedServiceWorkerVersion, /^haushaltsplaner-pwa-[0-9a-f]{16}$/);
+  assert.notEqual(report.serviceWorkerVersion, report.rotatedServiceWorkerVersion);
   assert.match(report.ios, /^NOT_RUN:/);
   assert.ok(Array.isArray(report.cachedAssets) && report.cachedAssets.length > 0);
   assert.doesNotMatch(report.cachedAssets.join('\n'), /(?:backup|session|token|authorization)/i);

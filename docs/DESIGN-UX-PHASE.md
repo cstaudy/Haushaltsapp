@@ -148,9 +148,10 @@ ohne Abhängigkeit von `mobile/dist`; der direkte Laufzeitabgleich gegen den
 lokalen Export erfolgt mit `PWA_ARTIFACT_REQUIRE_DIST=1`. Dabei wird zusätzlich
 geprüft, dass keine Backup-, Session- oder Autorisierungsdaten gecacht werden.
 Die Registrierung erzwingt mit `updateViaCache: 'none'` einen frischen
-Der praktische Installations-/Update-Smoke-Test besteht mit `2/2 PASS` in einem
-frischen Edge-Profil und prüft den aktiven Service Worker, den Allowlist-Cache
-und einen Reload ohne Browser-/JavaScriptfehler.
+Der praktische Installations-/Update-Smoke-Test besteht mit `3/3 PASS` in einem
+frischen Edge-Profil und prüft den aktiven Service Worker, den Allowlist-Cache,
+einen Reload sowie die Versionsrotation mit Entfernung des alten Shell-Caches
+ohne Browser-/JavaScriptfehler.
 Der maschinenlesbare Nachweis liegt in
 `docs/ui-screenshots/current-pwa-install-update-2026-12-03.json`.
 Der Nachweis ist lokal und synthetisch; produktive Signierung, Veröffentlichung

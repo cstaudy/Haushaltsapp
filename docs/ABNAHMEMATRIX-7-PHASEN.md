@@ -1477,9 +1477,10 @@ fehlenden lokalen Codearbeiten.
 - **UPDATE:** `mobile/web/pwa-bootstrap.js` registriert den versionierten Service
   Worker mit `updateViaCache: 'none'`, damit ein vorhandener HTTP-Cache den
   Update-Check nicht veraltet. Der Packaging-Test prüft diese Einstellung direkt.
-- **PRAXIS:** `scripts/pwa-update-practical-test.cjs` besteht mit **2/2 PASS**
+- **PRAXIS:** `scripts/pwa-update-practical-test.cjs` besteht mit **3/3 PASS**
   in einer frischen Edge-Session: aktiver Service Worker, versionierter
-  Allowlist-Cache, Reload und 0 Browser-/JavaScriptfehler.
+  Allowlist-Cache, Reload, echte Versionsrotation mit Entfernung des alten
+  Shell-Caches und 0 Browser-/JavaScriptfehler.
 - **REPORT:** Der maschinenlesbare Laufzeitnachweis liegt in
   `docs/ui-screenshots/current-pwa-install-update-2026-12-03.json` und ist an
   Fixture, Commit, Browser, Service-Worker-Version und Cache-Allowlist gebunden.

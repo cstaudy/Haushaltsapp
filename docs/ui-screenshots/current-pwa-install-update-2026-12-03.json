@@ -1,17 +1,23 @@
 {
-  "schema": "haushaltsapp.current-pwa-install-update.v1",
-  "generatedAt": "2026-12-03T18:29:52.042Z",
+  "schema": "haushaltsapp.current-pwa-install-update.v2",
+  "generatedAt": "2026-12-03T18:38:39.750Z",
   "source": "mobile/dist actual Expo PWA",
-  "commit": "35fc64e",
+  "commit": "c6a0f48",
   "fixture": "synthetic-pwa-shell-v1",
   "browser": "Microsoft Edge",
   "viewport": "1280x900",
   "serviceWorkerVersion": "haushaltsplaner-pwa-0bc3b3864b1ad680",
-  "scope": "http://localhost:57919/",
+  "rotatedServiceWorkerVersion": "haushaltsplaner-pwa-1111111111111111",
+  "scope": "http://localhost:61995/",
   "activeServiceWorker": true,
   "reloadVerified": true,
-  "cacheNames": [
+  "rotationVerified": true,
+  "oldCacheRemoved": true,
+  "initialCacheNames": [
     "haushaltsplaner-pwa-0bc3b3864b1ad680-shell"
+  ],
+  "cacheNames": [
+    "haushaltsplaner-pwa-1111111111111111-shell"
   ],
   "cachedAssets": [
     "_expo/static/js/web/AppEntry-d3807a876f57cf301055c528aff43d54.js",
