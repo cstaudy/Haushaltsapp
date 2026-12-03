@@ -1138,6 +1138,9 @@ npm Audit **0 vulnerabilities** und Secret-Pattern-Scan **0 Hochrisiko-Treffer**
   Standard ohne ignoriertes `mobile/dist` reproduzierbar; der direkte Laufzeit-
   abgleich erfolgt mit `$env:PWA_ARTIFACT_REQUIRE_DIST='1'; node --test
   scripts/current-pwa-artifact.test.cjs`.
+- **UPDATE:** Die Service-Worker-Registrierung verwendet `updateViaCache: 'none'`;
+  damit wird der Update-Check nicht durch einen alten HTTP-Cache verdeckt. Das
+  Verhalten ist im aktuellen PWA-Packaging-Test vertraglich abgesichert.
 - **ABGRENZUNG:** Das ist ein lokales synthetisches Artefakt, keine produktive
   Signierung, Veröffentlichung oder iPhone-Installation. iOS und echte
   Geräte bleiben **NOT_RUN**.

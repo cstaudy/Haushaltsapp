@@ -1474,6 +1474,9 @@ fehlenden lokalen Codearbeiten.
   `mobile/dist`. Der direkte Byte-/Service-Worker-/Manifest-Abgleich gegen den
   lokalen Export läuft reproduzierbar mit
   `$env:PWA_ARTIFACT_REQUIRE_DIST='1'; node --test scripts/current-pwa-artifact.test.cjs`.
+- **UPDATE:** `mobile/web/pwa-bootstrap.js` registriert den versionierten Service
+  Worker mit `updateViaCache: 'none'`, damit ein vorhandener HTTP-Cache den
+  Update-Check nicht veraltet. Der Packaging-Test prüft diese Einstellung direkt.
 - **ABGRENZUNG:** Dies ist ein lokaler synthetischer Testartefakt-Nachweis,
   keine produktive Signierung, Veröffentlichung oder iPhone-Installation.
   Geschützte Android-Release-Signierung und iOS bleiben separat offen bzw.

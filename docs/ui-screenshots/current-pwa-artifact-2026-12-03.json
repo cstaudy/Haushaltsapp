@@ -1,8 +1,8 @@
 {
   "schema": "haushaltsapp.current-pwa-artifact.v1",
-  "generatedAt": "2026-12-03T18:21:48.114Z",
+  "generatedAt": "2026-12-03T18:23:44.995Z",
   "source": "mobile/dist actual Expo PWA",
-  "commit": "fcbcab0",
+  "commit": "767da07",
   "buildVersion": "0bc3b3864b1ad680",
   "allowlistedAssetCount": 9,
   "runtimeVerified": true,
