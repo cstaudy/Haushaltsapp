@@ -58,6 +58,32 @@ aktualisierten Aufnahme, Baseline und dokumentierten Abnahme erfolgen.
 - Echte iPhone-/Safari-Geräteausführung und Apple-Toolchain unter Windows:
   **NOT_RUN**.
 
+## Massgeblicher aktueller Nachtrag 03.12.2026 - vollstaendige echte Produktgalerie
+
+- **PASS:** Der unabhängige Capture-Lauf
+  `scripts/capture-current-complete-gallery.cjs` erzeugte aus der echten
+  Expo-PWA in `mobile/dist` **52/52** Aufnahmen. Edge meldete dabei **0 Dialoge
+  und 0 Browser-/JavaScriptfehler**.
+- **FIXTURE/ISOLATION:** Verwendet wurde ausschließlich
+  `synthetic-multimonth-household-v1` in einem temporären Browserprofil. Es
+  wurden keine realen Finanzdaten, Dokumente, Recovery-Schlüssel oder Secrets
+  verwendet. Der Quellstand ist im Manifest mit Commit `3a522ec` verknüpft.
+- **ABDECKUNG:** 23 erreichbare Routen wurden im Desktop-Hell- und
+  Desktop-Dunkelmodus aufgenommen; sechs mobile Webansichten bei `390x844`
+  ergänzen die Desktopabdeckung. Die Galerie liegt unter
+  `docs/ui-screenshots/current-complete-product-gallery-2026-12-03.html`, das
+  Maschinenmanifest unter dem gleichnamigen `.json`.
+- **VERIFIKATION:** `node --test scripts/current-complete-gallery.test.cjs`
+  besteht **1/1 PASS** und prüft 52 PNGs, Pfade, Abmessungen, SHA-256-Hashes,
+  Fixture, Commitformat und Secretmuster. Der Test ist in der zentralen
+  Root-CJS-Regression enthalten; der aktuelle Gesamtgate besteht mit
+  **1065/1065 PASS** (650/650 Root CJS, 12/12 Root ESM, 21/21 Mobile CJS,
+  296/296 Mobile ESM, 86/86 Backend).
+- **ABGRENZUNG:** Mobile Web ist kein iOS-Nativnachweis. iOS/Apple-Toolchain,
+  reale Smartphones, Kamera, echte Audioquelle und manuelle Screenreader-
+  Prüfung bleiben ehrlich **NOT_RUN**; Android-Nativstatus und vollständiger
+  Zwei-AVD-Status sind separat dokumentiert.
+
 ## Massgeblicher aktueller Nachtrag 02.12.2026 - aktuelle Produktgalerie
 
 - **PASS:** `scripts/capture-current-product-gallery.cjs` bedient die echte

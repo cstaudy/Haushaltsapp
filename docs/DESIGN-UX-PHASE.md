@@ -110,3 +110,23 @@ Trennungszustände ausschließlich mit synthetischen Testdaten ab. Pro Szenario
 startet ein frischer loopback-only In-Memory-Backendprozess; App-Daten und AVD-
 Daten wurden nicht zurückgesetzt. iOS, reale Geräte, Kamera, Audio und die
 manuelle Screenreader-Abnahme bleiben unter Windows **NOT_RUN**.
+
+## Aktueller vollständiger Produkt-Galerienachweis 03.12.2026
+
+Die echte Expo-PWA wurde mit der synthetischen Fixture
+`synthetic-multimonth-household-v1` in Edge über alle 23 erreichbaren
+Routenbedienpfade aufgenommen. Die Galerie umfasst 46 Desktop-Aufnahmen in
+Hell/Dunkel (`1440x1100`) und sechs mobile Webansichten in Hell (`390x844`),
+insgesamt **52/52 PASS** ohne Dialoge oder Browser-/JavaScriptfehler. Sie ist
+unter `docs/ui-screenshots/current-complete-product-gallery-2026-12-03.html`
+abrufbar; das Manifest mit SHA-256-Prüfsummen und Quellcommit `3a522ec` liegt
+in der gleichnamigen `.json`-Datei.
+
+Der Vertragstest `scripts/current-complete-gallery.test.cjs` prüft die
+Vollständigkeit, Bildpfade, Abmessungen, Hashwerte, Fixture-/Commitbindung und
+Secretmuster. Die mobilen Aufnahmen sind mobile Browser-Webansichten und
+ersetzen keine iOS-Ausführung. iOS, reale Smartphones, Kamera, Audio und die
+manuelle Screenreader-Abnahme bleiben unter Windows **NOT_RUN**.
+
+Der anschließende Gesamtgate `node scripts/run-full-regression.cjs` besteht mit
+**1065/1065 PASS**; der Galerie-Vertragstest ist in Root CJS enthalten.

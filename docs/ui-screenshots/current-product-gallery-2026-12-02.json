@@ -1,9 +1,9 @@
 {
   "schema": "haushaltsapp.current-product-gallery.v1",
-  "generatedAt": "2026-12-02T18:59:17.005Z",
+  "generatedAt": "2026-12-03T17:48:11.023Z",
   "source": "mobile/dist actual Expo PWA",
   "fixture": "synthetic-multimonth-household-v1",
-  "commit": "13c9ba7",
+  "commit": "3a522ec",
   "browser": "Microsoft Edge",
   "ios": "NOT_RUN: Xcode/Apple device unavailable on Windows",
   "screenshots": [
@@ -16,7 +16,7 @@
       "viewport": "1440x1100",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "13c9ba7",
+      "commit": "3a522ec",
       "status": "current-actual-app",
       "sha256": "EA0691A362F405A98EA3E10B534A6CE2C63C50F3A873ABFE188CB684E74C5E08"
     },
@@ -29,7 +29,7 @@
       "viewport": "1440x1100",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "13c9ba7",
+      "commit": "3a522ec",
       "status": "current-actual-app",
       "sha256": "687F610516906023C768F815F88952756571110A4140F1A9D3D140BE5C868833"
     },
@@ -42,9 +42,9 @@
       "viewport": "1440x1100",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "13c9ba7",
+      "commit": "3a522ec",
       "status": "current-actual-app",
-      "sha256": "EFB82AA930AA84DE3C2DA5B9F1AF583B2BD512D4F9345524C846035CF299F8CF"
+      "sha256": "0D8F25B903D78F3FA0BBCC6830CEDC4A8616D596578A6550EB41AEE261F963D8"
     },
     {
       "name": "product-app-current-2026-12-02-planning-desktop-light",
@@ -55,7 +55,7 @@
       "viewport": "1440x1100",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "13c9ba7",
+      "commit": "3a522ec",
       "status": "current-actual-app",
       "sha256": "7FB5A6E34C52C1AAE708E3F45084ADEE557B9D8796E8B53404A9414A6AAFAB88"
     },
@@ -68,7 +68,7 @@
       "viewport": "1440x1100",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "13c9ba7",
+      "commit": "3a522ec",
       "status": "current-actual-app",
       "sha256": "531AFBD11AFBBE6B4438A82689203C8B40B90D7D0DF3EEB33BA5CD7180DA04F5"
     },
@@ -81,7 +81,7 @@
       "viewport": "1440x1100",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "dark",
-      "commit": "13c9ba7",
+      "commit": "3a522ec",
       "status": "current-actual-app",
       "sha256": "C766F155A86CDC6C86BF6E8D0D3C9EEA1A2E00D47DEF74724A4E2F8B0B8BFC5C"
     },
@@ -94,7 +94,7 @@
       "viewport": "1440x1100",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "dark",
-      "commit": "13c9ba7",
+      "commit": "3a522ec",
       "status": "current-actual-app",
       "sha256": "9FA6FA9213429A12489EDF19C79A69B726F103D9FEFA94709B6FA8A0D57B91B8"
     },
@@ -107,7 +107,7 @@
       "viewport": "390x844",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "dark",
-      "commit": "13c9ba7",
+      "commit": "3a522ec",
       "status": "current-actual-app",
       "sha256": "7C1C5CC8359611F8CA9FBC4E3C45D2FF48EF59228350290027896C9599A1F26F"
     },
@@ -120,7 +120,7 @@
       "viewport": "390x844",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "13c9ba7",
+      "commit": "3a522ec",
       "status": "current-actual-app",
       "sha256": "9CA8D2CFEF34A8A67521783B9C554BE8F3DDA3F4A741452730C5F86D571B6337"
     },
@@ -133,7 +133,7 @@
       "viewport": "390x844",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "13c9ba7",
+      "commit": "3a522ec",
       "status": "current-actual-app",
       "sha256": "B9B378A0CF70E01F84674AC6EA8A265A890B5625190AB6C2C90FC3A749C8CA96"
     }

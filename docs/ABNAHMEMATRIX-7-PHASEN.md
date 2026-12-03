@@ -1412,3 +1412,31 @@ synthetischen Nachweis **PASS** mit **8/8**. Die verbleibenden praktischen
 Grenzen sind iOS/Apple-Toolchain, reale Geräte, Kamera, echte Audioquelle und
 manuelle Screenreader-Abnahme; sie bleiben **NOT_RUN** und sind keine
 fehlenden lokalen Codearbeiten.
+
+## Massgeblicher aktueller Nachtrag 03.12.2026 - vollstaendige echte PWA-Produktgalerie
+
+- **PASS:** `scripts/capture-current-complete-gallery.cjs` hat die aktuelle
+  Expo-PWA aus `mobile/dist` mit der synthetischen Fixture
+  `synthetic-multimonth-household-v1` in Edge bedient und **52/52** Aufnahmen
+  ohne Dialoge oder Browser-/JavaScriptfehler erzeugt.
+- **ABDECKUNG:** Die Galerie umfasst 23 erreichbare App-Routen jeweils im
+  Desktop-Viewport `1440x1100` in Hell- und Dunkelmodus sowie sechs
+  repräsentative mobile Webansichten im Viewport `390x844`. Erfasst sind neben
+  Start, Finanzen, Erfassen, Planung und Mehr auch gemeinsamer Haushalt,
+  Journal, Budgets, Sparziele, Einkaufsliste, Haustier-, Fahrzeug- und
+  Familienplanung, Dokumente, Kredite, Kategorien, Einrichtung, Darstellung
+  und Startseitenanpassung.
+- **NACHWEIS:** Maschinenmanifest und Galerie liegen in
+  `docs/ui-screenshots/current-complete-product-gallery-2026-12-03.json` und
+  `docs/ui-screenshots/current-complete-product-gallery-2026-12-03.html`.
+  Jeder PNG-Pfad, die Abmessung und der SHA-256-Hash werden durch
+  `scripts/current-complete-gallery.test.cjs` geprüft; die Galerie trägt den
+  Quellcommit `3a522ec` und enthält keine echten Finanzdaten oder Secrets.
+- **GATE:** Nach Aufnahme des Galerie-Vertragstests besteht die zentrale
+  Regression aktuell mit **1065/1065 PASS** (Root CJS 650/650, Root ESM
+  12/12, Mobile CJS 21/21, Mobile ESM 296/296, Backend 86/86).
+- **ABGRENZUNG:** Die sechs schmalen Aufnahmen sind mobile Browser-Webansichten
+  und kein iOS-Nativnachweis. iOS/Apple-Toolchain, reale Smartphones, Kamera,
+  echte Audioquelle und manuelle Screenreader-Abnahme bleiben unter Windows
+  **NOT_RUN**. Android-Nativnachweise stehen separat in der Galerie und im
+  8/8-Zwei-AVD-Nachweis.

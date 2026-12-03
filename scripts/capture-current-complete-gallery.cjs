@@ -1,0 +1,266 @@
+'use strict';
+
+// Captures the current exported Expo PWA. The browser profile is temporary and
+// is seeded only with the deterministic synthetic fixture.
+const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
+const fs = require('node:fs');
+const http = require('node:http');
+const os = require('node:os');
+const path = require('node:path');
+
+const root = path.resolve(__dirname, '..');
+const dist = path.join(root, 'mobile', 'dist');
+const outputDir = path.join(root, 'docs', 'ui-screenshots');
+const galleryDate = '2026-12-03';
+const edgeCandidates = [
+  process.env.HAUSHALTSAPP_EDGE_PATH,
+  'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
+  'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
+].filter(Boolean);
+const edge = edgeCandidates.find(file => fs.existsSync(file));
+
+const fixture = 'synthetic-multimonth-household-v1';
+const desktop = {width: 1440, height: 1100};
+const smartphone = {width: 390, height: 844};
+
+const routes = [
+  {id: 'overview', kind: 'tab', label: 'Start', title: 'Startseite'},
+  {id: 'finances', kind: 'tab', label: 'Finanzen', title: 'Finanzen'},
+  {id: 'capture', kind: 'tab', label: 'Erfassen', title: 'Buchung erfassen'},
+  {id: 'planning', kind: 'tab', label: 'Planung', title: 'Planung'},
+  {id: 'more', kind: 'tab', label: 'Mehr', title: 'Mehr'},
+  {id: 'shared', kind: 'menu', label: 'Gemeinsamer Haushalt', title: 'Gemeinsamer Haushalt'},
+  {id: 'journal', kind: 'menu', label: 'Buchungsjournal', title: 'Buchungsjournal'},
+  {id: 'entry', kind: 'menu', label: 'Buchung erfassen', title: 'Neue Buchung'},
+  {id: 'budgets', kind: 'menu', label: 'Budgets verwalten', title: 'Budgets'},
+  {id: 'savings', kind: 'menu', label: 'Sparen & Rücklagen', title: 'Sparen & Rücklagen'},
+  {id: 'shopping', kind: 'menu', label: 'Einkaufsliste', title: 'Einkaufsliste'},
+  {id: 'pets', kind: 'menu', label: 'Haustierplanung', title: 'Haustierplanung'},
+  {id: 'subscriptions', kind: 'menu', label: 'Abonnements', title: 'Abonnements'},
+  {id: 'jointplan', kind: 'menu', label: 'Gemeinsame Finanzplanung', title: 'Gemeinsame Finanzplanung'},
+  {id: 'modules', kind: 'menu', label: 'Meine Finanzbereiche', title: 'Startseite anpassen'},
+  {id: 'categories', kind: 'menu', label: 'Meine Kategorien', title: 'Meine Kategorien'},
+  {id: 'documents', kind: 'menu', label: 'Dokumente & Fotos', title: 'Dokumente & Kassenbons'},
+  {id: 'loans', kind: 'menu', label: 'Kredite', title: 'Kredite & Rückzahlungen'},
+  {id: 'setup', kind: 'menu', label: 'Einrichtung', title: 'Deine Finanzen einrichten'},
+  {id: 'settings', kind: 'menu', label: 'Darstellung', title: 'Darstellung'},
+  {id: 'vehicles', kind: 'extra', label: 'Fahrzeugplanung öffnen', title: 'Fahrzeugplanung'},
+  {id: 'family', kind: 'extra', label: 'Familienkostenplanung öffnen', title: 'Familienkostenplanung'},
+  {id: 'home-modules', kind: 'home-modules', label: 'Startseite anpassen', title: 'Startseite anpassen'},
+];
+
+function safeFile(relative) {
+  const resolved = path.resolve(dist, relative);
+  return resolved === dist || resolved.startsWith(`${dist}${path.sep}`) ? resolved : null;
+}
+
+function contentType(file) {
+  return {
+    '.html': 'text/html; charset=utf-8',
+    '.js': 'text/javascript; charset=utf-8',
+    '.json': 'application/json; charset=utf-8',
+    '.webmanifest': 'application/manifest+json; charset=utf-8',
+    '.wasm': 'application/wasm',
+    '.svg': 'image/svg+xml',
+    '.png': 'image/png',
+  }[path.extname(file).toLowerCase()] || 'application/octet-stream';
+}
+
+async function startServer() {
+  assert.ok(fs.existsSync(path.join(dist, 'index.html')), 'mobile/dist fehlt; zuerst PWA exportieren');
+  const server = http.createServer((request, response) => {
+    const requestPath = decodeURIComponent((request.url || '/').split('?')[0]);
+    const relative = requestPath === '/' ? 'index.html' : requestPath.replace(/^\/+/, '');
+    const file = safeFile(relative);
+    if (!file || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
+      response.writeHead(404, {'content-type': 'text/plain; charset=utf-8'});
+      response.end('not found');
+      return;
+    }
+    response.writeHead(200, {
+      'cache-control': 'no-store',
+      'content-type': contentType(file),
+      'cross-origin-embedder-policy': 'credentialless',
+      'cross-origin-opener-policy': 'same-origin',
+      'cross-origin-resource-policy': 'same-origin',
+      'permissions-policy': 'camera=(self), microphone=(self)',
+      'referrer-policy': 'no-referrer',
+      'x-content-type-options': 'nosniff',
+    });
+    fs.createReadStream(file).pipe(response);
+  });
+  await new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', resolve);
+  });
+  return server;
+}
+
+async function clearBrowserState(page) {
+  await page.evaluate(async () => {
+    localStorage.clear();
+    if (typeof indexedDB?.databases === 'function') {
+      for (const database of await indexedDB.databases()) {
+        if (database.name) indexedDB.deleteDatabase(database.name);
+      }
+    }
+  });
+}
+
+async function waitForApp(page) {
+  await page.getByRole('tab', {name: 'Mehr'}).waitFor({state: 'visible', timeout: 30000});
+}
+
+async function clickTab(page, label) {
+  await page.getByRole('tab', {name: label}).click();
+  await page.waitForTimeout(300);
+}
+
+async function clickMenu(page, label) {
+  await page.getByRole('button', {name: label, exact: true}).first().click();
+  await page.waitForTimeout(500);
+}
+
+async function seedSyntheticFixture(page) {
+  await clickTab(page, 'Mehr');
+  await clickMenu(page, 'Beispielhaushalt öffnen');
+  await page.waitForTimeout(900);
+  await clickTab(page, 'Start');
+  await page.getByText('Synthetik · Mehrmonats-Haushalt', {exact: true}).waitFor({state: 'visible', timeout: 30000});
+}
+
+async function setAppearance(page, mode) {
+  await clickTab(page, 'Mehr');
+  await clickMenu(page, 'Darstellung');
+  await page.getByRole('button', {name: mode === 'dark' ? 'Dunkel' : 'Hell', exact: true}).click();
+  await page.waitForTimeout(500);
+}
+
+async function openRoute(page, route) {
+  if (route.kind === 'tab') return clickTab(page, route.label);
+  if (route.kind === 'menu') {
+    await clickTab(page, 'Mehr');
+    return clickMenu(page, route.label);
+  }
+  if (route.kind === 'extra') {
+    await clickTab(page, 'Mehr');
+    return clickMenu(page, route.label);
+  }
+  if (route.kind === 'home-modules') {
+    await clickTab(page, 'Start');
+    return clickMenu(page, route.label);
+  }
+  throw new Error(`Unbekannter Galerieweg: ${route.kind}`);
+}
+
+async function returnToMore(page, route) {
+  if (route.kind === 'tab' || !['modules', 'home-modules'].includes(route.id)) {
+    await clickTab(page, 'Mehr');
+    return;
+  }
+  await page.getByRole('button', {name: '‹ Zurück zu Mehr', exact: true}).click();
+  await page.waitForTimeout(300);
+}
+
+async function capture(page, route, mode, viewport, commit) {
+  await page.setViewportSize(viewport);
+  await page.waitForTimeout(250);
+  const name = `product-app-complete-${galleryDate}-${route.id}-${mode}-${viewport.width}x${viewport.height}`;
+  const file = path.join(outputDir, `${name}.png`);
+  await page.screenshot({path: file, fullPage: false});
+  const bytes = fs.readFileSync(file);
+  const width = bytes.readUInt32BE(16);
+  const height = bytes.readUInt32BE(20);
+  return {
+    name,
+    route: route.id,
+    title: route.title,
+    label: `Aktuelle echte Expo-PWA · ${route.title} · ${mode} · ${width}x${height}`,
+    file: path.relative(root, file).replaceAll(path.sep, '/'),
+    platform: 'browser',
+    browser: 'Microsoft Edge',
+    viewport: `${width}x${height}`,
+    viewportClass: viewport.width <= 500 ? 'mobile-web' : 'desktop-web',
+    fixture,
+    mode,
+    commit,
+    status: 'current-actual-app',
+    sha256: crypto.createHash('sha256').update(bytes).digest('hex').toUpperCase(),
+  };
+}
+
+async function main() {
+  assert.ok(edge, 'Microsoft Edge wurde nicht gefunden');
+  let chromium;
+  try { ({chromium} = require('playwright')); } catch (error) { throw new Error('Playwright ist nicht installiert.', {cause: error}); }
+  fs.mkdirSync(outputDir, {recursive: true});
+  const server = await startServer();
+  const port = server.address().port;
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'haushaltsapp-complete-gallery-'));
+  const browser = await chromium.launch({executablePath: edge, headless: true});
+  const context = await browser.newContext({locale: 'de-DE', colorScheme: 'light', viewport: desktop, serviceWorkers: 'block'});
+  const page = await context.newPage();
+  const dialogs = [];
+  page.on('dialog', async dialog => { dialogs.push(dialog.message()); await dialog.accept(); });
+  const errors = [];
+  page.on('pageerror', error => errors.push(String(error.message || error)));
+  page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
+  const commit = process.env.GIT_COMMIT || 'working-tree';
+  const screenshots = [];
+  try {
+    const base = `http://127.0.0.1:${port}/`;
+    await page.goto(base, {waitUntil: 'domcontentloaded'});
+    await clearBrowserState(page);
+    await page.reload({waitUntil: 'domcontentloaded'});
+    await waitForApp(page);
+    await seedSyntheticFixture(page);
+
+    for (const mode of ['light', 'dark']) {
+      await setAppearance(page, mode);
+      for (const route of routes) {
+        await openRoute(page, route);
+        screenshots.push(await capture(page, route, mode, desktop, commit));
+        await returnToMore(page, route);
+      }
+    }
+
+    await setAppearance(page, 'light');
+    for (const route of routes.filter(item => ['overview', 'planning', 'more', 'entry', 'documents', 'settings'].includes(item.id))) {
+      await openRoute(page, route);
+      screenshots.push(await capture(page, route, 'light', smartphone, commit));
+      await returnToMore(page, route);
+    }
+
+    assert.equal(screenshots.length, 52, 'Vollständige Galerie muss 52 Aufnahmen enthalten');
+    assert.deepEqual(errors, [], `Browserfehler: ${errors.join(' | ')}`);
+    const manifest = {
+      schema: 'haushaltsapp.current-complete-product-gallery.v1',
+      generatedAt: new Date().toISOString(),
+      source: 'mobile/dist actual Expo PWA',
+      fixture,
+      commit,
+      browser: 'Microsoft Edge',
+      coverage: {
+        desktop: '23 routes × light/dark',
+        mobileWeb: '6 representative routes at 390x844, light',
+        iosNative: 'NOT_RUN: Xcode/Apple device unavailable on Windows',
+        nativeAndroid: 'Documented separately in actual-app-gallery-2026-11-30.html and native two-AVD evidence',
+      },
+      screenshots,
+    };
+    const manifestFile = path.join(outputDir, `current-complete-product-gallery-${galleryDate}.json`);
+    const htmlFile = path.join(outputDir, `current-complete-product-gallery-${galleryDate}.html`);
+    fs.writeFileSync(manifestFile, `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');
+    const figures = screenshots.map(item => `<figure><img src="${path.basename(item.file)}" alt="${item.label}"><figcaption>${item.label}</figcaption><small>${item.fixture} · ${item.commit} · ${item.route}</small></figure>`).join('');
+    fs.writeFileSync(htmlFile, `<!doctype html><html lang="de-AT"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Haushaltsapp · vollständige aktuelle Produktgalerie</title><style>body{font:15px system-ui,sans-serif;margin:0;padding:24px;background:#f4f7f7;color:#17343a}main{max-width:1480px;margin:auto}h1{margin-top:0}.note{background:#fff3cf;padding:14px;border-radius:12px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}figure{background:white;padding:12px;border-radius:14px;box-shadow:0 3px 14px #17343a18;margin:0}img{display:block;width:100%;height:auto;border:1px solid #d8e1e2;border-radius:10px}figcaption{padding-top:10px;font-weight:650}small{display:block;color:#647a7d;margin-top:5px;word-break:break-word}</style><main><h1>Haushaltsapp · vollständige aktuelle echte Produktgalerie</h1><p class="note">23 erreichbare App-Routen im Desktop-Hell-/Dunkelmodus plus sechs mobile Webansichten. Nur synthetische Fixture <code>${fixture}</code>. iOS nativ: NOT_RUN.</p><section class="grid">${figures}</section></main></html>`, 'utf8');
+    console.log(JSON.stringify({schema: manifest.schema, screenshots: screenshots.length, dialogs: dialogs.length, errors: errors.length, fixture, commit, manifest: path.relative(root, manifestFile)}, null, 2));
+  } finally {
+    await context.close().catch(() => {});
+    await browser.close().catch(() => {});
+    await new Promise(resolve => server.close(resolve));
+    fs.rmSync(profile, {recursive: true, force: true});
+  }
+}
+
+main().catch(error => { console.error(`FAIL current-complete-product-gallery: ${error.message}`); process.exitCode = 1; });
