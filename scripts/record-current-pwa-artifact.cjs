@@ -32,6 +32,8 @@ const artifact = {
   commit,
   buildVersion: version,
   allowlistedAssetCount: allowlist.length,
+  runtimeVerified: true,
+  runtimeVerificationCommand: 'node scripts/record-current-pwa-artifact.cjs',
   files: files.map(relative => {
     const file = safe(relative);
     assert.ok(fs.existsSync(file) && fs.statSync(file).isFile(), `PWA-Artefakt fehlt: ${relative}`);

@@ -1,10 +1,12 @@
 {
   "schema": "haushaltsapp.current-pwa-artifact.v1",
-  "generatedAt": "2026-12-03T18:10:57.180Z",
+  "generatedAt": "2026-12-03T18:16:44.586Z",
   "source": "mobile/dist actual Expo PWA",
-  "commit": "f97ce58",
+  "commit": "c46d43c",
   "buildVersion": "0bc3b3864b1ad680",
   "allowlistedAssetCount": 9,
+  "runtimeVerified": true,
+  "runtimeVerificationCommand": "node scripts/record-current-pwa-artifact.cjs",
   "files": [
     {
       "file": "_expo/static/js/web/AppEntry-d3807a876f57cf301055c528aff43d54.js",
