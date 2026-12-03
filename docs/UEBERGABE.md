@@ -1650,3 +1650,27 @@ APK-Hinweis: Die vorhandene signierte Test-APK bleibt unverändert, weil die ges
 Sicherheitsgrenzen: keine produktive Exportintegration, keine Änderung an AES-GCM/SHA-256/AAD/Nonce/Backupformat, keine neuen Abhängigkeiten, keine echten Finanzdaten, kein Deployment und kein Merge nach `main`. PR #43 bleibt offen und Draft.
 
 Nächste kleinste Stufe: geschützten Release-Keystore ausschließlich über den lokalen Secret-Store bereitstellen, daraus die aktuelle APK reproduzierbar signieren und auf einem echten Android-Gerät als Update prüfen; danach den bereits laufenden privaten HTTPS-PWA-Host auf einem echten iPhone abnehmen.
+
+## Übergabenachtrag 03.12.2026 – maßgeblicher aktueller Qualitätsstand
+
+Dieser Abschnitt ist der aktuelle Übergabestand; ältere Nachträge bleiben als
+Entwicklungshistorie erhalten.
+
+- **PASS:** `node scripts/run-full-regression.cjs` besteht mit **1072/1072**
+  (Root CJS 657/657, Root ESM 12/12, Mobile CJS 21/21, Mobile ESM 296/296,
+  Backend 86/86). PWA-Export, Artefakt- und Secret-Pattern-Prüfungen bestehen.
+- **PASS:** Die echte PWA-Galerie enthält 52/52 synthetische Aufnahmen über 23
+  Routen. Der Accessibility-Lauf prüft 573 Controls mit 0 unbenannten
+  Controls, 0 Fokusfehlern und 0 Browser-/JavaScriptfehlern.
+- **PASS:** Service-Worker-Update ist praktisch mit 3/3, der echte
+  Zwei-Tab-Dokumentenspeicher mit 4/4 und der isolierte Native-Zwei-AVD-Lauf
+  mit 8/8 PASS belegt.
+- **FIX:** Der lokale, nicht synchronisierte Plan heißt in der Oberfläche
+  jetzt ausdrücklich **„Lokaler Planungsentwurf“**. Die serverseitig
+  versionsgebundene **„Gemeinsame Planung“** bleibt getrennt.
+- **OFFEN/NOT_RUN:** iOS/Apple-Toolchain, echte Smartphones, manuelle
+  Screenreader-Abnahme, Kamera-/Audio-Hardware und geschützte Android-
+  Release-Signierung. Produktivbetrieb, Migration, Deployment und `main`
+  bleiben ausgeschlossen.
+- **SICHERHEIT:** Alle Nachweise verwenden synthetische Daten; vorhandene
+  untracked Android-Screenshots wurden nicht staged oder gelöscht.

@@ -1569,3 +1569,23 @@ Die kleinste nächste iPhone-Stufe ist ein autorisierter HTTPS-Host mit COOP/COE
 - **PASS:** Hell-, Dunkel- und Systemmodus sowie die lokale PWA-Darstellungseinstellung wurden visuell geprüft. Die aktuelle Galerie ist `docs/ui-screenshots/qualitaetspruefung-2026-12-01.html`.
 - **BLOCKED:** Die bestehende geschützte Release-Keystore-Übergabe ist in dieser Prozessumgebung nicht verfügbar. Deshalb wurde die vorhandene signierte APK nicht überschrieben; ein Debug-APK wurde nicht als Smartphone-Testversion ausgegeben.
 - **NOT_RUN:** Echtes Android-Smartphone, echtes iPhone/Safari, Home-Screen-Installation, Safari-Offline-/Reload-/Quota-/Crash-/Mehrtabtests, produktive verschlüsselte Web-Datenbank, produktive Backup-/Recovery-Optimierung, Android↔iPhone-Sync und Argon2id (BLOCKED). Produktionsfreigabe bleibt **nein**.
+
+## Aktueller autonomer Abgleich 03.12.2026
+
+Der aktuelle Checkout wird gegen die verbindliche Matrix bewertet; ältere
+Zwischenstände bleiben unverändert als Verlauf erhalten.
+
+- **GATE:** `node scripts/run-full-regression.cjs` **1072/1072 PASS**.
+- **PWA:** Build-Version `d4953c1f1e6eebda`; Galerie 52/52, 23 Routen,
+  Accessibility 573 Controls/0 unbenannt/0 Fokusfehler, Update 3/3 und
+  Browser-Speicher 4/4. Die Reports sind unter `docs/ui-screenshots/`
+  versioniert.
+- **ANDROID:** Der isolierte Native-Zwei-AVD-Lauf besteht mit 8/8 PASS und
+  ausschließlich synthetischen Loopback-Szenarien. Das ist kein iOS- oder
+  Produktionsnachweis.
+- **UX:** Lokale Planung wird als „Lokaler Planungsentwurf“ bezeichnet und
+  nicht mit der serverseitigen „Gemeinsamen Planung“ gleichgesetzt.
+- **NÄCHSTE EIGENSTÄNDIGE PRÜFUNG:** Bei Verfügbarkeit eines autorisierten
+  Apple-Geräts bzw. der geschützten Release-Signatur die offenen Plattform-
+  und Update-Nachweise ausführen. Bis dahin bleiben sie ehrlich `NOT_RUN`/
+  `BLOCKED`; keine Produktivaktivierung, Migration oder Veröffentlichung.

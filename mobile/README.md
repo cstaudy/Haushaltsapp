@@ -1,6 +1,27 @@
 # Haushaltsplaner – Expo / React Native
 
-Lokaler, experimenteller Entwicklungsstand für Android und iOS. **Nicht produktionsreif.**
+Lokaler, experimenteller Entwicklungsstand für Android und iOS. **Nicht
+produktionsreif.** Die aktuelle Abnahme ist in
+`../docs/ABNAHMEMATRIX-7-PHASEN.md` und
+`../docs/PRAKTISCHE-ABNAHME-2026-12-01.md` dokumentiert.
+
+## Aktueller Stand 03.12.2026
+
+- Die echte Expo-/React-Native-App nutzt die fünf Bereiche `Start`,
+  `Finanzen`, `Erfassen`, `Planung` und `Mehr` sowie lokale SQLite-Daten.
+- Die aktuelle PWA-Galerie deckt 23 erreichbare Routen ab; die vollständige
+  synthetische Accessibility-Prüfung meldet 573 Controls ohne unbenannte
+  Controls oder Fokusfehler.
+- Android-Native-OCR ist lokal verfügbar und schreibt Vorschläge erst nach
+  ausdrücklicher Bestätigung. Ohne lokale Audioquelle bleibt Spracheingabe
+  `NOT_RUN`; im Web wird keine automatische OCR zugesagt.
+- Der isolierte Zwei-AVD-Lauf besteht mit 8/8 PASS. Das ist ein
+  test-only-Loopback-Nachweis und keine Produktions- oder iOS-Freigabe.
+
+Ältere Abschnitte dieses Dokuments beschreiben bewusst historische
+Entwicklungsstufen. Für den aktuellen Status gelten die oben verlinkte Matrix,
+der aktuelle praktische Abnahmebericht und die maschinenlesbaren Reports unter
+`../docs/ui-screenshots/`.
 
 ## Start
 
@@ -20,7 +41,9 @@ Die App verwendet `expo-sqlite` für lokale Speicherung.
 ## Grenzen
 
 - Noch kein produktiver Cloud-Sync von Buchungen.
-- Keine Bankanbindung, kein Belegscan/OCR, kein echter E-Mail-Versand.
+- Keine Bankanbindung und kein echter E-Mail-Versand. Belegimport ist lokal;
+  native Android-OCR ist vorhanden, aber Web/iPhone-OCR und Kamerahardware
+  bleiben offen.
 - Lokale Haushalte sind keine sichere Mehrbenutzer-Datentrennung.
 - **Noch nicht alle lokalen v0.4-Quelldateien in dieses Repository importiert.**
 
