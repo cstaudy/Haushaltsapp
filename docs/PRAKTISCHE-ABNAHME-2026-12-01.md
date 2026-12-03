@@ -77,7 +77,7 @@ aktualisierten Aufnahme, Baseline und dokumentierten Abnahme erfolgen.
   besteht **1/1 PASS** und prüft 52 PNGs, Pfade, Abmessungen, SHA-256-Hashes,
   Fixture, Commitformat und Secretmuster. Der Test ist in der zentralen
   Root-CJS-Regression enthalten; der aktuelle Gesamtgate besteht mit
-  **1065/1065 PASS** (650/650 Root CJS, 12/12 Root ESM, 21/21 Mobile CJS,
+  **1066/1066 PASS** (651/651 Root CJS, 12/12 Root ESM, 21/21 Mobile CJS,
   296/296 Mobile ESM, 86/86 Backend).
 - **ACCESSIBILITY:** Der aktualisierte PWA-Smoke-Test bei `390x844` bestätigt
   **148 sichtbare Controls, 0 unbenannte Controls, 0 Fokusfehler, 11
@@ -90,6 +90,17 @@ aktualisierten Aufnahme, Baseline und dokumentierten Abnahme erfolgen.
   reale Smartphones, Kamera, echte Audioquelle und manuelle Screenreader-
   Prüfung bleiben ehrlich **NOT_RUN**; Android-Nativstatus und vollständiger
   Zwei-AVD-Status sind separat dokumentiert.
+
+## Aktueller vollständiger PWA-Accessibility-Nachweis 03.12.2026
+
+Der erweiterte Lauf mit `PWA_A11Y_COMPLETE=1` prüft alle 23 Routen der echten
+Produktgalerie im mobilen Webviewport `390x844`. Er besteht mit **573 sichtbaren
+Controls, 0 unbenannten Controls, 0 Fokusfehlern und 0 Browser-/JavaScript-
+fehlern**. Der maschinenlesbare Bericht ist
+`docs/ui-screenshots/current-complete-pwa-accessibility-audit-2026-12-03.json`;
+der Vertragstest `scripts/current-complete-accessibility.test.cjs` ist Teil der
+Root-CJS-Regression. Dies ist ein automatisierter Accessible-Name-/Fokusnachweis,
+keine manuelle Screenreader- oder iOS-Abnahme.
 
 ## Massgeblicher aktueller Nachtrag 02.12.2026 - aktuelle Produktgalerie
 

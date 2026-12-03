@@ -129,4 +129,11 @@ ersetzen keine iOS-Ausführung. iOS, reale Smartphones, Kamera, Audio und die
 manuelle Screenreader-Abnahme bleiben unter Windows **NOT_RUN**.
 
 Der anschließende Gesamtgate `node scripts/run-full-regression.cjs` besteht mit
-**1065/1065 PASS**; der Galerie-Vertragstest ist in Root CJS enthalten.
+**1066/1066 PASS**; der Galerie- und Accessibility-Vertragstest ist in Root
+CJS enthalten.
+
+Der ergänzende Accessibility-Lauf deckt dieselben 23 echten PWA-Routen bei
+`390x844` ab und bestätigt **573 Controls, 0 unbenannte Controls, 0
+Fokusfehler und 0 Browser-/JavaScriptfehler**. Das stärkt die automatisierte
+Abdeckung der Unterseiten, ersetzt aber keine manuelle Screenreader-Prüfung;
+iOS und reale Geräte bleiben unter Windows **NOT_RUN**.

@@ -83,6 +83,64 @@ async function seedSyntheticFixture(page) {
   await page.getByText('Synthetik · Mehrmonats-Haushalt', { exact: true }).waitFor({ state: 'visible', timeout: 30000 });
 }
 
+const completeRoutes = [
+  {id: 'overview', kind: 'tab', label: 'Start'},
+  {id: 'finances', kind: 'tab', label: 'Finanzen'},
+  {id: 'capture', kind: 'tab', label: 'Erfassen'},
+  {id: 'planning', kind: 'tab', label: 'Planung'},
+  {id: 'more', kind: 'tab', label: 'Mehr'},
+  {id: 'shared', kind: 'menu', label: 'Gemeinsamer Haushalt'},
+  {id: 'journal', kind: 'menu', label: 'Buchungsjournal'},
+  {id: 'entry', kind: 'menu', label: 'Buchung erfassen'},
+  {id: 'budgets', kind: 'menu', label: 'Budgets verwalten'},
+  {id: 'savings', kind: 'menu', label: 'Sparen & Rücklagen'},
+  {id: 'shopping', kind: 'menu', label: 'Einkaufsliste'},
+  {id: 'pets', kind: 'menu', label: 'Haustierplanung'},
+  {id: 'subscriptions', kind: 'menu', label: 'Abonnements'},
+  {id: 'jointplan', kind: 'menu', label: 'Gemeinsame Finanzplanung'},
+  {id: 'modules', kind: 'menu', label: 'Meine Finanzbereiche'},
+  {id: 'categories', kind: 'menu', label: 'Meine Kategorien'},
+  {id: 'documents', kind: 'menu', label: 'Dokumente & Fotos'},
+  {id: 'loans', kind: 'menu', label: 'Kredite'},
+  {id: 'setup', kind: 'menu', label: 'Einrichtung'},
+  {id: 'settings', kind: 'menu', label: 'Darstellung'},
+  {id: 'vehicles', kind: 'extra', label: 'Fahrzeugplanung öffnen'},
+  {id: 'family', kind: 'extra', label: 'Familienkostenplanung öffnen'},
+  {id: 'home-modules', kind: 'home-modules', label: 'Startseite anpassen'},
+];
+
+async function clickTab(page, label) {
+  await page.getByRole('tab', {name: label}).click();
+  await page.waitForTimeout(300);
+}
+
+async function clickMenu(page, label) {
+  await page.getByRole('button', {name: label, exact: true}).first().click();
+  await page.waitForTimeout(500);
+}
+
+async function openCompleteRoute(page, route) {
+  if (route.kind === 'tab') return clickTab(page, route.label);
+  if (route.kind === 'menu' || route.kind === 'extra') {
+    await clickTab(page, 'Mehr');
+    return clickMenu(page, route.label);
+  }
+  if (route.kind === 'home-modules') {
+    await clickTab(page, 'Start');
+    return clickMenu(page, route.label);
+  }
+  throw new Error(`Unbekannter Accessibility-Routenweg: ${route.kind}`);
+}
+
+async function returnToMore(page, route) {
+  if (route.kind === 'tab' || !['modules', 'home-modules'].includes(route.id)) {
+    await clickTab(page, 'Mehr');
+    return;
+  }
+  await page.getByRole('button', {name: '‹ Zurück zu Mehr', exact: true}).click();
+  await page.waitForTimeout(300);
+}
+
 async function auditRoute(page, label, openSettings = false) {
   if (openSettings) {
     await page.getByRole('tab', { name: 'Mehr' }).click();
@@ -158,14 +216,26 @@ async function main() {
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.getByRole('tab', { name: 'Mehr' }).waitFor({ state: 'visible', timeout: 30000 });
     await seedSyntheticFixture(page);
-    const routes = [
-      ['Start', false], ['Finanzen', false], ['Erfassen', false],
-      ['Planung', false], ['Mehr', false], ['Darstellung', true],
+    const complete = process.env.PWA_A11Y_COMPLETE === '1';
+    const routes = complete ? completeRoutes : [
+      {id: 'Start', kind: 'legacy-tab', label: 'Start'},
+      {id: 'Finanzen', kind: 'legacy-tab', label: 'Finanzen'},
+      {id: 'Erfassen', kind: 'legacy-tab', label: 'Erfassen'},
+      {id: 'Planung', kind: 'legacy-tab', label: 'Planung'},
+      {id: 'Mehr', kind: 'legacy-tab', label: 'Mehr'},
+      {id: 'Darstellung', kind: 'legacy-settings', label: 'Darstellung'},
     ];
     const results = [];
-    for (const [label, openSettings] of routes) {
-      if (!openSettings) await page.getByRole('tab', { name: label }).click();
-      results.push(await auditRoute(page, label, openSettings));
+    for (const route of routes) {
+      if (complete) {
+        await openCompleteRoute(page, route);
+        results.push(await auditRoute(page, route.id));
+        await returnToMore(page, route);
+      } else {
+        const openSettings = route.kind === 'legacy-settings';
+        if (!openSettings) await page.getByRole('tab', { name: route.label }).click();
+        results.push(await auditRoute(page, route.label, openSettings));
+      }
     }
     assert.deepEqual(errors, [], `Browserfehler: ${errors.join(' | ')}`);
     const unnamed = results.flatMap(result => result.unnamed.map(item => ({ route: result.label, ...item })));
@@ -173,7 +243,7 @@ async function main() {
     assert.deepEqual(unnamed, [], `Unbenannte sichtbare Bedienelemente: ${JSON.stringify(unnamed)}`);
     assert.deepEqual(focusFailures, [], `Tastaturfokus fehlgeschlagen: ${JSON.stringify(focusFailures)}`);
     const report = {
-      schema: 'haushaltsapp.current-pwa-accessibility-audit.v1',
+      schema: complete ? 'haushaltsapp.current-complete-pwa-accessibility-audit.v1' : 'haushaltsapp.current-pwa-accessibility-audit.v1',
       generatedAt: new Date().toISOString(),
       commit: process.env.GIT_COMMIT || 'working-tree',
       fixture: 'synthetic-multimonth-household-v1',
@@ -185,8 +255,9 @@ async function main() {
       focusFailures: focusFailures.length,
       errors: errors.length,
       ios: 'NOT_RUN: Xcode/Apple device unavailable on Windows',
+      coverage: complete ? '23 reachable routes from current product gallery' : 'six primary routes',
     };
-    const reportPath = path.join(root, 'docs', 'ui-screenshots', 'current-pwa-accessibility-audit-2026-12-02.json');
+    const reportPath = path.join(root, 'docs', 'ui-screenshots', complete ? 'current-complete-pwa-accessibility-audit-2026-12-03.json' : 'current-pwa-accessibility-audit-2026-12-02.json');
     fs.writeFileSync(reportPath, `${JSON.stringify(report, null, 2)}\n`, 'utf8');
     console.log(JSON.stringify(report, null, 2));
   } finally {

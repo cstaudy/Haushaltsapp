@@ -1433,7 +1433,7 @@ fehlenden lokalen Codearbeiten.
   `scripts/current-complete-gallery.test.cjs` geprüft; die Galerie trägt den
   Quellcommit `3a522ec` und enthält keine echten Finanzdaten oder Secrets.
 - **GATE:** Nach Aufnahme des Galerie-Vertragstests besteht die zentrale
-  Regression aktuell mit **1065/1065 PASS** (Root CJS 650/650, Root ESM
+  Regression aktuell mit **1066/1066 PASS** (Root CJS 651/651, Root ESM
   12/12, Mobile CJS 21/21, Mobile ESM 296/296, Backend 86/86).
 - **ACCESSIBILITY:** Der aktuelle mobile Browser-Smoke-Test bei `390x844`
   bestätigt 148 sichtbare Controls, 0 unbenannte Controls, 0 Fokusfehler und
@@ -1444,3 +1444,17 @@ fehlenden lokalen Codearbeiten.
   echte Audioquelle und manuelle Screenreader-Abnahme bleiben unter Windows
   **NOT_RUN**. Android-Nativnachweise stehen separat in der Galerie und im
   8/8-Zwei-AVD-Nachweis.
+
+## Massgeblicher aktueller Nachtrag 03.12.2026 - Accessibility-Abdeckung aller PWA-Routen
+
+- **PASS:** Der vollständige Accessibility-Smoke-Test wurde von sechs
+  Hauptbereichen auf alle 23 erreichbaren Galerie-Routen erweitert. Bei
+  `390x844` wurden **573 sichtbare Controls**, **0 unbenannte Controls**, **0
+  Fokusfehler** und **0 Browser-/JavaScriptfehler** geprüft.
+- **NACHWEIS:** Der Bericht steht in
+  `docs/ui-screenshots/current-complete-pwa-accessibility-audit-2026-12-03.json`;
+  der Vertragstest `scripts/current-complete-accessibility.test.cjs` prüft
+  Route-Reihenfolge, Fixture, Commitbindung, Vollständigkeit und Nullfehler.
+- **ABGRENZUNG:** Der automatisierte Accessible-Name-/Fokuslauf ersetzt keine
+  manuelle Screenreader-Abnahme. iOS/Apple-Toolchain und reale Geräte bleiben
+  unter Windows **NOT_RUN**.
