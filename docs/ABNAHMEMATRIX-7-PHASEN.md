@@ -1433,7 +1433,7 @@ fehlenden lokalen Codearbeiten.
   `scripts/current-complete-gallery.test.cjs` geprüft; die Galerie trägt den
   Quellcommit `3a522ec` und enthält keine echten Finanzdaten oder Secrets.
 - **GATE:** Nach Aufnahme des Galerie-Vertragstests besteht die zentrale
-  Regression aktuell mit **1069/1069 PASS** (Root CJS 654/654, Root ESM
+  Regression aktuell mit **1071/1071 PASS** (Root CJS 656/656, Root ESM
   12/12, Mobile CJS 21/21, Mobile ESM 296/296, Backend 86/86).
 - **ACCESSIBILITY:** Der aktuelle mobile Browser-Smoke-Test bei `390x844`
   bestätigt 148 sichtbare Controls, 0 unbenannte Controls, 0 Fokusfehler und
@@ -1484,6 +1484,13 @@ fehlenden lokalen Codearbeiten.
 - **REPORT:** Der maschinenlesbare Laufzeitnachweis liegt in
   `docs/ui-screenshots/current-pwa-install-update-2026-12-03.json` und ist an
   Fixture, Commit, Browser, Service-Worker-Version und Cache-Allowlist gebunden.
+- **SPEICHER:** `scripts/pwa-storage-practical-test.cjs` besteht mit **4/4 PASS**
+  in zwei frischen Edge-Tabs. Der echte `webDocumentStore.mjs`-Browserpfad
+  bestätigt Lesen nach Schreiben im zweiten Tab, parallele Schreibvorgänge,
+  fail-closed Größen- und Pfadgrenzen sowie 0 Browser-/JavaScriptfehler.
+- **SPEICHERREPORT:** Der Nachweis liegt in
+  `docs/ui-screenshots/current-pwa-storage-2026-12-03.json`; er enthält nur
+  synthetische Dokumentnamen und bindet Fixture, Commit, Browser und Tabzahl.
 - **ABGRENZUNG:** Dies ist ein lokaler synthetischer Testartefakt-Nachweis,
   keine produktive Signierung, Veröffentlichung oder iPhone-Installation.
   Geschützte Android-Release-Signierung und iOS bleiben separat offen bzw.

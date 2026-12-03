@@ -129,7 +129,7 @@ ersetzen keine iOS-Ausführung. iOS, reale Smartphones, Kamera, Audio und die
 manuelle Screenreader-Abnahme bleiben unter Windows **NOT_RUN**.
 
 Der anschließende Gesamtgate `node scripts/run-full-regression.cjs` besteht mit
-**1069/1069 PASS**; Galerie-, Accessibility- und PWA-Artefaktvertragstest sind in Root
+**1071/1071 PASS**; Galerie-, Accessibility- und PWA-Artefaktvertragstest sind in Root
 CJS enthalten.
 
 Der ergänzende Accessibility-Lauf deckt dieselben 23 echten PWA-Routen bei
@@ -154,5 +154,8 @@ einen Reload sowie die Versionsrotation mit Entfernung des alten Shell-Caches
 ohne Browser-/JavaScriptfehler.
 Der maschinenlesbare Nachweis liegt in
 `docs/ui-screenshots/current-pwa-install-update-2026-12-03.json`.
+Der ergänzende Browser-Speichertest prüft zwei Tabs, parallele Dokumentzugriffe
+und fail-closed Eingabegrenzen; sein Report liegt in
+`docs/ui-screenshots/current-pwa-storage-2026-12-03.json`.
 Der Nachweis ist lokal und synthetisch; produktive Signierung, Veröffentlichung
 und iPhone-Ausführung bleiben ausgeschlossen bzw. **NOT_RUN**.

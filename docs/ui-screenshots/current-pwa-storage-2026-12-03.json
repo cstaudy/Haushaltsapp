@@ -1,0 +1,20 @@
+{
+  "schema": "haushaltsapp.current-pwa-storage.v1",
+  "generatedAt": "2026-12-03T18:43:52.433Z",
+  "source": "mobile/src/webDocumentStore.mjs actual browser module",
+  "commit": "2de3576",
+  "fixture": "synthetic-browser-documents-v1",
+  "browser": "Microsoft Edge",
+  "tabs": 2,
+  "multiTabReadAfterWrite": true,
+  "concurrentWrites": true,
+  "oversizedFileRejected": true,
+  "invalidPathRejected": true,
+  "storedDocuments": [
+    "1_1_receipt.png",
+    "2_2_alpha.pdf",
+    "3_3_beta.jpg"
+  ],
+  "browserErrors": [],
+  "ios": "NOT_RUN: Xcode/Apple device unavailable on Windows"
+}
