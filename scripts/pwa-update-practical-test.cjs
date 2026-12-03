@@ -7,9 +7,11 @@ const fs = require('node:fs');
 const http = require('node:http');
 const os = require('node:os');
 const path = require('node:path');
+const {execFileSync} = require('node:child_process');
 
 const root = path.resolve(__dirname, '..');
 const dist = path.join(root, 'mobile', 'dist');
+const output = path.join(root, 'docs', 'ui-screenshots', 'current-pwa-install-update-2026-12-03.json');
 
 function findEdge() {
   return [
@@ -112,7 +114,26 @@ async function main() {
     assert.deepEqual(errors, [], `PWA meldete Browser-/JavaScriptfehler: ${errors.join(' | ')}`);
     await page.reload({waitUntil: 'networkidle'});
     await page.waitForFunction(() => Boolean(navigator.serviceWorker?.controller), null, {timeout: 15000});
-    console.log(JSON.stringify({tests: 2, pass: 2, fail: 0, version, cachedEntries: state.entries.length}));
+    const cachedAssets = [...new Set(state.entries.map(entry => new URL(entry.url).pathname.replace(/^\/+/, '')))].sort();
+    const report = {
+      schema: 'haushaltsapp.current-pwa-install-update.v1',
+      generatedAt: new Date().toISOString(),
+      source: 'mobile/dist actual Expo PWA',
+      commit: process.env.GIT_COMMIT || execFileSync('git', ['rev-parse', '--short', 'HEAD'], {cwd: root, encoding: 'utf8'}).trim(),
+      fixture: 'synthetic-pwa-shell-v1',
+      browser: 'Microsoft Edge',
+      viewport: '1280x900',
+      serviceWorkerVersion: version,
+      scope: state.scope,
+      activeServiceWorker: true,
+      reloadVerified: true,
+      cacheNames: state.cacheNames,
+      cachedAssets,
+      browserErrors: errors,
+      ios: 'NOT_RUN: Xcode/Apple device unavailable on Windows',
+    };
+    fs.writeFileSync(output, `${JSON.stringify(report, null, 2)}\n`, 'utf8');
+    console.log(JSON.stringify({tests: 2, pass: 2, fail: 0, version, cachedEntries: state.entries.length, output: path.relative(root, output)}));
   } finally {
     await context.close().catch(() => {});
     await browser.close().catch(() => {});

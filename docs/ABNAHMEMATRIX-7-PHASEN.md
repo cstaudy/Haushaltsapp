@@ -1433,7 +1433,7 @@ fehlenden lokalen Codearbeiten.
   `scripts/current-complete-gallery.test.cjs` geprüft; die Galerie trägt den
   Quellcommit `3a522ec` und enthält keine echten Finanzdaten oder Secrets.
 - **GATE:** Nach Aufnahme des Galerie-Vertragstests besteht die zentrale
-  Regression aktuell mit **1068/1068 PASS** (Root CJS 653/653, Root ESM
+  Regression aktuell mit **1069/1069 PASS** (Root CJS 654/654, Root ESM
   12/12, Mobile CJS 21/21, Mobile ESM 296/296, Backend 86/86).
 - **ACCESSIBILITY:** Der aktuelle mobile Browser-Smoke-Test bei `390x844`
   bestätigt 148 sichtbare Controls, 0 unbenannte Controls, 0 Fokusfehler und
@@ -1480,6 +1480,9 @@ fehlenden lokalen Codearbeiten.
 - **PRAXIS:** `scripts/pwa-update-practical-test.cjs` besteht mit **2/2 PASS**
   in einer frischen Edge-Session: aktiver Service Worker, versionierter
   Allowlist-Cache, Reload und 0 Browser-/JavaScriptfehler.
+- **REPORT:** Der maschinenlesbare Laufzeitnachweis liegt in
+  `docs/ui-screenshots/current-pwa-install-update-2026-12-03.json` und ist an
+  Fixture, Commit, Browser, Service-Worker-Version und Cache-Allowlist gebunden.
 - **ABGRENZUNG:** Dies ist ein lokaler synthetischer Testartefakt-Nachweis,
   keine produktive Signierung, Veröffentlichung oder iPhone-Installation.
   Geschützte Android-Release-Signierung und iOS bleiben separat offen bzw.
