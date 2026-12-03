@@ -129,7 +129,7 @@ ersetzen keine iOS-Ausführung. iOS, reale Smartphones, Kamera, Audio und die
 manuelle Screenreader-Abnahme bleiben unter Windows **NOT_RUN**.
 
 Der anschließende Gesamtgate `node scripts/run-full-regression.cjs` besteht mit
-**1066/1066 PASS**; der Galerie- und Accessibility-Vertragstest ist in Root
+**1067/1067 PASS**; Galerie-, Accessibility- und PWA-Artefaktvertragstest sind in Root
 CJS enthalten.
 
 Der ergänzende Accessibility-Lauf deckt dieselben 23 echten PWA-Routen bei
@@ -137,3 +137,13 @@ Der ergänzende Accessibility-Lauf deckt dieselben 23 echten PWA-Routen bei
 Fokusfehler und 0 Browser-/JavaScriptfehler**. Das stärkt die automatisierte
 Abdeckung der Unterseiten, ersetzt aber keine manuelle Screenreader-Prüfung;
 iOS und reale Geräte bleiben unter Windows **NOT_RUN**.
+
+## Aktueller PWA-Artefakt- und Update-Nachweis 03.12.2026
+
+Der aktuelle echte Expo-Webexport wurde erfolgreich als installierbare PWA
+aufbereitet. Service Worker und Shell sind buildabhängig versioniert
+(`0bc3b3864b1ad680`), und das Artefaktmanifest dokumentiert zehn gehashte
+Allowlist-Dateien. Der Vertragstest prüft zusätzlich, dass keine Backup-,
+Session- oder Autorisierungsdaten gecacht werden. Der Nachweis ist lokal und
+synthetisch; produktive Signierung, Veröffentlichung und iPhone-Ausführung
+bleiben ausgeschlossen bzw. **NOT_RUN**.

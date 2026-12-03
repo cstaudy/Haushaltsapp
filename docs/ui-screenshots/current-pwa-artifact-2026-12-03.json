@@ -1,0 +1,62 @@
+{
+  "schema": "haushaltsapp.current-pwa-artifact.v1",
+  "generatedAt": "2026-12-03T18:10:57.180Z",
+  "source": "mobile/dist actual Expo PWA",
+  "commit": "f97ce58",
+  "buildVersion": "0bc3b3864b1ad680",
+  "allowlistedAssetCount": 9,
+  "files": [
+    {
+      "file": "_expo/static/js/web/AppEntry-d3807a876f57cf301055c528aff43d54.js",
+      "bytes": 1030489,
+      "sha256": "F379A04CE8564DF1043D31378EAD9E52AC4A9EB16A16F28D4FB9B5448D31DDAD"
+    },
+    {
+      "file": "_expo/static/js/web/worker-4dc2bee1632d23df4f64db01cae3f5b0.js",
+      "bytes": 144692,
+      "sha256": "F3E727E9AFA4A0831AB6A08092F7B883173CCBFBB550E3D468732A7C531D45EB"
+    },
+    {
+      "file": "apple-touch-icon.png",
+      "bytes": 2888,
+      "sha256": "8DA0F1BB25EA3FAF6A8B33E3DCAC493795A69DBD58ED682E504C8A7406F0EDE2"
+    },
+    {
+      "file": "assets/node_modules/expo-sqlite/web/wa-sqlite/wa-sqlite.5e61fe84c4a4f49e0b1a33661b45c791.wasm",
+      "bytes": 641254,
+      "sha256": "9A317CE271EAC757171183A052866F5553F8E234DDC10C63AF299D8E22B86B1C"
+    },
+    {
+      "file": "icon.svg",
+      "bytes": 488,
+      "sha256": "5206D688F199B5257D36773B45BFC2E4213DBD4AD400525D93E3A3F60CE40237"
+    },
+    {
+      "file": "index.html",
+      "bytes": 1930,
+      "sha256": "3A3E1E69E737FD5637E782923DE64F40639264B3F5A34911135DF8485C065D49"
+    },
+    {
+      "file": "manifest.webmanifest",
+      "bytes": 586,
+      "sha256": "4BE7466D56A8D1B0F2C6BDBAAD960E8ED7C1BC043ADD3ED99276BC77562BEE73"
+    },
+    {
+      "file": "metadata.json",
+      "bytes": 49,
+      "sha256": "AA5F19CC84D41C0F8C70ECECB2BC82E863227EA1E121632ACA879EB616056991"
+    },
+    {
+      "file": "pwa-bootstrap.js",
+      "bytes": 885,
+      "sha256": "56BE3870AEA38A3F670F28B1D4AF532015A81EF1F3352E456696A35A51C23AE2"
+    },
+    {
+      "file": "service-worker.js",
+      "bytes": 1995,
+      "sha256": "60FD4B0BF4BE494E420B251B0844C2BE47773041C3EAC765B495D889D57C591A"
+    }
+  ],
+  "releaseScope": "local synthetic test artifact; no production signing or deployment",
+  "ios": "NOT_RUN: Xcode/Apple device unavailable on Windows"
+}

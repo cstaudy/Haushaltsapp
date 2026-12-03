@@ -1433,7 +1433,7 @@ fehlenden lokalen Codearbeiten.
   `scripts/current-complete-gallery.test.cjs` geprüft; die Galerie trägt den
   Quellcommit `3a522ec` und enthält keine echten Finanzdaten oder Secrets.
 - **GATE:** Nach Aufnahme des Galerie-Vertragstests besteht die zentrale
-  Regression aktuell mit **1066/1066 PASS** (Root CJS 651/651, Root ESM
+  Regression aktuell mit **1067/1067 PASS** (Root CJS 652/652, Root ESM
   12/12, Mobile CJS 21/21, Mobile ESM 296/296, Backend 86/86).
 - **ACCESSIBILITY:** Der aktuelle mobile Browser-Smoke-Test bei `390x844`
   bestätigt 148 sichtbare Controls, 0 unbenannte Controls, 0 Fokusfehler und
@@ -1458,3 +1458,20 @@ fehlenden lokalen Codearbeiten.
 - **ABGRENZUNG:** Der automatisierte Accessible-Name-/Fokuslauf ersetzt keine
   manuelle Screenreader-Abnahme. iOS/Apple-Toolchain und reale Geräte bleiben
   unter Windows **NOT_RUN**.
+
+## Massgeblicher aktueller Nachtrag 03.12.2026 - PWA-Artefakt und Updatevertrag
+
+- **PASS:** `npm.cmd --prefix mobile run pwa:build` erzeugt die aktuelle echte
+  Expo-PWA; `node scripts/actual-pwa.test.cjs` und `node scripts/check-pwa.cjs`
+  bestehen. Der buildabhängig versionierte Service Worker trägt Version
+  `0bc3b3864b1ad680` und cached ausschließlich zehn explizit dokumentierte
+  Shell-/Bundle-Dateien einschließlich SQLite-WASM, niemals Backup-, Session-
+  oder Autorisierungsdaten.
+- **NACHWEIS:** Das hashbare Artefaktmanifest liegt in
+  `docs/ui-screenshots/current-pwa-artifact-2026-12-03.json`; der Vertragstest
+  `scripts/current-pwa-artifact.test.cjs` prüft Version, Allowlist, Pfadsicherheit,
+  Bytezahl, SHA-256, Manifest und Service-Worker-Invarianten.
+- **ABGRENZUNG:** Dies ist ein lokaler synthetischer Testartefakt-Nachweis,
+  keine produktive Signierung, Veröffentlichung oder iPhone-Installation.
+  Geschützte Android-Release-Signierung und iOS bleiben separat offen bzw.
+  **NOT_RUN**.

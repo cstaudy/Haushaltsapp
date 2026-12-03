@@ -77,7 +77,7 @@ aktualisierten Aufnahme, Baseline und dokumentierten Abnahme erfolgen.
   besteht **1/1 PASS** und prüft 52 PNGs, Pfade, Abmessungen, SHA-256-Hashes,
   Fixture, Commitformat und Secretmuster. Der Test ist in der zentralen
   Root-CJS-Regression enthalten; der aktuelle Gesamtgate besteht mit
-  **1066/1066 PASS** (651/651 Root CJS, 12/12 Root ESM, 21/21 Mobile CJS,
+  **1067/1067 PASS** (652/652 Root CJS, 12/12 Root ESM, 21/21 Mobile CJS,
   296/296 Mobile ESM, 86/86 Backend).
 - **ACCESSIBILITY:** Der aktualisierte PWA-Smoke-Test bei `390x844` bestätigt
   **148 sichtbare Controls, 0 unbenannte Controls, 0 Fokusfehler, 11
@@ -1124,3 +1124,17 @@ npm Audit **0 vulnerabilities** und Secret-Pattern-Scan **0 Hochrisiko-Treffer**
   `node scripts/run-full-regression.cjs` **1057/1057 PASS**. Es wurden keine
   App-, AVD- oder Datenbankdaten gelöscht; iOS unter Windows bleibt
   **NOT_RUN**.
+
+## Aktueller PWA-Artefakt- und Update-Nachweis 03.12.2026
+
+- **PASS:** Der echte Export `npm.cmd --prefix mobile run pwa:build`,
+  `node scripts/actual-pwa.test.cjs` und `node scripts/check-pwa.cjs` bestehen.
+  Der aktuelle Service-Worker-Build ist `0bc3b3864b1ad680`; seine Allowlist
+  umfasst zehn gehashte Shell-/Bundle-Dateien inklusive SQLite-WASM.
+- **VERIFIKATION:** `scripts/current-pwa-artifact.test.cjs` besteht und prüft
+  das Manifest `docs/ui-screenshots/current-pwa-artifact-2026-12-03.json`,
+  Pfadsicherheit, Bytezahlen, SHA-256-Werte, Standalone-Manifest und dass
+  Backup-/Session-/Autorisierungsdaten nicht in den PWA-Cache gelangen.
+- **ABGRENZUNG:** Das ist ein lokales synthetisches Artefakt, keine produktive
+  Signierung, Veröffentlichung oder iPhone-Installation. iOS und echte
+  Geräte bleiben **NOT_RUN**.
