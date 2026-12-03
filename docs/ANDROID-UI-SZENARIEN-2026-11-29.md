@@ -34,6 +34,19 @@ Der Owner-/Member-Teilfluss wurde erneut auf den beiden frisch gestarteten, synt
 - Der unabhängige Backend-Nachweis `node scripts/run-two-user-isolated-test.cjs` besteht weiterhin mit `11/11 PASS`; er verwendet eine eigene In-Memory-Datenbank und keine Cloud-Zugangsdaten.
 - Die weitergehenden nativen Sequenzen `shared-account-permission`, `concurrent-conflict`, `offline-replay`, `delete-sync`, `revoke-access` und `household-separation` wurden in diesem Durchlauf nicht als vollständig bedient markiert. Es erfolgte keine automatische Löschung und kein Transport von Secrets über ADB, Dateien oder Logs.
 
+## Massgeblicher aktueller Nachtrag 03.12.2026
+
+Der vollstaendige isolierte Zwei-AVD-Lauf nach Commit `4bf931b` besteht mit
+**8/8 PASS, 0 FAIL, 0 NOT_RUN, 0 BLOCKED**. Die acht Szenarien wurden auf
+`emulator-5554` und `emulator-5556` mit einem frischen loopback-only
+`DB_PATH=:memory:`-Backend pro Szenario ausgefuehrt. `persistentDataTouched` und
+`appDataReset` blieben `false`; es wurden keine App-/AVD-Daten geloescht.
+
+Damit ist der sichtbare synthetische Android-Nachweis fuer Sitzungen,
+Kontofreigabe, Konflikt, Offline-Replay, Loeschung, Rechteentzug und
+Haushaltstrennung aktuell **PASS**. iOS unter Windows, reale Geraete, Kamera und
+echte Audioquelle bleiben **NOT_RUN**; der Cloud-Default bleibt deaktiviert.
+
 ## Status
 
 - **PASS:** Manifest- und Quellcodeprüfung `3/3`, zentrale Regression `985/985`, isolierter Zwei-Nutzer-Backendlauf `11/11`, Owner-/Member-Sitzung auf zwei frischen AVD-Fenstern.

@@ -1369,3 +1369,35 @@ jüngsten Nachträge darüber.
   `NOT_RUN`.
 - **VERIFIKATION:** Der Vertragstest besteht mit **2/2 PASS**; die zentrale
   Regression nach Aufnahme des Nachweises umfasst **1064/1064 PASS**.
+
+## Massgeblicher aktueller Nachtrag 03.12.2026 - vollstaendige isolierte Native-Zwei-AVD-Abnahme
+
+- **FIX:** Der isolierte Orchestrator wartet nach jedem App-Neustart auf eine
+  belastbare native Navigation (`Mehr`) und startet jede Szenario-Backendinstanz
+  weiterhin frisch mit `DB_PATH=:memory:`. Der Native-Runner erzwingt im
+  ausdruecklich gesetzten Testmodus eine sichtbare Abmeldung dieser
+  Geraetesitzung und beginnt die langen Rechte-/Kontenbereiche nach der
+  Haushaltsauswahl wieder am Panelanfang. Dadurch werden keine alten Sitzungen
+  oder Scrollpositionen als neuer Szenariozustand fehlinterpretiert.
+- **PASS:** Der vollstaendige Lauf nach Commit `4bf931b` besteht mit **8/8 PASS,
+  0 FAIL, 0 NOT_RUN, 0 BLOCKED** auf `emulator-5554` und `emulator-5556`.
+  Bestanden wurden Owner-/Member-Sitzung, Kontofreigabe, konkurrierender
+  Konflikt, Offline-Replay, bestaetigte Loeschung, Rechteentzug und
+  Haushaltstrennung.
+- **ISOLATION:** Der maschinenlesbare Bericht meldet
+  `syntheticOnly: true`, `persistentDataTouched: false`, `appDataReset: false`
+  und `backendStorage: :memory: fresh process per scenario`. Es wurden weder
+  `pm clear` noch Wipe, Cloud-Zugangsdaten, produktive Pfade oder automatische
+  Loeschungen verwendet.
+- **FIXTURE/PLATTFORM:** Verwendet wurden der Manifeststand
+  `android-ui-scenarios-v1`, die Test-App `app.haushalt.planer.test`,
+  `emulator-5554` als Owner und `emulator-5556` als Member; Cloud-Backup war
+  deaktiviert und das Backend loopback-only.
+- **VERIFIKATION:** `node scripts/run-full-regression.cjs` besteht mit
+  **1064/1064 PASS**; Syntaxpruefungen, `git diff --check` und die Android-
+  Harness-Vertragstests **5/5 PASS**. Der aktuelle native UI-Gesamtstatus ist
+  damit fuer die beiden vorhandenen AVDs **PASS**.
+- **OFFENE GRENZEN:** iOS/Apple-Toolchain unter Windows, reale Smartphones,
+  Kameraaufnahmen und eine echte Audioquelle bleiben ehrlich **NOT_RUN**.
+  Cloud-Default, Deployment, Produktivmigration, `main` und kostenpflichtige
+  Dienste bleiben ausgeschlossen.

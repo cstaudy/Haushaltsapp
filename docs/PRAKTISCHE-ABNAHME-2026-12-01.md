@@ -8,8 +8,13 @@ bleiben ausgeschlossen.
 ## Aktuelle Gates
 
 - `node scripts/run-full-regression.cjs`: **1064/1064 PASS** inklusive des visuellen Gates (Root CJS 649, Root ESM 12, Mobile CJS 21, Mobile ESM 296, Backend 86).
+- Aktueller Native-Zwei-AVD-Nachweis nach Commit `4bf931b`: **8/8 PASS,
+  0 FAIL, 0 NOT_RUN, 0 BLOCKED** auf `emulator-5554` und `emulator-5556`.
+  Der isolierte Lauf startet pro Szenario einen frischen loopback-only Prozess
+  mit `DB_PATH=:memory:` und weist `persistentDataTouched: false` sowie
+  `appDataReset: false` aus.
 - `node scripts/browser-practical-test.cjs` mit dem vorhandenen lokalen Playwright-Runner: **2/2 PASS**.
-- `node scripts/android-ui-scenarios.test.cjs`: **4/4 PASS**.
+- `node scripts/android-ui-scenarios.test.cjs`: **5/5 PASS**.
 - `node --test scripts/mobile-ui-structure.test.cjs`: **21/21 PASS**.
 - Gezielte Android-/Native-Tests (`android-ui-scenarios.test.cjs`,
   `android-build-config.test.cjs`, `native-input-integration.test.cjs`):
