@@ -79,6 +79,13 @@ aktualisierten Aufnahme, Baseline und dokumentierten Abnahme erfolgen.
   Root-CJS-Regression enthalten; der aktuelle Gesamtgate besteht mit
   **1065/1065 PASS** (650/650 Root CJS, 12/12 Root ESM, 21/21 Mobile CJS,
   296/296 Mobile ESM, 86/86 Backend).
+- **ACCESSIBILITY:** Der aktualisierte PWA-Smoke-Test bei `390x844` bestätigt
+  **148 sichtbare Controls, 0 unbenannte Controls, 0 Fokusfehler, 11
+  deaktivierte Controls und 0 Browser-/JavaScriptfehler**. Der Bericht ist mit
+  Commit `8c18a3e` in
+  `docs/ui-screenshots/current-pwa-accessibility-audit-2026-12-02.json`
+  verknüpft; die Prüfung ersetzt weiterhin keine manuelle Screenreader- oder
+  iOS-Abnahme.
 - **ABGRENZUNG:** Mobile Web ist kein iOS-Nativnachweis. iOS/Apple-Toolchain,
   reale Smartphones, Kamera, echte Audioquelle und manuelle Screenreader-
   Prüfung bleiben ehrlich **NOT_RUN**; Android-Nativstatus und vollständiger

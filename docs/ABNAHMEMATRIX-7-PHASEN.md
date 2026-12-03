@@ -1435,6 +1435,10 @@ fehlenden lokalen Codearbeiten.
 - **GATE:** Nach Aufnahme des Galerie-Vertragstests besteht die zentrale
   Regression aktuell mit **1065/1065 PASS** (Root CJS 650/650, Root ESM
   12/12, Mobile CJS 21/21, Mobile ESM 296/296, Backend 86/86).
+- **ACCESSIBILITY:** Der aktuelle mobile Browser-Smoke-Test bei `390x844`
+  bestätigt 148 sichtbare Controls, 0 unbenannte Controls, 0 Fokusfehler und
+  0 Browser-/JavaScriptfehler. Der automatisierte Nachweis ist mit Commit
+  `8c18a3e` verknüpft; manuelle Screenreader-/iOS-Abnahme bleibt `NOT_RUN`.
 - **ABGRENZUNG:** Die sechs schmalen Aufnahmen sind mobile Browser-Webansichten
   und kein iOS-Nativnachweis. iOS/Apple-Toolchain, reale Smartphones, Kamera,
   echte Audioquelle und manuelle Screenreader-Abnahme bleiben unter Windows
