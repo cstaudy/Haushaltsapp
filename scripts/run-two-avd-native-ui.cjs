@@ -353,6 +353,13 @@ async function openShared(driver) {
 async function establishSession(driver, person) {
   if (!(await openShared(driver))) return false;
   const login = `shared-action-synthetisch-als-testperson-${person}-anmelden`;
+  if (process.env.NATIVE_UI_FORCE_REAUTH === '1') {
+    const logout = await driver.waitFor('shared-action-nur-dieses-gerat-abmelden', Math.min(timeoutMs, 5000));
+    if (logout) {
+      if (!(await driver.tap('shared-action-nur-dieses-gerat-abmelden', 'Bestehende synthetische Sitzung sicher abmelden'))) return false;
+      if (!(await openShared(driver))) return false;
+    }
+  }
   if (process.env.NATIVE_UI_FORCE_REAUTH === '1' && !(await driver.find(login)) && await driver.find('shared-action-daten-aktualisieren')) {
     if (!(await driver.tap('shared-action-nur-dieses-gerat-abmelden', 'Bestehende synthetische Sitzung sicher abmelden'))) return false;
     if (!(await openShared(driver))) return false;
@@ -383,6 +390,7 @@ async function runScenario(scenario, byRole) {
   else if (scenario.id === 'shared-account-permission') {
     ok = await establishSession(drivers.owner, 1);
     ok = ok && await selectSyntheticHousehold(drivers.owner);
+    ok = ok && await drivers.owner.scrollToTop();
     ok = ok && await drivers.owner.assert('shared-account-create', 'Kontoanlage im gemeinsamen Bereich sichtbar');
     ok = ok && await drivers.owner.input('shared-account-input-kontoname', `UI-Testkonto-${Date.now()}`);
     ok = ok && await drivers.owner.input('shared-account-input-saldo-in-eur', '1234.56');
@@ -428,6 +436,7 @@ async function runScenario(scenario, byRole) {
   } else if (scenario.id === 'revoke-access') {
     ok = await establishSession(drivers.owner, 1) && await establishSession(drivers.member, 2);
     ok = ok && await selectSyntheticHousehold(drivers.owner) && await selectSyntheticHousehold(drivers.member);
+    ok = ok && await drivers.owner.scrollToTop();
     ok = ok && await drivers.owner.assert('shared-action-mitglied-entfernen', 'Rechteentzug für Mitglied sichtbar');
     ok = ok && await drivers.owner.tap('shared-action-mitglied-entfernen', 'Mitgliedsrechte entziehen');
     ok = ok && await drivers.owner.confirm('Entfernen', 'Rechteentzug ausdrücklich bestätigen');
@@ -439,6 +448,7 @@ async function runScenario(scenario, byRole) {
   } else if (scenario.id === 'household-separation') {
     ok = await establishSession(drivers.member, 2);
     ok = ok && await selectSyntheticHousehold(drivers.member);
+    ok = ok && await drivers.member.scrollToTop();
     ok = ok && await drivers.member.assert('shared-action-haushalt-verlassen', 'Haushaltstrennung ist sichtbar');
     ok = ok && await drivers.member.tap('shared-action-haushalt-verlassen', 'Haushalt verlassen');
     ok = ok && await drivers.member.confirm('Verlassen', 'Haushaltstrennung ausdrücklich bestätigen');

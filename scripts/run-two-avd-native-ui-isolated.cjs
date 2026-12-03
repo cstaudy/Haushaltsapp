@@ -30,6 +30,18 @@ function restartApp(device) {
   adb(device, ['shell', 'am', 'start', '-n', 'app.haushalt.planer.test/app.haushalt.planer.MainActivity']);
 }
 
+async function waitForNativeAppReady(device) {
+  const timeoutMs = Math.max(5000, Number(process.env.NATIVE_UI_READY_TIMEOUT_MS || 120000));
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    const result = adb(device, ['exec-out', 'uiautomator', 'dump', '/dev/tty']);
+    const xml = result.output || '';
+    if (!/Unable to load script|rn_redbox/i.test(xml) && /content-desc="Mehr"/.test(xml)) return true;
+    await wait(500);
+  }
+  return false;
+}
+
 function safeBackendEnvironment() {
   const env = {
     ...process.env,
@@ -138,7 +150,10 @@ async function main() {
       await assertBackendPortFree();
       server = startBackend();
       await waitForHealth();
-      for (const device of devices) restartApp(device);
+      for (const device of devices) {
+        restartApp(device);
+        await waitForNativeAppReady(device);
+      }
       await wait(1500);
       scenarios.push((await runScenario(scenario.id)).result.scenarios[0]);
     } finally {
