@@ -119,7 +119,7 @@ Routenbedienpfade aufgenommen. Die Galerie umfasst 46 Desktop-Aufnahmen in
 Hell/Dunkel (`1440x1100`) und sechs mobile Webansichten in Hell (`390x844`),
 insgesamt **52/52 PASS** ohne Dialoge oder Browser-/JavaScriptfehler. Sie ist
 unter `docs/ui-screenshots/current-complete-product-gallery-2026-12-03.html`
-abrufbar; das Manifest mit SHA-256-Prüfsummen und Quellcommit `3a522ec` liegt
+abrufbar; das Manifest mit SHA-256-Prüfsummen und Quellcommit `8efcf42` liegt
 in der gleichnamigen `.json`-Datei.
 
 Der Vertragstest `scripts/current-complete-gallery.test.cjs` prüft die
@@ -129,7 +129,7 @@ ersetzen keine iOS-Ausführung. iOS, reale Smartphones, Kamera, Audio und die
 manuelle Screenreader-Abnahme bleiben unter Windows **NOT_RUN**.
 
 Der anschließende Gesamtgate `node scripts/run-full-regression.cjs` besteht mit
-**1071/1071 PASS**; Galerie-, Accessibility- und PWA-Artefaktvertragstest sind in Root
+**1072/1072 PASS**; Galerie-, Accessibility- und PWA-Artefaktvertragstest sind in Root
 CJS enthalten.
 
 Der ergänzende Accessibility-Lauf deckt dieselben 23 echten PWA-Routen bei
@@ -138,11 +138,15 @@ Fokusfehler und 0 Browser-/JavaScriptfehler**. Das stärkt die automatisierte
 Abdeckung der Unterseiten, ersetzt aber keine manuelle Screenreader-Prüfung;
 iOS und reale Geräte bleiben unter Windows **NOT_RUN**.
 
+Die lokale Planungsseite ist im aktuellen Produktstand eindeutig als
+**„Lokaler Planungsentwurf“** mit Speicherung nur auf diesem Gerät beschriftet.
+Die serverseitig versionsgebundene **„Gemeinsame Planung“** ist davon getrennt.
+
 ## Aktueller PWA-Artefakt- und Update-Nachweis 03.12.2026
 
 Der aktuelle echte Expo-Webexport wurde erfolgreich als installierbare PWA
 aufbereitet. Service Worker und Shell sind buildabhängig versioniert
-(`0bc3b3864b1ad680`), und das Artefaktmanifest dokumentiert zehn gehashte
+(`d4953c1f1e6eebda`), und das Artefaktmanifest dokumentiert zehn gehashte
 Allowlist-Dateien. Der Standard-Vertragstest prüft den versionierten Nachweis
 ohne Abhängigkeit von `mobile/dist`; der direkte Laufzeitabgleich gegen den
 lokalen Export erfolgt mit `PWA_ARTIFACT_REQUIRE_DIST=1`. Dabei wird zusätzlich

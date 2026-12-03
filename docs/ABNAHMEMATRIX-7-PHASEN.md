@@ -1431,19 +1431,23 @@ fehlenden lokalen Codearbeiten.
   `docs/ui-screenshots/current-complete-product-gallery-2026-12-03.html`.
   Jeder PNG-Pfad, die Abmessung und der SHA-256-Hash werden durch
   `scripts/current-complete-gallery.test.cjs` geprüft; die Galerie trägt den
-  Quellcommit `3a522ec` und enthält keine echten Finanzdaten oder Secrets.
+  Quellcommit `8efcf42` und enthält keine echten Finanzdaten oder Secrets.
 - **GATE:** Nach Aufnahme des Galerie-Vertragstests besteht die zentrale
-  Regression aktuell mit **1071/1071 PASS** (Root CJS 656/656, Root ESM
+  Regression aktuell mit **1072/1072 PASS** (Root CJS 657/657, Root ESM
   12/12, Mobile CJS 21/21, Mobile ESM 296/296, Backend 86/86).
-- **ACCESSIBILITY:** Der aktuelle mobile Browser-Smoke-Test bei `390x844`
-  bestätigt 148 sichtbare Controls, 0 unbenannte Controls, 0 Fokusfehler und
+- **ACCESSIBILITY:** Der vollständige mobile Browser-Smoke-Test bei `390x844`
+  bestätigt 573 sichtbare Controls, 0 unbenannte Controls, 0 Fokusfehler und
   0 Browser-/JavaScriptfehler. Der automatisierte Nachweis ist mit Commit
-  `8c18a3e` verknüpft; manuelle Screenreader-/iOS-Abnahme bleibt `NOT_RUN`.
+  `8efcf42` verknüpft; manuelle Screenreader-/iOS-Abnahme bleibt `NOT_RUN`.
 - **ABGRENZUNG:** Die sechs schmalen Aufnahmen sind mobile Browser-Webansichten
   und kein iOS-Nativnachweis. iOS/Apple-Toolchain, reale Smartphones, Kamera,
   echte Audioquelle und manuelle Screenreader-Abnahme bleiben unter Windows
   **NOT_RUN**. Android-Nativnachweise stehen separat in der Galerie und im
   8/8-Zwei-AVD-Nachweis.
+- **UX-KLARHEIT:** Der nicht synchronisierte Menüpunkt und Bildschirm heißen
+  jetzt ausdrücklich **„Lokaler Planungsentwurf“** und nennen die Speicherung
+  nur auf diesem Gerät. Die serverseitig versionsgebundene **„Gemeinsame
+  Planung“** bleibt als eigener Bereich getrennt.
 
 ## Massgeblicher aktueller Nachtrag 03.12.2026 - Accessibility-Abdeckung aller PWA-Routen
 
@@ -1464,7 +1468,7 @@ fehlenden lokalen Codearbeiten.
 - **PASS:** `npm.cmd --prefix mobile run pwa:build` erzeugt die aktuelle echte
   Expo-PWA; `node scripts/actual-pwa.test.cjs` und `node scripts/check-pwa.cjs`
   bestehen. Der buildabhängig versionierte Service Worker trägt Version
-  `0bc3b3864b1ad680` und cached ausschließlich zehn explizit dokumentierte
+  `d4953c1f1e6eebda` und cached ausschließlich zehn explizit dokumentierte
   Shell-/Bundle-Dateien einschließlich SQLite-WASM, niemals Backup-, Session-
   oder Autorisierungsdaten.
 - **NACHWEIS:** Das hashbare Artefaktmanifest liegt in

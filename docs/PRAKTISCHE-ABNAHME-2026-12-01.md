@@ -67,7 +67,7 @@ aktualisierten Aufnahme, Baseline und dokumentierten Abnahme erfolgen.
 - **FIXTURE/ISOLATION:** Verwendet wurde ausschließlich
   `synthetic-multimonth-household-v1` in einem temporären Browserprofil. Es
   wurden keine realen Finanzdaten, Dokumente, Recovery-Schlüssel oder Secrets
-  verwendet. Der Quellstand ist im Manifest mit Commit `3a522ec` verknüpft.
+  verwendet. Der Quellstand ist im Manifest mit Commit `8efcf42` verknüpft.
 - **ABDECKUNG:** 23 erreichbare Routen wurden im Desktop-Hell- und
   Desktop-Dunkelmodus aufgenommen; sechs mobile Webansichten bei `390x844`
   ergänzen die Desktopabdeckung. Die Galerie liegt unter
@@ -77,13 +77,16 @@ aktualisierten Aufnahme, Baseline und dokumentierten Abnahme erfolgen.
   besteht **1/1 PASS** und prüft 52 PNGs, Pfade, Abmessungen, SHA-256-Hashes,
   Fixture, Commitformat und Secretmuster. Der Test ist in der zentralen
   Root-CJS-Regression enthalten; der aktuelle Gesamtgate besteht mit
-  **1071/1071 PASS** (656/656 Root CJS, 12/12 Root ESM, 21/21 Mobile CJS,
+  **1072/1072 PASS** (657/657 Root CJS, 12/12 Root ESM, 21/21 Mobile CJS,
   296/296 Mobile ESM, 86/86 Backend).
-- **ACCESSIBILITY:** Der aktualisierte PWA-Smoke-Test bei `390x844` bestätigt
-  **148 sichtbare Controls, 0 unbenannte Controls, 0 Fokusfehler, 11
+- **UX-KLARHEIT:** Der lokale, nicht synchronisierte Planungsbildschirm ist
+  ausdrücklich als **„Lokaler Planungsentwurf“** beschriftet; die
+  serverseitige **„Gemeinsame Planung“** bleibt davon getrennt.
+- **ACCESSIBILITY:** Der vollständige PWA-Smoke-Test bei `390x844` bestätigt
+  **573 sichtbare Controls, 0 unbenannte Controls, 0 Fokusfehler, 15
   deaktivierte Controls und 0 Browser-/JavaScriptfehler**. Der Bericht ist mit
-  Commit `8c18a3e` in
-  `docs/ui-screenshots/current-pwa-accessibility-audit-2026-12-02.json`
+  Commit `8efcf42` in
+  `docs/ui-screenshots/current-complete-pwa-accessibility-audit-2026-12-03.json`
   verknüpft; die Prüfung ersetzt weiterhin keine manuelle Screenreader- oder
   iOS-Abnahme.
 - **ABGRENZUNG:** Mobile Web ist kein iOS-Nativnachweis. iOS/Apple-Toolchain,
@@ -1129,7 +1132,7 @@ npm Audit **0 vulnerabilities** und Secret-Pattern-Scan **0 Hochrisiko-Treffer**
 
 - **PASS:** Der echte Export `npm.cmd --prefix mobile run pwa:build`,
   `node scripts/actual-pwa.test.cjs` und `node scripts/check-pwa.cjs` bestehen.
-  Der aktuelle Service-Worker-Build ist `0bc3b3864b1ad680`; seine Allowlist
+  Der aktuelle Service-Worker-Build ist `d4953c1f1e6eebda`; seine Allowlist
   umfasst zehn gehashte Shell-/Bundle-Dateien inklusive SQLite-WASM.
 - **VERIFIKATION:** `scripts/current-pwa-artifact.test.cjs` besteht und prüft
   das Manifest `docs/ui-screenshots/current-pwa-artifact-2026-12-03.json`,
