@@ -143,7 +143,9 @@ iOS und reale Geräte bleiben unter Windows **NOT_RUN**.
 Der aktuelle echte Expo-Webexport wurde erfolgreich als installierbare PWA
 aufbereitet. Service Worker und Shell sind buildabhängig versioniert
 (`0bc3b3864b1ad680`), und das Artefaktmanifest dokumentiert zehn gehashte
-Allowlist-Dateien. Der Vertragstest prüft zusätzlich, dass keine Backup-,
-Session- oder Autorisierungsdaten gecacht werden. Der Nachweis ist lokal und
-synthetisch; produktive Signierung, Veröffentlichung und iPhone-Ausführung
-bleiben ausgeschlossen bzw. **NOT_RUN**.
+Allowlist-Dateien. Der Standard-Vertragstest prüft den versionierten Nachweis
+ohne Abhängigkeit von `mobile/dist`; der direkte Laufzeitabgleich gegen den
+lokalen Export erfolgt mit `PWA_ARTIFACT_REQUIRE_DIST=1`. Dabei wird zusätzlich
+geprüft, dass keine Backup-, Session- oder Autorisierungsdaten gecacht werden.
+Der Nachweis ist lokal und synthetisch; produktive Signierung, Veröffentlichung
+und iPhone-Ausführung bleiben ausgeschlossen bzw. **NOT_RUN**.

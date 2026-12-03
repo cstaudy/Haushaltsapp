@@ -1133,8 +1133,11 @@ npm Audit **0 vulnerabilities** und Secret-Pattern-Scan **0 Hochrisiko-Treffer**
   umfasst zehn gehashte Shell-/Bundle-Dateien inklusive SQLite-WASM.
 - **VERIFIKATION:** `scripts/current-pwa-artifact.test.cjs` besteht und prüft
   das Manifest `docs/ui-screenshots/current-pwa-artifact-2026-12-03.json`,
-  Pfadsicherheit, Bytezahlen, SHA-256-Werte, Standalone-Manifest und dass
-  Backup-/Session-/Autorisierungsdaten nicht in den PWA-Cache gelangen.
+  Pfadsicherheit, Bytezahlen, SHA-256-Werte und dass Backup-/Session-/
+  Autorisierungsdaten nicht in den PWA-Cache gelangen. Der Test ist im
+  Standard ohne ignoriertes `mobile/dist` reproduzierbar; der direkte Laufzeit-
+  abgleich erfolgt mit `$env:PWA_ARTIFACT_REQUIRE_DIST='1'; node --test
+  scripts/current-pwa-artifact.test.cjs`.
 - **ABGRENZUNG:** Das ist ein lokales synthetisches Artefakt, keine produktive
   Signierung, Veröffentlichung oder iPhone-Installation. iOS und echte
   Geräte bleiben **NOT_RUN**.

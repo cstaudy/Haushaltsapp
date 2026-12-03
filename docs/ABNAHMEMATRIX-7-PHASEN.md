@@ -1470,7 +1470,10 @@ fehlenden lokalen Codearbeiten.
 - **NACHWEIS:** Das hashbare Artefaktmanifest liegt in
   `docs/ui-screenshots/current-pwa-artifact-2026-12-03.json`; der Vertragstest
   `scripts/current-pwa-artifact.test.cjs` prüft Version, Allowlist, Pfadsicherheit,
-  Bytezahl, SHA-256, Manifest und Service-Worker-Invarianten.
+  Bytezahl, SHA-256 und die Cache-Ausschlussregeln ohne Abhängigkeit von
+  `mobile/dist`. Der direkte Byte-/Service-Worker-/Manifest-Abgleich gegen den
+  lokalen Export läuft reproduzierbar mit
+  `$env:PWA_ARTIFACT_REQUIRE_DIST='1'; node --test scripts/current-pwa-artifact.test.cjs`.
 - **ABGRENZUNG:** Dies ist ein lokaler synthetischer Testartefakt-Nachweis,
   keine produktive Signierung, Veröffentlichung oder iPhone-Installation.
   Geschützte Android-Release-Signierung und iOS bleiben separat offen bzw.
