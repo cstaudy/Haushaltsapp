@@ -1401,3 +1401,14 @@ jüngsten Nachträge darüber.
   Kameraaufnahmen und eine echte Audioquelle bleiben ehrlich **NOT_RUN**.
   Cloud-Default, Deployment, Produktivmigration, `main` und kostenpflichtige
   Dienste bleiben ausgeschlossen.
+
+## Aktueller Matrix-Abgleich 03.12.2026
+
+Der ältere Kurzblock `Konsolidierte aktuelle Qualitätsmatrix – 01.12.2026`
+bleibt als historischer Zwischenstand erhalten. Für die Gegenwartsbewertung
+überschreibt der Native-Nachtrag vom 03.12.2026 dessen offene Zwei-AVD-Lücke:
+Phase 2 und Phase 3 haben auf den beiden vorhandenen AVDs den sichtbaren
+synthetischen Nachweis **PASS** mit **8/8**. Die verbleibenden praktischen
+Grenzen sind iOS/Apple-Toolchain, reale Geräte, Kamera, echte Audioquelle und
+manuelle Screenreader-Abnahme; sie bleiben **NOT_RUN** und sind keine
+fehlenden lokalen Codearbeiten.

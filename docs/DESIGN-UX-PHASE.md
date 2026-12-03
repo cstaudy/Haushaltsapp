@@ -100,3 +100,13 @@ Der Nachweis deckt Accessible Names und programmatischen Tastaturfokus ab; er
 ersetzt keine manuelle Screenreader- oder echte Geräteprüfung. iOS, echte
 Smartphones, Kamera, Audio und die manuelle Screenreader-Abnahme bleiben unter
 Windows **NOT_RUN**.
+
+## Aktueller Native-UX-Nachweis 03.12.2026
+
+Der isolierte Android-Lauf `node scripts/run-two-avd-native-ui-isolated.cjs`
+besteht mit **8/8 PASS** auf `emulator-5554` und `emulator-5556`. Er deckt die
+sichtbaren Sitzungs-, Konten-, Konflikt-, Offline-, Lösch-, Rechteentzugs- und
+Trennungszustände ausschließlich mit synthetischen Testdaten ab. Pro Szenario
+startet ein frischer loopback-only In-Memory-Backendprozess; App-Daten und AVD-
+Daten wurden nicht zurückgesetzt. iOS, reale Geräte, Kamera, Audio und die
+manuelle Screenreader-Abnahme bleiben unter Windows **NOT_RUN**.
