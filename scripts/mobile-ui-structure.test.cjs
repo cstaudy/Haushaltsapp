@@ -161,6 +161,15 @@ test('mobile shared planning panel exposes versioned shared contributions and bu
   assert.match(apiSource, /saveSharedPlan/);
 });
 
+test('local planning draft is explicitly distinguished from synchronized household planning', () => {
+  const app = fs.readFileSync(path.join(__dirname, '../mobile/App.js'), 'utf8');
+  assert.match(app, /\['jointplan','€','Lokaler Planungsentwurf','Beiträge und monatliche Budgets nur auf diesem Gerät'\]/);
+  assert.match(app, /<Heading>Lokaler Planungsentwurf<\/Heading>/);
+  const sharedPlanning = fs.readFileSync(path.join(__dirname, '../mobile/src/SharedPlanningPanel.js'), 'utf8');
+  assert.match(sharedPlanning, /Gemeinsame Planung/);
+  assert.match(sharedPlanning, /serverseitig versionsgebunden gespeichert/);
+});
+
 test('shared capture forwards income drafts to the authoritative finance panel', () => {
   assert.doesNotMatch(app, /Gemeinsame Einnahmen sind .*noch nicht vorgesehen/);
   assert.match(app, /kind:entryType/);

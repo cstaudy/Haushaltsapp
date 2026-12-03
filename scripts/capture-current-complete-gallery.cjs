@@ -38,7 +38,7 @@ const routes = [
   {id: 'shopping', kind: 'menu', label: 'Einkaufsliste', title: 'Einkaufsliste'},
   {id: 'pets', kind: 'menu', label: 'Haustierplanung', title: 'Haustierplanung'},
   {id: 'subscriptions', kind: 'menu', label: 'Abonnements', title: 'Abonnements'},
-  {id: 'jointplan', kind: 'menu', label: 'Gemeinsame Finanzplanung', title: 'Gemeinsame Finanzplanung'},
+  {id: 'jointplan', kind: 'menu', label: 'Lokaler Planungsentwurf', title: 'Lokaler Planungsentwurf'},
   {id: 'modules', kind: 'menu', label: 'Meine Finanzbereiche', title: 'Startseite anpassen'},
   {id: 'categories', kind: 'menu', label: 'Meine Kategorien', title: 'Meine Kategorien'},
   {id: 'documents', kind: 'menu', label: 'Dokumente & Fotos', title: 'Dokumente & Kassenbons'},

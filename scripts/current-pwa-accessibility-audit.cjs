@@ -97,7 +97,7 @@ const completeRoutes = [
   {id: 'shopping', kind: 'menu', label: 'Einkaufsliste'},
   {id: 'pets', kind: 'menu', label: 'Haustierplanung'},
   {id: 'subscriptions', kind: 'menu', label: 'Abonnements'},
-  {id: 'jointplan', kind: 'menu', label: 'Gemeinsame Finanzplanung'},
+  {id: 'jointplan', kind: 'menu', label: 'Lokaler Planungsentwurf'},
   {id: 'modules', kind: 'menu', label: 'Meine Finanzbereiche'},
   {id: 'categories', kind: 'menu', label: 'Meine Kategorien'},
   {id: 'documents', kind: 'menu', label: 'Dokumente & Fotos'},
