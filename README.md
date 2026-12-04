@@ -67,6 +67,29 @@ Vorschau ohne Login und ohne Synchronisierung.
 
 Keine echten Bank- oder Finanzdaten für Tests verwenden. Keine Passwörter, Tokens oder Umgebungsdateien mit Geheimnissen committen.
 
+## Aktueller Qualitätsstand 04.12.2026
+
+- Commit `ca2ca9a` verbessert die Konfliktprüfung im gemeinsamen Haushalt:
+  lokale und aktuelle Serverstände werden als lesbare Betrags-, Datums-,
+  Beschreibungs- und Kategorie-Zusammenfassungen angezeigt; interne Queue-
+  IDs und rohe JSON-Daten erscheinen nicht mehr in der normalen UI.
+- Der Bearbeiten-Speichern-Button besitzt einen expliziten stabilen nativen
+  Selector. Der isolierte Android-Runner akzeptiert bei numerischen Eingaben
+  nur denselben Wert mit lokaler Punkt-/Komma-Schreibweise.
+- `node scripts/run-full-regression.cjs`: **1074/1074 PASS**; gezielte
+  Android-/Mobile-Vertragstests: **32/32 PASS**. PWA-Export und Artefakt-
+  Vertrag sind PASS, Build-Version `2ac5daef60cea09c`.
+- Die aktuelle PWA-Galerie ist **52/52 PASS**; Accessibility umfasst 573
+  Controls, 0 unbenannte Controls, 0 Fokusfehler und 0 Browser-/JS-Fehler.
+  Die aktuellen Reports sind an Commit `ca2ca9a` gebunden.
+- Der Android-Debug-Build ist über den temporären kurzen Pfad PASS;
+  APK-SHA-256: `08CE593BB21137A5F70DD5902327EE85C2179BF650B3185ABBC4A8AC2293A90D`.
+- **OFFEN:** Der post-fix native Konflikt-Einzeltest konnte wegen fehlender
+  ADB-Geräte nicht abgeschlossen werden. Der letzte vollständige flag-korrekte
+  Lauf vor dem finalen Harness-Fix war 7/8 PASS, 1 NOT_RUN; kein 8/8-Status
+  wird daraus abgeleitet. ADB meldet aktuell keine Geräte. iOS, reale Geräte,
+  Screenreader, Kamera und Audio bleiben NOT_RUN.
+
 
 ## Verbindlicher Entwicklungs-Masterplan
 

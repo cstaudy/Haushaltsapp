@@ -1589,3 +1589,22 @@ Zwischenstände bleiben unverändert als Verlauf erhalten.
   Apple-Geräts bzw. der geschützten Release-Signatur die offenen Plattform-
   und Update-Nachweise ausführen. Bis dahin bleiben sie ehrlich `NOT_RUN`/
   `BLOCKED`; keine Produktivaktivierung, Migration oder Veröffentlichung.
+
+## Aktueller autonomer Nachtrag 04.12.2026
+
+- **FIX:** Die gemeinsame Konfliktansicht zeigt verständliche Betrags-,
+  Datums-, Beschreibungs- und Kategorie-Zusammenfassungen statt interner
+  Queue-Metadaten oder roher JSON-Ausgaben. Der Bearbeiten-Speichern-Schritt
+  nutzt einen expliziten stabilen nativen Selector.
+- **VERIFIKATION:** Commit `ca2ca9a`; zentrale Regression **1074/1074 PASS**,
+  Android-/Mobile-Harness- und Strukturtests **32/32 PASS**. PWA-Export,
+  Galerie **52/52**, Accessibility 573/0/0 und die PWA-Update-/Speicherläufe
+  **3/3** bzw. **4/4** sind auf den Commit gebunden. Android-Debug-Build PASS
+  über einen temporären kurzen Windows-Pfad.
+- **AKTUELL OFFEN:** Der post-fix native Konfliktlauf ist nicht abgeschlossen,
+  weil `adb devices` nach nichtdestruktivem ADB-/AVD-Start leer blieb. Der
+  letzte vollständige flag-korrekte Lauf vor dem Harness-Fix war **7/8 PASS,
+  1 NOT_RUN**. Der Status bleibt daher offen und wird nicht als 8/8 bewertet.
+- **GRENZEN:** iOS/Apple-Toolchain, echte Geräte, manuelle Screenreader-,
+  Kamera- und Audioabnahme bleiben `NOT_RUN`; Deployment, Produktivmigration,
+  Cloud-Default und `main` bleiben ausgeschlossen.

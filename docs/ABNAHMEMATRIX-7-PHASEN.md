@@ -452,6 +452,27 @@ Aktueller Gate-Stand: **1003/1003 Regression PASS**, Browser-Praxis **2/2 PASS**
   weiterhin nicht durchgeführt; iOS/Apple-Toolchain bleibt unter Windows
   **NOT_RUN**.
 
+## Maßgeblicher aktueller Nachtrag 04.12.2026 – Konflikt-UI und Prüfstatus
+
+- **FIX:** `mobile/src/SharedHouseholds.js` zeigt Konfliktstände jetzt als
+  verständliche Zusammenfassung von Betrag, Datum, Beschreibung und Kategorie.
+  Interne Request-IDs, Queue-Arten und rohe JSON-Daten werden nicht mehr in
+  der normalen Benutzeroberfläche ausgegeben.
+- **FIX:** Der Bearbeiten-Speichern-Button besitzt den expliziten Selector
+  `shared-action-anderungen-speichern`; der Native-Runner vergleicht lokale
+  Dezimalwerte sicher mit Punkt- oder Kommaschreibweise.
+- **PASS:** Commit `ca2ca9a`, zentrale Regression **1074/1074 PASS**,
+  gezielte Android-/Mobile-Vertragstests **32/32 PASS**, PWA-Galerie **52/52**,
+  Accessibility **573 Controls / 0 unbenannt / 0 Fokusfehler / 0 Fehler**.
+  PWA-Build-Version: `2ac5daef60cea09c`.
+- **PASS:** Android-Debug-Build über einen temporär verkürzten Windows-Pfad;
+  APK-SHA-256 `08CE593BB21137A5F70DD5902327EE85C2179BF650B3185ABBC4A8AC2293A90D`.
+- **OFFEN/NOT_RUN:** Der native Konflikt-Einzeltest nach dem Harness-Fix ist
+  noch nicht abgeschlossen. Der letzte vollständige flag-korrekte Lauf vor
+  diesem Fix war **7/8 PASS, 1 NOT_RUN**; der anschließende ADB-Start meldet
+  aktuell keine Geräte, obwohl die vorhandenen AVD-Prozesse gestartet wurden.
+  Daher wird kein 8/8-Status behauptet. iOS und reale Geräte bleiben `NOT_RUN`.
+
 ## Aktueller Nachtrag 01.12.2026 - nativer Member-Smoke
 
 - **PASS:** Das isolierte Szenario `member-session` des nativen Runners besteht

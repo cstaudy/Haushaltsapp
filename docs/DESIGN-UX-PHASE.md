@@ -163,3 +163,15 @@ und fail-closed Eingabegrenzen; sein Report liegt in
 `docs/ui-screenshots/current-pwa-storage-2026-12-03.json`.
 Der Nachweis ist lokal und synthetisch; produktive Signierung, Veröffentlichung
 und iPhone-Ausführung bleiben ausgeschlossen bzw. **NOT_RUN**.
+
+## Aktueller UX-Nachtrag 04.12.2026
+
+Die gemeinsame Konfliktprüfung verwendet jetzt alltagssprachliche, lesbare
+Zusammenfassungen statt technischer Queue-Metadaten oder roher JSON-Strukturen.
+Der native Bearbeiten-Speichern-Schritt hat einen expliziten stabilen Selector;
+der Runner behandelt ausschließlich identische Zahlen mit lokaler Punkt-/
+Kommaschreibweise als gleich. Struktur- und Harness-Vertragstests bestehen
+32/32. Die PWA-Galerie und Accessibility-Prüfung sind mit Commit `ca2ca9a`
+aktualisiert. Der post-fix Zwei-AVD-Konfliktnachweis bleibt wegen aktuell
+fehlender ADB-Geräte `NOT_RUN`; keine iOS-/Screenreader-Freigabe wird daraus
+abgeleitet.

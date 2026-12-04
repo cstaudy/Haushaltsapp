@@ -1674,3 +1674,19 @@ Entwicklungshistorie erhalten.
   bleiben ausgeschlossen.
 - **SICHERHEIT:** Alle Nachweise verwenden synthetische Daten; vorhandene
   untracked Android-Screenshots wurden nicht staged oder gelöscht.
+
+## Übergabenachtrag 04.12.2026 – Konflikt-UI und aktueller Prüfstatus
+
+- Commit `ca2ca9a` ersetzt technische Konfliktrohwerte in der gemeinsamen UI
+  durch lesbare Zusammenfassungen. Der Save-Schritt besitzt einen expliziten
+  nativen Selector; der Runner prüft lokale Dezimalwerte locale-sicher.
+- **PASS:** Zentrale Regression **1074/1074**, gezielte Android-/Mobile-
+  Vertragstests **32/32**, PWA-Galerie **52/52**, Accessibility 573 Controls,
+  0 unbenannt, 0 Fokusfehler, 0 Browser-/JS-Fehler. PWA-Version
+  `2ac5daef60cea09c`; Android-Debug-Build PASS, APK-SHA-256
+  `08CE593BB21137A5F70DD5902327EE85C2179BF650B3185ABBC4A8AC2293A90D`.
+- **OFFEN/NOT_RUN:** Der post-fix native Konflikt-Einzeltest ist wegen leerer
+  `adb devices`-Liste nach ADB-/AVD-Neustart nicht abgeschlossen. Der letzte
+  vollständige flag-korrekte Lauf vor dem finalen Harness-Fix war 7/8 PASS,
+  1 NOT_RUN. Kein 8/8-Status wird behauptet; iOS und echte Geräte bleiben
+  `NOT_RUN`.
