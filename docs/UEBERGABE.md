@@ -1690,3 +1690,18 @@ Entwicklungshistorie erhalten.
   Geräten mit **1/1 BLOCKED, 0 UI-Schritten** beendet. Der letzte vollständige
   flag-korrekte Lauf vor dem finalen Harness-Fix war 7/8 PASS, 1 NOT_RUN. Kein
   8/8-Status wird behauptet; iOS und echte Geräte bleiben `NOT_RUN`.
+
+## Uebergabenachtrag 04.12.2026 - Recovery und Harness-Nachweis
+
+- Beide AVDs wurden ohne Wipe oder `pm clear` von den historischen ANR-Fenstern
+  erholt und meldeten danach wieder `device` ohne sichtbaren System-UI-/Launcher-
+  ANR.
+- Der Native-Runner setzt vor dem Buchungsspeichern reproduzierbar die
+  Scrollposition zurueck; der isolierte Orchestrator verarbeitet seine Ready-
+  XML nun korrekt. Regression **1074/1074 PASS**, Android-/Mobile-Tests
+  **32/32 PASS**, Audit **0 vulnerabilities**, Secret-Scan und Diff-Check PASS.
+- Der erneute Konfliktversuch blieb **NOT_RUN**, weil der Speichern-Selector am
+  zweiten AVD bzw. die frische synthetische Sitzung nach der Eingabe nicht
+  stabil sichtbar war. Der native Zwei-AVD-Nachweis bleibt offen; kein 8/8 wird
+  behauptet. Vorhandene untracked Android-Screenshots wurden nicht staged oder
+  geloescht.

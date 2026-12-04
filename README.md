@@ -91,6 +91,17 @@ Keine echten Bank- oder Finanzdaten für Tests verwenden. Keine Passwörter, Tok
   8/8-Status wird daraus abgeleitet. iOS, reale Geräte, Screenreader, Kamera
   und Audio bleiben NOT_RUN.
 
+## Aktueller Recovery-/Harness-Nachtrag 04.12.2026
+
+- Beide AVDs wurden ohne Datenloeschung von System-UI-/Launcher-ANR erholt;
+  beide meldeten danach `device` und keine sichtbaren ANR-Fenster.
+- Der Native-Runner setzt vor dem Buchungsspeichern die Scrollposition
+  reproduzierbar zurueck; der isolierte Orchestrator wertet seine ADB-Ready-
+  Antwort jetzt korrekt aus. Regression bleibt **1074/1074 PASS**.
+- Der anschliessende Konfliktlauf bleibt **NOT_RUN**, weil nach synthetischer
+  Eingabe am zweiten AVD der Speichern-Selector bzw. die frische Sitzung nicht
+  stabil sichtbar war. Kein 8/8-Status wird daraus abgeleitet.
+
 
 ## Verbindlicher Entwicklungs-Masterplan
 

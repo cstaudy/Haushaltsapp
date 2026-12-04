@@ -35,7 +35,7 @@ async function waitForNativeAppReady(device) {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
     const result = adb(device, ['exec-out', 'uiautomator', 'dump', '/dev/tty']);
-    const xml = result.output || '';
+    const xml = typeof result === 'string' ? result : result.output || '';
     if (!/Unable to load script|rn_redbox/i.test(xml) && /content-desc="Mehr"/.test(xml)) return true;
     await wait(500);
   }

@@ -261,6 +261,10 @@ async function createHouseholdBooking(driver, label, amount) {
   let ok = await driver.input('shared-input-betrag-in', amount);
   ok = ok && await driver.input('shared-input-geschaft-beschreibung', label);
   ok = ok && await driver.assert(label, 'Synthetische Buchungsbeschreibung unmittelbar vor dem Speichern sichtbar');
+  // Eingaben können die Scrollposition je nach Android-Tastatur unterschiedlich
+  // verschieben. Vor dem Speichern auf einen reproduzierbaren Ausgangspunkt
+  // zurückkehren, damit der Button nicht außerhalb des UI-Dumps liegt.
+  ok = ok && await driver.scrollToTop();
   ok = ok && await driver.tap('shared-action-haushaltsbuchung-speichern', 'Synthetische Haushaltsbuchung speichern');
   ok = ok && await driver.assert(label, 'Synthetische Haushaltsbuchung sichtbar');
   return ok;
@@ -275,6 +279,7 @@ async function queueOfflineHouseholdBooking(driver, label, amount) {
     let ok = await driver.input('shared-input-betrag-in', amount);
     ok = ok && await driver.input('shared-input-geschaft-beschreibung', label);
     ok = ok && await driver.assert(label, 'Synthetische Offline-Buchungsbeschreibung unmittelbar vor dem Vormerken sichtbar');
+    ok = ok && await driver.scrollToTop();
     ok = ok && await driver.tap('shared-action-haushaltsbuchung-speichern', 'Synthetische Offline-Buchung vormerken');
     ok = ok && await driver.waitAndDismissAlertMessage('Buchung vorgemerkt', 'Hinweis zur lokal vorgemerkten Offline-Buchung schliessen');
     return ok;

@@ -1520,3 +1520,18 @@ fehlenden lokalen Codearbeiten.
   keine produktive Signierung, Veröffentlichung oder iPhone-Installation.
   Geschützte Android-Release-Signierung und iOS bleiben separat offen bzw.
   **NOT_RUN**.
+
+## Maßgeblicher aktueller Nachtrag 04.12.2026 - Recovery und Harness
+
+- Die beiden AVDs wurden nach dem historischen System-UI-/Launcher-ANR ohne
+  Wipe oder `pm clear` wiederhergestellt; beide meldeten danach `device` und
+  keine sichtbaren ANR-Fenster.
+- Der Native-Runner setzt vor dem Speichern reproduzierbar die Scrollposition
+  zurück; der isolierte Orchestrator behandelt seine ADB-Ready-Antwort korrekt.
+- Der anschließende Konfliktversuch blieb **NOT_RUN**, weil nach synthetischer
+  Eingabe am zweiten AVD kein stabil sichtbarer Speichern-Selector bzw. keine
+  frische synthetische Sitzung vorlag. Der Zwei-AVD-Nachweis bleibt offen und
+  wird nicht als 8/8 bewertet.
+- **GATE:** `node scripts/run-full-regression.cjs` **1074/1074 PASS**;
+  Android-/Mobile-Harness-Tests **32/32 PASS**, Secret-Scan, Syntaxprüfung,
+  Audit (**0 vulnerabilities**) und Diff-Check PASS.

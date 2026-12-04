@@ -1181,3 +1181,19 @@ npm Audit **0 vulnerabilities** und Secret-Pattern-Scan **0 Hochrisiko-Treffer**
 - **OFFEN:** iOS/Apple-Toolchain, echte Geräte, manuelle Screenreader-, Kamera-
   und Audioabnahme bleiben unter Windows `NOT_RUN`; Cloud-Default, Deployment,
   Produktivmigration und echte Finanzdaten bleiben ausgeschlossen.
+
+## Aktueller Recovery-/Harness-Nachtrag 04.12.2026
+
+- Beide AVDs wurden nach dem historischen System-UI-/Launcher-ANR
+  nichtdestruktiv erholt; `adb devices` meldete erneut beide als `device`, und
+  die ANR-Fenster waren danach nicht mehr sichtbar.
+- Der isolierte Runner setzt vor dem Buchungsspeichern die Scrollposition
+  reproduzierbar zurueck. Der Orchestrator wertet seine Ready-Pruefung nun auch
+  dann korrekt aus, wenn der ADB-Helfer direkt einen String liefert.
+- Der anschliessende Konfliktversuch blieb **NOT_RUN**: Die synthetische
+  Eingabe wurde erreicht, danach war am zweiten AVD der Speichern-Selector bzw.
+  die frische synthetische Sitzung nicht stabil sichtbar. Der native Nachweis
+  bleibt offen; kein 8/8-Status wird behauptet.
+- **VERIFIKATION:** Android-/Mobile-Tests **32/32 PASS**, zentrale Regression
+  **1074/1074 PASS**, Secret-Pattern-Scan, Syntaxpruefung, Audit (**0
+  vulnerabilities**) und `git diff --check` PASS.

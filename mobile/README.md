@@ -39,6 +39,16 @@ der aktuelle praktische Abnahmebericht und die maschinenlesbaren Reports unter
 - iOS/Apple-Toolchain, echte Geräte, manuelle Screenreader-, Kamera- und
   Audioabnahme bleiben unter Windows **NOT_RUN**.
 
+## Recovery-/Harness-Nachtrag 04.12.2026
+
+- Beide AVDs wurden ohne Datenloeschung von den historischen System-UI- und
+  Launcher-ANR erholt und meldeten danach wieder `device` ohne sichtbaren ANR.
+- Der Runner setzt vor dem Buchungsspeichern die Scrollposition reproduzierbar
+  zurueck; der isolierte Orchestrator behandelt seine Ready-XML korrekt.
+- Der erneute Konfliktlauf bleibt **NOT_RUN**, weil der Speichern-Selector am
+  zweiten AVD bzw. die frische synthetische Sitzung nach der Eingabe nicht
+  stabil sichtbar war. Kein 8/8-Status wird behauptet.
+
 ## Start
 
 1. Node.js 22+ installieren.

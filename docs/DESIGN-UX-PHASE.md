@@ -175,3 +175,12 @@ Kommaschreibweise als gleich. Struktur- und Harness-Vertragstests bestehen
 aktualisiert. Der post-fix Zwei-AVD-Konfliktnachweis wurde wegen Android-
 System-/Launcher-ANR auf beiden AVDs als `BLOCKED` beendet; keine iOS- oder
 Screenreader-Freigabe wird daraus abgeleitet.
+
+### Recovery-/Harness-Nachtrag 04.12.2026
+
+Die AVDs wurden danach nichtdestruktiv von den ANR-Fenstern erholt und meldeten
+ohne System-UI-/Launcher-ANR wieder `device`. Der Runner wurde um einen
+deterministischen Scroll-Reset vor dem Buchungsspeichern und eine korrigierte
+Ready-XML-Auswertung ergaenzt. Der folgende Konfliktversuch blieb wegen eines
+instabil sichtbaren Speichern-Selectors bzw. einer nicht frischen synthetischen
+Sitzung **NOT_RUN**; der sichtbare Zwei-AVD-Nachweis bleibt offen.

@@ -1609,3 +1609,15 @@ Zwischenstände bleiben unverändert als Verlauf erhalten.
 - **GRENZEN:** iOS/Apple-Toolchain, echte Geräte, manuelle Screenreader-,
   Kamera- und Audioabnahme bleiben `NOT_RUN`; Deployment, Produktivmigration,
   Cloud-Default und `main` bleiben ausgeschlossen.
+
+## Aktueller Recovery-/Harness-Nachtrag 04.12.2026
+
+- Beide AVDs wurden ohne Wipe oder `pm clear` von den zuvor beobachteten
+  System-UI-/Launcher-ANR erholt; beide meldeten anschliessend `device` ohne
+  sichtbaren ANR.
+- Der Native-Runner setzt die Scrollposition vor dem Speichern reproduzierbar
+  zurueck; der isolierte Orchestrator behandelt den ADB-Ready-String korrekt.
+- Der erneute Konfliktversuch blieb **NOT_RUN**, weil nach synthetischer
+  Eingabe am zweiten AVD kein stabil sichtbarer Speichern-Selector bzw. keine
+  frische synthetische Sitzung vorlag. Der Nachweis bleibt offen und wird
+  nicht als 8/8 bewertet.
