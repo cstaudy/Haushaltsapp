@@ -1601,10 +1601,11 @@ Zwischenstände bleiben unverändert als Verlauf erhalten.
   Galerie **52/52**, Accessibility 573/0/0 und die PWA-Update-/Speicherläufe
   **3/3** bzw. **4/4** sind auf den Commit gebunden. Android-Debug-Build PASS
   über einen temporären kurzen Windows-Pfad.
-- **AKTUELL OFFEN:** Der post-fix native Konfliktlauf ist nicht abgeschlossen,
-  weil `adb devices` nach nichtdestruktivem ADB-/AVD-Start leer blieb. Der
-  letzte vollständige flag-korrekte Lauf vor dem Harness-Fix war **7/8 PASS,
-  1 NOT_RUN**. Der Status bleibt daher offen und wird nicht als 8/8 bewertet.
+- **AKTUELL OFFEN/BLOCKED:** Der post-fix native Konfliktlauf startete mit
+  beiden AVDs, wurde aber wegen Android-System-/Launcher-ANR auf beiden
+  Geräten als **1/1 BLOCKED, 0 UI-Schritte** beendet. Der letzte vollständige
+  flag-korrekte Lauf vor dem Harness-Fix war **7/8 PASS, 1 NOT_RUN**. Der
+  Status bleibt daher offen und wird nicht als 8/8 bewertet.
 - **GRENZEN:** iOS/Apple-Toolchain, echte Geräte, manuelle Screenreader-,
   Kamera- und Audioabnahme bleiben `NOT_RUN`; Deployment, Produktivmigration,
   Cloud-Default und `main` bleiben ausgeschlossen.

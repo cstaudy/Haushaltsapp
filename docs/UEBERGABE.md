@@ -1685,8 +1685,8 @@ Entwicklungshistorie erhalten.
   0 unbenannt, 0 Fokusfehler, 0 Browser-/JS-Fehler. PWA-Version
   `2ac5daef60cea09c`; Android-Debug-Build PASS, APK-SHA-256
   `08CE593BB21137A5F70DD5902327EE85C2179BF650B3185ABBC4A8AC2293A90D`.
-- **OFFEN/NOT_RUN:** Der post-fix native Konflikt-Einzeltest ist wegen leerer
-  `adb devices`-Liste nach ADB-/AVD-Neustart nicht abgeschlossen. Der letzte
-  vollständige flag-korrekte Lauf vor dem finalen Harness-Fix war 7/8 PASS,
-  1 NOT_RUN. Kein 8/8-Status wird behauptet; iOS und echte Geräte bleiben
-  `NOT_RUN`.
+- **OFFEN/BLOCKED:** Der post-fix native Konflikt-Einzeltest startete mit
+  beiden AVDs, wurde aber wegen Android-System-/Launcher-ANR auf beiden
+  Geräten mit **1/1 BLOCKED, 0 UI-Schritten** beendet. Der letzte vollständige
+  flag-korrekte Lauf vor dem finalen Harness-Fix war 7/8 PASS, 1 NOT_RUN. Kein
+  8/8-Status wird behauptet; iOS und echte Geräte bleiben `NOT_RUN`.

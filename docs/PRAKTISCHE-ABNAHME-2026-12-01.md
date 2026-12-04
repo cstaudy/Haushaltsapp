@@ -1173,11 +1173,11 @@ npm Audit **0 vulnerabilities** und Secret-Pattern-Scan **0 Hochrisiko-Treffer**
 - **PASS:** `node scripts/run-full-regression.cjs` **1074/1074**, gezielte
   Android-/Mobile-Tests **32/32**, PWA-Galerie **52/52**, Accessibility 573/0/0.
   PWA-Build `2ac5daef60cea09c`; Android-Debug-Build PASS via Pfadverkürzung.
-- **NOT_RUN:** Der post-fix native Konfliktlauf konnte am 04.12.2026 nicht
-  abgeschlossen werden, weil `adb devices` nach nichtdestruktivem ADB- und
-  AVD-Start leer blieb. Der letzte vollständige flag-korrekte Lauf vor dem
-  Harness-Fix war 7/8 PASS und 1 NOT_RUN; dieser Nachweis wird nicht als
-  8/8 umgedeutet.
+- **BLOCKED:** Der post-fix native Konfliktlauf wurde am 04.12.2026 mit beiden
+  AVDs gestartet, aber Android System UI/Launcher meldeten auf beiden Geräten
+  einen ANR; der Bericht lautet **1/1 BLOCKED, 0 UI-Schritte**. Der letzte
+  vollständige flag-korrekte Lauf vor dem Harness-Fix war 7/8 PASS und 1
+  NOT_RUN; dieser Nachweis wird nicht als 8/8 umgedeutet.
 - **OFFEN:** iOS/Apple-Toolchain, echte Geräte, manuelle Screenreader-, Kamera-
   und Audioabnahme bleiben unter Windows `NOT_RUN`; Cloud-Default, Deployment,
   Produktivmigration und echte Finanzdaten bleiben ausgeschlossen.

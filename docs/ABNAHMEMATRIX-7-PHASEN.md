@@ -467,11 +467,11 @@ Aktueller Gate-Stand: **1003/1003 Regression PASS**, Browser-Praxis **2/2 PASS**
   PWA-Build-Version: `2ac5daef60cea09c`.
 - **PASS:** Android-Debug-Build über einen temporär verkürzten Windows-Pfad;
   APK-SHA-256 `08CE593BB21137A5F70DD5902327EE85C2179BF650B3185ABBC4A8AC2293A90D`.
-- **OFFEN/NOT_RUN:** Der native Konflikt-Einzeltest nach dem Harness-Fix ist
-  noch nicht abgeschlossen. Der letzte vollständige flag-korrekte Lauf vor
-  diesem Fix war **7/8 PASS, 1 NOT_RUN**; der anschließende ADB-Start meldet
-  aktuell keine Geräte, obwohl die vorhandenen AVD-Prozesse gestartet wurden.
-  Daher wird kein 8/8-Status behauptet. iOS und reale Geräte bleiben `NOT_RUN`.
+- **OFFEN/BLOCKED:** Der native Konflikt-Einzeltest nach dem Harness-Fix
+  startete mit beiden AVDs, wurde aber wegen Android-System-/Launcher-ANR auf
+  beiden Geräten als **1/1 BLOCKED, 0 UI-Schritte** beendet. Der letzte
+  vollständige flag-korrekte Lauf vor diesem Fix war **7/8 PASS, 1 NOT_RUN**;
+  daher wird kein 8/8-Status behauptet. iOS und reale Geräte bleiben `NOT_RUN`.
 
 ## Aktueller Nachtrag 01.12.2026 - nativer Member-Smoke
 

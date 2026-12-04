@@ -32,9 +32,10 @@ der aktuelle praktische Abnahmebericht und die maschinenlesbaren Reports unter
   Regression besteht mit **1074/1074 PASS**.
 - Der PWA-Export ist mit Version `2ac5daef60cea09c` PASS. Galerie **52/52**,
   Accessibility **573 Controls / 0 unbenannt / 0 Fokusfehler / 0 Fehler**.
-- Der Android-Debug-Build ist PASS; der post-fix native Konfliktlauf bleibt
-  wegen aktuell leerer `adb devices`-Liste offen. Der letzte flag-korrekte
-  Gesamtstand vor dem finalen Harness-Fix war **7/8 PASS, 1 NOT_RUN**.
+- Der Android-Debug-Build ist PASS; der post-fix native Konfliktlauf ist wegen
+  Android-System-/Launcher-ANR auf beiden AVDs **1/1 BLOCKED**. Der letzte
+  flag-korrekte Gesamtstand vor dem finalen Harness-Fix war **7/8 PASS,
+  1 NOT_RUN**.
 - iOS/Apple-Toolchain, echte Geräte, manuelle Screenreader-, Kamera- und
   Audioabnahme bleiben unter Windows **NOT_RUN**.
 

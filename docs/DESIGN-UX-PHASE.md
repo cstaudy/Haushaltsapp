@@ -172,6 +172,6 @@ Der native Bearbeiten-Speichern-Schritt hat einen expliziten stabilen Selector;
 der Runner behandelt ausschließlich identische Zahlen mit lokaler Punkt-/
 Kommaschreibweise als gleich. Struktur- und Harness-Vertragstests bestehen
 32/32. Die PWA-Galerie und Accessibility-Prüfung sind mit Commit `ca2ca9a`
-aktualisiert. Der post-fix Zwei-AVD-Konfliktnachweis bleibt wegen aktuell
-fehlender ADB-Geräte `NOT_RUN`; keine iOS-/Screenreader-Freigabe wird daraus
-abgeleitet.
+aktualisiert. Der post-fix Zwei-AVD-Konfliktnachweis wurde wegen Android-
+System-/Launcher-ANR auf beiden AVDs als `BLOCKED` beendet; keine iOS- oder
+Screenreader-Freigabe wird daraus abgeleitet.

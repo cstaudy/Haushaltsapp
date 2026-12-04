@@ -84,11 +84,12 @@ Keine echten Bank- oder Finanzdaten für Tests verwenden. Keine Passwörter, Tok
   Die aktuellen Reports sind an Commit `ca2ca9a` gebunden.
 - Der Android-Debug-Build ist über den temporären kurzen Pfad PASS;
   APK-SHA-256: `08CE593BB21137A5F70DD5902327EE85C2179BF650B3185ABBC4A8AC2293A90D`.
-- **OFFEN:** Der post-fix native Konflikt-Einzeltest konnte wegen fehlender
-  ADB-Geräte nicht abgeschlossen werden. Der letzte vollständige flag-korrekte
-  Lauf vor dem finalen Harness-Fix war 7/8 PASS, 1 NOT_RUN; kein 8/8-Status
-  wird daraus abgeleitet. ADB meldet aktuell keine Geräte. iOS, reale Geräte,
-  Screenreader, Kamera und Audio bleiben NOT_RUN.
+- **OFFEN/BLOCKED:** Der post-fix native Konflikt-Einzeltest wurde mit beiden
+  AVDs gestartet, aber Android System UI/Launcher meldeten auf beiden Geräten
+  einen ANR; Ergebnis **1/1 BLOCKED, 0 UI-Schritte**. Der letzte vollständige
+  flag-korrekte Lauf vor dem finalen Harness-Fix war 7/8 PASS, 1 NOT_RUN; kein
+  8/8-Status wird daraus abgeleitet. iOS, reale Geräte, Screenreader, Kamera
+  und Audio bleiben NOT_RUN.
 
 
 ## Verbindlicher Entwicklungs-Masterplan
