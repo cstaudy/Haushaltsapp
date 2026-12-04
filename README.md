@@ -102,6 +102,17 @@ Keine echten Bank- oder Finanzdaten für Tests verwenden. Keine Passwörter, Tok
   Eingabe am zweiten AVD der Speichern-Selector bzw. die frische Sitzung nicht
   stabil sichtbar war. Kein 8/8-Status wird daraus abgeleitet.
 
+## Aktueller Native-Konflikt-Nachweis 04.12.2026
+
+- Der nachfolgende isolierte Lauf
+  `NATIVE_UI_ISOLATED_SCENARIOS=concurrent-conflict node scripts/run-two-avd-native-ui-isolated.cjs`
+  besteht mit **1/1 PASS**, **0 FAIL**, **0 NOT_RUN**. Beide AVDs waren aktiv;
+  das Backend war frisch, loopback-only und In-Memory.
+- Sichtbar bestanden wurden Anmeldung beider synthetischer Testpersonen,
+  gemeinsame Buchung, Owner-/Member-Edit, Synchronisierung, Konfliktdialog und
+  Vergleich mit dem aktuellen Serverstand. Der vollständige 8-Szenarien-
+  Nachweis bleibt davon getrennt offen.
+
 
 ## Verbindlicher Entwicklungs-Masterplan
 

@@ -184,3 +184,10 @@ deterministischen Scroll-Reset vor dem Buchungsspeichern und eine korrigierte
 Ready-XML-Auswertung ergaenzt. Der folgende Konfliktversuch blieb wegen eines
 instabil sichtbaren Speichern-Selectors bzw. einer nicht frischen synthetischen
 Sitzung **NOT_RUN**; der sichtbare Zwei-AVD-Nachweis bleibt offen.
+
+### Aktueller Native-Konflikt-Nachweis 04.12.2026
+
+Der anschliessende isolierte `concurrent-conflict`-Lauf besteht mit **1/1
+PASS**, **0 FAIL**, **0 NOT_RUN**. Beide AVDs und ein frisches In-Memory-
+Backend wurden verwendet; Konfliktdialog und Serververgleich waren sichtbar.
+Der vollstaendige 8-Szenarien-Lauf bleibt davon getrennt offen.

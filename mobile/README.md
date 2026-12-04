@@ -49,6 +49,14 @@ der aktuelle praktische Abnahmebericht und die maschinenlesbaren Reports unter
   zweiten AVD bzw. die frische synthetische Sitzung nach der Eingabe nicht
   stabil sichtbar war. Kein 8/8-Status wird behauptet.
 
+## Aktueller Native-Konflikt-Nachweis 04.12.2026
+
+Der anschliessende isolierte Lauf fuer `concurrent-conflict` besteht jetzt mit
+**1/1 PASS**, **0 FAIL**, **0 NOT_RUN** auf beiden AVDs. Er verwendete ein
+frisches loopback-only In-Memory-Backend und beobachtete Anmeldung, Buchung,
+konkurrierende Edits, Synchronisierung, Konfliktdialog und Serververgleich.
+Das ersetzt nicht den noch offenen vollstaendigen 8-Szenarien-Lauf.
+
 ## Start
 
 1. Node.js 22+ installieren.

@@ -1621,3 +1621,11 @@ Zwischenstände bleiben unverändert als Verlauf erhalten.
   Eingabe am zweiten AVD kein stabil sichtbarer Speichern-Selector bzw. keine
   frische synthetische Sitzung vorlag. Der Nachweis bleibt offen und wird
   nicht als 8/8 bewertet.
+
+## Aktueller Native-Konflikt-Nachweis 04.12.2026
+
+- Der isolierte Lauf fuer `concurrent-conflict` besteht mit **1/1 PASS**,
+  **0 FAIL**, **0 NOT_RUN** auf beiden AVDs.
+- Das frische loopback-only In-Memory-Backend und alle sichtbaren Schritte von
+  Anmeldung ueber konkurrierende Edits bis Konfliktdialog und Serververgleich
+  wurden beobachtet. Der vollstaendige 8-Szenarien-Lauf bleibt offen.

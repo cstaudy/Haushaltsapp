@@ -1535,3 +1535,12 @@ fehlenden lokalen Codearbeiten.
 - **GATE:** `node scripts/run-full-regression.cjs` **1074/1074 PASS**;
   Android-/Mobile-Harness-Tests **32/32 PASS**, Secret-Scan, Syntaxprüfung,
   Audit (**0 vulnerabilities**) und Diff-Check PASS.
+
+## Aktueller Native-Konflikt-Nachweis 04.12.2026
+
+- Der isolierte Lauf fuer `concurrent-conflict` besteht mit **1/1 PASS**,
+  **0 FAIL**, **0 NOT_RUN** auf beiden AVDs.
+- Verifiziert wurden frisches loopback-only In-Memory-Backend, beide
+  synthetischen Testpersonen, gemeinsame Buchung, konkurrierende Edits,
+  Synchronisierung, Konfliktdialog und Serververgleich. Der vollstaendige
+  8-Szenarien-Lauf bleibt davon getrennt offen.

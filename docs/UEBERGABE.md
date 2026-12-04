@@ -1705,3 +1705,12 @@ Entwicklungshistorie erhalten.
   stabil sichtbar war. Der native Zwei-AVD-Nachweis bleibt offen; kein 8/8 wird
   behauptet. Vorhandene untracked Android-Screenshots wurden nicht staged oder
   geloescht.
+
+## Uebergabenachtrag 04.12.2026 - Native Konflikt-PASS
+
+- Der isolierte Lauf fuer `concurrent-conflict` besteht mit **1/1 PASS**,
+  **0 FAIL**, **0 NOT_RUN** auf beiden AVDs und mit frischem loopback-only
+  In-Memory-Backend.
+- Beide synthetischen Testpersonen, gemeinsame Buchung, konkurrierende Edits,
+  Synchronisierung, Konfliktdialog und Serververgleich wurden sichtbar
+  ausgefuehrt. Der vollstaendige 8-Szenarien-Lauf bleibt offen.

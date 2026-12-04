@@ -1197,3 +1197,12 @@ npm Audit **0 vulnerabilities** und Secret-Pattern-Scan **0 Hochrisiko-Treffer**
 - **VERIFIKATION:** Android-/Mobile-Tests **32/32 PASS**, zentrale Regression
   **1074/1074 PASS**, Secret-Pattern-Scan, Syntaxpruefung, Audit (**0
   vulnerabilities**) und `git diff --check` PASS.
+
+## Aktueller Native-Konflikt-Nachweis 04.12.2026
+
+- Der anschliessende isolierte Lauf fuer `concurrent-conflict` besteht mit
+  **1/1 PASS**, **0 FAIL**, **0 NOT_RUN**. Beide AVDs waren aktiv; das Backend
+  war frisch, loopback-only und In-Memory.
+- Sichtbar bestanden wurden Anmeldung beider Testpersonen, gemeinsame Buchung,
+  Owner-/Member-Edit, Synchronisierung, Konfliktdialog und Vergleich mit dem
+  aktuellen Serverstand. Der vollstaendige 8-Szenarien-Lauf bleibt offen.
