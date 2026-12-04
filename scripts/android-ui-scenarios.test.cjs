@@ -41,6 +41,8 @@ test('Native Runner führt beobachtete UI-Aktionen aus und wertet Gerätefehler 
   assert.match(runner, /assertAbsent/);
   assert.match(runner, /setApiReverse/);
   assert.match(runner, /shared-input-geschaft-beschreibung/);
+  assert.match(runner, /function inputValueMatches\(actual, expected\)/);
+  assert.match(runner, /replace\(',', '\.'\)/);
   assert.match(runner, /find\('shared-action-daten-aktualisieren'\)/);
   assert.doesNotMatch(runner, /find\('Gemeinsamer Haushalt \(Test\)'\)\) \{/);
   assert.match(runner, /status: 'BLOCKED'/);

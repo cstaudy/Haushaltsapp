@@ -170,6 +170,18 @@ test('local planning draft is explicitly distinguished from synchronized househo
   assert.match(sharedPlanning, /serverseitig versionsgebunden gespeichert/);
 });
 
+test('conflict review uses user-facing summaries instead of raw queue metadata', () => {
+  assert.match(sharedHouseholds, /function conflictSummary\(value\)/);
+  assert.match(sharedHouseholds, /Lokaler Stand:/);
+  assert.match(sharedHouseholds, /Aktueller Serverstand:/);
+  assert.doesNotMatch(sharedHouseholds, /JSON\.stringify\(conflictReview/);
+  assert.doesNotMatch(sharedHouseholds, /Auftrag: \{conflictReview\.kind\}/);
+});
+
+test('shared edit action has a stable native selector', () => {
+  assert.match(sharedHouseholds, /<Button testID="shared-action-anderungen-speichern" label="Änderungen speichern"/);
+});
+
 test('shared capture forwards income drafts to the authoritative finance panel', () => {
   assert.doesNotMatch(app, /Gemeinsame Einnahmen sind .*noch nicht vorgesehen/);
   assert.match(app, /kind:entryType/);

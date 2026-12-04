@@ -27,6 +27,13 @@ function adb(device, args, options = {}) {
 }
 function shell(device, command, ...args) { return adb(device, ['shell', command, ...args]); }
 function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+function inputValueMatches(actual, expected) {
+  const left = String(actual ?? '').trim();
+  const right = String(expected ?? '').trim();
+  if (left === right) return true;
+  const decimal = value => value.replace(/\s/g, '').replace(',', '.');
+  return /^-?\d+(?:[.,]\d+)?$/.test(left) && /^-?\d+(?:[.,]\d+)?$/.test(right) && decimal(left) === decimal(right);
+}
 function xmlDecode(value) {
   return String(value || '').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 }
@@ -190,7 +197,7 @@ class UiDriver {
     await sleep(Math.min(700, Math.max(250, settleMs)));
     if (!keyboardDismissed.ok) { this.record('input', `Synthetischen Wert in ${selector} eingeben`, 'Tastatur konnte nicht geschlossen werden', 'FAIL', {selector, value: '[synthetisch]'}); return false; }
     const node = await this.find(selector);
-    if (!node || node.text !== expectedValue) {
+    if (!node || !inputValueMatches(node.text, expectedValue)) {
       this.record('input', `Synthetischen Wert in ${selector} eingeben`, `UI-Wert nicht bestaetigt (${node?.text ? 'abweichend' : 'leer'})`, 'FAIL', {selector, value: '[synthetisch]'});
       return false;
     }
