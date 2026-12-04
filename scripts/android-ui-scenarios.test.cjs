@@ -32,6 +32,7 @@ test('Native Runner führt beobachtete UI-Aktionen aus und wertet Gerätefehler 
   assert.match(runner, /async confirm/);
   assert.match(runner, /NATIVE_UI_TIMEOUT_MS \|\| 60000/);
   assert.match(runner, /dismissExpiredSessionAlert/);
+  assert.match(runner, /Sitzung nicht wiederhergestellt/);
   assert.match(runner, /Synthetic two-user household/);
   assert.match(runner, /Keine vorgemerkten Buchungen\./);
   assert.match(runner, /Privat machen/);
@@ -58,6 +59,7 @@ test('Isolierter Native-UI-Orchestrator nutzt nur frische In-Memory-Backends', (
   assert.match(orchestrator, /appDataReset: false/);
   assert.match(orchestrator, /NATIVE_UI_ISOLATED_SCENARIOS/);
   assert.match(orchestrator, /am', 'force-stop'/);
+  assert.match(orchestrator, /reverse.*tcp:\$\{backendPort\}/s);
   assert.doesNotMatch(orchestrator, /pm', 'clear'/);
   assert.doesNotMatch(orchestrator, /wipe-data/);
 });

@@ -18,8 +18,10 @@ const settleMs = Math.max(100, Number(process.env.NATIVE_UI_SETTLE_MS || 450));
 
 function adb(device, args, options = {}) {
   try {
+    const isUiDump = args[0] === 'exec-out' && args[1] === 'uiautomator';
+    const commandTimeout = options.timeout || (isUiDump ? Math.min(timeoutMs, 5000) : timeoutMs);
     return {ok: true, output: execFileSync('adb', ['-s', device, ...args], {
-      encoding: 'utf8', timeout: options.timeout || timeoutMs, windowsHide: true
+      encoding: 'utf8', timeout: commandTimeout, windowsHide: true
     }).trim()};
   } catch (error) {
     return {ok: false, output: `${error.stdout || ''}${error.stderr || ''}`.trim() || error.message};
@@ -350,17 +352,24 @@ function detectBlocker(device) {
 }
 
 async function openShared(driver) {
+  const restoreAlert = () => driver.dismissAlertMessage('Sitzung nicht wiederhergestellt', 'Hinweis zur nicht wiederhergestellten Sitzung schliessen');
   if (!(await driver.dismissExpiredSessionAlert())) return false;
+  if (!(await restoreAlert())) return false;
   if (!(await driver.dismissAlertMessage('Keine vorgemerkten Buchungen.', 'Informationshinweis zum leeren Offline-Auftrag schließen'))) return false;
   await driver.scrollToTop();
   const sharedReadySelectors = ['shared-action-synthetisch-als-testperson-1-anmelden', 'shared-action-synthetisch-als-testperson-2-anmelden', 'shared-action-synthetisch-anmelden-lokaler-test', 'shared-action-daten-aktualisieren'];
-  if (await driver.waitForAny(sharedReadySelectors, Math.min(timeoutMs, 5000))) return true;
+  const waitForSharedReady = async () => {
+    if (await driver.waitForAny(sharedReadySelectors, Math.min(timeoutMs, 5000))) return true;
+    if (!(await restoreAlert())) return false;
+    return Boolean(await driver.waitForAny(sharedReadySelectors, Math.min(timeoutMs, 5000)));
+  };
+  if (await waitForSharedReady()) return true;
   if (await driver.find('scope-shared') && await driver.tap('scope-shared', 'Gemeinsamen Finanzbereich öffnen')) {
-    return Boolean(await driver.waitForAny(sharedReadySelectors));
+    return Boolean(await waitForSharedReady());
   }
   if (!(await driver.tap('Mehr', 'Hauptnavigation Mehr öffnen'))) return false;
   if (!(await driver.tap('Gemeinsamer Haushalt', 'Gemeinsamen Haushalt öffnen'))) return false;
-  return Boolean(await driver.waitForAny(sharedReadySelectors));
+  return Boolean(await waitForSharedReady());
 }
 async function establishSession(driver, person) {
   if (!(await openShared(driver))) return false;
@@ -387,6 +396,7 @@ async function establishSession(driver, person) {
   } else {
     driver.record('session', `Autorisierte synthetische Sitzung für Testperson ${person}`, 'Bestehende autorisierte Sitzung wiederverwendet', 'PASS', {person, reused: true});
   }
+  if (!(await driver.scrollToTop())) return false;
   if (!(await driver.assert('Gemeinsamer Haushalt (Test)', 'Gemeinsamer Haushaltsbereich nach Anmeldung sichtbar'))) return false;
   return driver.tap('shared-action-daten-aktualisieren', 'Autorisierte Haushaltsdaten aktualisieren');
 }

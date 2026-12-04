@@ -105,6 +105,10 @@ test('mobile shared inputs enforce server-aligned length bounds', () => {
   assert.match(sharedHouseholds, /maxLength=\{maxLength\?\?householdInputLimit/);
 });
 
+test('synthetic shared login waits for persisted-session restoration', () => {
+  assert.match(sharedHouseholds, /!restoring&&!token&&typeof testLoginProvider==='function'/);
+});
+
 test('shared finance resets the selected payer when the authenticated user changes', () => {
   const sharedFinance = fs.readFileSync(path.join(__dirname, '../mobile/src/SharedFinancePanel.js'), 'utf8');
   assert.match(sharedFinance, /useEffect\(\(\)=>\{setPayer\(String\(userId\|\|''\)\)\},\[userId\]\)/);

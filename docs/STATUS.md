@@ -119,3 +119,17 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
 - **PASS:** `node scripts/run-full-regression.cjs` **988/988**, Expo-Webexport PASS, Designsystem **3/3**, gezielte Design-/Szenariotests **6/6**, Mobile-Audit **0 vulnerabilities**.
 - **BLOCKED/NOT_RUN:** Isolierter Edge-Produktlauf blieb beim Web-SQLite-Initialzustand; deshalb keine neuen Produkt-Screenshots. ADB-Dienst startete nicht. iOS unter Windows bleibt NOT_RUN.
 - **OFFEN:** Vollständige Übertragung der Tokens in alle Funktionspanels, Kennzahlenkarte für Kontostand/Plan/Ist/Rücklagen/Verfügbarkeit ohne Doppelzählung und der vollständige Zwei-AVD-UI-Lauf.
+-
+## Aktueller Nachtrag 04.12.2026 – technischer Gate- und Harness-Stand
+
+- **PASS:** `node scripts/run-full-regression.cjs` **1075/1075**; die ergänzten
+  Android-/Mobile-Struktur- und Harness-Prüfungen bestehen **33/33**.
+- **PASS:** Mobile-Audit **0 vulnerabilities**, Secret-Pattern-Scan **0
+  Hochrisiko-Treffer**, Syntax- und `git diff --check` PASS.
+- **PASS:** Der isolierte Runner behandelt die verspätete synthetische
+  Sitzungswarnung, wartet auf den abgeschlossenen Restore-Zustand und verbindet
+  beide AVDs ausschließlich mit dem lokalen In-Memory-Fixture über `adb reverse`.
+- **NOT_RUN:** Das Kontoformular der gemeinsamen Berechtigungssequenz lag im
+  aktuellen Lauf nach Login und Haushaltsauswahl noch außerhalb des verfügbaren
+  Accessibility-Timeouts. Der vollständige sichtbare Zwei-AVD-Nachweis bleibt
+  daher offen; iOS unter Windows bleibt **NOT_RUN**.

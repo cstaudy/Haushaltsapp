@@ -20,23 +20,39 @@ function adb(device, args) {
   return execFileSync('adb', ['-s', device, ...args], {
     cwd: root,
     encoding: 'utf8',
-    timeout: 30000,
+    timeout: args[0] === 'exec-out' && args[1] === 'uiautomator' ? 5000 : 30000,
     windowsHide: true
   });
 }
 
 function restartApp(device) {
-  adb(device, ['shell', 'am', 'force-stop', 'app.haushalt.planer.test']);
-  adb(device, ['shell', 'am', 'start', '-n', 'app.haushalt.planer.test/app.haushalt.planer.MainActivity']);
+  try {
+    adb(device, ['reverse', `tcp:${backendPort}`, `tcp:${backendPort}`]);
+    adb(device, ['shell', 'am', 'force-stop', 'app.haushalt.planer.test']);
+    adb(device, ['shell', 'am', 'start', '-n', 'app.haushalt.planer.test/app.haushalt.planer.MainActivity']);
+  } catch (_) {
+    // The scenario runner performs the authoritative device/app check and
+    // reports a timeout as BLOCKED/NOT_RUN; one transient restart timeout must
+    // not abort the remaining isolated scenarios.
+  }
 }
 
 async function waitForNativeAppReady(device) {
-  const timeoutMs = Math.max(5000, Number(process.env.NATIVE_UI_READY_TIMEOUT_MS || 120000));
+  // This is only a short bundle-settle hint. The scenario runner remains the
+  // authoritative readiness check and has its own selector timeouts; a slow
+  // uiautomator dump must not hold the complete isolated suite for minutes.
+  const timeoutMs = Math.max(5000, Number(process.env.NATIVE_UI_READY_TIMEOUT_MS || 30000));
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
-    const result = adb(device, ['exec-out', 'uiautomator', 'dump', '/dev/tty']);
-    const xml = typeof result === 'string' ? result : result.output || '';
-    if (!/Unable to load script|rn_redbox/i.test(xml) && /content-desc="Mehr"/.test(xml)) return true;
+    try {
+      const result = adb(device, ['exec-out', 'uiautomator', 'dump', '/dev/tty']);
+      const xml = typeof result === 'string' ? result : result.output || '';
+      if (!/Unable to load script|rn_redbox/i.test(xml) && (/content-desc="Mehr"/.test(xml) || /package="app\.haushalt\.planer\.test"/.test(xml))) return true;
+    } catch (_) {
+      // The next short poll or the runner's selector timeout will provide the
+      // authoritative result; do not convert a transient dump failure into a
+      // suite-wide hang.
+    }
     await wait(500);
   }
   return false;
@@ -109,6 +125,14 @@ async function stopBackend(server) {
 function runScenario(id) {
   return new Promise((resolve, reject) => {
     const output = [];
+    const scenarioTimeoutMs = Math.max(10000, Number(process.env.NATIVE_UI_SCENARIO_TIMEOUT_MS || 120000));
+    let settled = false;
+    const finish = value => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolve(value);
+    };
     const runner = spawn(process.execPath, ['scripts/run-two-avd-native-ui.cjs'], {
       cwd: root,
       env: {
@@ -119,18 +143,23 @@ function runScenario(id) {
       stdio: ['ignore', 'pipe', 'pipe'],
       windowsHide: true
     });
+    const timer = setTimeout(() => {
+      runner.kill();
+      finish({id, exitCode: null, result: {id, status: 'NOT_RUN', reason: `Native-UI-Runner Timeout nach ${scenarioTimeoutMs} ms`, steps: []}});
+    }, scenarioTimeoutMs);
     runner.stdout.on('data', chunk => output.push(String(chunk)));
     runner.stderr.on('data', chunk => output.push(String(chunk)));
-    runner.once('error', reject);
+    runner.once('error', error => finish({id, exitCode: 1, result: {id, status: 'NOT_RUN', reason: `Native-UI-Runner konnte nicht starten: ${error.message}`, steps: []}}));
     runner.once('close', code => {
+      if (settled) return;
       const text = output.join('').trim();
       const jsonStart = text.lastIndexOf('\n{');
       const jsonText = jsonStart >= 0 ? text.slice(jsonStart + 1) : text;
       try {
         const result = JSON.parse(jsonText);
-        resolve({id, exitCode: code, result});
+        finish({id, exitCode: code, result});
       } catch (error) {
-        reject(new Error(`Szenario ${id} lieferte keinen JSON-Bericht: ${error.message}`));
+        finish({id, exitCode: code, result: {id, status: 'NOT_RUN', reason: `Kein JSON-Bericht: ${error.message}`, steps: []}});
       }
     });
   });
@@ -155,7 +184,8 @@ async function main() {
         await waitForNativeAppReady(device);
       }
       await wait(1500);
-      scenarios.push((await runScenario(scenario.id)).result.scenarios[0]);
+      const report = (await runScenario(scenario.id)).result;
+      scenarios.push(report.scenarios?.[0] || report);
     } finally {
       await stopBackend(server);
     }

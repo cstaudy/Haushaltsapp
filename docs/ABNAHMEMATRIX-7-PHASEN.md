@@ -1544,3 +1544,25 @@ fehlenden lokalen Codearbeiten.
   synthetischen Testpersonen, gemeinsame Buchung, konkurrierende Edits,
   Synchronisierung, Konfliktdialog und Serververgleich. Der vollstaendige
   8-Szenarien-Lauf bleibt davon getrennt offen.
+
+## Aktueller Harness-Nachtrag 04.12.2026 – Sitzungswiederherstellung und Isolierung
+
+- **PASS:** Der Native-Runner wartet bei der test-only Sitzungswiederherstellung
+  auf den React-Zustand und schliesst einen asynchron erscheinenden Hinweis
+  `Sitzung nicht wiederhergestellt` vor dem synthetischen Login. Der isolierte
+  Orchestrator setzt den Loopback-Port auf beiden AVDs mit `adb reverse` und
+  verwendet weiterhin pro Szenario einen frischen `:memory:`-Backendprozess.
+- **PASS:** `node scripts/run-full-regression.cjs` **1075/1075**; die ergänzten
+  Android-/Mobile-Struktur- und Harness-Prüfungen bestehen **33/33**.
+  Mobile-Audit **0 vulnerabilities**, Secret-Pattern-Scan **0 Hochrisiko-
+  Treffer**, Syntax- und Diff-Check PASS.
+- **NACHWEIS:** Ein gezielter isolierter Lauf erreichte nach dem Fix beide
+  synthetischen Login-Schritte, den gemeinsamen Haushalt und die Haushaltsauswahl.
+  Das tiefer liegende Kontoformular blieb wegen der langsamen Accessibility-
+  Scrollstrecke im verfügbaren Szenario-Timeout **NOT_RUN**. Das ist kein
+  fachlicher PASS und wird nicht als Berechtigungsabnahme gewertet.
+- **OFFEN:** Der vollständige sichtbare 8-Szenarien-Zwei-AVD-Lauf für Konto-
+  Berechtigung, Offline-Replay, Löschung, Rechteentzug und Haushaltstrennung;
+  iOS/Apple-Toolchain, echte Geräte, manuelle Screenreader-, Kamera- und
+  Audioabnahme bleiben unter Windows **NOT_RUN**. Produktivbetrieb, Cloud-Default,
+  Deployment, Migration und echte Finanzdaten bleiben ausgeschlossen.
