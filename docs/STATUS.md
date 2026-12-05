@@ -137,7 +137,7 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
 ## Aktueller Nachtrag 05.12.2026 – Vordergrundprüfung, Performance und Android-ANR
 
 - **PASS:** Der aktuelle Branch besteht mit
-  `node scripts/run-full-regression.cjs` **1077/1077**; Mobile-Audit und
+  `node scripts/run-full-regression.cjs` **1078/1078**; Mobile-Audit und
   Secret-Scan melden **0 vulnerabilities** bzw. **0 Hochrisiko-Treffer**.
 - **PASS:** `scripts/finance-performance.test.cjs` prüft die
   Finanzzusammenfassung mit 10.000 synthetischen Buchungen und 250 Konten

@@ -61,7 +61,7 @@ Das ersetzt nicht den noch offenen vollstaendigen 8-Szenarien-Lauf.
 
 - Der aktuelle Produkt-/Harnessstand ist auf dem freigegebenen
   Integrationsbranch geprüft.
-- Die zentrale Regression besteht mit **1077/1077 PASS**; Mobile-Audit und
+- Die zentrale Regression besteht mit **1078/1078 PASS**; Mobile-Audit und
   Secret-Scan sind ebenfalls PASS (**0 vulnerabilities**, **0 Hochrisiko-
   Treffer**).
 - Der zentrale Collector enthält einen synthetischen Performance-Stresstest
@@ -196,7 +196,7 @@ Die Auswertung betrifft ausschließlich das **lokale persönliche Haushaltsbuch*
 
 Im **Mehr → Gemeinsamer Haushalt**-Testbereich gibt es jetzt zusätzlich eine Zeitraumsauswertung mit frei eingebbaren, validierten ISO-Daten (vorbelegt: **2026-11-01 bis 2026-11-30**, einschließlich). Sie summiert die **bereits vom Server geladenen** gemeinsamen Ausgaben und gruppiert sichtbare Kategorien. Für serverseitig redigierte private Buchungen wird nur ein neutraler Sammelposten „Private Ausgabe – Details geschützt“ angezeigt. Fehlende sichtbare Kategorien heißen „Noch nicht zugeordnet“.
 
-Die bestehende Gesamtausgabenübersicht nach erfassender Person bleibt davon getrennt und bezieht sich weiterhin auf **alle geladenen Daten**. Noch keine getrennte Zahlererfassung, keine Ausgleichsberechnung, keine serverseitige Zeitraumsuche und kein Vorperiodenvergleich. Offene Offline-Buchungen sind erst nach erfolgreicher Synchronisierung in der Auswertung enthalten. Nicht auf echten iPhones oder gegen den Entwicklungsserver getestet.
+Die bestehende Gesamtausgabenübersicht nach erfassender Person bleibt davon getrennt und bezieht sich weiterhin auf **alle geladenen Daten**. Die getrennte Zahlererfassung, optionale prozentuale Kostenaufteilung und der bestätigungsgebundene Kostenausgleich werden im darunterliegenden `SharedFinancePanel` aus der serverautorisierten Zusammenfassung angezeigt; es wird keine Zahlung ausgelöst. Nicht umgesetzt sind in dieser Zeitraumsauswertung weiterhin eine serverseitige Zeitraumsuche und der praktische Offline-Einbezug nicht synchronisierter Buchungen. Nicht auf echten iPhones oder als vollständiger nativer Praxistest gegen den Entwicklungsserver abgenommen.
 
 ## Vergleich mit der Vorperiode
 

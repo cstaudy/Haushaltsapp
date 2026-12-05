@@ -23,6 +23,7 @@ const homeOverview = fs.readFileSync(path.join(__dirname, '../mobile/src/HomeOve
 const themeProvider = fs.readFileSync(path.join(__dirname, '../mobile/src/ThemeProvider.js'), 'utf8');
 const profilePanel = fs.readFileSync(path.join(__dirname, '../mobile/src/ProfilePanel.js'), 'utf8');
 const sharedHouseholds = fs.readFileSync(path.join(__dirname, '../mobile/src/SharedHouseholds.js'), 'utf8');
+const mobileReadme = fs.readFileSync(path.join(__dirname, '../mobile/README.md'), 'utf8');
 const rawPressableSources = [
   'mobile/src/HomeModuleSettings.js',
   'mobile/src/HomeOverview.js',
@@ -147,6 +148,12 @@ test('legacy household overview does not contradict the authoritative settlement
   assert.match(sharedHouseholds, /Kostenaufteilung und Kostenausgleich/);
   assert.match(sharedHouseholds, /vollständig bestätigte, ausdrücklich aufgeteilte Ausgaben/);
   assert.doesNotMatch(sharedHouseholds, /Eine faire Aufteilung oder ein Ausgleich wird hier noch nicht berechnet/);
+});
+
+test('mobile README does not describe the implemented settlement path as missing', () => {
+  assert.doesNotMatch(mobileReadme, /Noch keine getrennte Zahlererfassung, keine Ausgleichsberechnung/);
+  assert.match(mobileReadme, /bestätigungsgebundene(?:n)? Kostenausgleich/);
+  assert.match(mobileReadme, /SharedFinancePanel/);
 });
 
 test('mobile overview keeps long euro metrics visible on narrow screens', () => {
