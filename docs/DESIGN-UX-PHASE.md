@@ -196,9 +196,14 @@ Der vollstaendige 8-Szenarien-Lauf bleibt davon getrennt offen.
 
 Die älteren 8/8- und 1072/1074-Angaben in diesem Dokument sind historische
 Nachweise und werden durch diesen Abschnitt aktualisiert. Der zentrale
-Gate-Lauf `node scripts/run-full-regression.cjs` besteht mit **1076/1076
+Gate-Lauf `node scripts/run-full-regression.cjs` besteht mit **1077/1077
 PASS**; der Collector enthält zusätzlich einen synthetischen
 Finanz-Performance-Test mit 10.000 Buchungen und 250 Konten.
+
+Die gemeinsame Haushaltsansicht bezeichnet die ältere Gruppierung nun als
+„Erfassung nach Person“ und verweist für Zahler, Aufteilung und Ausgleich auf
+den bestätigungsgebundenen Shared-Finance-Bereich. Dadurch entsteht kein
+widersprüchliches Funktionsversprechen zwischen den beiden Teilansichten.
 
 Der native Runner prüft den tatsächlichen Vordergrund über die aktuellen
 Window-/Activity-Felder und bricht bei einem System- oder Launcher-ANR

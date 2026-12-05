@@ -142,6 +142,13 @@ test('mobile shared-finance panel renders the server-authoritative settlement', 
   assert.doesNotMatch(sharedFinance, /Math\.random\(\)/);
 });
 
+test('legacy household overview does not contradict the authoritative settlement panel', () => {
+  assert.match(sharedHouseholds, /Erfassung nach Person/);
+  assert.match(sharedHouseholds, /Kostenaufteilung und Kostenausgleich/);
+  assert.match(sharedHouseholds, /vollständig bestätigte, ausdrücklich aufgeteilte Ausgaben/);
+  assert.doesNotMatch(sharedHouseholds, /Eine faire Aufteilung oder ein Ausgleich wird hier noch nicht berechnet/);
+});
+
 test('mobile overview keeps long euro metrics visible on narrow screens', () => {
   assert.match(homeOverview, /useWindowDimensions/);
   assert.match(homeOverview, /windowWidth <= 420/);

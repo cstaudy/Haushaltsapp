@@ -61,12 +61,15 @@ Das ersetzt nicht den noch offenen vollstaendigen 8-Szenarien-Lauf.
 
 - Der aktuelle Produkt-/Harnessstand ist auf dem freigegebenen
   Integrationsbranch geprüft.
-- Die zentrale Regression besteht mit **1076/1076 PASS**; Mobile-Audit und
+- Die zentrale Regression besteht mit **1077/1077 PASS**; Mobile-Audit und
   Secret-Scan sind ebenfalls PASS (**0 vulnerabilities**, **0 Hochrisiko-
   Treffer**).
 - Der zentrale Collector enthält einen synthetischen Performance-Stresstest
   mit 10.000 Buchungen und 250 Konten; die Finanzzusammenfassung bleibt dabei
   innerhalb des lokalen Zeitbudgets.
+- Die ältere Erfasser-Übersicht behauptet nicht mehr, dass Kostenaufteilung und
+  Kostenausgleich fehlen; maßgeblich ist der bestätigungsgebundene
+  `SharedFinancePanel`.
 - Der tatsächliche Vordergrund wird im nativen Runner geprüft. Der
   vollständige Zwei-AVD-Lauf bleibt **BLOCKED/NOT_RUN**, weil
   `emulator-5556` und ein frischer API-35-AVD auf Port 5558 einen

@@ -1210,12 +1210,16 @@ npm Audit **0 vulnerabilities** und Secret-Pattern-Scan **0 Hochrisiko-Treffer**
 ## Aktueller Nachtrag 05.12.2026 – Native-Harness und Emulatorgrenze
 
 - **PASS:** Der aktuelle Branch bestand den zentralen Lauf mit
-  **1076/1076 PASS**. Syntaxprüfung, gezielte Native-Strukturtests,
+  **1077/1077 PASS**. Syntaxprüfung, gezielte Native-Strukturtests,
   Mobile-Audit (**0 vulnerabilities**) und Secret-Pattern-Scan (**0
   Hochrisiko-Treffer**) sind ebenfalls PASS.
 - **PASS:** Der neue synthetische Performance-Test verarbeitet 10.000
   Buchungen und 250 Konten in der Finanzzusammenfassung innerhalb des lokalen
   Zeitbudgets und prüft dabei die resultierenden Kennzahlen.
+- **FIX:** Die gemeinsame Erfasser-Übersicht ist jetzt ausdrücklich von der
+  serverautorisierten Kostenaufteilung und dem bestätigungsgebundenen
+  Kostenausgleich getrennt; die frühere widersprüchliche Fehlanzeige wurde
+  entfernt.
 - **FIX:** Der Native-Runner prüft den tatsächlichen Vordergrund über
   `mCurrentFocus`, `mFocusedApp` und `topResumedActivity`; verdeckte historische
   App-Tasks können dadurch keinen erfolgreichen UI-Zustand vortäuschen.

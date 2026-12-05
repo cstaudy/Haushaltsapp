@@ -122,12 +122,14 @@ Die weitere Entwicklung folgt dem vollständigen [7-Phasen-Masterplan](docs/MAST
 
 - Der aktuelle Produkt-/Harnessstand ist auf
   `integration/complete-haushaltsapp-consolidation` geprüft.
-- `node scripts/run-full-regression.cjs` besteht mit **1076/1076 PASS**;
+- `node scripts/run-full-regression.cjs` besteht mit **1077/1077 PASS**;
   Mobile-Audit meldet **0 vulnerabilities**, der Secret-Scan **0
   Hochrisiko-Treffer**.
 - `scripts/finance-performance.test.cjs` belastet die Finanzzusammenfassung
   mit 10.000 synthetischen Buchungen und 250 Konten innerhalb des lokalen
   Zeitbudgets.
+- Die gemeinsame Haushaltsoberfläche trennt jetzt die Erfasser-Übersicht klar
+  vom serverautorisierten, bestätigungsgebundenen Kostenausgleich.
 - Die aktuelle PWA-Galerie bleibt mit **52/52 PASS** und 573 Controls,
   0 unbenannten Controls, 0 Fokusfehlern und 0 Browserfehlern belegt.
 - Der Native-Runner prüft den tatsächlichen Vordergrund jetzt fail-closed.
