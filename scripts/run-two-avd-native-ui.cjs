@@ -29,6 +29,10 @@ function adb(device, args, options = {}) {
 }
 function shell(device, command, ...args) { return adb(device, ['shell', command, ...args]); }
 function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+function currentActivityMatches(output, activityPattern) {
+  return String(output || '').split(/\r?\n/).some(line =>
+    /(?:mCurrentFocus|mFocusedApp|topResumedActivity|mResumedActivity)/.test(line) && activityPattern.test(line));
+}
 function inputValueMatches(actual, expected) {
   const left = String(actual ?? '').trim();
   const right = String(expected ?? '').trim();
@@ -61,12 +65,12 @@ class UiDriver {
   record(action, expected, actual, status = 'PASS', extra = {}) { this.steps.push({action, expected, actual, status, ...extra}); return status === 'PASS'; }
   async ensureActivityFocused() {
     const activityPattern = new RegExp(`${packageName.replaceAll('.', '\\.')}/${activityName.replaceAll('.', '\\.')}`);
-    const focused = shell(this.device, 'dumpsys', 'window', 'windows');
-    if (focused.ok && activityPattern.test(focused.output)) return true;
+    const focused = shell(this.device, 'dumpsys', 'window');
+    if (focused.ok && currentActivityMatches(focused.output, activityPattern)) return true;
     const start = shell(this.device, 'am', 'start', '-W', '-n', `${packageName}/${activityName}`);
     await sleep(settleMs);
-    const afterStart = shell(this.device, 'dumpsys', 'window', 'windows');
-    if (!start.ok || !afterStart.ok || !activityPattern.test(afterStart.output)) {
+    const afterStart = shell(this.device, 'dumpsys', 'window');
+    if (!start.ok || !afterStart.ok || !currentActivityMatches(afterStart.output, activityPattern)) {
       this.record('activity', 'Test-App im Vordergrund', 'App-Activity konnte vor dem Szenario nicht fokussiert werden', 'NOT_RUN', {selector: activityName});
       return false;
     }
@@ -366,8 +370,8 @@ function detectBlocker(device) {
   if (!packageList.ok || !packageList.output.split(/\r?\n/).some(line => line.trim() === `package:${packageName}`)) return {device, ok: false, reason: `APK ${packageName} ist nicht installiert`};
   const activityPattern = new RegExp(`${packageName.replaceAll('.', '\\.')}/${activityName.replaceAll('.', '\\.')}`);
   const isActivityFocused = () => {
-    const focused = shell(device, 'dumpsys', 'window', 'windows');
-    return focused.ok && activityPattern.test(focused.output);
+    const focused = shell(device, 'dumpsys', 'window');
+    return focused.ok && currentActivityMatches(focused.output, activityPattern);
   };
   const initialFocused = shell(device, 'dumpsys', 'window', 'windows');
   const initialUi = adb(device, ['exec-out', 'uiautomator', 'dump', '/dev/tty']);
@@ -383,7 +387,7 @@ function detectBlocker(device) {
     if (!retry.ok) return {device, ok: false, systemAnr: initialSystemAnr, reason: `Activity nicht in den Vordergrund gebracht: ${retry.output}`};
   }
   const appRunning = Boolean(shell(device, 'pidof', packageName).output.trim());
-  const focused = shell(device, 'dumpsys', 'window', 'windows');
+  const focused = shell(device, 'dumpsys', 'window');
   const ui = adb(device, ['exec-out', 'uiautomator', 'dump', '/dev/tty']);
   const joined = `${focused.output}\n${ui.output}`;
   const systemAnr = initialSystemAnr || /(?:Process system|Pixel Launcher|System UI) isn't responding|Application Not Responding|ANR in/i.test(joined);
@@ -422,13 +426,16 @@ async function establishSession(driver, person) {
     // The local-device logout control is intentionally at the bottom of the
     // long shared-household page. A short five-second probe can miss it after
     // an app restart while still leaving an authenticated session in place.
-    const logout = await driver.waitFor('shared-action-nur-dieses-gerat-abmelden', Math.max(timeoutMs, 60000));
-    if (logout) {
-      if (!(await driver.tap('shared-action-nur-dieses-gerat-abmelden', 'Bestehende synthetische Sitzung sicher abmelden'))) return false;
-      if (!(await openShared(driver))) return false;
-    } else if (!(await driver.scrollToTop())) {
-      driver.record('session', 'Login-Bereich nach erfolgloser Logout-Suche erreichen', 'Gemeinsamer Bereich konnte nicht nach oben gescrollt werden', 'NOT_RUN');
-      return false;
+    const loginVisibleAtStart = await driver.find(login);
+    if (!loginVisibleAtStart) {
+      const logout = await driver.waitFor('shared-action-nur-dieses-gerat-abmelden', Math.max(timeoutMs, 60000));
+      if (logout) {
+        if (!(await driver.tap('shared-action-nur-dieses-gerat-abmelden', 'Bestehende synthetische Sitzung sicher abmelden'))) return false;
+        if (!(await openShared(driver))) return false;
+      } else if (!(await driver.scrollToTop())) {
+        driver.record('session', 'Login-Bereich nach erfolgloser Logout-Suche erreichen', 'Gemeinsamer Bereich konnte nicht nach oben gescrollt werden', 'NOT_RUN');
+        return false;
+      }
     }
   }
   if (process.env.NATIVE_UI_FORCE_REAUTH === '1' && !(await driver.find(login)) && await driver.find('shared-action-daten-aktualisieren')) {

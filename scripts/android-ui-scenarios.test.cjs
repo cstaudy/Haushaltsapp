@@ -49,6 +49,9 @@ test('Native Runner führt beobachtete UI-Aktionen aus und wertet Gerätefehler 
   assert.doesNotMatch(runner, /find\('Gemeinsamer Haushalt \(Test\)'\)\) \{/);
   assert.match(runner, /shell\(device, 'am', 'start', '-W', '-n'/);
   assert.match(runner, /async ensureActivityFocused\(\)/);
+  assert.match(runner, /currentActivityMatches\(output, activityPattern\)/);
+  assert.match(runner, /mCurrentFocus\|mFocusedApp\|topResumedActivity/);
+  assert.match(runner, /loginVisibleAtStart/);
   assert.match(runner, /App-Activity nicht im Vordergrund/);
   assert.match(runner, /Login-Bereich nach erfolgloser Logout-Suche erreichen/);
   assert.match(runner, /status: 'BLOCKED'/);

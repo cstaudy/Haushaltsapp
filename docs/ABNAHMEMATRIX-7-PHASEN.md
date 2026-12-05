@@ -1616,3 +1616,24 @@ fehlenden lokalen Codearbeiten.
   reale Geraete, manuelle Screenreader-, Kamera- und Audioabnahme bleiben unter
   Windows **NOT_RUN**. Es wurden keine Wipes, `pm clear`-Aufrufe,
   Produktionsaktivierungen oder automatischen Loeschungen verwendet.
+
+## Massgeblicher aktueller Nachtrag 05.12.2026 - CurrentFocus-Gate und Emulatorgrenze
+
+- **FIX:** Der Native-Runner wertet eine App nur dann als im Vordergrund,
+  wenn `mCurrentFocus`, `mFocusedApp` oder `topResumedActivity` tatsaechlich
+  die Test-Activity nennen. Versteckte historische App-Tasks koennen damit
+  keinen Launcher-Zustand mehr als bereit maskieren.
+- **NACHWEIS:** Strukturvertrag und Syntaxpruefung bestehen nach dem Fix;
+  die gezielte Force-Reauth-Wiederholung wurde auf `emulator-5556` korrekt als
+  **BLOCKED** mit `Android-System/Launcher meldet ANR` ausgegeben.
+- **BLOCKER:** `emulator-5556` zeigt den System-UI-ANR bereits nach einem
+  nichtdestruktiven Reboot und erneut beim Kaltstart der Test-App. Der
+  vorhandene frische API-35-AVD `HaushaltsappCryptoApi35Fresh2` reproduzierte
+  denselben System-UI-ANR auf Port `5558`. Es wurden weder Wipes noch
+  `pm clear` oder Datenbankloeschungen verwendet.
+- **ABGRENZUNG:** Die belastbaren Teilnachweise `shared-account-permission`
+  und `offline-replay` bleiben PASS; der vollstaendige sichtbare Zwei-AVD-
+  Nachweis fuer Force-Reauth, Konflikt, Loeschung, Rechteentzug und Trennung
+  bleibt wegen des wiederholbaren Emulator-ANR **BLOCKED/NOT_RUN**. iOS,
+  reale Geraete, Kamera, Audio und manuelle Screenreader-Abnahme bleiben
+  unter Windows **NOT_RUN**.
