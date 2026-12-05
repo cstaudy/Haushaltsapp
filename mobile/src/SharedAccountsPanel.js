@@ -14,7 +14,7 @@ function cents(value){
 
 function money(value){return (value/100).toLocaleString('de-DE',{style:'currency',currency:'EUR'});}
 
-export default function SharedAccountsPanel({api,householdId,userId,onChanged=()=>{}}){
+export default function SharedAccountsPanel({api,householdId,userId,onChanged=()=>{},onLayout=undefined}){
   const S=usePanelStyles();
   const [accounts,setAccounts]=useState([]);
   const [name,setName]=useState('');
@@ -35,7 +35,7 @@ export default function SharedAccountsPanel({api,householdId,userId,onChanged=()
     const payload={name:name.trim(),balance_cents:parsed,as_of:asOf,visibility, ...(current?{expected_version:current.version}:{})};
     return perform(async()=>{if(current)await api.updateHouseholdAccount(householdId,current.id,payload);else await api.createHouseholdAccount(householdId,payload);reset()});
   }
-  return <View style={S.card}>
+  return <View style={S.card} onLayout={onLayout}>
     <Text style={S.title}>Private und gemeinsame Konten</Text>
     <Text style={S.note}>Private Konten sieht nur die erstellende Person. Gemeinsame Konten erscheinen bei allen Haushaltsmitgliedern. Änderungen werden versionsgeschützt übertragen.</Text>
     {issue&&<Text style={S.note}>Kontenfehler: {issue}</Text>}

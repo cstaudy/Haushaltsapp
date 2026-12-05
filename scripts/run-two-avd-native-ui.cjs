@@ -126,13 +126,13 @@ class UiDriver {
     return this.dismissAlertMessage(message, expected);
   }
   async scrollOnce() {
-    const result = shell(this.device, 'input', 'swipe', '540', '1450', '540', '520', '380');
+    const result = shell(this.device, 'input', 'swipe', '540', '1900', '540', '350', '500');
     await sleep(Math.min(350, settleMs + 100));
     return result.ok;
   }
   async scrollToTop() {
     for (let index = 0; index < 10; index += 1) {
-      const result = shell(this.device, 'input', 'swipe', '540', '520', '540', '1450', '300');
+      const result = shell(this.device, 'input', 'swipe', '540', '350', '540', '1900', '500');
       if (!result.ok) return false;
       await sleep(Math.min(300, settleMs + 80));
     }
@@ -260,7 +260,8 @@ function setApiReverse(device, online) {
 }
 
 async function createHouseholdBooking(driver, label, amount) {
-  let ok = await driver.input('shared-input-betrag-in', amount);
+  let ok = await revealHouseholdBookingForm(driver);
+  ok = ok && await driver.input('shared-input-betrag-in', amount);
   ok = ok && await driver.input('shared-input-geschaft-beschreibung', label);
   ok = ok && await driver.assert(label, 'Synthetische Buchungsbeschreibung unmittelbar vor dem Speichern sichtbar');
   // Eingaben können die Scrollposition je nach Android-Tastatur unterschiedlich
@@ -272,13 +273,23 @@ async function createHouseholdBooking(driver, label, amount) {
   return ok;
 }
 
+async function revealHouseholdBookingForm(driver) {
+  for (let attempt = 0; attempt < 9; attempt += 1) {
+    if (await driver.find('shared-input-betrag-in')) return true;
+    if (!(await driver.scrollOnce())) break;
+  }
+  driver.record('scroll', 'Haushaltsbuchungsformular freilegen', 'Betragsfeld nicht erreichbar', 'NOT_RUN', {selector: 'shared-input-betrag-in'});
+  return false;
+}
+
 async function queueOfflineHouseholdBooking(driver, label, amount) {
   if (!setApiReverse(driver.device, false)) {
     driver.record('network', 'Lokale API-Verbindung fuer Offline-Test trennen', 'adb reverse konnte nicht entfernt werden', 'FAIL', {device: driver.device});
     return false;
   }
   try {
-    let ok = await driver.input('shared-input-betrag-in', amount);
+    let ok = await revealHouseholdBookingForm(driver);
+    ok = ok && await driver.input('shared-input-betrag-in', amount);
     ok = ok && await driver.input('shared-input-geschaft-beschreibung', label);
     ok = ok && await driver.assert(label, 'Synthetische Offline-Buchungsbeschreibung unmittelbar vor dem Vormerken sichtbar');
     ok = ok && await driver.scrollToTop();
@@ -375,13 +386,20 @@ async function establishSession(driver, person) {
   if (!(await openShared(driver))) return false;
   const login = `shared-action-synthetisch-als-testperson-${person}-anmelden`;
   if (process.env.NATIVE_UI_FORCE_REAUTH === '1') {
-    const logout = await driver.waitFor('shared-action-nur-dieses-gerat-abmelden', Math.min(timeoutMs, 5000));
+    // The local-device logout control is intentionally at the bottom of the
+    // long shared-household page. A short five-second probe can miss it after
+    // an app restart while still leaving an authenticated session in place.
+    const logout = await driver.waitFor('shared-action-nur-dieses-gerat-abmelden', Math.max(timeoutMs, 60000));
     if (logout) {
       if (!(await driver.tap('shared-action-nur-dieses-gerat-abmelden', 'Bestehende synthetische Sitzung sicher abmelden'))) return false;
       if (!(await openShared(driver))) return false;
     }
   }
   if (process.env.NATIVE_UI_FORCE_REAUTH === '1' && !(await driver.find(login)) && await driver.find('shared-action-daten-aktualisieren')) {
+    if (!(await driver.find('shared-action-nur-dieses-gerat-abmelden'))) {
+      driver.record('session', 'Bestehende synthetische Sitzung sicher abmelden', 'Logout-Selektor trotz autorisierter Sitzung nicht erreichbar', 'NOT_RUN', {selector: 'shared-action-nur-dieses-gerat-abmelden'});
+      return false;
+    }
     if (!(await driver.tap('shared-action-nur-dieses-gerat-abmelden', 'Bestehende synthetische Sitzung sicher abmelden'))) return false;
     if (!(await openShared(driver))) return false;
     if (!(await driver.waitFor(login, timeoutMs))) {
@@ -413,6 +431,7 @@ async function runScenario(scenario, byRole) {
     ok = await establishSession(drivers.owner, 1);
     ok = ok && await selectSyntheticHousehold(drivers.owner);
     ok = ok && await drivers.owner.scrollToTop();
+    ok = ok && await drivers.owner.tap('shared-action-gemeinsame-konten-oeffnen', 'Gemeinsame Konten gezielt öffnen');
     ok = ok && await drivers.owner.assert('shared-account-create', 'Kontoanlage im gemeinsamen Bereich sichtbar');
     ok = ok && await drivers.owner.input('shared-account-input-kontoname', `UI-Testkonto-${Date.now()}`);
     ok = ok && await drivers.owner.input('shared-account-input-saldo-in-eur', '1234.56');

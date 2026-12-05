@@ -42,6 +42,7 @@ test('Native Runner führt beobachtete UI-Aktionen aus und wertet Gerätefehler 
   assert.match(runner, /assertAbsent/);
   assert.match(runner, /setApiReverse/);
   assert.match(runner, /shared-input-geschaft-beschreibung/);
+  assert.match(runner, /shared-action-gemeinsame-konten-oeffnen/);
   assert.match(runner, /function inputValueMatches\(actual, expected\)/);
   assert.match(runner, /replace\(',', '\.'\)/);
   assert.match(runner, /find\('shared-action-daten-aktualisieren'\)/);

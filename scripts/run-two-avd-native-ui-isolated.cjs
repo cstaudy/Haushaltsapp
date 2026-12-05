@@ -47,7 +47,7 @@ async function waitForNativeAppReady(device) {
     try {
       const result = adb(device, ['exec-out', 'uiautomator', 'dump', '/dev/tty']);
       const xml = typeof result === 'string' ? result : result.output || '';
-      if (!/Unable to load script|rn_redbox/i.test(xml) && (/content-desc="Mehr"/.test(xml) || /package="app\.haushalt\.planer\.test"/.test(xml))) return true;
+      if (!/Unable to load script|rn_redbox/i.test(xml) && (/content-desc="Mehr"/.test(xml) || /resource-id="app\.haushalt\.planer\.test:id\/app-action-mehr"/.test(xml))) return true;
     } catch (_) {
       // The next short poll or the runner's selector timeout will provide the
       // authoritative result; do not convert a transient dump failure into a

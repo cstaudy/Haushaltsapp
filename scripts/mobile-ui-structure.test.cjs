@@ -107,6 +107,8 @@ test('mobile shared inputs enforce server-aligned length bounds', () => {
 
 test('synthetic shared login waits for persisted-session restoration', () => {
   assert.match(sharedHouseholds, /!restoring&&!token&&typeof testLoginProvider==='function'/);
+  assert.match(sharedHouseholds, /shared-action-gemeinsame-konten-oeffnen/);
+  assert.match(app, /onJumpToSection/);
 });
 
 test('shared finance resets the selected payer when the authenticated user changes', () => {

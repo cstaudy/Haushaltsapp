@@ -1545,6 +1545,34 @@ fehlenden lokalen Codearbeiten.
   Synchronisierung, Konfliktdialog und Serververgleich. Der vollstaendige
   8-Szenarien-Lauf bleibt davon getrennt offen.
 
+## Massgeblicher aktueller Nachtrag 05.12.2026 - Native-Harness-Haertung
+
+- **PASS:** `node scripts/run-full-regression.cjs` besteht nach den aktuellen
+  Runner-/Accessibility-Aenderungen mit **1075/1075 PASS**. Die gezielten
+  Android-Szenariovertraege bestehen mit **5/5 PASS**, die Mobile-Strukturtests
+  mit **28/28 PASS**; Syntax- und `git diff --check` sind ebenfalls PASS.
+- **FIX:** Der gemeinsame Kontenbereich besitzt einen echten Scroll-Anker und
+  die test-only UI bietet den expliziten Sprung `Gemeinsame Konten oeffnen`.
+  Der Native-Runner wartet bei erzwungener Wiederanmeldung ausreichend lange
+  auf den realen Logout am Ende der langen Seite, meldet einen fehlenden
+  Selektor fail-closed und legt das tiefe Haushaltsbuchungsformular begrenzt
+  frei, bevor synthetische Eingaben erfolgen.
+- **PASS (letzter belastbarer Einzelnachweis):**
+  `shared-account-permission` wurde isoliert mit **1/1 PASS**, **0 FAIL** und
+  **0 NOT_RUN** auf den beiden vorhandenen AVDs bis zum Wechsel privat/gemeinsam
+  und zur Rueckkehr auf privat bedient. Nachfolgende Runner-Haertungen wurden
+  lokal statisch und durch die Gesamtregression verifiziert, aber noch nicht
+  erneut als Geraetelauf abgeschlossen.
+- **NOT_RUN:** Der letzte belastbare Offline-Einzelversuch erreichte Login,
+  Haushaltsauswahl und den Beginn der Buchungssequenz, blieb aber beim tiefen
+  Buchungsformular an der Accessibility-Scrollstrecke stehen. Ein anschliessender
+  Wiederholungsversuch endete ohne maschinenlesbaren Runner-Bericht (Pipe-Abbruch)
+  und wird nicht als PASS gewertet. Der vollstaendige sichtbare Zwei-AVD-Lauf
+  bleibt deshalb fuer Offline-Replay, Loeschung, Rechteentzug und Trennung offen.
+- **PLATTFORMGRENZE:** Der ADB-Daemon war beim letzten lokalen Folgecheck nicht
+  erreichbar; iOS/Apple-Toolchain, reale Geraete, manuelle Screenreader-, Kamera-
+  und Audioabnahme bleiben unter Windows **NOT_RUN**. Keine Produktionsdaten,
+  Secrets, Wipes oder automatischen Loeschungen wurden verwendet.
 ## Aktueller Harness-Nachtrag 04.12.2026 – Sitzungswiederherstellung und Isolierung
 
 - **PASS:** Der Native-Runner wartet bei der test-only Sitzungswiederherstellung
