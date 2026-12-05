@@ -142,9 +142,14 @@ Die weitere Entwicklung folgt dem vollständigen [7-Phasen-Masterplan](docs/MAST
   Der vollständige sichtbare Zwei-AVD-Lauf ist aktuell **BLOCKED/NOT_RUN**:
   `emulator-5556` sowie ein frischer API-35-AVD auf Port 5558 reproduzieren
   einen Android-System-UI-/Launcher-ANR. Es wurden keine AVD-Daten gelöscht.
-- Der aktuelle Android-Debug-Gradle-Build bleibt im Windows-Checkout wegen
-  eines reproduzierbaren CMake/Ninja-Pfads über 260 Zeichen **BLOCKED**;
-  Expo-Webexport und JavaScript-Gate sind davon unabhängig PASS.
+- Der aktuelle Android-Debug-Gradle-Build ist über
+  `scripts/build-android-debug-short-path.ps1` **PASS**; der temporäre
+  Laufwerksalias und die isolierten Android-/Kotlin-Userpfade umgehen den
+  CMake/Ninja-Pfad über 260 Zeichen. APK-SHA-256:
+  `E8A5188DACFA84C48269E94B85E8718828AF319DB48DEDEC13024D045780A465`.
+  Bei einem vorhandenen alten `.cxx`-Zustand steht dafür der explizite,
+  recoverable Schalter `-ResetCmakeCache` zur Verfügung. Expo-Webexport und
+  JavaScript-Gate bleiben PASS.
   Die gezielten Szenarien `shared-account-permission` und `offline-replay`
   bleiben separat bestanden; daraus wird kein 8/8-Status abgeleitet.
 - iOS/Apple-Toolchain, reale Geräte, manuelle Screenreader-, Kamera- und

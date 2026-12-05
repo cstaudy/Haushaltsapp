@@ -1,0 +1,21 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const test = require('node:test');
+
+const root = path.resolve(__dirname, '..');
+const script = fs.readFileSync(path.join(root, 'scripts', 'build-android-debug-short-path.ps1'), 'utf8');
+
+test('Android short-path build helper is fail-safe and non-destructive', () => {
+  assert.match(script, /ResetCmakeCache/);
+  assert.match(script, /subst \$DriveLetter \$repo/);
+  assert.match(script, /subst \$DriveLetter '\/d'/);
+  assert.match(script, /ANDROID_USER_HOME/);
+  assert.match(script, /KOTLIN_DAEMON_RUNFILES_PATH/);
+  assert.match(script, /app:assembleDebug/);
+  assert.match(script, /kotlin\.compiler\.execution\.strategy=in-process/);
+  assert.match(script, /Move-Item -LiteralPath \$cmakeCache/);
+  assert.doesNotMatch(script, /Remove-Item\s+-Recurse|rd\s+\/s|rmdir\s+\/s/i);
+});

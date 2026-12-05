@@ -164,8 +164,11 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
   neu erzeugt und an Commit `bc69550` gebunden: 52/52 Aufnahmen, 0 Dialoge,
   0 Browser-/JavaScriptfehler; Galerie- und Accessibility-Verträge bleiben
   bestanden.
-- **BLOCKED (Build):** Der Android-Debug-Gradle-Build scheitert im aktuellen
-  Windows-Checkout reproduzierbar an einem CMake/Ninja-Pfad über 260 Zeichen
-  im React-Native-Transformcache. Kurze User- und Projektcachepfade änderten
-  diesen vom Runner gesetzten Cache nicht; es wurden keine AVD- oder
-  App-Daten gelöscht.
+- **PASS (Build):** Der Android-Debug-Gradle-Build besteht jetzt über
+  `scripts/build-android-debug-short-path.ps1`. Der temporäre Laufwerksalias
+  und isolierte Android-/Kotlin-Userpfade vermeiden den CMake/Ninja-Pfad über
+  260 Zeichen; der Debug-APK trägt SHA-256
+  `E8A5188DACFA84C48269E94B85E8718828AF319DB48DEDEC13024D045780A465`.
+  Das Skript hebt den Alias im `finally` wieder auf; AVD-/App-Daten werden
+  nicht gelöscht. Für alte generierte `.cxx`-Metadaten gibt es nur den
+  ausdrücklichen recoverable Schalter `-ResetCmakeCache`.

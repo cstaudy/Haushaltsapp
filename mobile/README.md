@@ -81,9 +81,14 @@ Das ersetzt nicht den noch offenen vollstaendigen 8-Szenarien-Lauf.
   `emulator-5556` und ein frischer API-35-AVD auf Port 5558 einen
   Android-System-UI-/Launcher-ANR reproduzieren. Keine AVD-Daten wurden
   gelöscht.
-- Der Android-Debug-Gradle-Build bleibt im Windows-Checkout wegen eines
-  reproduzierbaren CMake/Ninja-Pfads über 260 Zeichen **BLOCKED**; der
-  Expo-Webexport und das JavaScript-Gate sind PASS.
+- Der Android-Debug-Gradle-Build ist über
+  `../scripts/build-android-debug-short-path.ps1` **PASS**; der temporäre
+  Laufwerksalias umgeht den CMake/Ninja-Pfad über 260 Zeichen. Der erzeugte
+  Debug-APK-Hash lautet
+  `E8A5188DACFA84C48269E94B85E8718828AF319DB48DEDEC13024D045780A465`.
+  Bei alten generierten `.cxx`-Metadaten kann der recoverable Schalter
+  `-ResetCmakeCache` verwendet werden. Expo-Webexport und JavaScript-Gate
+  sind PASS.
 - `shared-account-permission` und `offline-replay` sind als gezielte
   synthetische Szenarien separat bestanden; das ersetzt keinen 8/8-Lauf.
   iOS/Apple-Toolchain, reale Geräte sowie manuelle Screenreader-, Kamera- und

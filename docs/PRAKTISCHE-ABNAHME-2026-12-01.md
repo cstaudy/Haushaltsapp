@@ -1242,3 +1242,15 @@ npm Audit **0 vulnerabilities** und Secret-Pattern-Scan **0 Hochrisiko-Treffer**
 - **BLOCKED (Build):** Der aktuelle Android-Debug-Gradle-Build scheitert trotz
   kurzer Cachevarianten reproduzierbar an einem CMake/Ninja-Pfad über 260
   Zeichen im React-Native-Transformcache. Der Expo-Webexport bleibt PASS.
+
+## Aktueller Build-Nachtrag 05.12.2026
+
+- **PASS:** `scripts/build-android-debug-short-path.ps1` erzeugt den
+  Android-Debug-APK erfolgreich. Der temporäre Laufwerksalias sowie
+  isolierte Android-/Kotlin-Userpfade umgehen den CMake/Ninja-Pfad über 260
+  Zeichen. Der APK-Hash ist
+  `E8A5188DACFA84C48269E94B85E8718828AF319DB48DEDEC13024D045780A465`.
+- **SICHERHEIT:** Das Skript hebt die Laufwerkszuordnung im `finally` auf;
+  AVD-, App- und Datenbankdaten wurden nicht gelöscht. Alte generierte
+  `.cxx`-Metadaten werden nur mit dem ausdrücklichen recoverable Schalter
+  `-ResetCmakeCache` verschoben.
