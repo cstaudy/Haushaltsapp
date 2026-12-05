@@ -1594,3 +1594,25 @@ fehlenden lokalen Codearbeiten.
   iOS/Apple-Toolchain, echte Geräte, manuelle Screenreader-, Kamera- und
   Audioabnahme bleiben unter Windows **NOT_RUN**. Produktivbetrieb, Cloud-Default,
   Deployment, Migration und echte Finanzdaten bleiben ausgeschlossen.
+
+## Massgeblicher aktueller Nachtrag 05.12.2026 - Native Teilnachweise und offene Reauth-Grenze
+
+- **PASS:** Der reale direkte Zwei-AVD-Runner meldete fuer `shared-account-permission`
+  **1/1 PASS** und fuer `offline-replay` **1/1 PASS**, jeweils auf
+  `emulator-5554` und `emulator-5556`. Verifiziert wurden synthetische
+  Konto-Freigabe privat/gemeinsam/privat sowie Offline-Vormerkung, lokale
+  Bestaetigung, Wiederverbindung und Replay. `dataReset: false` blieb aktiv.
+- **PASS:** Der normale Member-Session-Lauf bestand mit **1/1 PASS**. Der
+  Native-Runner wurde zusaetzlich gegen verdeckte Activity-Tasks, Rueckkehr aus
+  der langen Logout-Suche und verzögert gerenderte Login-Selektoren gehärtet;
+  Strukturvertrag **5/5 PASS**, zentrale Regression **1075/1075 PASS**.
+- **NOT_RUN:** Der erzwungene Reauth-Zweig blieb auf `emulator-5556` trotz
+  mehrerer nichtdestruktiver Fokus-/Startversuche an der Navigation zum
+  gemeinsamen Bereich instabil. Das wird nicht als fachlicher Fehler oder PASS
+  gewertet; der vollstaendige sichtbare Zwei-AVD-Lauf fuer Konflikt,
+  Loeschsynchronisierung, Rechteentzug und Haushaltstrennung bleibt offen.
+- **SICHERHEIT/ABGRENZUNG:** Secret-Scan **0 Hochrisiko-Treffer**,
+  `git diff --check` PASS; die synthetischen Testdaten blieben lokal. iOS,
+  reale Geraete, manuelle Screenreader-, Kamera- und Audioabnahme bleiben unter
+  Windows **NOT_RUN**. Es wurden keine Wipes, `pm clear`-Aufrufe,
+  Produktionsaktivierungen oder automatischen Loeschungen verwendet.

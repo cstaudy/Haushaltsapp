@@ -59,6 +59,19 @@ function boundsCenter(bounds) {
 class UiDriver {
   constructor(device) { this.device = device; this.steps = []; }
   record(action, expected, actual, status = 'PASS', extra = {}) { this.steps.push({action, expected, actual, status, ...extra}); return status === 'PASS'; }
+  async ensureActivityFocused() {
+    const activityPattern = new RegExp(`${packageName.replaceAll('.', '\\.')}/${activityName.replaceAll('.', '\\.')}`);
+    const focused = shell(this.device, 'dumpsys', 'window', 'windows');
+    if (focused.ok && activityPattern.test(focused.output)) return true;
+    const start = shell(this.device, 'am', 'start', '-W', '-n', `${packageName}/${activityName}`);
+    await sleep(settleMs);
+    const afterStart = shell(this.device, 'dumpsys', 'window', 'windows');
+    if (!start.ok || !afterStart.ok || !activityPattern.test(afterStart.output)) {
+      this.record('activity', 'Test-App im Vordergrund', 'App-Activity konnte vor dem Szenario nicht fokussiert werden', 'NOT_RUN', {selector: activityName});
+      return false;
+    }
+    return true;
+  }
   async uiDump() {
     const result = adb(this.device, ['exec-out', 'uiautomator', 'dump', '/dev/tty']);
     if (!result.ok) return {xml: '', error: result.output};
@@ -351,14 +364,31 @@ function detectBlocker(device) {
   if (!state.ok || state.output !== 'device') return {device, ok: false, reason: `ADB state ist ${state.output || 'nicht verfügbar'}`};
   const packageList = adb(device, ['shell', 'pm', 'list', 'packages']);
   if (!packageList.ok || !packageList.output.split(/\r?\n/).some(line => line.trim() === `package:${packageName}`)) return {device, ok: false, reason: `APK ${packageName} ist nicht installiert`};
+  const activityPattern = new RegExp(`${packageName.replaceAll('.', '\\.')}/${activityName.replaceAll('.', '\\.')}`);
+  const isActivityFocused = () => {
+    const focused = shell(device, 'dumpsys', 'window', 'windows');
+    return focused.ok && activityPattern.test(focused.output);
+  };
+  const initialFocused = shell(device, 'dumpsys', 'window', 'windows');
+  const initialUi = adb(device, ['exec-out', 'uiautomator', 'dump', '/dev/tty']);
+  const initialJoined = `${initialFocused.output}\n${initialUi.output}`;
+  const initialSystemAnr = /(?:Process system|Pixel Launcher|System UI) isn't responding|Application Not Responding|ANR in/i.test(initialJoined);
+  const start = shell(device, 'am', 'start', '-n', `${packageName}/${activityName}`);
+  if (!start.ok) return {device, ok: false, systemAnr: initialSystemAnr, reason: `Activity konnte nicht gestartet werden: ${start.output}`};
+  // Some AVDs report the app process as alive while the task remains behind
+  // the launcher. Retry once with ActivityManager's wait mode so the UI dump
+  // never mistakes a hidden app for a missing login state.
+  if (!isActivityFocused()) {
+    const retry = shell(device, 'am', 'start', '-W', '-n', `${packageName}/${activityName}`);
+    if (!retry.ok) return {device, ok: false, systemAnr: initialSystemAnr, reason: `Activity nicht in den Vordergrund gebracht: ${retry.output}`};
+  }
+  const appRunning = Boolean(shell(device, 'pidof', packageName).output.trim());
   const focused = shell(device, 'dumpsys', 'window', 'windows');
   const ui = adb(device, ['exec-out', 'uiautomator', 'dump', '/dev/tty']);
   const joined = `${focused.output}\n${ui.output}`;
-  const systemAnr = /(?:Process system|Pixel Launcher|System UI) isn't responding|Application Not Responding|ANR in/i.test(joined);
-  const start = shell(device, 'am', 'start', '-n', `${packageName}/${activityName}`);
-  if (!start.ok) return {device, ok: false, systemAnr, reason: `Activity konnte nicht gestartet werden: ${start.output}`};
-  const appRunning = Boolean(shell(device, 'pidof', packageName).output.trim());
+  const systemAnr = initialSystemAnr || /(?:Process system|Pixel Launcher|System UI) isn't responding|Application Not Responding|ANR in/i.test(joined);
   if (systemAnr) return {device, ok: false, systemAnr: true, appRunning, reason: 'Android-System/Launcher meldet ANR'};
+  if (!isActivityFocused()) return {device, ok: false, appRunning, packageInstalled: true, reason: 'App-Activity nicht im Vordergrund'};
   return {device, ok: appRunning, appRunning, packageInstalled: true, reason: appRunning ? null : 'App-Prozess nicht aktiv'};
 }
 
@@ -367,6 +397,8 @@ async function openShared(driver) {
   if (!(await driver.dismissExpiredSessionAlert())) return false;
   if (!(await restoreAlert())) return false;
   if (!(await driver.dismissAlertMessage('Keine vorgemerkten Buchungen.', 'Informationshinweis zum leeren Offline-Auftrag schließen'))) return false;
+  if (!(await driver.ensureActivityFocused())) return false;
+  await sleep(Math.max(settleMs, 1000));
   await driver.scrollToTop();
   const sharedReadySelectors = ['shared-action-synthetisch-als-testperson-1-anmelden', 'shared-action-synthetisch-als-testperson-2-anmelden', 'shared-action-synthetisch-anmelden-lokaler-test', 'shared-action-daten-aktualisieren'];
   const waitForSharedReady = async () => {
@@ -383,6 +415,7 @@ async function openShared(driver) {
   return Boolean(await waitForSharedReady());
 }
 async function establishSession(driver, person) {
+  if (!(await driver.ensureActivityFocused())) return false;
   if (!(await openShared(driver))) return false;
   const login = `shared-action-synthetisch-als-testperson-${person}-anmelden`;
   if (process.env.NATIVE_UI_FORCE_REAUTH === '1') {
@@ -393,6 +426,9 @@ async function establishSession(driver, person) {
     if (logout) {
       if (!(await driver.tap('shared-action-nur-dieses-gerat-abmelden', 'Bestehende synthetische Sitzung sicher abmelden'))) return false;
       if (!(await openShared(driver))) return false;
+    } else if (!(await driver.scrollToTop())) {
+      driver.record('session', 'Login-Bereich nach erfolgloser Logout-Suche erreichen', 'Gemeinsamer Bereich konnte nicht nach oben gescrollt werden', 'NOT_RUN');
+      return false;
     }
   }
   if (process.env.NATIVE_UI_FORCE_REAUTH === '1' && !(await driver.find(login)) && await driver.find('shared-action-daten-aktualisieren')) {
@@ -407,9 +443,18 @@ async function establishSession(driver, person) {
       return false;
     }
   }
-  if (await driver.find(login)) {
+  if (!(await driver.ensureActivityFocused())) return false;
+  await sleep(Math.max(settleMs, 1000));
+  let loginVisible = await driver.find(login);
+  let authenticated = await driver.find('shared-action-daten-aktualisieren');
+  if (!loginVisible && !authenticated) {
+    if (!(await openShared(driver))) return false;
+    loginVisible = Boolean(await driver.find(login));
+    authenticated = Boolean(await driver.find('shared-action-daten-aktualisieren'));
+  }
+  if (loginVisible || (!authenticated && await driver.waitFor(login, Math.min(timeoutMs, 10000)))) {
     if (!(await driver.tap(login, `Synthetische Testperson ${person} anmelden`))) return false;
-  } else if (!(await driver.find('shared-action-daten-aktualisieren'))) {
+  } else if (!authenticated) {
     if (!(await driver.tap('shared-action-synthetisch-anmelden-lokaler-test', `Synthetische Testperson ${person} anmelden`))) return false;
   } else {
     driver.record('session', `Autorisierte synthetische Sitzung für Testperson ${person}`, 'Bestehende autorisierte Sitzung wiederverwendet', 'PASS', {person, reused: true});
