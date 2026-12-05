@@ -196,7 +196,7 @@ Der vollstaendige 8-Szenarien-Lauf bleibt davon getrennt offen.
 
 Die älteren 8/8- und 1072/1074-Angaben in diesem Dokument sind historische
 Nachweise und werden durch diesen Abschnitt aktualisiert. Der zentrale
-Gate-Lauf `node scripts/run-full-regression.cjs` besteht mit **1078/1078
+Gate-Lauf `node scripts/run-full-regression.cjs` besteht mit **1081/1081
 PASS**; der Collector enthält zusätzlich einen synthetischen
 Finanz-Performance-Test mit 10.000 Buchungen und 250 Konten.
 

@@ -23,6 +23,7 @@ const homeOverview = fs.readFileSync(path.join(__dirname, '../mobile/src/HomeOve
 const themeProvider = fs.readFileSync(path.join(__dirname, '../mobile/src/ThemeProvider.js'), 'utf8');
 const profilePanel = fs.readFileSync(path.join(__dirname, '../mobile/src/ProfilePanel.js'), 'utf8');
 const sharedHouseholds = fs.readFileSync(path.join(__dirname, '../mobile/src/SharedHouseholds.js'), 'utf8');
+const pendingEntryView = fs.readFileSync(path.join(__dirname, '../mobile/src/pendingEntryView.mjs'), 'utf8');
 const mobileReadme = fs.readFileSync(path.join(__dirname, '../mobile/README.md'), 'utf8');
 const rawPressableSources = [
   'mobile/src/HomeModuleSettings.js',
@@ -154,6 +155,14 @@ test('mobile README does not describe the implemented settlement path as missing
   assert.doesNotMatch(mobileReadme, /Noch keine getrennte Zahlererfassung, keine Ausgleichsberechnung/);
   assert.match(mobileReadme, /bestätigungsgebundene(?:n)? Kostenausgleich/);
   assert.match(mobileReadme, /SharedFinancePanel/);
+});
+
+test('pending deletions stay visible until receipt and use scoped projections', () => {
+  assert.match(pendingEntryView, /pendingDeleteEntryIds/);
+  assert.match(sharedHouseholds, /pendingPersonalDeletes/);
+  assert.match(sharedHouseholds, /pendingHouseholdDeletes/);
+  assert.match(sharedHouseholds, /Löschung vorgemerkt/);
+  assert.match(sharedHouseholds, /Noch nicht bestätigt/);
 });
 
 test('mobile overview keeps long euro metrics visible on narrow screens', () => {

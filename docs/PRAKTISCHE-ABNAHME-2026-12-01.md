@@ -1210,7 +1210,7 @@ npm Audit **0 vulnerabilities** und Secret-Pattern-Scan **0 Hochrisiko-Treffer**
 ## Aktueller Nachtrag 05.12.2026 – Native-Harness und Emulatorgrenze
 
 - **PASS:** Der aktuelle Branch bestand den zentralen Lauf mit
-  **1078/1078 PASS**. Syntaxprüfung, gezielte Native-Strukturtests,
+  **1081/1081 PASS**. Syntaxprüfung, gezielte Native-Strukturtests,
   Mobile-Audit (**0 vulnerabilities**) und Secret-Pattern-Scan (**0
   Hochrisiko-Treffer**) sind ebenfalls PASS.
 - **PASS:** Der neue synthetische Performance-Test verarbeitet 10.000
@@ -1220,6 +1220,9 @@ npm Audit **0 vulnerabilities** und Secret-Pattern-Scan **0 Hochrisiko-Treffer**
   serverautorisierten Kostenaufteilung und dem bestätigungsgebundenen
   Kostenausgleich getrennt; die frühere widersprüchliche Fehlanzeige wurde
   entfernt.
+- **PASS:** Vorgemerkte Offline-Löschungen bleiben bis zur Serverbestätigung
+  sichtbar und werden in der gemeinsamen Oberfläche eindeutig gekennzeichnet;
+  private und haushaltsbezogene Aufträge werden getrennt projiziert.
 - **FIX:** Der Native-Runner prüft den tatsächlichen Vordergrund über
   `mCurrentFocus`, `mFocusedApp` und `topResumedActivity`; verdeckte historische
   App-Tasks können dadurch keinen erfolgreichen UI-Zustand vortäuschen.
@@ -1236,3 +1239,6 @@ npm Audit **0 vulnerabilities** und Secret-Pattern-Scan **0 Hochrisiko-Treffer**
 - **ABGRENZUNG:** iOS/Apple-Toolchain, reale Geräte, manuelle Screenreader-,
   Kamera- und Audioabnahme sowie produktive Cloud-Aktivierung, Deployment und
   Produktivmigration bleiben unter Windows **NOT_RUN** bzw. ausgeschlossen.
+- **BLOCKED (Build):** Der aktuelle Android-Debug-Gradle-Build scheitert trotz
+  kurzer Cachevarianten reproduzierbar an einem CMake/Ninja-Pfad über 260
+  Zeichen im React-Native-Transformcache. Der Expo-Webexport bleibt PASS.

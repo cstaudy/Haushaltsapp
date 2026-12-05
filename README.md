@@ -122,7 +122,7 @@ Die weitere Entwicklung folgt dem vollständigen [7-Phasen-Masterplan](docs/MAST
 
 - Der aktuelle Produkt-/Harnessstand ist auf
   `integration/complete-haushaltsapp-consolidation` geprüft.
-- `node scripts/run-full-regression.cjs` besteht mit **1078/1078 PASS**;
+- `node scripts/run-full-regression.cjs` besteht mit **1081/1081 PASS**;
   Mobile-Audit meldet **0 vulnerabilities**, der Secret-Scan **0
   Hochrisiko-Treffer**.
 - `scripts/finance-performance.test.cjs` belastet die Finanzzusammenfassung
@@ -130,12 +130,18 @@ Die weitere Entwicklung folgt dem vollständigen [7-Phasen-Masterplan](docs/MAST
   Zeitbudgets.
 - Die gemeinsame Haushaltsoberfläche trennt jetzt die Erfasser-Übersicht klar
   vom serverautorisierten, bestätigungsgebundenen Kostenausgleich.
+- Vorgemerkte Offline-Löschungen bleiben bis zur Serverbestätigung sichtbar;
+  die getrennte UI-Projektion verhindert ein irreführendes vorzeitiges
+  Verschwinden von Buchungen.
 - Die aktuelle PWA-Galerie bleibt mit **52/52 PASS** und 573 Controls,
   0 unbenannten Controls, 0 Fokusfehlern und 0 Browserfehlern belegt.
 - Der Native-Runner prüft den tatsächlichen Vordergrund jetzt fail-closed.
   Der vollständige sichtbare Zwei-AVD-Lauf ist aktuell **BLOCKED/NOT_RUN**:
   `emulator-5556` sowie ein frischer API-35-AVD auf Port 5558 reproduzieren
   einen Android-System-UI-/Launcher-ANR. Es wurden keine AVD-Daten gelöscht.
+- Der aktuelle Android-Debug-Gradle-Build bleibt im Windows-Checkout wegen
+  eines reproduzierbaren CMake/Ninja-Pfads über 260 Zeichen **BLOCKED**;
+  Expo-Webexport und JavaScript-Gate sind davon unabhängig PASS.
   Die gezielten Szenarien `shared-account-permission` und `offline-replay`
   bleiben separat bestanden; daraus wird kein 8/8-Status abgeleitet.
 - iOS/Apple-Toolchain, reale Geräte, manuelle Screenreader-, Kamera- und

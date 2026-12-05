@@ -61,7 +61,7 @@ Das ersetzt nicht den noch offenen vollstaendigen 8-Szenarien-Lauf.
 
 - Der aktuelle Produkt-/Harnessstand ist auf dem freigegebenen
   Integrationsbranch geprüft.
-- Die zentrale Regression besteht mit **1078/1078 PASS**; Mobile-Audit und
+- Die zentrale Regression besteht mit **1081/1081 PASS**; Mobile-Audit und
   Secret-Scan sind ebenfalls PASS (**0 vulnerabilities**, **0 Hochrisiko-
   Treffer**).
 - Der zentrale Collector enthält einen synthetischen Performance-Stresstest
@@ -70,11 +70,17 @@ Das ersetzt nicht den noch offenen vollstaendigen 8-Szenarien-Lauf.
 - Die ältere Erfasser-Übersicht behauptet nicht mehr, dass Kostenaufteilung und
   Kostenausgleich fehlen; maßgeblich ist der bestätigungsgebundene
   `SharedFinancePanel`.
+- Vorgemerkte Offline-Löschungen bleiben bis zur Serverbestätigung sichtbar;
+  die Oberfläche kennzeichnet diesen Zustand und projiziert private sowie
+  haushaltsbezogene Löschaufträge strikt getrennt.
 - Der tatsächliche Vordergrund wird im nativen Runner geprüft. Der
   vollständige Zwei-AVD-Lauf bleibt **BLOCKED/NOT_RUN**, weil
   `emulator-5556` und ein frischer API-35-AVD auf Port 5558 einen
   Android-System-UI-/Launcher-ANR reproduzieren. Keine AVD-Daten wurden
   gelöscht.
+- Der Android-Debug-Gradle-Build bleibt im Windows-Checkout wegen eines
+  reproduzierbaren CMake/Ninja-Pfads über 260 Zeichen **BLOCKED**; der
+  Expo-Webexport und das JavaScript-Gate sind PASS.
 - `shared-account-permission` und `offline-replay` sind als gezielte
   synthetische Szenarien separat bestanden; das ersetzt keinen 8/8-Lauf.
   iOS/Apple-Toolchain, reale Geräte sowie manuelle Screenreader-, Kamera- und

@@ -137,11 +137,15 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
 ## Aktueller Nachtrag 05.12.2026 – Vordergrundprüfung, Performance und Android-ANR
 
 - **PASS:** Der aktuelle Branch besteht mit
-  `node scripts/run-full-regression.cjs` **1078/1078**; Mobile-Audit und
+  `node scripts/run-full-regression.cjs` **1081/1081**; Mobile-Audit und
   Secret-Scan melden **0 vulnerabilities** bzw. **0 Hochrisiko-Treffer**.
 - **PASS:** `scripts/finance-performance.test.cjs` prüft die
   Finanzzusammenfassung mit 10.000 synthetischen Buchungen und 250 Konten
   innerhalb des lokalen Zeitbudgets.
+- **FIX/PASS:** Offline-Löschaufträge werden in der gemeinsamen Oberfläche
+  sichtbar als vorgemerkt gehalten, bis eine Serverbestätigung vorliegt; die
+  private/haushaltsbezogene Projektion ist mit 2 zusätzlichen ESM-Tests und
+  dem Strukturtest abgesichert.
 - **FIX:** Die gemeinsame Erfasser-Übersicht behauptet nicht mehr, dass
   Kostenaufteilung und Kostenausgleich fehlen; sie verweist auf den
   bestätigungsgebundenen serverautorisierten Shared-Finance-Bereich.
@@ -156,3 +160,8 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
 - **PASS:** Die gezielten synthetischen Szenarien
   `shared-account-permission` und `offline-replay` bleiben separat bestanden;
   sie werden nicht als Ersatz für den vollständigen Zwei-AVD-Nachweis gewertet.
+- **BLOCKED (Build):** Der Android-Debug-Gradle-Build scheitert im aktuellen
+  Windows-Checkout reproduzierbar an einem CMake/Ninja-Pfad über 260 Zeichen
+  im React-Native-Transformcache. Kurze User- und Projektcachepfade änderten
+  diesen vom Runner gesetzten Cache nicht; es wurden keine AVD- oder
+  App-Daten gelöscht.
