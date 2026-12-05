@@ -1206,3 +1206,26 @@ npm Audit **0 vulnerabilities** und Secret-Pattern-Scan **0 Hochrisiko-Treffer**
 - Sichtbar bestanden wurden Anmeldung beider Testpersonen, gemeinsame Buchung,
   Owner-/Member-Edit, Synchronisierung, Konfliktdialog und Vergleich mit dem
   aktuellen Serverstand. Der vollstaendige 8-Szenarien-Lauf bleibt offen.
+
+## Aktueller Nachtrag 05.12.2026 – Native-Harness und Emulatorgrenze
+
+- **PASS:** Der aktuelle Quellstand `e760c55` bestand den zentralen Lauf mit
+  **1075/1075 PASS**. Syntaxprüfung, gezielte Native-Strukturtests,
+  Mobile-Audit (**0 vulnerabilities**) und Secret-Pattern-Scan (**0
+  Hochrisiko-Treffer**) sind ebenfalls PASS.
+- **FIX:** Der Native-Runner prüft den tatsächlichen Vordergrund über
+  `mCurrentFocus`, `mFocusedApp` und `topResumedActivity`; verdeckte historische
+  App-Tasks können dadurch keinen erfolgreichen UI-Zustand vortäuschen.
+- **PASS:** Die gezielten synthetischen Szenarien
+  `shared-account-permission` und `offline-replay` bleiben separat mit **1/1
+  PASS** belegt. Der Backend-Vertrag und diese Teilnachweise ersetzen keinen
+  vollständigen sichtbaren Zwei-AVD-Lauf.
+- **BLOCKED/NOT_RUN:** `emulator-5556` reproduziert nach nichtdestruktivem
+  Neustart weiterhin `Application Not Responding: com.android.systemui`;
+  ein frischer API-35-AVD auf Port 5558 zeigt denselben System-UI-/Launcher-
+  ANR. Der vollständige sichtbare Lauf für Force-Reauth, Konflikt,
+  Löschsynchronisierung, Rechteentzug und Haushaltstrennung bleibt offen.
+  Es wurden keine AVD-Daten gelöscht, kein `pm clear` und kein Wipe ausgeführt.
+- **ABGRENZUNG:** iOS/Apple-Toolchain, reale Geräte, manuelle Screenreader-,
+  Kamera- und Audioabnahme sowie produktive Cloud-Aktivierung, Deployment und
+  Produktivmigration bleiben unter Windows **NOT_RUN** bzw. ausgeschlossen.
