@@ -1208,7 +1208,7 @@ Aktueller Gate-Stand: **1003/1003 Regression PASS**, Browser-Praxis **2/2 PASS**
   ADB-Geraet und ohne offenen TCP-Port; nur die gestarteten Emulator-/QEMU-
   Prozesse wurden beendet, keine AVD-Daten.
 
-## Konsolidierte aktuelle Qualitätsmatrix – 01.12.2026
+## Historische konsolidierte Qualitätsmatrix – 01.12.2026
 
 Diese Tabelle ist die aktuelle Kurzbewertung des Generalauftrags. Historische
 Einzelstände bleiben als Verlauf erhalten; maßgeblich sind diese Zeilen und die
@@ -1637,3 +1637,31 @@ fehlenden lokalen Codearbeiten.
   bleibt wegen des wiederholbaren Emulator-ANR **BLOCKED/NOT_RUN**. iOS,
   reale Geraete, Kamera, Audio und manuelle Screenreader-Abnahme bleiben
   unter Windows **NOT_RUN**.
+
+## Maßgeblicher aktueller Abgleich 05.12.2026 – Matrix und nächste Arbeitspakete
+
+Dieser Abschnitt supersediert die älteren Kurzbewertungen und priorisierten
+Arbeitspakete oben, ohne historische Nachweise zu löschen. Der aktuelle
+Dokumentationsstand ist Commit `3715c2c`; der letzte Produkt-/Harnessstand ist
+in Commit `e760c55` enthalten.
+
+| Bereich | Aktueller belastbarer Stand | Offene Grenze |
+|---|---|---|
+| Technische Regression und Sicherheit | `node scripts/run-full-regression.cjs` **1075/1075 PASS**, Syntaxprüfung PASS, Mobile-Audit **0 vulnerabilities**, Secret-Scan **0 Hochrisiko-Treffer** | Keine bekannte reproduzierbare Regression im automatisierten Gate |
+| Browser/PWA und visuelles Gate | Aktuelle echte Galerie **52/52 PASS**; Accessibility **573 Controls, 0 unbenannt, 0 Fokusfehler, 0 Browser-/JavaScriptfehler**; PWA-Update/Quota-Nachweise vorhanden | Manuelle Screenreader- und reale iPhone-Abnahme bleiben offen |
+| Native Android | `shared-account-permission` und `offline-replay` als gezielte synthetische Teilnachweise PASS; Runner prüft Vordergrund fail-closed | Vollständiger sichtbarer Zwei-AVD-Lauf bleibt **BLOCKED/NOT_RUN**, weil `emulator-5556` und frischer AVD `5558` System-UI-/Launcher-ANR reproduzieren |
+| Fachfunktionen und Finanzlogik | Plan-/Ist-Trennung, Fälligkeitsanker, Rücklagen, Scope-Trennung, Dokument-Hashprüfung und Synchronisationsverträge automatisiert geprüft | Vollständiger praktischer Rundgang aller Unterseiten und Hardwarepfade bleibt teilweise offen |
+
+### Priorisierte offene Arbeitspakete
+
+1. Nach einer externen Stabilisierung oder Bereitstellung eines responsiven
+   Android-Testsystems den vollständigen nativen Konflikt-, Lösch-,
+   Rechteentzugs- und Haushaltstrennungslauf erneut sichtbar durchführen. Kein
+   Wipe, `pm clear` oder automatisches Löschen als Wiederherstellungsmaßnahme.
+2. Die manuelle Abnahme von Screenreader, Großschrift, Tastatur-/Touchpfaden,
+   Kamera, echter Audioquelle und iOS nur mit geeigneter Hardware/Toolchain
+   durchführen; bis dahin bleibt sie ehrlich **NOT_RUN**.
+3. Geschützte Android-Release-Signierung und produktive Betriebsfreigaben
+   nicht simulieren: ohne autorisierten Schlüssel bleiben sie **NOT_RUN** bzw.
+   außerhalb des Auftrags. Cloud-Default, Deployment und Produktivmigration
+   bleiben deaktiviert bzw. ausgeschlossen.
