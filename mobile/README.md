@@ -5,7 +5,7 @@ produktionsreif.** Die aktuelle Abnahme ist in
 `../docs/ABNAHMEMATRIX-7-PHASEN.md` und
 `../docs/PRAKTISCHE-ABNAHME-2026-12-01.md` dokumentiert.
 
-## Aktueller Stand 03.12.2026
+## Historischer Stand 03.12.2026
 
 - Die echte Expo-/React-Native-App nutzt die fünf Bereiche `Start`,
   `Finanzen`, `Erfassen`, `Planung` und `Mehr` sowie lokale SQLite-Daten.
@@ -23,7 +23,7 @@ Entwicklungsstufen. Für den aktuellen Status gelten die oben verlinkte Matrix,
 der aktuelle praktische Abnahmebericht und die maschinenlesbaren Reports unter
 `../docs/ui-screenshots/`.
 
-## Aktueller Stand 04.12.2026
+## Historischer Stand 04.12.2026
 
 - Commit `ca2ca9a` macht die gemeinsame Konfliktprüfung verständlicher:
   lesbare lokale/Server-Zusammenfassungen ersetzen interne Queue-Metadaten
@@ -49,13 +49,30 @@ der aktuelle praktische Abnahmebericht und die maschinenlesbaren Reports unter
   zweiten AVD bzw. die frische synthetische Sitzung nach der Eingabe nicht
   stabil sichtbar war. Kein 8/8-Status wird behauptet.
 
-## Aktueller Native-Konflikt-Nachweis 04.12.2026
+## Historischer Native-Konflikt-Nachweis 04.12.2026
 
 Der anschliessende isolierte Lauf fuer `concurrent-conflict` besteht jetzt mit
 **1/1 PASS**, **0 FAIL**, **0 NOT_RUN** auf beiden AVDs. Er verwendete ein
 frisches loopback-only In-Memory-Backend und beobachtete Anmeldung, Buchung,
 konkurrierende Edits, Synchronisierung, Konfliktdialog und Serververgleich.
 Das ersetzt nicht den noch offenen vollstaendigen 8-Szenarien-Lauf.
+
+## Aktueller Stand 05.12.2026
+
+- Aktueller Quellstand ist Commit `e760c55` auf dem freigegebenen
+  Integrationsbranch.
+- Die zentrale Regression besteht mit **1075/1075 PASS**; Mobile-Audit und
+  Secret-Scan sind ebenfalls PASS (**0 vulnerabilities**, **0 Hochrisiko-
+  Treffer**).
+- Der tatsächliche Vordergrund wird im nativen Runner geprüft. Der
+  vollständige Zwei-AVD-Lauf bleibt **BLOCKED/NOT_RUN**, weil
+  `emulator-5556` und ein frischer API-35-AVD auf Port 5558 einen
+  Android-System-UI-/Launcher-ANR reproduzieren. Keine AVD-Daten wurden
+  gelöscht.
+- `shared-account-permission` und `offline-replay` sind als gezielte
+  synthetische Szenarien separat bestanden; das ersetzt keinen 8/8-Lauf.
+  iOS/Apple-Toolchain, reale Geräte sowie manuelle Screenreader-, Kamera- und
+  Audioabnahme bleiben unter Windows **NOT_RUN**.
 
 ## Start
 

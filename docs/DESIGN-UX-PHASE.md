@@ -101,7 +101,7 @@ ersetzt keine manuelle Screenreader- oder echte Geräteprüfung. iOS, echte
 Smartphones, Kamera, Audio und die manuelle Screenreader-Abnahme bleiben unter
 Windows **NOT_RUN**.
 
-## Aktueller Native-UX-Nachweis 03.12.2026
+## Historischer Native-UX-Nachweis 03.12.2026
 
 Der isolierte Android-Lauf `node scripts/run-two-avd-native-ui-isolated.cjs`
 besteht mit **8/8 PASS** auf `emulator-5554` und `emulator-5556`. Er deckt die
@@ -191,3 +191,27 @@ Der anschliessende isolierte `concurrent-conflict`-Lauf besteht mit **1/1
 PASS**, **0 FAIL**, **0 NOT_RUN**. Beide AVDs und ein frisches In-Memory-
 Backend wurden verwendet; Konfliktdialog und Serververgleich waren sichtbar.
 Der vollstaendige 8-Szenarien-Lauf bleibt davon getrennt offen.
+
+## Aktueller UX-/Native-Status 05.12.2026
+
+Die älteren 8/8- und 1072/1074-Angaben in diesem Dokument sind historische
+Nachweise und werden durch diesen Abschnitt aktualisiert. Der aktuelle
+Quellstand ist Commit `e760c55`; der zentrale Gate-Lauf
+`node scripts/run-full-regression.cjs` besteht mit **1075/1075 PASS**.
+
+Der native Runner prüft den tatsächlichen Vordergrund über die aktuellen
+Window-/Activity-Felder und bricht bei einem System- oder Launcher-ANR
+fail-closed ab. `emulator-5556` reproduziert nach nichtdestruktivem Neustart
+weiterhin `Application Not Responding: com.android.systemui`; ein frischer
+API-35-AVD auf Port 5558 zeigt denselben Zustand. Daher bleibt der
+vollständige sichtbare Zwei-AVD-Nachweis für die sechs offenen Sequenzen
+**BLOCKED/NOT_RUN**. Die gezielten synthetischen Szenarien
+`shared-account-permission` und `offline-replay` sind separat PASS und werden
+nicht zu einem 8/8-Ergebnis addiert.
+
+Die aktuelle PWA-Galerie bleibt mit **52/52 PASS** und dem automatisierten
+Accessibility-Nachweis von 573 Controls, 0 unbenannten Controls, 0
+Fokusfehlern und 0 Browser-/JavaScriptfehlern belegt. iOS, reale Geräte,
+manuelle Screenreader-, Kamera- und Audioabnahme sowie produktive Signierung,
+Cloud-Aktivierung und Deployment bleiben unter Windows **NOT_RUN** bzw.
+ausgeschlossen.

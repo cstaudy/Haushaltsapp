@@ -133,3 +133,20 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
   aktuellen Lauf nach Login und Haushaltsauswahl noch außerhalb des verfügbaren
   Accessibility-Timeouts. Der vollständige sichtbare Zwei-AVD-Nachweis bleibt
   daher offen; iOS unter Windows bleibt **NOT_RUN**.
+
+## Aktueller Nachtrag 05.12.2026 – Vordergrundprüfung und Android-ANR
+
+- **PASS:** Der aktuelle Quellstand `e760c55` besteht mit
+  `node scripts/run-full-regression.cjs` **1075/1075**; Mobile-Audit und
+  Secret-Scan melden **0 vulnerabilities** bzw. **0 Hochrisiko-Treffer**.
+- **PASS:** Der native Runner wertet für Blocker- und Session-Gates nur die
+  tatsächlichen Vordergrund-Activity-Felder aus. Verdeckte historische Tasks
+  können dadurch keinen falschen UI-Erfolg mehr erzeugen.
+- **BLOCKED/NOT_RUN:** `emulator-5556` und ein frischer API-35-AVD auf Port
+  5558 reproduzieren einen Android-System-UI-/Launcher-ANR. Der vollständige
+  sichtbare Zwei-AVD-Lauf für Konflikt, Offline-Replay, Löschung,
+  Rechteentzug und Haushaltstrennung bleibt offen. Es erfolgte keine
+  Datenlöschung, kein `pm clear` und kein Wipe.
+- **PASS:** Die gezielten synthetischen Szenarien
+  `shared-account-permission` und `offline-replay` bleiben separat bestanden;
+  sie werden nicht als Ersatz für den vollständigen Zwei-AVD-Nachweis gewertet.

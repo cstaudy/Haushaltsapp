@@ -49,7 +49,7 @@ synthetische Zwei-AVD-Nachweis sind geprüft, ersetzen aber keine
 Produktionsfreigabe. Die öffentliche statische Demo bleibt eine lokale
 Vorschau ohne Login und ohne Synchronisierung.
 
-## Aktueller Qualitätsstand 03.12.2026
+## Historischer Qualitätsstand 03.12.2026
 
 - `node scripts/run-full-regression.cjs`: **1072/1072 PASS**.
 - Vollständige aktuelle PWA-Galerie: **52/52** synthetische Aufnahmen über 23
@@ -67,7 +67,7 @@ Vorschau ohne Login und ohne Synchronisierung.
 
 Keine echten Bank- oder Finanzdaten für Tests verwenden. Keine Passwörter, Tokens oder Umgebungsdateien mit Geheimnissen committen.
 
-## Aktueller Qualitätsstand 04.12.2026
+## Historischer Qualitätsstand 04.12.2026
 
 - Commit `ca2ca9a` verbessert die Konfliktprüfung im gemeinsamen Haushalt:
   lokale und aktuelle Serverstände werden als lesbare Betrags-, Datums-,
@@ -102,7 +102,7 @@ Keine echten Bank- oder Finanzdaten für Tests verwenden. Keine Passwörter, Tok
   Eingabe am zweiten AVD der Speichern-Selector bzw. die frische Sitzung nicht
   stabil sichtbar war. Kein 8/8-Status wird daraus abgeleitet.
 
-## Aktueller Native-Konflikt-Nachweis 04.12.2026
+## Historischer Native-Konflikt-Nachweis 04.12.2026
 
 - Der nachfolgende isolierte Lauf
   `NATIVE_UI_ISOLATED_SCENARIOS=concurrent-conflict node scripts/run-two-avd-native-ui-isolated.cjs`
@@ -117,3 +117,22 @@ Keine echten Bank- oder Finanzdaten für Tests verwenden. Keine Passwörter, Tok
 ## Verbindlicher Entwicklungs-Masterplan
 
 Die weitere Entwicklung folgt dem vollständigen [7-Phasen-Masterplan](docs/MASTERPLAN-7-PHASEN.md). PR #43 bleibt Draft; produktive Migrationen, Deployments und Merges nach `main` erfolgen nur nach ausdrücklicher Freigabe.
+
+## Aktueller Qualitätsstand 05.12.2026
+
+- Der aktuelle Quellstand ist Commit `e760c55` auf
+  `integration/complete-haushaltsapp-consolidation`.
+- `node scripts/run-full-regression.cjs` besteht mit **1075/1075 PASS**;
+  Mobile-Audit meldet **0 vulnerabilities**, der Secret-Scan **0
+  Hochrisiko-Treffer**.
+- Die aktuelle PWA-Galerie bleibt mit **52/52 PASS** und 573 Controls,
+  0 unbenannten Controls, 0 Fokusfehlern und 0 Browserfehlern belegt.
+- Der Native-Runner prüft den tatsächlichen Vordergrund jetzt fail-closed.
+  Der vollständige sichtbare Zwei-AVD-Lauf ist aktuell **BLOCKED/NOT_RUN**:
+  `emulator-5556` sowie ein frischer API-35-AVD auf Port 5558 reproduzieren
+  einen Android-System-UI-/Launcher-ANR. Es wurden keine AVD-Daten gelöscht.
+  Die gezielten Szenarien `shared-account-permission` und `offline-replay`
+  bleiben separat bestanden; daraus wird kein 8/8-Status abgeleitet.
+- iOS/Apple-Toolchain, reale Geräte, manuelle Screenreader-, Kamera- und
+  Audioabnahme sowie produktive Cloud-Aktivierung, Deployment und
+  Produktivmigration bleiben **NOT_RUN** bzw. ausgeschlossen.
