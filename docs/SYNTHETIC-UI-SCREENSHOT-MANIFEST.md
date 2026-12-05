@@ -1,6 +1,6 @@
 # Manifest fuer synthetische UI-Screenshots
 
-Stand: 28.11.2026
+Stand: 28.11.2026 (historischer Vorbereitungskatalog)
 
 Dieses Manifest bereitet die spaetere Design- und UX-Abnahme vor. `PREPARED` bedeutet nur, dass Bereich, synthetischer Zustand und Nachweisweg festgelegt sind. Es ist kein behaupteter manueller Screenshot- oder Geraetenachweis.
 
@@ -41,3 +41,25 @@ Dieses Manifest bereitet die spaetere Design- und UX-Abnahme vor. `PREPARED` bed
 - **PASS:** `index.html` ist eine zentrale Galerie; `manifest.json` enthaelt Commit, Fixture, Plattform- und Ausfuehrungsstatus.
 - **NOT_AVAILABLE:** Der aktuelle Browser-Demo-Stand besitzt keinen Dunkelmodus-Schalter.
 - **NOT_RUN:** iOS-Aufnahmen, echte Hardware, Kamera und echte deutsche Audio-Transkription.
+
+## Aktueller Galerie-Abgleich 05.12.2026
+
+Die zwanzig Zeilen oben bleiben der ursprüngliche `PREPARED`-Katalog für die
+Design-/UX-Folgephase. Sie werden nicht nachträglich als vollständige
+Plattformabnahme umetikettiert. Der aktuelle echte Produktnachweis liegt
+separat in `docs/ui-screenshots/current-complete-product-gallery-2026-12-03.html`
+und dem zugehörigen JSON-Manifest.
+
+- **PASS:** Die aktuelle Expo-PWA-Galerie umfasst **52/52** synthetische
+  Aufnahmen über 23 Routen, Desktop `1440x1100` in Hell/Dunkel und sechs
+  mobile Webansichten `390x844` in Hell. Fixture:
+  `synthetic-multimonth-household-v1`; Browser: Microsoft Edge; Quellcommit:
+  `ca2ca9a`.
+- **PASS:** Der automatisierte Accessibility-Nachweis umfasst 573 Controls,
+  0 unbenannte Controls, 0 Fokusfehler und 0 Browser-/JavaScriptfehler.
+- **ABGRENZUNG:** Die mobilen Galerieaufnahmen sind mobile Browseransichten,
+  keine iOS-Ausführung. Native Android-Teilnachweise sind separat in
+  `actual-app-gallery-2026-11-30.html` und der Abnahmematrix dokumentiert;
+  der vollständige sichtbare Zwei-AVD-Lauf bleibt **BLOCKED/NOT_RUN** wegen
+  des reproduzierten Android-System-UI-/Launcher-ANR. iOS, reale Geräte,
+  manuelle Screenreader-, Kamera- und Audioabnahme bleiben **NOT_RUN**.
