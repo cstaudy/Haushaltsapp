@@ -73,6 +73,9 @@ Das ersetzt nicht den noch offenen vollstaendigen 8-Szenarien-Lauf.
 - Vorgemerkte Offline-Löschungen bleiben bis zur Serverbestätigung sichtbar;
   die Oberfläche kennzeichnet diesen Zustand und projiziert private sowie
   haushaltsbezogene Löschaufträge strikt getrennt.
+- Die vollständige PWA-Galerie wurde am 05.12.2026 aus dem aktuellen Export
+  neu erzeugt; das Manifest ist an `bc69550` gebunden und enthält 52/52
+  Aufnahmen ohne Dialoge oder Browser-/JavaScriptfehler.
 - Der tatsächliche Vordergrund wird im nativen Runner geprüft. Der
   vollständige Zwei-AVD-Lauf bleibt **BLOCKED/NOT_RUN**, weil
   `emulator-5556` und ein frischer API-35-AVD auf Port 5558 einen

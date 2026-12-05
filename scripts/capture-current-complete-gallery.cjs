@@ -71,6 +71,15 @@ async function startServer() {
   assert.ok(fs.existsSync(path.join(dist, 'index.html')), 'mobile/dist fehlt; zuerst PWA exportieren');
   const server = http.createServer((request, response) => {
     const requestPath = decodeURIComponent((request.url || '/').split('?')[0]);
+    // Chromium requests the conventional favicon even when the Expo export
+    // does not emit one. Treat that optional request as an empty successful
+    // response so the gallery's fail-closed error check covers app resources,
+    // not an absent browser decoration.
+    if (requestPath === '/favicon.ico') {
+      response.writeHead(204);
+      response.end();
+      return;
+    }
     const relative = requestPath === '/' ? 'index.html' : requestPath.replace(/^\/+/, '');
     const file = safeFile(relative);
     if (!file || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
@@ -205,7 +214,15 @@ async function main() {
   page.on('dialog', async dialog => { dialogs.push(dialog.message()); await dialog.accept(); });
   const errors = [];
   page.on('pageerror', error => errors.push(String(error.message || error)));
-  page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
+  page.on('console', message => {
+    if (message.type() === 'error') {
+      const location = message.location?.().url || '';
+      errors.push(`${message.text()}${location ? ` [${location}]` : ''}`);
+    }
+  });
+  page.on('response', response => {
+    if (response.status() >= 400) errors.push(`HTTP ${response.status()} ${response.url()}`);
+  });
   const commit = process.env.GIT_COMMIT || 'working-tree';
   const screenshots = [];
   try {

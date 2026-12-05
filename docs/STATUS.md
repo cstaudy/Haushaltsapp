@@ -160,6 +160,10 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
 - **PASS:** Die gezielten synthetischen Szenarien
   `shared-account-permission` und `offline-replay` bleiben separat bestanden;
   sie werden nicht als Ersatz für den vollständigen Zwei-AVD-Nachweis gewertet.
+- **PASS:** Die vollständige echte PWA-Galerie wurde aus dem aktuellen Export
+  neu erzeugt und an Commit `bc69550` gebunden: 52/52 Aufnahmen, 0 Dialoge,
+  0 Browser-/JavaScriptfehler; Galerie- und Accessibility-Verträge bleiben
+  bestanden.
 - **BLOCKED (Build):** Der Android-Debug-Gradle-Build scheitert im aktuellen
   Windows-Checkout reproduzierbar an einem CMake/Ninja-Pfad über 260 Zeichen
   im React-Native-Transformcache. Kurze User- und Projektcachepfade änderten
