@@ -120,11 +120,14 @@ Die weitere Entwicklung folgt dem vollständigen [7-Phasen-Masterplan](docs/MAST
 
 ## Aktueller Qualitätsstand 05.12.2026
 
-- Der aktuelle Quellstand ist Commit `e760c55` auf
-  `integration/complete-haushaltsapp-consolidation`.
-- `node scripts/run-full-regression.cjs` besteht mit **1075/1075 PASS**;
+- Der aktuelle Produkt-/Harnessstand ist auf
+  `integration/complete-haushaltsapp-consolidation` geprüft.
+- `node scripts/run-full-regression.cjs` besteht mit **1076/1076 PASS**;
   Mobile-Audit meldet **0 vulnerabilities**, der Secret-Scan **0
   Hochrisiko-Treffer**.
+- `scripts/finance-performance.test.cjs` belastet die Finanzzusammenfassung
+  mit 10.000 synthetischen Buchungen und 250 Konten innerhalb des lokalen
+  Zeitbudgets.
 - Die aktuelle PWA-Galerie bleibt mit **52/52 PASS** und 573 Controls,
   0 unbenannten Controls, 0 Fokusfehlern und 0 Browserfehlern belegt.
 - Der Native-Runner prüft den tatsächlichen Vordergrund jetzt fail-closed.

@@ -134,11 +134,14 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
   Accessibility-Timeouts. Der vollständige sichtbare Zwei-AVD-Nachweis bleibt
   daher offen; iOS unter Windows bleibt **NOT_RUN**.
 
-## Aktueller Nachtrag 05.12.2026 – Vordergrundprüfung und Android-ANR
+## Aktueller Nachtrag 05.12.2026 – Vordergrundprüfung, Performance und Android-ANR
 
-- **PASS:** Der aktuelle Quellstand `e760c55` besteht mit
-  `node scripts/run-full-regression.cjs` **1075/1075**; Mobile-Audit und
+- **PASS:** Der aktuelle Branch besteht mit
+  `node scripts/run-full-regression.cjs` **1076/1076**; Mobile-Audit und
   Secret-Scan melden **0 vulnerabilities** bzw. **0 Hochrisiko-Treffer**.
+- **PASS:** `scripts/finance-performance.test.cjs` prüft die
+  Finanzzusammenfassung mit 10.000 synthetischen Buchungen und 250 Konten
+  innerhalb des lokalen Zeitbudgets.
 - **PASS:** Der native Runner wertet für Blocker- und Session-Gates nur die
   tatsächlichen Vordergrund-Activity-Felder aus. Verdeckte historische Tasks
   können dadurch keinen falschen UI-Erfolg mehr erzeugen.

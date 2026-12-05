@@ -195,9 +195,10 @@ Der vollstaendige 8-Szenarien-Lauf bleibt davon getrennt offen.
 ## Aktueller UX-/Native-Status 05.12.2026
 
 Die älteren 8/8- und 1072/1074-Angaben in diesem Dokument sind historische
-Nachweise und werden durch diesen Abschnitt aktualisiert. Der aktuelle
-Quellstand ist Commit `e760c55`; der zentrale Gate-Lauf
-`node scripts/run-full-regression.cjs` besteht mit **1075/1075 PASS**.
+Nachweise und werden durch diesen Abschnitt aktualisiert. Der zentrale
+Gate-Lauf `node scripts/run-full-regression.cjs` besteht mit **1076/1076
+PASS**; der Collector enthält zusätzlich einen synthetischen
+Finanz-Performance-Test mit 10.000 Buchungen und 250 Konten.
 
 Der native Runner prüft den tatsächlichen Vordergrund über die aktuellen
 Window-/Activity-Felder und bricht bei einem System- oder Launcher-ANR

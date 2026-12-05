@@ -1641,13 +1641,13 @@ fehlenden lokalen Codearbeiten.
 ## Maßgeblicher aktueller Abgleich 05.12.2026 – Matrix und nächste Arbeitspakete
 
 Dieser Abschnitt supersediert die älteren Kurzbewertungen und priorisierten
-Arbeitspakete oben, ohne historische Nachweise zu löschen. Der aktuelle
-Dokumentationsstand ist Commit `3715c2c`; der letzte Produkt-/Harnessstand ist
-in Commit `e760c55` enthalten.
+Arbeitspakete oben, ohne historische Nachweise zu löschen. Der aktuelle Branch
+enthält den zuletzt geprüften Produkt-/Harnessstand und den neuen
+Finanz-Performance-Test.
 
 | Bereich | Aktueller belastbarer Stand | Offene Grenze |
 |---|---|---|
-| Technische Regression und Sicherheit | `node scripts/run-full-regression.cjs` **1075/1075 PASS**, Syntaxprüfung PASS, Mobile-Audit **0 vulnerabilities**, Secret-Scan **0 Hochrisiko-Treffer** | Keine bekannte reproduzierbare Regression im automatisierten Gate |
+| Technische Regression und Sicherheit | `node scripts/run-full-regression.cjs` **1076/1076 PASS**, Syntaxprüfung PASS, Mobile-Audit **0 vulnerabilities**, Secret-Scan **0 Hochrisiko-Treffer**; 10.000-Buchungen-Performance-Test PASS | Keine bekannte reproduzierbare Regression im automatisierten Gate |
 | Browser/PWA und visuelles Gate | Aktuelle echte Galerie **52/52 PASS**; Accessibility **573 Controls, 0 unbenannt, 0 Fokusfehler, 0 Browser-/JavaScriptfehler**; PWA-Update/Quota-Nachweise vorhanden | Manuelle Screenreader- und reale iPhone-Abnahme bleiben offen |
 | Native Android | `shared-account-permission` und `offline-replay` als gezielte synthetische Teilnachweise PASS; Runner prüft Vordergrund fail-closed | Vollständiger sichtbarer Zwei-AVD-Lauf bleibt **BLOCKED/NOT_RUN**, weil `emulator-5556` und frischer AVD `5558` System-UI-/Launcher-ANR reproduzieren |
 | Fachfunktionen und Finanzlogik | Plan-/Ist-Trennung, Fälligkeitsanker, Rücklagen, Scope-Trennung, Dokument-Hashprüfung und Synchronisationsverträge automatisiert geprüft | Vollständiger praktischer Rundgang aller Unterseiten und Hardwarepfade bleibt teilweise offen |
