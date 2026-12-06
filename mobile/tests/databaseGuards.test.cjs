@@ -122,3 +122,7 @@ test('direct document imports require an existing household',()=>{
  for(const name of ['addLocalDocumentWithMetadata','addLocalDocument'])assert.match(body(name),/assertHouseholdExists\(/);
 });
 
+test('booking recovery drafts require an existing household',()=>{
+ for(const name of ['saveBookingOperationDraft','listBookingOperationDrafts'])assert.match(body(name),/assertHouseholdExists\(/);
+});
+
