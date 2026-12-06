@@ -72,9 +72,12 @@ Das ersetzt nicht den noch offenen vollstaendigen 8-Szenarien-Lauf.
 
 - Der aktuelle Produkt-/Harnessstand ist auf dem freigegebenen
   Integrationsbranch geprüft.
-- Die zentrale Regression besteht mit **1086/1086 PASS**; Mobile-Audit und
+- Die zentrale Regression besteht mit **1090/1090 PASS**; Mobile-Audit und
   Secret-Scan sind ebenfalls PASS (**0 vulnerabilities**, **0 Hochrisiko-
   Treffer**).
+- Die native App-Shell verwendet gemessene Insets aus
+  `react-native-safe-area-context`; die iOS-Keyboard-Avoidance bleibt aktiv,
+  während Android den nativen Resize-Pfad verwendet.
 - Der zentrale Collector enthält einen synthetischen Performance-Stresstest
   mit 10.000 Buchungen und 250 Konten; die Finanzzusammenfassung bleibt dabei
   innerhalb des lokalen Zeitbudgets.
@@ -85,8 +88,11 @@ Das ersetzt nicht den noch offenen vollstaendigen 8-Szenarien-Lauf.
   die Oberfläche kennzeichnet diesen Zustand und projiziert private sowie
   haushaltsbezogene Löschaufträge strikt getrennt.
 - Die vollständige PWA-Galerie wurde am 06.12.2026 aus dem aktuellen Export
-  neu erzeugt; das Manifest ist an `da652cd` gebunden und enthält 52/52
-  Aufnahmen ohne Dialoge oder Browser-/JavaScriptfehler.
+  neu erzeugt; das Manifest ist an Quellcommit `fed9243` und Build
+  `afb3ae6318fc7387` gebunden und enthält 52/52 Aufnahmen ohne Dialoge oder
+  Browser-/JavaScriptfehler. Die vollständige Accessibility-Prüfung umfasst
+  588 Controls, 0 unbenannte Controls, 0 Fokusfehler und 0 Browser-/
+  JavaScriptfehler über 23 Routen.
 - Der tatsächliche Vordergrund wird im nativen Runner geprüft. Der
   vollständige Zwei-AVD-Lauf bleibt **BLOCKED/NOT_RUN**, weil
   `emulator-5556` und ein frischer API-35-AVD auf Port 5558 einen
@@ -104,6 +110,10 @@ Das ersetzt nicht den noch offenen vollstaendigen 8-Szenarien-Lauf.
   synthetische Szenarien separat bestanden; das ersetzt keinen 8/8-Lauf.
   iOS/Apple-Toolchain, reale Geräte sowie manuelle Screenreader-, Kamera- und
   Audioabnahme bleiben unter Windows **NOT_RUN**.
+- Die Kreditansicht zeigt bei vollständigen Vertragsdaten eine fail-closed
+  Rückzahlungsprognose mit Restschuld und ungefähren Zinskosten. Sie ist eine
+  Information und löst keine automatische Zahlung aus; fehlende oder
+  ungültige Vertragsdaten werden sichtbar als nicht prognostizierbar markiert.
 
 ## Start
 
