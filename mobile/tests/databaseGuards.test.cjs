@@ -124,5 +124,6 @@ test('direct document imports require an existing household',()=>{
 
 test('booking recovery drafts require an existing household',()=>{
  for(const name of ['saveBookingOperationDraft','listBookingOperationDrafts'])assert.match(body(name),/assertHouseholdExists\(/);
+ assert.match(body('saveBookingOperationDraft'),/Vorgangsschlüssel gehört zu anderem Haushalt oder Benutzer/);
 });
 
