@@ -89,6 +89,15 @@ test('mobile source exposes deterministic accessibility IDs for the scenarios', 
   assert.match(shared, /Synthetisch als Testperson 2 anmelden/);
 });
 
+test('shared household form does not reuse private-field selectors', () => {
+  const shared = read('mobile/src/SharedHouseholds.js');
+  assert.match(shared, /testID="shared-input-private-geschaeft-beschreibung"/);
+  assert.match(shared, /testID="shared-input-geschaeft-beschreibung"/);
+  assert.match(shared, /testID="shared-action-haushaltsbuchung-speichern"/);
+  assert.match(shared, /testID="shared-action-private-bearbeiten"/);
+  assert.match(shared, /testID="shared-action-bearbeiten"/);
+});
+
 test('Szenario-Manifest enthält keine Zugangsdaten oder produktive Zielpfade', () => {
   const source = read('scripts/android-ui-scenarios.json');
   assert.doesNotMatch(source, /postgres(?:ql)?:\/\//i);
