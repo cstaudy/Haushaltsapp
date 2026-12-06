@@ -101,3 +101,10 @@ test('booking and recurring-plan writes reject dangling category references',()=
  }
 });
 
+test('planning and savings creation requires an existing household',()=>{
+ for(const name of ['addRecurringCost','addRecurringPlan','addLoan','createSavingsGoal','createSavingsGoalWithTargetDate','createPet','addVehiclePlan','addFamilyPlan','createFutureScenario']){
+  const fn=body(name);
+  assert.match(fn,/assertHouseholdExists\(/);
+ }
+});
+

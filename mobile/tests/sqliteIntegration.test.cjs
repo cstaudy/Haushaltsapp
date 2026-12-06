@@ -233,6 +233,15 @@ test('SQLite: posting validation, rollback, journal void and account guard',asyn
  await assert.rejects(db.toggleShoppingItem(householdId,shoppingId,'yes'));
  await db.deleteShoppingItem(householdId,shoppingId);
  assert.equal((await db.listShoppingItems(householdId)).some(item=>item.id===shoppingId),false);
+ await assert.rejects(db.addRecurringCost(999999,'Verwaister Plan',1000,1,null,date),/Haushalt nicht gefunden/);
+ await assert.rejects(db.addRecurringPlan(999999,{name:'Verwaister Periodenplan',amountCents:1000}),/Haushalt nicht gefunden/);
+ await assert.rejects(db.addLoan(999999,'Verwaister Kredit',0,100,1,date),/Haushalt nicht gefunden/);
+ await assert.rejects(db.createSavingsGoal(999999,'Verwaistes Sparziel',1000,0,0),/Haushalt nicht gefunden/);
+ await assert.rejects(db.createSavingsGoalWithTargetDate(999999,'Verwaistes Sparziel mit Termin',1000,0,0,date),/Haushalt nicht gefunden/);
+ await assert.rejects(db.createPet(999999,{name:'Verwaister Hund',monthlyCents:1}),/Haushalt nicht gefunden/);
+ await assert.rejects(db.addVehiclePlan(999999,{name:'Verwaistes Fahrzeug',monthlyFuelCents:1}),/Haushalt nicht gefunden/);
+ await assert.rejects(db.addFamilyPlan(999999,{name:'Verwaister Plan',monthlyFoodCents:1}),/Haushalt nicht gefunden/);
+ await assert.rejects(db.createFutureScenario(999999,{name:'Verwaistes Szenario',monthlyIncomeCents:1}),/Haushalt nicht gefunden/);
  const vehicle=await db.addVehiclePlan(householdId,{name:'Synthetik-Auto',vehicleType:'car',monthlyFuelCents:10000,annualInsuranceCents:60000,annualTaxCents:12000,annualMaintenanceCents:50000,financeScope:'private',ownerUserKey:'user-a'});
  assert.equal((await db.listVehiclePlans(householdId,'private','user-a')).find(item=>item.id===vehicle.lastInsertRowId).name,'Synthetik-Auto');
  assert.equal((await db.listVehiclePlans(householdId,'private','user-b')).some(item=>item.id===vehicle.lastInsertRowId),false);
