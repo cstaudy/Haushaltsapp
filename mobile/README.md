@@ -72,7 +72,7 @@ Das ersetzt nicht den noch offenen vollstaendigen 8-Szenarien-Lauf.
 
 - Der aktuelle Produkt-/Harnessstand ist auf dem freigegebenen
   Integrationsbranch geprüft.
-- Die zentrale Regression besteht mit **1104/1104 PASS**; Mobile-Audit und
+- Die zentrale Regression besteht mit **1105/1105 PASS**; Mobile-Audit und
   Secret-Scan sind ebenfalls PASS (**0 vulnerabilities**, **0 Hochrisiko-
   Treffer**).
 - Die Fixkosten-/Kostenplan-Lesewege prüfen vor der Abfrage die Haushalts-
@@ -86,7 +86,8 @@ Das ersetzt nicht den noch offenen vollstaendigen 8-Szenarien-Lauf.
   erneut einen Android-System-/Launcher-ANR. Es wurden keine AVD- oder
   App-Daten gelöscht.
 - Private und gemeinsame Haushaltsfelder besitzen jetzt getrennte native
-  Selektoren; der UI-Struktur-/Szenariotest besteht mit **41/41 PASS**.
+  Selektoren; der UI-Struktur-/Szenariotest besteht mit **42/42 PASS** und
+  prüft zusätzlich die globale Eindeutigkeit literaler Native-`testID`s.
   Der gezielte `owner-session`-Lauf blieb wegen des Native-Runner-Timeouts
   **NOT_RUN** und wird nicht als Geräte-PASS gewertet.
 - Die native App-Shell verwendet gemessene Insets aus

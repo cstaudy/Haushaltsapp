@@ -99,6 +99,30 @@ test('shared household form does not reuse private-field selectors', () => {
   assert.match(shared, /testID="shared-input-bearbeitung-geschaeft-beschreibung"/);
 });
 
+test('literal native testIDs are unique across mobile source files', () => {
+  const sourceRoot = path.join(root, 'mobile', 'src');
+  const files = [];
+  const visit = directory => {
+    for (const entry of fs.readdirSync(directory, {withFileTypes: true})) {
+      const file = path.join(directory, entry.name);
+      if (entry.isDirectory()) visit(file);
+      else if (/\.(?:js|jsx|mjs|ts|tsx)$/.test(entry.name)) files.push(file);
+    }
+  };
+  visit(sourceRoot);
+  const locations = new Map();
+  for (const file of files) {
+    const source = fs.readFileSync(file, 'utf8');
+    for (const match of source.matchAll(/testID="([^"]+)"/g)) {
+      const list = locations.get(match[1]) || [];
+      list.push(path.relative(root, file));
+      locations.set(match[1], list);
+    }
+  }
+  const duplicates = [...locations.entries()].filter(([, list]) => list.length > 1);
+  assert.deepEqual(duplicates, [], `Doppelte native testIDs: ${JSON.stringify(duplicates)}`);
+});
+
 test('Szenario-Manifest enthält keine Zugangsdaten oder produktive Zielpfade', () => {
   const source = read('scripts/android-ui-scenarios.json');
   assert.doesNotMatch(source, /postgres(?:ql)?:\/\//i);
