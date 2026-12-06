@@ -44,7 +44,10 @@ test('SQLite: posting validation, rollback, journal void and account guard',asyn
  await db.deleteCategory(childCategory.lastInsertRowId);
  await db.deleteCategory(parentCategory.lastInsertRowId);
  const planCategory=await db.addCategory('Test-Kostenplan');
+ await assert.rejects(db.addRecurringCost(householdId,'Ungültige Kategorie',1000,1,999999,date),/Kategorie nicht gefunden/);
+ await assert.rejects(db.addRecurringPlan(householdId,{name:'Ungültiger Plan',amountCents:1000,categoryId:999999}),/Kategorie nicht gefunden/);
  const planRow=await db.addRecurringCost(householdId,'Test-Kostenplan',1000,1,planCategory.lastInsertRowId,date);
+ await assert.rejects(db.updateRecurringCost(householdId,planRow.lastInsertRowId,'Test-Kostenplan',1000,1,999999,date),/Kategorie nicht gefunden/);
  await assert.rejects(db.deleteCategory(planCategory.lastInsertRowId),/Kostenplänen/);
  await db.deleteRecurringCost(householdId,planRow.lastInsertRowId);
  await db.deleteCategory(planCategory.lastInsertRowId);
@@ -69,6 +72,7 @@ test('SQLite: posting validation, rollback, journal void and account guard',asyn
  }
  await assert.rejects(db.saveIncome({householdId:0,amountCents:100,date}),/Haushalt/);
  await assert.rejects(db.saveExpense({householdId:'1',amountCents:100,date,allocations:[{categoryId,amountCents:100}]}),/Haushalt/);
+ await assert.rejects(db.saveExpense({householdId,amountCents:100,date,allocations:[{categoryId:999999,amountCents:100}]}),/Kategorie nicht gefunden/);
  await assert.rejects(db.saveIncome({householdId,amountCents:100,date:'2026-02-30'}));
  await db.saveIncome({householdId,amountCents:12000,date,description:'Testlohn'});
  assert.equal((await adapter.getFirstAsync("SELECT COUNT(*) count FROM entries WHERE kind='income'")).count,1);
@@ -106,6 +110,7 @@ test('SQLite: posting validation, rollback, journal void and account guard',asyn
   assert.equal((await adapter.getFirstAsync('SELECT COUNT(*) count FROM local_documents')).count,documentCountBeforeIdempotency+1);
   assert.equal((await adapter.getFirstAsync('SELECT sha256 FROM local_documents WHERE entry_id=?',receiptFirst)).sha256,receiptHash);
   await assert.rejects(db.saveExpenseWithReceipt({...receiptPayload,operationKey:'sqlite_receipt_bad_hash',receipt:{...receiptPayload.receipt,sha256:'bad'}}),/Belegintegrität/);
+  await assert.rejects(db.saveExpenseWithReceipt({...receiptPayload,operationKey:'sqlite_receipt_bad_category',allocations:[{categoryId:999999,amountCents:1300}]}),/Kategorie nicht gefunden/);
   const expenseCountBeforeInvalid=(await adapter.getFirstAsync("SELECT COUNT(*) count FROM entries WHERE kind='expense'")).count;
   await assert.rejects(db.saveExpense({householdId,amountCents:1000,date,allocations:[{categoryId,amountCents:900}]}));
   assert.equal((await adapter.getFirstAsync("SELECT COUNT(*) count FROM entries WHERE kind='expense'")).count,expenseCountBeforeInvalid);
@@ -182,6 +187,7 @@ test('SQLite: posting validation, rollback, journal void and account guard',asyn
  assert.equal((await adapter.getFirstAsync('SELECT balance_cents FROM financial_accounts WHERE id=?',account.lastInsertRowId)).balance_cents,51000);
  await assert.rejects(db.saveAccountLinkedBooking({householdId,accountId:String(account.lastInsertRowId),kind:'expense',amountCents:2000,date,categoryId}));
  await assert.rejects(db.saveAccountLinkedBooking({householdId,accountId:account.lastInsertRowId,kind:'expense',amountCents:2000,date,categoryId:'1'}));
+ await assert.rejects(db.saveAccountLinkedBooking({householdId,accountId:account.lastInsertRowId,kind:'expense',amountCents:2000,date,categoryId:999999}),/Kategorie nicht gefunden/);
  const entryId=await db.saveAccountLinkedBooking({householdId,accountId:account.lastInsertRowId,kind:'expense',amountCents:2000,date,categoryId,operationKey:'sqlite_test_0001'});
  await assert.rejects(db.deleteFinancialAccount(householdId,account.lastInsertRowId),/verknüpfte Buchungen/);
  assert.equal((await adapter.getFirstAsync('SELECT balance_cents FROM financial_accounts WHERE id=?',account.lastInsertRowId)).balance_cents,49000);

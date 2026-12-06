@@ -88,3 +88,16 @@ test('receipt hashes are validated and persisted in receipt inserts',()=>{
  }
 });
 
+test('booking and recurring-plan writes reject dangling category references',()=>{
+ const expense=body('saveExpense');
+ const receipt=body('saveExpenseWithReceipt');
+ const account=body('saveAccountLinkedBooking');
+ for(const fn of [expense,receipt])assert.match(fn,/assertCategoryReferences\(tx,allocations\.map\(a=>a\.categoryId\)\)/);
+ assert.match(account,/assertCategoryReferences\(tx,\[categoryId\]\)/);
+ for(const name of ['addRecurringCost','updateRecurringCost','addRecurringPlan','updateRecurringPlan']){
+  const fn=body(name);
+  assert.match(fn,/optionalCategoryId\(categoryId\)/);
+  assert.match(fn,/Kategorie nicht gefunden/);
+ }
+});
+
