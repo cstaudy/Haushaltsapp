@@ -1708,3 +1708,15 @@ Aufteilungs- und Transferempfehlungen.
    nicht simulieren: ohne autorisierten Schlüssel bleiben sie **NOT_RUN** bzw.
    außerhalb des Auftrags. Cloud-Default, Deployment und Produktivmigration
    bleiben deaktiviert bzw. ausgeschlossen.
+
+## Maßgeblicher aktueller Nachtrag 06.12.2026 – Report-Validierung
+
+- **FIX:** `getPeriodReport()` validiert jetzt alle nicht-benutzerdefinierten
+  Zeiträume gegen `week`, `two_weeks`, `four_weeks`, `month`, `year` und
+  `custom`. Unbekannte Werte werden fail-closed mit
+  `Ungültiger Auswertungszeitraum` abgewiesen und nicht mehr stillschweigend
+  als 7-Tage-Zeitraum interpretiert.
+- **NACHWEIS:** `mobile/tests/sqliteIntegration.test.cjs` prüft den Guard für
+  einen unbekannten Zeitraum; der zentrale Gate-Lauf besteht mit
+  **1087/1087 PASS**. Es wurden keine Datenbestände, Cloud-Flags oder
+  produktiven Pfade aktiviert.

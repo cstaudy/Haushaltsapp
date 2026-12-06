@@ -127,3 +127,12 @@ Der aktuelle Nachweis praezisiert die historische Statuszeile oben:
 - **PASS:** Nach Abmeldung und erneuter Anmeldung wurden auf beiden AVDs frische synthetische Sitzungen hergestellt; AVD 1 wurde als Owner und AVD 2 als Member desselben Testhaushalts angezeigt. Damit ist die Session-Erneuerung und Haushaltsauswahl praktisch bestätigt.
 - **BLOCKED:** Die anschließende lange UI-Sequenz für konkurrierende Eingabe, Rechteentzug und Trennung konnte in diesem Lauf wegen eines nicht stabil reproduzierbaren Scroll-/Eingabestatus nicht bis zum Ende bedient werden. Es wurden keine Altbestände gelöscht und keine Statusaufwertung vorgenommen.
 - **NOT_RUN:** Echte deutsche Audioaufnahme, Kamerahardware, iOS/Apple-Hardware, Dunkelmodus und reale Geräte.
+
+### Maßgeblicher aktueller Nachtrag 06.12.2026 – Report-Validierung
+
+- **FIX:** `getPeriodReport()` weist unbekannte Zeiträume jetzt fail-closed
+  ab. Zulässig sind nur `week`, `two_weeks`, `four_weeks`, `month`, `year`
+  und `custom`; dadurch kann ein Tippfehler nicht mehr unbemerkt eine
+  7-Tage-Auswertung erzeugen.
+- **NACHWEIS:** Der SQLite-Guardtest für den unbekannten Zeitraum besteht;
+  `node scripts/run-full-regression.cjs` meldet **1087/1087 PASS**.

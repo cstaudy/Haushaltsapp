@@ -36,6 +36,7 @@ async function normalizeSyntheticFinanceScope(db,householdId){
 }
 const startOf=(period)=>{const d=new Date();d.setHours(0,0,0,0);if(period==='year')d.setMonth(0,1);else if(period==='month')d.setDate(1);else d.setDate(d.getDate()-({week:6,two_weeks:13,four_weeks:27}[period]||6));return iso(d)};
 const endOf=()=>{const d=new Date();d.setDate(d.getDate()+1);return iso(d)};
+const validReportPeriod=period=>['week','two_weeks','four_weeks','month','year','custom'].includes(period);
 export async function initDatabase(){const db=await getDb();await db.execAsync(`PRAGMA foreign_keys=ON;
 CREATE TABLE IF NOT EXISTS households(id INTEGER PRIMARY KEY,name TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS categories(id INTEGER PRIMARY KEY,name TEXT NOT NULL UNIQUE,parent_id INTEGER);
@@ -109,7 +110,7 @@ const scopeFilter=(scope,alias,ownerUserKey)=>scope==='shared'
 function reportRange(period,customStart,customEnd){
  let start,end;
  if(period==='custom'){if(!validReportDate(customStart)||!validReportDate(customEnd)||customStart>customEnd)throw Error('Ungültiger Auswertungszeitraum');start=customStart;const [y,m,d]=customEnd.split('-').map(Number);end=new Date(Date.UTC(y,m-1,d+1)).toISOString().slice(0,10)}
- else {start=startOf(period);end=endOf()}
+ else {if(!validReportPeriod(period))throw Error('Ungültiger Auswertungszeitraum');start=startOf(period);end=endOf()}
  return {start,end};
 }
 async function getPeriodReportForScopeSecure(householdId,period,customStart=null,customEnd=null,scope='private',ownerUserKey='local-device'){
