@@ -130,10 +130,15 @@ test('SQLite: posting validation, rollback, journal void and account guard',asyn
  assert.equal((await adapter.getFirstAsync('SELECT balance_cents FROM financial_accounts WHERE id=?',account.lastInsertRowId)).balance_cents,51000);
  assert.equal((await adapter.getFirstAsync('SELECT COUNT(*) count FROM account_balance_adjustments')).count,journalCountBeforeUpdate+1);
  assert.equal((await adapter.getFirstAsync('SELECT balance_cents FROM financial_accounts WHERE id=?',otherAccount.lastInsertRowId)).balance_cents,70000);
+ await assert.rejects(db.deleteFinancialAccount(householdId,account.lastInsertRowId),/Kontostandskorrekturen/);
  const accountCountBefore=(await adapter.getFirstAsync('SELECT COUNT(*) count FROM financial_accounts')).count;
  const accountInput={name:'Neues Konto',balanceCents:-2500,asOf:date,bankName:'Testbank'};
  const validAccount=await db.addFinancialAccount(householdId,accountInput.name,accountInput.balanceCents,accountInput.asOf,accountInput.bankName);
  assert.equal((await adapter.getFirstAsync('SELECT household_id,balance_cents,bank_name FROM financial_accounts WHERE id=?',validAccount.lastInsertRowId)).household_id,householdId);
+  const deletableAccount=await db.addFinancialAccount(householdId,'Temporär löschbares Konto',12500,date,'Testbank','private','user-a');
+  await assert.rejects(db.deleteFinancialAccount(householdId,deletableAccount.lastInsertRowId,'private','user-b'),/Konto nicht gefunden/);
+  await db.deleteFinancialAccount(householdId,deletableAccount.lastInsertRowId,'private','user-a');
+  assert.equal((await db.listFinancialAccounts(householdId,'private','user-a')).some(row=>row.id===deletableAccount.lastInsertRowId),false);
   const scopedAccount=await db.addFinancialAccount(householdId,'Privates Nutzerkonto',25000,date,'Testbank','private','user-a');
   assert.equal((await db.listFinancialAccounts(householdId,'private','user-a')).some(row=>row.id===scopedAccount.lastInsertRowId),true);
   assert.equal((await db.listFinancialAccounts(householdId,'private','user-b')).some(row=>row.id===scopedAccount.lastInsertRowId),false);
@@ -161,6 +166,7 @@ test('SQLite: posting validation, rollback, journal void and account guard',asyn
  await assert.rejects(db.saveAccountLinkedBooking({householdId,accountId:String(account.lastInsertRowId),kind:'expense',amountCents:2000,date,categoryId}));
  await assert.rejects(db.saveAccountLinkedBooking({householdId,accountId:account.lastInsertRowId,kind:'expense',amountCents:2000,date,categoryId:'1'}));
  const entryId=await db.saveAccountLinkedBooking({householdId,accountId:account.lastInsertRowId,kind:'expense',amountCents:2000,date,categoryId,operationKey:'sqlite_test_0001'});
+ await assert.rejects(db.deleteFinancialAccount(householdId,account.lastInsertRowId),/verknüpfte Buchungen/);
  assert.equal((await adapter.getFirstAsync('SELECT balance_cents FROM financial_accounts WHERE id=?',account.lastInsertRowId)).balance_cents,49000);
  await assert.rejects(db.voidBooking(householdId,entryId),/Kontogebundene Buchung/);
  assert.equal((await adapter.getFirstAsync('SELECT kind FROM entries WHERE id=?',entryId)).kind,'expense');
@@ -188,6 +194,7 @@ test('SQLite: posting validation, rollback, journal void and account guard',asyn
  assert.equal((await adapter.getFirstAsync('SELECT balance_cents FROM financial_accounts WHERE id=?',transferAccount.lastInsertRowId)).balance_cents,13000);
  await db.reverseAccountTransfer(householdId,transferId);
  assert.equal((await adapter.getFirstAsync('SELECT balance_cents FROM financial_accounts WHERE id=?',account.lastInsertRowId)).balance_cents,51000);
+ await assert.rejects(db.deleteFinancialAccount(householdId,transferAccount.lastInsertRowId),/Umbuchungen/);
  await assert.rejects(db.reverseAccountTransfer(householdId,transferId));
  await db.setModuleEnabled(householdId,'analysis',false,'user-a');
  await db.setModuleEnabled(householdId,'analysis',true,'user-b');

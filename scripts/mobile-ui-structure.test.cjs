@@ -339,12 +339,18 @@ test('recurring costs and subscriptions enforce scope and explicit deletion', ()
 test('accounts and loans enforce scope across CRUD and balance mutations', () => {
   const database = fs.readFileSync(path.join(__dirname, '../mobile/src/database.js'), 'utf8');
   assert.match(app, /listFinancialAccounts\(household,financeScope,financeOwnerKey\)/);
+  assert.match(app, /deleteFinancialAccount\(household,account\.id,financeScope,financeOwnerKey\)/);
+  assert.match(app, /confirmAccountRemoval/);
   assert.match(app, /listLoans\(household,financeScope,financeOwnerKey\)/);
   assert.match(app, /deleteLoan\(household,loan\.id,financeScope,financeOwnerKey\)/);
   assert.match(app, /financeScope,ownerUserKey:financeOwnerKey/);
   assert.match(app, /transferBetweenAccounts\(household,Number\(transferFrom\),Number\(transferTo\),cents,date\(\),transferNote,key,financeScope,financeOwnerKey\)/);
   assert.match(database, /export async function listFinancialAccounts\(householdId,financeScope='private',ownerUserKey='local-device'\)/);
   assert.match(database, /export async function updateFinancialAccount/);
+  assert.match(database, /export async function deleteFinancialAccount\(householdId,id,financeScope='private',ownerUserKey='local-device'\)/);
+  assert.match(database, /Konto hat verknüpfte Buchungen/);
+  assert.match(database, /Konto hat Umbuchungen/);
+  assert.match(database, /Konto hat Kontostandskorrekturen/);
   assert.match(database, /export async function listLoans\(householdId,financeScope='private',ownerUserKey='local-device'\)/);
   assert.match(database, /export async function deleteLoan\(householdId,id,financeScope='private',ownerUserKey='local-device'\)/);
   assert.match(database, /export async function saveAccountLinkedBooking/);
