@@ -173,6 +173,32 @@ export function forecastScenario({ startingBalanceCents, monthlyIncomeCents, mon
   return Object.freeze({ startingBalanceCents, endingBalanceCents: balance, months, rows: Object.freeze(rows) });
 }
 
+export function forecastLoanRepayment({ remainingCents, monthlyPaymentCents, annualInterestPercent = 0, termMonths = null } = {}) {
+  integer(remainingCents, 'Restschuld');
+  integer(monthlyPaymentCents, 'Monatliche Rate', { min: 1 });
+  if (!Number.isFinite(annualInterestPercent) || annualInterestPercent < 0 || annualInterestPercent > 100) throw new Error('Jahreszinssatz ungültig');
+  if (termMonths !== null && (!Number.isInteger(termMonths) || termMonths < 1 || termMonths > 600)) throw new Error('Laufzeit muss 1 bis 600 Monate betragen');
+  if (remainingCents === 0) return Object.freeze({ startingBalanceCents: 0, remainingCents: 0, months: 0, fullyRepaid: true, totalInterestCents: 0, totalPaymentCents: 0, rows: Object.freeze([]) });
+  const rows = [];
+  let balance = remainingCents;
+  let totalInterestCents = 0;
+  let totalPaymentCents = 0;
+  const maxMonths = termMonths ?? 600;
+  for (let month = 1; month <= maxMonths && balance > 0; month += 1) {
+    const interestCents = Math.round(balance * annualInterestPercent / 1200);
+    if (!Number.isSafeInteger(interestCents)) throw new Error('Kreditbetrag zu gross');
+    const principalCents = Math.min(balance, monthlyPaymentCents - interestCents);
+    if (principalCents <= 0) throw new Error('Rate deckt die monatlichen Zinsen nicht');
+    const paymentCents = interestCents + principalCents;
+    balance -= principalCents;
+    totalInterestCents += interestCents;
+    totalPaymentCents += paymentCents;
+    if (!Number.isSafeInteger(balance) || !Number.isSafeInteger(totalInterestCents) || !Number.isSafeInteger(totalPaymentCents)) throw new Error('Kreditbetrag zu gross');
+    rows.push(Object.freeze({ month, paymentCents, interestCents, principalCents, remainingCents: balance }));
+  }
+  return Object.freeze({ startingBalanceCents: remainingCents, remainingCents: balance, months: rows.length, fullyRepaid: balance === 0, totalInterestCents, totalPaymentCents, rows: Object.freeze(rows) });
+}
+
 export function summarizeMonthlyTrends(entries = []) {
   if (!Array.isArray(entries)) throw new Error('Buchungen muessen eine Liste sein');
   const grouped = new Map();

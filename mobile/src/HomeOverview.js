@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Pressable, View, useWindowDimensions } from 'react-native';
 import { ThemeText, useStyles } from './ThemeProvider';
 import { HOME_MODULES } from './homeModuleLayout.mjs';
+import { forecastLoanRepayment } from './phase4Planning.mjs';
 import UiIcon from './UiIcon';
 
 const moduleEnabled = (enabled, key) => enabled[key] ?? HOME_MODULES.find(module => module.key === key)?.defaultEnabled ?? false;
@@ -37,6 +38,14 @@ export default function HomeOverview({ order, enabled, accounts, costs, loans, s
     duePayments: [],
     missingDueDates: [],
   };
+  const loanProjections = loans.slice(0, 3).map(loan => {
+    if (loan.term_months == null || loan.annual_interest_percent == null) return { loan, forecast: null, error: null };
+    try {
+      return { loan, forecast: forecastLoanRepayment({ remainingCents: loan.remaining_cents, monthlyPaymentCents: loan.monthly_payment_cents, annualInterestPercent: loan.annual_interest_percent, termMonths: loan.term_months }), error: null };
+    } catch (error) {
+      return { loan, forecast: null, error: error.message };
+    }
+  });
   const render = key => {
     if (key === 'accounts') return <View key={key} style={styles.card}>
       <ThemeText style={styles.heading}>Deine Konten</ThemeText>
@@ -102,6 +111,17 @@ export default function HomeOverview({ order, enabled, accounts, costs, loans, s
       <Pressable accessibilityRole="button" accessibilityLabel="Spracheingabe öffnen" style={[styles.scopeChoice, { flex: 1, minWidth: 100, flexDirection: 'row', gap: 7, justifyContent: 'center' }]} onPress={() => onNavigate('entry')}><UiIcon name="microphone" size={18} /><ThemeText style={styles.scopeChoiceText}>Sprache</ThemeText></Pressable>
     </View>
     <Pressable accessibilityRole="button" accessibilityLabel="Startseite anpassen" onPress={() => onNavigate('modules')} style={styles.scopeChoice}><ThemeText style={styles.scopeChoiceText}>Startseite anpassen</ThemeText></Pressable>
+    {loans.length > 0 && <View style={styles.card}>
+      <ThemeText style={styles.heading}>Kreditentwicklung</ThemeText>
+      <ThemeText style={styles.note}>Die Prognose trennt voraussichtliche Zinsen und Tilgung. Sie ist nur verfügbar, wenn Laufzeit und Zinssatz erfasst sind.</ThemeText>
+      {loanProjections.map(({ loan, forecast, error }) => <View style={styles.categoryRow} key={loan.id}>
+        <View style={styles.line}><ThemeText style={styles.lineName}>{loan.name}</ThemeText><ThemeText style={styles.strong}>{euro(loan.remaining_cents)}</ThemeText></View>
+        {forecast && <ThemeText style={styles.note}>{forecast.fullyRepaid ? `Abbezahlt nach ${forecast.months} Monaten` : `Nach ${forecast.months} Monaten verbleiben ${euro(forecast.remainingCents)}`} · Zinskosten ca. {euro(forecast.totalInterestCents)}</ThemeText>}
+        {!forecast && error && <ThemeText style={styles.warning}>Prognose nicht verfügbar: {error}</ThemeText>}
+        {!forecast && !error && <ThemeText style={styles.note}>Laufzeit und Zinssatz ergänzen, um die Entwicklung zu berechnen.</ThemeText>}
+      </View>)}
+      <Pressable accessibilityRole="button" accessibilityLabel="Kredite ansehen" onPress={() => onNavigate('loans')}><ThemeText style={styles.link}>Kredite ansehen ›</ThemeText></Pressable>
+    </View>}
     {visible.map(render)}
     <View style={styles.card}><ThemeText style={styles.heading}>Zeitraum</ThemeText><View style={styles.row}>{periods.map(([id, label]) => <Pressable key={id} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: period === id }} onPress={() => onPeriodChange(id)} style={[styles.chip, period === id && styles.active]}><ThemeText style={[styles.chipText, period === id && styles.activeText]}>{label}</ThemeText></Pressable>)}</View></View>
   </View>;

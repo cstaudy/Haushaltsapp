@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { calculateSettlement, forecastScenario, monthlyReserveCents, reconcileRecurringPlanActuals, summarizeMonthlyTrends, summarizePetPlans, summarizePlanActual, summarizeRecurringPlans } from './phase4Planning.mjs';
+import { calculateSettlement, forecastLoanRepayment, forecastScenario, monthlyReserveCents, reconcileRecurringPlanActuals, summarizeMonthlyTrends, summarizePetPlans, summarizePlanActual, summarizeRecurringPlans } from './phase4Planning.mjs';
 
 test('quarterly and yearly plans calculate annual costs and rounded monthly reserves', () => {
   assert.equal(monthlyReserveCents(10000, 3), 3334);
@@ -32,6 +32,20 @@ test('pet plans and future scenarios stay cent based', () => {
   assert.equal(scenario.endingBalanceCents, 310000);
   assert.equal(scenario.rows[2].deltaCents, 70000);
   assert.equal(forecastScenario({ startingBalanceCents: 100000, monthlyIncomeCents: 0, monthlyExpenseCents: 0, months: 1, annualGrowthBps: -1200 }).endingBalanceCents, 99000);
+});
+
+test('loan repayment forecast separates interest and principal in cents', () => {
+  const forecast = forecastLoanRepayment({ remainingCents: 100000, monthlyPaymentCents: 10000, annualInterestPercent: 12, termMonths: 20 });
+  assert.equal(forecast.rows[0].interestCents, 1000);
+  assert.equal(forecast.rows[0].principalCents, 9000);
+  assert.equal(forecast.rows[0].remainingCents, 91000);
+  assert.equal(forecast.fullyRepaid, true);
+  assert.equal(forecast.remainingCents, 0);
+  assert.equal(forecast.totalPaymentCents, 105898);
+  const termLimited = forecastLoanRepayment({ remainingCents: 100000, monthlyPaymentCents: 10000, termMonths: 5 });
+  assert.equal(termLimited.fullyRepaid, false);
+  assert.equal(termLimited.remainingCents, 50000);
+  assert.throws(() => forecastLoanRepayment({ remainingCents: 100000, monthlyPaymentCents: 500, annualInterestPercent: 12 }), /Zinsen/);
 });
 
 test('monthly trends are chronological and expose expense changes', () => {
