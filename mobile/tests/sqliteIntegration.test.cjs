@@ -229,6 +229,8 @@ test('SQLite: posting validation, rollback, journal void and account guard',asyn
  await assert.rejects(db.setModuleEnabled(999999,'accounts',true,'user-a'),/Haushalt nicht gefunden/);
  await assert.rejects(db.setModuleOrder(999999,['accounts'],'user-a'),/Haushalt nicht gefunden/);
  await assert.rejects(db.resetModulePreferences(999999,'user-a'),/Haushalt nicht gefunden/);
+ await assert.rejects(db.addLocalDocumentWithMetadata(999999,'orphan.pdf','application/pdf','receipt','orphan.pdf'),/Haushalt nicht gefunden/);
+ await assert.rejects(db.addLocalDocument(999999,'orphan.png','image/png','receipt','orphan.png'),/Haushalt nicht gefunden/);
  const shoppingId=await db.addShoppingItem(householdId,{name:'Hafermilch',quantity:'2 Packungen',estimatedCents:499});
  assert.equal((await db.listShoppingItems(householdId)).find(item=>item.id===shoppingId).purchased,0);
  await db.toggleShoppingItem(householdId,shoppingId,true);

@@ -118,3 +118,7 @@ test('module preferences require an existing household',()=>{
  assert.match(source.slice(start,start+240),/assertHouseholdExists\(/);
 });
 
+test('direct document imports require an existing household',()=>{
+ for(const name of ['addLocalDocumentWithMetadata','addLocalDocument'])assert.match(body(name),/assertHouseholdExists\(/);
+});
+
