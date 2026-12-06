@@ -1649,7 +1649,7 @@ Finanz-Performance-Test.
 |---|---|---|
 | Technische Regression und Sicherheit | `node scripts/run-full-regression.cjs` **1103/1103 PASS**, Syntaxprüfung PASS, Mobile-Audit **0 vulnerabilities**, Secret-Scan **0 Hochrisiko-Treffer**; 10.000-Buchungen-Performance-Test, Shared-Finance-Dokumentationskonsistenz, Pending-Delete-UI-Projektion, lokale Buchungs-Idempotenz, persistenter lokaler Erfassungsentwurf, Journal-Suche, gespeicherte Dokument-Hashes, fail-closed Kategorie-Referenzen, Haushalts-Existenzguards, gemeinsamer Plan-Existenzguard, Modulpräferenz-Existenzguard, Dokumentimport-Existenzguard, Recovery-Draft-Existenzguard, Journal-Posting-Existenzguard, Darstellungseinstellungs-Guard, Einkaufslisten-Existenzguard, Fixkosten-Lese-Existenzguard, weitere konten-/planungsbezogene Lese-Existenzguards sowie Berichts-, Sparziel-, Dokument-, Journal- und Kontobuchungslisten-Existenzguards PASS | Kein bekannter reproduzierbarer Fehler im automatisierten Gate; harter nativer Prozessabbruch und iPhone-Abnahme bleiben offen |
 | Browser/PWA und visuelles Gate | Aktuelle echte Galerie **52/52 PASS**, am 06.12.2026 aus `mobile/dist` erzeugt; Artefaktmanifest an Quellcommit `87eeff3` und Build `b94b900a228566cb` gebunden; Accessibility **612 Controls, 0 unbenannt, 0 Fokusfehler, 0 Browser-/JavaScriptfehler**; PWA-Update/Quota-Nachweise vorhanden | Manuelle Screenreader- und reale iPhone-Abnahme bleiben offen |
-| Native Android | Debug-APK-Build über `scripts/build-android-debug-short-path.ps1` **PASS** (SHA-256 `E8A5188DACFA84C48269E94B85E8718828AF319DB48DEDEC13024D045780A465`); der optionale `-ResetCmakeCache`-Pfad ist recoverable abgesichert; gezielte frühere Teilnachweise PASS; der maßgebliche Retry vom 06.12. endete **0/3 PASS, 3 BLOCKED, 0 NOT_RUN**, weil beide gebooteten AVDs einen System-UI-ANR meldeten | Vollständiger sichtbarer Zwei-AVD-Lauf bleibt **BLOCKED**; `emulator-5554` und `emulator-5556` reproduzieren den Android-System-/Launcher-ANR. Keine Datenlöschung oder App-Zurücksetzung verwendet |
+| Native Android | Debug-APK-Build über `scripts/build-android-debug-short-path.ps1` **PASS** (SHA-256 `E8A5188DACFA84C48269E94B85E8718828AF319DB48DEDEC13024D045780A465`); der optionale `-ResetCmakeCache`-Pfad ist recoverable abgesichert; der erneute isolierte Suite-Lauf vom 06.12. endete **0 PASS, 0 FAIL, 5 BLOCKED, 3 NOT_RUN**, weil `emulator-5556` während des Laufs den Android-System-/Launcher-ANR reproduzierte | Vollständiger sichtbarer Zwei-AVD-Lauf bleibt **BLOCKED**; `owner-session`, `shared-account-permission` und `offline-replay` liefen in Timeouts, fünf weitere Szenarien wurden wegen des ANR blockiert. Keine Datenlöschung oder App-Zurücksetzung verwendet |
 | Fachfunktionen und Finanzlogik | Plan-/Ist-Trennung, Fälligkeitsanker, Rücklagen, Scope-Trennung, Dokument-Hashprüfung und Synchronisationsverträge automatisiert geprüft | Vollständiger praktischer Rundgang aller Unterseiten und Hardwarepfade bleibt teilweise offen |
 
 Die gemeinsame Haushaltsoberfläche weist die ältere Erfassung-nach-Person-
@@ -2021,3 +2021,16 @@ Aufteilungs- und Transferempfehlungen.
 - **NACHWEIS:** Fokussierte SQLite-/Guard-Prüfung **23/23 PASS** und zentrale
   Regression **1103/1103 PASS**. Gültige synthetische Lesewege bleiben nutzbar;
   keine Cloud-, Produktiv- oder Löschpfade wurden aktiviert.
+
+### Maßgeblicher aktueller Nachtrag 06.12.2026 – Isolierter Native-Zwei-AVD-Retry
+
+- **NACHWEIS:** `node scripts/run-two-avd-native-ui-isolated.cjs` wurde mit
+  frischem In-Memory-Backend und beiden AVDs ausgeführt. Der Bericht meldet
+  **0 PASS, 0 FAIL, 5 BLOCKED, 3 NOT_RUN**; `emulator-5556` meldete im
+  `member-session`-Schritt den Android-System-/Launcher-ANR. Die drei
+  Timeouts betreffen `owner-session`, `shared-account-permission` und
+  `offline-replay`.
+- **ABGRENZUNG:** Das Ergebnis ist kein Zwei-AVD-PASS. Der Runner verwendete
+  ausschließlich `adb reverse`, App-Force-Stop/Neustart und eine neue
+  `:memory:`-Backendinstanz. Es wurden keine App-, AVD-, Datenbank- oder
+  Testobjekte gelöscht; iOS und reale Hardware bleiben `NOT_RUN`.

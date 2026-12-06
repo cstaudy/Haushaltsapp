@@ -276,3 +276,14 @@ Der aktuelle Nachweis praezisiert die historische Statuszeile oben:
 - **NACHWEIS:** Fokussierte SQLite-/Guard-Prüfung **23/23 PASS**, zentrale
   Regression **1103/1103 PASS**, npm Audit **0 vulnerabilities** und kein
   Secret-Scan-Hochrisiko-Treffer.
+
+### Maßgeblicher aktueller Nachtrag 06.12.2026 – Isolierter Native-Zwei-AVD-Retry
+
+- **NACHWEIS:** `node scripts/run-two-avd-native-ui-isolated.cjs` meldete mit
+  frischem synthetischem In-Memory-Backend **0 PASS, 0 FAIL, 5 BLOCKED,
+  3 NOT_RUN**. Während `member-session` reproduzierte `emulator-5556` den
+  Android-System-/Launcher-ANR; `owner-session`, `shared-account-permission`
+  und `offline-replay` liefen in den definierten Runner-Timeout.
+- **SICHERHEIT:** Der Lauf verwendete nur `adb reverse`, App-Force-Stop und
+  App-Neustart. Keine App-, AVD-, Datenbank- oder Testobjekte wurden gelöscht;
+  Cloud- und Produktivpfade blieben deaktiviert.

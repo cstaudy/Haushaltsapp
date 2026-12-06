@@ -81,6 +81,10 @@ Das ersetzt nicht den noch offenen vollstaendigen 8-Szenarien-Lauf.
   der fokussierte Gesamtcheck besteht mit **22/22 PASS**.
 - Berichte, Sparziel-, Dokument-, Journal- und Kontobuchungslisten prüfen den
   Haushalt ebenfalls; der fokussierte Gesamtcheck besteht mit **23/23 PASS**.
+- Der erneute isolierte Native-Zwei-AVD-Lauf endete mit **0 PASS, 0 FAIL,
+  5 BLOCKED, 3 NOT_RUN**; `emulator-5556` reproduzierte während des Laufs
+  erneut einen Android-System-/Launcher-ANR. Es wurden keine AVD- oder
+  App-Daten gelöscht.
 - Die native App-Shell verwendet gemessene Insets aus
   `react-native-safe-area-context`; die iOS-Keyboard-Avoidance bleibt aktiv,
   während Android den nativen Resize-Pfad verwendet.
