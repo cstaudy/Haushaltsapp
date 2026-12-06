@@ -172,6 +172,15 @@ test('mobile overview keeps long euro metrics visible on narrow screens', () => 
   assert.equal((homeOverview.match(/style=\{summaryMetricAmount\}/g) || []).length, 3);
 });
 
+test('mobile loan detail page exposes the same fail-closed repayment forecast as the home module', () => {
+  assert.match(app, /import \{forecastLoanRepayment\} from '\.\/src\/phase4Planning\.mjs'/);
+  assert.match(app, /const loanProjection=loan=>/);
+  assert.match(app, /Voraussichtlich abbezahlt nach/);
+  assert.match(app, /Zinskosten ca\./);
+  assert.match(app, /Laufzeit und Zinssatz ergänzen/);
+  assert.doesNotMatch(app, /keine automatische Tilgungsberechnung/);
+});
+
 test('hero supporting text uses the primary-surface contrast role', () => {
   assert.match(themeProvider, /heroEyebrow: \{ color: p\.onPrimary \}/);
   assert.match(themeProvider, /heroNote: \{ color: p\.onPrimary \}/);
