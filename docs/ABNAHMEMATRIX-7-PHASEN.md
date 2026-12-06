@@ -1647,8 +1647,8 @@ Finanz-Performance-Test.
 
 | Bereich | Aktueller belastbarer Stand | Offene Grenze |
 |---|---|---|
-| Technische Regression und Sicherheit | `node scripts/run-full-regression.cjs` **1091/1091 PASS**, Syntaxprüfung PASS, Mobile-Audit **0 vulnerabilities**, Secret-Scan **0 Hochrisiko-Treffer**; 10.000-Buchungen-Performance-Test, Shared-Finance-Dokumentationskonsistenz, Pending-Delete-UI-Projektion, lokale Buchungs-Idempotenz, persistenter lokaler Erfassungsentwurf und Journal-Suche PASS | Kein bekannter reproduzierbarer Fehler im automatisierten Gate; harter nativer Prozessabbruch und iPhone-Abnahme bleiben offen |
-| Browser/PWA und visuelles Gate | Aktuelle echte Galerie **52/52 PASS**, am 06.12.2026 aus `mobile/dist` erzeugt; Artefaktmanifest an Quellcommit `c363f09` und Build `db1555568a02c3d2` gebunden; Accessibility **612 Controls, 0 unbenannt, 0 Fokusfehler, 0 Browser-/JavaScriptfehler**; PWA-Update/Quota-Nachweise vorhanden | Manuelle Screenreader- und reale iPhone-Abnahme bleiben offen |
+| Technische Regression und Sicherheit | `node scripts/run-full-regression.cjs` **1092/1092 PASS**, Syntaxprüfung PASS, Mobile-Audit **0 vulnerabilities**, Secret-Scan **0 Hochrisiko-Treffer**; 10.000-Buchungen-Performance-Test, Shared-Finance-Dokumentationskonsistenz, Pending-Delete-UI-Projektion, lokale Buchungs-Idempotenz, persistenter lokaler Erfassungsentwurf, Journal-Suche und gespeicherte Dokument-Hashes PASS | Kein bekannter reproduzierbarer Fehler im automatisierten Gate; harter nativer Prozessabbruch und iPhone-Abnahme bleiben offen |
+| Browser/PWA und visuelles Gate | Aktuelle echte Galerie **52/52 PASS**, am 06.12.2026 aus `mobile/dist` erzeugt; Artefaktmanifest an Quellcommit `87eeff3` und Build `b94b900a228566cb` gebunden; Accessibility **612 Controls, 0 unbenannt, 0 Fokusfehler, 0 Browser-/JavaScriptfehler**; PWA-Update/Quota-Nachweise vorhanden | Manuelle Screenreader- und reale iPhone-Abnahme bleiben offen |
 | Native Android | Debug-APK-Build über `scripts/build-android-debug-short-path.ps1` **PASS** (SHA-256 `E8A5188DACFA84C48269E94B85E8718828AF319DB48DEDEC13024D045780A465`); der optionale `-ResetCmakeCache`-Pfad ist recoverable abgesichert; gezielte frühere Teilnachweise PASS; der maßgebliche Retry vom 06.12. endete **0/3 PASS, 3 BLOCKED, 0 NOT_RUN**, weil beide gebooteten AVDs einen System-UI-ANR meldeten | Vollständiger sichtbarer Zwei-AVD-Lauf bleibt **BLOCKED**; `emulator-5554` und `emulator-5556` reproduzieren den Android-System-/Launcher-ANR. Keine Datenlöschung oder App-Zurücksetzung verwendet |
 | Fachfunktionen und Finanzlogik | Plan-/Ist-Trennung, Fälligkeitsanker, Rücklagen, Scope-Trennung, Dokument-Hashprüfung und Synchronisationsverträge automatisiert geprüft | Vollständiger praktischer Rundgang aller Unterseiten und Hardwarepfade bleibt teilweise offen |
 
@@ -1836,3 +1836,22 @@ Aufteilungs- und Transferempfehlungen.
   ohne Dialoge oder Browserfehler; der vollständige Accessibility-Lauf prüfte
   **612 Controls**, 0 unbenannte Controls, 0 Fokusfehler und 0 Browser- bzw.
   JavaScriptfehler über 23 Routen.
+
+## Maßgeblicher aktueller Nachtrag 06.12.2026 – Dokument-Hash beim Import
+
+- **FIX:** Nach jeder erfolgreichen lokalen Dokumentkopie berechnet die echte
+  App den SHA-256-Hash der tatsächlich gespeicherten Bytes. Das gilt für den
+  unabhängigen Dokumentimport sowie für Belege an privaten und kontogebundenen
+  Buchungen; Web-Dokumente werden nach dem Schreiben erneut aus dem lokalen
+  Store gelesen.
+- **FAIL-CLOSED:** Ungültige Hashwerte werden vor dem SQLite-Commit abgewiesen.
+  Der Hash wird in `local_documents` gespeichert und in die lokale
+  Idempotenzsignatur aufgenommen. Beim Wiederaufnehmen eines Erfassungsentwurfs
+  wird die vorhandene Datei erneut gehasht.
+- **NACHWEIS:** Gezielte Integritäts-/SQLite-/Native-Tests **20/20 PASS**;
+  zentrale Regression **1092/1092 PASS**; npm Audit **0 vulnerabilities**;
+  Secret-Scan **0 Hochrisiko-Treffer**.
+- **NACHWEIS:** Code-Commit `87eeff3`. Der PWA-Export ist an Build
+  `b94b900a228566cb` gebunden; Galerie **52/52**, 0 Dialoge, 0 Browser- oder
+  JavaScriptfehler; Accessibility **612 Controls**, 0 unbenannt, 0 Fokusfehler,
+  0 Fehler über 23 Routen. iOS bleibt unter Windows `NOT_RUN`.

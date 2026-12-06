@@ -72,7 +72,7 @@ Das ersetzt nicht den noch offenen vollstaendigen 8-Szenarien-Lauf.
 
 - Der aktuelle Produkt-/Harnessstand ist auf dem freigegebenen
   Integrationsbranch geprüft.
-- Die zentrale Regression besteht mit **1091/1091 PASS**; Mobile-Audit und
+- Die zentrale Regression besteht mit **1092/1092 PASS**; Mobile-Audit und
   Secret-Scan sind ebenfalls PASS (**0 vulnerabilities**, **0 Hochrisiko-
   Treffer**).
 - Die native App-Shell verwendet gemessene Insets aus
@@ -88,8 +88,8 @@ Das ersetzt nicht den noch offenen vollstaendigen 8-Szenarien-Lauf.
   die Oberfläche kennzeichnet diesen Zustand und projiziert private sowie
   haushaltsbezogene Löschaufträge strikt getrennt.
 - Die vollständige PWA-Galerie wurde am 06.12.2026 aus dem aktuellen Export
-  neu erzeugt; das Manifest ist an Quellcommit `c363f09` und Build
-  `db1555568a02c3d2` gebunden und enthält 52/52 Aufnahmen ohne Dialoge oder
+  neu erzeugt; das Manifest ist an Quellcommit `87eeff3` und Build
+  `b94b900a228566cb` gebunden und enthält 52/52 Aufnahmen ohne Dialoge oder
   Browser-/JavaScriptfehler. Die vollständige Accessibility-Prüfung umfasst
   612 Controls, 0 unbenannte Controls, 0 Fokusfehler und 0 Browser-/
   JavaScriptfehler über 23 Routen.
@@ -127,6 +127,11 @@ Das ersetzt nicht den noch offenen vollstaendigen 8-Szenarien-Lauf.
 - Kategorien können nach ausdrücklicher Bestätigung entfernt werden, wenn
   keine Buchungen, Budgets, Kostenpläne oder Unterkategorien darauf verweisen.
   Es findet keine automatische Umkategorisierung statt.
+- Direkte Dokumentimporte und Belege speichern nach erfolgreicher lokaler Kopie
+  den SHA-256-Hash der tatsächlich gespeicherten Bytes. Ungültige Hashwerte
+  werden fail-closed abgewiesen; der Hash ist auch Teil der lokalen
+  Idempotenzsignatur. Legacy-Dokumente ohne Hash werden beim Öffnen weiterhin
+  kontrolliert nachgetragen.
 
 ## Start
 
@@ -311,7 +316,7 @@ Das Formular **Neue Buchung** bietet für Ausgaben optional Kamera, Galerie oder
 - Beide Importpfade prüfen vor dem Kopieren die Dateigröße. Unter **Dokumente & Kassenbons** kann eine **manuelle**, bestätigungspflichtige Bereinigung nicht referenzierter Belegdateien für den aktuellen Haushalt gestartet werden.
 - `mobile/tests/receiptFiles.test.cjs` ergänzt Cent-Rechentests; GitHub Actions unter `.github/workflows/mobile-unit-tests.yml` führt die Node-Tests bei passenden Änderungen automatisch aus.
 
-**Verbleibende Einschränkungen:** MIME wird aus Picker-Metadaten abgeleitet und nicht anhand von Dateisignaturen verifiziert. Kein iPhone-/Expo-End-to-End-Test, keine umfassende Datenbank-Integrationstest-Suite, keine atomare Transaktion zwischen Dateisystem und SQLite, keine verschlüsselte Dokumentablage oder Backup-/Sync-Strategie. GitHub Actions wurde angelegt; der erfolgreiche Workflow-Lauf ist noch nicht bestätigt.
+**Verbleibende Einschränkungen:** Kein iPhone-/Expo-End-to-End-Test, keine atomare Transaktion zwischen Dateisystem und SQLite, keine verschlüsselte Dokumentablage oder Backup-/Sync-Strategie. GitHub Actions wurde angelegt; der erfolgreiche Workflow-Lauf ist noch nicht bestätigt.
 
 ## Buchungsjournal und Stornierung
 

@@ -1426,3 +1426,22 @@ npm Audit **0 vulnerabilities** und Secret-Pattern-Scan **0 Hochrisiko-Treffer**
   ohne Dialoge oder Browserfehler; der vollständige Accessibility-Lauf prüfte
   **612 Controls**, 0 unbenannte Controls, 0 Fokusfehler und 0 Browser- bzw.
   JavaScriptfehler über 23 Routen.
+
+## Maßgeblicher aktueller Nachtrag 06.12.2026 – Dokument-Hash beim Import
+
+- **FIX:** Nach jeder erfolgreichen lokalen Dokumentkopie berechnet die echte
+  App den SHA-256-Hash der tatsächlich gespeicherten Bytes. Das gilt für den
+  unabhängigen Dokumentimport sowie für Belege an privaten und kontogebundenen
+  Buchungen; Web-Dokumente werden nach dem Schreiben erneut aus dem lokalen
+  Store gelesen.
+- **FAIL-CLOSED:** Ungültige Hashwerte werden vor dem SQLite-Commit abgewiesen.
+  Der Hash wird in `local_documents` gespeichert und in die lokale
+  Idempotenzsignatur aufgenommen. Beim Wiederaufnehmen eines Erfassungsentwurfs
+  wird die vorhandene Datei erneut gehasht.
+- **NACHWEIS:** Gezielte Integritäts-/SQLite-/Native-Tests **20/20 PASS**;
+  zentrale Regression **1092/1092 PASS**; npm Audit **0 vulnerabilities**;
+  Secret-Scan **0 Hochrisiko-Treffer**.
+- **NACHWEIS:** Code-Commit `87eeff3`. Der PWA-Export ist an Build
+  `b94b900a228566cb` gebunden; Galerie **52/52**, 0 Dialoge, 0 Browser- oder
+  JavaScriptfehler; Accessibility **612 Controls**, 0 unbenannt, 0 Fokusfehler,
+  0 Fehler über 23 Routen. iOS bleibt unter Windows `NOT_RUN`.
