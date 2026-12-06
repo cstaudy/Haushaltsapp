@@ -227,3 +227,13 @@ Der aktuelle Nachweis praezisiert die historische Statuszeile oben:
 - **NACHWEIS:** Fokussierte SQLite-/Guard-Prüfung **19/19 PASS**, zentrale
   Regression **1099/1099 PASS**, npm Audit **0 vulnerabilities** und kein
   Secret-Scan-Hochrisiko-Treffer.
+
+### Maßgeblicher aktueller Nachtrag 06.12.2026 – Einkaufslisten-Existenzguard
+
+- **FIX:** Alle lokalen Einkaufslistenoperationen prüfen vor dem Zugriff die
+  Haushalts-Existenz. Unbekannte IDs werden konsistent mit `Haushalt nicht
+  gefunden` abgewiesen; gültige synthetische Listen bleiben unverändert
+  bedienbar.
+- **NACHWEIS:** Fokussierte SQLite-/Guard-Prüfung **20/20 PASS**, zentrale
+  Regression **1100/1100 PASS**, npm Audit **0 vulnerabilities** und kein
+  Secret-Scan-Hochrisiko-Treffer.
