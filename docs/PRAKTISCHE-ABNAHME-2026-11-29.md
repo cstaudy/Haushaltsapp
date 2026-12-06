@@ -195,3 +195,13 @@ Der aktuelle Nachweis praezisiert die historische Statuszeile oben:
   Regression **1097/1097 PASS**, npm Audit **0 vulnerabilities** und kein
   Secret-Scan-Hochrisiko-Treffer. Die Belegpfade bleiben transaktional an ihre
   Buchung gebunden.
+
+### Maßgeblicher aktueller Nachtrag 06.12.2026 – Recovery-Draft-Existenzguard
+
+- **FIX:** Lokale Buchungsentwürfe prüfen vor Speichern und Lesen die
+  Haushalts-Existenz. Dadurch kann die Prozessgrenzen-Wiederherstellung keine
+  verwaisten Entwürfe fremder oder nicht vorhandener Haushalte übernehmen.
+- **NACHWEIS:** Gezielte SQLite-/Guard-Prüfung **18/18 PASS**, separater
+  Prozessgrenzen-Test **1/1 PASS**, zentrale Regression **1098/1098 PASS**,
+  npm Audit **0 vulnerabilities** und kein Secret-Scan-Hochrisiko-Treffer.
+  Der bestehende synthetische Exit-/Recovery-/Idempotenznachweis bleibt grün.
