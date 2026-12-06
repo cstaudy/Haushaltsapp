@@ -181,6 +181,14 @@ test('mobile loan detail page exposes the same fail-closed repayment forecast as
   assert.doesNotMatch(app, /keine automatische Tilgungsberechnung/);
 });
 
+test('mobile shell keeps form content above the native keyboard', () => {
+  assert.match(app, /KeyboardAvoidingView/);
+  assert.match(app, /behavior=\{Platform\.OS==='ios'\?'padding':undefined\}/);
+  assert.match(app, /keyboardVerticalOffset=\{Platform\.OS==='ios'\?12:0\}/);
+  assert.match(app, /keyboardShouldPersistTaps="handled"/);
+  assert.match(app, /function KeyboardSafeScroll\(/);
+});
+
 test('hero supporting text uses the primary-surface contrast role', () => {
   assert.match(themeProvider, /heroEyebrow: \{ color: p\.onPrimary \}/);
   assert.match(themeProvider, /heroNote: \{ color: p\.onPrimary \}/);
