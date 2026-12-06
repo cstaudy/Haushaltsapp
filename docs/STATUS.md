@@ -196,3 +196,12 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
   `appDataReset=false`; es wurden keine Wipes, `pm clear`-Aufrufe oder
   Datenbanklöschungen verwendet. Dieser Nachweis ist maßgeblich für den
   aktuellen nativen Status; der 05.12.-Timeoutlauf bleibt als Verlauf erhalten.
+
+### Technische ANR-Diagnose
+
+- Beide AVDs meldeten `sys.boot_completed=1`; `dumpsys activity processes`
+  wies jedoch für `com.android.systemui` `mNotResponding=true` aus und der
+  Window-Manager fokussierte `Application Not Responding: com.android.systemui`.
+- Der System-UI-Neustart über `am force-stop` beseitigte den Zustand nicht;
+  der anschließende Runner blieb deshalb fail-closed. Es wurden keine
+  Systemdaten oder Testdaten zurückgesetzt.

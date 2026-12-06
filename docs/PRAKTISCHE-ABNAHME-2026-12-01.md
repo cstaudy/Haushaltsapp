@@ -1274,3 +1274,12 @@ npm Audit **0 vulnerabilities** und Secret-Pattern-Scan **0 Hochrisiko-Treffer**
 - **SICHERHEIT:** `persistentDataTouched=false` und `appDataReset=false`;
   keine Wipes, `pm clear`-Aufrufe oder Datenbanklöschungen. Der 05.12.-Lauf
   bleibt als historischer Timeoutnachweis erhalten.
+
+### Technische ANR-Diagnose
+
+- Beide AVDs meldeten `sys.boot_completed=1`; `com.android.systemui` stand
+  laut `dumpsys activity processes` dennoch auf `mNotResponding=true`, und der
+  Window-Manager fokussierte den System-UI-ANR.
+- Ein nichtdestruktiver `am force-stop` der System-UI löste den Zustand nicht;
+  der Runner blieb deshalb fail-closed. Es wurden keine System-, App- oder
+  Testdaten zurückgesetzt.
