@@ -77,3 +77,14 @@ test('account-linked postings and transfers reject nonnumeric account identifier
  for(const expression of ['Number.isSafeInteger(householdId)','Number.isSafeInteger(fromId)','Number.isSafeInteger(toId)'])assert.ok(transfer.includes(expression));
 });
 
+test('receipt hashes are validated and persisted in receipt inserts',()=>{
+ const expense=body('saveExpenseWithReceipt');
+ const account=body('saveAccountLinkedBooking');
+ for(const fn of [expense,account]){
+  assert.match(fn,/receipt(?:\?\.|\.)sha256!==undefined/);
+  assert.match(fn,/Belegintegrität ungültig/);
+  assert.match(fn,/entry_id,sha256,finance_scope,owner_user_key/);
+  assert.match(fn,/receipt\.sha256\|\|null/);
+ }
+});
+

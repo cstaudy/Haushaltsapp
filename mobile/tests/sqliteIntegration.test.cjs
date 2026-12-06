@@ -97,12 +97,15 @@ test('SQLite: posting validation, rollback, journal void and account guard',asyn
   assert.equal((await adapter.getFirstAsync("SELECT COUNT(*) count FROM entries WHERE kind='expense'")).count,expenseCountBeforeIdempotency+1);
   const receiptOperationKey='sqlite_receipt_idempotency_01';
   const documentCountBeforeIdempotency=(await adapter.getFirstAsync('SELECT COUNT(*) count FROM local_documents')).count;
-  const receiptPayload={householdId,amountCents:1300,date:idempotencyDate,description:'Idempotenter Beleg',allocations:[{categoryId,amountCents:1300}],receipt:{name:'synthetic-idempotency.png',mimeType:'image/png',relativePath:'synthetic_receipt_idempotency_01.png'},operationKey:receiptOperationKey};
+  const receiptHash='a'.repeat(64);
+  const receiptPayload={householdId,amountCents:1300,date:idempotencyDate,description:'Idempotenter Beleg',allocations:[{categoryId,amountCents:1300}],receipt:{name:'synthetic-idempotency.png',mimeType:'image/png',relativePath:'synthetic_receipt_idempotency_01.png',sha256:receiptHash},operationKey:receiptOperationKey};
   const receiptFirst=await db.saveExpenseWithReceipt(receiptPayload);
   const receiptSecond=await db.saveExpenseWithReceipt(receiptPayload);
   assert.equal(receiptSecond,receiptFirst,'repeated receipt operation must return the original entry');
   assert.equal((await adapter.getFirstAsync("SELECT COUNT(*) count FROM entries WHERE kind='expense'")).count,expenseCountBeforeIdempotency+2);
   assert.equal((await adapter.getFirstAsync('SELECT COUNT(*) count FROM local_documents')).count,documentCountBeforeIdempotency+1);
+  assert.equal((await adapter.getFirstAsync('SELECT sha256 FROM local_documents WHERE entry_id=?',receiptFirst)).sha256,receiptHash);
+  await assert.rejects(db.saveExpenseWithReceipt({...receiptPayload,operationKey:'sqlite_receipt_bad_hash',receipt:{...receiptPayload.receipt,sha256:'bad'}}),/Belegintegrität/);
   const expenseCountBeforeInvalid=(await adapter.getFirstAsync("SELECT COUNT(*) count FROM entries WHERE kind='expense'")).count;
   await assert.rejects(db.saveExpense({householdId,amountCents:1000,date,allocations:[{categoryId,amountCents:900}]}));
   assert.equal((await adapter.getFirstAsync("SELECT COUNT(*) count FROM entries WHERE kind='expense'")).count,expenseCountBeforeInvalid);

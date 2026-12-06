@@ -45,6 +45,9 @@ test('document imports verify file signatures before local copy', () => {
   assert.match(signature, /assertDocumentSignature/);
   assert.match(app, /assertDocumentSignature\(new Uint8Array\(await source\.file\.slice\(0,16\)\.arrayBuffer\(\)\),mime\)/);
   assert.match(app, /assertDocumentSignature\(Uint8Array\.from\(binary/);
+  assert.match(app, /const uri=await putWebDocument\(filename,source\.file\)/);
+  assert.match(app, /sha256:await sha256Blob\(await getWebDocument\(webFileName\(uri\)\)\)/);
+  assert.match(app, /sha256:await sha256File\(FileSystem,destination\)/);
 });
 
 test('opening a local document verifies its stored hash before display', () => {
@@ -62,6 +65,7 @@ test('document metadata persists OCR state without exposing file bytes or secret
   assert.match(db, /document_date/);
   assert.match(db, /sha256/);
   assert.match(db, /updateLocalDocumentMetadata/);
+  assert.match(read('mobile/App.js'), /sha256:stored\.sha256/);
 });
 
 test('two-user emulator login is explicitly test-flagged and creates no app credential path', () => {
