@@ -72,9 +72,11 @@ Das ersetzt nicht den noch offenen vollstaendigen 8-Szenarien-Lauf.
 
 - Der aktuelle Produkt-/Harnessstand ist auf dem freigegebenen
   Integrationsbranch geprüft.
-- Die zentrale Regression besteht mit **1100/1100 PASS**; Mobile-Audit und
+- Die zentrale Regression besteht mit **1101/1101 PASS**; Mobile-Audit und
   Secret-Scan sind ebenfalls PASS (**0 vulnerabilities**, **0 Hochrisiko-
   Treffer**).
+- Die Fixkosten-/Kostenplan-Lesewege prüfen vor der Abfrage die Haushalts-
+  Existenz; fokussierte SQLite-/Guard-Tests bestehen mit **21/21 PASS**.
 - Die native App-Shell verwendet gemessene Insets aus
   `react-native-safe-area-context`; die iOS-Keyboard-Avoidance bleibt aktiv,
   während Android den nativen Resize-Pfad verwendet.

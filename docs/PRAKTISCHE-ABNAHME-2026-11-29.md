@@ -246,3 +246,13 @@ Der aktuelle Nachweis praezisiert die historische Statuszeile oben:
 - **BLOCKED:** `emulator-5556` bleibt trotz Reboot, Force-Stop von
   `com.android.systemui` und erneutem Emulatorstart bei `mNotResponding=true`.
   Deshalb wurde kein vollständiger Zwei-AVD-Status aufgewertet.
+
+### Maßgeblicher aktueller Nachtrag 06.12.2026 – Fixkosten-Lese-Existenzguard
+
+- **FIX:** `listRecurringCosts` und `listRecurringPlans` prüfen vor dem Lesen
+  die Existenz des Haushalts. Unbekannte IDs werden konsistent mit
+  `Haushalt nicht gefunden` abgewiesen; gültige synthetische Fixkosten- und
+  Kostenplanlisten bleiben nutzbar.
+- **NACHWEIS:** Fokussierte SQLite-/Guard-Prüfung **21/21 PASS**, zentrale
+  Regression **1101/1101 PASS**, npm Audit **0 vulnerabilities** und kein
+  Secret-Scan-Hochrisiko-Treffer.
