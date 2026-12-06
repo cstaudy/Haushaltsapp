@@ -185,3 +185,13 @@ Der aktuelle Nachweis praezisiert die historische Statuszeile oben:
   Regression **1096/1096 PASS**, npm Audit **0 vulnerabilities** und keine
   Secret-Scan-Hochrisiko-Treffer. Der gültige synthetische Präferenzpfad bleibt
   nutzbar.
+
+### Maßgeblicher aktueller Nachtrag 06.12.2026 – Dokumentimport-Existenzguard
+
+- **FIX:** Direkte lokale Dokumentimporte mit und ohne Metadaten prüfen vor dem
+  Insert die Haushalts-Existenz. Nicht existente Haushalte werden fail-closed
+  mit `Haushalt nicht gefunden` abgewiesen.
+- **NACHWEIS:** Gezielte SQLite-/Guard-Prüfung **17/17 PASS**, zentrale
+  Regression **1097/1097 PASS**, npm Audit **0 vulnerabilities** und kein
+  Secret-Scan-Hochrisiko-Treffer. Die Belegpfade bleiben transaktional an ihre
+  Buchung gebunden.
