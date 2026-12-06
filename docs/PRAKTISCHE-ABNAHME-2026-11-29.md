@@ -208,3 +208,13 @@ Der aktuelle Nachweis praezisiert die historische Statuszeile oben:
   Prozessgrenzen-Test **1/1 PASS**, zentrale Regression **1098/1098 PASS**,
   npm Audit **0 vulnerabilities** und kein Secret-Scan-Hochrisiko-Treffer.
   Der bestehende synthetische Exit-/Recovery-/Idempotenznachweis bleibt grün.
+
+### Maßgeblicher aktueller Nachtrag 06.12.2026 – Journal-Posting-Existenzguard
+
+- **FIX:** Einnahmen, Ausgaben und beleggebundene Ausgaben prüfen innerhalb
+  ihrer gemeinsamen SQLite-Transaktion die Haushalts-Existenz. Ungültige IDs
+  werden vor Idempotenz-, Buchungs-, Kategorie- oder Belegpersistenz mit
+  `Haushalt nicht gefunden` abgewiesen.
+- **NACHWEIS:** Fokussierte SQLite-/Guard-Prüfung **18/18 PASS**, zentrale
+  Regression **1098/1098 PASS**, isolierter Finanz-Performance-Test 477 ms,
+  npm Audit **0 vulnerabilities** und kein Secret-Scan-Hochrisiko-Treffer.
