@@ -1,5 +1,5 @@
 import React,{useEffect,useState,useRef,useMemo,useCallback} from 'react';
-import {View,Text as NativeText,TextInput as NativeTextInput,Pressable as NativePressable,ScrollView,KeyboardAvoidingView,Alert,Image,useWindowDimensions,Platform,StatusBar as NativeStatusBar} from 'react-native';
+import {View,Text as NativeText,TextInput as NativeTextInput,Pressable as NativePressable,ScrollView,KeyboardAvoidingView,Alert,Image,useWindowDimensions,Platform} from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import * as DocumentPicker from 'expo-document-picker';
 import * as FileSystem from 'expo-file-system/legacy';
@@ -36,6 +36,7 @@ import UiIcon from './src/UiIcon';
 const stableId=value=>String(value||'field').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase()||'field';
 import {ACCENT_OPTIONS,APPEARANCE_OPTIONS} from './src/designSystem.mjs';
 import {accessibleText} from './src/accessibilityText.mjs';
+import {SafeAreaProvider,useSafeAreaInsets} from 'react-native-safe-area-context';
 const childLabel=accessibleText;
 const appInputLimit=value=>{const label=String(value||'').toLowerCase();if(label.includes('passwort'))return 256;if(label.includes('e-mail')||label.includes('email'))return 254;if(label.includes('kategorie'))return 80;if(label.includes('datum')||label.includes('jjjj-mm-tt')||/^20\d\d-\d\d-\d\d$/.test(label))return 10;if(label.includes('betrag')||label.includes('euro')||label.includes('saldo')||label.includes('rate')||label.includes('schuld')||label.includes('budget')||label.includes('einzahlung')||label.includes('sparziel'))return 12;if(label.includes('prozent'))return 6;if(label.includes('tag')||label.includes('monate'))return 3;return 160};
 const TextInput=({testID,accessibilityLabel,placeholder,maxLength,...props})=><NativeTextInput {...props} maxLength={maxLength??appInputLimit(accessibilityLabel||placeholder)} testID={testID||`app-input-${stableId(accessibilityLabel||placeholder)}`} accessibilityLabel={accessibilityLabel||placeholder}/>;
@@ -77,8 +78,9 @@ const storeLocalFile=async(source,filename)=>{
 };
 const removeLocalFile=async uri=>Platform.OS==='web'?deleteWebDocument(webFileName(uri)):FileSystem.deleteAsync(uri,{idempotent:true});
 function SafeAreaView({children,style}){
-  const insets=Platform.OS==='android'?{paddingTop:NativeStatusBar.currentHeight||0,paddingBottom:24}:null;
-  return <KeyboardAvoidingView style={[style,insets]} behavior={Platform.OS==='ios'?'padding':undefined} keyboardVerticalOffset={Platform.OS==='ios'?12:0}>{children}</KeyboardAvoidingView>;
+  const insets=useSafeAreaInsets();
+  const insetStyle={paddingTop:insets.top,paddingBottom:Math.max(insets.bottom,12)};
+  return <KeyboardAvoidingView style={[style,insetStyle]} behavior={Platform.OS==='ios'?'padding':undefined} keyboardVerticalOffset={Platform.OS==='ios'?12:0}>{children}</KeyboardAvoidingView>;
 }
 function KeyboardSafeScroll({children,style,contentContainerStyle,scrollRef,page}){return <KeyboardAvoidingView style={{flex:1}} behavior={Platform.OS==='ios'?'padding':undefined} keyboardVerticalOffset={Platform.OS==='ios'?12:0}><ScrollView ref={page==='shared'?scrollRef:undefined} key={page} style={style} contentContainerStyle={contentContainerStyle} keyboardShouldPersistTaps="handled">{children}</ScrollView></KeyboardAvoidingView>}
 function Heading({children}){const styles=useStyles();const label=String(children).includes('Monats')?'Dein Überblick':children;return <Text style={styles.heading}>{label}</Text>}
@@ -417,4 +419,4 @@ if(page==='overview')return <SafeAreaView style={styles.root}><StatusBar style="
 {page==='settings'&&<><Heading>Darstellung</Heading><Text style={styles.note}>Die Darstellung gilt für Android, iOS und Browser. Daten, Berechtigungen und Bestätigungspflichten ändern sich dadurch nicht.</Text><Text style={styles.fieldLabel}>Farbmodus</Text><Chips testIDPrefix="appearance" items={APPEARANCE_OPTIONS.map(item=>[item.id,item.label])} value={appearanceMode} onChange={setAppearanceMode}/><Text style={styles.fieldLabel}>Akzentfarbe</Text><View style={styles.row}>{ACCENT_OPTIONS.map(item=><Pressable key={item.id} testID={`accent-${item.id}`} accessibilityLabel={`Akzentfarbe ${item.label}`} accessibilityState={{selected:accentKey===item.id}} onPress={()=>setAccentKey(item.id)} style={[styles.colorChoice,{borderColor:item.value},accentKey===item.id&&{backgroundColor:item.value}]}><View style={[styles.colorDot,{backgroundColor:item.value}]}/><Text style={[styles.colorChoiceText,accentKey===item.id&&{color:palette.onPrimary}]}>{item.label}</Text></Pressable>)}</View><Heading>Meine Ansicht</Heading><Chips items={[['simple','Einfach'],['standard','Standard'],['detailed','Detailliert']]} value={detail} onChange={changeDetail}/><View style={styles.card}><Text>Diese Einstellung ändert nur die Darstellung, nicht den Datenschutz.</Text></View><Text style={styles.note}>Lokale Buchungen sind noch nicht mit dem gemeinsamen Online-Haushalt synchronisiert. Nur Testdaten verwenden.</Text></>}
 {page==='settings'&&<ProfilePanel cloudSession={cloudSession}/>}
 {page==='settings'&&<CloudBackupPanel controller={cloudController} testRecoveryKeyProvider={cloudTestRecoveryKeyProvider} testRecoveryKeySetter={cloudTestRecoveryKeySetter} testFixtureSeeder={cloudTestFixtureSeeder} onRestoreCompleted={refresh}/>}</ScrollView><View style={styles.tabBar} accessibilityRole="tablist">{mainTabs.map(([id,label,symbol])=><Pressable key={id} accessibilityRole="tab" accessibilityLabel={label} accessibilityState={{selected:currentTab===id}} onPress={()=>navigate(id)} style={[styles.tab,currentTab===id&&styles.tabSelected]}><UiIcon name={symbol} size={22} color={currentTab===id?styles.tabTextSelected.color:styles.tabIcon.color} accessibilityLabel={label}/><Text style={[styles.tabLabel,currentTab===id&&styles.tabTextSelected]}>{label}</Text></Pressable>)}</View></SafeAreaView>}
-export default function App(){return <ThemeProvider><AppContent/></ThemeProvider>;}
+export default function App(){return <SafeAreaProvider><ThemeProvider><AppContent/></ThemeProvider></SafeAreaProvider>;}

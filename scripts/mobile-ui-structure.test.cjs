@@ -189,6 +189,14 @@ test('mobile shell keeps form content above the native keyboard', () => {
   assert.match(app, /function KeyboardSafeScroll\(/);
 });
 
+test('mobile shell uses measured safe-area insets on every native platform', () => {
+  assert.match(app, /from 'react-native-safe-area-context'/);
+  assert.match(app, /SafeAreaProvider/);
+  assert.match(app, /useSafeAreaInsets\(\)/);
+  assert.match(app, /paddingTop:insets\.top/);
+  assert.match(app, /Math\.max\(insets\.bottom,12\)/);
+});
+
 test('hero supporting text uses the primary-surface contrast role', () => {
   assert.match(themeProvider, /heroEyebrow: \{ color: p\.onPrimary \}/);
   assert.match(themeProvider, /heroNote: \{ color: p\.onPrimary \}/);
