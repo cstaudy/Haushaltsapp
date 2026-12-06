@@ -1,22 +1,22 @@
 {
   "schema": "haushaltsapp.current-pwa-artifact.v1",
-  "generatedAt": "2026-12-06T16:05:02.815Z",
+  "generatedAt": "2026-12-06T16:13:22.925Z",
   "source": "mobile/dist actual Expo PWA",
-  "commit": "a375993",
-  "buildVersion": "fcc9fee96173821b",
+  "commit": "35b16c0",
+  "buildVersion": "78e1496f24c83569",
   "allowlistedAssetCount": 9,
   "runtimeVerified": true,
   "runtimeVerificationCommand": "node scripts/record-current-pwa-artifact.cjs",
   "files": [
     {
-      "file": "_expo/static/js/web/AppEntry-f20b80ab79017fa16437062ae56b60bd.js",
-      "bytes": 1045072,
-      "sha256": "24A7C6A18961369539C6DB0D0E74968A69D3EED843F8F24ACF6DA4305C824C8F"
+      "file": "_expo/static/js/web/AppEntry-71260f0fc208f122c8b474f9868e792f.js",
+      "bytes": 1046474,
+      "sha256": "CD316A2FEE0CA9085FE5BCE7BD625FA20101DEC028D496BC67BEADA81E5D3EAE"
     },
     {
-      "file": "_expo/static/js/web/worker-7387f32d27a49e5002f32ce359ee3526.js",
+      "file": "_expo/static/js/web/worker-eaab57203affb9fabb72f5e7f3ff2056.js",
       "bytes": 144692,
-      "sha256": "F86BFD6530FF5E663690C6B52D94F85010DC4C73C3E7D46CCFCE8F688ECA46C7"
+      "sha256": "28DC9BD384D383A1E9FCBBC0CCCE0B35095A56A74722EBE07794148F84BB41F9"
     },
     {
       "file": "apple-touch-icon.png",
@@ -36,7 +36,7 @@
     {
       "file": "index.html",
       "bytes": 1930,
-      "sha256": "4DD5766FB23E8F8BB0D171E6D6D37B91D0C5AFACCB198DE93C03926E45E9AEB8"
+      "sha256": "76EEB07EBE41D35E244D7DCCA3E0362244CDE22D257D186B41895685263A893F"
     },
     {
       "file": "manifest.webmanifest",
@@ -56,7 +56,7 @@
     {
       "file": "service-worker.js",
       "bytes": 1995,
-      "sha256": "6329846D8362122EEFB3292E6E681AA8C74725882585E783085B6951A116C97F"
+      "sha256": "F6E315473E4F5DA52654B25E57C62BD588BEBD6A531EACA4F53B8236753C7798"
     }
   ],
   "releaseScope": "local synthetic test artifact; no production signing or deployment",

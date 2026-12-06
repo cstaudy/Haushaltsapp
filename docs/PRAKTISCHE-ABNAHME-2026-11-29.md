@@ -153,3 +153,13 @@ Der aktuelle Nachweis praezisiert die historische Statuszeile oben:
   unbenannt, 0 Fokusfehler, 0 Browser-/JavaScriptfehler. Alle Nachweise sind
   an Quellcommit `a375993` gebunden und verwenden ausschließlich synthetische
   Fixtures.
+
+### Maßgeblicher aktueller Nachtrag 06.12.2026 – Tastatur- und Formularschutz
+
+- **FIX:** Die native App-Shell nutzt jetzt einen gemeinsamen
+  `KeyboardAvoidingView` für die Scrollflächen und hält die Eingaben beim
+  Öffnen der iOS-Tastatur erreichbar. Der bestehende Android-Resize-Pfad und
+  `keyboardShouldPersistTaps="handled"` bleiben erhalten.
+- **NACHWEIS:** Mobile-UI-Strukturtest **33/33 PASS**, Gesamtregression
+  **1089/1089 PASS**, PWA-Build `78e1496f24c83569`. Der manuelle iOS-
+  Tastaturlauf bleibt unter Windows ehrlich **NOT_RUN**.

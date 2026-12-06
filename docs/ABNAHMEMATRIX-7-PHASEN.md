@@ -1647,8 +1647,8 @@ Finanz-Performance-Test.
 
 | Bereich | Aktueller belastbarer Stand | Offene Grenze |
 |---|---|---|
-| Technische Regression und Sicherheit | `node scripts/run-full-regression.cjs` **1087/1087 PASS**, Syntaxprüfung PASS, Mobile-Audit **0 vulnerabilities**, Secret-Scan **0 Hochrisiko-Treffer**; 10.000-Buchungen-Performance-Test, Shared-Finance-Dokumentationskonsistenz, Pending-Delete-UI-Projektion, lokale Buchungs-Idempotenz, persistenter lokaler Erfassungsentwurf und Journal-Suche PASS | Kein bekannter reproduzierbarer Fehler im automatisierten Gate; harter nativer Prozessabbruch und iPhone-Abnahme bleiben offen |
-| Browser/PWA und visuelles Gate | Aktuelle echte Galerie **52/52 PASS**, am 06.12.2026 aus `mobile/dist` erzeugt; Artefaktmanifest an Quellcommit `1d5ac7f` und Build `eee19827a689ea23` gebunden; Accessibility **588 Controls, 0 unbenannt, 0 Fokusfehler, 0 Browser-/JavaScriptfehler**; PWA-Update/Quota-Nachweise vorhanden | Manuelle Screenreader- und reale iPhone-Abnahme bleiben offen |
+| Technische Regression und Sicherheit | `node scripts/run-full-regression.cjs` **1089/1089 PASS**, Syntaxprüfung PASS, Mobile-Audit **0 vulnerabilities**, Secret-Scan **0 Hochrisiko-Treffer**; 10.000-Buchungen-Performance-Test, Shared-Finance-Dokumentationskonsistenz, Pending-Delete-UI-Projektion, lokale Buchungs-Idempotenz, persistenter lokaler Erfassungsentwurf und Journal-Suche PASS | Kein bekannter reproduzierbarer Fehler im automatisierten Gate; harter nativer Prozessabbruch und iPhone-Abnahme bleiben offen |
+| Browser/PWA und visuelles Gate | Aktuelle echte Galerie **52/52 PASS**, am 06.12.2026 aus `mobile/dist` erzeugt; Artefaktmanifest an Quellcommit `35b16c0` und Build `78e1496f24c83569` gebunden; Accessibility **588 Controls, 0 unbenannt, 0 Fokusfehler, 0 Browser-/JavaScriptfehler**; PWA-Update/Quota-Nachweise vorhanden | Manuelle Screenreader- und reale iPhone-Abnahme bleiben offen |
 | Native Android | Debug-APK-Build über `scripts/build-android-debug-short-path.ps1` **PASS** (SHA-256 `E8A5188DACFA84C48269E94B85E8718828AF319DB48DEDEC13024D045780A465`); der optionale `-ResetCmakeCache`-Pfad ist recoverable abgesichert; gezielte frühere Teilnachweise PASS; der maßgebliche Retry vom 06.12. endete **0/3 PASS, 3 BLOCKED, 0 NOT_RUN**, weil beide gebooteten AVDs einen System-UI-ANR meldeten | Vollständiger sichtbarer Zwei-AVD-Lauf bleibt **BLOCKED**; `emulator-5554` und `emulator-5556` reproduzieren den Android-System-/Launcher-ANR. Keine Datenlöschung oder App-Zurücksetzung verwendet |
 | Fachfunktionen und Finanzlogik | Plan-/Ist-Trennung, Fälligkeitsanker, Rücklagen, Scope-Trennung, Dokument-Hashprüfung und Synchronisationsverträge automatisiert geprüft | Vollständiger praktischer Rundgang aller Unterseiten und Hardwarepfade bleibt teilweise offen |
 
@@ -1708,6 +1708,18 @@ Aufteilungs- und Transferempfehlungen.
    nicht simulieren: ohne autorisierten Schlüssel bleiben sie **NOT_RUN** bzw.
    außerhalb des Auftrags. Cloud-Default, Deployment und Produktivmigration
    bleiben deaktiviert bzw. ausgeschlossen.
+
+## Maßgeblicher aktueller Nachtrag 06.12.2026 – Tastatur- und Formularschutz
+
+- **FIX:** Die echte native App-Shell verwendet für alle Scrollflächen und
+  Startzustände einen gemeinsamen `KeyboardAvoidingView`. Unter iOS wird das
+  Verhalten `padding` mit einem kleinen Offset genutzt; Android behält den
+  nativen Resize-Pfad. `keyboardShouldPersistTaps="handled"` bleibt für
+  Formulare aktiv.
+- **NACHWEIS:** Der gezielte Mobile-UI-Strukturtest besteht mit **33/33 PASS**;
+  die zentrale Regression besteht mit **1089/1089 PASS**. Der Webexport bleibt
+  erfolgreich. Ein manueller iOS-Tastaturlauf ist unter Windows weiterhin
+  **NOT_RUN**.
 
 ## Maßgeblicher aktueller Nachtrag 06.12.2026 – Kreditdetailseite und Produktnachweis
 
