@@ -308,12 +308,15 @@ export async function saveExpenseWithReceipt({householdId,merchantId,amountCents
 
 
 // Buchungsjournal: Stornierte Buchungen bleiben nachvollziehbar, zählen aber nicht in Berichten.
-export async function listBookingJournal(householdId,limit=100,financeScope='private',ownerUserKey='local-device'){
+export async function listBookingJournal(householdId,limit=100,financeScope='private',ownerUserKey='local-device',query='',kind='all'){
  if(!Number.isInteger(limit)||limit<1||limit>500)throw Error('Ungültige Anzahl');
   if(!validFinanceScope(financeScope)||!validFinanceOwner(ownerUserKey))throw Error('Buchungsbereich ungültig');
  const db=await ensureDocumentsTable();
+  if(typeof query!=='string'||query.length>100||!['all','income','expense','void'].includes(kind))throw Error('Journalfilter ungültig');
   const filter=scopedAccountWhere(financeScope,ownerUserKey);
-  return db.getAllAsync(`SELECT e.id,e.kind,e.amount_cents,e.booked_on,e.description,e.finance_scope,e.owner_user_key,m.name merchant_name,COALESCE((SELECT GROUP_CONCAT(c.name, ', ') FROM allocations a JOIN categories c ON c.id=a.category_id WHERE a.entry_id=e.id),'') category_names,(SELECT COUNT(*) FROM local_documents d WHERE d.entry_id=e.id AND d.household_id=e.household_id) receipt_count FROM entries e LEFT JOIN merchants m ON m.id=e.merchant_id WHERE e.household_id=? AND ${filter.sql} ORDER BY e.booked_on DESC,e.id DESC LIMIT ?`,householdId,...filter.args,limit);
+  const search=query.trim(),pattern=`%${search}%`,kindSql=kind==='all'?'':kind==='void'?" AND e.kind LIKE 'void_%'":' AND e.kind=?',searchSql=search?" AND (COALESCE(e.description,'') LIKE ? COLLATE NOCASE OR COALESCE(m.name,'') LIKE ? COLLATE NOCASE OR EXISTS (SELECT 1 FROM allocations ax JOIN categories cx ON cx.id=ax.category_id WHERE ax.entry_id=e.id AND cx.name LIKE ? COLLATE NOCASE))":'';
+  const kindArgs=kind==='all'||kind==='void'?[]:[kind],searchArgs=search?[pattern,pattern,pattern]:[];
+  return db.getAllAsync(`SELECT e.id,e.kind,e.amount_cents,e.booked_on,e.description,e.finance_scope,e.owner_user_key,m.name merchant_name,COALESCE((SELECT GROUP_CONCAT(c.name, ', ') FROM allocations a JOIN categories c ON c.id=a.category_id WHERE a.entry_id=e.id),'') category_names,(SELECT COUNT(*) FROM local_documents d WHERE d.entry_id=e.id AND d.household_id=e.household_id) receipt_count FROM entries e LEFT JOIN merchants m ON m.id=e.merchant_id WHERE e.household_id=? AND ${filter.sql}${kindSql}${searchSql} ORDER BY e.booked_on DESC,e.id DESC LIMIT ?`,householdId,...filter.args,...kindArgs,...searchArgs,limit);
 }
 export async function voidBooking(householdId,entryId,financeScope='private',ownerUserKey='local-device'){
   if(!validFinanceScope(financeScope)||!validFinanceOwner(ownerUserKey))throw Error('Buchungsbereich ungültig');
