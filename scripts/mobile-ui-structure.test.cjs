@@ -374,6 +374,18 @@ test('savings goals enforce scope for goals, deposits and reversals', () => {
   assert.match(database, /export async function reverseSavingsDeposit\(householdId,depositId,financeScope='private',ownerUserKey='local-device'\)/);
 });
 
+test('categories expose explicit fail-closed deletion', () => {
+  const database = fs.readFileSync(path.join(__dirname, '../mobile/src/database.js'), 'utf8');
+  assert.match(app, /deleteCategory\(category\.id\)/);
+  assert.match(app, /confirmCategoryRemoval/);
+  assert.match(app, /Kategorien verwalten/);
+  assert.match(database, /export async function deleteCategory\(id\)/);
+  assert.match(database, /Kategorie hat Unterkategorien/);
+  assert.match(database, /Kategorie ist Buchungen zugeordnet/);
+  assert.match(database, /Kategorie wird in Budgets verwendet/);
+  assert.match(database, /Kategorie wird in Kostenplänen verwendet/);
+});
+
 test('bookings, budgets and documents persist and enforce finance scope', () => {
   const database = fs.readFileSync(path.join(__dirname, '../mobile/src/database.js'), 'utf8');
   assert.match(app, /saveIncome\(\{householdId:household,amountCents:cents,date:entryDate,description,operationKey,financeScope,ownerUserKey:financeOwnerKey\}\)/);

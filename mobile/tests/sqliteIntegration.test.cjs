@@ -35,9 +35,23 @@ test('SQLite: posting validation, rollback, journal void and account guard',asyn
  const householdId=(await adapter.getFirstAsync('SELECT id FROM households LIMIT 1')).id;
  const categoryId=(await adapter.getFirstAsync('SELECT id FROM categories LIMIT 1')).id;
  const date=new Date().toISOString().slice(0,10);
+ const removableCategory=await db.addCategory('Temporäre Testkategorie');
+ await db.deleteCategory(removableCategory.lastInsertRowId);
+ assert.equal(await adapter.getFirstAsync('SELECT id FROM categories WHERE id=?',removableCategory.lastInsertRowId),null);
+ const parentCategory=await db.addCategory('Test-Hauptkategorie');
+ const childCategory=await db.addCategory('Test-Unterkategorie',parentCategory.lastInsertRowId);
+ await assert.rejects(db.deleteCategory(parentCategory.lastInsertRowId),/Unterkategorien/);
+ await db.deleteCategory(childCategory.lastInsertRowId);
+ await db.deleteCategory(parentCategory.lastInsertRowId);
+ const planCategory=await db.addCategory('Test-Kostenplan');
+ const planRow=await db.addRecurringCost(householdId,'Test-Kostenplan',1000,1,planCategory.lastInsertRowId,date);
+ await assert.rejects(db.deleteCategory(planCategory.lastInsertRowId),/Kostenplänen/);
+ await db.deleteRecurringCost(householdId,planRow.lastInsertRowId);
+ await db.deleteCategory(planCategory.lastInsertRowId);
  const budgetRowCountBefore=(await adapter.getFirstAsync('SELECT COUNT(*) count FROM budgets')).count;
  await db.upsertBudget({householdId,categoryId,period:'month',amountCents:0});
  assert.equal((await adapter.getFirstAsync('SELECT amount_cents FROM budgets WHERE household_id=? AND category_id=? AND period=?',householdId,categoryId,'month')).amount_cents,0);
+ await assert.rejects(db.deleteCategory(categoryId),/(Buchungen|Budgets)/);
  for(const invalid of [
   {householdId:0,categoryId,period:'month',amountCents:100},
   {householdId:'1',categoryId,period:'month',amountCents:100},
