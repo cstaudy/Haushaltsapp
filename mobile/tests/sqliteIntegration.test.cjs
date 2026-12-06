@@ -74,6 +74,9 @@ test('SQLite: posting validation, rollback, journal void and account guard',asyn
  await assert.rejects(db.saveExpense({householdId:'1',amountCents:100,date,allocations:[{categoryId,amountCents:100}]}),/Haushalt/);
  await assert.rejects(db.saveExpense({householdId,amountCents:100,date,allocations:[{categoryId:999999,amountCents:100}]}),/Kategorie nicht gefunden/);
  await assert.rejects(db.saveIncome({householdId,amountCents:100,date:'2026-02-30'}));
+ await assert.rejects(db.saveIncome({householdId:999999,amountCents:100,date}),/Haushalt nicht gefunden/);
+ await assert.rejects(db.saveExpense({householdId:999999,amountCents:100,date,allocations:[{categoryId,amountCents:100}]}),/Haushalt nicht gefunden/);
+ await assert.rejects(db.saveExpenseWithReceipt({householdId:999999,amountCents:100,date,allocations:[{categoryId,amountCents:100}],receipt:{name:'orphan.png',mimeType:'image/png',relativePath:'orphan_receipt.png'}}),/Haushalt nicht gefunden/);
  await db.saveIncome({householdId,amountCents:12000,date,description:'Testlohn'});
  assert.equal((await adapter.getFirstAsync("SELECT COUNT(*) count FROM entries WHERE kind='income'")).count,1);
   const incomeOperationKey='sqlite_income_idempotency_01';

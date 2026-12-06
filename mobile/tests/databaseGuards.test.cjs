@@ -47,6 +47,7 @@ test('standalone postings bind the operation key to the same transaction',()=>{
   assert.match(fn,/existingOperation\(tx,/);
   assert.match(fn,/recordOperation\(tx,/);
   assert.match(fn,/withLocalTransaction\(db,async tx=>/);
+  assert.match(fn,/assertHouseholdExists\(tx,householdId\)/);
  }
 });
 test('booking recovery drafts persist only bounded, explicit local metadata',()=>{

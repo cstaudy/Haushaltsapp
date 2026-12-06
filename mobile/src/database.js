@@ -80,6 +80,7 @@ export async function saveIncome({householdId,amountCents,date,description,opera
  const db=await getDb();if(operationKey)await ensureIdempotencyTable();
  const signature=bookingSignature(['income',amountCents,date,description||'',financeScope,ownerUserKey]);let entryId;
  await withLocalTransaction(db,async tx=>{
+  await assertHouseholdExists(tx,householdId);
   if(operationKey){const existing=await existingOperation(tx,householdId,'income',operationKey,signature);if(existing!==null){entryId=existing;return}}
   const result=await tx.runAsync("INSERT INTO entries(household_id,kind,amount_cents,booked_on,description,finance_scope,owner_user_key) VALUES(?,'income',?,?,?, ?,?)",householdId,amountCents,date,description||'',financeScope,ownerUserKey);entryId=result.lastInsertRowId;
   if(operationKey)await recordOperation(tx,householdId,'income',operationKey,signature,entryId);
@@ -93,6 +94,7 @@ export async function saveExpense({householdId,merchantId,amountCents,date,descr
  const db=await getDb();if(operationKey)await ensureIdempotencyTable();
  const signature=bookingSignature(['expense',merchantId||null,amountCents,date,description||'',allocations.map(a=>[a.categoryId,a.amountCents]),financeScope,ownerUserKey]);let entryId;
  await withLocalTransaction(db,async tx=>{
+  await assertHouseholdExists(tx,householdId);
   if(operationKey){const existing=await existingOperation(tx,householdId,'expense',operationKey,signature);if(existing!==null){entryId=existing;return}}
   await assertCategoryReferences(tx,allocations.map(a=>a.categoryId));
   const result=await tx.runAsync("INSERT INTO entries(household_id,kind,merchant_id,amount_cents,booked_on,description,finance_scope,owner_user_key) VALUES(?,'expense',?,?,?,?,?,?)",householdId,merchantId||null,amountCents,date,description||'',financeScope,ownerUserKey);entryId=result.lastInsertRowId;
@@ -309,6 +311,7 @@ export async function saveExpenseWithReceipt({householdId,merchantId,amountCents
   const db=await ensureDocumentsTable();if(operationKey)await ensureIdempotencyTable();
   const signature=bookingSignature(['expense_receipt',merchantId||null,amountCents,date,description||'',allocations.map(a=>[a.categoryId,a.amountCents]),receipt.name.trim(),receipt.mimeType,receipt.relativePath,receipt.sha256||null,financeScope,ownerUserKey]);let entryId;
   await withLocalTransaction(db,async tx=>{
+    await assertHouseholdExists(tx,householdId);
     if(operationKey){const existing=await existingOperation(tx,householdId,'expense_receipt',operationKey,signature);if(existing!==null){entryId=existing;return}}
     await assertCategoryReferences(tx,allocations.map(a=>a.categoryId));
     const result=await tx.runAsync("INSERT INTO entries(household_id,kind,merchant_id,amount_cents,booked_on,description,finance_scope,owner_user_key) VALUES(?,'expense',?,?,?,?,?,?)",householdId,merchantId||null,amountCents,date,description||'',financeScope,ownerUserKey);entryId=result.lastInsertRowId;
