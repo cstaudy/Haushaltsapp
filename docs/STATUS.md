@@ -137,7 +137,7 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
 ## Aktueller Nachtrag 05.12.2026 – Vordergrundprüfung, Performance und Android-ANR
 
 - **PASS:** Der aktuelle Branch besteht mit
-  `node scripts/run-full-regression.cjs` **1081/1081**; Mobile-Audit und
+  `node scripts/run-full-regression.cjs` **1082/1082**; Mobile-Audit und
   Secret-Scan melden **0 vulnerabilities** bzw. **0 Hochrisiko-Treffer**.
 - **PASS:** `scripts/finance-performance.test.cjs` prüft die
   Finanzzusammenfassung mit 10.000 synthetischen Buchungen und 250 Konten
@@ -172,3 +172,15 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
   Das Skript hebt den Alias im `finally` wieder auf; AVD-/App-Daten werden
   nicht gelöscht. Für alte generierte `.cxx`-Metadaten gibt es nur den
   ausdrücklichen recoverable Schalter `-ResetCmakeCache`.
+
+## Aktueller Native-Retry 05.12.2026
+
+- **BLOCKED/NOT_RUN:** Der aktuelle isolierte Retry mit
+  `NATIVE_UI_ISOLATED_SCENARIOS=concurrent-conflict,shared-account-permission,offline-replay`
+  endete mit **0/3 PASS, 1 BLOCKED, 2 NOT_RUN**. Der Konfliktlauf wurde
+  fail-closed wegen `emulator-5556: Android-System/Launcher meldet ANR`;
+  die beiden übrigen Läufe erreichten den 120-s-Timeout.
+- **SICHERHEIT:** Der Runner meldete `persistentDataTouched=false` und
+  `appDataReset=false`; es wurden keine Wipes, `pm clear`-Aufrufe oder
+  Datenbanklöschungen verwendet. Die gezielten früheren Teilnachweise bleiben
+  als historische PASS-Nachweise getrennt vom aktuellen Retry bestehen.

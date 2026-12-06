@@ -1210,7 +1210,7 @@ npm Audit **0 vulnerabilities** und Secret-Pattern-Scan **0 Hochrisiko-Treffer**
 ## Aktueller Nachtrag 05.12.2026 – Native-Harness und Emulatorgrenze
 
 - **PASS:** Der aktuelle Branch bestand den zentralen Lauf mit
-  **1081/1081 PASS**. Syntaxprüfung, gezielte Native-Strukturtests,
+  **1082/1082 PASS**. Syntaxprüfung, gezielte Native-Strukturtests,
   Mobile-Audit (**0 vulnerabilities**) und Secret-Pattern-Scan (**0
   Hochrisiko-Treffer**) sind ebenfalls PASS.
 - **PASS:** Der neue synthetische Performance-Test verarbeitet 10.000
@@ -1254,3 +1254,12 @@ npm Audit **0 vulnerabilities** und Secret-Pattern-Scan **0 Hochrisiko-Treffer**
   AVD-, App- und Datenbankdaten wurden nicht gelöscht. Alte generierte
   `.cxx`-Metadaten werden nur mit dem ausdrücklichen recoverable Schalter
   `-ResetCmakeCache` verschoben.
+
+## Aktueller Native-Retry 05.12.2026
+
+- **BLOCKED/NOT_RUN:** Der isolierte Retry mit drei synthetischen Szenarien
+  endete mit **0/3 PASS, 1 BLOCKED, 2 NOT_RUN**. `concurrent-conflict` wurde
+  wegen des Android-System-/Launcher-ANR auf `emulator-5556` blockiert;
+  `shared-account-permission` und `offline-replay` liefen in den 120-s-Timeout.
+- **SICHERHEIT:** `persistentDataTouched=false` und `appDataReset=false`;
+  keine Wipes, `pm clear`-Aufrufe oder Datenbanklöschungen.

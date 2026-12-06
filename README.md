@@ -122,7 +122,7 @@ Die weitere Entwicklung folgt dem vollständigen [7-Phasen-Masterplan](docs/MAST
 
 - Der aktuelle Produkt-/Harnessstand ist auf
   `integration/complete-haushaltsapp-consolidation` geprüft.
-- `node scripts/run-full-regression.cjs` besteht mit **1081/1081 PASS**;
+- `node scripts/run-full-regression.cjs` besteht mit **1082/1082 PASS**;
   Mobile-Audit meldet **0 vulnerabilities**, der Secret-Scan **0
   Hochrisiko-Treffer**.
 - `scripts/finance-performance.test.cjs` belastet die Finanzzusammenfassung
