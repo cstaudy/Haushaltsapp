@@ -146,3 +146,8 @@ test('household-scoped planning and account reads require an existing household'
  for(const name of ['listFinancialAccounts','listLoans','listAccountTransfers','listBalanceAdjustments','listPets','listVehiclePlans','listFamilyPlans','listFutureScenarios','listPlanningEntries'])assert.match(body(name),/assertHouseholdExists\(/);
 });
 
+test('reports, savings and document reads require an existing household',()=>{
+ assert.match(source,/async function getPeriodReportForScopeSecure\([\s\S]*?await assertHouseholdExists\(db,householdId\)/);
+ for(const name of ['listSavingsGoals','listSavingsDeposits','listAllSavingsDeposits','listLocalDocuments','listReceiptExpenses','listBookingJournal','listAccountBookingLinks'])assert.match(body(name),/assertHouseholdExists\(/);
+});
+
