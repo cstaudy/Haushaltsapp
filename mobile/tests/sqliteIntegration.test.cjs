@@ -151,6 +151,9 @@ test('SQLite: posting validation, rollback, journal void and account guard',asyn
   await db.updateLoan(householdId,scopedLoan.lastInsertRowId,'Privater Kredit neu',49000,2500,15,date,'private','user-a');
   await assert.rejects(db.updateLoan(householdId,scopedLoan.lastInsertRowId,'Fremder Versuch',48000,2500,15,date,'private','user-b'),/Kredit nicht gefunden/);
   await assert.rejects(db.saveLoanDetails(householdId,scopedLoan.lastInsertRowId,24,3.5,date,'2026-12-15','private','user-b'),/Kredit nicht gefunden/);
+  await assert.rejects(db.deleteLoan(householdId,scopedLoan.lastInsertRowId,'private','user-b'),/Kredit nicht gefunden/);
+  await db.deleteLoan(householdId,scopedLoan.lastInsertRowId,'private','user-a');
+  assert.equal((await db.listLoans(householdId,'private','user-a')).some(row=>row.id===scopedLoan.lastInsertRowId),false);
  for(const args of [[0,'UngÃ¼ltig',100,date,''],['1','UngÃ¼ltig',100,date,''],[999999,'UngÃ¼ltig',100,date,''],[householdId,'UngÃ¼ltig',100,'2026-02-30',''],[householdId,'UngÃ¼ltig',Number.MAX_SAFE_INTEGER+1,date,'']]) await assert.rejects(db.addFinancialAccount(...args));
   assert.equal((await adapter.getFirstAsync('SELECT COUNT(*) count FROM financial_accounts')).count,accountCountBefore+2);
  for(const args of [['1',account.lastInsertRowId,51000,date],[householdId,'1',51000,date],[0,account.lastInsertRowId,51000,date],[householdId,999999,51000,date]]) await assert.rejects(db.reconcileAccountBalance(...args),/Kontostand|Konto|Haushalt/);
