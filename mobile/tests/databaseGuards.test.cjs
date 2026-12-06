@@ -142,3 +142,7 @@ test('recurring plan reads require an existing household',()=>{
  for(const name of ['listRecurringCosts','listRecurringPlans'])assert.match(body(name),/assertHouseholdExists\(/);
 });
 
+test('household-scoped planning and account reads require an existing household',()=>{
+ for(const name of ['listFinancialAccounts','listLoans','listAccountTransfers','listBalanceAdjustments','listPets','listVehiclePlans','listFamilyPlans','listFutureScenarios','listPlanningEntries'])assert.match(body(name),/assertHouseholdExists\(/);
+});
+

@@ -256,6 +256,15 @@ test('SQLite: posting validation, rollback, journal void and account guard',asyn
  await assert.rejects(db.deleteShoppingItem(999999,shoppingId),/Haushalt nicht gefunden/);
  await assert.rejects(db.listRecurringCosts(999999,'private','local-device'),/Haushalt nicht gefunden/);
  await assert.rejects(db.listRecurringPlans(999999,'private','local-device'),/Haushalt nicht gefunden/);
+ await assert.rejects(db.listFinancialAccounts(999999,'private','local-device'),/Haushalt nicht gefunden/);
+ await assert.rejects(db.listLoans(999999,'private','local-device'),/Haushalt nicht gefunden/);
+ await assert.rejects(db.listAccountTransfers(999999,'private','local-device'),/Haushalt nicht gefunden/);
+ await assert.rejects(db.listBalanceAdjustments(999999,'private','local-device'),/Haushalt nicht gefunden/);
+ await assert.rejects(db.listPets(999999,'private','local-device'),/Haushalt nicht gefunden/);
+ await assert.rejects(db.listVehiclePlans(999999,'private','local-device'),/Haushalt nicht gefunden/);
+ await assert.rejects(db.listFamilyPlans(999999,'private','local-device'),/Haushalt nicht gefunden/);
+ await assert.rejects(db.listFutureScenarios(999999,'private','local-device'),/Haushalt nicht gefunden/);
+ await assert.rejects(db.listPlanningEntries(999999,'private','local-device'),/Haushalt nicht gefunden/);
  await assert.rejects(db.addShoppingItem(householdId,{name:'',quantity:'',estimatedCents:0}));
  await assert.rejects(db.toggleShoppingItem(householdId,shoppingId,'yes'));
  await db.deleteShoppingItem(householdId,shoppingId);
