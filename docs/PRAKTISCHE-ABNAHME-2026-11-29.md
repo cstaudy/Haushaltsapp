@@ -92,6 +92,28 @@ Der aktuelle Nachweis praezisiert die historische Statuszeile oben:
 
 ## Nachtrag 29.11.2026
 
+## Massgeblicher aktueller Nachtrag 06.12.2026 - Kreditentwicklung
+
+- **PASS:** `forecastLoanRepayment()` trennt Restschuld, monatliche Zinsen,
+  Tilgung und Gesamtzins in ganzzahligen Centbeträgen. Eine Rate, die die
+  monatlichen Zinsen nicht deckt, wird fail-closed abgewiesen. Laufzeiten sind
+  auf 1 bis 600 Monate begrenzt; eine kürzere Laufzeit bleibt ausdrücklich als
+  nicht vollständig getilgte Prognose sichtbar.
+- **PASS:** Die echte Startseite zeigt bei vorhandenen Krediten eine Karte
+  „Kreditentwicklung“ mit Restschuld, voraussichtlichem Tilgungsende bzw.
+  verbleibender Restschuld und geschätzten Zinskosten. Fehlen Laufzeit oder
+  Zinssatz, wird keine scheinpräzise Prognose angezeigt.
+- **PASS:** Die Fachprüfung `mobile/src/phase4Planning.test.mjs` besteht 9/9;
+  die zentrale Regression besteht nach der Änderung mit **1087/1087 PASS**.
+  Der aktuelle PWA-Export ist Build `3055c94ab7164cb5`; die erneuerte echte
+  Galerie enthält 52/52 synthetische Aufnahmen, 0 Dialoge und 0 Browserfehler
+  und ist an Commit `9f437c3` gebunden. Accessibility bleibt bei 578 Controls,
+  0 unbenannten Controls, 0 Fokusfehlern und 0 Browser-/JavaScriptfehlern.
+- **ABGRENZUNG:** Das ist eine lokale Prognose und keine automatische
+  Bank-/Vertragsabrechnung. Vollständige Zwei-AVD-UI-Sequenzen, iOS,
+  manuelle Screenreader-, Kamera- und Audioabnahme sowie geschützte
+  Release-Signierung bleiben wie zuvor BLOCKED bzw. NOT_RUN.
+
 - **PASS:** Gesamtregression 979/979, neue Planungsfachtests 8/8, Browser-Praxistest 2/2, Backend- und Mobile-Audit jeweils 0 vulnerabilities, Expo Doctor 20/20.
 - **PASS:** `node scripts/run-two-user-isolated-test.cjs` besteht 11/11 in einer neuen Loopback-/In-Memory-Umgebung. Ein nicht isolierter Aufruf gegen den bereits verwendeten AVD-Server wurde als Altbestandsfehler erkannt und durch einen expliziten Isolation-Gate aus dem gültigen Nachweis entfernt.
 - **PASS:** 27 reale Galerieaufnahmen (20 Browser, 7 Android) und der Design-/UX-Befund wurden aktualisiert. Alle Aufnahmen verwenden synthetische Daten; Dunkelmodus ist im vorhandenen Produktstand nicht verfügbar.

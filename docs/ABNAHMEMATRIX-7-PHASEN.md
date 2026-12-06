@@ -1666,6 +1666,29 @@ Aufteilungs- und Transferempfehlungen.
 - **ABGRENZUNG:** Das ist kein nativer Android-Crashnachweis. Der harte
   native Prozessabbruch, iOS und echte Hardware bleiben separat **NOT_RUN**.
 
+## Maßgeblicher aktueller Nachtrag 06.12.2026 - Kreditentwicklung
+
+- **PASS:** `forecastLoanRepayment()` in `mobile/src/phase4Planning.mjs`
+  berechnet die Kreditentwicklung centgenau mit monatlicher Zins-/Tilgungs-
+  trennung, begrenzter Laufzeit und fail-closed-Verhalten bei einer Rate, die
+  die Zinsen nicht deckt. Die Fachtests decken vollständige Tilgung,
+  laufzeitbegrenzte Restschuld und den Zinsfehler ab.
+- **PASS:** `mobile/src/HomeOverview.js` zeigt die Entwicklung für bis zu drei
+  sichtbare Kredite auf der echten Startseite. Fehlende Vertragsdaten werden
+  verständlich benannt; es wird keine automatische Buchung und keine
+  Bankverbindung behauptet.
+- **NACHWEIS:** `mobile/src/phase4Planning.test.mjs` **9/9 PASS**;
+  `node scripts/run-full-regression.cjs` **1087/1087 PASS**;
+  `npm.cmd --prefix mobile run pwa:build` **PASS** mit Build
+  `3055c94ab7164cb5`; aktuelle Galerie **52/52 PASS**, Accessibility
+  **578 Controls / 0 unbenannt / 0 Fokusfehler / 0 Browserfehler**, PWA-
+  Artefaktmanifest hashkonsistent mit Commit `9f437c3`.
+- **OFFEN:** Vollständige praktische Rundgänge, native Zwei-AVD-Konflikt-/
+  Lösch-/Rechteentzug-/Trennungssequenzen, iOS/Apple, manuelle
+  Screenreader-/Kamera-/Audioabnahme und geschützte Release-Signierung bleiben
+  wegen der dokumentierten Plattformgrenzen offen. Die Prognose ist kein
+  Ersatz für Vertrags- oder Bankdaten.
+
 ### Priorisierte offene Arbeitspakete
 
 1. Nach einer externen Stabilisierung oder Bereitstellung eines responsiven
