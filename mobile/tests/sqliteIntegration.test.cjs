@@ -246,6 +246,13 @@ test('SQLite: posting validation, rollback, journal void and account guard',asyn
   assert.equal((await db.listAllSavingsDeposits(householdId,'private','user-b')).some(item=>item.id===savingsDeposit),false);
   await assert.rejects(db.addSavingsDeposit(householdId,savings.lastInsertRowId,500,date,'sqlite_savings_02','private','user-b'),/Sparziel nicht gefunden/);
   await assert.rejects(db.reverseSavingsDeposit(householdId,savingsDeposit,'private','user-b'),/Einzahlung nicht gefunden/);
+  await db.updateSavingsGoal(householdId,savings.lastInsertRowId,'Private Rücklage aktualisiert',120000,15000,6000,'2028-01-31','private','user-a');
+  assert.equal((await db.listSavingsGoals(householdId,'private','user-a')).find(item=>item.id===savings.lastInsertRowId).name,'Private Rücklage aktualisiert');
+  await assert.rejects(db.updateSavingsGoal(householdId,savings.lastInsertRowId,'Fremder Versuch',1,0,0,null,'private','user-b'),/Sparziel nicht gefunden/);
+  await assert.rejects(db.deleteSavingsGoal(householdId,savings.lastInsertRowId,'private','user-a'),/Einzahlungen/);
+  await db.reverseSavingsDeposit(householdId,savingsDeposit,'private','user-a');
+  await db.deleteSavingsGoal(householdId,savings.lastInsertRowId,'private','user-a');
+  assert.equal((await db.listSavingsGoals(householdId,'private','user-a')).some(item=>item.id===savings.lastInsertRowId),false);
   await db.saveIncome({householdId,amountCents:13000,date,description:'Private Nutzerlohn',financeScope:'private',ownerUserKey:'user-a'});
   await db.saveExpense({householdId,amountCents:1100,date,description:'Private Nutzerausgabe',allocations:[{categoryId,amountCents:1100}],financeScope:'private',ownerUserKey:'user-a'});
   assert.equal((await db.listPlanningEntries(householdId,'private','user-a')).filter(row=>row.description?.startsWith('Private Nutzer')).length,2);

@@ -354,9 +354,14 @@ test('savings goals enforce scope for goals, deposits and reversals', () => {
   const database = fs.readFileSync(path.join(__dirname, '../mobile/src/database.js'), 'utf8');
   assert.match(app, /listSavingsGoals\(household,financeScope,financeOwnerKey\)/);
   assert.match(app, /createSavingsGoalWithTargetDate\(household,savingsName,[\s\S]*financeScope,financeOwnerKey\)/);
+  assert.match(app, /updateSavingsGoal\(household,editingSavingsGoal,[\s\S]*financeScope,financeOwnerKey\)/);
+  assert.match(app, /deleteSavingsGoal\(household,goal\.id,financeScope,financeOwnerKey\)/);
   assert.match(app, /addSavingsDeposit\(household,savingsSelected,cents,today,savingsTransferRef\.current\.key,financeScope,financeOwnerKey\)/);
   assert.match(app, /reverseSavingsDeposit\(household,item\.id,financeScope,financeOwnerKey\)/);
   assert.match(database, /export async function listSavingsGoals\(householdId,financeScope='private',ownerUserKey='local-device'\)/);
+  assert.match(database, /export async function updateSavingsGoal\(householdId,goalId,name,targetCents,openingCents,monthlyPlanCents,targetDate=null,financeScope='private',ownerUserKey='local-device'\)/);
+  assert.match(database, /export async function deleteSavingsGoal\(householdId,goalId,financeScope='private',ownerUserKey='local-device'\)/);
+  assert.match(database, /Sparziel enthält noch Einzahlungen/);
   assert.match(database, /export async function addSavingsDeposit\(householdId,goalId,amountCents,bookedOn,operationKey=null,financeScope='private',ownerUserKey='local-device'\)/);
   assert.match(database, /export async function reverseSavingsDeposit\(householdId,depositId,financeScope='private',ownerUserKey='local-device'\)/);
 });
