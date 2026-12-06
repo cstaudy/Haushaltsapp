@@ -164,3 +164,14 @@ Der aktuelle Nachweis praezisiert die historische Statuszeile oben:
   **1090/1090 PASS**, PWA-Build `afb3ae6318fc7387`. Galerie, Accessibility und
   Artefakt sind an Quellcommit `fed9243` gebunden; der manuelle iOS-Lauf bleibt
   unter Windows ehrlich **NOT_RUN**.
+
+### Maßgeblicher aktueller Nachtrag 06.12.2026 – Gemeinsamer Plan-Existenzguard
+
+- **FIX:** Der gemeinsame Plan prüft vor Lesen, Schreiben und Löschen die
+  Existenz des Haushalts. Nicht existente IDs werden mit `Haushalt nicht
+  gefunden` abgewiesen; dadurch entstehen keine verwaisten gemeinsamen
+  Beitrags- oder Budgetzeilen.
+- **NACHWEIS:** Gezielte SQLite-/Guard-Prüfung **15/15 PASS** und zentrale
+  Regression **1095/1095 PASS**. Der gültige synthetische Planpfad bleibt
+  nutzbar; kein Cloud-Default, keine Produktivmigration und keine automatische
+  Löschung wurden aktiviert.
