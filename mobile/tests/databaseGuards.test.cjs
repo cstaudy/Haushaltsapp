@@ -134,3 +134,7 @@ test('detail settings require an existing household and known value',()=>{
  assert.match(body('setDetailLevel'),/Darstellungsstufe ungültig/);
 });
 
+test('shopping list operations require an existing household',()=>{
+ for(const name of ['listShoppingItems','addShoppingItem','toggleShoppingItem','deleteShoppingItem'])assert.match(body(name),/assertHouseholdExists\(/);
+});
+

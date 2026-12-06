@@ -250,6 +250,10 @@ test('SQLite: posting validation, rollback, journal void and account guard',asyn
  assert.equal((await db.listShoppingItems(householdId)).find(item=>item.id===shoppingId).purchased,0);
  await db.toggleShoppingItem(householdId,shoppingId,true);
  assert.equal((await db.listShoppingItems(householdId)).find(item=>item.id===shoppingId).purchased,1);
+ await assert.rejects(db.listShoppingItems(999999),/Haushalt nicht gefunden/);
+ await assert.rejects(db.addShoppingItem(999999,{name:'Verwaister Artikel'}),/Haushalt nicht gefunden/);
+ await assert.rejects(db.toggleShoppingItem(999999,shoppingId,false),/Haushalt nicht gefunden/);
+ await assert.rejects(db.deleteShoppingItem(999999,shoppingId),/Haushalt nicht gefunden/);
  await assert.rejects(db.addShoppingItem(householdId,{name:'',quantity:'',estimatedCents:0}));
  await assert.rejects(db.toggleShoppingItem(householdId,shoppingId,'yes'));
  await db.deleteShoppingItem(householdId,shoppingId);
