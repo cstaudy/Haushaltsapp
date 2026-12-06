@@ -1647,7 +1647,7 @@ Finanz-Performance-Test.
 
 | Bereich | Aktueller belastbarer Stand | Offene Grenze |
 |---|---|---|
-| Technische Regression und Sicherheit | `node scripts/run-full-regression.cjs` **1084/1084 PASS**, Syntaxprüfung PASS, Mobile-Audit **0 vulnerabilities**, Secret-Scan **0 Hochrisiko-Treffer**; 10.000-Buchungen-Performance-Test, Shared-Finance-Dokumentationskonsistenz, Pending-Delete-UI-Projektion, lokale Buchungs-Idempotenz und persistenter lokaler Erfassungsentwurf PASS | Kein bekannter reproduzierbarer Fehler im automatisierten Gate; harter nativer Prozessabbruch und iPhone-Abnahme bleiben offen |
+| Technische Regression und Sicherheit | `node scripts/run-full-regression.cjs` **1085/1085 PASS**, Syntaxprüfung PASS, Mobile-Audit **0 vulnerabilities**, Secret-Scan **0 Hochrisiko-Treffer**; 10.000-Buchungen-Performance-Test, Shared-Finance-Dokumentationskonsistenz, Pending-Delete-UI-Projektion, lokale Buchungs-Idempotenz und persistenter lokaler Erfassungsentwurf PASS | Kein bekannter reproduzierbarer Fehler im automatisierten Gate; harter nativer Prozessabbruch und iPhone-Abnahme bleiben offen |
 | Browser/PWA und visuelles Gate | Aktuelle echte Galerie **52/52 PASS**, am 06.12.2026 aus `mobile/dist` erzeugt und an `99bc00b` gebunden; Accessibility **573 Controls, 0 unbenannt, 0 Fokusfehler, 0 Browser-/JavaScriptfehler**; PWA-Update/Quota-Nachweise vorhanden | Manuelle Screenreader- und reale iPhone-Abnahme bleiben offen |
 | Native Android | Debug-APK-Build über `scripts/build-android-debug-short-path.ps1` **PASS** (SHA-256 `E8A5188DACFA84C48269E94B85E8718828AF319DB48DEDEC13024D045780A465`); der optionale `-ResetCmakeCache`-Pfad ist recoverable abgesichert; gezielte frühere Teilnachweise PASS; der maßgebliche Retry vom 06.12. endete **0/3 PASS, 3 BLOCKED, 0 NOT_RUN**, weil beide gebooteten AVDs einen System-UI-ANR meldeten | Vollständiger sichtbarer Zwei-AVD-Lauf bleibt **BLOCKED**; `emulator-5554` und `emulator-5556` reproduzieren den Android-System-/Launcher-ANR. Keine Datenlöschung oder App-Zurücksetzung verwendet |
 | Fachfunktionen und Finanzlogik | Plan-/Ist-Trennung, Fälligkeitsanker, Rücklagen, Scope-Trennung, Dokument-Hashprüfung und Synchronisationsverträge automatisiert geprüft | Vollständiger praktischer Rundgang aller Unterseiten und Hardwarepfade bleibt teilweise offen |
@@ -1656,6 +1656,15 @@ Die gemeinsame Haushaltsoberfläche weist die ältere Erfassung-nach-Person-
 Übersicht jetzt ausdrücklich vom serverautorisierten Kostenausgleich ab; der
 Shared-Finance-Bereich bleibt die einzige Quelle für bestätigte Zahler-,
 Aufteilungs- und Transferempfehlungen.
+
+### Prozessgrenzen-Nachweis fuer lokale Erfassungsentwuerfe
+
+- **PASS:** `node --test mobile/tests/bookingRecoveryProcess.test.cjs` prueft
+  mit einer synthetischen SQLite-Datei den Exit eines Schreibprozesses vor dem
+  Buchungscommit, das Wiederlesen im Folgeprozess, den idempotenten Commit mit
+  demselben Vorgangsschluessel und die anschliessende Entwurfsbereinigung.
+- **ABGRENZUNG:** Das ist kein nativer Android-Crashnachweis. Der harte
+  native Prozessabbruch, iOS und echte Hardware bleiben separat **NOT_RUN**.
 
 ### Priorisierte offene Arbeitspakete
 

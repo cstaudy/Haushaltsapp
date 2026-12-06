@@ -59,9 +59,16 @@ Das ersetzt nicht den noch offenen vollstaendigen 8-Szenarien-Lauf.
 
 ## Aktueller Stand 06.12.2026
 
+- Ein synthetischer Prozessgrenzen-Test beendet den Schreibprozess nach dem
+  Persistieren eines lokalen Erfassungsentwurfs vor dem Commit. Ein zweiter
+  Prozess liest den Entwurf, commitet mit demselben Vorgangsschluessel genau
+  einmal und bereinigt ihn danach. Das ist ein zusaetzlicher Nachweis fuer
+  Wiederherstellung nach Prozessende; ein harter nativer Android-Abbruch und
+  iOS bleiben separat offen.
+
 - Der aktuelle Produkt-/Harnessstand ist auf dem freigegebenen
   Integrationsbranch geprüft.
-- Die zentrale Regression besteht mit **1084/1084 PASS**; Mobile-Audit und
+- Die zentrale Regression besteht mit **1085/1085 PASS**; Mobile-Audit und
   Secret-Scan sind ebenfalls PASS (**0 vulnerabilities**, **0 Hochrisiko-
   Treffer**).
 - Der zentrale Collector enthält einen synthetischen Performance-Stresstest

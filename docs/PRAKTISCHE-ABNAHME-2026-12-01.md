@@ -1293,7 +1293,7 @@ npm Audit **0 vulnerabilities** und Secret-Pattern-Scan **0 Hochrisiko-Treffer**
   abweichende Nutzdaten werden abgelehnt.
 - **PASS:** Der SQLite-Integrationstest deckt die drei zuvor offenen lokalen
   Buchungswege einschließlich atomarer Belegzuordnung ab; der gezielte Lauf
-  besteht mit **42/42 PASS**, der zentrale Gate-Lauf mit **1084/1084 PASS**.
+  besteht mit **42/42 PASS**, der zentrale Gate-Lauf mit **1085/1085 PASS**.
 
 ## Aktueller Crash-Recovery-Nachtrag 06.12.2026
 
@@ -1311,6 +1311,17 @@ npm Audit **0 vulnerabilities** und Secret-Pattern-Scan **0 Hochrisiko-Treffer**
   Expo-PWA-Build ist ebenfalls PASS.
 - **ABGRENZUNG:** Ein harter nativer Prozessabbruch, echte Hardware und iOS
   sind weiterhin nicht ausgeführt; diese Grenzen bleiben **NOT_RUN**.
+
+## Aktueller Prozessgrenzen-Nachtrag 06.12.2026
+
+- **PASS:** `node --test mobile/tests/bookingRecoveryProcess.test.cjs` beendet
+  einen synthetischen Schreibprozess nach der Entwurfspersistierung mit einem
+  absichtlichen Prozessgrenzen-Exit vor dem Commit. Ein zweiter Prozess liest
+  denselben SQLite-Datensatz, commitet die Buchung mit demselben
+  Vorgangsschluessel idempotent genau einmal und entfernt danach den Entwurf.
+- **ABGRENZUNG:** Dieser Nachweis prueft die lokale Prozessgrenze, nicht den
+  Android-Systemprozess oder einen nativen App-Abbruch. Ein harter nativer
+  Prozessabbruch, iOS und echte Hardware bleiben deshalb weiterhin **NOT_RUN**.
 
 ## Aktueller Galerie-Nachtrag 06.12.2026
 

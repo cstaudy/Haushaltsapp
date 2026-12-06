@@ -214,7 +214,7 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
   werden bei Wiederholung dedupliziert; geänderte Nutzdaten mit demselben
   Schlüssel werden fail-closed abgelehnt.
 - **VERIFIKATION:** SQLite-/Strukturtests **42/42 PASS**, zentrale Regression
-  **1084/1084 PASS**, npm Audit **0 vulnerabilities**, Secret-Scan **0
+  **1085/1085 PASS**, npm Audit **0 vulnerabilities**, Secret-Scan **0
   Hochrisiko-Treffer**.
 
 ## Aktueller Crash-Recovery-Nachtrag 06.12.2026
