@@ -1263,3 +1263,14 @@ npm Audit **0 vulnerabilities** und Secret-Pattern-Scan **0 Hochrisiko-Treffer**
   `shared-account-permission` und `offline-replay` liefen in den 120-s-Timeout.
 - **SICHERHEIT:** `persistentDataTouched=false` und `appDataReset=false`;
   keine Wipes, `pm clear`-Aufrufe oder Datenbanklöschungen.
+
+## Aktueller Native-Retry 06.12.2026
+
+- **BLOCKED:** Beide vorhandenen AVDs erreichten nach einem
+  nichtdestruktiven Start `sys.boot_completed=1`; die Android-System-UI
+  meldete jedoch auf `emulator-5554` und `emulator-5556` einen ANR. Der
+  isolierte Runner endete mit **0/3 PASS, 3 BLOCKED, 0 NOT_RUN** für die drei
+  synthetischen Szenarien.
+- **SICHERHEIT:** `persistentDataTouched=false` und `appDataReset=false`;
+  keine Wipes, `pm clear`-Aufrufe oder Datenbanklöschungen. Der 05.12.-Lauf
+  bleibt als historischer Timeoutnachweis erhalten.

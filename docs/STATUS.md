@@ -184,3 +184,15 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
   `appDataReset=false`; es wurden keine Wipes, `pm clear`-Aufrufe oder
   Datenbanklöschungen verwendet. Die gezielten früheren Teilnachweise bleiben
   als historische PASS-Nachweise getrennt vom aktuellen Retry bestehen.
+
+## Aktueller Native-Retry 06.12.2026
+
+- **BLOCKED:** Nach nichtdestruktivem Start beider vorhandener AVDs meldeten
+  `emulator-5554` und `emulator-5556` jeweils `sys.boot_completed=1`, aber die
+  Android-System-UI blieb im ANR-Zustand. Der isolierte Runner endete deshalb
+  mit **0/3 PASS, 3 BLOCKED, 0 NOT_RUN** für
+  `shared-account-permission`, `concurrent-conflict` und `offline-replay`.
+- **SICHERHEIT:** Der Runner meldete erneut `persistentDataTouched=false` und
+  `appDataReset=false`; es wurden keine Wipes, `pm clear`-Aufrufe oder
+  Datenbanklöschungen verwendet. Dieser Nachweis ist maßgeblich für den
+  aktuellen nativen Status; der 05.12.-Timeoutlauf bleibt als Verlauf erhalten.
