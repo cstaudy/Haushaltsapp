@@ -100,10 +100,14 @@ test('SQLite: posting validation, rollback, journal void and account guard',asyn
  await db.saveExpense({householdId,amountCents:1000,date,allocations:[{categoryId,amountCents:1000}]});
   const expense=await adapter.getFirstAsync("SELECT id FROM entries WHERE kind='expense' AND booked_on=? ORDER BY id DESC LIMIT 1",date);
  await db.upsertBudget({householdId,categoryId,period:'month',amountCents:5000});
+ await db.upsertBudget({householdId,categoryId,period:'year',amountCents:60000});
  const reportBefore=await db.getPeriodReport(householdId,'month');
  const budgetBefore=reportBefore.budgets.find(b=>b.category_name==='Lebensmittel')||reportBefore.budgets.find(b=>b.spent_cents===1000);
  assert.ok(budgetBefore,'expected test budget');
  assert.equal(budgetBefore.spent_cents,1000);
+ const yearReport=await db.getPeriodReport(householdId,'year');
+ assert.equal(yearReport.budgets.find(b=>b.amount_cents===60000)?.amount_cents,60000);
+ assert.equal(yearReport.totals.find(row=>row.kind==='income')?.cents,12000);
  await db.voidBooking(householdId,expense.id);
  assert.equal((await adapter.getFirstAsync('SELECT kind FROM entries WHERE id=?',expense.id)).kind,'void_expense');
  const reportAfter=await db.getPeriodReport(householdId,'month');

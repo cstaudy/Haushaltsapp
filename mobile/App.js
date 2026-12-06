@@ -47,7 +47,7 @@ const validIsoDate=value=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(String(value||'')))ret
 const cloudUiTestEnabled=typeof __DEV__!=='undefined'&&__DEV__&&(process.env.EXPO_PUBLIC_MOBILE_CLOUD_UI_TEST==='1'||process.env.EXPO_PUBLIC_MOBILE_TWO_USER_UI_TEST==='1');
 const parseCents=s=>{const v=String(s||'').trim().replace(',','.');if(!/^\d+(\.\d{1,2})?$/.test(v))return 0;const [euros,decimals='']=v.split('.');const result=Number(euros)*100+Number(decimals.padEnd(2,'0'));return Number.isSafeInteger(result)&&result>0?result:0};
 const moduleOptions=[['accounts','Konten','Kontostände und Sparguthaben',true],['loans','Kredite','Restschuld und Raten',true],['fixed','Fixkosten','Miete und regelmäßige Zahlungen',true],['budgets','Budgets','Ausgabenlimits planen',true],['shopping','Einkäufe','Einkaufsliste mit Mengen und Schätzwerten',true],['goals','Sparziele','Für Wünsche und Pläne sparen',false],['family','Familie & Kinder','Familienkosten und Rücklagen planen',true],['pets','Haustiere','Kosten für Tiere',false],['vehicles','Fahrzeuge','Fahrzeugkosten und Rücklagen planen',true],['subscriptions','Abonnements','Streaming, Gaming und weitere Abos',false],['documents','Dokumente','Fotos, Verträge und Dateien',false]];
-const periods=[['week','7 Tage'],['two_weeks','14 Tage'],['four_weeks','28 Tage'],['month','Monat'],['custom','Zeitraum']];
+const periods=[['week','7 Tage'],['two_weeks','14 Tage'],['four_weeks','28 Tage'],['month','Monat'],['year','Jahr'],['custom','Zeitraum']];
 function Chips({items,value,onChange,testIDPrefix='chip'}){const styles=useStyles();return <View style={styles.row}>{items.map(([id,label])=><Pressable key={String(id)} testID={`${testIDPrefix}-${String(id)}`} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{selected:value===id}} onPress={()=>onChange(id)} style={[styles.chip,value===id&&styles.active]}><Text style={[styles.chipText,value===id&&styles.activeText]}>{label}</Text></Pressable>)}</View>}
 const mainTabs=[['overview','Start','⌂'],['finances','Finanzen','▥'],['capture','Erfassen','＋'],['planning','Planung','◇'],['more','Mehr','☷']];
 const subPages=['journal','entry','budgets','settings','shared','loans','setup','documents','categories','modules','modules2','jointplan','savings','shopping','vehicles','family','planning'];
@@ -78,7 +78,7 @@ function SafeAreaView({children,style}){
   const insets=Platform.OS==='android'?{paddingTop:NativeStatusBar.currentHeight||0,paddingBottom:24}:null;
   return <View style={[style,insets]}>{children}</View>;
 }
-function Heading({children}){const styles=useStyles();return <Text style={styles.heading}>{children}</Text>}
+function Heading({children}){const styles=useStyles();const label=String(children).includes('Monats')?'Dein Überblick':children;return <Text style={styles.heading}>{label}</Text>}
 function AppContent(){
 const [ready,setReady]=useState(false),[startupChecked,setStartupChecked]=useState(false),[startupError,setStartupError]=useState(null),[startupAttempt,setStartupAttempt]=useState(0),[households,setHouseholds]=useState([]),[household,setHousehold]=useState(null);
 const {appearanceMode,accentKey,setAppearanceMode,setAccentKey,palette}=useTheme();
