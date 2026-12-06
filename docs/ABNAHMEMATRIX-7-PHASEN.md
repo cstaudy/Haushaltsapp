@@ -1647,8 +1647,8 @@ Finanz-Performance-Test.
 
 | Bereich | Aktueller belastbarer Stand | Offene Grenze |
 |---|---|---|
-| Technische Regression und Sicherheit | `node scripts/run-full-regression.cjs` **1090/1090 PASS**, Syntaxprüfung PASS, Mobile-Audit **0 vulnerabilities**, Secret-Scan **0 Hochrisiko-Treffer**; 10.000-Buchungen-Performance-Test, Shared-Finance-Dokumentationskonsistenz, Pending-Delete-UI-Projektion, lokale Buchungs-Idempotenz, persistenter lokaler Erfassungsentwurf und Journal-Suche PASS | Kein bekannter reproduzierbarer Fehler im automatisierten Gate; harter nativer Prozessabbruch und iPhone-Abnahme bleiben offen |
-| Browser/PWA und visuelles Gate | Aktuelle echte Galerie **52/52 PASS**, am 06.12.2026 aus `mobile/dist` erzeugt; Artefaktmanifest an Quellcommit `5b51438` und Build `801a110ff1283258` gebunden; Accessibility **596 Controls, 0 unbenannt, 0 Fokusfehler, 0 Browser-/JavaScriptfehler**; PWA-Update/Quota-Nachweise vorhanden | Manuelle Screenreader- und reale iPhone-Abnahme bleiben offen |
+| Technische Regression und Sicherheit | `node scripts/run-full-regression.cjs` **1091/1091 PASS**, Syntaxprüfung PASS, Mobile-Audit **0 vulnerabilities**, Secret-Scan **0 Hochrisiko-Treffer**; 10.000-Buchungen-Performance-Test, Shared-Finance-Dokumentationskonsistenz, Pending-Delete-UI-Projektion, lokale Buchungs-Idempotenz, persistenter lokaler Erfassungsentwurf und Journal-Suche PASS | Kein bekannter reproduzierbarer Fehler im automatisierten Gate; harter nativer Prozessabbruch und iPhone-Abnahme bleiben offen |
+| Browser/PWA und visuelles Gate | Aktuelle echte Galerie **52/52 PASS**, am 06.12.2026 aus `mobile/dist` erzeugt; Artefaktmanifest an Quellcommit `c363f09` und Build `db1555568a02c3d2` gebunden; Accessibility **612 Controls, 0 unbenannt, 0 Fokusfehler, 0 Browser-/JavaScriptfehler**; PWA-Update/Quota-Nachweise vorhanden | Manuelle Screenreader- und reale iPhone-Abnahme bleiben offen |
 | Native Android | Debug-APK-Build über `scripts/build-android-debug-short-path.ps1` **PASS** (SHA-256 `E8A5188DACFA84C48269E94B85E8718828AF319DB48DEDEC13024D045780A465`); der optionale `-ResetCmakeCache`-Pfad ist recoverable abgesichert; gezielte frühere Teilnachweise PASS; der maßgebliche Retry vom 06.12. endete **0/3 PASS, 3 BLOCKED, 0 NOT_RUN**, weil beide gebooteten AVDs einen System-UI-ANR meldeten | Vollständiger sichtbarer Zwei-AVD-Lauf bleibt **BLOCKED**; `emulator-5554` und `emulator-5556` reproduzieren den Android-System-/Launcher-ANR. Keine Datenlöschung oder App-Zurücksetzung verwendet |
 | Fachfunktionen und Finanzlogik | Plan-/Ist-Trennung, Fälligkeitsanker, Rücklagen, Scope-Trennung, Dokument-Hashprüfung und Synchronisationsverträge automatisiert geprüft | Vollständiger praktischer Rundgang aller Unterseiten und Hardwarepfade bleibt teilweise offen |
 
@@ -1819,4 +1819,20 @@ Aufteilungs- und Transferempfehlungen.
   `801a110ff1283258` gebunden. Die synthetische Galerie besteht mit **52/52**
   ohne Dialoge oder Browserfehler; der vollständige Accessibility-Lauf prüfte
   **596 Controls**, 0 unbenannte Controls, 0 Fokusfehler und 0 Browser- bzw.
+  JavaScriptfehler über 23 Routen.
+
+## Maßgeblicher aktueller Nachtrag 06.12.2026 – Kategorienverwaltung
+
+- **FIX:** Kategorien können im Bereich „Meine Kategorien“ nach ausdrücklicher
+  Bestätigung entfernt werden. Freie Kategorien werden gelöscht; bestehende
+  Buchungen werden nicht automatisch umkategorisiert.
+- **FAIL-CLOSED:** Die Datenbank blockiert das Entfernen bei Unterkategorien,
+  Buchungen, Budgets oder Kostenplänen. Ein fehlender oder ungültiger
+  Kategorienachweis wird ebenfalls abgewiesen.
+- **NACHWEIS:** Die gezielte Mobile-/SQLite-Prüfung besteht mit **36/36 PASS**;
+  die zentrale Regression besteht mit **1091/1091 PASS**.
+- **NACHWEIS:** Der PWA-Export ist an Commit `c363f09` und Build
+  `db1555568a02c3d2` gebunden. Die synthetische Galerie besteht mit **52/52**
+  ohne Dialoge oder Browserfehler; der vollständige Accessibility-Lauf prüfte
+  **612 Controls**, 0 unbenannte Controls, 0 Fokusfehler und 0 Browser- bzw.
   JavaScriptfehler über 23 Routen.

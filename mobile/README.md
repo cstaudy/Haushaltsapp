@@ -72,7 +72,7 @@ Das ersetzt nicht den noch offenen vollstaendigen 8-Szenarien-Lauf.
 
 - Der aktuelle Produkt-/Harnessstand ist auf dem freigegebenen
   Integrationsbranch geprüft.
-- Die zentrale Regression besteht mit **1090/1090 PASS**; Mobile-Audit und
+- Die zentrale Regression besteht mit **1091/1091 PASS**; Mobile-Audit und
   Secret-Scan sind ebenfalls PASS (**0 vulnerabilities**, **0 Hochrisiko-
   Treffer**).
 - Die native App-Shell verwendet gemessene Insets aus
@@ -88,10 +88,10 @@ Das ersetzt nicht den noch offenen vollstaendigen 8-Szenarien-Lauf.
   die Oberfläche kennzeichnet diesen Zustand und projiziert private sowie
   haushaltsbezogene Löschaufträge strikt getrennt.
 - Die vollständige PWA-Galerie wurde am 06.12.2026 aus dem aktuellen Export
-  neu erzeugt; das Manifest ist an Quellcommit `5b51438` und Build
-  `801a110ff1283258` gebunden und enthält 52/52 Aufnahmen ohne Dialoge oder
+  neu erzeugt; das Manifest ist an Quellcommit `c363f09` und Build
+  `db1555568a02c3d2` gebunden und enthält 52/52 Aufnahmen ohne Dialoge oder
   Browser-/JavaScriptfehler. Die vollständige Accessibility-Prüfung umfasst
-  596 Controls, 0 unbenannte Controls, 0 Fokusfehler und 0 Browser-/
+  612 Controls, 0 unbenannte Controls, 0 Fokusfehler und 0 Browser-/
   JavaScriptfehler über 23 Routen.
 - Der tatsächliche Vordergrund wird im nativen Runner geprüft. Der
   vollständige Zwei-AVD-Lauf bleibt **BLOCKED/NOT_RUN**, weil
@@ -124,6 +124,9 @@ Das ersetzt nicht den noch offenen vollstaendigen 8-Szenarien-Lauf.
 - Kredite können nach ausdrücklicher Bestätigung aus dem aktiven Finanzbereich
   entfernt werden. Dabei verschwinden nur die lokale Planungs- und
   Prognosezeile; vorhandene Buchungen bleiben unverändert.
+- Kategorien können nach ausdrücklicher Bestätigung entfernt werden, wenn
+  keine Buchungen, Budgets, Kostenpläne oder Unterkategorien darauf verweisen.
+  Es findet keine automatische Umkategorisierung statt.
 
 ## Start
 

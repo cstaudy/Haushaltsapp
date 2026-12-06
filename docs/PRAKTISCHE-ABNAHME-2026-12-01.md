@@ -1410,3 +1410,19 @@ npm Audit **0 vulnerabilities** und Secret-Pattern-Scan **0 Hochrisiko-Treffer**
   ohne Dialoge oder Browserfehler; der vollständige Accessibility-Lauf prüfte
   **596 Controls**, 0 unbenannte Controls, 0 Fokusfehler und 0 Browser- bzw.
   JavaScriptfehler über 23 Routen.
+
+## Maßgeblicher aktueller Nachtrag 06.12.2026 – Kategorienverwaltung
+
+- **FIX:** Kategorien können im Bereich „Meine Kategorien“ nach ausdrücklicher
+  Bestätigung entfernt werden. Freie Kategorien werden gelöscht; bestehende
+  Buchungen werden nicht automatisch umkategorisiert.
+- **FAIL-CLOSED:** Die Datenbank blockiert das Entfernen bei Unterkategorien,
+  Buchungen, Budgets oder Kostenplänen. Ein fehlender oder ungültiger
+  Kategorienachweis wird ebenfalls abgewiesen.
+- **NACHWEIS:** Die gezielte Mobile-/SQLite-Prüfung besteht mit **36/36 PASS**;
+  die zentrale Regression besteht mit **1091/1091 PASS**.
+- **NACHWEIS:** Der PWA-Export ist an Commit `c363f09` und Build
+  `db1555568a02c3d2` gebunden. Die synthetische Galerie besteht mit **52/52**
+  ohne Dialoge oder Browserfehler; der vollständige Accessibility-Lauf prüfte
+  **612 Controls**, 0 unbenannte Controls, 0 Fokusfehler und 0 Browser- bzw.
+  JavaScriptfehler über 23 Routen.

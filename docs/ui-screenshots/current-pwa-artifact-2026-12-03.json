@@ -1,17 +1,17 @@
 {
   "schema": "haushaltsapp.current-pwa-artifact.v1",
-  "generatedAt": "2026-12-06T17:11:14.975Z",
+  "generatedAt": "2026-12-06T17:21:04.188Z",
   "source": "mobile/dist actual Expo PWA",
-  "commit": "5b51438",
-  "buildVersion": "801a110ff1283258",
+  "commit": "c363f09",
+  "buildVersion": "db1555568a02c3d2",
   "allowlistedAssetCount": 9,
   "runtimeVerified": true,
   "runtimeVerificationCommand": "node scripts/record-current-pwa-artifact.cjs",
   "files": [
     {
-      "file": "_expo/static/js/web/AppEntry-7b158ad58391fb6ae255934fffd378c1.js",
-      "bytes": 1064141,
-      "sha256": "D619556D42EE8207EB62FB6CCECD165482CF67D08FF501D9CA464D2674CB88A1"
+      "file": "_expo/static/js/web/AppEntry-40ef368bfc9580bbd6bfac2556688e6b.js",
+      "bytes": 1066413,
+      "sha256": "FCFE38EFF416C52D4D041AC4C17208CA30CDB2F265FD8C002E880AB051A65F42"
     },
     {
       "file": "_expo/static/js/web/worker-7ee0739ebe3cbfd46e92ad54b2c69fd8.js",
@@ -36,7 +36,7 @@
     {
       "file": "index.html",
       "bytes": 1930,
-      "sha256": "3FD8BF148C21B09A354FFE824EFC4FE5A72FD5C045AA3A6757C4391D94B50D66"
+      "sha256": "E0FB692B6E6EC8F0BE5CF6BDBDD5D6793BE6B1800A2ABCDB7F48F56CB83771A9"
     },
     {
       "file": "manifest.webmanifest",
@@ -56,7 +56,7 @@
     {
       "file": "service-worker.js",
       "bytes": 1995,
-      "sha256": "703B3514435439A2A5F5B72CA9FF6D9450C8FB1F0597804CAA8BE8FB3E753377"
+      "sha256": "AE452F01032F6A72F923F26C4691236711124DB0705036A14D0152A95461BAAC"
     }
   ],
   "releaseScope": "local synthetic test artifact; no production signing or deployment",
