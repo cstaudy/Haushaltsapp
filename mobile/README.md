@@ -88,10 +88,10 @@ Das ersetzt nicht den noch offenen vollstaendigen 8-Szenarien-Lauf.
   die Oberfläche kennzeichnet diesen Zustand und projiziert private sowie
   haushaltsbezogene Löschaufträge strikt getrennt.
 - Die vollständige PWA-Galerie wurde am 06.12.2026 aus dem aktuellen Export
-  neu erzeugt; das Manifest ist an Quellcommit `fed9243` und Build
-  `afb3ae6318fc7387` gebunden und enthält 52/52 Aufnahmen ohne Dialoge oder
+  neu erzeugt; das Manifest ist an Quellcommit `5690239` und Build
+  `d925f426165617bf` gebunden und enthält 52/52 Aufnahmen ohne Dialoge oder
   Browser-/JavaScriptfehler. Die vollständige Accessibility-Prüfung umfasst
-  588 Controls, 0 unbenannte Controls, 0 Fokusfehler und 0 Browser-/
+  590 Controls, 0 unbenannte Controls, 0 Fokusfehler und 0 Browser-/
   JavaScriptfehler über 23 Routen.
 - Der tatsächliche Vordergrund wird im nativen Runner geprüft. Der
   vollständige Zwei-AVD-Lauf bleibt **BLOCKED/NOT_RUN**, weil
@@ -114,6 +114,10 @@ Das ersetzt nicht den noch offenen vollstaendigen 8-Szenarien-Lauf.
   Rückzahlungsprognose mit Restschuld und ungefähren Zinskosten. Sie ist eine
   Information und löst keine automatische Zahlung aus; fehlende oder
   ungültige Vertragsdaten werden sichtbar als nicht prognostizierbar markiert.
+- Sparziele können jetzt innerhalb des aktiven Finanzbereichs bearbeitet und
+  nach ausdrücklicher Bestätigung entfernt werden. Ein Entfernen wird
+  fail-closed abgewiesen, solange noch Einzahlungen vorhanden sind; diese
+  müssen vorher einzeln zurückgenommen werden.
 
 ## Start
 

@@ -1304,6 +1304,22 @@ npm Audit **0 vulnerabilities** und Secret-Pattern-Scan **0 Hochrisiko-Treffer**
   Kategorien-/Textsuche, Typfilter, Storno-Sichtbarkeit, Eingabelimits und die
   private Datentrennung; der gezielte Lauf besteht mit **43/43 PASS**.
 
+## Aktueller Sparziel-Nachtrag 06.12.2026
+
+- **FIX:** Sparziele können im aktiven Finanzbereich bearbeitet werden. Name,
+  Zielbetrag, Anfangsbetrag, Monatsplanung und Zieltermin werden gemeinsam
+  validiert und bleiben durch die bestehende private/gemeinsame Scope-Prüfung
+  getrennt.
+- **FIX:** Entfernen ist nur über eine ausdrückliche Bestätigung möglich und
+  wird bei vorhandenen Einzahlungen fail-closed abgewiesen. Einzahlungen
+  müssen vorher einzeln zurückgenommen werden; eine Kontorückbuchung wird
+  dadurch nicht stillschweigend umgangen.
+- **VERIFIKATION:** Der gezielte Mobile-/SQLite-Lauf besteht mit **35/35 PASS**;
+  die zentrale Regression besteht mit **1090/1090 PASS**. Der PWA-Export nach
+  Commit `5690239` ist Build `d925f426165617bf`; Galerie **52/52**, 0 Dialoge,
+  0 Browser-/JavaScriptfehler. Accessibility: **590 Controls**, 0 unbenannt,
+  0 Fokusfehler, 0 Browser-/JavaScriptfehler über 23 Routen.
+
 ## Aktueller Crash-Recovery-Nachtrag 06.12.2026
 
 - **FIX:** Die echte Erfassungsoberfläche schreibt vor dem lokalen Commit einen
