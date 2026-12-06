@@ -1320,6 +1320,18 @@ npm Audit **0 vulnerabilities** und Secret-Pattern-Scan **0 Hochrisiko-Treffer**
   0 Browser-/JavaScriptfehler. Accessibility: **590 Controls**, 0 unbenannt,
   0 Fokusfehler, 0 Browser-/JavaScriptfehler über 23 Routen.
 
+## Aktueller Budget-Nachtrag 06.12.2026
+
+- **FIX:** Budgets können im aktiven privaten oder gemeinsamen Finanzbereich
+  nach ausdrücklicher Bestätigung entfernt werden. Der Löschpfad prüft
+  Haushalt, Finanzbereich und Benutzerbereich; bereits gespeicherte Buchungen
+  und Kontostände bleiben unverändert.
+- **VERIFIKATION:** Die gezielte Mobile-/SQLite-Prüfung besteht mit **35/35
+  PASS**, die zentrale Regression mit **1090/1090 PASS**. Der PWA-Export nach
+  Commit `d7808a3` ist Build `7a3db25236068c59`; Galerie **52/52**, 0 Dialoge,
+  0 Browser-/JavaScriptfehler. Accessibility: **595 Controls**, 0 unbenannt,
+  0 Fokusfehler, 0 Browser-/JavaScriptfehler über 23 Routen.
+
 ## Aktueller Crash-Recovery-Nachtrag 06.12.2026
 
 - **FIX:** Die echte Erfassungsoberfläche schreibt vor dem lokalen Commit einen

@@ -1648,7 +1648,7 @@ Finanz-Performance-Test.
 | Bereich | Aktueller belastbarer Stand | Offene Grenze |
 |---|---|---|
 | Technische Regression und Sicherheit | `node scripts/run-full-regression.cjs` **1090/1090 PASS**, Syntaxprüfung PASS, Mobile-Audit **0 vulnerabilities**, Secret-Scan **0 Hochrisiko-Treffer**; 10.000-Buchungen-Performance-Test, Shared-Finance-Dokumentationskonsistenz, Pending-Delete-UI-Projektion, lokale Buchungs-Idempotenz, persistenter lokaler Erfassungsentwurf und Journal-Suche PASS | Kein bekannter reproduzierbarer Fehler im automatisierten Gate; harter nativer Prozessabbruch und iPhone-Abnahme bleiben offen |
-| Browser/PWA und visuelles Gate | Aktuelle echte Galerie **52/52 PASS**, am 06.12.2026 aus `mobile/dist` erzeugt; Artefaktmanifest an Quellcommit `5690239` und Build `d925f426165617bf` gebunden; Accessibility **590 Controls, 0 unbenannt, 0 Fokusfehler, 0 Browser-/JavaScriptfehler**; PWA-Update/Quota-Nachweise vorhanden | Manuelle Screenreader- und reale iPhone-Abnahme bleiben offen |
+| Browser/PWA und visuelles Gate | Aktuelle echte Galerie **52/52 PASS**, am 06.12.2026 aus `mobile/dist` erzeugt; Artefaktmanifest an Quellcommit `d7808a3` und Build `7a3db25236068c59` gebunden; Accessibility **595 Controls, 0 unbenannt, 0 Fokusfehler, 0 Browser-/JavaScriptfehler**; PWA-Update/Quota-Nachweise vorhanden | Manuelle Screenreader- und reale iPhone-Abnahme bleiben offen |
 | Native Android | Debug-APK-Build über `scripts/build-android-debug-short-path.ps1` **PASS** (SHA-256 `E8A5188DACFA84C48269E94B85E8718828AF319DB48DEDEC13024D045780A465`); der optionale `-ResetCmakeCache`-Pfad ist recoverable abgesichert; gezielte frühere Teilnachweise PASS; der maßgebliche Retry vom 06.12. endete **0/3 PASS, 3 BLOCKED, 0 NOT_RUN**, weil beide gebooteten AVDs einen System-UI-ANR meldeten | Vollständiger sichtbarer Zwei-AVD-Lauf bleibt **BLOCKED**; `emulator-5554` und `emulator-5556` reproduzieren den Android-System-/Launcher-ANR. Keine Datenlöschung oder App-Zurücksetzung verwendet |
 | Fachfunktionen und Finanzlogik | Plan-/Ist-Trennung, Fälligkeitsanker, Rücklagen, Scope-Trennung, Dokument-Hashprüfung und Synchronisationsverträge automatisiert geprüft | Vollständiger praktischer Rundgang aller Unterseiten und Hardwarepfade bleibt teilweise offen |
 
@@ -1772,3 +1772,19 @@ Aufteilungs- und Transferempfehlungen.
   Dialoge oder Browserfehler. Die Accessibility-Prüfung umfasst jetzt **590
   Controls**, 0 unbenannte Controls, 0 Fokusfehler und 0 Browser-/
   JavaScriptfehler über 23 Routen.
+
+## Maßgeblicher aktueller Nachtrag 06.12.2026 – Budgetverwaltung
+
+- **FIX:** Budgets können im aktiven privaten oder gemeinsamen Finanzbereich
+  nach ausdrücklicher Bestätigung entfernt werden. Der Löschpfad prüft
+  Haushalt, Finanzbereich und Benutzerbereich; ein fremder Benutzer kann kein
+  Budget entfernen.
+- **ABGRENZUNG:** Das Entfernen verändert keine bereits gespeicherten
+  Buchungen, Kontostände oder historischen Auswertungen.
+- **NACHWEIS:** Die Budget-Scope- und Löschprüfung ist im gezielten
+  Mobile-/SQLite-Lauf enthalten (**35/35 PASS**); die zentrale Regression
+  besteht mit **1090/1090 PASS**.
+- **NACHWEIS:** Nach Commit `d7808a3` besteht der PWA-Export mit Build
+  `7a3db25236068c59`, die Galerie mit **52/52** ohne Dialoge/Fehler und die
+  Accessibility-Prüfung mit **595 Controls**, 0 unbenannten Controls,
+  0 Fokusfehlern und 0 Browser-/JavaScriptfehlern über 23 Routen.

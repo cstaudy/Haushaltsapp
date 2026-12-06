@@ -88,10 +88,10 @@ Das ersetzt nicht den noch offenen vollstaendigen 8-Szenarien-Lauf.
   die Oberfläche kennzeichnet diesen Zustand und projiziert private sowie
   haushaltsbezogene Löschaufträge strikt getrennt.
 - Die vollständige PWA-Galerie wurde am 06.12.2026 aus dem aktuellen Export
-  neu erzeugt; das Manifest ist an Quellcommit `5690239` und Build
-  `d925f426165617bf` gebunden und enthält 52/52 Aufnahmen ohne Dialoge oder
+  neu erzeugt; das Manifest ist an Quellcommit `d7808a3` und Build
+  `7a3db25236068c59` gebunden und enthält 52/52 Aufnahmen ohne Dialoge oder
   Browser-/JavaScriptfehler. Die vollständige Accessibility-Prüfung umfasst
-  590 Controls, 0 unbenannte Controls, 0 Fokusfehler und 0 Browser-/
+  595 Controls, 0 unbenannte Controls, 0 Fokusfehler und 0 Browser-/
   JavaScriptfehler über 23 Routen.
 - Der tatsächliche Vordergrund wird im nativen Runner geprüft. Der
   vollständige Zwei-AVD-Lauf bleibt **BLOCKED/NOT_RUN**, weil
@@ -118,6 +118,9 @@ Das ersetzt nicht den noch offenen vollstaendigen 8-Szenarien-Lauf.
   nach ausdrücklicher Bestätigung entfernt werden. Ein Entfernen wird
   fail-closed abgewiesen, solange noch Einzahlungen vorhanden sind; diese
   müssen vorher einzeln zurückgenommen werden.
+- Budgets können im aktiven Finanzbereich nach ausdrücklicher Bestätigung
+  entfernt werden; bereits erfasste Buchungen und Auswertungen bleiben dabei
+  unverändert.
 
 ## Start
 
