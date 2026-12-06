@@ -3,12 +3,12 @@ import test from 'node:test';
 import { defaultHomeModuleOrder, moveHomeModule, moveHomeModuleBefore, normalizeHomeModuleOrder } from './homeModuleLayout.mjs';
 
 test('home module order is normalized without duplicates or unknown modules', () => {
-  assert.deepEqual(normalizeHomeModuleOrder(['goals', 'unknown', 'goals', 'accounts']), ['goals', 'accounts', 'fixed', 'budgets', 'journal', 'analysis', 'pets']);
+  assert.deepEqual(normalizeHomeModuleOrder(['goals', 'unknown', 'goals', 'accounts']), ['goals', 'accounts', 'loans', 'fixed', 'budgets', 'journal', 'analysis', 'pets']);
 });
 
 test('home modules can be moved with accessible directional controls', () => {
   const order = defaultHomeModuleOrder();
-  assert.equal(moveHomeModule(order, 'fixed', 'up')[0], 'fixed');
+  assert.equal(moveHomeModule(order, 'loans', 'up')[0], 'loans');
   assert.equal(moveHomeModule(order, 'accounts', 'up')[0], 'accounts');
   assert.equal(moveHomeModule(order, 'pets', 'down').at(-1), 'pets');
 });

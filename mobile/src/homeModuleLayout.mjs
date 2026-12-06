@@ -1,5 +1,6 @@
 export const HOME_MODULES = Object.freeze([
   Object.freeze({ key: 'accounts', label: 'Kontostände', description: 'Erfasste Konten und verfügbares Kontogeld', defaultEnabled: true }),
+  Object.freeze({ key: 'loans', label: 'Kreditentwicklung', description: 'Restschuld, Tilgung und voraussichtliche Zinskosten', defaultEnabled: true }),
   Object.freeze({ key: 'fixed', label: 'Fällige Zahlungen', description: 'Offene Fixkosten und regelmäßige Abbuchungen', defaultEnabled: true }),
   Object.freeze({ key: 'budgets', label: 'Budgets', description: 'Verbleibende Budgets im gewählten Zeitraum', defaultEnabled: true }),
   Object.freeze({ key: 'goals', label: 'Sparziele und Rücklagen', description: 'Tatsächliche Einzahlungen, getrennt von Ausgaben', defaultEnabled: true }),
