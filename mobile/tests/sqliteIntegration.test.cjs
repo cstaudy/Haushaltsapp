@@ -65,6 +65,16 @@ test('SQLite: posting validation, rollback, journal void and account guard',asyn
   assert.equal(incomeSecond,incomeFirst,'repeated income operation must return the original entry');
   assert.equal((await adapter.getFirstAsync("SELECT COUNT(*) count FROM entries WHERE kind='income'")).count,2);
   await assert.rejects(db.saveIncome({householdId,amountCents:12501,date:idempotencyDate,description:'Idempotente Einnahme',operationKey:incomeOperationKey}),/Vorgangsschlüssel/);
+  const recoveryOperationKey='sqlite_crash_recovery_01';
+  await db.saveBookingOperationDraft({householdId,operationKey:recoveryOperationKey,financeScope:'private',ownerUserKey:'local-device',payload:{entryType:'income',entryScope:'private',amountCents:12600,date:idempotencyDate,description:'Crash-Recovery Einnahme',merchantId:null,categoryId:null,accountId:null}});
+  db.resetDbConnection();
+  const recoveredDrafts=await db.listBookingOperationDrafts(householdId,'private','local-device');
+  assert.equal(recoveredDrafts.length,1,'an unfinished booking draft must survive a database connection restart');
+  assert.equal(recoveredDrafts[0].operation_key,recoveryOperationKey);
+  const recoveredIncome=await db.saveIncome({householdId,amountCents:12600,date:idempotencyDate,description:'Crash-Recovery Einnahme',operationKey:recoveryOperationKey});
+  await db.clearBookingOperationDraft(recoveryOperationKey);
+  assert.equal((await db.listBookingOperationDrafts(householdId,'private','local-device')).length,0,'a committed booking must clear its recovery draft');
+  assert.equal((await adapter.getFirstAsync('SELECT id FROM entries WHERE id=?',recoveredIncome)).id,recoveredIncome);
   const expenseOperationKey='sqlite_expense_idempotency_01';
   const expenseCountBeforeIdempotency=(await adapter.getFirstAsync("SELECT COUNT(*) count FROM entries WHERE kind='expense'")).count;
   const expenseFirst=await db.saveExpense({householdId,amountCents:1100,date:idempotencyDate,description:'Idempotente Ausgabe',allocations:[{categoryId,amountCents:1100}],operationKey:expenseOperationKey});

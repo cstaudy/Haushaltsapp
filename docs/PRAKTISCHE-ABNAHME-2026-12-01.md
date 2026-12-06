@@ -1293,7 +1293,21 @@ npm Audit **0 vulnerabilities** und Secret-Pattern-Scan **0 Hochrisiko-Treffer**
   abweichende Nutzdaten werden abgelehnt.
 - **PASS:** Der SQLite-Integrationstest deckt die drei zuvor offenen lokalen
   Buchungswege einschließlich atomarer Belegzuordnung ab; der gezielte Lauf
-  besteht mit **41/41 PASS**, der zentrale Gate-Lauf mit **1083/1083 PASS**.
-- **ABGRENZUNG:** Der Schlüssel lebt in der laufenden UI-Aktion und wird bei
-  relevanten Formular-/Belegänderungen erneuert. Eine Persistenz über einen
-  vollständigen App-Neustart sowie iPhone-/Crash-Recovery bleiben offen.
+  besteht mit **42/42 PASS**, der zentrale Gate-Lauf mit **1084/1084 PASS**.
+
+## Aktueller Crash-Recovery-Nachtrag 06.12.2026
+
+- **FIX:** Die echte Erfassungsoberfläche schreibt vor dem lokalen Commit einen
+  begrenzten Entwurf in `booking_operation_drafts`. Der Entwurf enthält keine
+  Secrets und führt keine automatische Wiederholung aus.
+- **PASS:** Nach einem lokalen Datenbank-Verbindungsneustart wird der offene
+  Entwurf mit demselben Vorgangsschlüssel wieder angeboten. Die ausdrückliche
+  Fortsetzung verwendet dieselben Nutzdaten und – sofern vorhanden – dieselbe
+  geprüfte Belegdatei. Nach erfolgreichem Commit wird nur der Entwurf gelöscht;
+  die Buchungs- und Saldoänderung bleibt durch die bestehende SQLite-Transaktion
+  und `booking_operation_keys` geschützt.
+- **VERIFIKATION:** Node-22-SQLite-Integrationstest mit Entwurf, Verbindung-
+  neustart, Wiederlesen, Commit und Bereinigung: **42/42 PASS**. Der echte
+  Expo-PWA-Build ist ebenfalls PASS.
+- **ABGRENZUNG:** Ein harter nativer Prozessabbruch, echte Hardware und iOS
+  sind weiterhin nicht ausgeführt; diese Grenzen bleiben **NOT_RUN**.

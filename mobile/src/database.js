@@ -56,6 +56,7 @@ if(!(await db.getAllAsync('PRAGMA table_info(financial_accounts)')).some(c=>c.na
  await ensureDocumentsTable();
   await ensureFinanceAccessColumns(db);
   await ensureBudgetScopeSchema(db);
+  await ensureBookingOperationTables();
  const synthetic=await db.getFirstAsync("SELECT id FROM households WHERE name='Synthetik · Mehrmonats-Haushalt' ORDER BY id LIMIT 1");
  if(synthetic)await normalizeSyntheticFinanceScope(db,synthetic.id);
 if(!(await db.getFirstAsync('SELECT id FROM households LIMIT 1')))await db.runAsync('INSERT INTO households(name) VALUES(?)','Mein Haushalt');
@@ -329,12 +330,26 @@ export async function voidBooking(householdId,entryId,financeScope='private',own
 }
 
 
-// Wiederholbare Buchungsvorgänge: der Schlüssel ist pro Haushalt und Vorgangsart eindeutig.
-async function ensureIdempotencyTable(){const db=await getDb();await db.execAsync("CREATE TABLE IF NOT EXISTS booking_operation_keys(household_id INTEGER NOT NULL,operation_type TEXT NOT NULL,operation_key TEXT NOT NULL,payload_signature TEXT NOT NULL,result_id INTEGER NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(household_id,operation_type,operation_key))");return db}
+// Wiederholbare Buchungsvorgänge: Schlüssel und unvollständige UI-Entwürfe
+// bleiben lokal erhalten, damit ein Prozessabbruch keinen neuen Vorgang erzeugt.
+async function ensureBookingOperationTables(){const db=await getDb();await db.execAsync("CREATE TABLE IF NOT EXISTS booking_operation_keys(household_id INTEGER NOT NULL,operation_type TEXT NOT NULL,operation_key TEXT NOT NULL,payload_signature TEXT NOT NULL,result_id INTEGER NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(household_id,operation_type,operation_key));CREATE TABLE IF NOT EXISTS booking_operation_drafts(operation_key TEXT PRIMARY KEY,household_id INTEGER NOT NULL,finance_scope TEXT NOT NULL,owner_user_key TEXT NOT NULL,payload_json TEXT NOT NULL,receipt_name TEXT,receipt_mime_type TEXT,receipt_relative_path TEXT,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)");return db}
+async function ensureIdempotencyTable(){return ensureBookingOperationTables()}
 function validOperationKey(key){return typeof key==='string'&&/^[a-zA-Z0-9_-]{12,100}$/.test(key)}
 function bookingSignature(values){return JSON.stringify(values)}
 async function existingOperation(tx,householdId,type,key,signature){const row=await tx.getFirstAsync('SELECT result_id,payload_signature FROM booking_operation_keys WHERE household_id=? AND operation_type=? AND operation_key=?',householdId,type,key);if(row&&row.payload_signature!==signature)throw Error('Vorgangsschlüssel wurde für andere Daten verwendet');return row?.result_id??null}
 async function recordOperation(tx,householdId,type,key,signature,resultId){await tx.runAsync('INSERT INTO booking_operation_keys(household_id,operation_type,operation_key,payload_signature,result_id) VALUES(?,?,?,?,?)',householdId,type,key,signature,resultId)}
+function validDraftReceipt(receipt){return receipt===null||receipt===undefined||(typeof receipt==='object'&&typeof receipt.name==='string'&&receipt.name.trim().length>0&&receipt.name.trim().length<=240&&['application/pdf','image/jpeg','image/png'].includes(receipt.mimeType)&&typeof receipt.relativePath==='string'&&/^[0-9]+_[0-9]+_[a-z0-9]{6,40}\.(?:pdf|jpg|png)$/.test(receipt.relativePath))}
+export async function saveBookingOperationDraft({householdId,operationKey,payload,receipt=null,financeScope='private',ownerUserKey='local-device'}){
+ if(!validHouseholdId(householdId)||!validOperationKey(operationKey)||!validFinanceScope(financeScope)||!validFinanceOwner(ownerUserKey)||!payload||typeof payload!=='object'||Array.isArray(payload)||!validDraftReceipt(receipt))throw Error('Buchungsvorbereitung ungültig');
+ const payloadJson=JSON.stringify(payload);if(payloadJson.length>20000)throw Error('Buchungsvorbereitung zu groß');
+ const db=await ensureBookingOperationTables();await db.runAsync("INSERT INTO booking_operation_drafts(operation_key,household_id,finance_scope,owner_user_key,payload_json,receipt_name,receipt_mime_type,receipt_relative_path) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(operation_key) DO UPDATE SET household_id=excluded.household_id,finance_scope=excluded.finance_scope,owner_user_key=excluded.owner_user_key,payload_json=excluded.payload_json,receipt_name=excluded.receipt_name,receipt_mime_type=excluded.receipt_mime_type,receipt_relative_path=excluded.receipt_relative_path,created_at=CURRENT_TIMESTAMP",operationKey,householdId,financeScope,ownerUserKey,payloadJson,receipt?.name?.trim()||null,receipt?.mimeType||null,receipt?.relativePath||null);return operationKey;
+}
+export async function listBookingOperationDrafts(householdId,financeScope='private',ownerUserKey='local-device'){
+ if(!validHouseholdId(householdId)||!validFinanceScope(financeScope)||!validFinanceOwner(ownerUserKey))throw Error('Buchungsvorbereitung ungültig');
+ const db=await ensureBookingOperationTables();const rows=await db.getAllAsync('SELECT * FROM booking_operation_drafts WHERE household_id=? AND finance_scope=? AND owner_user_key=? ORDER BY created_at DESC,operation_key DESC',householdId,financeScope,ownerUserKey);
+ return rows.map(row=>{let payload;try{payload=JSON.parse(row.payload_json)}catch(_e){throw Error('Buchungsvorbereitung ist beschädigt')};return {...row,payload,receipt:row.receipt_relative_path?{name:row.receipt_name,mimeType:row.receipt_mime_type,relativePath:row.receipt_relative_path}:null}});
+}
+export async function clearBookingOperationDraft(operationKey){if(!validOperationKey(operationKey))throw Error('Ungültiger Vorgangsschlüssel');const db=await ensureBookingOperationTables();await db.runAsync('DELETE FROM booking_operation_drafts WHERE operation_key=?',operationKey)}
 // Optionales Kontojournal. Alte Buchungen ohne Kontozuordnung bleiben unverändert.
 async function ensureAccountBookingTable(){const db=await ensureDocumentsTable();await ensureIdempotencyTable();await db.execAsync("CREATE TABLE IF NOT EXISTS account_booking_links(entry_id INTEGER PRIMARY KEY,household_id INTEGER NOT NULL,account_id INTEGER NOT NULL,delta_cents INTEGER NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,voided_at TEXT)");return db}
 export async function saveAccountLinkedBooking({householdId,accountId,kind,amountCents,date,description,merchantId,categoryId,receipt=null,operationKey=null,financeScope='private',ownerUserKey='local-device'}){

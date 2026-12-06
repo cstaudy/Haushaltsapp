@@ -20,8 +20,10 @@ Klare Trennung von Kontoständen, tatsächlich gebuchten Geldbewegungen, Verpfli
   die Texterkennung nicht als automatisch verfügbar zugesagt.
 - Getrennter lokaler Beispielhaushalt über **Mehr → Demo-Haushalt öffnen**.
 - Vorgangsschlüssel schützen manuelle Einnahmen, Ausgaben mit/ohne Beleg,
-  Kontobuchungen und Umbuchungen innerhalb einer laufenden UI-Aktion; ein
-  vollständiger Duplikatschutz über einen App-Neustart hinweg bleibt offen.
+  Kontobuchungen und Umbuchungen innerhalb einer laufenden UI-Aktion. Offene
+  Erfassungsentwürfe werden vor dem Commit begrenzt lokal gespeichert und nach
+  einem Neustart ausdrücklich zur Fortsetzung angeboten; ein harter nativer
+  Prozessabbruch bleibt separat nicht simuliert.
 - Automatisierte Cent-Rechen-, Beleg- und Datenbank-Schutzprüfungen in [GitHub Actions](.github/workflows/mobile-unit-tests.yml).
 
 ## Ausprobieren
@@ -120,11 +122,11 @@ Keine echten Bank- oder Finanzdaten für Tests verwenden. Keine Passwörter, Tok
 
 Die weitere Entwicklung folgt dem vollständigen [7-Phasen-Masterplan](docs/MASTERPLAN-7-PHASEN.md). PR #43 bleibt Draft; produktive Migrationen, Deployments und Merges nach `main` erfolgen nur nach ausdrücklicher Freigabe.
 
-## Aktueller Qualitätsstand 05.12.2026
+## Aktueller Qualitätsstand 06.12.2026
 
 - Der aktuelle Produkt-/Harnessstand ist auf
   `integration/complete-haushaltsapp-consolidation` geprüft.
-- `node scripts/run-full-regression.cjs` besteht mit **1083/1083 PASS**;
+- `node scripts/run-full-regression.cjs` besteht mit **1084/1084 PASS**;
   Mobile-Audit meldet **0 vulnerabilities**, der Secret-Scan **0
   Hochrisiko-Treffer**.
 - `scripts/finance-performance.test.cjs` belastet die Finanzzusammenfassung

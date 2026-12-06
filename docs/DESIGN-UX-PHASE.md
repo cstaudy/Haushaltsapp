@@ -221,3 +221,13 @@ Fokusfehlern und 0 Browser-/JavaScriptfehlern belegt. iOS, reale Geräte,
 manuelle Screenreader-, Kamera- und Audioabnahme sowie produktive Signierung,
 Cloud-Aktivierung und Deployment bleiben unter Windows **NOT_RUN** bzw.
 ausgeschlossen.
+
+## Aktueller UX-Nachtrag 06.12.2026
+
+Die echte Erfassungsoberfläche zeigt nach einem lokalen Datenbank-/App-Neustart
+einen offenen Buchungsentwurf ausdrücklich zur Fortsetzung oder zum Verwerfen
+an. Es wird nichts automatisch gebucht; die Darstellung verwendet die zentrale
+Info-Card-, Link- und Textrollen des bestehenden Designs. Der aktuelle
+Regression-Gate besteht mit **1084/1084 PASS**. Ein harter nativer
+Prozessabbruch sowie iOS und manuelle Screenreader-Abnahme bleiben unter
+Windows **NOT_RUN**.

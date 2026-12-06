@@ -49,6 +49,15 @@ test('standalone postings bind the operation key to the same transaction',()=>{
   assert.match(fn,/withLocalTransaction\(db,async tx=>/);
  }
 });
+test('booking recovery drafts persist only bounded, explicit local metadata',()=>{
+ assert.match(source,/CREATE TABLE IF NOT EXISTS booking_operation_drafts/);
+ assert.match(source,/payload_json TEXT NOT NULL/);
+ assert.match(source,/export async function saveBookingOperationDraft\(/);
+ assert.match(source,/export async function listBookingOperationDrafts\(/);
+ assert.match(source,/export async function clearBookingOperationDraft\(/);
+ assert.match(source,/payloadJson\.length>20000/);
+ assert.match(source,/Buchungsvorbereitung ist beschädigt/);
+});
 
 test('manual account edits serialize read, audit and balance update',()=>{
  const fn=body('updateFinancialAccount');

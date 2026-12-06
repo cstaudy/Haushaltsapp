@@ -213,8 +213,26 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
   kontogebundenen Buchungen, Spartransfers und Umbuchungen. Gleiche Daten
   werden bei Wiederholung dedupliziert; geänderte Nutzdaten mit demselben
   Schlüssel werden fail-closed abgelehnt.
-- **VERIFIKATION:** SQLite-/Strukturtests **41/41 PASS**, zentrale Regression
-  **1083/1083 PASS**, npm Audit **0 vulnerabilities**, Secret-Scan **0
+- **VERIFIKATION:** SQLite-/Strukturtests **42/42 PASS**, zentrale Regression
+  **1084/1084 PASS**, npm Audit **0 vulnerabilities**, Secret-Scan **0
   Hochrisiko-Treffer**.
-- **OFFEN:** Der laufende UI-Schlüssel wird nicht über einen vollständigen
-  App-Neustart persistiert; Crash-Recovery und iPhone bleiben separat offen.
+
+## Aktueller Crash-Recovery-Nachtrag 06.12.2026
+
+- **FIX:** Vor dem lokalen Schreibvorgang legt die echte Erfassungsoberfläche
+  einen begrenzten Eintrag in `booking_operation_drafts` ab. Der Datensatz
+  enthält nur die synthetische Formularbeschreibung, den Vorgangsschlüssel
+  und bei Bedarf geprüfte Belegmetadaten; es wird nichts automatisch erneut
+  gespeichert.
+- **PASS:** Nach Datenbank-Verbindungsneustart wird ein offener Entwurf im
+  aktuellen privaten Finanzbereich sichtbar angeboten. Fortsetzen verwendet
+  denselben Schlüssel und dieselbe Belegdatei; Verwerfen entfernt nur den
+  Entwurfsdatensatz. Nach erfolgreichem Commit wird der Entwurf gelöscht,
+  während die transaktionale Ergebnis-ID-Deduplizierung bestehen bleibt.
+- **VERIFIKATION:** Der echte Node-22-SQLite-Test prüft Speichern,
+  `resetDbConnection()`, Wiederlesen, idempotentes Commit und anschließendes
+  Aufräumen. Der gezielte Lauf besteht mit **42/42 PASS**; der Expo-PWA-Build
+  ist PASS.
+- **ABGRENZUNG:** Ein harter nativer Prozessabbruch und eine manuelle
+  Gerätebedienung sind weiterhin nicht simuliert; iPhone bleibt unter
+  Windows **NOT_RUN**.

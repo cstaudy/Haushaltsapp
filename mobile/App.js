@@ -25,7 +25,7 @@ import {createSecureCloudFileSystem} from './src/cloudBackupFileSystem.mjs';
 import {assertSha256,sha256File,sha256Blob} from './src/documentHash.mjs';
 import {assertDocumentSignature} from './src/documentSignature.mjs';
 import {createWebDocumentUrl,deleteWebDocument,getWebDocument,getWebDocumentInfo,listWebDocumentNames,putWebDocument,webDocumentUri} from './src/webDocumentStore.mjs';
-import {getDb,resetDbConnection,initDatabase,migrateV02,saveExpense,saveIncome,upsertBudget,getPeriodReport,getExpenseComparison,getPeriodReportForScope,getExpenseComparisonForScope,getDetailLevel,setDetailLevel,listFinancialAccounts,addFinancialAccount,listRecurringCosts,addRecurringCost,deleteRecurringCost,listLoans,addLoan,updateFinancialAccount,updateRecurringCost,updateLoan,listCategories,addCategory,renameCategory,listEnabledModules,setModuleEnabled,setModuleOrder,resetModulePreferences,ensureLoanDetails,saveLoanDetails,getJointPlan,saveJointContributions,saveJointBudget,deleteJointBudget,listSavingsGoals,createSavingsGoal,addSavingsDeposit,transferToSavingsGoal,reverseSavingsDeposit,listAllSavingsDeposits,listLocalDocuments,addLocalDocument,addLocalDocumentWithMetadata,deleteLocalDocument,listReceiptExpenses,saveExpenseWithReceipt,listBookingJournal,voidBooking,saveAccountLinkedBooking,listAccountBookingLinks,voidAccountLinkedBooking,transferBetweenAccounts,listAccountTransfers,reverseAccountTransfer,listBalanceAdjustments,listPlanningEntries,listPets,ensureDemoHousehold,ensureSyntheticMultiMonthHousehold} from './src/database';
+import {getDb,resetDbConnection,initDatabase,migrateV02,saveExpense,saveIncome,upsertBudget,getPeriodReport,getExpenseComparison,getPeriodReportForScope,getExpenseComparisonForScope,getDetailLevel,setDetailLevel,listFinancialAccounts,addFinancialAccount,listRecurringCosts,addRecurringCost,deleteRecurringCost,listLoans,addLoan,updateFinancialAccount,updateRecurringCost,updateLoan,listCategories,addCategory,renameCategory,listEnabledModules,setModuleEnabled,setModuleOrder,resetModulePreferences,ensureLoanDetails,saveLoanDetails,getJointPlan,saveJointContributions,saveJointBudget,deleteJointBudget,listSavingsGoals,createSavingsGoal,addSavingsDeposit,transferToSavingsGoal,reverseSavingsDeposit,listAllSavingsDeposits,listLocalDocuments,addLocalDocument,addLocalDocumentWithMetadata,deleteLocalDocument,listReceiptExpenses,saveExpenseWithReceipt,listBookingJournal,voidBooking,saveAccountLinkedBooking,listAccountBookingLinks,voidAccountLinkedBooking,transferBetweenAccounts,listAccountTransfers,reverseAccountTransfer,listBalanceAdjustments,listPlanningEntries,listPets,ensureDemoHousehold,ensureSyntheticMultiMonthHousehold,saveBookingOperationDraft,listBookingOperationDrafts,clearBookingOperationDraft} from './src/database';
 import {ThemeProvider,ThemeText as AppText,useStyles,useTheme} from './src/ThemeProvider';
 import HomeModuleSettings from './src/HomeModuleSettings';
 import HomeOverview from './src/HomeOverview';
@@ -105,10 +105,10 @@ const entrySavingRef=useRef(false);
 const sharedScrollRef=useRef(null),sharedSectionYRef=useRef({});
 const jumpToSharedSection=useCallback(section=>{const y=sharedSectionYRef.current[section];if(Number.isFinite(y))sharedScrollRef.current?.scrollTo({y:Math.max(0,y-24),animated:true})},[]);
 const captureSharedSectionLayout=useCallback((section,event)=>{sharedSectionYRef.current[section]=event.nativeEvent.layout.y},[]);
-const [entryReceipt,setEntryReceipt]=useState(null),[entryDate,setEntryDate]=useState(date()),[entryScope,setEntryScope]=useState('private'),[voiceOpen,setVoiceOpen]=useState(false);
+const [entryReceipt,setEntryReceipt]=useState(null),[entryDate,setEntryDate]=useState(date()),[entryScope,setEntryScope]=useState('private'),[voiceOpen,setVoiceOpen]=useState(false),[entryRecoveryDraft,setEntryRecoveryDraft]=useState(null);
 const [balanceAdjustments,setBalanceAdjustments]=useState([]);
 const [transferFrom,setTransferFrom]=useState('none'),[transferTo,setTransferTo]=useState('none'),[transferAmount,setTransferAmount]=useState(''),[transferNote,setTransferNote]=useState(''),[accountTransfers,setAccountTransfers]=useState([]);
-const accountBookingKeyRef=useRef(null),entryReceiptFileRef=useRef(null),transferKeyRef=useRef(null),transferSavingRef=useRef(false);
+const accountBookingKeyRef=useRef(null),entryReceiptFileRef=useRef(null),transferKeyRef=useRef(null),transferSavingRef=useRef(false),entryRecoveryDismissedRef=useRef(new Set());
 const savingsTransferRef=useRef(null),savingsSavingRef=useRef(false);
 const [entryAccount,setEntryAccount]=useState('none'),[accountBookingLinks,setAccountBookingLinks]=useState([]);
 const [bookingJournalRaw,setBookingJournal]=useState([]);
@@ -128,9 +128,12 @@ useEffect(()=>{if(startupAttempt===0)return;let cancelled=false;setReady(false);
 useEffect(()=>{if(ready)refresh()},[ready,household,period,appliedStart,appliedEnd,comparisonMode,moduleUserKey,financeScope,financeOwnerKey]);
 useEffect(()=>{if(!ready)return;let live=true;(async()=>{const [token,userId]=await Promise.all([SecureStore.getItemAsync(CLOUD_SESSION_KEY),SecureStore.getItemAsync(CLOUD_OWNER_KEY)]);if(live&&token&&userId)setCloudSession({token,userId:String(userId)})})().catch(()=>{});return()=>{live=false}},[ready]);
 useEffect(()=>{if(!ready)return;let live=true;getDb().then(db=>db.getAllAsync('SELECT * FROM merchants WHERE country=? AND name LIKE ? ORDER BY name LIMIT 25',[country,'%'+search+'%'])).then(rows=>{if(live)setMerchants(rows)}).catch(e=>Alert.alert('Geschäfte',e.message));return()=>{live=false}},[ready,country,search]);
+useEffect(()=>{if(!ready||!household)return;let live=true;(async()=>{try{const owners=[...new Set([financeOwnerKey,'local-device'])];const rows=(await Promise.all(owners.map(owner=>listBookingOperationDrafts(household,'private',owner)))).flat().sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)));const next=rows.find(row=>!entryRecoveryDismissedRef.current.has(row.operation_key));if(live&&next)setEntryRecoveryDraft(next)}catch(e){if(live)Alert.alert('Buchung wiederherstellen',e.message)}})();return()=>{live=false}},[ready,household,financeOwnerKey]);
 async function addMerchant(){if(!search.trim())return;try{const db=await getDb();await db.runAsync('INSERT OR IGNORE INTO merchants(name,country) VALUES(?,?)',[search.trim(),country]);const m=await db.getFirstAsync('SELECT * FROM merchants WHERE name=? AND country=?',[search.trim(),country]);setMerchant(m);setSearch('')}catch(e){Alert.alert('Fehler',e.message)}}
 function newOperationKey(){return 'op_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2).padEnd(12,'0')}
-function resetEntryOperation(){accountBookingKeyRef.current=null;entryReceiptFileRef.current=null}
+function resetEntryOperation(){const oldKey=accountBookingKeyRef.current;accountBookingKeyRef.current=null;entryReceiptFileRef.current=null;if(oldKey&&!entrySavingRef.current){entryRecoveryDismissedRef.current.add(oldKey);setEntryRecoveryDraft(current=>current?.operation_key===oldKey?null:current);void clearBookingOperationDraft(oldKey).catch(()=>{})}}
+async function discardEntryRecovery(draft){entryRecoveryDismissedRef.current.add(draft.operation_key);setEntryRecoveryDraft(null);try{await clearBookingOperationDraft(draft.operation_key)}catch(e){Alert.alert('Buchungsvorbereitung',e.message)}}
+async function resumeEntryRecovery(draft){try{const payload=draft.payload||{};const db=await getDb();const merchantRow=payload.merchantId?await db.getFirstAsync('SELECT * FROM merchants WHERE id=?',payload.merchantId):null;accountBookingKeyRef.current=draft.operation_key;entryReceiptFileRef.current=draft.receipt?.relativePath||null;setEntryType(payload.entryType==='income'?'income':'expense');setAmount((Number(payload.amountCents)/100).toFixed(2).replace('.',','));setEntryDate(payload.date||date());setDescription(payload.description||'');setSearch(merchantRow?.name||payload.merchantName||'');setMerchant(merchantRow||null);setCategory(payload.categoryId??null);setEntryAccount(payload.accountId?String(payload.accountId):'none');setEntryScope(payload.entryScope==='shared'?'shared':'private');setFinanceScope(payload.financeScope==='shared'?'shared':'private');if(draft.receipt){const uri=Platform.OS==='web'?webDocumentUri(draft.receipt.relativePath):FileSystem.documentDirectory+'receipts/'+draft.receipt.relativePath;const info=await localFileInfo(uri);setEntryReceipt({name:draft.receipt.name,mimeType:draft.receipt.mimeType,relativePath:draft.receipt.relativePath,uri,recovered:true,missing:!info.exists})}else setEntryReceipt(null);entryRecoveryDismissedRef.current.add(draft.operation_key);setEntryRecoveryDraft(null);setPage('entry')}catch(e){Alert.alert('Buchung wiederherstellen',e.message)}}
 function resetTransferOperation(){transferKeyRef.current=null}
 async function saveEntry(){
   if(entrySavingRef.current)return;
@@ -143,37 +146,42 @@ async function saveEntry(){
     return;
   }
   if(entryType==='income'&&entryReceipt)return Alert.alert('Beleg','Kassenbons können derzeit nur mit Ausgaben gespeichert werden.');
+  if(entryReceipt?.missing)return Alert.alert('Beleg fehlt','Die vorbereitete Belegdatei ist nicht mehr verfügbar. Bitte den Beleg erneut auswählen.');
   entrySavingRef.current=true;
   const operationKey=accountBookingKeyRef.current||(accountBookingKeyRef.current=newOperationKey());
   let copiedPath=null;
+  let copiedNew=false;
   let committed=false;
   try{
     const payload={householdId:household,merchantId:merchant?.id,amountCents:cents,date:entryDate,description,allocations:[{categoryId:category,amountCents:cents}]};
-    if(entryAccount!=='none'){
-      let receipt=null;
-      if(entryReceipt){
-        const mime=entryReceipt.mimeType;
-        const receiptToken=operationKey.replace(/[^a-z0-9]/gi,'').toLowerCase().slice(-32).padStart(6,'0');
-        const filename=entryReceiptFileRef.current||(entryReceiptFileRef.current=receiptLocalName(household,Date.now(),receiptToken,mime));
-         copiedPath=(await storeLocalFile(entryReceipt,filename)).uri;
-        receipt={name:entryReceipt.name,mimeType:mime,relativePath:filename};
-      }
-      await saveAccountLinkedBooking({...payload,accountId:Number(entryAccount),kind:entryType,categoryId:category,receipt,financeScope,ownerUserKey:financeOwnerKey,operationKey});
-    }else if(entryType==='income')await saveIncome({householdId:household,amountCents:cents,date:entryDate,description,operationKey,financeScope,ownerUserKey:financeOwnerKey});
-    else if(entryReceipt){
+    const draftPayload={entryType,entryScope,financeScope,ownerUserKey:financeOwnerKey,amountCents:cents,date:entryDate,description,merchantId:merchant?.id||null,merchantName:merchant?.name||search.trim(),categoryId:Number(category)||null,accountId:entryAccount==='none'?null:Number(entryAccount)};
+    let receipt=null;
+    if(entryReceipt){
       const mime=entryReceipt.mimeType;
       if(!['application/pdf','image/jpeg','image/png'].includes(mime))throw Error('Belegformat nicht unterstützt');
       const receiptToken=operationKey.replace(/[^a-z0-9]/gi,'').toLowerCase().slice(-32).padStart(6,'0');
       const filename=entryReceiptFileRef.current||(entryReceiptFileRef.current=receiptLocalName(household,Date.now(),receiptToken,mime));
-       copiedPath=(await storeLocalFile(entryReceipt,filename)).uri;
-      await saveExpenseWithReceipt({...payload,operationKey,financeScope,ownerUserKey:financeOwnerKey,receipt:{name:entryReceipt.name,mimeType:mime,relativePath:filename}});
+      receipt={name:entryReceipt.name,mimeType:mime,relativePath:filename};
+    }
+    await saveBookingOperationDraft({householdId:household,operationKey,payload:draftPayload,receipt,financeScope,ownerUserKey:financeOwnerKey});
+    if(entryAccount!=='none'){
+      if(receipt){
+        if(entryReceipt.recovered){const info=await localFileInfo(entryReceipt.uri);if(!info.exists)throw Error('Die vorbereitete Belegdatei ist nicht mehr verfügbar.');copiedPath=entryReceipt.uri}else{copiedPath=(await storeLocalFile(entryReceipt,receipt.relativePath)).uri;copiedNew=true}
+      }
+      await saveAccountLinkedBooking({...payload,accountId:Number(entryAccount),kind:entryType,categoryId:category,receipt,financeScope,ownerUserKey:financeOwnerKey,operationKey});
+    }else if(entryType==='income')await saveIncome({householdId:household,amountCents:cents,date:entryDate,description,operationKey,financeScope,ownerUserKey:financeOwnerKey});
+    else if(receipt){
+      if(entryReceipt.recovered){const info=await localFileInfo(entryReceipt.uri);if(!info.exists)throw Error('Die vorbereitete Belegdatei ist nicht mehr verfügbar.');copiedPath=entryReceipt.uri}else{copiedPath=(await storeLocalFile(entryReceipt,receipt.relativePath)).uri;copiedNew=true}
+      await saveExpenseWithReceipt({...payload,operationKey,financeScope,ownerUserKey:financeOwnerKey,receipt});
     }else await saveExpense({...payload,operationKey,financeScope,ownerUserKey:financeOwnerKey});
     committed=true;
+    await clearBookingOperationDraft(operationKey).catch(()=>{});
+    entryRecoveryDismissedRef.current.add(operationKey);setEntryRecoveryDraft(null);
     resetEntryOperation();setAmount('');setDescription('');setMerchant(null);setEntryReceipt(null);setEntryAccount('none');setEntryDate(date());setEntryScope('private');setVoiceOpen(false);setPage('overview');
     await refresh();
-    Alert.alert('Gespeichert',entryReceipt?'Eine Ausgabe mit zugeordnetem Beleg erfasst.':'Buchung erfasst');
+    Alert.alert('Gespeichert',receipt?'Eine Ausgabe mit zugeordnetem Beleg erfasst.':'Buchung erfasst');
   }catch(e){
-    if(copiedPath&&!committed)try{await removeLocalFile(copiedPath)}catch(_e){}
+    if(copiedPath&&copiedNew&&!committed)try{await removeLocalFile(copiedPath)}catch(_e){}
     Alert.alert(committed?'Gespeichert – Anzeige nicht aktualisiert':'Fehler',e.message);
   }finally{entrySavingRef.current=false}
 }
@@ -345,7 +353,7 @@ if(!ready)return <SafeAreaView style={styles.root}><View style={styles.startupEr
 if(!ready)return <SafeAreaView style={styles.root}><Text>Lade Haushaltsplaner …</Text></SafeAreaView>;
 if(page==='modules2')return <SafeAreaView style={styles.root}><StatusBar style="auto"/><ScrollView style={styles.scroll} contentContainerStyle={styles.container}><Pressable accessibilityRole="button" onPress={()=>setPage('more')}><Text style={styles.link}>‹ Zurück zu Mehr</Text></Pressable><HomeModuleSettings order={homeModuleOrder} enabled={moduleChoices} onToggle={toggleHomeModule} onMove={moveHomeModuleByKey} onDrop={dropHomeModule} onReset={resetHomeModules}/></ScrollView></SafeAreaView>;
 if(page==='overview')return <SafeAreaView style={styles.root}><StatusBar style="auto"/><ScrollView style={styles.scroll} contentContainerStyle={styles.container}><Text style={styles.title}>{financeScope==='shared'?'Gemeinsamer Haushalt':'Meine Finanzen'}</Text><Chips testIDPrefix="household" items={householdChipItems(households)} value={household} onChange={setHousehold}/><View style={styles.scopeSwitch} accessibilityLabel="Bereich wechseln"><Text style={styles.fieldLabel}>Finanzbereich</Text><View style={styles.row}><Pressable testID="scope-private" accessibilityLabel="Meine Finanzen" accessibilityState={{selected:financeScope==='private'}} onPress={()=>navigate('overview')} style={[styles.scopeChoice,financeScope==='private'&&styles.scopeSelected]}><Text style={styles.scopeChoiceText}>Meine Finanzen</Text></Pressable><Pressable testID="scope-shared" accessibilityLabel="Gemeinsamer Haushalt" accessibilityState={{selected:financeScope==='shared'}} onPress={()=>navigate('shared')} style={[styles.scopeChoice,financeScope==='shared'&&styles.scopeSelected]}><Text style={styles.scopeChoiceText}>Gemeinsamer Haushalt</Text></Pressable></View></View><HomeOverview order={homeModuleOrder} enabled={moduleChoices} accounts={visibleAccounts} costs={visibleCosts} loans={visibleLoans} savingsGoals={visibleSavingsGoals} savingsHistory={visibleSavingsHistory} bookingJournal={visibleBookingJournal} report={report} financeSummary={financeSummary} period={period} periods={periods} onPeriodChange={setPeriod} euro={eur} onNavigate={navigate}/></ScrollView><View style={styles.tabBar} accessibilityRole="tablist">{mainTabs.map(([id,label,symbol])=><Pressable key={id} accessibilityRole="tab" accessibilityLabel={label} accessibilityState={{selected:currentTab===id}} onPress={()=>navigate(id)} style={[styles.tab,currentTab===id&&styles.tabSelected]}><UiIcon name={symbol} size={22} color={currentTab===id?styles.tabTextSelected.color:styles.tabIcon.color} accessibilityLabel={label}/><Text style={[styles.tabLabel,currentTab===id&&styles.tabTextSelected]}>{label}</Text></Pressable>)}</View></SafeAreaView>;
-return <SafeAreaView style={styles.root}><StatusBar style="auto"/><ScrollView ref={page==='shared'?sharedScrollRef:undefined} key={page} style={styles.scroll} contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">{page==='entry'&&<><Pressable accessibilityRole="button" accessibilityLabel="Spracheingabe öffnen" style={styles.scopeChoice} onPress={()=>setVoiceOpen(value=>!value)}><UiIcon name="microphone" size={18}/><Text style={styles.scopeChoiceText}>{voiceOpen?'Spracheingabe schließen':'Optionale Spracheingabe öffnen'}</Text></Pressable>{voiceOpen&&<VoiceBookingPanel onDraft={draft=>{setEntryType(draft.type);setAmount((draft.amountCents/100).toFixed(2).replace('.',','));setEntryDate(draft.bookedOn);if(draft.category){const match=categories.find(item=>item.name===draft.category);if(match)setCategory(match.id);setDescription(draft.category)}}}/>}</>}{page==='entry'&&entryReceipt&&['image/jpeg','image/png'].includes(entryReceipt.mimeType)&&<Pressable style={styles.infoCard} onPress={()=>applyReceiptOcr(entryReceipt)}><Text style={styles.link}>Lokale OCR für den ausgewählten Beleg prüfen</Text></Pressable>}
+ return <SafeAreaView style={styles.root}><StatusBar style="auto"/><ScrollView ref={page==='shared'?sharedScrollRef:undefined} key={page} style={styles.scroll} contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">{entryRecoveryDraft&&<View style={styles.infoCard}><Text style={styles.strong}>Unvollständige Buchung gefunden</Text><Text style={styles.note}>Die Eingabe wurde vor einem App-Neustart lokal geschützt. Du kannst sie prüfen und fortsetzen; es wird nichts automatisch gespeichert.</Text><View style={styles.row}><Pressable accessibilityRole="button" accessibilityLabel="Unvollständige Buchung fortsetzen" onPress={()=>resumeEntryRecovery(entryRecoveryDraft)}><Text style={styles.link}>Fortsetzen</Text></Pressable><Pressable accessibilityRole="button" accessibilityLabel="Unvollständige Buchung verwerfen" onPress={()=>discardEntryRecovery(entryRecoveryDraft)}><Text style={styles.link}>Verwerfen</Text></Pressable></View></View>}{page==='entry'&&<><Pressable accessibilityRole="button" accessibilityLabel="Spracheingabe öffnen" style={styles.scopeChoice} onPress={()=>setVoiceOpen(value=>!value)}><UiIcon name="microphone" size={18}/><Text style={styles.scopeChoiceText}>{voiceOpen?'Spracheingabe schließen':'Optionale Spracheingabe öffnen'}</Text></Pressable>{voiceOpen&&<VoiceBookingPanel onDraft={draft=>{setEntryType(draft.type);setAmount((draft.amountCents/100).toFixed(2).replace('.',','));setEntryDate(draft.bookedOn);if(draft.category){const match=categories.find(item=>item.name===draft.category);if(match)setCategory(match.id);setDescription(draft.category)}}}/>}</>}{page==='entry'&&entryReceipt&&['image/jpeg','image/png'].includes(entryReceipt.mimeType)&&<Pressable style={styles.infoCard} onPress={()=>applyReceiptOcr(entryReceipt)}><Text style={styles.link}>Lokale OCR für den ausgewählten Beleg prüfen</Text></Pressable>}
  {showFinanceContext&&<><Text style={styles.title}>{financeScope==='shared'?'Gemeinsamer Haushalt':'Meine Finanzen'}</Text>
  {financeScope==='shared'&&<View style={styles.infoCard}><Text style={styles.strong}>Gemeinsamer Finanzbereich</Text><Text style={styles.note}>Gemeinsame Kontostände und Buchungen sind nicht automatisch dein persönlich verfügbares Geld. Sichtbare Daten richten sich nach deiner Haushaltsberechtigung und bleiben vom privaten Bereich getrennt.</Text></View>}
 {page==='savings'&&<View style={styles.card}><Text style={styles.fieldLabel}>Zieltermin für das neue Sparziel (optional, JJJJ-MM-TT)</Text><TextInput style={styles.input} value={savingsTargetDate} onChangeText={setSavingsTargetDate} placeholder="2027-12-31"/><Text style={styles.note}>Der Termin wird beim nächsten Speichern des neuen Sparziels übernommen.</Text></View>}
