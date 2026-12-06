@@ -1680,12 +1680,15 @@ Aufteilungs- und Transferempfehlungen.
 - **NACHWEIS:** `mobile/src/phase4Planning.test.mjs` **9/9 PASS**;
   `node scripts/run-full-regression.cjs` **1087/1087 PASS**;
   `npm.cmd --prefix mobile run pwa:build` **PASS** mit Build
-  `8afcbdd4cfac74d9`; aktuelle Galerie **52/52 PASS**, Accessibility
-  **585 Controls / 0 unbenannt / 0 Fokusfehler / 0 Browserfehler**, PWA-
-  Artefaktmanifest hashkonsistent mit Commit `4077894`.
+  `f1e5f37392a94a74`; aktuelle Galerie **52/52 PASS**, Accessibility
+  **588 Controls / 0 unbenannt / 0 Fokusfehler / 0 Browserfehler**, PWA-
+  Artefaktmanifest hashkonsistent mit Commit `06cfd02`.
 - **FIX:** „Kreditentwicklung“ ist ein reguläres, ausblendbares und
   verschiebbares Startseitenmodul. Reset, Auf-/Ab-Steuerung und Drag-and-drop
   verwenden weiterhin dieselben Layoutfunktionen.
+- **FIX:** Die Finanz-/Budget-/Analyseansicht unterstützt jetzt den Zeitraum
+  „Jahr“. Die Jahresgrenze beginnt am 1. Jänner, bleibt centgenau und ist in
+  der SQLite-Integration mit Jahresbudget und Jahresaggregation verifiziert.
 - **OFFEN:** Vollständige praktische Rundgänge, native Zwei-AVD-Konflikt-/
   Lösch-/Rechteentzug-/Trennungssequenzen, iOS/Apple, manuelle
   Screenreader-/Kamera-/Audioabnahme und geschützte Release-Signierung bleiben

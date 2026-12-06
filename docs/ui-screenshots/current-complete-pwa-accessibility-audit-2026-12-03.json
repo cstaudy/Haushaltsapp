@@ -1,20 +1,20 @@
 {
   "schema": "haushaltsapp.current-complete-pwa-accessibility-audit.v1",
-  "generatedAt": "2026-12-06T15:36:45.745Z",
-  "commit": "4077894",
+  "generatedAt": "2026-12-06T15:46:23.114Z",
+  "commit": "06cfd02",
   "fixture": "synthetic-multimonth-household-v1",
   "viewport": "390x844",
   "routes": [
     {
       "label": "overview",
-      "controls": 26,
+      "controls": 27,
       "disabled": 0,
       "unnamed": [],
       "focusFailures": []
     },
     {
       "label": "finances",
-      "controls": 16,
+      "controls": 17,
       "disabled": 0,
       "unnamed": [],
       "focusFailures": []
@@ -63,7 +63,7 @@
     },
     {
       "label": "budgets",
-      "controls": 33,
+      "controls": 34,
       "disabled": 0,
       "unnamed": [],
       "focusFailures": []
@@ -167,7 +167,7 @@
       "focusFailures": []
     }
   ],
-  "controls": 585,
+  "controls": 588,
   "disabledControls": 15,
   "unnamed": 0,
   "focusFailures": 0,

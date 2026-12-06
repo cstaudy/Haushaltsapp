@@ -1,9 +1,9 @@
 {
   "schema": "haushaltsapp.current-complete-product-gallery.v1",
-  "generatedAt": "2026-12-06T15:35:45.252Z",
+  "generatedAt": "2026-12-06T15:43:55.402Z",
   "source": "mobile/dist actual Expo PWA",
   "fixture": "synthetic-multimonth-household-v1",
-  "commit": "4077894",
+  "commit": "06cfd02",
   "browser": "Microsoft Edge",
   "coverage": {
     "desktop": "23 routes × light/dark",
@@ -24,7 +24,7 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "4077894",
+      "commit": "06cfd02",
       "status": "current-actual-app",
       "sha256": "0A0D628D5470AC6FB74B5A2CF7699B8101E1FBDECA45678934113BF8310D0FF8"
     },
@@ -40,9 +40,9 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "4077894",
+      "commit": "06cfd02",
       "status": "current-actual-app",
-      "sha256": "687F610516906023C768F815F88952756571110A4140F1A9D3D140BE5C868833"
+      "sha256": "677F8F893647703517F9BE5783A836DB56373D057852DF88C98A4AA203645820"
     },
     {
       "name": "product-app-complete-2026-12-03-capture-light-1440x1100",
@@ -56,7 +56,7 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "4077894",
+      "commit": "06cfd02",
       "status": "current-actual-app",
       "sha256": "C3EEDAC4A4C86F52C18934358E275C16FC3F6F3AA354B14C64DD67FEB8B4E22D"
     },
@@ -72,7 +72,7 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "4077894",
+      "commit": "06cfd02",
       "status": "current-actual-app",
       "sha256": "B14FB19057767A73B943FC0F2AA93740F881FBB01395D69CAFADF3DCBE03AF92"
     },
@@ -88,7 +88,7 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "4077894",
+      "commit": "06cfd02",
       "status": "current-actual-app",
       "sha256": "619F0038585C308FD11DDA0AFE37A5DEFAC1E375A1D41D6910728251540750E9"
     },
@@ -104,7 +104,7 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "4077894",
+      "commit": "06cfd02",
       "status": "current-actual-app",
       "sha256": "BEB3DBE8C440FD1CAB1235657EEE44F5DE27B1A83505FAA1C7DC017C31E83261"
     },
@@ -120,7 +120,7 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "4077894",
+      "commit": "06cfd02",
       "status": "current-actual-app",
       "sha256": "E1EC6B8E79F17E948D0E6FE33EAF37A8B0E107ACA87798AB127FB29E74300462"
     },
@@ -136,7 +136,7 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "4077894",
+      "commit": "06cfd02",
       "status": "current-actual-app",
       "sha256": "92A7108ACD3DCA5CE0BDE2C247C9E98BAF016679FB432B59CA8984339B56FA4C"
     },
@@ -152,9 +152,9 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "4077894",
+      "commit": "06cfd02",
       "status": "current-actual-app",
-      "sha256": "FCBC476A537D29E87CA0ACCED574FC38ED9B239EDD8C830E13729E63BB682BBB"
+      "sha256": "88DFAD9C760ED908D59633F0D7A2C91BBA6C3D8C25A2864332FF37AEBF729A0C"
     },
     {
       "name": "product-app-complete-2026-12-03-savings-light-1440x1100",
@@ -168,7 +168,7 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "4077894",
+      "commit": "06cfd02",
       "status": "current-actual-app",
       "sha256": "2656D7E04D888E93818DB7B76710AB92C2E4E3614AD28ECE239A27408F1D8500"
     },
@@ -184,7 +184,7 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "4077894",
+      "commit": "06cfd02",
       "status": "current-actual-app",
       "sha256": "914BDB3DA62A2B9FB2D3ABD7BCD68E991AEAA89BF5FB4263FB34D75EEBC8D389"
     },
@@ -200,7 +200,7 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "4077894",
+      "commit": "06cfd02",
       "status": "current-actual-app",
       "sha256": "ADFEF741C8BA784D9A0ADC3CF0D1EFB93F9A76BE64CC0862D1E9008F6FC40BB8"
     },
@@ -216,7 +216,7 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "4077894",
+      "commit": "06cfd02",
       "status": "current-actual-app",
       "sha256": "BE2B2AC42B41A8407F133DE7E0E28D704819259A1F8C94CACA0483DC244CC4A7"
     },
@@ -232,7 +232,7 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "4077894",
+      "commit": "06cfd02",
       "status": "current-actual-app",
       "sha256": "E847F4B6752C41E9BE13D16D864FBC692CD6D0385505060B9E1E33AF4CB806A0"
     },
@@ -248,7 +248,7 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "4077894",
+      "commit": "06cfd02",
       "status": "current-actual-app",
       "sha256": "24842999FDA07A058CEF8B79EB5C5768C4D96308AD5A89A886F88079A1480669"
     },
@@ -264,7 +264,7 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "4077894",
+      "commit": "06cfd02",
       "status": "current-actual-app",
       "sha256": "DFA414DA8ED4EC72061A8F962FAD735B72999032DF3593760F83983B467BC929"
     },
@@ -280,7 +280,7 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "4077894",
+      "commit": "06cfd02",
       "status": "current-actual-app",
       "sha256": "E5708378E692BDABF6619628E032E655AA5D93DD3F9D22DAB9A2CA9B14F07F71"
     },
@@ -296,7 +296,7 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "4077894",
+      "commit": "06cfd02",
       "status": "current-actual-app",
       "sha256": "0632DACC9FE3897C1A5E7A8D4A3DDAC22284D9AE65E6F5679B24AE2BE1FCF391"
     },
@@ -312,7 +312,7 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "4077894",
+      "commit": "06cfd02",
       "status": "current-actual-app",
       "sha256": "64C846224E110CF9F781145EF2BD8B6EC175924C3EAFF1F5C55E71D0B27BF6DD"
     },
@@ -328,7 +328,7 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "4077894",
+      "commit": "06cfd02",
       "status": "current-actual-app",
       "sha256": "485F94DE64D939FCC87FEB6DCBC8E61F6AB5F0F453D9E5E3E4FF858B4445D6BE"
     },
@@ -344,7 +344,7 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "4077894",
+      "commit": "06cfd02",
       "status": "current-actual-app",
       "sha256": "3A83872D40E641BA6D28B6E206EBD9105DCC0658171860936E28261632FD88C9"
     },
@@ -360,7 +360,7 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "4077894",
+      "commit": "06cfd02",
       "status": "current-actual-app",
       "sha256": "6C0985EDF2502598C2DE37DB9F1CAA3D70BF122D9EF5C5D6548CA4E11D770ABF"
     },
@@ -376,7 +376,7 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "4077894",
+      "commit": "06cfd02",
       "status": "current-actual-app",
       "sha256": "2ECE2777F4FFB2A423F42FD779B9B6EDDAD759F6E34CEF4BE9C49E845FC5610A"
     },
@@ -392,7 +392,7 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "dark",
-      "commit": "4077894",
+      "commit": "06cfd02",
       "status": "current-actual-app",
       "sha256": "5C9875B2D05A797E46EC3492680AF1E4E84D7DB218FB1EBF09B4FF1E9C53CC7D"
     },
@@ -408,9 +408,9 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "dark",
-      "commit": "4077894",
+      "commit": "06cfd02",
       "status": "current-actual-app",
-      "sha256": "6FCC9A43BEE9CFFC78EFF6B17845D35517EAD44A9965EB6E0900370711AC0DBB"
+      "sha256": "86AC01B8E5C7B5B7C3A118CA3B1A757C4F59B9E0C73E2810EC033368BDF0C181"
     },
     {
       "name": "product-app-complete-2026-12-03-capture-dark-1440x1100",
@@ -424,7 +424,7 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "dark",
-      "commit": "4077894",
+      "commit": "06cfd02",
       "status": "current-actual-app",
       "sha256": "EA3DC257F3C1E769A65FBDFA5F396A12BC17AB25E0F3207FB4AE02BD24062D23"
     },
@@ -440,7 +440,7 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "dark",
-      "commit": "4077894",
+      "commit": "06cfd02",
       "status": "current-actual-app",
       "sha256": "5589E6B79724DC684F209374FFBDCF024FE3AA9F0C036CECE5DD33EB26CB40F4"
     },
@@ -456,7 +456,7 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "dark",
-      "commit": "4077894",
+      "commit": "06cfd02",
       "status": "current-actual-app",
       "sha256": "F0391F406A023F2F45A4DC2DA3922D4A81673807CE2C4DF288305798505A8933"
     },
@@ -472,7 +472,7 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "dark",
-      "commit": "4077894",
+      "commit": "06cfd02",
       "status": "current-actual-app",
       "sha256": "C16D442D43334B63F0B5C2223822FB7F62B86919274D35D7FCCA414E66E8C743"
     },
@@ -488,7 +488,7 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "dark",
-      "commit": "4077894",
+      "commit": "06cfd02",
       "status": "current-actual-app",
       "sha256": "1909FC0A36BAAF761E514F61537A9DA2ED541578C787F299690F8804B9F5F7AA"
     },
@@ -504,7 +504,7 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "dark",
-      "commit": "4077894",
+      "commit": "06cfd02",
       "status": "current-actual-app",
       "sha256": "6C14960ADE1828ACB1020CA67AF3B7794F1E60D10C8C3C6DD0BC7E84A6957755"
     },
@@ -520,9 +520,9 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "dark",
-      "commit": "4077894",
+      "commit": "06cfd02",
       "status": "current-actual-app",
-      "sha256": "B803FE2781745A47B014FCC391AE14DB78756B1E2508B291905FE0692ED90E3A"
+      "sha256": "E9850C6DD4D9CC8D9D5290A8CB67E1FCCA13A31D1498F4F70015F65317BE4FE7"
     },
     {
       "name": "product-app-complete-2026-12-03-savings-dark-1440x1100",
@@ -536,7 +536,7 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "dark",
-      "commit": "4077894",
+      "commit": "06cfd02",
       "status": "current-actual-app",
       "sha256": "CE569C967ED0B27B0FBDAA9D7191C4A6EAC9FC200FEFEC83E2C0C46B18A3892D"
     },
@@ -552,7 +552,7 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "dark",
-      "commit": "4077894",
+      "commit": "06cfd02",
       "status": "current-actual-app",
       "sha256": "75C6B4B20D2B55C6E1B8F02AE9ECDDD558085D9305A4EBA8C13EA5284D04EF72"
     },
@@ -568,7 +568,7 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "dark",
-      "commit": "4077894",
+      "commit": "06cfd02",
       "status": "current-actual-app",
       "sha256": "A0BE5AE5F183FBADAF57E4CAF3D2E7E1EEE75A00CF345C6A79316D64483194BF"
     },
@@ -584,7 +584,7 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "dark",
-      "commit": "4077894",
+      "commit": "06cfd02",
       "status": "current-actual-app",
       "sha256": "3013ABFE24FA4389247A60615091D3038A9ADC7B93B6069A88BBB1AC5BB465EE"
     },
@@ -600,7 +600,7 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "dark",
-      "commit": "4077894",
+      "commit": "06cfd02",
       "status": "current-actual-app",
       "sha256": "F496F7254F0B5F9D4BAE7AEF6E6D5B82C512B72BB665E7A2AB3117D3919D8742"
     },
@@ -616,7 +616,7 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "dark",
-      "commit": "4077894",
+      "commit": "06cfd02",
       "status": "current-actual-app",
       "sha256": "41D0E0858CF0F999184AD64B832E2D36B491C4D3FE5E94289211B529C1CF50A6"
     },
@@ -632,7 +632,7 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "dark",
-      "commit": "4077894",
+      "commit": "06cfd02",
       "status": "current-actual-app",
       "sha256": "2AF58842A1855B01B67B1E587BC0AE2DAB3C4C318FDFF8895DE0EDE688BD60AA"
     },
@@ -648,7 +648,7 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "dark",
-      "commit": "4077894",
+      "commit": "06cfd02",
       "status": "current-actual-app",
       "sha256": "B8435AD205E05B4F0565470D8CD6E0BBD87A41809CF8DDD38F95146E231F5F2E"
     },
@@ -664,7 +664,7 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "dark",
-      "commit": "4077894",
+      "commit": "06cfd02",
       "status": "current-actual-app",
       "sha256": "56E006A1CBC02F80C6D9DC5CEA62CD45E6113566DDE2A2FFA72101FCF0FB42AD"
     },
@@ -680,7 +680,7 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "dark",
-      "commit": "4077894",
+      "commit": "06cfd02",
       "status": "current-actual-app",
       "sha256": "2BDBC077C97BB1C38A021DEC6E84F0D89382EF498E9A2F2997C62F2A9FE2DA35"
     },
@@ -696,7 +696,7 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "dark",
-      "commit": "4077894",
+      "commit": "06cfd02",
       "status": "current-actual-app",
       "sha256": "C766F155A86CDC6C86BF6E8D0D3C9EEA1A2E00D47DEF74724A4E2F8B0B8BFC5C"
     },
@@ -712,7 +712,7 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "dark",
-      "commit": "4077894",
+      "commit": "06cfd02",
       "status": "current-actual-app",
       "sha256": "5AB717AADF50AA47F8D908404B061E152401A14EE75339A8822ADBC1E50F3EF8"
     },
@@ -728,7 +728,7 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "dark",
-      "commit": "4077894",
+      "commit": "06cfd02",
       "status": "current-actual-app",
       "sha256": "1C973F677C66D79371C07977C927F1F984E3D123F2AACEE6ECC24E6D9EDBB6F7"
     },
@@ -744,7 +744,7 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "dark",
-      "commit": "4077894",
+      "commit": "06cfd02",
       "status": "current-actual-app",
       "sha256": "41D0E0858CF0F999184AD64B832E2D36B491C4D3FE5E94289211B529C1CF50A6"
     },
@@ -760,7 +760,7 @@
       "viewportClass": "mobile-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "4077894",
+      "commit": "06cfd02",
       "status": "current-actual-app",
       "sha256": "9CA8D2CFEF34A8A67521783B9C554BE8F3DDA3F4A741452730C5F86D571B6337"
     },
@@ -776,7 +776,7 @@
       "viewportClass": "mobile-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "4077894",
+      "commit": "06cfd02",
       "status": "current-actual-app",
       "sha256": "B9B378A0CF70E01F84674AC6EA8A265A890B5625190AB6C2C90FC3A749C8CA96"
     },
@@ -792,7 +792,7 @@
       "viewportClass": "mobile-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "4077894",
+      "commit": "06cfd02",
       "status": "current-actual-app",
       "sha256": "C4EB35D80986C1D874F0051293908C3CB07A471E05111D784C59EF99A3BA48B4"
     },
@@ -808,7 +808,7 @@
       "viewportClass": "mobile-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "4077894",
+      "commit": "06cfd02",
       "status": "current-actual-app",
       "sha256": "113D6CFB6315BDF8A6E01CC4ED8FD42EFF6E9074B3080AAF24ED123224D51867"
     },
@@ -824,7 +824,7 @@
       "viewportClass": "mobile-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "4077894",
+      "commit": "06cfd02",
       "status": "current-actual-app",
       "sha256": "6E5E0EE790A77F209D18682F82B5E9FCE65FA384359F29CD85FDA5E60B4BF8CC"
     },
@@ -840,7 +840,7 @@
       "viewportClass": "mobile-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "4077894",
+      "commit": "06cfd02",
       "status": "current-actual-app",
       "sha256": "90FB0BD9A00ADFF4D2F2B75B35EBA7A97C9C9EC8F91D112BF713C1822FDAB57E"
     }
