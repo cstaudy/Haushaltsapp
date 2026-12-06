@@ -105,10 +105,13 @@ Der aktuelle Nachweis praezisiert die historische Statuszeile oben:
   Zinssatz, wird keine scheinpräzise Prognose angezeigt.
 - **PASS:** Die Fachprüfung `mobile/src/phase4Planning.test.mjs` besteht 9/9;
   die zentrale Regression besteht nach der Änderung mit **1087/1087 PASS**.
-  Der aktuelle PWA-Export ist Build `3055c94ab7164cb5`; die erneuerte echte
+  Der aktuelle PWA-Export ist Build `8afcbdd4cfac74d9`; die erneuerte echte
   Galerie enthält 52/52 synthetische Aufnahmen, 0 Dialoge und 0 Browserfehler
-  und ist an Commit `9f437c3` gebunden. Accessibility bleibt bei 578 Controls,
+  und ist an Commit `4077894` gebunden. Accessibility bleibt bei 585 Controls,
   0 unbenannten Controls, 0 Fokusfehlern und 0 Browser-/JavaScriptfehlern.
+- **PASS:** „Kreditentwicklung“ ist ein reguläres, ausblendbares und
+  verschiebbares Startseitenmodul; Reset, Auf-/Ab-Steuerung und Drag-and-drop
+  bleiben über die bestehenden Layoutfunktionen erreichbar.
 - **ABGRENZUNG:** Das ist eine lokale Prognose und keine automatische
   Bank-/Vertragsabrechnung. Vollständige Zwei-AVD-UI-Sequenzen, iOS,
   manuelle Screenreader-, Kamera- und Audioabnahme sowie geschützte

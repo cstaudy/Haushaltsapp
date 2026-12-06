@@ -1680,9 +1680,12 @@ Aufteilungs- und Transferempfehlungen.
 - **NACHWEIS:** `mobile/src/phase4Planning.test.mjs` **9/9 PASS**;
   `node scripts/run-full-regression.cjs` **1087/1087 PASS**;
   `npm.cmd --prefix mobile run pwa:build` **PASS** mit Build
-  `3055c94ab7164cb5`; aktuelle Galerie **52/52 PASS**, Accessibility
-  **578 Controls / 0 unbenannt / 0 Fokusfehler / 0 Browserfehler**, PWA-
-  Artefaktmanifest hashkonsistent mit Commit `9f437c3`.
+  `8afcbdd4cfac74d9`; aktuelle Galerie **52/52 PASS**, Accessibility
+  **585 Controls / 0 unbenannt / 0 Fokusfehler / 0 Browserfehler**, PWA-
+  Artefaktmanifest hashkonsistent mit Commit `4077894`.
+- **FIX:** „Kreditentwicklung“ ist ein reguläres, ausblendbares und
+  verschiebbares Startseitenmodul. Reset, Auf-/Ab-Steuerung und Drag-and-drop
+  verwenden weiterhin dieselben Layoutfunktionen.
 - **OFFEN:** Vollständige praktische Rundgänge, native Zwei-AVD-Konflikt-/
   Lösch-/Rechteentzug-/Trennungssequenzen, iOS/Apple, manuelle
   Screenreader-/Kamera-/Audioabnahme und geschützte Release-Signierung bleiben
