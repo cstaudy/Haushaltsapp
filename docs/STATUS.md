@@ -161,7 +161,7 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
   `shared-account-permission` und `offline-replay` bleiben separat bestanden;
   sie werden nicht als Ersatz für den vollständigen Zwei-AVD-Nachweis gewertet.
 - **PASS:** Die vollständige echte PWA-Galerie wurde aus dem aktuellen Export
-  neu erzeugt und an Commit `99bc00b` gebunden: 52/52 Aufnahmen, 0 Dialoge,
+  neu erzeugt und an Commit `da652cd` gebunden: 52/52 Aufnahmen, 0 Dialoge,
   0 Browser-/JavaScriptfehler; Galerie- und Accessibility-Verträge bleiben
   bestanden.
 - **PASS (Build):** Der Android-Debug-Gradle-Build besteht jetzt über
@@ -214,7 +214,7 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
   werden bei Wiederholung dedupliziert; geänderte Nutzdaten mit demselben
   Schlüssel werden fail-closed abgelehnt.
 - **VERIFIKATION:** SQLite-/Strukturtests **42/42 PASS**, zentrale Regression
-  **1085/1085 PASS**, npm Audit **0 vulnerabilities**, Secret-Scan **0
+  **1086/1086 PASS**, npm Audit **0 vulnerabilities**, Secret-Scan **0
   Hochrisiko-Treffer**.
 
 ## Aktueller Crash-Recovery-Nachtrag 06.12.2026

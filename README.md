@@ -126,7 +126,7 @@ Die weitere Entwicklung folgt dem vollständigen [7-Phasen-Masterplan](docs/MAST
 
 - Der aktuelle Produkt-/Harnessstand ist auf
   `integration/complete-haushaltsapp-consolidation` geprüft.
-- `node scripts/run-full-regression.cjs` besteht mit **1085/1085 PASS**;
+- `node scripts/run-full-regression.cjs` besteht mit **1086/1086 PASS**;
   Mobile-Audit meldet **0 vulnerabilities**, der Secret-Scan **0
   Hochrisiko-Treffer**.
 - `scripts/finance-performance.test.cjs` belastet die Finanzzusammenfassung
@@ -137,10 +137,12 @@ Die weitere Entwicklung folgt dem vollständigen [7-Phasen-Masterplan](docs/MAST
 - Vorgemerkte Offline-Löschungen bleiben bis zur Serverbestätigung sichtbar;
   die getrennte UI-Projektion verhindert ein irreführendes vorzeitiges
   Verschwinden von Buchungen.
-- Die aktuelle PWA-Galerie bleibt mit **52/52 PASS** und 573 Controls,
+- Das Buchungsjournal unterstützt jetzt lokale Suche nach Beschreibung,
+  Geschäft und Kategorie sowie Filter für Einnahmen, Ausgaben und Stornierungen.
+- Die aktuelle PWA-Galerie bleibt mit **52/52 PASS** und 578 Controls,
   0 unbenannten Controls, 0 Fokusfehlern und 0 Browserfehlern belegt.
 - Die Galerie wurde am 06.12.2026 aus dem aktuellen `mobile/dist` neu erzeugt;
-  ihr Manifest ist an `99bc00b` gebunden. Der isolierte Capture-Lauf meldete
+  ihr Manifest ist an `da652cd` gebunden. Der isolierte Capture-Lauf meldete
   52/52 Aufnahmen, 0 Dialoge und 0 Browser-/JavaScriptfehler.
 - Der Native-Runner prüft den tatsächlichen Vordergrund jetzt fail-closed.
   Der vollständige sichtbare Zwei-AVD-Lauf ist aktuell **BLOCKED/NOT_RUN**:

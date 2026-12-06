@@ -1293,7 +1293,16 @@ npm Audit **0 vulnerabilities** und Secret-Pattern-Scan **0 Hochrisiko-Treffer**
   abweichende Nutzdaten werden abgelehnt.
 - **PASS:** Der SQLite-Integrationstest deckt die drei zuvor offenen lokalen
   Buchungswege einschließlich atomarer Belegzuordnung ab; der gezielte Lauf
-  besteht mit **42/42 PASS**, der zentrale Gate-Lauf mit **1085/1085 PASS**.
+  besteht mit **42/42 PASS**, der zentrale Gate-Lauf mit **1086/1086 PASS**.
+
+## Aktueller Journal-Suche-Nachtrag 06.12.2026
+
+- **FIX:** Das mobile Buchungsjournal bietet jetzt eine lokale, scope-geschützte
+  Suche über Beschreibung, Geschäft und Kategorie sowie Typfilter für alle
+  Buchungen, Einnahmen, Ausgaben und Stornierungen.
+- **PASS:** `node --test mobile/tests/journalFilter.test.cjs` prüft
+  Kategorien-/Textsuche, Typfilter, Storno-Sichtbarkeit, Eingabelimits und die
+  private Datentrennung; der gezielte Lauf besteht mit **43/43 PASS**.
 
 ## Aktueller Crash-Recovery-Nachtrag 06.12.2026
 
@@ -1326,10 +1335,19 @@ npm Audit **0 vulnerabilities** und Secret-Pattern-Scan **0 Hochrisiko-Treffer**
 ## Aktueller Galerie-Nachtrag 06.12.2026
 
 - **PASS:** Die vollständige echte Expo-PWA-Galerie wurde nach dem Commit
-  `99bc00b` aus `mobile/dist` mit der synthetischen Fixture
+  `da652cd` aus `mobile/dist` mit der synthetischen Fixture
   `synthetic-multimonth-household-v1` neu aufgenommen: **52/52** Screenshots,
   0 Dialoge und 0 Browser-/JavaScriptfehler in Microsoft Edge.
 - **PASS:** Galerie-, Produkt- und Accessibility-Vertragstest bestehen **3/3**;
   das Manifest `docs/ui-screenshots/current-complete-product-gallery-2026-12-03.json`
   enthält die Commitbindung und SHA-256-Werte der Aufnahmen. iOS bleibt
   `NOT_RUN`.
+
+## Aktueller Accessibility-/PWA-Artefakt-Nachtrag 06.12.2026
+
+- **PASS:** Der vollständige Accessibility-Lauf gegen den neuen Journalstand
+  prüfte **578 sichtbare Controls**, 0 unbenannte Controls, 0 Fokusfehler und
+  0 Browser-/JavaScriptfehler über alle 23 Galerie-Routen bei `390x844`.
+- **PASS:** Das PWA-Artefaktmanifest wurde nach dem Export neu aufgezeichnet;
+  Build-Version `e010607ea100f3d7`, 10 hashgeprüfte Dateien und Commitbindung
+  `da652cd`. Der direkte Dist-Abgleich besteht.

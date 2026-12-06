@@ -65,10 +65,14 @@ Das ersetzt nicht den noch offenen vollstaendigen 8-Szenarien-Lauf.
   einmal und bereinigt ihn danach. Das ist ein zusaetzlicher Nachweis fuer
   Wiederherstellung nach Prozessende; ein harter nativer Android-Abbruch und
   iOS bleiben separat offen.
+- Das Buchungsjournal unterstützt lokale Suche nach Beschreibung, Geschäft und
+  Kategorie sowie Filter für alle Buchungen, Einnahmen, Ausgaben und
+  Stornierungen. Die Abfrage bleibt auf den aktiven privaten oder gemeinsamen
+  Finanzbereich begrenzt.
 
 - Der aktuelle Produkt-/Harnessstand ist auf dem freigegebenen
   Integrationsbranch geprüft.
-- Die zentrale Regression besteht mit **1085/1085 PASS**; Mobile-Audit und
+- Die zentrale Regression besteht mit **1086/1086 PASS**; Mobile-Audit und
   Secret-Scan sind ebenfalls PASS (**0 vulnerabilities**, **0 Hochrisiko-
   Treffer**).
 - Der zentrale Collector enthält einen synthetischen Performance-Stresstest
@@ -80,8 +84,8 @@ Das ersetzt nicht den noch offenen vollstaendigen 8-Szenarien-Lauf.
 - Vorgemerkte Offline-Löschungen bleiben bis zur Serverbestätigung sichtbar;
   die Oberfläche kennzeichnet diesen Zustand und projiziert private sowie
   haushaltsbezogene Löschaufträge strikt getrennt.
-- Die vollständige PWA-Galerie wurde am 05.12.2026 aus dem aktuellen Export
-  neu erzeugt; das Manifest ist an `99bc00b` gebunden und enthält 52/52
+- Die vollständige PWA-Galerie wurde am 06.12.2026 aus dem aktuellen Export
+  neu erzeugt; das Manifest ist an `da652cd` gebunden und enthält 52/52
   Aufnahmen ohne Dialoge oder Browser-/JavaScriptfehler.
 - Der tatsächliche Vordergrund wird im nativen Runner geprüft. Der
   vollständige Zwei-AVD-Lauf bleibt **BLOCKED/NOT_RUN**, weil
@@ -288,7 +292,7 @@ Das Formular **Neue Buchung** bietet für Ausgaben optional Kamera, Galerie oder
 
 ## Buchungsjournal und Stornierung
 
-Unter **Mehr → Buchungsjournal** zeigt die App bis zu 100 aktuelle Buchungen des ausgewählten Haushalts, mit Datum, Betrag, Beschreibung bzw. Geschäft, Kategorien und Beleganzahl. `voidBooking` markiert eine Einnahme/Ausgabe innerhalb einer SQLite-Transaktion als `void_income` bzw. `void_expense`; die ursprüngliche Buchung und zugeordnete Belege bleiben für die Nachvollziehbarkeit erhalten. Bereits stornierte Buchungen können nicht erneut storniert werden. Berichte verwenden weiterhin nur `income` und `expense`, wodurch stornierte Buchungen aus aktiven Summen fallen. **Keine Löschung des Buchungsverlaufs.**
+Unter **Mehr → Buchungsjournal** zeigt die App bis zu 100 aktuelle Buchungen des ausgewählten Haushalts, mit Datum, Betrag, Beschreibung bzw. Geschäft, Kategorien und Beleganzahl. Die Liste kann nach Beschreibung, Geschäft oder Kategorie durchsucht und nach allen Buchungen, Einnahmen, Ausgaben oder Stornierungen gefiltert werden. `voidBooking` markiert eine Einnahme/Ausgabe innerhalb einer SQLite-Transaktion als `void_income` bzw. `void_expense`; die ursprüngliche Buchung und zugeordnete Belege bleiben für die Nachvollziehbarkeit erhalten. Bereits stornierte Buchungen können nicht erneut storniert werden. Berichte verwenden weiterhin nur `income` und `expense`, wodurch stornierte Buchungen aus aktiven Summen fallen. **Keine Löschung des Buchungsverlaufs.**
 
 **Wichtige Abgrenzung:** Einnahmen/Ausgaben im bisherigen lokalen Journal verändern die manuell gepflegten Kontostände **nicht automatisch**. Deshalb passt auch eine Stornierung keinen Kontostand an. Dies ist keine vollständige doppelte Buchführung und noch kein Kontoabgleich. Bevor echte Konto-Abbuchungen eingebaut werden, sind Kontozuordnung, Transaktionsjournal und automatische Gegenbuchungen erforderlich. Der SQLite-Integrationstest besteht; ein iPhone-Test steht noch aus.
 
