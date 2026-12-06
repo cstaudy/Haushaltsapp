@@ -1928,6 +1928,9 @@ Aufteilungs- und Transferempfehlungen.
   Speichern als auch beim Lesen die Existenz des Haushalts. Die lokale
   Recovery-Tabelle ohne Fremdschlüssel kann dadurch keine Entwürfe für
   unbekannte Haushalte aufnehmen oder als gültige Wiederherstellung ausgeben.
+- **FIX:** Ein bereits verwendeter Entwurfsschlüssel wird bei abweichendem
+  Haushalt, Finanzbereich oder Besitzer fail-closed abgewiesen; dadurch kann
+  eine Schlüssel-Kollision keinen fremden Recovery-Entwurf überschreiben.
 - **NACHWEIS:** Die gezielte SQLite-/Guard-Prüfung besteht mit **18/18 PASS**;
   der separate harte Prozessgrenzen-Test besteht mit **1/1 PASS**; die zentrale
   Regression besteht mit **1098/1098 PASS**. npm Audit meldet **0

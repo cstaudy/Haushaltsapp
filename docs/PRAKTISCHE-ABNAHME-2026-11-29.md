@@ -201,6 +201,9 @@ Der aktuelle Nachweis praezisiert die historische Statuszeile oben:
 - **FIX:** Lokale Buchungsentwürfe prüfen vor Speichern und Lesen die
   Haushalts-Existenz. Dadurch kann die Prozessgrenzen-Wiederherstellung keine
   verwaisten Entwürfe fremder oder nicht vorhandener Haushalte übernehmen.
+- **FIX:** Schlüssel-Kollisionen zwischen Haushalten, Finanzbereichen oder
+  Besitzern werden vor dem Upsert fail-closed abgewiesen; ein vorhandener
+  fremder Recovery-Entwurf bleibt unverändert.
 - **NACHWEIS:** Gezielte SQLite-/Guard-Prüfung **18/18 PASS**, separater
   Prozessgrenzen-Test **1/1 PASS**, zentrale Regression **1098/1098 PASS**,
   npm Audit **0 vulnerabilities** und kein Secret-Scan-Hochrisiko-Treffer.
