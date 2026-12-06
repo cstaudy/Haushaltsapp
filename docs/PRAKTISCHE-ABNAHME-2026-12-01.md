@@ -1392,3 +1392,21 @@ npm Audit **0 vulnerabilities** und Secret-Pattern-Scan **0 Hochrisiko-Treffer**
 - **PASS:** Das PWA-Artefaktmanifest wurde nach dem Export neu aufgezeichnet;
   Build-Version `e010607ea100f3d7`, 10 hashgeprüfte Dateien und Commitbindung
   `da652cd`. Der direkte Dist-Abgleich besteht.
+
+## Maßgeblicher aktueller Nachtrag 06.12.2026 – Kontoverwaltung
+
+- **FIX:** Konten können im aktiven privaten oder gemeinsamen Finanzbereich
+  nach ausdrücklicher Bestätigung entfernt werden. Die Datenbank prüft dabei
+  den Finanzbereich und den Benutzerbereich; ein fremder Benutzer kann das
+  Konto nicht entfernen.
+- **FAIL-CLOSED:** Konten mit Buchungen, Umbuchungen, manuellen
+  Kontostandskorrekturen oder verknüpften Sparziel-Einzahlungen werden nicht
+  entfernt. Historie und verbundene Daten werden nicht automatisch gelöscht.
+- **NACHWEIS:** Besitzer-/Fremdbenutzer-Schutz, erfolgreicher Löschpfad und
+  vier Historien-Sperren bestehen im gezielten Mobile-/SQLite-Lauf (**35/35
+  PASS**); die zentrale Regression besteht mit **1090/1090 PASS**.
+- **NACHWEIS:** Der PWA-Export ist an Commit `5b51438` und Build
+  `801a110ff1283258` gebunden. Die synthetische Galerie besteht mit **52/52**
+  ohne Dialoge oder Browserfehler; der vollständige Accessibility-Lauf prüfte
+  **596 Controls**, 0 unbenannte Controls, 0 Fokusfehler und 0 Browser- bzw.
+  JavaScriptfehler über 23 Routen.

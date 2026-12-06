@@ -88,8 +88,8 @@ Das ersetzt nicht den noch offenen vollstaendigen 8-Szenarien-Lauf.
   die Oberfläche kennzeichnet diesen Zustand und projiziert private sowie
   haushaltsbezogene Löschaufträge strikt getrennt.
 - Die vollständige PWA-Galerie wurde am 06.12.2026 aus dem aktuellen Export
-  neu erzeugt; das Manifest ist an Quellcommit `9c03c0b` und Build
-  `dc20830f5ba93c6a` gebunden und enthält 52/52 Aufnahmen ohne Dialoge oder
+  neu erzeugt; das Manifest ist an Quellcommit `5b51438` und Build
+  `801a110ff1283258` gebunden und enthält 52/52 Aufnahmen ohne Dialoge oder
   Browser-/JavaScriptfehler. Die vollständige Accessibility-Prüfung umfasst
   596 Controls, 0 unbenannte Controls, 0 Fokusfehler und 0 Browser-/
   JavaScriptfehler über 23 Routen.
