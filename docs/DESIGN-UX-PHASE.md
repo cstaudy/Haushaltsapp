@@ -228,6 +228,8 @@ Die echte Erfassungsoberfläche zeigt nach einem lokalen Datenbank-/App-Neustart
 einen offenen Buchungsentwurf ausdrücklich zur Fortsetzung oder zum Verwerfen
 an. Es wird nichts automatisch gebucht; die Darstellung verwendet die zentrale
 Info-Card-, Link- und Textrollen des bestehenden Designs. Der aktuelle
-Regression-Gate besteht mit **1084/1084 PASS**. Ein harter nativer
+Regression-Gate besteht mit **1084/1084 PASS**. Die aktuelle echte Galerie
+umfasst **52/52** synthetische Aufnahmen und ist im Manifest an `99bc00b`
+gebunden. Ein harter nativer
 Prozessabbruch sowie iOS und manuelle Screenreader-Abnahme bleiben unter
 Windows **NOT_RUN**.

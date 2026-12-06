@@ -1311,3 +1311,14 @@ npm Audit **0 vulnerabilities** und Secret-Pattern-Scan **0 Hochrisiko-Treffer**
   Expo-PWA-Build ist ebenfalls PASS.
 - **ABGRENZUNG:** Ein harter nativer Prozessabbruch, echte Hardware und iOS
   sind weiterhin nicht ausgeführt; diese Grenzen bleiben **NOT_RUN**.
+
+## Aktueller Galerie-Nachtrag 06.12.2026
+
+- **PASS:** Die vollständige echte Expo-PWA-Galerie wurde nach dem Commit
+  `99bc00b` aus `mobile/dist` mit der synthetischen Fixture
+  `synthetic-multimonth-household-v1` neu aufgenommen: **52/52** Screenshots,
+  0 Dialoge und 0 Browser-/JavaScriptfehler in Microsoft Edge.
+- **PASS:** Galerie-, Produkt- und Accessibility-Vertragstest bestehen **3/3**;
+  das Manifest `docs/ui-screenshots/current-complete-product-gallery-2026-12-03.json`
+  enthält die Commitbindung und SHA-256-Werte der Aufnahmen. iOS bleibt
+  `NOT_RUN`.

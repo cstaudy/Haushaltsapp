@@ -74,7 +74,7 @@ Das ersetzt nicht den noch offenen vollstaendigen 8-Szenarien-Lauf.
   die Oberfläche kennzeichnet diesen Zustand und projiziert private sowie
   haushaltsbezogene Löschaufträge strikt getrennt.
 - Die vollständige PWA-Galerie wurde am 05.12.2026 aus dem aktuellen Export
-  neu erzeugt; das Manifest ist an `bc69550` gebunden und enthält 52/52
+  neu erzeugt; das Manifest ist an `99bc00b` gebunden und enthält 52/52
   Aufnahmen ohne Dialoge oder Browser-/JavaScriptfehler.
 - Der tatsächliche Vordergrund wird im nativen Runner geprüft. Der
   vollständige Zwei-AVD-Lauf bleibt **BLOCKED/NOT_RUN**, weil

@@ -139,8 +139,8 @@ Die weitere Entwicklung folgt dem vollständigen [7-Phasen-Masterplan](docs/MAST
   Verschwinden von Buchungen.
 - Die aktuelle PWA-Galerie bleibt mit **52/52 PASS** und 573 Controls,
   0 unbenannten Controls, 0 Fokusfehlern und 0 Browserfehlern belegt.
-- Die Galerie wurde am 05.12.2026 aus dem aktuellen `mobile/dist` neu erzeugt;
-  ihr Manifest ist an `bc69550` gebunden. Der isolierte Capture-Lauf meldete
+- Die Galerie wurde am 06.12.2026 aus dem aktuellen `mobile/dist` neu erzeugt;
+  ihr Manifest ist an `99bc00b` gebunden. Der isolierte Capture-Lauf meldete
   52/52 Aufnahmen, 0 Dialoge und 0 Browser-/JavaScriptfehler.
 - Der Native-Runner prüft den tatsächlichen Vordergrund jetzt fail-closed.
   Der vollständige sichtbare Zwei-AVD-Lauf ist aktuell **BLOCKED/NOT_RUN**:
