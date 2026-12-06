@@ -72,7 +72,7 @@ Das ersetzt nicht den noch offenen vollstaendigen 8-Szenarien-Lauf.
 
 - Der aktuelle Produkt-/Harnessstand ist auf dem freigegebenen
   Integrationsbranch geprüft.
-- Die zentrale Regression besteht mit **1103/1103 PASS**; Mobile-Audit und
+- Die zentrale Regression besteht mit **1104/1104 PASS**; Mobile-Audit und
   Secret-Scan sind ebenfalls PASS (**0 vulnerabilities**, **0 Hochrisiko-
   Treffer**).
 - Die Fixkosten-/Kostenplan-Lesewege prüfen vor der Abfrage die Haushalts-
@@ -85,6 +85,10 @@ Das ersetzt nicht den noch offenen vollstaendigen 8-Szenarien-Lauf.
   5 BLOCKED, 3 NOT_RUN**; `emulator-5556` reproduzierte während des Laufs
   erneut einen Android-System-/Launcher-ANR. Es wurden keine AVD- oder
   App-Daten gelöscht.
+- Private und gemeinsame Haushaltsfelder besitzen jetzt getrennte native
+  Selektoren; der UI-Struktur-/Szenariotest besteht mit **41/41 PASS**.
+  Der gezielte `owner-session`-Lauf blieb wegen des Native-Runner-Timeouts
+  **NOT_RUN** und wird nicht als Geräte-PASS gewertet.
 - Die native App-Shell verwendet gemessene Insets aus
   `react-native-safe-area-context`; die iOS-Keyboard-Avoidance bleibt aktiv,
   während Android den nativen Resize-Pfad verwendet.

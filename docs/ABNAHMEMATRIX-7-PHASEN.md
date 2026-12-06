@@ -1647,7 +1647,7 @@ Finanz-Performance-Test.
 
 | Bereich | Aktueller belastbarer Stand | Offene Grenze |
 |---|---|---|
-| Technische Regression und Sicherheit | `node scripts/run-full-regression.cjs` **1103/1103 PASS**, Syntaxprüfung PASS, Mobile-Audit **0 vulnerabilities**, Secret-Scan **0 Hochrisiko-Treffer**; 10.000-Buchungen-Performance-Test, Shared-Finance-Dokumentationskonsistenz, Pending-Delete-UI-Projektion, lokale Buchungs-Idempotenz, persistenter lokaler Erfassungsentwurf, Journal-Suche, gespeicherte Dokument-Hashes, fail-closed Kategorie-Referenzen, Haushalts-Existenzguards, gemeinsamer Plan-Existenzguard, Modulpräferenz-Existenzguard, Dokumentimport-Existenzguard, Recovery-Draft-Existenzguard, Journal-Posting-Existenzguard, Darstellungseinstellungs-Guard, Einkaufslisten-Existenzguard, Fixkosten-Lese-Existenzguard, weitere konten-/planungsbezogene Lese-Existenzguards sowie Berichts-, Sparziel-, Dokument-, Journal- und Kontobuchungslisten-Existenzguards PASS | Kein bekannter reproduzierbarer Fehler im automatisierten Gate; harter nativer Prozessabbruch und iPhone-Abnahme bleiben offen |
+| Technische Regression und Sicherheit | `node scripts/run-full-regression.cjs` **1104/1104 PASS**, Syntaxprüfung PASS, Mobile-Audit **0 vulnerabilities**, Secret-Scan **0 Hochrisiko-Treffer**; 10.000-Buchungen-Performance-Test, Shared-Finance-Dokumentationskonsistenz, Pending-Delete-UI-Projektion, lokale Buchungs-Idempotenz, persistenter lokaler Erfassungsentwurf, Journal-Suche, gespeicherte Dokument-Hashes, fail-closed Kategorie-Referenzen, Haushalts-Existenzguards, gemeinsamer Plan-Existenzguard, Modulpräferenz-Existenzguard, Dokumentimport-Existenzguard, Recovery-Draft-Existenzguard, Journal-Posting-Existenzguard, Darstellungseinstellungs-Guard, Einkaufslisten-Existenzguard, Fixkosten-Lese-Existenzguard, weitere konten-/planungsbezogene Lese-Existenzguards, Berichts-/Sparziel-/Dokument-/Journal-/Kontobuchungslisten-Existenzguards sowie eindeutige Native-UI-Selektoren für private und gemeinsame Erfassung PASS | Kein bekannter reproduzierbarer Fehler im automatisierten Gate; harter nativer Prozessabbruch und iPhone-Abnahme bleiben offen |
 | Browser/PWA und visuelles Gate | Aktuelle echte Galerie **52/52 PASS**, am 06.12.2026 aus `mobile/dist` erzeugt; Artefaktmanifest an Quellcommit `87eeff3` und Build `b94b900a228566cb` gebunden; Accessibility **612 Controls, 0 unbenannt, 0 Fokusfehler, 0 Browser-/JavaScriptfehler**; PWA-Update/Quota-Nachweise vorhanden | Manuelle Screenreader- und reale iPhone-Abnahme bleiben offen |
 | Native Android | Debug-APK-Build über `scripts/build-android-debug-short-path.ps1` **PASS** (SHA-256 `E8A5188DACFA84C48269E94B85E8718828AF319DB48DEDEC13024D045780A465`); der optionale `-ResetCmakeCache`-Pfad ist recoverable abgesichert; der erneute isolierte Suite-Lauf vom 06.12. endete **0 PASS, 0 FAIL, 5 BLOCKED, 3 NOT_RUN**, weil `emulator-5556` während des Laufs den Android-System-/Launcher-ANR reproduzierte | Vollständiger sichtbarer Zwei-AVD-Lauf bleibt **BLOCKED**; `owner-session`, `shared-account-permission` und `offline-replay` liefen in Timeouts, fünf weitere Szenarien wurden wegen des ANR blockiert. Keine Datenlöschung oder App-Zurücksetzung verwendet |
 | Fachfunktionen und Finanzlogik | Plan-/Ist-Trennung, Fälligkeitsanker, Rücklagen, Scope-Trennung, Dokument-Hashprüfung und Synchronisationsverträge automatisiert geprüft | Vollständiger praktischer Rundgang aller Unterseiten und Hardwarepfade bleibt teilweise offen |
@@ -2034,3 +2034,18 @@ Aufteilungs- und Transferempfehlungen.
   ausschließlich `adb reverse`, App-Force-Stop/Neustart und eine neue
   `:memory:`-Backendinstanz. Es wurden keine App-, AVD-, Datenbank- oder
   Testobjekte gelöscht; iOS und reale Hardware bleiben `NOT_RUN`.
+
+### Maßgeblicher aktueller Nachtrag 06.12.2026 – Eindeutige Selektoren im Haushaltsformular
+
+- **FIX:** Private Online-Buchungen und gemeinsame Haushaltsbuchungen verwenden
+  nicht mehr dieselben automatisch aus Platzhaltern abgeleiteten `testID`s.
+  Beschreibung, Betrag, Kategorie sowie Bearbeiten-/Löschen-Aktionen besitzen
+  jetzt eindeutige private bzw. gemeinsame Selektoren. Damit kann der Native-
+  Runner nicht mehr versehentlich das private Beschreibungsfeld befüllen und
+  anschließend beim gemeinsamen Speichern `Beschreibung fehlt` auslösen.
+- **NACHWEIS:** `node --test scripts/android-ui-scenarios.test.cjs
+  scripts/mobile-ui-structure.test.cjs` besteht mit **41/41 PASS**; die
+  zentrale Regression besteht mit **1104/1104 PASS**. Der gezielte isolierte
+  `owner-session`-Lauf endete mit **0 PASS, 0 FAIL, 0 BLOCKED, 1 NOT_RUN**
+  wegen des definierten 90-Sekunden-Native-Runner-Timeouts und wird nicht als
+  praktischer Geräte-PASS gewertet.

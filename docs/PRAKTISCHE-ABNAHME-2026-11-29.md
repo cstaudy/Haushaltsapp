@@ -274,7 +274,7 @@ Der aktuelle Nachweis praezisiert die historische Statuszeile oben:
   dem Lesen die Haushalts-Existenz. Unbekannte IDs werden konsistent mit
   `Haushalt nicht gefunden` abgewiesen.
 - **NACHWEIS:** Fokussierte SQLite-/Guard-Prüfung **23/23 PASS**, zentrale
-  Regression **1103/1103 PASS**, npm Audit **0 vulnerabilities** und kein
+  Regression **1104/1104 PASS**, npm Audit **0 vulnerabilities** und kein
   Secret-Scan-Hochrisiko-Treffer.
 
 ### Maßgeblicher aktueller Nachtrag 06.12.2026 – Isolierter Native-Zwei-AVD-Retry
@@ -287,3 +287,13 @@ Der aktuelle Nachweis praezisiert die historische Statuszeile oben:
 - **SICHERHEIT:** Der Lauf verwendete nur `adb reverse`, App-Force-Stop und
   App-Neustart. Keine App-, AVD-, Datenbank- oder Testobjekte wurden gelöscht;
   Cloud- und Produktivpfade blieben deaktiviert.
+
+### Maßgeblicher aktueller Nachtrag 06.12.2026 – Eindeutige Selektoren im Haushaltsformular
+
+- **FIX:** Private und gemeinsame Erfassungsfelder sowie ihre Bearbeiten-/
+  Löschaktionen verwenden jetzt getrennte, stabile native Selektoren. Der
+  bekannte Selektor-Konflikt zwischen zwei Feldern „Geschäft / Beschreibung“
+  ist damit im Quellcode behoben.
+- **NACHWEIS:** UI-Struktur-/Szenariotests **41/41 PASS**, zentrale Regression
+  **1104/1104 PASS**. Der gezielte `owner-session`-Native-Lauf blieb wegen des
+  90-Sekunden-Timeouts **NOT_RUN**; kein praktischer Geräte-PASS wird behauptet.
