@@ -218,3 +218,12 @@ Der aktuelle Nachweis praezisiert die historische Statuszeile oben:
 - **NACHWEIS:** Fokussierte SQLite-/Guard-Prüfung **18/18 PASS**, zentrale
   Regression **1098/1098 PASS**, isolierter Finanz-Performance-Test 477 ms,
   npm Audit **0 vulnerabilities** und kein Secret-Scan-Hochrisiko-Treffer.
+
+### Maßgeblicher aktueller Nachtrag 06.12.2026 – Darstellungseinstellungs-Guard
+
+- **FIX:** Die lokale Detailstufe prüft beim Lesen und Schreiben den Haushalt
+  und akzeptiert nur `simple`, `standard` oder `detailed`. Beschädigte Altwerte
+  werden fail-closed als `standard` dargestellt.
+- **NACHWEIS:** Fokussierte SQLite-/Guard-Prüfung **19/19 PASS**, zentrale
+  Regression **1099/1099 PASS**, npm Audit **0 vulnerabilities** und kein
+  Secret-Scan-Hochrisiko-Treffer.
