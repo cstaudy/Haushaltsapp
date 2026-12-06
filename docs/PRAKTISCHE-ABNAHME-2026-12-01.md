@@ -1332,6 +1332,19 @@ npm Audit **0 vulnerabilities** und Secret-Pattern-Scan **0 Hochrisiko-Treffer**
   0 Browser-/JavaScriptfehler. Accessibility: **595 Controls**, 0 unbenannt,
   0 Fokusfehler, 0 Browser-/JavaScriptfehler über 23 Routen.
 
+## Aktueller Kredit-Nachtrag 06.12.2026
+
+- **FIX:** Kredite können im aktiven privaten oder gemeinsamen Finanzbereich
+  nach ausdrücklicher Bestätigung entfernt werden. Dabei wird nur die lokale
+  Planungs-/Prognosezeile entfernt; bereits gespeicherte Buchungen bleiben
+  unverändert.
+- **VERIFIKATION:** Besitzer- und Fremdbenutzerpfad bestehen im gezielten
+  Mobile-/SQLite-Lauf mit **35/35 PASS**, die zentrale Regression mit
+  **1090/1090 PASS**. Der PWA-Export nach Commit `9c03c0b` ist Build
+  `dc20830f5ba93c6a`; Galerie **52/52**, 0 Dialoge,
+  0 Browser-/JavaScriptfehler. Accessibility: **596 Controls**, 0 unbenannt,
+  0 Fokusfehler, 0 Browser-/JavaScriptfehler über 23 Routen.
+
 ## Aktueller Crash-Recovery-Nachtrag 06.12.2026
 
 - **FIX:** Die echte Erfassungsoberfläche schreibt vor dem lokalen Commit einen
