@@ -237,3 +237,12 @@ Der aktuelle Nachweis praezisiert die historische Statuszeile oben:
 - **NACHWEIS:** Fokussierte SQLite-/Guard-Prüfung **20/20 PASS**, zentrale
   Regression **1100/1100 PASS**, npm Audit **0 vulnerabilities** und kein
   Secret-Scan-Hochrisiko-Treffer.
+
+### Maßgeblicher aktueller Nachtrag 06.12.2026 – Nichtdestruktive AVD-Recovery
+
+- **NACHWEIS:** `emulator-5554` und `emulator-5556` waren per ADB verbunden.
+  Nach einem Reboot ohne Datenlöschung ist `emulator-5554` ohne
+  System-UI-ANR; die App-Daten blieben erhalten.
+- **BLOCKED:** `emulator-5556` bleibt trotz Reboot, Force-Stop von
+  `com.android.systemui` und erneutem Emulatorstart bei `mNotResponding=true`.
+  Deshalb wurde kein vollständiger Zwei-AVD-Status aufgewertet.

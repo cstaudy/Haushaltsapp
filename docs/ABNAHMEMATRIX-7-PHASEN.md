@@ -1977,3 +1977,16 @@ Aufteilungs- und Transferempfehlungen.
   synthetische Einkaufslistenpfad bleibt vollständig nutzbar.
 - **ABGRENZUNG:** Es wurden keine vorhandenen Einkaufsobjekte gelöscht und
   keine Cloud- oder Produktivpfade aktiviert.
+
+## Maßgeblicher aktueller Nachtrag 06.12.2026 – Nichtdestruktive AVD-Recovery
+
+- **NACHWEIS:** Beide AVDs `emulator-5554` und `emulator-5556` waren per ADB
+  erreichbar. Ein Reboot ohne `pm clear`, Wipe oder Datenbanklöschung beseitigte
+  den System-UI-ANR auf `emulator-5554` vollständig.
+- **OFFEN/BLOCKED:** `emulator-5556` meldet nach Reboot, erneutem
+  `com.android.systemui`-Force-Stop und einem erneuten Emulatorstart weiterhin
+  `mNotResponding=true`. Der vollständige Zwei-AVD-Lauf bleibt deshalb
+  **BLOCKED**; der gesunde Einzel-AVD wurde nicht als Zwei-AVD-Abnahme gewertet.
+- **SICHERHEIT:** Es wurden ausschließlich nichtdestruktive Neustarts verwendet;
+  keine App-Daten, Emulatordaten, Testobjekte oder Cloud-/Produktivpfade wurden
+  gelöscht oder aktiviert.
