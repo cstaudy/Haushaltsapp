@@ -138,3 +138,7 @@ test('shopping list operations require an existing household',()=>{
  for(const name of ['listShoppingItems','addShoppingItem','toggleShoppingItem','deleteShoppingItem'])assert.match(body(name),/assertHouseholdExists\(/);
 });
 
+test('recurring plan reads require an existing household',()=>{
+ for(const name of ['listRecurringCosts','listRecurringPlans'])assert.match(body(name),/assertHouseholdExists\(/);
+});
+
