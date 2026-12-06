@@ -137,7 +137,7 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
 ## Aktueller Nachtrag 05.12.2026 – Vordergrundprüfung, Performance und Android-ANR
 
 - **PASS:** Der aktuelle Branch besteht mit
-  `node scripts/run-full-regression.cjs` **1082/1082**; Mobile-Audit und
+  `node scripts/run-full-regression.cjs` **1083/1083**; Mobile-Audit und
   Secret-Scan melden **0 vulnerabilities** bzw. **0 Hochrisiko-Treffer**.
 - **PASS:** `scripts/finance-performance.test.cjs` prüft die
   Finanzzusammenfassung mit 10.000 synthetischen Buchungen und 250 Konten
@@ -205,3 +205,16 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
 - Der System-UI-Neustart über `am force-stop` beseitigte den Zustand nicht;
   der anschließende Runner blieb deshalb fail-closed. Es wurden keine
   Systemdaten oder Testdaten zurückgesetzt.
+
+## Aktueller Buchungs-Idempotenz-Nachtrag 06.12.2026
+
+- **PASS:** Manuelle Einnahmen, kontolose Ausgaben und Belegbuchungen nutzen
+  jetzt den vorhandenen transaktionalen Vorgangsschlüssel zusätzlich zu
+  kontogebundenen Buchungen, Spartransfers und Umbuchungen. Gleiche Daten
+  werden bei Wiederholung dedupliziert; geänderte Nutzdaten mit demselben
+  Schlüssel werden fail-closed abgelehnt.
+- **VERIFIKATION:** SQLite-/Strukturtests **41/41 PASS**, zentrale Regression
+  **1083/1083 PASS**, npm Audit **0 vulnerabilities**, Secret-Scan **0
+  Hochrisiko-Treffer**.
+- **OFFEN:** Der laufende UI-Schlüssel wird nicht über einen vollständigen
+  App-Neustart persistiert; Crash-Recovery und iPhone bleiben separat offen.

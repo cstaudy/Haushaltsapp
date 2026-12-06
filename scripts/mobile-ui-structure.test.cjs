@@ -338,12 +338,12 @@ test('savings goals enforce scope for goals, deposits and reversals', () => {
 
 test('bookings, budgets and documents persist and enforce finance scope', () => {
   const database = fs.readFileSync(path.join(__dirname, '../mobile/src/database.js'), 'utf8');
-  assert.match(app, /saveIncome\(\{householdId:household,amountCents:cents,date:entryDate,description,financeScope,ownerUserKey:financeOwnerKey\}\)/);
-  assert.match(app, /saveExpense\(\{\.\.\.payload,financeScope,ownerUserKey:financeOwnerKey\}\)/);
+  assert.match(app, /saveIncome\(\{householdId:household,amountCents:cents,date:entryDate,description,operationKey,financeScope,ownerUserKey:financeOwnerKey\}\)/);
+  assert.match(app, /saveExpense\(\{\.\.\.payload,operationKey,financeScope,ownerUserKey:financeOwnerKey\}\)/);
   assert.match(app, /upsertBudget\(\{householdId:household,categoryId:budgetCategory,period,amountCents:cents,financeScope,ownerUserKey:financeOwnerKey\}\)/);
   assert.match(app, /listLocalDocuments\(household,financeScope,financeOwnerKey\)/);
-  assert.match(database, /export async function saveIncome\(\{householdId,amountCents,date,description,financeScope='private',ownerUserKey='local-device'\}\)/);
-  assert.match(database, /export async function saveExpense\(\{householdId,merchantId,amountCents,date,description,allocations,financeScope='private',ownerUserKey='local-device'\}\)/);
+  assert.match(database, /export async function saveIncome\(\{householdId,amountCents,date,description,operationKey=null,financeScope='private',ownerUserKey='local-device'\}\)/);
+  assert.match(database, /export async function saveExpense\(\{householdId,merchantId,amountCents,date,description,allocations,operationKey=null,financeScope='private',ownerUserKey='local-device'\}\)/);
   assert.match(database, /export async function getPeriodReport\(householdId,period,customStart=null,customEnd=null,scope='private',ownerUserKey='local-device'\)/);
   assert.match(database, /export async function getExpenseComparison\(householdId,start,end,comparisonMode='equal',scope='private',ownerUserKey='local-device'\)/);
   assert.match(database, /export async function upsertBudget\(\{householdId,categoryId,period,amountCents,financeScope='private',ownerUserKey='local-device'\}\)/);

@@ -39,6 +39,16 @@ test('expense and receipt postings use exclusive transactions',()=>{
   assert.doesNotMatch(fn,/await db\.runAsync\(/);
  }
 });
+test('standalone postings bind the operation key to the same transaction',()=>{
+ for(const name of ['saveIncome','saveExpense','saveExpenseWithReceipt']){
+  const fn=body(name);
+  assert.match(fn,/operationKey=null/);
+  assert.match(fn,/ensureIdempotencyTable\(\)/);
+  assert.match(fn,/existingOperation\(tx,/);
+  assert.match(fn,/recordOperation\(tx,/);
+  assert.match(fn,/withLocalTransaction\(db,async tx=>/);
+ }
+});
 
 test('manual account edits serialize read, audit and balance update',()=>{
  const fn=body('updateFinancialAccount');

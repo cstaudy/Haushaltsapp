@@ -69,8 +69,32 @@ export async function listShoppingItems(householdId){if(!validHouseholdId(househ
 export async function addShoppingItem(householdId,{name,quantity='',estimatedCents=0}={}){if(!validHouseholdId(householdId)||!validShoppingItem({name,quantity,estimatedCents}))throw Error('Einkaufsartikel ungültig');const result=await (await ensureShoppingTable()).runAsync('INSERT INTO shopping_items(household_id,name,quantity,estimated_cents,purchased,created_on) VALUES(?,?,?,?,0,?)',householdId,name.trim(),quantity.trim(),estimatedCents,today());return result.lastInsertRowId}
 export async function toggleShoppingItem(householdId,id,purchased){if(!validHouseholdId(householdId)||!Number.isSafeInteger(id)||id<=0||typeof purchased!=='boolean')throw Error('Einkaufsartikel ungültig');const result=await (await ensureShoppingTable()).runAsync('UPDATE shopping_items SET purchased=? WHERE household_id=? AND id=?',purchased?1:0,householdId,id);if(!result.changes)throw Error('Einkaufsartikel nicht gefunden')}
 export async function deleteShoppingItem(householdId,id){if(!validHouseholdId(householdId)||!Number.isSafeInteger(id)||id<=0)throw Error('Einkaufsartikel ungültig');const result=await (await ensureShoppingTable()).runAsync('DELETE FROM shopping_items WHERE household_id=? AND id=?',householdId,id);if(!result.changes)throw Error('Einkaufsartikel nicht gefunden')}
-export async function saveIncome({householdId,amountCents,date,description,financeScope='private',ownerUserKey='local-device'}){if(!validHouseholdId(householdId)||!Number.isSafeInteger(amountCents)||amountCents<=0||!validReportDate(date)||!validFinanceScope(financeScope)||!validFinanceOwner(ownerUserKey))throw Error('Einnahmenbetrag oder Haushalt ungültig');const db=await getDb();await db.runAsync("INSERT INTO entries(household_id,kind,amount_cents,booked_on,description,finance_scope,owner_user_key) VALUES(?,'income',?,?,?, ?,?)",householdId,amountCents,date,description||'',financeScope,ownerUserKey)}
-export async function saveExpense({householdId,merchantId,amountCents,date,description,allocations,financeScope='private',ownerUserKey='local-device'}){if(!validHouseholdId(householdId)||!Number.isSafeInteger(amountCents)||amountCents<=0||!validReportDate(date)||!validFinanceScope(financeScope)||!validFinanceOwner(ownerUserKey))throw Error('Ausgabenbetrag oder Haushalt ungültig');if(!allocations?.length||allocations.some(a=>!Number.isSafeInteger(a.amountCents)||a.amountCents<=0||!Number.isSafeInteger(a.categoryId)||a.categoryId<=0)||!Number.isSafeInteger(allocations.reduce((sum,a)=>sum+a.amountCents,0))||allocations.reduce((sum,a)=>sum+a.amountCents,0)!==amountCents)throw Error('Kategorien müssen dem Gesamtbetrag entsprechen');const db=await getDb();await withLocalTransaction(db,async tx=>{const result=await tx.runAsync("INSERT INTO entries(household_id,kind,merchant_id,amount_cents,booked_on,description,finance_scope,owner_user_key) VALUES(?,'expense',?,?,?,?,?,?)",householdId,merchantId||null,amountCents,date,description||'',financeScope,ownerUserKey);for(const a of allocations)await tx.runAsync('INSERT INTO allocations(entry_id,category_id,amount_cents) VALUES(?,?,?)',result.lastInsertRowId,a.categoryId,a.amountCents)})}
+export async function saveIncome({householdId,amountCents,date,description,operationKey=null,financeScope='private',ownerUserKey='local-device'}){
+ if(operationKey!==null&&!validOperationKey(operationKey))throw Error('Ungültiger Vorgangsschlüssel');
+ if(!validHouseholdId(householdId)||!Number.isSafeInteger(amountCents)||amountCents<=0||!validReportDate(date)||!validFinanceScope(financeScope)||!validFinanceOwner(ownerUserKey))throw Error('Einnahmenbetrag oder Haushalt ungültig');
+ const db=await getDb();if(operationKey)await ensureIdempotencyTable();
+ const signature=bookingSignature(['income',amountCents,date,description||'',financeScope,ownerUserKey]);let entryId;
+ await withLocalTransaction(db,async tx=>{
+  if(operationKey){const existing=await existingOperation(tx,householdId,'income',operationKey,signature);if(existing!==null){entryId=existing;return}}
+  const result=await tx.runAsync("INSERT INTO entries(household_id,kind,amount_cents,booked_on,description,finance_scope,owner_user_key) VALUES(?,'income',?,?,?, ?,?)",householdId,amountCents,date,description||'',financeScope,ownerUserKey);entryId=result.lastInsertRowId;
+  if(operationKey)await recordOperation(tx,householdId,'income',operationKey,signature,entryId);
+ });
+ return entryId;
+}
+export async function saveExpense({householdId,merchantId,amountCents,date,description,allocations,operationKey=null,financeScope='private',ownerUserKey='local-device'}){
+ if(operationKey!==null&&!validOperationKey(operationKey))throw Error('Ungültiger Vorgangsschlüssel');
+ if(!validHouseholdId(householdId)||!Number.isSafeInteger(amountCents)||amountCents<=0||!validReportDate(date)||!validFinanceScope(financeScope)||!validFinanceOwner(ownerUserKey))throw Error('Ausgabenbetrag oder Haushalt ungültig');
+ if(!allocations?.length||allocations.some(a=>!Number.isSafeInteger(a.amountCents)||a.amountCents<=0||!Number.isSafeInteger(a.categoryId)||a.categoryId<=0)||!Number.isSafeInteger(allocations.reduce((sum,a)=>sum+a.amountCents,0))||allocations.reduce((sum,a)=>sum+a.amountCents,0)!==amountCents)throw Error('Kategorien müssen dem Gesamtbetrag entsprechen');
+ const db=await getDb();if(operationKey)await ensureIdempotencyTable();
+ const signature=bookingSignature(['expense',merchantId||null,amountCents,date,description||'',allocations.map(a=>[a.categoryId,a.amountCents]),financeScope,ownerUserKey]);let entryId;
+ await withLocalTransaction(db,async tx=>{
+  if(operationKey){const existing=await existingOperation(tx,householdId,'expense',operationKey,signature);if(existing!==null){entryId=existing;return}}
+  const result=await tx.runAsync("INSERT INTO entries(household_id,kind,merchant_id,amount_cents,booked_on,description,finance_scope,owner_user_key) VALUES(?,'expense',?,?,?,?,?,?)",householdId,merchantId||null,amountCents,date,description||'',financeScope,ownerUserKey);entryId=result.lastInsertRowId;
+  for(const a of allocations)await tx.runAsync('INSERT INTO allocations(entry_id,category_id,amount_cents) VALUES(?,?,?)',entryId,a.categoryId,a.amountCents);
+  if(operationKey)await recordOperation(tx,householdId,'expense',operationKey,signature,entryId);
+ });
+ return entryId;
+}
 export async function upsertBudget({householdId,categoryId,period,amountCents,financeScope='private',ownerUserKey='local-device'}){if(!validHouseholdId(householdId)||!Number.isSafeInteger(categoryId)||categoryId<=0||!['week','two_weeks','four_weeks','month','custom'].includes(period)||!Number.isSafeInteger(amountCents)||amountCents<0||!validFinanceScope(financeScope)||!validFinanceOwner(ownerUserKey))throw Error('Budgetdaten ungültig');const db=await getDb();if(!(await db.getFirstAsync('SELECT id FROM households WHERE id=?',householdId)))throw Error('Haushalt nicht gefunden');if(!(await db.getFirstAsync('SELECT id FROM categories WHERE id=?',categoryId)))throw Error('Kategorie nicht gefunden');await db.runAsync('INSERT INTO budgets(household_id,category_id,period,amount_cents,finance_scope,owner_user_key) VALUES(?,?,?,?,?,?) ON CONFLICT DO UPDATE SET amount_cents=excluded.amount_cents',householdId,categoryId,period,amountCents,financeScope,ownerUserKey)}
 export async function getExpenseComparison(householdId,start,end,comparisonMode='equal',scope='private',ownerUserKey='local-device'){return getExpenseComparisonForScope(householdId,start,end,comparisonMode,scope,ownerUserKey)}
 export async function getDetailLevel(householdId){const db=await getDb();return (await db.getFirstAsync('SELECT detail FROM settings WHERE household_id=?',householdId))?.detail||'standard'}
@@ -264,20 +288,22 @@ export async function listReceiptExpenses(householdId,financeScope='private',own
 
 
 // Eine Ausgabe und genau ein Beleg-Datensatz in derselben SQLite-Transaktion.
-export async function saveExpenseWithReceipt({householdId,merchantId,amountCents,date,description,allocations,receipt,financeScope='private',ownerUserKey='local-device'}){
+export async function saveExpenseWithReceipt({householdId,merchantId,amountCents,date,description,allocations,receipt,operationKey=null,financeScope='private',ownerUserKey='local-device'}){
+  if(operationKey!==null&&!validOperationKey(operationKey))throw Error('Ungültiger Vorgangsschlüssel');
   if(!validHouseholdId(householdId)||!Number.isSafeInteger(amountCents)||amountCents<=0||!validReportDate(date)||!validFinanceScope(financeScope)||!validFinanceOwner(ownerUserKey))throw Error('Ausgabenbetrag oder Datum ungültig');
  if(!allocations?.length||allocations.some(a=>!Number.isSafeInteger(a.amountCents)||a.amountCents<=0||!Number.isSafeInteger(a.categoryId)||a.categoryId<=0)||!Number.isSafeInteger(allocations.reduce((sum,a)=>sum+a.amountCents,0))||allocations.reduce((sum,a)=>sum+a.amountCents,0)!==amountCents)throw Error('Kategorien müssen dem Gesamtbetrag entsprechen');
  if(!receipt?.name?.trim()||!receipt?.relativePath?.trim()||!['application/pdf','image/jpeg','image/png'].includes(receipt.mimeType))throw Error('Beleg ungültig');
- const db=await ensureDocumentsTable();
- let entryId;
- await withLocalTransaction(db,async tx=>{
-   const result=await tx.runAsync("INSERT INTO entries(household_id,kind,merchant_id,amount_cents,booked_on,description,finance_scope,owner_user_key) VALUES(?,'expense',?,?,?,?,?,?)",householdId,merchantId||null,amountCents,date,description||'',financeScope,ownerUserKey);
-  entryId=result.lastInsertRowId;
-  for(const a of allocations)await tx.runAsync('INSERT INTO allocations(entry_id,category_id,amount_cents) VALUES(?,?,?)',entryId,a.categoryId,a.amountCents);
-   await tx.runAsync("INSERT INTO local_documents(household_id,name,mime_type,document_type,relative_path,created_on,entry_id,finance_scope,owner_user_key) VALUES(?,?,?,?,?,date('now'),?,?,?)",householdId,receipt.name.trim(),receipt.mimeType,'receipt',receipt.relativePath,entryId,financeScope,ownerUserKey);
- });
- return entryId;
-}
+  const db=await ensureDocumentsTable();if(operationKey)await ensureIdempotencyTable();
+  const signature=bookingSignature(['expense_receipt',merchantId||null,amountCents,date,description||'',allocations.map(a=>[a.categoryId,a.amountCents]),receipt.name.trim(),receipt.mimeType,receipt.relativePath,financeScope,ownerUserKey]);let entryId;
+  await withLocalTransaction(db,async tx=>{
+    if(operationKey){const existing=await existingOperation(tx,householdId,'expense_receipt',operationKey,signature);if(existing!==null){entryId=existing;return}}
+    const result=await tx.runAsync("INSERT INTO entries(household_id,kind,merchant_id,amount_cents,booked_on,description,finance_scope,owner_user_key) VALUES(?,'expense',?,?,?,?,?,?)",householdId,merchantId||null,amountCents,date,description||'',financeScope,ownerUserKey);entryId=result.lastInsertRowId;
+    for(const a of allocations)await tx.runAsync('INSERT INTO allocations(entry_id,category_id,amount_cents) VALUES(?,?,?)',entryId,a.categoryId,a.amountCents);
+    await tx.runAsync("INSERT INTO local_documents(household_id,name,mime_type,document_type,relative_path,created_on,entry_id,finance_scope,owner_user_key) VALUES(?,?,?,?,?,date('now'),?,?,?)",householdId,receipt.name.trim(),receipt.mimeType,'receipt',receipt.relativePath,entryId,financeScope,ownerUserKey);
+    if(operationKey)await recordOperation(tx,householdId,'expense_receipt',operationKey,signature,entryId);
+  });
+  return entryId;
+ }
 
 
 // Buchungsjournal: Stornierte Buchungen bleiben nachvollziehbar, zählen aber nicht in Berichten.

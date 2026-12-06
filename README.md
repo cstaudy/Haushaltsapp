@@ -19,7 +19,9 @@ Klare Trennung von Kontoständen, tatsächlich gebuchten Geldbewegungen, Verpfli
   übernimmt Vorschläge erst nach ausdrücklicher Bestätigung; im Web/iPhone ist
   die Texterkennung nicht als automatisch verfügbar zugesagt.
 - Getrennter lokaler Beispielhaushalt über **Mehr → Demo-Haushalt öffnen**.
-- Vorgangsschlüssel für ausgewählte Buchungen und Umbuchungen; kein vollständiger Duplikatschutz für alle Wege.
+- Vorgangsschlüssel schützen manuelle Einnahmen, Ausgaben mit/ohne Beleg,
+  Kontobuchungen und Umbuchungen innerhalb einer laufenden UI-Aktion; ein
+  vollständiger Duplikatschutz über einen App-Neustart hinweg bleibt offen.
 - Automatisierte Cent-Rechen-, Beleg- und Datenbank-Schutzprüfungen in [GitHub Actions](.github/workflows/mobile-unit-tests.yml).
 
 ## Ausprobieren
@@ -122,7 +124,7 @@ Die weitere Entwicklung folgt dem vollständigen [7-Phasen-Masterplan](docs/MAST
 
 - Der aktuelle Produkt-/Harnessstand ist auf
   `integration/complete-haushaltsapp-consolidation` geprüft.
-- `node scripts/run-full-regression.cjs` besteht mit **1082/1082 PASS**;
+- `node scripts/run-full-regression.cjs` besteht mit **1083/1083 PASS**;
   Mobile-Audit meldet **0 vulnerabilities**, der Secret-Scan **0
   Hochrisiko-Treffer**.
 - `scripts/finance-performance.test.cjs` belastet die Finanzzusammenfassung

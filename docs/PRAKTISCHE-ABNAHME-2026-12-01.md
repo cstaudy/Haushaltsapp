@@ -1210,7 +1210,7 @@ npm Audit **0 vulnerabilities** und Secret-Pattern-Scan **0 Hochrisiko-Treffer**
 ## Aktueller Nachtrag 05.12.2026 – Native-Harness und Emulatorgrenze
 
 - **PASS:** Der aktuelle Branch bestand den zentralen Lauf mit
-  **1082/1082 PASS**. Syntaxprüfung, gezielte Native-Strukturtests,
+  **1083/1083 PASS**. Syntaxprüfung, gezielte Native-Strukturtests,
   Mobile-Audit (**0 vulnerabilities**) und Secret-Pattern-Scan (**0
   Hochrisiko-Treffer**) sind ebenfalls PASS.
 - **PASS:** Der neue synthetische Performance-Test verarbeitet 10.000
@@ -1283,3 +1283,17 @@ npm Audit **0 vulnerabilities** und Secret-Pattern-Scan **0 Hochrisiko-Treffer**
 - Ein nichtdestruktiver `am force-stop` der System-UI löste den Zustand nicht;
   der Runner blieb deshalb fail-closed. Es wurden keine System-, App- oder
   Testdaten zurückgesetzt.
+
+## Aktueller Buchungs-Idempotenz-Nachtrag 06.12.2026
+
+- **PASS:** Manuelle Einnahmen, kontolose Ausgaben, Ausgaben mit Beleg und
+  kontogebundene Buchungen verwenden jetzt denselben transaktionalen
+  `booking_operation_keys`-Mechanismus wie Umbuchungen. Wiederholungen mit
+  identischem Schlüssel und identischen Daten liefern dieselbe Ergebnis-ID;
+  abweichende Nutzdaten werden abgelehnt.
+- **PASS:** Der SQLite-Integrationstest deckt die drei zuvor offenen lokalen
+  Buchungswege einschließlich atomarer Belegzuordnung ab; der gezielte Lauf
+  besteht mit **41/41 PASS**, der zentrale Gate-Lauf mit **1083/1083 PASS**.
+- **ABGRENZUNG:** Der Schlüssel lebt in der laufenden UI-Aktion und wird bei
+  relevanten Formular-/Belegänderungen erneuert. Eine Persistenz über einen
+  vollständigen App-Neustart sowie iPhone-/Crash-Recovery bleiben offen.

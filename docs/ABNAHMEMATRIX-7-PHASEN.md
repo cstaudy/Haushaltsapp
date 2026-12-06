@@ -1638,7 +1638,7 @@ fehlenden lokalen Codearbeiten.
   reale Geraete, Kamera, Audio und manuelle Screenreader-Abnahme bleiben
   unter Windows **NOT_RUN**.
 
-## Maßgeblicher aktueller Abgleich 05.12.2026 – Matrix und nächste Arbeitspakete
+## Maßgeblicher aktueller Abgleich 06.12.2026 – Matrix und nächste Arbeitspakete
 
 Dieser Abschnitt supersediert die älteren Kurzbewertungen und priorisierten
 Arbeitspakete oben, ohne historische Nachweise zu löschen. Der aktuelle Branch
@@ -1647,7 +1647,7 @@ Finanz-Performance-Test.
 
 | Bereich | Aktueller belastbarer Stand | Offene Grenze |
 |---|---|---|
-| Technische Regression und Sicherheit | `node scripts/run-full-regression.cjs` **1082/1082 PASS**, Syntaxprüfung PASS, Mobile-Audit **0 vulnerabilities**, Secret-Scan **0 Hochrisiko-Treffer**; 10.000-Buchungen-Performance-Test, Shared-Finance-Dokumentationskonsistenz und Pending-Delete-UI-Projektion PASS | Keine bekannte reproduzierbare Regression im automatisierten Gate |
+| Technische Regression und Sicherheit | `node scripts/run-full-regression.cjs` **1083/1083 PASS**, Syntaxprüfung PASS, Mobile-Audit **0 vulnerabilities**, Secret-Scan **0 Hochrisiko-Treffer**; 10.000-Buchungen-Performance-Test, Shared-Finance-Dokumentationskonsistenz, Pending-Delete-UI-Projektion und lokale Buchungs-Idempotenz PASS | Kein bekannter reproduzierbarer Fehler im automatisierten Gate; App-Neustart-/Crash-Recovery der Vorgangsschlüssel bleibt offen |
 | Browser/PWA und visuelles Gate | Aktuelle echte Galerie **52/52 PASS**, am 05.12.2026 aus `mobile/dist` erzeugt und an `bc69550` gebunden; Accessibility **573 Controls, 0 unbenannt, 0 Fokusfehler, 0 Browser-/JavaScriptfehler**; PWA-Update/Quota-Nachweise vorhanden | Manuelle Screenreader- und reale iPhone-Abnahme bleiben offen |
 | Native Android | Debug-APK-Build über `scripts/build-android-debug-short-path.ps1` **PASS** (SHA-256 `E8A5188DACFA84C48269E94B85E8718828AF319DB48DEDEC13024D045780A465`); der optionale `-ResetCmakeCache`-Pfad ist recoverable abgesichert; gezielte frühere Teilnachweise PASS; der maßgebliche Retry vom 06.12. endete **0/3 PASS, 3 BLOCKED, 0 NOT_RUN**, weil beide gebooteten AVDs einen System-UI-ANR meldeten | Vollständiger sichtbarer Zwei-AVD-Lauf bleibt **BLOCKED**; `emulator-5554` und `emulator-5556` reproduzieren den Android-System-/Launcher-ANR. Keine Datenlöschung oder App-Zurücksetzung verwendet |
 | Fachfunktionen und Finanzlogik | Plan-/Ist-Trennung, Fälligkeitsanker, Rücklagen, Scope-Trennung, Dokument-Hashprüfung und Synchronisationsverträge automatisiert geprüft | Vollständiger praktischer Rundgang aller Unterseiten und Hardwarepfade bleibt teilweise offen |
