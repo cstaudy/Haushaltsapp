@@ -154,12 +154,13 @@ Der aktuelle Nachweis praezisiert die historische Statuszeile oben:
   an Quellcommit `a375993` gebunden und verwenden ausschließlich synthetische
   Fixtures.
 
-### Maßgeblicher aktueller Nachtrag 06.12.2026 – Tastatur- und Formularschutz
+### Maßgeblicher aktueller Nachtrag 06.12.2026 – Safe-Area- und Tastatur-Schutz
 
-- **FIX:** Die native App-Shell nutzt jetzt einen gemeinsamen
-  `KeyboardAvoidingView` für die Scrollflächen und hält die Eingaben beim
-  Öffnen der iOS-Tastatur erreichbar. Der bestehende Android-Resize-Pfad und
-  `keyboardShouldPersistTaps="handled"` bleiben erhalten.
-- **NACHWEIS:** Mobile-UI-Strukturtest **33/33 PASS**, Gesamtregression
-  **1089/1089 PASS**, PWA-Build `78e1496f24c83569`. Der manuelle iOS-
-  Tastaturlauf bleibt unter Windows ehrlich **NOT_RUN**.
+- **FIX:** Die native App-Shell verwendet jetzt gemessene Insets aus
+  `react-native-safe-area-context` für iOS-Notch, Home Indicator und
+  Android-Systemleisten. Der `KeyboardAvoidingView` hält Formularinhalte beim
+  Öffnen der iOS-Tastatur erreichbar.
+- **NACHWEIS:** Mobile-UI-Strukturtest **34/34 PASS**, Gesamtregression
+  **1090/1090 PASS**, PWA-Build `afb3ae6318fc7387`. Galerie, Accessibility und
+  Artefakt sind an Quellcommit `fed9243` gebunden; der manuelle iOS-Lauf bleibt
+  unter Windows ehrlich **NOT_RUN**.
