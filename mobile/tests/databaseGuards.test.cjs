@@ -128,3 +128,9 @@ test('booking recovery drafts require an existing household',()=>{
  assert.match(body('saveBookingOperationDraft'),/Vorgangsschlüssel gehört zu anderem Haushalt oder Benutzer/);
 });
 
+test('detail settings require an existing household and known value',()=>{
+ assert.match(body('getDetailLevel'),/assertHouseholdExists\(/);
+ assert.match(body('setDetailLevel'),/assertHouseholdExists\(/);
+ assert.match(body('setDetailLevel'),/Darstellungsstufe ungültig/);
+});
+

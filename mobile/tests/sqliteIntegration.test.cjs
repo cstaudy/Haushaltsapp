@@ -240,6 +240,12 @@ test('SQLite: posting validation, rollback, journal void and account guard',asyn
  await db.saveBookingOperationDraft({householdId,operationKey:'scoped_recovery_01',financeScope:'private',ownerUserKey:'user-a',payload:{entryType:'income'}});
  await assert.rejects(db.saveBookingOperationDraft({householdId:secondHousehold,operationKey:'scoped_recovery_01',financeScope:'private',ownerUserKey:'user-a',payload:{entryType:'income'}}),/anderem Haushalt oder Benutzer/);
  await assert.rejects(db.saveBookingOperationDraft({householdId,operationKey:'scoped_recovery_01',financeScope:'private',ownerUserKey:'user-b',payload:{entryType:'income'}}),/anderem Haushalt oder Benutzer/);
+ assert.equal(await db.getDetailLevel(householdId),'standard');
+ await db.setDetailLevel(householdId,'detailed');
+ assert.equal(await db.getDetailLevel(householdId),'detailed');
+ await assert.rejects(db.setDetailLevel(householdId,'unsupported'),/Darstellungsstufe/);
+ await assert.rejects(db.getDetailLevel(999999),/Haushalt nicht gefunden/);
+ await assert.rejects(db.setDetailLevel(999999,'standard'),/Haushalt nicht gefunden/);
  const shoppingId=await db.addShoppingItem(householdId,{name:'Hafermilch',quantity:'2 Packungen',estimatedCents:499});
  assert.equal((await db.listShoppingItems(householdId)).find(item=>item.id===shoppingId).purchased,0);
  await db.toggleShoppingItem(householdId,shoppingId,true);
