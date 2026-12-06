@@ -108,3 +108,7 @@ test('planning and savings creation requires an existing household',()=>{
  }
 });
 
+test('joint planning reads and writes require an existing household',()=>{
+ assert.match(body('getJointPlan'),/assertHouseholdExists\(/);
+});
+
