@@ -72,7 +72,7 @@ Das ersetzt nicht den noch offenen vollstaendigen 8-Szenarien-Lauf.
 
 - Der aktuelle Produkt-/Harnessstand ist auf dem freigegebenen
   Integrationsbranch geprüft.
-- Die zentrale Regression besteht mit **1093/1093 PASS**; Mobile-Audit und
+- Die zentrale Regression besteht mit **1094/1094 PASS**; Mobile-Audit und
   Secret-Scan sind ebenfalls PASS (**0 vulnerabilities**, **0 Hochrisiko-
   Treffer**).
 - Die native App-Shell verwendet gemessene Insets aus
@@ -135,6 +135,9 @@ Das ersetzt nicht den noch offenen vollstaendigen 8-Szenarien-Lauf.
 - Buchungen, beleggebundene Buchungen und Fixkosten-/Kostenpläne weisen jetzt
   nicht vorhandene Kategorien fail-closed zurück. Damit entstehen keine
   verwaisten Kategorie-Referenzen in SQLite.
+- Neue Fixkostenpläne, Kredite, Sparziele, Haustiere, Fahrzeuge,
+  Familienpläne und Zukunftsszenarien werden nur noch für tatsächlich
+  vorhandene Haushalte angelegt.
 
 ## Start
 

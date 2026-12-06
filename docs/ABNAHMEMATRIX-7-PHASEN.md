@@ -1647,7 +1647,7 @@ Finanz-Performance-Test.
 
 | Bereich | Aktueller belastbarer Stand | Offene Grenze |
 |---|---|---|
-| Technische Regression und Sicherheit | `node scripts/run-full-regression.cjs` **1093/1093 PASS**, Syntaxprüfung PASS, Mobile-Audit **0 vulnerabilities**, Secret-Scan **0 Hochrisiko-Treffer**; 10.000-Buchungen-Performance-Test, Shared-Finance-Dokumentationskonsistenz, Pending-Delete-UI-Projektion, lokale Buchungs-Idempotenz, persistenter lokaler Erfassungsentwurf, Journal-Suche, gespeicherte Dokument-Hashes und fail-closed Kategorie-Referenzen PASS | Kein bekannter reproduzierbarer Fehler im automatisierten Gate; harter nativer Prozessabbruch und iPhone-Abnahme bleiben offen |
+| Technische Regression und Sicherheit | `node scripts/run-full-regression.cjs` **1094/1094 PASS**, Syntaxprüfung PASS, Mobile-Audit **0 vulnerabilities**, Secret-Scan **0 Hochrisiko-Treffer**; 10.000-Buchungen-Performance-Test, Shared-Finance-Dokumentationskonsistenz, Pending-Delete-UI-Projektion, lokale Buchungs-Idempotenz, persistenter lokaler Erfassungsentwurf, Journal-Suche, gespeicherte Dokument-Hashes, fail-closed Kategorie-Referenzen und Haushalts-Existenzguards PASS | Kein bekannter reproduzierbarer Fehler im automatisierten Gate; harter nativer Prozessabbruch und iPhone-Abnahme bleiben offen |
 | Browser/PWA und visuelles Gate | Aktuelle echte Galerie **52/52 PASS**, am 06.12.2026 aus `mobile/dist` erzeugt; Artefaktmanifest an Quellcommit `87eeff3` und Build `b94b900a228566cb` gebunden; Accessibility **612 Controls, 0 unbenannt, 0 Fokusfehler, 0 Browser-/JavaScriptfehler**; PWA-Update/Quota-Nachweise vorhanden | Manuelle Screenreader- und reale iPhone-Abnahme bleiben offen |
 | Native Android | Debug-APK-Build über `scripts/build-android-debug-short-path.ps1` **PASS** (SHA-256 `E8A5188DACFA84C48269E94B85E8718828AF319DB48DEDEC13024D045780A465`); der optionale `-ResetCmakeCache`-Pfad ist recoverable abgesichert; gezielte frühere Teilnachweise PASS; der maßgebliche Retry vom 06.12. endete **0/3 PASS, 3 BLOCKED, 0 NOT_RUN**, weil beide gebooteten AVDs einen System-UI-ANR meldeten | Vollständiger sichtbarer Zwei-AVD-Lauf bleibt **BLOCKED**; `emulator-5554` und `emulator-5556` reproduzieren den Android-System-/Launcher-ANR. Keine Datenlöschung oder App-Zurücksetzung verwendet |
 | Fachfunktionen und Finanzlogik | Plan-/Ist-Trennung, Fälligkeitsanker, Rücklagen, Scope-Trennung, Dokument-Hashprüfung und Synchronisationsverträge automatisiert geprüft | Vollständiger praktischer Rundgang aller Unterseiten und Hardwarepfade bleibt teilweise offen |
@@ -1868,3 +1868,15 @@ Aufteilungs- und Transferempfehlungen.
 - **NACHWEIS:** Gezielt **13/13 PASS**; zentrale Regression **1093/1093 PASS**;
   Code-Commit `0659e01`; npm Audit **0 vulnerabilities** und Secret-Scan ohne
   Hochrisiko-Treffer.
+
+## Maßgeblicher aktueller Nachtrag 06.12.2026 – Haushalts-Existenzguards
+
+- **FIX:** Neue Fixkostenpläne, periodische Kostenpläne, Kredite, Sparziele,
+  Haustiere, Fahrzeuge, Familienpläne und Zukunftsszenarien prüfen vor dem
+  Insert, ob der angegebene Haushalt tatsächlich existiert.
+- **FAIL-CLOSED:** Ungültige Haushalts-IDs werden mit `Haushalt nicht gefunden`
+  abgewiesen; dadurch entstehen in den Planungstabellen keine verwaisten
+  Datensätze.
+- **NACHWEIS:** Gezielte SQLite-/Guard-Prüfung **14/14 PASS**; zentrale
+  Regression **1094/1094 PASS**; Code-Commit `8f3ab89`; npm Audit **0
+  vulnerabilities** und Secret-Scan ohne Hochrisiko-Treffer.

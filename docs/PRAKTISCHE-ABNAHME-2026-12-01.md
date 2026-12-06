@@ -1458,3 +1458,15 @@ npm Audit **0 vulnerabilities** und Secret-Pattern-Scan **0 Hochrisiko-Treffer**
 - **NACHWEIS:** Gezielt **13/13 PASS**; zentrale Regression **1093/1093 PASS**;
   Code-Commit `0659e01`; npm Audit **0 vulnerabilities** und Secret-Scan ohne
   Hochrisiko-Treffer.
+
+## Maßgeblicher aktueller Nachtrag 06.12.2026 – Haushalts-Existenzguards
+
+- **FIX:** Neue Fixkostenpläne, periodische Kostenpläne, Kredite, Sparziele,
+  Haustiere, Fahrzeuge, Familienpläne und Zukunftsszenarien prüfen vor dem
+  Insert, ob der angegebene Haushalt tatsächlich existiert.
+- **FAIL-CLOSED:** Ungültige Haushalts-IDs werden mit `Haushalt nicht gefunden`
+  abgewiesen; dadurch entstehen in den Planungstabellen keine verwaisten
+  Datensätze.
+- **NACHWEIS:** Gezielte SQLite-/Guard-Prüfung **14/14 PASS**; zentrale
+  Regression **1094/1094 PASS**; Code-Commit `8f3ab89`; npm Audit **0
+  vulnerabilities** und Secret-Scan ohne Hochrisiko-Treffer.
