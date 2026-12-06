@@ -112,3 +112,9 @@ test('joint planning reads and writes require an existing household',()=>{
  assert.match(body('getJointPlan'),/assertHouseholdExists\(/);
 });
 
+test('module preferences require an existing household',()=>{
+ const start=source.indexOf('async function prepareModuleScope');
+ assert.notEqual(start,-1);
+ assert.match(source.slice(start,start+240),/assertHouseholdExists\(/);
+});
+
