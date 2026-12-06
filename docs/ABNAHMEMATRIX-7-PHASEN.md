@@ -1709,6 +1709,27 @@ Aufteilungs- und Transferempfehlungen.
    außerhalb des Auftrags. Cloud-Default, Deployment und Produktivmigration
    bleiben deaktiviert bzw. ausgeschlossen.
 
+## Maßgeblicher aktueller Nachtrag 06.12.2026 – Kreditdetailseite und Produktnachweis
+
+- **FIX:** Die echte Kreditdetailseite verwendet jetzt dieselbe centgenaue,
+  fail-closed Tilgungsprognose wie das Startseitenmodul. Sie zeigt bei
+  vollständigen Vertragsdaten voraussichtliche Tilgungsdauer, Restschuld und
+  Zinskosten; fehlende oder nicht tragfähige Daten werden verständlich als
+  nicht verfügbare Prognose benannt.
+- **NACHWEIS:** Die zentrale Regression besteht nach der Integration mit
+  **1088/1088 PASS**; der gezielte UI-/Fachtest besteht mit **41/41 PASS**.
+  Der PWA-Export ist Build `fcc9fee96173821b`; Galerie und Artefakt sind an
+  Quellcommit `a375993` gebunden.
+- **NACHWEIS:** Die erneuerte echte Produktgalerie enthält **52/52**
+  synthetische Aufnahmen, **0 Dialoge** und **0 Browserfehler**. Die
+  Accessibility-Abnahme deckt alle 23 Galerierouten mit **588 Controls**,
+  **0 unbenannten Controls**, **0 Fokusfehlern** und **0 Browser-/JavaScript-
+  fehlern** ab.
+- **ABGRENZUNG:** Die Prognose ist eine lokale Information und löst keine
+  automatische Zahlung aus. Vollständige native Zwei-AVD-Folgeflüsse,
+  iOS/Apple, manuelle Screenreader-/Kamera-/Audioabnahme und geschützte
+  Release-Signierung bleiben unverändert BLOCKED bzw. NOT_RUN.
+
 ## Maßgeblicher aktueller Nachtrag 06.12.2026 – Report-Validierung
 
 - **FIX:** `getPeriodReport()` validiert jetzt alle nicht-benutzerdefinierten

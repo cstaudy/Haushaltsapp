@@ -140,3 +140,16 @@ Der aktuelle Nachweis praezisiert die historische Statuszeile oben:
   PWA-Stand besteht mit **2/2 PASS**. Geprüft wurden Navigation, Konto,
   Buchung, Fixkosten, lokale Persistenz, Jahresplan, Budget, Sparziel sowie
   synthetischer PDF-/Fotoimport mit Bestätigungsprüfung.
+
+### Maßgeblicher aktueller Nachtrag 06.12.2026 – Kreditdetailseite und Galerie
+
+- **FIX:** Die Kreditdetailseite zeigt jetzt dieselbe lokale Tilgungsprognose
+  wie die Startseite. Laufzeit, Restschuld und Zinskosten werden nur bei
+  ausreichenden Vertragsdaten berechnet; eine Prognose löst keine Zahlung aus.
+- **NACHWEIS:** Gesamtregression **1088/1088 PASS**, gezielter UI-/Fachtest
+  **41/41 PASS**, PWA-Build `fcc9fee96173821b`.
+- **NACHWEIS:** Echte Galerie **52/52**, 0 Dialoge, 0 Browserfehler;
+  vollständiger Accessibility-Lauf über 23 Routen: 588 Controls, 0
+  unbenannt, 0 Fokusfehler, 0 Browser-/JavaScriptfehler. Alle Nachweise sind
+  an Quellcommit `a375993` gebunden und verwenden ausschließlich synthetische
+  Fixtures.
