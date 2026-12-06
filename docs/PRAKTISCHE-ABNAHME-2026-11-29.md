@@ -175,3 +175,13 @@ Der aktuelle Nachweis praezisiert die historische Statuszeile oben:
   Regression **1095/1095 PASS**. Der gültige synthetische Planpfad bleibt
   nutzbar; kein Cloud-Default, keine Produktivmigration und keine automatische
   Löschung wurden aktiviert.
+
+### Maßgeblicher aktueller Nachtrag 06.12.2026 – Modulpräferenz-Existenzguard
+
+- **FIX:** Persönliche Startseitenpräferenzen prüfen vor Migration, Lesen,
+  Umschalten, Sortieren und Zurücksetzen die Haushalts-Existenz. Unbekannte
+  Haushalts-IDs werden fail-closed mit `Haushalt nicht gefunden` abgewiesen.
+- **NACHWEIS:** Gezielte SQLite-/Guard-Prüfung **16/16 PASS**, zentrale
+  Regression **1096/1096 PASS**, npm Audit **0 vulnerabilities** und keine
+  Secret-Scan-Hochrisiko-Treffer. Der gültige synthetische Präferenzpfad bleibt
+  nutzbar.
