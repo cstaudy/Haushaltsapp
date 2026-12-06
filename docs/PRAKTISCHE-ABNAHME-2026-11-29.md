@@ -256,3 +256,13 @@ Der aktuelle Nachweis praezisiert die historische Statuszeile oben:
 - **NACHWEIS:** Fokussierte SQLite-/Guard-Prüfung **21/21 PASS**, zentrale
   Regression **1101/1101 PASS**, npm Audit **0 vulnerabilities** und kein
   Secret-Scan-Hochrisiko-Treffer.
+
+### Maßgeblicher aktueller Nachtrag 06.12.2026 – Weitere Lese-Existenzguards
+
+- **FIX:** Konten, Kredite, Umbuchungen, Saldenkorrekturen, Haustier-,
+  Fahrzeug-, Familien- und Szenarioplanung sowie Planungseinträge prüfen vor
+  dem Lesen die Haushalts-Existenz. Unbekannte IDs werden konsistent mit
+  `Haushalt nicht gefunden` abgewiesen.
+- **NACHWEIS:** Fokussierte SQLite-/Guard-Prüfung **22/22 PASS**, zentrale
+  Regression **1102/1102 PASS**, npm Audit **0 vulnerabilities** und kein
+  Secret-Scan-Hochrisiko-Treffer.
