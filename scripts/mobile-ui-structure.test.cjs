@@ -371,12 +371,14 @@ test('bookings, budgets and documents persist and enforce finance scope', () => 
   assert.match(app, /saveIncome\(\{householdId:household,amountCents:cents,date:entryDate,description,operationKey,financeScope,ownerUserKey:financeOwnerKey\}\)/);
   assert.match(app, /saveExpense\(\{\.\.\.payload,operationKey,financeScope,ownerUserKey:financeOwnerKey\}\)/);
   assert.match(app, /upsertBudget\(\{householdId:household,categoryId:budgetCategory,period,amountCents:cents,financeScope,ownerUserKey:financeOwnerKey\}\)/);
+  assert.match(app, /deleteBudget\(household,budget\.id,financeScope,financeOwnerKey\)/);
   assert.match(app, /listLocalDocuments\(household,financeScope,financeOwnerKey\)/);
   assert.match(database, /export async function saveIncome\(\{householdId,amountCents,date,description,operationKey=null,financeScope='private',ownerUserKey='local-device'\}\)/);
   assert.match(database, /export async function saveExpense\(\{householdId,merchantId,amountCents,date,description,allocations,operationKey=null,financeScope='private',ownerUserKey='local-device'\}\)/);
   assert.match(database, /export async function getPeriodReport\(householdId,period,customStart=null,customEnd=null,scope='private',ownerUserKey='local-device'\)/);
   assert.match(database, /export async function getExpenseComparison\(householdId,start,end,comparisonMode='equal',scope='private',ownerUserKey='local-device'\)/);
   assert.match(database, /export async function upsertBudget\(\{householdId,categoryId,period,amountCents,financeScope='private',ownerUserKey='local-device'\}\)/);
+  assert.match(database, /export async function deleteBudget\(householdId,budgetId,financeScope='private',ownerUserKey='local-device'\)/);
   assert.match(database, /export async function listLocalDocuments\(householdId,financeScope='private',ownerUserKey='local-device'\)/);
   assert.match(database, /INSERT INTO entries\(household_id,kind,merchant_id,amount_cents,booked_on,description,finance_scope,owner_user_key\)/);
   assert.match(database, /export async function voidAccountLinkedBooking\(householdId,entryId,financeScope='private',ownerUserKey='local-device'\)/);

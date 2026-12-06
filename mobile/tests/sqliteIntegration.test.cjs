@@ -272,6 +272,10 @@ test('SQLite: posting validation, rollback, journal void and account guard',asyn
   await db.upsertBudget({householdId,categoryId,period:'month',amountCents:9000,financeScope:'shared',ownerUserKey:'user-a'});
   assert.equal((await adapter.getFirstAsync("SELECT amount_cents FROM budgets WHERE household_id=? AND category_id=? AND period=? AND finance_scope='private' AND owner_user_key='user-a'",householdId,categoryId,'month')).amount_cents,7000);
   assert.equal((await adapter.getFirstAsync("SELECT amount_cents FROM budgets WHERE household_id=? AND category_id=? AND period=? AND finance_scope='shared'",householdId,categoryId,'month')).amount_cents,9000);
+  const privateBudget=await adapter.getFirstAsync("SELECT id FROM budgets WHERE household_id=? AND category_id=? AND period=? AND finance_scope='private' AND owner_user_key='user-a'",householdId,categoryId,'month');
+  await assert.rejects(db.deleteBudget(householdId,privateBudget.id,'private','user-b'),/Budget nicht gefunden/);
+  await db.deleteBudget(householdId,privateBudget.id,'private','user-a');
+  assert.equal(await adapter.getFirstAsync('SELECT id FROM budgets WHERE id=?',privateBudget.id),null);
   const scopedDocument=await db.addLocalDocumentWithMetadata(householdId,'synthetic-scope.pdf','application/pdf','receipt','scope-document.pdf',null,{ocrStatus:'not_requested'},'private','user-a');
   assert.equal((await db.listLocalDocuments(householdId,'private','user-a')).some(row=>row.id===scopedDocument.lastInsertRowId),true);
   assert.equal((await db.listLocalDocuments(householdId,'private','user-b')).some(row=>row.id===scopedDocument.lastInsertRowId),false);
