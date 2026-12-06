@@ -72,7 +72,7 @@ Das ersetzt nicht den noch offenen vollstaendigen 8-Szenarien-Lauf.
 
 - Der aktuelle Produkt-/Harnessstand ist auf dem freigegebenen
   Integrationsbranch geprüft.
-- Die zentrale Regression besteht mit **1092/1092 PASS**; Mobile-Audit und
+- Die zentrale Regression besteht mit **1093/1093 PASS**; Mobile-Audit und
   Secret-Scan sind ebenfalls PASS (**0 vulnerabilities**, **0 Hochrisiko-
   Treffer**).
 - Die native App-Shell verwendet gemessene Insets aus
@@ -132,6 +132,9 @@ Das ersetzt nicht den noch offenen vollstaendigen 8-Szenarien-Lauf.
   werden fail-closed abgewiesen; der Hash ist auch Teil der lokalen
   Idempotenzsignatur. Legacy-Dokumente ohne Hash werden beim Öffnen weiterhin
   kontrolliert nachgetragen.
+- Buchungen, beleggebundene Buchungen und Fixkosten-/Kostenpläne weisen jetzt
+  nicht vorhandene Kategorien fail-closed zurück. Damit entstehen keine
+  verwaisten Kategorie-Referenzen in SQLite.
 
 ## Start
 

@@ -1445,3 +1445,16 @@ npm Audit **0 vulnerabilities** und Secret-Pattern-Scan **0 Hochrisiko-Treffer**
   `b94b900a228566cb` gebunden; Galerie **52/52**, 0 Dialoge, 0 Browser- oder
   JavaScriptfehler; Accessibility **612 Controls**, 0 unbenannt, 0 Fokusfehler,
   0 Fehler über 23 Routen. iOS bleibt unter Windows `NOT_RUN`.
+
+## Maßgeblicher aktueller Nachtrag 06.12.2026 – Kategorie-Referenzintegrität
+
+- **FIX:** Buchungen, beleggebundene Buchungen sowie einfache und periodische
+  Fixkostenpläne prüfen vor dem Schreiben, ob jede referenzierte Kategorie
+  tatsächlich existiert. Ungültige IDs und nicht existente Kategorien werden
+  fail-closed mit `Kategorie nicht gefunden` abgewiesen.
+- **TRANSAKTIONSSICHERHEIT:** Die Prüfung erfolgt innerhalb derselben lokalen
+  SQLite-Transaktion wie die jeweilige Buchung; bei einem Fehler bleibt kein
+  Teilobjekt zurück.
+- **NACHWEIS:** Gezielt **13/13 PASS**; zentrale Regression **1093/1093 PASS**;
+  Code-Commit `0659e01`; npm Audit **0 vulnerabilities** und Secret-Scan ohne
+  Hochrisiko-Treffer.
