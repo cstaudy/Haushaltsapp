@@ -136,3 +136,7 @@ Der aktuelle Nachweis praezisiert die historische Statuszeile oben:
   7-Tage-Auswertung erzeugen.
 - **NACHWEIS:** Der SQLite-Guardtest für den unbekannten Zeitraum besteht;
   `node scripts/run-full-regression.cjs` meldet **1087/1087 PASS**.
+- **NACHWEIS:** Der isolierte Browser-Praxislauf gegen den frisch exportierten
+  PWA-Stand besteht mit **2/2 PASS**. Geprüft wurden Navigation, Konto,
+  Buchung, Fixkosten, lokale Persistenz, Jahresplan, Budget, Sparziel sowie
+  synthetischer PDF-/Fotoimport mit Bestätigungsprüfung.
