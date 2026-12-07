@@ -41,7 +41,8 @@ test('Native Runner führt beobachtete UI-Aktionen aus und wertet Gerätefehler 
   assert.match(runner, /queueOfflineHouseholdBooking/);
   assert.match(runner, /assertAbsent/);
   assert.match(runner, /setApiReverse/);
-  assert.match(runner, /shared-input-geschaft-beschreibung/);
+  assert.match(runner, /shared-input-geschaeft-beschreibung/);
+  assert.doesNotMatch(runner, /shared-input-geschaft-beschreibung/);
   assert.match(runner, /shared-action-gemeinsame-konten-oeffnen/);
   assert.match(runner, /function inputValueMatches\(actual, expected\)/);
   assert.match(runner, /replace\(',', '\.'\)/);
@@ -97,6 +98,14 @@ test('shared household form does not reuse private-field selectors', () => {
   assert.match(shared, /testID="shared-action-private-bearbeiten"/);
   assert.match(shared, /testID="shared-action-bearbeiten"/);
   assert.match(shared, /testID="shared-input-bearbeitung-geschaeft-beschreibung"/);
+});
+
+test('native scenario selectors match the shared household form IDs', () => {
+  const shared = read('mobile/src/SharedHouseholds.js');
+  const scenarioSource = read('scripts/android-ui-scenarios.json');
+  assert.match(shared, /testID="shared-input-geschaeft-beschreibung"/);
+  assert.match(scenarioSource, /shared-input-geschaeft-beschreibung/);
+  assert.doesNotMatch(scenarioSource, /shared-input-geschaft-beschreibung/);
 });
 
 test('literal native testIDs are unique across mobile source files', () => {

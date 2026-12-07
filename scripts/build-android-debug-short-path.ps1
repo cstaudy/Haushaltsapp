@@ -2,12 +2,15 @@
 param(
   [ValidatePattern('^[A-Z]:$')]
   [string] $DriveLetter = 'X:',
+  [ValidatePattern('^[A-Z]:$')]
+  [string] $NativeDriveLetter = 'Q:',
   [string] $GradleUserHome = '',
   [switch] $ResetCmakeCache
 )
 
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
+$repoShort = (& cmd.exe /d /c "for %I in (`"$repo`") do @echo %~sI").Trim()
 $androidProject = Join-Path $repo 'mobile\android'
 
 $androidUserHome = Join-Path $env:TEMP 'haushaltsapp-android-user'
@@ -17,6 +20,9 @@ $exitCode = 1
 $cmakeBackup = $null
 $oldAndroidUserHome = $env:ANDROID_USER_HOME
 $oldKotlinRunfiles = $env:KOTLIN_DAEMON_RUNFILES_PATH
+$oldPhysicalRoot = $env:HAUSHALTSAPP_PHYSICAL_ROOT
+$oldLongRoot = $env:HAUSHALTSAPP_LONG_ROOT
+$oldShortNodeModulesRoot = $env:HAUSHALTSAPP_SHORT_NODE_MODULES_ROOT
 
 try {
   if (-not (Test-Path -LiteralPath $androidProject -PathType Container)) {
@@ -26,6 +32,10 @@ try {
   $existingMapping = subst | Select-String -SimpleMatch "$DriveLetter\:"
   if ($existingMapping) {
     throw "Laufwerk $DriveLetter ist bereits belegt; aus Sicherheitsgruenden wird nicht umgebogen."
+  }
+  $existingNativeMapping = subst | Select-String -SimpleMatch "$NativeDriveLetter\:"
+  if ($existingNativeMapping -or $NativeDriveLetter -eq $DriveLetter) {
+    throw "Laufwerk $NativeDriveLetter ist bereits belegt oder identisch mit dem Projektalias; aus Sicherheitsgruenden wird nicht umgebogen."
   }
 
   if ($ResetCmakeCache) {
@@ -43,12 +53,22 @@ try {
   New-Item -ItemType Directory -Force -Path $androidUserHome, $kotlinRunfiles | Out-Null
   $env:ANDROID_USER_HOME = $androidUserHome
   $env:KOTLIN_DAEMON_RUNFILES_PATH = $kotlinRunfiles
+# Resolve Node modules through the same mapped root Gradle uses. Mixing the
+# physical C: path with the X: project path makes React Native codegen reject
+# otherwise valid files as having different Windows roots.
+$env:HAUSHALTSAPP_PHYSICAL_ROOT = "$DriveLetter\mobile"
+$env:HAUSHALTSAPP_LONG_ROOT = Join-Path $repo 'mobile'
+$env:HAUSHALTSAPP_SHORT_NODE_MODULES_ROOT = "$NativeDriveLetter\"
 
-  subst $DriveLetter $repo
+  subst $DriveLetter $repoShort
   if ($LASTEXITCODE -ne 0) {
     throw "Temporary drive $DriveLetter could not be created."
   }
   $mapped = $true
+  subst $NativeDriveLetter (Join-Path $repoShort 'mobile\node_modules')
+  if ($LASTEXITCODE -ne 0) {
+    throw "Temporary Node modules drive $NativeDriveLetter could not be created."
+  }
 
   if ([string]::IsNullOrWhiteSpace($GradleUserHome)) {
     # Keep Gradle's transform cache on a physically short path. A subst alias
@@ -70,6 +90,7 @@ try {
   $exitCode = 1
 } finally {
   if ($mapped) {
+    subst $NativeDriveLetter '/d' | Out-Null
     subst $DriveLetter '/d' | Out-Null
   }
 
@@ -82,6 +103,21 @@ try {
     Remove-Item Env:KOTLIN_DAEMON_RUNFILES_PATH -ErrorAction SilentlyContinue
   } else {
     $env:KOTLIN_DAEMON_RUNFILES_PATH = $oldKotlinRunfiles
+  }
+  if ($null -eq $oldPhysicalRoot) {
+    Remove-Item Env:HAUSHALTSAPP_PHYSICAL_ROOT -ErrorAction SilentlyContinue
+  } else {
+    $env:HAUSHALTSAPP_PHYSICAL_ROOT = $oldPhysicalRoot
+  }
+  if ($null -eq $oldLongRoot) {
+    Remove-Item Env:HAUSHALTSAPP_LONG_ROOT -ErrorAction SilentlyContinue
+  } else {
+    $env:HAUSHALTSAPP_LONG_ROOT = $oldLongRoot
+  }
+  if ($null -eq $oldShortNodeModulesRoot) {
+    Remove-Item Env:HAUSHALTSAPP_SHORT_NODE_MODULES_ROOT -ErrorAction SilentlyContinue
+  } else {
+    $env:HAUSHALTSAPP_SHORT_NODE_MODULES_ROOT = $oldShortNodeModulesRoot
   }
 }
 

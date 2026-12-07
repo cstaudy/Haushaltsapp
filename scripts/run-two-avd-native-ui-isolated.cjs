@@ -29,7 +29,7 @@ function restartApp(device) {
   try {
     adb(device, ['reverse', `tcp:${backendPort}`, `tcp:${backendPort}`]);
     adb(device, ['shell', 'am', 'force-stop', 'app.haushalt.planer.test']);
-    adb(device, ['shell', 'am', 'start', '-n', 'app.haushalt.planer.test/app.haushalt.planer.MainActivity']);
+    adb(device, ['shell', 'am', 'start', '-n', 'app.haushalt.planer.test/app.haushalt.planer.test.MainActivity']);
   } catch (_) {
     // The scenario runner performs the authoritative device/app check and
     // reports a timeout as BLOCKED/NOT_RUN; one transient restart timeout must

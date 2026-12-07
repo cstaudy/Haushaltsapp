@@ -2051,3 +2051,29 @@ Aufteilungs- und Transferempfehlungen.
   `owner-session`-Lauf endete mit **0 PASS, 0 FAIL, 0 BLOCKED, 1 NOT_RUN**
   wegen des definierten 90-Sekunden-Native-Runner-Timeouts und wird nicht als
   praktischer Geräte-PASS gewertet.
+
+## Maßgeblicher aktueller Nachtrag 07.12.2026 – Android-Prebuild und Bundlepfade
+
+- **FIX:** Der Expo-Config-Plugin `withReactNativeSvgAndroid` patcht die
+  generierte `MainApplication` jetzt über `withMainApplication` und ist damit
+  auch bei einem frischen `expo prebuild --platform android --no-install`
+  robust. Der Short-Path-Build trennt Bundle-/Gradle-Root, physische
+  React-Native-Codegen-Quellen und den kurzen CMake-Node-Modules-Alias ohne
+  produktive Flags oder Cloud-Aktivierung.
+- **NACHWEIS:** Frischer Expo-Prebuild **PASS**, fokussierte Android-/Runner-
+  Tests **48/48 PASS**, `node scripts/run-full-regression.cjs` **1107/1107
+  PASS**, Mobile-npm-Audit **0 vulnerabilities**, Secret-Scan **0
+  Hochrisiko-Treffer**, `git diff --check` **PASS**. Der lokale Build
+  `scripts/build-android-debug-short-path.ps1 -DriveLetter Y:
+  -NativeDriveLetter Q: -ResetCmakeCache` endete mit **BUILD SUCCESSFUL**;
+  der APK enthält `assets/index.android.bundle`. Aliasse und geschützte
+  Prozessvariablen waren danach bereinigt.
+- **FIX:** Der native Runner verwendet nun die tatsächlich generierte
+  Test-Activity `app.haushalt.planer.test.MainActivity` statt des veralteten
+  nicht vorhandenen Activity-Pfads.
+- **OFFEN/BLOCKED:** Der erneute isolierte Owner-Flow blieb **0 PASS, 0 FAIL,
+  0 BLOCKED, 1 NOT_RUN**. Der direkte Runner startet die App und bestätigt
+  den ersten Tap auf `emulator-5554`, aber `emulator-5556` meldet weiterhin
+  einen Android-System-/Launcher-ANR. Dies ist kein Zwei-AVD-PASS. Es wurden
+  keine App-, AVD-, Datenbank- oder Testobjekte gelöscht; iOS und reale
+  Hardware bleiben `NOT_RUN`.

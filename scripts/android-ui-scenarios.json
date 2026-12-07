@@ -56,7 +56,7 @@
       "maxSteps": 7,
       "isolated": true,
       "reset": "scenario-fixture",
-      "selectors": ["shared-input-geschaft-beschreibung", "shared-action-haushaltsbuchung-speichern", "shared-action-jetzt-synchronisieren", "shared-action-daten-aktualisieren"]
+      "selectors": ["shared-input-geschaeft-beschreibung", "shared-action-haushaltsbuchung-speichern", "shared-action-jetzt-synchronisieren", "shared-action-daten-aktualisieren"]
     },
     {
       "id": "delete-sync",

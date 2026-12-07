@@ -10,10 +10,15 @@ const script = fs.readFileSync(path.join(root, 'scripts', 'build-android-debug-s
 
 test('Android short-path build helper is fail-safe and non-destructive', () => {
   assert.match(script, /ResetCmakeCache/);
-  assert.match(script, /subst \$DriveLetter \$repo/);
+  assert.match(script, /NativeDriveLetter/);
+  assert.match(script, /subst \$DriveLetter \$repoShort/);
+  assert.match(script, /subst \$NativeDriveLetter \(Join-Path \$repoShort 'mobile\\node_modules'\)/);
   assert.match(script, /subst \$DriveLetter '\/d'/);
+  assert.match(script, /subst \$NativeDriveLetter '\/d'/);
   assert.match(script, /ANDROID_USER_HOME/);
   assert.match(script, /KOTLIN_DAEMON_RUNFILES_PATH/);
+  assert.match(script, /HAUSHALTSAPP_PHYSICAL_ROOT/);
+  assert.match(script, /HAUSHALTSAPP_SHORT_NODE_MODULES_ROOT/);
   assert.match(script, /app:assembleDebug/);
   assert.match(script, /kotlin\.compiler\.execution\.strategy=in-process/);
   assert.match(script, /Move-Item -LiteralPath \$cmakeCache/);

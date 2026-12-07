@@ -299,3 +299,23 @@ Der aktuelle Nachweis praezisiert die historische Statuszeile oben:
   aller literalen Native-`testID`s im mobilen Quellbaum. Der gezielte
   `owner-session`-Native-Lauf blieb wegen des
   90-Sekunden-Timeouts **NOT_RUN**; kein praktischer Geräte-PASS wird behauptet.
+
+### Maßgeblicher aktueller Nachtrag 07.12.2026 – Android-Prebuild und Runnerpfad
+
+- **PASS:** Ein frischer Expo-Prebuild, der Short-Path-Android-Debug-Build
+  sowie der APK-Nachweis wurden wiederholbar ausgeführt. Der Build endete
+  mit **BUILD SUCCESSFUL** und `assets/index.android.bundle` ist im APK
+  enthalten. Die fokussierten Android-/Runner-Tests bestehen mit **48/48
+  PASS**, die zentrale Regression mit **1107/1107 PASS**; npm Audit meldet
+  **0 vulnerabilities**, der Secret-Scan **0 Hochrisiko-Treffer**.
+- **FIX:** Der Runner startet die generierte Test-Activity
+  `app.haushalt.planer.test.MainActivity`; die zuvor falsche Activity war ein
+  Harness-Fehler und ist behoben. Beide AVDs erhielten den APK per `adb install
+  -r`, ohne App-Datenreset oder Wipe.
+- **BLOCKED/NOT_RUN:** Der Owner-Flow bestätigte auf dem gesunden AVD den
+  ersten gemeinsamen Scope-Tap, blieb insgesamt aber **0 PASS, 0 FAIL, 0
+  BLOCKED, 1 NOT_RUN**, weil `emulator-5556` erneut den Android-System-/
+  Launcher-ANR meldete. Der vollständige sichtbare Zwei-AVD-Lauf für
+  Konflikt, Offline-Replay, Löschsynchronisierung, Rechteentzug und
+  Haushaltstrennung bleibt offen; iOS/Apple-Toolchain und reale Hardware
+  bleiben `NOT_RUN`.

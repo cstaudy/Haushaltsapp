@@ -7,7 +7,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const packageName = process.env.NATIVE_UI_PACKAGE || 'app.haushalt.planer.test';
-const activityName = process.env.NATIVE_UI_ACTIVITY || 'app.haushalt.planer.MainActivity';
+const activityName = process.env.NATIVE_UI_ACTIVITY || 'app.haushalt.planer.test.MainActivity';
 const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, 'android-ui-scenarios.json'), 'utf8'));
 const deviceIds = {
   owner: process.env.NATIVE_UI_OWNER_DEVICE || manifest.devices.owner,
@@ -279,7 +279,7 @@ function setApiReverse(device, online) {
 async function createHouseholdBooking(driver, label, amount) {
   let ok = await revealHouseholdBookingForm(driver);
   ok = ok && await driver.input('shared-input-betrag-in', amount);
-  ok = ok && await driver.input('shared-input-geschaft-beschreibung', label);
+  ok = ok && await driver.input('shared-input-geschaeft-beschreibung', label);
   ok = ok && await driver.assert(label, 'Synthetische Buchungsbeschreibung unmittelbar vor dem Speichern sichtbar');
   // Eingaben können die Scrollposition je nach Android-Tastatur unterschiedlich
   // verschieben. Vor dem Speichern auf einen reproduzierbaren Ausgangspunkt
@@ -307,7 +307,7 @@ async function queueOfflineHouseholdBooking(driver, label, amount) {
   try {
     let ok = await revealHouseholdBookingForm(driver);
     ok = ok && await driver.input('shared-input-betrag-in', amount);
-    ok = ok && await driver.input('shared-input-geschaft-beschreibung', label);
+    ok = ok && await driver.input('shared-input-geschaeft-beschreibung', label);
     ok = ok && await driver.assert(label, 'Synthetische Offline-Buchungsbeschreibung unmittelbar vor dem Vormerken sichtbar');
     ok = ok && await driver.scrollToTop();
     ok = ok && await driver.tap('shared-action-haushaltsbuchung-speichern', 'Synthetische Offline-Buchung vormerken');
@@ -352,8 +352,8 @@ async function selectSyntheticHousehold(driver) {
             if (!(await driver.tap('shared-action-daten-aktualisieren', 'Haushaltsdaten nach transientem Ladefehler aktualisieren'))) return false;
           }
         }
-        const formVisible = Boolean(await driver.waitFor('shared-input-geschaft-beschreibung', Math.min(timeoutMs, 30000)));
-        if (!formVisible) driver.record('wait', 'Haushaltsbuchungsformular nach Haushaltsauswahl sichtbar', 'Buchungsformular nicht sichtbar', 'NOT_RUN', {selector: 'shared-input-geschaft-beschreibung'});
+        const formVisible = Boolean(await driver.waitFor('shared-input-geschaeft-beschreibung', Math.min(timeoutMs, 30000)));
+        if (!formVisible) driver.record('wait', 'Haushaltsbuchungsformular nach Haushaltsauswahl sichtbar', 'Buchungsformular nicht sichtbar', 'NOT_RUN', {selector: 'shared-input-geschaeft-beschreibung'});
         return formVisible;
       }
     }
