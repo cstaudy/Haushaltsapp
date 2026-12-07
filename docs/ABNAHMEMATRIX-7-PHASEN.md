@@ -2218,3 +2218,20 @@ Aufteilungs- und Transferempfehlungen.
 - **ABGRENZUNG:** Die fuenf erweiterten Native-Flows bleiben offen, bis sie
   sichtbar und reproduzierbar PASS erreichen. Keine App-/AVD-Daten,
   Testobjekte oder Secrets wurden geloescht bzw. transportiert.
+
+## Massgeblicher aktueller Nachtrag 07.12.2026 - Native-Speicher-Viewport
+
+- **FIX:** Nach Betrag und Beschreibung scrollt der test-only Runner nicht
+  mehr zurueck an den Seitenanfang. Die Suche nach `Haushaltsbuchung speichern`
+  startet im aktuellen Formular-Viewport und scrollt nur noch begrenzt in
+  Richtung des Buttons; ein datensparsamer Marker kennzeichnet diesen Schritt.
+- **NACHWEIS:** Die fokussierten Android-Szenariotests bestehen mit **8/8
+  PASS**; die zentrale Regression besteht nach Wiederholung mit **1107/1107
+  PASS**. Ein isolierter Offline-Replay-Lauf erreichte mit dem neuen
+  Abschnittssprung bereits Betrag, Beschreibung und Sichtbarkeitspruefung,
+  blieb aber vor einem vollstaendigen sichtbaren Speicher-/Synchronisations-
+  PASS; ein nachfolgender Lauf war wegen variabler AVD-Reaktionszeiten schon
+  frueher `NOT_RUN`.
+- **ABGRENZUNG:** Kein erweiterter Native-Flow wird als PASS bewertet. Beide
+  AVDs und das lokale Cleanup blieben funktionsfaehig; keine Datenloeschung,
+  kein Wipe und kein Secret-Transport.

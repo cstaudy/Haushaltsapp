@@ -306,3 +306,11 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
 - **OFFEN:** Offline-Replay und die vier weiteren erweiterten Native-Flows
   bleiben trotz des UI-Fixes `NOT_RUN`, bis ein sichtbarer reproduzierbarer
   Zwei-AVD-PASS vorliegt.
+
+## Aktueller Native-Runner-Nachtrag 07.12.2026
+
+- **FIX:** Die Formularspeichersuche bleibt nach der Eingabe im aktuellen
+  Viewport und scrollt nicht mehr unnötig an den Anfang zurück.
+- **NACHWEIS:** Fokussierte Szenariotests **8/8 PASS**, zentrale Regression
+  **1107/1107 PASS**. Offline-Replay bleibt ohne vollständigen sichtbaren
+  Speicher-/Synchronisationsnachweis `NOT_RUN`.

@@ -412,6 +412,11 @@ selektorstabil hinterlegt. Strukturtests **8/8 PASS**, Expo-Webexport **PASS**
 und Browser-Praxis **2/2 PASS**; der erneute Offline-Replay-Versuch bleibt
 wegen der variablen AVD-/Accessibility-Ausführung `NOT_RUN`.
 
+Der Runner scrollt nach den Eingaben nicht mehr zum Seitenanfang zurück,
+sondern sucht den Speichern-Button aus dem aktuellen Formular-Viewport. Ein
+diagnostischer Lauf erreichte damit Betrag, Beschreibung und Sichtbarkeits-
+prüfung, aber noch keinen vollständigen Offline-Replay-PASS.
+
 ## Aktueller Browser-/Accessibility-Nachtrag 07.12.2026
 
 Der reproduzierbare Browser-Praxislauf mit isoliertem Edge-Profil besteht mit
