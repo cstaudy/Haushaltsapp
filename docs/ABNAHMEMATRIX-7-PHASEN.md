@@ -2142,3 +2142,22 @@ Aufteilungs- und Transferempfehlungen.
   erweiterten Native-Flows bleiben offen, bis jeder sichtbar und reproduzierbar
   PASS erreicht. Beide AVDs waren danach weiterhin `device`; keine App-/AVD-
   Daten, Testobjekte oder Secrets wurden geloescht bzw. transportiert.
+
+## Massgeblicher aktueller Nachtrag 07.12.2026 - Native-UI-Timeout-Diagnostik
+
+- **FIX:** Der isolierte Orchestrator startet und prueft nur die AVD-Rollen,
+  die das jeweilige Manifest-Szenario benoetigt. Der Native-Runner verwendet
+  fuer Scroll-Gesten kurze ADB-Timeouts, tappt bereits gefundene
+  Accessibility-Knoten direkt und kann optional nur Metadaten-Fortschritt
+  ausgeben. Eingabewerte und ADB-Ausgaben werden dabei nicht protokolliert.
+- **NACHWEIS:** Syntaxpruefung und fokussierte Android-Szenariotests bestehen
+  mit **8/8 PASS**. Der diagnostische Offline-Replay-Lauf liefert jetzt einen
+  strukturierten Bericht; Owner-Login, Haushaltsbereich, Haushalts-Tap und
+  Formularaktionen wurden in frueheren Versuchen bis zur Beschreibungseingabe
+  beobachtet. Der letzte Lauf blieb nach dem Haushalts-Tap innerhalb des
+  nativen Einzelprozesses im 240-Sekunden-Timeout. Die zentrale Regression
+  besteht nach diesem Quellstand mit **1107/1107 PASS**.
+- **ABGRENZUNG:** Offline-Replay, Konflikt, Loeschsynchronisierung,
+  Rechteentzug und Haushaltstrennung bleiben ohne vollstaendigen sichtbaren
+  PASS offen. Keine App-/AVD-Daten, Testobjekte oder Secrets wurden geloescht
+  bzw. transportiert.

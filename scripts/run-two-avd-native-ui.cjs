@@ -28,6 +28,9 @@ function adb(device, args, options = {}) {
   }
 }
 function shell(device, command, ...args) { return adb(device, ['shell', command, ...args]); }
+function shellWithTimeout(device, timeout, command, ...args) {
+  return adb(device, ['shell', command, ...args], {timeout});
+}
 function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
 function currentActivityMatches(output, activityPattern) {
   return String(output || '').split(/\r?\n/).some(line =>
@@ -62,7 +65,16 @@ function boundsCenter(bounds) {
 
 class UiDriver {
   constructor(device) { this.device = device; this.steps = []; }
-  record(action, expected, actual, status = 'PASS', extra = {}) { this.steps.push({action, expected, actual, status, ...extra}); return status === 'PASS'; }
+  record(action, expected, actual, status = 'PASS', extra = {}) {
+    this.steps.push({action, expected, actual, status, ...extra});
+    if (process.env.NATIVE_UI_PROGRESS === '1') {
+      // Progress output is deliberately metadata-only: never print expected
+      // text, actual ADB output, or entered values from a native fixture.
+      const selector = extra.selector || (extra.selectors || []).join(',') || '';
+      console.error(`[native-ui-progress] device=${this.device} action=${action} status=${status} selector=${selector}`);
+    }
+    return status === 'PASS';
+  }
   async ensureActivityFocused() {
     const activityPattern = new RegExp(`${packageName.replaceAll('.', '\\.')}/${activityName.replaceAll('.', '\\.')}`);
     const focused = shell(this.device, 'dumpsys', 'window');
@@ -143,18 +155,18 @@ class UiDriver {
     return this.dismissAlertMessage(message, expected);
   }
   async scrollOnce() {
-    const result = shell(this.device, 'input', 'swipe', '540', '1900', '540', '350', '500');
+    const result = shellWithTimeout(this.device, Math.min(timeoutMs, 5000), 'input', 'swipe', '540', '1900', '540', '350', '500');
     await sleep(Math.min(350, settleMs + 100));
     return result.ok;
   }
   async scrollBackOnce() {
-    const result = shell(this.device, 'input', 'swipe', '540', '350', '540', '1900', '500');
+    const result = shellWithTimeout(this.device, Math.min(timeoutMs, 5000), 'input', 'swipe', '540', '350', '540', '1900', '500');
     await sleep(Math.min(350, settleMs + 100));
     return result.ok;
   }
   async scrollToTop() {
     for (let index = 0; index < 10; index += 1) {
-      const result = shell(this.device, 'input', 'swipe', '540', '350', '540', '1900', '500');
+      const result = shellWithTimeout(this.device, Math.min(timeoutMs, 5000), 'input', 'swipe', '540', '350', '540', '1900', '500');
       if (!result.ok) return false;
       await sleep(Math.min(300, settleMs + 80));
     }
@@ -206,6 +218,21 @@ class UiDriver {
     const result = shell(this.device, 'input', 'tap', String(point.x), String(point.y));
     await sleep(settleMs);
     if (!result.ok) { this.record('tap', expected, result.output, 'FAIL', {selector, bounds: node.bounds}); return false; }
+    this.record('tap', expected, `getippt bei ${point.x},${point.y}`, 'PASS', {selector, bounds: node.bounds});
+    return true;
+  }
+  async tapNode(node, selector, expected = `Selektor ${selector} wird aktiviert`) {
+    const point = boundsCenter(node?.bounds);
+    if (!point) {
+      this.record('tap', expected, `Keine gültigen Grenzen für ${selector}`, 'FAIL', {selector});
+      return false;
+    }
+    const result = shell(this.device, 'input', 'tap', String(point.x), String(point.y));
+    await sleep(settleMs);
+    if (!result.ok) {
+      this.record('tap', expected, result.output, 'FAIL', {selector, bounds: node.bounds});
+      return false;
+    }
     this.record('tap', expected, `getippt bei ${point.x},${point.y}`, 'PASS', {selector, bounds: node.bounds});
     return true;
   }
@@ -313,7 +340,8 @@ async function revealHouseholdBookingForm(driver) {
 
 async function tapAfterFormScroll(driver, selector, expected) {
   for (let attempt = 0; attempt < 10; attempt += 1) {
-    if (await driver.find(selector)) return driver.tap(selector, expected);
+    const node = await driver.find(selector);
+    if (node) return driver.tapNode(node, selector, expected);
     if (!(await driver.scrollOnce())) break;
   }
   driver.record('tap', expected, `Selektor nicht gefunden: ${selector}`, 'NOT_RUN', {selector});
@@ -365,7 +393,7 @@ async function selectSyntheticHousehold(driver) {
     const node = (await driver.nodes()).find(item => boundsCenter(item.bounds) && /Synthetic two-user household/.test(`${item['content-desc'] || ''} ${item.text || ''}`));
     if (node) {
       const selector = node['content-desc'] || node.text;
-      if (selector && await driver.tap(selector, 'Synthetischen Online-Haushalt auswählen')) {
+      if (selector && await driver.tapNode(node, selector, 'Synthetischen Online-Haushalt auswählen')) {
         await sleep(Math.max(1200, settleMs));
         if (await driver.find('Verbindung oder Eingabe')) {
           if (!(await driver.dismissAlertMessage('Verbindung oder Eingabe', 'Transiente Ladefehlermeldung im Testlauf schliessen'))) return false;

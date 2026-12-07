@@ -262,3 +262,12 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
   anschliessenden ADB-/UI-Schritt aber mit dem aeusseren 300-Sekunden-Timeout.
 - **OFFEN:** Kein Offline-Replay-PASS abgeleitet; fuenf erweiterte Native-
   Flows bleiben offen. Keine Datenloeschung, kein Wipe, kein `pm clear`.
+
+## Aktueller Native-Diagnostik-Nachtrag 07.12.2026
+
+- **FIX:** Szenarien starten nur ihre benoetigten AVD-Rollen; Scroll-ADB-
+  Aufrufe haben kurze Timeouts; gefundene UI-Knoten werden direkt getippt.
+  Ein optionaler Fortschrittskanal meldet nur Metadaten.
+- **STATUS:** Offline-Replay bleibt nach dem Haushalts-Tap im nativen
+  240-Sekunden-Timeout `NOT_RUN`; kein PASS wird behauptet. Keine Daten-
+  oder Testobjektloeschung.

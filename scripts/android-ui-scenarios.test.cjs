@@ -46,6 +46,12 @@ test('Native Runner führt beobachtete UI-Aktionen aus und wertet Gerätefehler 
   assert.match(runner, /shared-input-geschaeft-beschreibung/);
   assert.match(runner, /Scroll-Reset nach Haushaltsauswahl fehlgeschlagen/);
   assert.match(runner, /async function tapAfterFormScroll/);
+  assert.match(runner, /async tapNode/);
+  assert.match(runner, /return driver\.tapNode\(node, selector, expected\)/);
+  assert.match(runner, /function shellWithTimeout/);
+  assert.match(runner, /Math\.min\(timeoutMs, 5000\)/);
+  assert.match(runner, /NATIVE_UI_PROGRESS/);
+  assert.match(runner, /metadata-only/);
   assert.doesNotMatch(runner, /shared-input-geschaft-beschreibung/);
   assert.match(runner, /shared-action-gemeinsame-konten-oeffnen/);
   assert.match(runner, /function inputValueMatches\(actual, expected\)/);
@@ -78,6 +84,10 @@ test('Isolierter Native-UI-Orchestrator nutzt nur frische In-Memory-Backends', (
   assert.match(orchestrator, /start', '--localhost', '--port'/);
   assert.match(orchestrator, /reverse.*tcp:\$\{metroPort\}/s);
   assert.match(orchestrator, /node_modules', 'expo', 'bin', 'cli'/);
+  assert.match(orchestrator, /String\(scenario\.device\)\.split\('\+'\)/);
+  assert.match(orchestrator, /unbekannte Native-UI-Rolle im Manifest/);
+  assert.match(orchestrator, /NATIVE_UI_PROGRESS: '1'/);
+  assert.match(orchestrator, /progress = output/);
   assert.doesNotMatch(orchestrator, /pm', 'clear'/);
   assert.doesNotMatch(orchestrator, /wipe-data/);
 });

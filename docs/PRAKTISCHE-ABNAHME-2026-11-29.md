@@ -375,3 +375,15 @@ Versuch erreichte Anmeldung, Haushaltsauswahl sowie Betrag- und
 Beschreibungseingabe; der nachfolgende ADB-/UI-Schritt lief jedoch in den
 aeusseren 300-Sekunden-Timeout. Deshalb wird weiterhin kein Offline-Replay-
 PASS behauptet.
+
+## Aktueller Native-Nachtrag 07.12.2026 - Timeout-Diagnostik
+
+Der isolierte Orchestrator prueft pro Szenario nur die benoetigten Rollen. Der
+Native-Runner begrenzt Scroll-ADB-Aufrufe, verwendet bereits gefundene
+Accessibility-Knoten direkt und bietet einen datensparsamen Fortschrittskanal
+ohne Eingabewerte oder rohe ADB-Ausgaben.
+
+Der letzte diagnostische Offline-Replay-Lauf endet weiterhin im nativen
+240-Sekunden-Timeout nach dem synthetischen Haushalts-Tap. Es wird daraus kein
+Offline-Replay-PASS abgeleitet; die vollstaendige negative Zwei-AVD-Abnahme
+bleibt offen.

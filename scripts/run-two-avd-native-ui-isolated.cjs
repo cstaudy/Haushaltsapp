@@ -209,14 +209,16 @@ function runScenario(id) {
       env: {
         ...process.env,
         NATIVE_UI_SCENARIOS: id,
-        NATIVE_UI_FORCE_REAUTH: '1'
+        NATIVE_UI_FORCE_REAUTH: '1',
+        NATIVE_UI_PROGRESS: '1'
       },
       stdio: ['ignore', 'pipe', 'pipe'],
       windowsHide: true
     });
     const timer = setTimeout(() => {
       runner.kill();
-      finish({id, exitCode: null, result: {id, status: 'NOT_RUN', reason: `Native-UI-Runner Timeout nach ${scenarioTimeoutMs} ms`, steps: []}});
+      const progress = output.join('').split(/\r?\n/).filter(line => line.includes('[native-ui-progress]')).slice(-12);
+      finish({id, exitCode: null, result: {id, status: 'NOT_RUN', reason: `Native-UI-Runner Timeout nach ${scenarioTimeoutMs} ms`, steps: [], progress}});
     }, scenarioTimeoutMs);
     runner.stdout.on('data', chunk => output.push(String(chunk)));
     runner.stderr.on('data', chunk => output.push(String(chunk)));
@@ -256,7 +258,13 @@ async function main() {
         await assertBackendPortFree();
         server = startBackend();
         await waitForHealth();
-        for (const device of devices) {
+        // Start and readiness-check only the roles this scenario actually
+        // uses. Single-device flows must not inherit a timeout from an
+        // unrelated second AVD; paired scenarios still require both roles.
+        const roles = [...new Set(String(scenario.device).split('+').map(value => value.trim()).filter(Boolean))];
+        for (const role of roles) {
+          const device = manifest.devices[role];
+          if (!device) throw new Error(`unbekannte Native-UI-Rolle im Manifest: ${role}`);
           restartApp(device);
           await waitForNativeAppReady(device);
         }
