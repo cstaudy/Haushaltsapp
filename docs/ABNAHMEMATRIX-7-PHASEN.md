@@ -2191,7 +2191,7 @@ Aufteilungs- und Transferempfehlungen.
   Jahresplan, Budget, Sparziel, Foto-/PDF-Import und die ausdrueckliche
   Belegbestaetigung.
 - **NACHWEIS:** Der vollstaendige aktuelle PWA-Accessibility-Lauf wurde auf
-  Commit `3e84842` erneut erzeugt: **23 Routen, 612 Controls, 0 unbenannte
+  Commit `7ecef62` erneut erzeugt: **23 Routen, 612 Controls, 0 unbenannte
   Controls, 0 Fokusfehler, 0 Browser-/JavaScriptfehler** bei `390x844`.
   Der Bericht liegt in
   `docs/ui-screenshots/current-complete-pwa-accessibility-audit-2026-12-07.json`.
