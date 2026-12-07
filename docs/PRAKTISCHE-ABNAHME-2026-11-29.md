@@ -402,3 +402,12 @@ der Betragsfeldsuche beobachtet. `shared-account-permission` blieb in einem
 separaten 120-Sekunden-Lauf nach synthetischer Anmeldung und sichtbarem
 gemeinsamem Bereich `NOT_RUN`. Daher bleiben Offline-Replay, Konflikt,
 Loeschsynchronisierung, Rechteentzug und Haushaltstrennung offen.
+
+## Aktueller Browser-/Accessibility-Nachtrag 07.12.2026
+
+Der reproduzierbare Browser-Praxislauf mit isoliertem Edge-Profil besteht mit
+**2/2 PASS**. Der vollstaendige aktuelle PWA-Accessibility-Lauf besteht auf
+`196c175` mit **23 Routen, 612 Controls, 0 unbenannten Controls, 0
+Fokusfehlern und 0 Browser-/JavaScriptfehlern**. iOS und echte
+Screenreader-Hardware bleiben `NOT_RUN`; die native Zwei-AVD-Luecke bleibt
+separat offen.

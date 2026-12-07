@@ -2182,3 +2182,19 @@ Aufteilungs- und Transferempfehlungen.
   Cleanup beendet. Es wurden keine App-/AVD-Daten, Testobjekte oder Secrets
   geloescht bzw. transportiert. Zentrale Regression, Audit und Secret-Scan
   werden fuer diesen Quellstand vor dem Commit erneut ausgefuehrt.
+
+## Massgeblicher aktueller Nachtrag 07.12.2026 - Browser- und Accessibility-Gate
+
+- **NACHWEIS:** Der isolierte Browser-Praxislauf mit frischem Edge-Profil und
+  synthetischen lokalen Fixtures besteht mit **2/2 PASS**. Geprueft wurden
+  Navigation, Konto, Buchung, Fixkosten, Persistenz sowie Finanzplanung,
+  Jahresplan, Budget, Sparziel, Foto-/PDF-Import und die ausdrueckliche
+  Belegbestaetigung.
+- **NACHWEIS:** Der vollstaendige aktuelle PWA-Accessibility-Lauf wurde auf
+  Commit `196c175` erneut erzeugt: **23 Routen, 612 Controls, 0 unbenannte
+  Controls, 0 Fokusfehler, 0 Browser-/JavaScriptfehler** bei `390x844`.
+  Der Bericht liegt in
+  `docs/ui-screenshots/current-complete-pwa-accessibility-audit-2026-12-03.json`.
+- **ABGRENZUNG:** iOS, echte Screenreader-Hardware und reale Geraete bleiben
+  unter Windows `NOT_RUN`; der offene native Zwei-AVD-Folgefluss wird durch
+  diesen Browsernachweis nicht ersetzt.

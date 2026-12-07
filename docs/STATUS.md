@@ -283,3 +283,14 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
   separate gemeinsame-Konten-Lauf blieb nach 120 Sekunden ebenfalls
   `NOT_RUN`. Kein erweiterter Native-Flow wird als PASS behauptet; beide
   AVDs blieben `device`, ohne Datenloeschung oder Secret-Transport.
+
+## Aktueller Browser-/Accessibility-Nachtrag 07.12.2026
+
+- **PASS:** Browser-Praxislauf mit isoliertem Edge-Profil **2/2**; Navigation,
+  lokale Persistenz, Buchungen, Fixkosten, Jahresplanung, Budget, Sparziel,
+  Foto-/PDF-Import und Bestaetigung wurden mit synthetischen Fixtures geprueft.
+- **PASS:** Vollstaendiger PWA-Accessibility-Lauf auf Commit `196c175`:
+  **23 Routen, 612 Controls, 0 unbenannt, 0 Fokusfehler, 0
+  Browser-/JavaScriptfehler**.
+- **OFFEN:** iOS/echte Screenreader-Hardware und der vollstaendige native
+  Zwei-AVD-Folgefluss bleiben `NOT_RUN` bzw. offen.
