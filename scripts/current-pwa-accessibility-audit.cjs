@@ -257,7 +257,9 @@ async function main() {
       ios: 'NOT_RUN: Xcode/Apple device unavailable on Windows',
       coverage: complete ? '23 reachable routes from current product gallery' : 'six primary routes',
     };
-    const reportPath = path.join(root, 'docs', 'ui-screenshots', complete ? 'current-complete-pwa-accessibility-audit-2026-12-03.json' : 'current-pwa-accessibility-audit-2026-12-02.json');
+    const reportDate = process.env.PWA_A11Y_REPORT_DATE || (complete ? '2026-12-03' : '2026-12-02');
+    const reportName = complete ? `current-complete-pwa-accessibility-audit-${reportDate}.json` : `current-pwa-accessibility-audit-${reportDate}.json`;
+    const reportPath = path.join(root, 'docs', 'ui-screenshots', reportName);
     fs.writeFileSync(reportPath, `${JSON.stringify(report, null, 2)}\n`, 'utf8');
     console.log(JSON.stringify(report, null, 2));
   } finally {
