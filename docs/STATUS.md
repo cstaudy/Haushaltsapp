@@ -236,3 +236,19 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
 - **ABGRENZUNG:** Ein harter nativer Prozessabbruch und eine manuelle
   Gerätebedienung sind weiterhin nicht simuliert; iPhone bleibt unter
   Windows **NOT_RUN**.
+
+## Aktueller Native-Fixture-Nachtrag 07.12.2026
+
+- **FIX/PASS:** Der isolierte Native-UI-Orchestrator startet Metro jetzt nur
+  im ausdruecklichen `:memory:`-Testlauf selbst, setzt die beiden lokalen
+  `EXPO_PUBLIC_*`-Testvariablen prozessgebunden und verbindet beide AVDs mit
+  `adb reverse`. Owner- und Member-Session bestanden **2/2 PASS**;
+  `shared-account-permission` bestand **1/1 PASS**.
+- **VERIFIKATION:** Zentrale Regression **1107/1107 PASS**, fokussierte
+  Android-Szenariotests **8/8 PASS**, npm Audit **0 vulnerabilities** und
+  Secret-Scan **0 Hochrisiko-Treffer**.
+- **OFFEN:** Die vollstaendige Acht-Szenarien-Suite wurde nach dem neuen
+  Orchestrator noch nicht als Gesamt-PASS gewertet. Die sechs weiteren
+  nativen Flows, iOS/Apple-Toolchain, reale Hardware und manuelle
+  Screenreader-/Audioabnahmen bleiben `NOT_RUN` bzw. offen. Keine App-/AVD-
+  Datenloeschung, kein Wipe, kein `pm clear`, kein Produktivpfad.

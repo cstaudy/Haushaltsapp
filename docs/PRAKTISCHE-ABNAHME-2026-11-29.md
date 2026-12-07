@@ -338,3 +338,26 @@ Der aktuelle Nachweis praezisiert die historische Statuszeile oben:
   ersetzt. Zentrale Regression **1107/1107 PASS**, fokussierte Native-Tests
   **8/8 PASS**; keine App-/AVD-Datenloeschung, kein Wipe und kein Secret-
   Transport. iOS und reale Hardware bleiben `NOT_RUN`.
+
+## Aktueller Native-Nachtrag 07.12.2026 - Isolierter Metro-Orchestrator
+
+Der test-only Wrapper `scripts/run-two-avd-native-ui-isolated.cjs` startet den
+lokalen Expo-Metro-Prozess nun selbst mit `EXPO_PUBLIC_MOBILE_TWO_USER_UI_TEST=1`
+und `EXPO_PUBLIC_API_URL=http://127.0.0.1:8787`. Der Standard-APK bleibt damit
+flag-frei; der Dev-Testtransport wird je AVD ausschliesslich ueber `adb reverse`
+angebunden. Portpruefungen besitzen Abort-Timeouts, und Metro-/ADB-Handoffs
+werden im `finally`-Pfad bereinigt.
+
+Der gezielte echte Lauf gegen ein neues `:memory:`-Backend bestand mit
+`owner-session` und `member-session` **2/2 PASS**. Der erweiterte
+`shared-account-permission`-Flow bestand **1/1 PASS** und pruefte Eingabe,
+gemeinsame Freigabe, Speicherung sowie die Rueckschaltung auf privat. Die
+zentrale Regression bleibt **1107/1107 PASS**; der fokussierte Android-
+Szenariotest bleibt **8/8 PASS**.
+
+Die komplette Acht-Szenarien-Suite wurde nach dieser Orchestrator-Aenderung
+noch nicht erneut als Gesamt-PASS gewertet. Die sechs weiteren Flows bleiben
+offen, bis sie einzeln sichtbar und reproduzierbar PASS erreichen. Es wurden
+keine App-/AVD-Daten geloescht, kein Wipe oder `pm clear` verwendet und keine
+Secrets transportiert; iOS, reale Hardware und produktive Pfade bleiben
+`NOT_RUN` bzw. ausgeschlossen.

@@ -2100,3 +2100,27 @@ Aufteilungs- und Transferempfehlungen.
   Loeschsynchronisierung, Rechteentzug und Haushaltstrennung sind deshalb nicht
   als Gesamt-PASS bewertet. Keine App-/AVD-Daten, Testobjekte oder Secrets
   wurden geloescht bzw. transportiert; iOS und reale Hardware bleiben `NOT_RUN`.
+
+## Massgeblicher aktueller Nachtrag 07.12.2026 - Selbststaendiger Metro-Orchestrator
+
+- **FIX:** `scripts/run-two-avd-native-ui-isolated.cjs` startet fuer den
+  ausdruecklich isolierten Lauf jetzt selbst den lokalen Expo-Metro-Prozess
+  ueber die lokale CLI. Die Prozessumgebung setzt ausschliesslich fuer dieses
+  Testfixture `EXPO_PUBLIC_MOBILE_TWO_USER_UI_TEST=1` und die loopback-only
+  API-URL; beide AVDs erhalten zusaetzlich ein `adb reverse` fuer Metro. Der
+  Runner prueft beide Ports mit Abort-Timeouts und entfernt den Metro-Reverse
+  sowie den eigenen Prozess im `finally`-Pfad.
+- **NACHWEIS:** Mit `NATIVE_UI_TIMEOUT_MS=30000` und frischem
+  `DB_PATH=:memory:`-Backend bestanden `owner-session` und `member-session`
+  gemeinsam mit **2/2 PASS**. Der erweiterte synthetische Flow
+  `shared-account-permission` bestand mit **1/1 PASS**, einschliesslich
+  gemeinsamer Kontoanlage, Freigabe und Rueckschaltung auf privat. Die
+  zentrale Regression besteht weiterhin mit **1107/1107 PASS**; der fokussierte
+  Android-Szenariotest besteht mit **8/8 PASS**.
+- **ABGRENZUNG:** Die vollstaendige Acht-Szenarien-Suite wurde nach dieser
+  Orchestrator-Aenderung noch nicht als Gesamtlauf gewertet. Konflikt,
+  Offline-Replay, Loeschsynchronisierung, Rechteentzug und Haushaltstrennung
+  bleiben deshalb offen, bis jeder Flow erneut sichtbar PASS erreicht. Kein
+  `pm clear`, Wipe, Datenbankreset, Testobjekt-Delete, Cloud-/Produktivpfad
+  oder Secret-Transport wurde verwendet; iOS und reale Hardware bleiben
+  `NOT_RUN`.

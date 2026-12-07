@@ -71,6 +71,11 @@ test('Isolierter Native-UI-Orchestrator nutzt nur frische In-Memory-Backends', (
   assert.match(orchestrator, /NATIVE_UI_ISOLATED_SCENARIOS/);
   assert.match(orchestrator, /am', 'force-stop'/);
   assert.match(orchestrator, /reverse.*tcp:\$\{backendPort\}/s);
+  assert.match(orchestrator, /EXPO_PUBLIC_MOBILE_TWO_USER_UI_TEST: '1'/);
+  assert.match(orchestrator, /EXPO_PUBLIC_API_URL: `http:\/\/127\.0\.0\.1:\$\{backendPort\}`/);
+  assert.match(orchestrator, /start', '--localhost', '--port'/);
+  assert.match(orchestrator, /reverse.*tcp:\$\{metroPort\}/s);
+  assert.match(orchestrator, /node_modules', 'expo', 'bin', 'cli'/);
   assert.doesNotMatch(orchestrator, /pm', 'clear'/);
   assert.doesNotMatch(orchestrator, /wipe-data/);
 });

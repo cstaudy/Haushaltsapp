@@ -233,3 +233,11 @@ umfasst **52/52** synthetische Aufnahmen und ist im Manifest an `99bc00b`
 gebunden. Ein harter nativer
 Prozessabbruch sowie iOS und manuelle Screenreader-Abnahme bleiben unter
 Windows **NOT_RUN**.
+
+### Aktueller Native-/Fixture-Nachtrag 07.12.2026
+
+Der isolierte Android-Wrapper startet Metro fuer den test-only Dev-Transport
+jetzt reproduzierbar selbst. Der Standard-APK bleibt ohne Testschalter. Die
+gezielten sichtbaren Nachweise bestehen fuer Owner und Member mit **2/2 PASS**
+und fuer Konto-Freigabe mit **1/1 PASS**. Die vollstaendige Suite und die
+fehlenden Hardware-/Screenreader-Flows bleiben davon getrennt offen.

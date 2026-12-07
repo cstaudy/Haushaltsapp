@@ -10,11 +10,23 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
+const mobileRoot = path.join(root, 'mobile');
 const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, 'android-ui-scenarios.json'), 'utf8'));
 const backendPort = Number(process.env.NATIVE_UI_ISOLATED_API_PORT || 8787);
+const metroPort = Number(process.env.NATIVE_UI_ISOLATED_METRO_PORT || 8081);
 const devices = [manifest.devices.owner, manifest.devices.member];
 
 function wait(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+
+async function fetchWithTimeout(url, timeoutMs = 1500) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, {signal: controller.signal});
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 function adb(device, args) {
   return execFileSync('adb', ['-s', device, ...args], {
@@ -28,6 +40,7 @@ function adb(device, args) {
 function restartApp(device) {
   try {
     adb(device, ['reverse', `tcp:${backendPort}`, `tcp:${backendPort}`]);
+    adb(device, ['reverse', `tcp:${metroPort}`, `tcp:${metroPort}`]);
     adb(device, ['shell', 'am', 'force-stop', 'app.haushalt.planer.test']);
     adb(device, ['shell', 'am', 'start', '-n', 'app.haushalt.planer.test/app.haushalt.planer.test.MainActivity']);
   } catch (_) {
@@ -81,7 +94,7 @@ function safeBackendEnvironment() {
 async function waitForHealth() {
   for (let attempt = 0; attempt < 60; attempt += 1) {
     try {
-      const response = await fetch(`http://127.0.0.1:${backendPort}/health`);
+      const response = await fetchWithTimeout(`http://127.0.0.1:${backendPort}/health`);
       if (response.ok) return;
     } catch (_) {
       // The isolated backend may still be starting.
@@ -93,7 +106,7 @@ async function waitForHealth() {
 
 async function assertBackendPortFree() {
   try {
-    const response = await fetch(`http://127.0.0.1:${backendPort}/health`);
+    const response = await fetchWithTimeout(`http://127.0.0.1:${backendPort}/health`);
     throw new Error(`isolierter Testport ${backendPort} ist bereits belegt (HTTP ${response.status})`);
   } catch (error) {
     if (error?.message?.startsWith('isolierter Testport')) throw error;
@@ -108,6 +121,64 @@ function startBackend() {
     stdio: ['ignore', 'ignore', 'ignore'],
     windowsHide: true
   });
+}
+
+async function assertPortFree(port, label) {
+  try {
+    const response = await fetchWithTimeout(`http://127.0.0.1:${port}/`);
+    throw new Error(`${label} ${port} ist bereits belegt (HTTP ${response.status})`);
+  } catch (error) {
+    if (error?.message?.startsWith(`${label} ${port} ist bereits belegt`)) throw error;
+    // A refused connection is the expected precondition for an isolated run.
+  }
+}
+
+function startMetro() {
+  const command = path.join(mobileRoot, 'node_modules', 'expo', 'bin', 'cli');
+  const metro = spawn(process.execPath, [command, 'start', '--localhost', '--port', String(metroPort)], {
+    cwd: mobileRoot,
+    env: {
+      ...process.env,
+      NODE_ENV: 'development',
+      EXPO_PUBLIC_MOBILE_TWO_USER_UI_TEST: '1',
+      EXPO_PUBLIC_API_URL: `http://127.0.0.1:${backendPort}`
+    },
+    stdio: ['ignore', 'ignore', 'ignore'],
+    windowsHide: true
+  });
+  metro.startupError = null;
+  metro.once('error', error => { metro.startupError = error; });
+  return metro;
+}
+
+async function waitForMetro(metro) {
+  const timeoutMs = Math.max(10000, Number(process.env.NATIVE_UI_METRO_READY_TIMEOUT_MS || 90000));
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    if (metro.startupError) throw new Error(`lokaler Metro-Testserver konnte nicht gestartet werden: ${metro.startupError.message}`);
+    if (metro.exitCode !== null) throw new Error(`lokaler Metro-Testserver wurde vor dem Start beendet (${metro.exitCode})`);
+    try {
+      const response = await fetchWithTimeout(`http://127.0.0.1:${metroPort}/status`);
+      if (response.ok) return;
+    } catch (_) {
+      // Metro is still starting.
+    }
+    await wait(500);
+  }
+  throw new Error(`lokaler Metro-Testserver wurde auf Port ${metroPort} nicht bereit`);
+}
+
+async function stopMetro(metro) {
+  if (!metro || metro.exitCode !== null) return;
+  metro.kill();
+  await new Promise(resolve => {
+    const timer = setTimeout(resolve, 3000);
+    metro.once('close', () => { clearTimeout(timer); resolve(); });
+  });
+}
+
+function removeMetroReverse(device) {
+  try { adb(device, ['reverse', '--remove', `tcp:${metroPort}`]); } catch (_) { /* device may be offline */ }
 }
 
 async function stopBackend(server) {
@@ -170,25 +241,35 @@ async function main() {
     throw new Error('Isolierter Native-UI-Lauf erfordert NODE_ENV!=production und DB_PATH=:memory:');
   }
   const scenarios = [];
+  let metro;
   const requested = process.env.NATIVE_UI_ISOLATED_SCENARIOS
     ? new Set(process.env.NATIVE_UI_ISOLATED_SCENARIOS.split(',').map(value => value.trim()).filter(Boolean))
     : null;
-  for (const scenario of manifest.scenarios.filter(item => !requested || requested.has(item.id))) {
-    let server;
-    try {
-      await assertBackendPortFree();
-      server = startBackend();
-      await waitForHealth();
-      for (const device of devices) {
-        restartApp(device);
-        await waitForNativeAppReady(device);
+  try {
+    await assertPortFree(backendPort, 'isolierter Testport');
+    await assertPortFree(metroPort, 'isolierter Metro-Testport');
+    metro = startMetro();
+    await waitForMetro(metro);
+    for (const scenario of manifest.scenarios.filter(item => !requested || requested.has(item.id))) {
+      let server;
+      try {
+        await assertBackendPortFree();
+        server = startBackend();
+        await waitForHealth();
+        for (const device of devices) {
+          restartApp(device);
+          await waitForNativeAppReady(device);
+        }
+        await wait(1500);
+        const report = (await runScenario(scenario.id)).result;
+        scenarios.push(report.scenarios?.[0] || report);
+      } finally {
+        await stopBackend(server);
       }
-      await wait(1500);
-      const report = (await runScenario(scenario.id)).result;
-      scenarios.push(report.scenarios?.[0] || report);
-    } finally {
-      await stopBackend(server);
     }
+  } finally {
+    for (const device of devices) removeMetroReverse(device);
+    await stopMetro(metro);
   }
   const summary = {
     pass: scenarios.filter(item => item.status === 'PASS').length,
