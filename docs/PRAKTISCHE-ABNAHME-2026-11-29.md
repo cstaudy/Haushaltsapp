@@ -356,7 +356,7 @@ zentrale Regression bleibt **1107/1107 PASS**; der fokussierte Android-
 Szenariotest bleibt **8/8 PASS**.
 
 Die komplette Acht-Szenarien-Suite wurde nach dieser Orchestrator-Aenderung
-noch nicht erneut als Gesamt-PASS gewertet. Die sechs weiteren Flows bleiben
+noch nicht erneut als Gesamt-PASS gewertet. Die fuenf weiteren Flows bleiben
 offen, bis sie einzeln sichtbar und reproduzierbar PASS erreichen. Es wurden
 keine App-/AVD-Daten geloescht, kein Wipe oder `pm clear` verwendet und keine
 Secrets transportiert; iOS, reale Hardware und produktive Pfade bleiben

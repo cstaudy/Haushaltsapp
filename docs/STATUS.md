@@ -248,7 +248,7 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
   Android-Szenariotests **8/8 PASS**, npm Audit **0 vulnerabilities** und
   Secret-Scan **0 Hochrisiko-Treffer**.
 - **OFFEN:** Die vollstaendige Acht-Szenarien-Suite wurde nach dem neuen
-  Orchestrator noch nicht als Gesamt-PASS gewertet. Die sechs weiteren
+  Orchestrator noch nicht als Gesamt-PASS gewertet. Die fuenf weiteren
   nativen Flows, iOS/Apple-Toolchain, reale Hardware und manuelle
   Screenreader-/Audioabnahmen bleiben `NOT_RUN` bzw. offen. Keine App-/AVD-
   Datenloeschung, kein Wipe, kein `pm clear`, kein Produktivpfad.
