@@ -7,7 +7,7 @@ const test = require('node:test');
 
 const root = path.resolve(__dirname, '..');
 const script = fs.readFileSync(path.join(__dirname, 'pwa-update-practical-test.cjs'), 'utf8');
-const reportPath = path.join(root, 'docs', 'ui-screenshots', 'current-pwa-install-update-2026-12-03.json');
+const reportPath = path.join(root, 'docs', 'ui-screenshots', 'current-pwa-install-update-2026-12-07.json');
 
 test('PWA update smoke runner is isolated and exercises the real service worker', () => {
   assert.match(script, /mobile[\\/]dist/);

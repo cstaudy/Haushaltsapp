@@ -11,7 +11,8 @@ const {execFileSync} = require('node:child_process');
 
 const root = path.resolve(__dirname, '..');
 const dist = path.join(root, 'mobile', 'dist');
-const output = path.join(root, 'docs', 'ui-screenshots', 'current-pwa-install-update-2026-12-03.json');
+const reportDate = process.env.PWA_REPORT_DATE || '2026-12-03';
+const output = path.join(root, 'docs', 'ui-screenshots', `current-pwa-install-update-${reportDate}.json`);
 
 function findEdge() {
   return [

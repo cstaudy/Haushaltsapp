@@ -314,3 +314,12 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
 - **NACHWEIS:** Fokussierte Szenariotests **8/8 PASS**, zentrale Regression
   **1107/1107 PASS**. Offline-Replay bleibt ohne vollständigen sichtbaren
   Speicher-/Synchronisationsnachweis `NOT_RUN`.
+
+## Aktueller PWA-Speicher-/Update-Nachtrag 07.12.2026
+
+- **PASS:** Echter PWA-Speichertest **4/4**: Multi-Tab-Lesen,
+  konkurrierende synthetische Dokumente, Größenlimit und Pfadschutz.
+- **PASS:** Echter PWA-Install-/Update-Test **3/3**: Service Worker,
+  Allowlist und Cache-Versionrotation.
+- **NACHWEIS:** Aktuelle Reports sind separat datiert; historische
+  03.12.-Reports wurden nicht überschrieben. iOS bleibt `NOT_RUN`.

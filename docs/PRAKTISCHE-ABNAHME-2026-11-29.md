@@ -417,6 +417,14 @@ sondern sucht den Speichern-Button aus dem aktuellen Formular-Viewport. Ein
 diagnostischer Lauf erreichte damit Betrag, Beschreibung und Sichtbarkeits-
 prüfung, aber noch keinen vollständigen Offline-Replay-PASS.
 
+## Aktueller PWA-Nachtrag 07.12.2026
+
+Der praktische echte PWA-Speichertest besteht mit **4/4 PASS**; der
+Install-/Update-Test mit **3/3 PASS**. Die dated reports liegen separat unter
+`current-pwa-storage-2026-12-07.json` und
+`current-pwa-install-update-2026-12-07.json`; die historischen 03.12.-Berichte
+bleiben unverändert.
+
 ## Aktueller Browser-/Accessibility-Nachtrag 07.12.2026
 
 Der reproduzierbare Browser-Praxislauf mit isoliertem Edge-Profil besteht mit

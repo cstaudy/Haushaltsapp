@@ -7,7 +7,7 @@ const test = require('node:test');
 
 const root = path.resolve(__dirname, '..');
 const script = fs.readFileSync(path.join(__dirname, 'pwa-storage-practical-test.cjs'), 'utf8');
-const reportPath = path.join(root, 'docs', 'ui-screenshots', 'current-pwa-storage-2026-12-03.json');
+const reportPath = path.join(root, 'docs', 'ui-screenshots', 'current-pwa-storage-2026-12-07.json');
 
 test('browser storage runner covers two tabs and fail-closed input limits', () => {
   assert.match(script, /webDocumentStore\.mjs/);

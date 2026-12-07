@@ -2235,3 +2235,18 @@ Aufteilungs- und Transferempfehlungen.
 - **ABGRENZUNG:** Kein erweiterter Native-Flow wird als PASS bewertet. Beide
   AVDs und das lokale Cleanup blieben funktionsfaehig; keine Datenloeschung,
   kein Wipe und kein Secret-Transport.
+
+## Massgeblicher aktueller Nachtrag 07.12.2026 - PWA-Speicher und Update
+
+- **NACHWEIS:** Der praktische Browser-Speichertest besteht mit **4/4 PASS**:
+  Zwei Tabs lesen einen synthetischen Dokumenteintrag, parallele Schreibungen
+  werden zusammengefuehrt, eine 15-MB-Datei wird abgewiesen und ein Pfad mit
+  `..` bleibt fail-closed. Der aktuelle Bericht ist
+  `docs/ui-screenshots/current-pwa-storage-2026-12-07.json`.
+- **NACHWEIS:** Der praktische Install-/Update-Test besteht mit **3/3 PASS**:
+  Service-Worker-Installation, Allowlist-Cache und Versionrotation mit
+  Entfernung des alten Shell-Caches wurden auf der echten Expo-PWA geprueft.
+  Der aktuelle Bericht ist
+  `docs/ui-screenshots/current-pwa-install-update-2026-12-07.json`.
+- **ABGRENZUNG:** iOS-Installation und echte Apple-Hardware bleiben unter
+  Windows `NOT_RUN`; keine produktive PWA- oder Cloud-Aktivierung.

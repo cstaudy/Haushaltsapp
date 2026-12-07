@@ -1,0 +1,35 @@
+{
+  "schema": "haushaltsapp.current-pwa-install-update.v2",
+  "generatedAt": "2026-12-07T22:37:09.589Z",
+  "source": "mobile/dist actual Expo PWA",
+  "commit": "45b9952",
+  "fixture": "synthetic-pwa-shell-v1",
+  "browser": "Microsoft Edge",
+  "viewport": "1280x900",
+  "serviceWorkerVersion": "haushaltsplaner-pwa-2d6a670dd444c482",
+  "rotatedServiceWorkerVersion": "haushaltsplaner-pwa-1111111111111111",
+  "scope": "http://localhost:58040/",
+  "activeServiceWorker": true,
+  "reloadVerified": true,
+  "rotationVerified": true,
+  "oldCacheRemoved": true,
+  "initialCacheNames": [
+    "haushaltsplaner-pwa-2d6a670dd444c482-shell"
+  ],
+  "cacheNames": [
+    "haushaltsplaner-pwa-1111111111111111-shell"
+  ],
+  "cachedAssets": [
+    "_expo/static/js/web/AppEntry-396fb69fd327fb39157da5fa92a6a487.js",
+    "_expo/static/js/web/worker-7ee0739ebe3cbfd46e92ad54b2c69fd8.js",
+    "apple-touch-icon.png",
+    "assets/node_modules/expo-sqlite/web/wa-sqlite/wa-sqlite.5e61fe84c4a4f49e0b1a33661b45c791.wasm",
+    "icon.svg",
+    "index.html",
+    "manifest.webmanifest",
+    "metadata.json",
+    "pwa-bootstrap.js"
+  ],
+  "browserErrors": [],
+  "ios": "NOT_RUN: Xcode/Apple device unavailable on Windows"
+}
