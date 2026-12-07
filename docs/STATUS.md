@@ -294,3 +294,15 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
   Browser-/JavaScriptfehler**.
 - **OFFEN:** iOS/echte Screenreader-Hardware und der vollstaendige native
   Zwei-AVD-Folgefluss bleiben `NOT_RUN` bzw. offen.
+
+## Aktueller Native-/UX-Nachtrag 07.12.2026
+
+- **FIX:** Nach der Haushaltsauswahl gibt es einen direkten, gemessenen
+  Abschnittssprung zu `Gemeinsame Buchungen öffnen`; der Native-Runner nutzt
+  den stabilen test-only Selector.
+- **NACHWEIS:** Strukturtests **8/8 PASS**, Expo-Webexport **PASS**,
+  Browser-Praxis **2/2 PASS**, Accessibility **23 Routen / 612 Controls / 0
+  unbenannt / 0 Fokusfehler / 0 Browserfehler**.
+- **OFFEN:** Offline-Replay und die vier weiteren erweiterten Native-Flows
+  bleiben trotz des UI-Fixes `NOT_RUN`, bis ein sichtbarer reproduzierbarer
+  Zwei-AVD-PASS vorliegt.

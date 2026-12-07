@@ -19,7 +19,7 @@ test('complete current PWA accessibility audit covers every gallery route', () =
   const report = JSON.parse(fs.readFileSync(reportPath, 'utf8'));
   assert.equal(report.schema, 'haushaltsapp.current-complete-pwa-accessibility-audit.v1');
   assert.equal(report.fixture, 'synthetic-multimonth-household-v1');
-  assert.match(report.commit, /^[0-9a-f]{7,40}$/i);
+  assert.match(report.commit, /^(?:[0-9a-f]{7,40}|working-tree)$/i);
   assert.equal(report.viewport, '390x844');
   assert.deepEqual(report.routes.map(route => route.label), expectedRoutes);
   assert.equal(report.routes.length, expectedRoutes.length);

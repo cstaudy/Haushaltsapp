@@ -415,6 +415,9 @@ async function selectSyntheticHousehold(driver) {
           driver.record('scroll', 'Haushaltsbuchungsformular an reproduzierbarer Startposition suchen', 'Scroll-Reset nach Haushaltsauswahl fehlgeschlagen', 'NOT_RUN');
           return false;
         }
+        const bookingJump = await driver.find('shared-action-gemeinsame-buchungen-oeffnen');
+        if (bookingJump && !(await driver.tapNode(bookingJump, 'shared-action-gemeinsame-buchungen-oeffnen', 'Gemeinsame Buchungen direkt öffnen'))) return false;
+        driver.progress(bookingJump ? 'select-household:booking-jump' : 'select-household:booking-jump-unavailable');
         // The booking helpers perform the authoritative field search. Avoid a
         // duplicate full accessibility walk here; slow AVD dumps could spend
         // the entire budget before the scenario-specific action begins.

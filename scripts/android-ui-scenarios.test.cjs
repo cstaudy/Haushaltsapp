@@ -54,6 +54,7 @@ test('Native Runner führt beobachtete UI-Aktionen aus und wertet Gerätefehler 
   assert.match(runner, /NATIVE_UI_PROGRESS/);
   assert.match(runner, /metadata-only/);
   assert.match(runner, /select-household:selection-ready/);
+  assert.match(runner, /shared-action-gemeinsame-buchungen-oeffnen/);
   assert.match(runner, /optional transient alert/);
   assert.match(runner, /offline-replay:after-network-off/);
   assert.match(runner, /Math\.max\(timeoutMs, 60000\)/);
@@ -119,6 +120,8 @@ test('shared household form does not reuse private-field selectors', () => {
   assert.match(shared, /testID="shared-input-private-geschaeft-beschreibung"/);
   assert.match(shared, /testID="shared-input-geschaeft-beschreibung"/);
   assert.match(shared, /testID="shared-action-haushaltsbuchung-speichern"/);
+  assert.match(shared, /testID="shared-action-gemeinsame-buchungen-oeffnen"/);
+  assert.match(shared, /onSectionLayout\('bookings'/);
   assert.match(shared, /testID="shared-action-private-bearbeiten"/);
   assert.match(shared, /testID="shared-action-bearbeiten"/);
   assert.match(shared, /testID="shared-input-bearbeitung-geschaeft-beschreibung"/);

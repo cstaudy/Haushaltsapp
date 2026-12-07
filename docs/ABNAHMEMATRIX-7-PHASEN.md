@@ -2198,3 +2198,23 @@ Aufteilungs- und Transferempfehlungen.
 - **ABGRENZUNG:** iOS, echte Screenreader-Hardware und reale Geraete bleiben
   unter Windows `NOT_RUN`; der offene native Zwei-AVD-Folgefluss wird durch
   diesen Browsernachweis nicht ersetzt.
+
+## Massgeblicher aktueller Nachtrag 07.12.2026 - Direkter Sprung zu gemeinsamen Buchungen
+
+- **FIX:** Die echte gemeinsame Haushaltsseite bietet nach der
+  Haushaltsauswahl jetzt den sichtbaren Button `Gemeinsame Buchungen öffnen`.
+  Er verwendet denselben gemessenen Abschnittssprung wie die gemeinsamen
+  Konten; der Buchungsbereich meldet seine Layoutposition explizit. Damit
+  werden lange Scrollstrecken fuer Benutzer und test-only Native-Runner
+  verkuerzt, ohne Daten-, Berechtigungs- oder Synchronisationslogik zu
+  veraendern.
+- **NACHWEIS:** Native Struktur-/Szenariotests bestehen mit **8/8 PASS**,
+  der Expo-Webexport ist **PASS**, Browser-Praxis **2/2 PASS** und der
+  vollstaendige PWA-Accessibility-Lauf bleibt bei **23 Routen, 612 Controls,
+  0 unbenannten Controls, 0 Fokusfehlern und 0 Browser-/JavaScriptfehlern**.
+  Ein erneuter isolierter Offline-Replay-Versuch blieb wegen der variablen
+  AVD-/Accessibility-Ausfuehrung `NOT_RUN`; daraus wird kein nativer PASS
+  abgeleitet.
+- **ABGRENZUNG:** Die fuenf erweiterten Native-Flows bleiben offen, bis sie
+  sichtbar und reproduzierbar PASS erreichen. Keine App-/AVD-Daten,
+  Testobjekte oder Secrets wurden geloescht bzw. transportiert.

@@ -403,6 +403,15 @@ separaten 120-Sekunden-Lauf nach synthetischer Anmeldung und sichtbarem
 gemeinsamem Bereich `NOT_RUN`. Daher bleiben Offline-Replay, Konflikt,
 Loeschsynchronisierung, Rechteentzug und Haushaltstrennung offen.
 
+## Aktueller Native-/UX-Nachtrag 07.12.2026
+
+Die gemeinsame Haushaltsseite besitzt jetzt einen sichtbaren Sprung zu
+`Gemeinsame Buchungen öffnen`. Der Sprung wird über die gemessene
+Abschnittsposition ausgeführt und ist auch im test-only Native-Runner
+selektorstabil hinterlegt. Strukturtests **8/8 PASS**, Expo-Webexport **PASS**
+und Browser-Praxis **2/2 PASS**; der erneute Offline-Replay-Versuch bleibt
+wegen der variablen AVD-/Accessibility-Ausführung `NOT_RUN`.
+
 ## Aktueller Browser-/Accessibility-Nachtrag 07.12.2026
 
 Der reproduzierbare Browser-Praxislauf mit isoliertem Edge-Profil besteht mit
