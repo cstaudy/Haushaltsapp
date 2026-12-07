@@ -54,3 +54,21 @@ echte Audioquelle bleiben **NOT_RUN**; der Cloud-Default bleibt deaktiviert.
 - **NOT_RUN:** reale Geräte, iOS und produktive Daten.
 
 Die neue Struktur ist der nächste reproduzierbare Ausführungspunkt. Ein Backend-PASS wird weiterhin nicht als vollständiger UI-PASS ausgegeben.
+
+## Maßgeblicher aktueller Nachtrag 07.12.2026
+
+Der test-only Native-Runner durchsucht lange Bereiche nun begrenzt in beide
+Scrollrichtungen. Der Standard-APK bleibt flag-frei; für die
+`__DEV__`-geschützten synthetischen Testpersonen wird ausschließlich ein
+lokaler Metro-Fixture-Prozess mit `EXPO_PUBLIC_MOBILE_TWO_USER_UI_TEST=1`,
+loopback-only In-Memory-Backend und `adb reverse` verwendet.
+
+- `owner-session`: **1/1 PASS**
+- `member-session`: **1/1 PASS**
+- vollständige isolierte Suite: **2 PASS, 0 FAIL, 0 BLOCKED, 6 NOT_RUN**
+- zentrale Regression: **1107/1107 PASS**
+
+Die sechs erweiterten Szenarien bleiben offen; kein Backend-PASS und kein
+Login-Smoke wird zu einem vollständigen Zwei-AVD-PASS hochgestuft. Es wurden
+keine App-/AVD-Daten gelöscht, keine Testobjekte automatisch entfernt und
+keine Secrets über ADB, Dateien oder Logs transportiert.

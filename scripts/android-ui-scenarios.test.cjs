@@ -30,6 +30,8 @@ test('Native Runner führt beobachtete UI-Aktionen aus und wertet Gerätefehler 
   assert.match(runner, /input', 'tap/);
   assert.match(runner, /input', 'text/);
   assert.match(runner, /async confirm/);
+  assert.match(runner, /scrollBackOnce/);
+  assert.match(runner, /const phases = \[/);
   assert.match(runner, /NATIVE_UI_TIMEOUT_MS \|\| 60000/);
   assert.match(runner, /dismissExpiredSessionAlert/);
   assert.match(runner, /Sitzung nicht wiederhergestellt/);

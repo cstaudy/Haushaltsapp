@@ -147,6 +147,11 @@ class UiDriver {
     await sleep(Math.min(350, settleMs + 100));
     return result.ok;
   }
+  async scrollBackOnce() {
+    const result = shell(this.device, 'input', 'swipe', '540', '350', '540', '1900', '500');
+    await sleep(Math.min(350, settleMs + 100));
+    return result.ok;
+  }
   async scrollToTop() {
     for (let index = 0; index < 10; index += 1) {
       const result = shell(this.device, 'input', 'swipe', '540', '350', '540', '1900', '500');
@@ -157,15 +162,21 @@ class UiDriver {
   }
   async waitFor(selector, timeout = timeoutMs) {
     const end = Date.now() + timeout;
-    let scrolls = 0;
-    while (Date.now() < end) {
-      const node = await this.find(selector);
-      if (node) return node;
-      if (Date.now() + 500 < end && scrolls < 60) {
-        await this.scrollOnce();
-        scrolls += 1;
-      } else {
-        await sleep(250);
+    // A section jump normally leaves the viewport before the next control;
+    // try that cheap/common direction first. If a form opened near its end,
+    // search back toward the start before making a longer downward pass.
+    const phases = [
+      {direction: 'down', limit: 12},
+      {direction: 'up', limit: 20},
+      {direction: 'down', limit: 60}
+    ];
+    for (const phase of phases) {
+      for (let index = 0; index <= phase.limit && Date.now() < end; index += 1) {
+        const node = await this.find(selector);
+        if (node) return node;
+        if (index === phase.limit || Date.now() + 500 >= end) break;
+        if (phase.direction === 'up') await this.scrollBackOnce();
+        else await this.scrollOnce();
       }
     }
     return null;
@@ -352,7 +363,7 @@ async function selectSyntheticHousehold(driver) {
             if (!(await driver.tap('shared-action-daten-aktualisieren', 'Haushaltsdaten nach transientem Ladefehler aktualisieren'))) return false;
           }
         }
-        const formVisible = Boolean(await driver.waitFor('shared-input-geschaeft-beschreibung', Math.min(timeoutMs, 30000)));
+        const formVisible = Boolean(await driver.waitFor('shared-input-geschaeft-beschreibung', Math.min(timeoutMs, 90000)));
         if (!formVisible) driver.record('wait', 'Haushaltsbuchungsformular nach Haushaltsauswahl sichtbar', 'Buchungsformular nicht sichtbar', 'NOT_RUN', {selector: 'shared-input-geschaeft-beschreibung'});
         return formVisible;
       }

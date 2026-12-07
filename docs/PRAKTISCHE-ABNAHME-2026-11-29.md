@@ -319,3 +319,22 @@ Der aktuelle Nachweis praezisiert die historische Statuszeile oben:
   Konflikt, Offline-Replay, Löschsynchronisierung, Rechteentzug und
   Haushaltstrennung bleibt offen; iOS/Apple-Toolchain und reale Hardware
   bleiben `NOT_RUN`.
+
+### Massgeblicher aktueller Nachtrag 07.12.2026 - Metro-Fixture und bidirektionaler Native-Runner
+
+- **FIX:** Der test-only Runner durchsucht lange React-Native-Scrollbereiche
+  jetzt in begrenzten bidirektionalen Phasen. Der fruehere 30-Sekunden-Deckel
+  fuer das Haushaltsbuchungsformular wurde auf maximal 90 Sekunden angehoben;
+  fehlende Zustaende bleiben fail-closed `NOT_RUN`.
+- **PASS:** Mit einem lokalen Metro-Prozess, ausschliesslich synthetischem
+  `EXPO_PUBLIC_MOBILE_TWO_USER_UI_TEST=1`, `adb reverse` und einem frischen
+  `DB_PATH=:memory:`-Backend bestanden `owner-session` und `member-session`
+  jeweils **1/1 PASS**. Das eingebettete Standard-APK wurde dabei nicht als
+  Testfixture umgedeutet; der Cloud-/Zwei-Nutzer-Test bleibt an den lokalen
+  Entwicklungsprozess gebunden.
+- **AKTUELLER GESAMTSTATUS:** Der anschliessende isolierte Suite-Lauf meldete
+  **2 PASS, 0 FAIL, 0 BLOCKED, 6 NOT_RUN**. Die sechs erweiterten Sequenzen
+  sind damit weiterhin offen und werden nicht durch die beiden Login-Smokes
+  ersetzt. Zentrale Regression **1107/1107 PASS**, fokussierte Native-Tests
+  **8/8 PASS**; keine App-/AVD-Datenloeschung, kein Wipe und kein Secret-
+  Transport. iOS und reale Hardware bleiben `NOT_RUN`.

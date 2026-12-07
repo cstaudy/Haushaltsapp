@@ -2077,3 +2077,26 @@ Aufteilungs- und Transferempfehlungen.
   einen Android-System-/Launcher-ANR. Dies ist kein Zwei-AVD-PASS. Es wurden
   keine App-, AVD-, Datenbank- oder Testobjekte gelöscht; iOS und reale
   Hardware bleiben `NOT_RUN`.
+
+## Massgeblicher aktueller Nachtrag 07.12.2026 - Native-Runner-Scroll und lokaler Fixture-Pfad
+
+- **FIX:** Der test-only Native-Runner sucht nach Abschnittsspruengen jetzt in
+  einer begrenzten Abwaerts-/Aufwaerts-/Abwaertsfolge. Damit koennen sowohl
+  tiefer liegende Haushaltsbuchungsfelder als auch oberhalb eines sichtbaren
+  Kontenbuttons liegende Eingabefelder erreicht werden. Die Formularsuche nach
+  der Haushaltsauswahl erhaelt dafuer maximal 90 Sekunden; fehlende Selektoren
+  bleiben `NOT_RUN`.
+- **NACHWEIS:** `node --check scripts/run-two-avd-native-ui.cjs`, die
+  fokussierten Android-/Native-Tests **8/8 PASS** sowie die zentrale Regression
+  **1107/1107 PASS**. Ein lokaler Metro-Lauf mit
+  `EXPO_PUBLIC_MOBILE_TWO_USER_UI_TEST=1`, loopback-only In-Memory-Backend und
+  `adb reverse` bestand fuer `owner-session` und `member-session` jeweils mit
+  **1/1 PASS** auf den vorgesehenen AVDs.
+- **ABGRENZUNG:** Der eingebettete Standard-APK bleibt ohne Testschalter. Die
+  `__DEV__`-geschuetzten synthetischen Testpersonen sind nur im ausdruecklich
+  gestarteten lokalen Metro-Fixture-Prozess sichtbar. Die vollstaendige
+  isolierte Suite meldete in diesem Nachweis **2 PASS, 0 FAIL, 0 BLOCKED,
+  6 NOT_RUN**; Konto-Freigabe, Konflikt, Offline-Replay,
+  Loeschsynchronisierung, Rechteentzug und Haushaltstrennung sind deshalb nicht
+  als Gesamt-PASS bewertet. Keine App-/AVD-Daten, Testobjekte oder Secrets
+  wurden geloescht bzw. transportiert; iOS und reale Hardware bleiben `NOT_RUN`.
