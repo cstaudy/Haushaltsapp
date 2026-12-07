@@ -387,3 +387,18 @@ Der letzte diagnostische Offline-Replay-Lauf endet weiterhin im nativen
 240-Sekunden-Timeout nach dem synthetischen Haushalts-Tap. Es wird daraus kein
 Offline-Replay-PASS abgeleitet; die vollstaendige negative Zwei-AVD-Abnahme
 bleibt offen.
+
+## Aktueller Native-Nachtrag 07.12.2026 - Formularsuche weiter eingegrenzt
+
+Nach dem direkten Tap auf den synthetischen Haushalt fuehrt der Runner keine
+doppelte Formularsuche mehr aus. Die Buchungshelfer suchen das Betragsfeld
+weiterhin selbst und fail-closed; der Offline-Schritt schreibt nur
+datensparsame Phasenmarker.
+
+Der fokussierte Android-Szenariotest besteht mit **8/8 PASS**. Ein frischer
+isolierter `offline-replay`-Lauf mit `:memory:`-Backend blieb nach 180 Sekunden
+`NOT_RUN`; zuletzt wurden Haushaltsauswahl, Offline-Trennung und der Beginn
+der Betragsfeldsuche beobachtet. `shared-account-permission` blieb in einem
+separaten 120-Sekunden-Lauf nach synthetischer Anmeldung und sichtbarem
+gemeinsamem Bereich `NOT_RUN`. Daher bleiben Offline-Replay, Konflikt,
+Loeschsynchronisierung, Rechteentzug und Haushaltstrennung offen.

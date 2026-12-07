@@ -75,6 +75,9 @@ class UiDriver {
     }
     return status === 'PASS';
   }
+  progress(phase) {
+    if (process.env.NATIVE_UI_PROGRESS === '1') console.error(`[native-ui-progress] device=${this.device} phase=${phase}`);
+  }
   async ensureActivityFocused() {
     const activityPattern = new RegExp(`${packageName.replaceAll('.', '\\.')}/${activityName.replaceAll('.', '\\.')}`);
     const focused = shell(this.device, 'dumpsys', 'window');
@@ -310,8 +313,8 @@ async function tapFirst(driver, selectors, expected) {
 
 function setApiReverse(device, online) {
   return online
-    ? adb(device, ['reverse', 'tcp:8787', 'tcp:8787']).ok
-    : adb(device, ['reverse', '--remove', 'tcp:8787']).ok;
+    ? adb(device, ['reverse', 'tcp:8787', 'tcp:8787'], {timeout: 5000}).ok
+    : adb(device, ['reverse', '--remove', 'tcp:8787'], {timeout: 5000}).ok;
 }
 
 async function createHouseholdBooking(driver, label, amount) {
@@ -329,11 +332,10 @@ async function createHouseholdBooking(driver, label, amount) {
 }
 
 async function revealHouseholdBookingForm(driver) {
-  if (!(await driver.scrollToTop())) {
-    driver.record('scroll', 'Haushaltsbuchungsformular an reproduzierbarer Startposition freilegen', 'Scroll-Reset vor Formularsuche fehlgeschlagen', 'NOT_RUN');
-    return false;
-  }
-  if (await driver.waitFor('shared-input-betrag-in', Math.min(timeoutMs, 60000))) return true;
+  if (await driver.find('shared-input-betrag-in')) return true;
+  driver.progress('booking-form:before-amount-search');
+  if (await driver.waitFor('shared-input-betrag-in', Math.max(timeoutMs, 60000))) return true;
+  driver.progress('booking-form:amount-missing');
   driver.record('scroll', 'Haushaltsbuchungsformular freilegen', 'Betragsfeld nicht erreichbar', 'NOT_RUN', {selector: 'shared-input-betrag-in'});
   return false;
 }
@@ -354,6 +356,7 @@ async function queueOfflineHouseholdBooking(driver, label, amount) {
     return false;
   }
   try {
+    driver.progress('offline-replay:after-network-off');
     let ok = await revealHouseholdBookingForm(driver);
     ok = ok && await driver.input('shared-input-betrag-in', amount);
     ok = ok && await driver.input('shared-input-geschaeft-beschreibung', label);
@@ -390,17 +393,20 @@ async function editHouseholdBooking(driver, amount, offline = false) {
 // local SQLite household because that would make a native scenario misleading.
 async function selectSyntheticHousehold(driver) {
   for (let attempt = 0; attempt < 10; attempt += 1) {
+    driver.progress(`select-household:scan-${attempt}`);
     const node = (await driver.nodes()).find(item => boundsCenter(item.bounds) && /Synthetic two-user household/.test(`${item['content-desc'] || ''} ${item.text || ''}`));
     if (node) {
       const selector = node['content-desc'] || node.text;
+      driver.progress('select-household:node-found');
       if (selector && await driver.tapNode(node, selector, 'Synthetischen Online-Haushalt auswählen')) {
+        driver.progress('select-household:tap-done');
         await sleep(Math.max(1200, settleMs));
-        if (await driver.find('Verbindung oder Eingabe')) {
-          if (!(await driver.dismissAlertMessage('Verbindung oder Eingabe', 'Transiente Ladefehlermeldung im Testlauf schliessen'))) return false;
-          if (await driver.find('shared-action-daten-aktualisieren')) {
-            if (!(await driver.tap('shared-action-daten-aktualisieren', 'Haushaltsdaten nach transientem Ladefehler aktualisieren'))) return false;
-          }
-        }
+        driver.progress('select-household:after-settle');
+        // Do not probe an optional transient alert here: on a slow AVD a
+        // synchronous accessibility dump can outlive the scenario budget.
+        // The form search below remains fail-closed if the selection did not
+        // load; the explicit refresh action is handled by openShared().
+        driver.progress('select-household:before-scroll-reset');
         // Household selection can restore the viewport at the lower shared
         // finance section. Reset once before the expensive selector search so
         // slow AVD accessibility dumps do not spend the whole budget walking
@@ -409,9 +415,11 @@ async function selectSyntheticHousehold(driver) {
           driver.record('scroll', 'Haushaltsbuchungsformular an reproduzierbarer Startposition suchen', 'Scroll-Reset nach Haushaltsauswahl fehlgeschlagen', 'NOT_RUN');
           return false;
         }
-        const formVisible = Boolean(await driver.waitFor('shared-input-geschaeft-beschreibung', Math.min(timeoutMs, 90000)));
-        if (!formVisible) driver.record('wait', 'Haushaltsbuchungsformular nach Haushaltsauswahl sichtbar', 'Buchungsformular nicht sichtbar', 'NOT_RUN', {selector: 'shared-input-geschaeft-beschreibung'});
-        return formVisible;
+        // The booking helpers perform the authoritative field search. Avoid a
+        // duplicate full accessibility walk here; slow AVD dumps could spend
+        // the entire budget before the scenario-specific action begins.
+        driver.progress('select-household:selection-ready');
+        return true;
       }
     }
     if (attempt < 9 && !(await driver.scrollOnce())) break;

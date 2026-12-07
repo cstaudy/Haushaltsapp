@@ -50,8 +50,13 @@ test('Native Runner führt beobachtete UI-Aktionen aus und wertet Gerätefehler 
   assert.match(runner, /return driver\.tapNode\(node, selector, expected\)/);
   assert.match(runner, /function shellWithTimeout/);
   assert.match(runner, /Math\.min\(timeoutMs, 5000\)/);
+  assert.match(runner, /reverse', '--remove', 'tcp:8787'\], \{timeout: 5000\}/);
   assert.match(runner, /NATIVE_UI_PROGRESS/);
   assert.match(runner, /metadata-only/);
+  assert.match(runner, /select-household:selection-ready/);
+  assert.match(runner, /optional transient alert/);
+  assert.match(runner, /offline-replay:after-network-off/);
+  assert.match(runner, /Math\.max\(timeoutMs, 60000\)/);
   assert.doesNotMatch(runner, /shared-input-geschaft-beschreibung/);
   assert.match(runner, /shared-action-gemeinsame-konten-oeffnen/);
   assert.match(runner, /function inputValueMatches\(actual, expected\)/);

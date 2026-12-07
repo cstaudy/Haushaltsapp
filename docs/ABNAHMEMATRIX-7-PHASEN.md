@@ -2161,3 +2161,24 @@ Aufteilungs- und Transferempfehlungen.
   Rechteentzug und Haushaltstrennung bleiben ohne vollstaendigen sichtbaren
   PASS offen. Keine App-/AVD-Daten, Testobjekte oder Secrets wurden geloescht
   bzw. transportiert.
+
+## Massgeblicher aktueller Nachtrag 07.12.2026 - Formularsuche weiter eingegrenzt
+
+- **FIX:** `selectSyntheticHousehold()` fuehrt nach dem direkten Tap auf den
+  synthetischen Haushalt keine doppelte Formularsuche mehr aus. Die
+  szenariospezifischen Buchungsfunktionen behalten die autoritative,
+  fail-closed Suche nach dem Betragsfeld. Der Offline-Replay-Schritt meldet
+  zusaetzlich nur datensparsame Phasenmarker.
+- **NACHWEIS:** `node --check` fuer beide Native-Runner und der fokussierte
+  Android-Szenariotest bestehen mit **8/8 PASS**. Der diagnostische
+  `offline-replay`-Lauf mit frischem `:memory:`-Backend endete nach 180
+  Sekunden `NOT_RUN`; zuletzt beobachtet wurden Haushaltsauswahl,
+  Netzwerk-Trennung und der Beginn der Betragsfeldsuche. Der angrenzende
+  `shared-account-permission`-Lauf endete nach 120 Sekunden ebenfalls
+  `NOT_RUN` nach erfolgreicher synthetischer Anmeldung und sichtbarem
+  gemeinsamen Bereich.
+- **AKTUELLER STATUS:** Kein erweiterter Native-Flow wird daraus als PASS
+  bewertet. Beide AVDs blieben `device`; Ports und lokale Prozesse wurden im
+  Cleanup beendet. Es wurden keine App-/AVD-Daten, Testobjekte oder Secrets
+  geloescht bzw. transportiert. Zentrale Regression, Audit und Secret-Scan
+  werden fuer diesen Quellstand vor dem Commit erneut ausgefuehrt.

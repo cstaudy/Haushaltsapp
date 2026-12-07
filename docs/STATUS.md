@@ -271,3 +271,15 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
 - **STATUS:** Offline-Replay bleibt nach dem Haushalts-Tap im nativen
   240-Sekunden-Timeout `NOT_RUN`; kein PASS wird behauptet. Keine Daten-
   oder Testobjektloeschung.
+
+## Aktueller Native-Diagnostik-Nachtrag 07.12.2026 - Formularsuche
+
+- **FIX:** Nach der synthetischen Haushaltsauswahl wird die redundante zweite
+  Formularsuche uebersprungen; die jeweiligen Buchungshelfer behalten die
+  autoritative Betragsfeldsuche und bleiben fail-closed.
+- **STATUS:** Fokussierte Android-Szenariotests **8/8 PASS**. Der erneute
+  isolierte Offline-Replay-Lauf mit frischem `:memory:`-Backend blieb nach
+  180 Sekunden `NOT_RUN` und erreichte zuletzt die Betragsfeldsuche. Der
+  separate gemeinsame-Konten-Lauf blieb nach 120 Sekunden ebenfalls
+  `NOT_RUN`. Kein erweiterter Native-Flow wird als PASS behauptet; beide
+  AVDs blieben `device`, ohne Datenloeschung oder Secret-Transport.
