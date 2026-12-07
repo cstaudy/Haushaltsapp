@@ -2124,3 +2124,21 @@ Aufteilungs- und Transferempfehlungen.
   `pm clear`, Wipe, Datenbankreset, Testobjekt-Delete, Cloud-/Produktivpfad
   oder Secret-Transport wurde verwendet; iOS und reale Hardware bleiben
   `NOT_RUN`.
+
+## Massgeblicher aktueller Nachtrag 07.12.2026 - Formular-Viewport-Haertung
+
+- **FIX:** Der test-only Native-Runner setzt nach der synthetischen
+  Haushaltsauswahl und vor der Buchungsformularsuche den Scrollbereich auf eine
+  reproduzierbare Startposition. Betrag und Speichern werden danach mit
+  begrenzten formularspezifischen Suchschritten gesucht; langsame
+  Accessibility-Dumps auf den AVDs verbrauchen damit nicht den gesamten
+  Suchzyklus in der falschen Richtung.
+- **NACHWEIS:** Syntaxpruefung und fokussierte Android-Szenariotests bestehen
+  mit **8/8 PASS**, die zentrale Regression mit **1107/1107 PASS**. Ein
+  anschliessender isolierter Offline-Replay-Versuch erreichte Anmeldung,
+  Haushaltsauswahl, Betrag- und Beschreibungseingabe sichtbar, lief beim
+  nachfolgenden ADB-/UI-Schritt jedoch in den aeusseren 300-Sekunden-Timeout.
+- **ABGRENZUNG:** Daraus wird kein Offline-Replay-PASS abgeleitet. Die fuenf
+  erweiterten Native-Flows bleiben offen, bis jeder sichtbar und reproduzierbar
+  PASS erreicht. Beide AVDs waren danach weiterhin `device`; keine App-/AVD-
+  Daten, Testobjekte oder Secrets wurden geloescht bzw. transportiert.

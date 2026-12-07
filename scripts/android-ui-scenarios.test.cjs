@@ -44,6 +44,8 @@ test('Native Runner führt beobachtete UI-Aktionen aus und wertet Gerätefehler 
   assert.match(runner, /assertAbsent/);
   assert.match(runner, /setApiReverse/);
   assert.match(runner, /shared-input-geschaeft-beschreibung/);
+  assert.match(runner, /Scroll-Reset nach Haushaltsauswahl fehlgeschlagen/);
+  assert.match(runner, /async function tapAfterFormScroll/);
   assert.doesNotMatch(runner, /shared-input-geschaft-beschreibung/);
   assert.match(runner, /shared-action-gemeinsame-konten-oeffnen/);
   assert.match(runner, /function inputValueMatches\(actual, expected\)/);

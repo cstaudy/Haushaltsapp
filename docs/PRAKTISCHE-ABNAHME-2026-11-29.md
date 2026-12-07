@@ -361,3 +361,17 @@ offen, bis sie einzeln sichtbar und reproduzierbar PASS erreichen. Es wurden
 keine App-/AVD-Daten geloescht, kein Wipe oder `pm clear` verwendet und keine
 Secrets transportiert; iOS, reale Hardware und produktive Pfade bleiben
 `NOT_RUN` bzw. ausgeschlossen.
+
+## Aktueller Native-Nachtrag 07.12.2026 - Formular-Viewport-Haertung
+
+Der test-only Runner setzt nach der Haushaltsauswahl und vor Betrag-/
+Speicheraktionen den langen Scrollbereich reproduzierbar zurueck. Eine
+begrenzte Formularsuche fuer den Speichern-Button beruecksichtigt danach den
+langsamen Accessibility-Dump der vorhandenen AVDs.
+
+Die statischen Android-Szenariotests bleiben **8/8 PASS**, die zentrale
+Regression **1107/1107 PASS**. Der anschliessende isolierte Offline-Replay-
+Versuch erreichte Anmeldung, Haushaltsauswahl sowie Betrag- und
+Beschreibungseingabe; der nachfolgende ADB-/UI-Schritt lief jedoch in den
+aeusseren 300-Sekunden-Timeout. Deshalb wird weiterhin kein Offline-Replay-
+PASS behauptet.

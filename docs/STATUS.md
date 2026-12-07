@@ -252,3 +252,13 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
   nativen Flows, iOS/Apple-Toolchain, reale Hardware und manuelle
   Screenreader-/Audioabnahmen bleiben `NOT_RUN` bzw. offen. Keine App-/AVD-
   Datenloeschung, kein Wipe, kein `pm clear`, kein Produktivpfad.
+
+## Aktueller Native-Formular-Nachtrag 07.12.2026
+
+- **FIX:** Scroll-Reset nach Haushaltsauswahl sowie begrenzte Suche nach
+  Betrag und Speichern im gemeinsamen Buchungsformular ergänzt.
+- **VERIFIKATION:** Android-Szenariotests **8/8 PASS**, zentrale Regression
+  **1107/1107 PASS**. Offline-Replay erreichte die Eingaben, endete im
+  anschliessenden ADB-/UI-Schritt aber mit dem aeusseren 300-Sekunden-Timeout.
+- **OFFEN:** Kein Offline-Replay-PASS abgeleitet; fuenf erweiterte Native-
+  Flows bleiben offen. Keine Datenloeschung, kein Wipe, kein `pm clear`.

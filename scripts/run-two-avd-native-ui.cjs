@@ -296,17 +296,27 @@ async function createHouseholdBooking(driver, label, amount) {
   // verschieben. Vor dem Speichern auf einen reproduzierbaren Ausgangspunkt
   // zurückkehren, damit der Button nicht außerhalb des UI-Dumps liegt.
   ok = ok && await driver.scrollToTop();
-  ok = ok && await driver.tap('shared-action-haushaltsbuchung-speichern', 'Synthetische Haushaltsbuchung speichern');
+  ok = ok && await tapAfterFormScroll(driver, 'shared-action-haushaltsbuchung-speichern', 'Synthetische Haushaltsbuchung speichern');
   ok = ok && await driver.assert(label, 'Synthetische Haushaltsbuchung sichtbar');
   return ok;
 }
 
 async function revealHouseholdBookingForm(driver) {
-  for (let attempt = 0; attempt < 9; attempt += 1) {
-    if (await driver.find('shared-input-betrag-in')) return true;
+  if (!(await driver.scrollToTop())) {
+    driver.record('scroll', 'Haushaltsbuchungsformular an reproduzierbarer Startposition freilegen', 'Scroll-Reset vor Formularsuche fehlgeschlagen', 'NOT_RUN');
+    return false;
+  }
+  if (await driver.waitFor('shared-input-betrag-in', Math.min(timeoutMs, 60000))) return true;
+  driver.record('scroll', 'Haushaltsbuchungsformular freilegen', 'Betragsfeld nicht erreichbar', 'NOT_RUN', {selector: 'shared-input-betrag-in'});
+  return false;
+}
+
+async function tapAfterFormScroll(driver, selector, expected) {
+  for (let attempt = 0; attempt < 10; attempt += 1) {
+    if (await driver.find(selector)) return driver.tap(selector, expected);
     if (!(await driver.scrollOnce())) break;
   }
-  driver.record('scroll', 'Haushaltsbuchungsformular freilegen', 'Betragsfeld nicht erreichbar', 'NOT_RUN', {selector: 'shared-input-betrag-in'});
+  driver.record('tap', expected, `Selektor nicht gefunden: ${selector}`, 'NOT_RUN', {selector});
   return false;
 }
 
@@ -321,7 +331,7 @@ async function queueOfflineHouseholdBooking(driver, label, amount) {
     ok = ok && await driver.input('shared-input-geschaeft-beschreibung', label);
     ok = ok && await driver.assert(label, 'Synthetische Offline-Buchungsbeschreibung unmittelbar vor dem Vormerken sichtbar');
     ok = ok && await driver.scrollToTop();
-    ok = ok && await driver.tap('shared-action-haushaltsbuchung-speichern', 'Synthetische Offline-Buchung vormerken');
+    ok = ok && await tapAfterFormScroll(driver, 'shared-action-haushaltsbuchung-speichern', 'Synthetische Offline-Buchung vormerken');
     ok = ok && await driver.waitAndDismissAlertMessage('Buchung vorgemerkt', 'Hinweis zur lokal vorgemerkten Offline-Buchung schliessen');
     return ok;
   } finally {
@@ -362,6 +372,14 @@ async function selectSyntheticHousehold(driver) {
           if (await driver.find('shared-action-daten-aktualisieren')) {
             if (!(await driver.tap('shared-action-daten-aktualisieren', 'Haushaltsdaten nach transientem Ladefehler aktualisieren'))) return false;
           }
+        }
+        // Household selection can restore the viewport at the lower shared
+        // finance section. Reset once before the expensive selector search so
+        // slow AVD accessibility dumps do not spend the whole budget walking
+        // down before looking for the booking form above it.
+        if (!(await driver.scrollToTop())) {
+          driver.record('scroll', 'Haushaltsbuchungsformular an reproduzierbarer Startposition suchen', 'Scroll-Reset nach Haushaltsauswahl fehlgeschlagen', 'NOT_RUN');
+          return false;
         }
         const formVisible = Boolean(await driver.waitFor('shared-input-geschaeft-beschreibung', Math.min(timeoutMs, 90000)));
         if (!formVisible) driver.record('wait', 'Haushaltsbuchungsformular nach Haushaltsauswahl sichtbar', 'Buchungsformular nicht sichtbar', 'NOT_RUN', {selector: 'shared-input-geschaeft-beschreibung'});
