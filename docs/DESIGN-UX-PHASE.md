@@ -276,3 +276,6 @@ Die mobilen Bilder sind Browseransichten und kein iOS-Nachweis. iOS/Apple-
 Hardware, manuelle Screenreader-Abnahme und der vollständige sichtbare
 Zwei-AVD-Lauf bleiben unter Windows **NOT_RUN** bzw. offen. Alle Fixtures
 bleiben synthetisch.
+Das PWA-Artefakt umfasst 10 gehashte Artefaktdateien, davon 9 Allowlist-Assets.
+Installations-/Update-Smoke-Test und Zwei-Tab-/Storage-Test bestehen mit 3/3 bzw.
+4/4.

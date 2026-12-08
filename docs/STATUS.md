@@ -636,7 +636,8 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
   sind an denselben Quellstand gebunden: **52/52** synthetische Aufnahmen,
   23 Routen in Hell/Dunkel, sechs mobile Webansichten, **614 Controls**, 0
   unbenannt, 0 Fokusfehler und 0 Browserfehler.
-- **PASS:** Das PWA-Artefakt umfasst 10 gehashte Allowlist-Dateien. Der
+- **PASS:** Das PWA-Artefakt umfasst 10 gehashte Artefaktdateien, davon 9
+  Allowlist-Assets. Der
   Installations-/Update-Smoke-Test besteht mit **3/3 PASS**, der isolierte
   Zwei-Tab-/Storage-Test mit **4/4 PASS**; beide Reports verwenden nur
   synthetische Browserdaten und sind an `c17d138` gebunden.

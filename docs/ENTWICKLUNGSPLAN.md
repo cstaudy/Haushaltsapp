@@ -1731,7 +1731,7 @@ Zwischenstände bleiben unverändert als Verlauf erhalten.
 - **VERIFIKATION:** 23 Routen, 614 Controls, 0 unbenannte Controls, 0
   Fokusfehler und 0 Browserfehler. Installations-/Update-Test **3/3 PASS**,
   Zwei-Tab-/Storage-Test **4/4 PASS**, PWA-Artefakt mit 10 gehashten
-  Allowlist-Dateien.
+  Artefaktdateien, davon 9 Allowlist-Assets.
 - **OFFEN:** Mobile Web ist kein iOS-Gerätetest. iOS/Apple-Hardware,
   manuelle Screenreader-Abnahme und der vollständige sichtbare Zwei-AVD-
   Funktionslauf bleiben **NOT_RUN** bzw. offen.
