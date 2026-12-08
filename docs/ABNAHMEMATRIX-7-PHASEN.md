@@ -2269,3 +2269,19 @@ Aufteilungs- und Transferempfehlungen.
 - **ABGRENZUNG:** Keine App-/AVD-Daten, Testobjekte oder Secrets wurden
   gelöscht bzw. transportiert; iOS und echte Apple-Hardware bleiben unter
   Windows `NOT_RUN`.
+
+## Massgeblicher aktueller Nachtrag 08.12.2026 - Native Accessibility-Dump und Navigation
+
+- **FIX:** Der test-only Native-Runner verwendet für UI-Abfragen jetzt den
+  komprimierten `uiautomator`-Dump. Zusätzlich unterstützt der Runner die
+  aktuelle Produktnavigation `Mehr` -> `Start` -> `Gemeinsamer Finanzbereich`,
+  falls der gemeinsame Bereich nicht als eigener Mehr-Menüeintrag erscheint.
+- **NACHWEIS:** Die fokussierten Android-Szenariotests bestehen mit **8/8 PASS**;
+  Syntaxprüfung und Diff-Check sind PASS. Ein erneuter `owner-session`-Lauf
+  besteht mit **1/1 PASS**. Der Offline-Lauf blieb im aktuellen Versuch nach
+  Auswahl und Beginn der Betragsfeldsuche wegen variabler AVD-/Accessibility-
+  Reaktion nach 180 Sekunden `NOT_RUN`.
+- **ABGRENZUNG:** Der Offline-Replay wird weiterhin nicht als PASS bewertet.
+  Komprimierte Dumps und Navigations-Fallback ändern ausschließlich den
+  test-only Nachweis; Fachlogik, Cloud-Default, Datenbestand und Secrets
+  bleiben unverändert.

@@ -333,3 +333,13 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
   `NOT_RUN`; kein vollständiger Offline-PASS wird abgeleitet.
 - **SICHERHEIT:** Loopback-only, synthetisch, `DB_PATH=:memory:`, keine
   Löschung, kein Wipe, kein Secret-Transport. iOS bleibt `NOT_RUN`.
+
+## Aktueller Native-Dump-/Navigations-Nachtrag 08.12.2026
+
+- **FIX:** Komprimierte `uiautomator`-Dumps und der aktuelle Fallback
+  `Mehr` -> `Start` -> `scope-shared` sind im test-only Runner aktiv.
+- **NACHWEIS:** Strukturtests **8/8 PASS**, `owner-session` **1/1 PASS**.
+  Der erneute Offline-Lauf blieb nach Auswahl und Beginn der Betragsfeldsuche
+  nach 180 Sekunden `NOT_RUN`; kein vollständiger Offline-PASS wird behauptet.
+- **SICHERHEIT:** Nur synthetisch und loopback-only, `DB_PATH=:memory:`, kein
+  Wipe, keine Löschung und kein Secret-Transport.

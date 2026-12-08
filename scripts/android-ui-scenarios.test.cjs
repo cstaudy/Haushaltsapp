@@ -27,6 +27,7 @@ test('Android-UI-Szenarien sind kurz, isoliert und synthetisch', () => {
 test('Native Runner führt beobachtete UI-Aktionen aus und wertet Gerätefehler ehrlich', () => {
   const runner = read('scripts/run-two-avd-native-ui.cjs');
   assert.match(runner, /uiautomator/);
+  assert.match(runner, /dump', '--compressed', '\/dev\/tty/);
   assert.match(runner, /input', 'tap/);
   assert.match(runner, /input', 'text/);
   assert.match(runner, /async confirm/);
@@ -62,8 +63,11 @@ test('Native Runner führt beobachtete UI-Aktionen aus und wertet Gerätefehler 
   assert.match(runner, /metadata-only/);
   assert.match(runner, /select-household:selection-ready/);
   assert.match(runner, /shared-action-gemeinsame-buchungen-oeffnen/);
+  assert.match(runner, /app-action-start/);
+  assert.match(runner, /scope-shared/);
   assert.match(runner, /optional transient alert/);
   assert.match(runner, /offline-replay:after-network-off/);
+  assert.match(runner, /authenticated-ui-probe-/);
   assert.match(runner, /attempt < 14/);
   assert.doesNotMatch(runner, /shared-input-geschaft-beschreibung/);
   assert.match(runner, /shared-action-gemeinsame-konten-oeffnen/);

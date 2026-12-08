@@ -443,3 +443,14 @@ Der reproduzierbare Browser-Praxislauf mit isoliertem Edge-Profil besteht mit
 Fokusfehlern und 0 Browser-/JavaScriptfehlern**. iOS und echte
 Screenreader-Hardware bleiben `NOT_RUN`; die native Zwei-AVD-Luecke bleibt
 separat offen.
+
+## Aktueller Native-Runner-Nachtrag 08.12.2026 - Dump- und Navigations-Fallback
+
+Der test-only Runner nutzt komprimierte `uiautomator`-Dumps und erkennt die
+aktuelle Produktnavigation über `Mehr` -> `Start` -> `scope-shared`, wenn der
+gemeinsame Bereich nicht als eigener Mehr-Menüeintrag sichtbar ist. Die
+fokussierten Strukturtests bestehen mit **8/8 PASS**; `owner-session` besteht
+mit **1/1 PASS**. Der jüngste isolierte Offline-Lauf blieb nach der
+Haushaltsauswahl und dem Beginn der Betragsfeldsuche nach 180 Sekunden
+`NOT_RUN`; ein vollständiger Speicher-/Synchronisationsnachweis wird nicht
+behauptet.

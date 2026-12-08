@@ -58,7 +58,7 @@ async function waitForNativeAppReady(device) {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
     try {
-      const result = adb(device, ['exec-out', 'uiautomator', 'dump', '/dev/tty']);
+      const result = adb(device, ['exec-out', 'uiautomator', 'dump', '--compressed', '/dev/tty']);
       const xml = typeof result === 'string' ? result : result.output || '';
       if (!/Unable to load script|rn_redbox/i.test(xml) && (/content-desc="Mehr"/.test(xml) || /resource-id="app\.haushalt\.planer\.test:id\/app-action-mehr"/.test(xml))) return true;
     } catch (_) {

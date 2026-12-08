@@ -92,7 +92,7 @@ class UiDriver {
     return true;
   }
   async uiDump() {
-    const result = adb(this.device, ['exec-out', 'uiautomator', 'dump', '/dev/tty']);
+    const result = adb(this.device, ['exec-out', 'uiautomator', 'dump', '--compressed', '/dev/tty']);
     if (!result.ok) return {xml: '', error: result.output};
     const start = result.output.indexOf('<?xml');
     return {xml: start >= 0 ? result.output.slice(start) : result.output, error: null};
@@ -474,7 +474,7 @@ function detectBlocker(device) {
     return focused.ok && currentActivityMatches(focused.output, activityPattern);
   };
   const initialFocused = shell(device, 'dumpsys', 'window', 'windows');
-  const initialUi = adb(device, ['exec-out', 'uiautomator', 'dump', '/dev/tty']);
+  const initialUi = adb(device, ['exec-out', 'uiautomator', 'dump', '--compressed', '/dev/tty']);
   const initialJoined = `${initialFocused.output}\n${initialUi.output}`;
   const initialSystemAnr = /(?:Process system|Pixel Launcher|System UI) isn't responding|Application Not Responding|ANR in/i.test(initialJoined);
   const start = shell(device, 'am', 'start', '-n', `${packageName}/${activityName}`);
@@ -488,7 +488,7 @@ function detectBlocker(device) {
   }
   const appRunning = Boolean(shell(device, 'pidof', packageName).output.trim());
   const focused = shell(device, 'dumpsys', 'window');
-  const ui = adb(device, ['exec-out', 'uiautomator', 'dump', '/dev/tty']);
+  const ui = adb(device, ['exec-out', 'uiautomator', 'dump', '--compressed', '/dev/tty']);
   const joined = `${focused.output}\n${ui.output}`;
   const systemAnr = initialSystemAnr || /(?:Process system|Pixel Launcher|System UI) isn't responding|Application Not Responding|ANR in/i.test(joined);
   if (systemAnr) return {device, ok: false, systemAnr: true, appRunning, reason: 'Android-System/Launcher meldet ANR'};
@@ -515,8 +515,23 @@ async function openShared(driver) {
     return Boolean(await waitForSharedReady());
   }
   if (!(await driver.tap('Mehr', 'Hauptnavigation Mehr öffnen'))) return false;
-  if (!(await driver.tap('Gemeinsamer Haushalt', 'Gemeinsamen Haushalt öffnen'))) return false;
-  return Boolean(await waitForSharedReady());
+  await sleep(Math.max(settleMs, 750));
+  const sharedMenu = await driver.find('Gemeinsamer Haushalt');
+  if (sharedMenu) {
+    if (!(await driver.tapNode(sharedMenu, 'Gemeinsamer Haushalt', 'Gemeinsamen Haushalt öffnen'))) return false;
+    return Boolean(await waitForSharedReady());
+  }
+  // Current product navigation exposes the shared scope on Start rather than
+  // as a separate More-menu row. Use stable IDs and never infer shared state
+  // from the More screen itself.
+  const startNode = await driver.find('app-action-start') || await driver.find('Start');
+  if (!startNode || !(await driver.tapNode(startNode, 'app-action-start', 'Hauptnavigation Start öffnen'))) return false;
+  await sleep(Math.max(settleMs, 750));
+  const sharedScope = await driver.find('scope-shared');
+  if (sharedScope && await driver.tapNode(sharedScope, 'scope-shared', 'Gemeinsamen Finanzbereich öffnen')) {
+    return Boolean(await waitForSharedReady());
+  }
+  return Boolean(await driver.tap('scope-shared', 'Gemeinsamen Finanzbereich öffnen') && await waitForSharedReady());
 }
 async function establishSession(driver, person) {
   if (!(await driver.ensureActivityFocused())) return false;
@@ -577,8 +592,12 @@ async function establishSession(driver, person) {
   }
   if (!(await driver.scrollToTop())) return false;
   driver.progress('session:top-scroll-done');
-  await sleep(Math.max(2500, settleMs * 5));
-  const refreshNode = await driver.find('shared-action-daten-aktualisieren');
+  let refreshNode = null;
+  for (let attempt = 0; attempt < 5 && !refreshNode; attempt += 1) {
+    if (attempt > 0) await sleep(Math.max(1000, settleMs * 2));
+    driver.progress(`session:authenticated-ui-probe-${attempt}`);
+    refreshNode = await driver.find('shared-action-daten-aktualisieren');
+  }
   driver.record('assert', 'Authentifizierter gemeinsamer Bereich nach Anmeldung sichtbar', refreshNode ? 'Aktualisieren-Selektor sichtbar' : 'Aktualisieren-Selektor nach Anmeldung nicht sichtbar', refreshNode ? 'PASS' : 'NOT_RUN', {selector: 'shared-action-daten-aktualisieren'});
   if (!refreshNode) return false;
   return driver.tapNode(refreshNode, 'shared-action-daten-aktualisieren', 'Autorisierte Haushaltsdaten aktualisieren');
