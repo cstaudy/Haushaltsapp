@@ -368,3 +368,19 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
 - **SICHERHEIT:** Test-only, loopback-only, synthetisch; kein Wipe, keine
   automatische Löschung, kein Secret-Transport und keine produktive
   Cloud-Aktivierung.
+
+## Aktueller Native-Timing-Nachtrag 08.12.2026 - Session und Formular
+
+- **FIX:** Gemeinsame Ready-Selektoren werden nach Navigation mit einem
+  gemeinsamen UI-Dump geprüft. Die Session-Wiederherstellung erhält ein
+  begrenztes längeres Fenster; ein sichtbarer Login nach erfolgloser
+  Logout-Suche wird nicht vorzeitig verworfen. Die Formularsuche scrollt nach
+  der Betragseingabe zuerst nach oben und bestätigt native Textwerte mit einer
+  kurzen Wiederholung.
+- **NACHWEIS:** Owner isoliert **1/1 PASS** im 120-Sekunden-Fenster,
+  Regression **1107/1107 PASS**, Android-Strukturtests **8/8 PASS**. Der
+  Offline-Replay erreicht inzwischen Auswahl, Bereichssprung und Betragsfeld,
+  bleibt im jüngsten 180-Sekunden-Lauf bei der variablen Formularsuche
+  `NOT_RUN`; kein vollständiger Offline-PASS wird behauptet.
+- **SICHERHEIT:** Test-only, loopback-only und synthetisch; keine Datenlöschung,
+  kein Wipe, kein Secret-Transport und keine produktive Cloud-Aktivierung.

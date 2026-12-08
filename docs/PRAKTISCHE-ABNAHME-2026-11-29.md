@@ -483,3 +483,21 @@ vollständiger sichtbarer Speicher-/Synchronisations-PASS bleibt offen.
 Die Änderung ist test-only, loopback-only und synthetisch. Es gab keinen Wipe,
 keine automatische Löschung, keinen Secret-Transport und keine produktive
 Cloud-Aktivierung.
+
+## Aktueller Native-Runner-Nachtrag 08.12.2026 - Session- und Form-Timing
+
+Der test-only Runner verwendet nach der Navigation einen gemeinsamen
+Accessibility-Dump für mehrere Bereitschaftsselektoren, wartet bei der
+Session-Wiederherstellung länger auf den sichtbaren Login und bricht einen
+fehlenden Logout nicht mehr ab, wenn der unauthentifizierte Login inzwischen
+angezeigt wird. Nach der Betragseingabe sucht die Formularhilfe zunächst nach
+oben und bestätigt native Textwerte mit einer kurzen, begrenzten Wiederholung.
+
+Der isolierte Owner-Flow besteht im 120-Sekunden-Fenster mit **1/1 PASS**;
+Regression **1107/1107 PASS** und Android-Strukturtests **8/8 PASS** bleiben
+grün. Der jüngste isolierte `offline-replay`-Lauf erreicht Haushalt,
+Buchungssprung und Betragsfeld, bleibt aber bei der variablen nativen
+Formularsuche nach 180 Sekunden `NOT_RUN`. Das ist kein Offline-Replay-PASS.
+
+Die Änderung bleibt test-only, loopback-only und synthetisch; Daten, Wipes,
+Secrets und produktive Cloud-Pfade wurden nicht verändert.

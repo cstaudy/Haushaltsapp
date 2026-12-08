@@ -38,6 +38,8 @@ test('Native Runner führt beobachtete UI-Aktionen aus und wertet Gerätefehler 
   assert.match(runner, /let visible = await this\.find\(message\)/);
   assert.match(runner, /index < 2/);
   assert.match(runner, /const phases = \[/);
+  assert.match(runner, /const wanted = selectors\.map\(String\)/);
+  assert.match(runner, /const nodes = await this\.nodes\(\)/);
   assert.match(runner, /NATIVE_UI_TIMEOUT_MS \|\| 60000/);
   assert.match(runner, /dismissExpiredSessionAlert/);
   assert.match(runner, /Sitzung nicht wiederhergestellt/);
@@ -52,6 +54,7 @@ test('Native Runner führt beobachtete UI-Aktionen aus und wertet Gerätefehler 
   assert.match(runner, /shared-input-geschaeft-beschreibung/);
   assert.match(runner, /let visibleNode = await this\.find\(selector\)/);
   assert.match(runner, /attempt < 6/);
+  assert.match(runner, /attempt % 2 === 0 \? await this\.scrollBackOnce\(\) : await this\.scrollOnce\(\)/);
   assert.match(runner, /booking-form:before-description-input/);
   assert.match(runner, /assert-input/);
   assert.match(runner, /Scroll-Reset nach Haushaltsauswahl fehlgeschlagen/);
@@ -67,6 +70,8 @@ test('Native Runner führt beobachtete UI-Aktionen aus und wertet Gerätefehler 
   assert.match(runner, /metadata-only/);
   assert.match(runner, /select-household:selection-ready/);
   assert.match(runner, /shared-action-gemeinsame-buchungen-oeffnen/);
+  assert.match(runner, /waitForSharedReady = async \(readyTimeout = Math\.min\(timeoutMs, 5000\)\)/);
+  assert.match(runner, /waitForSharedReady\(Math\.min\(timeoutMs, 20000\)\)/);
   assert.match(runner, /app-action-start/);
   assert.match(runner, /scope-shared/);
   assert.match(runner, /optional transient alert/);
@@ -79,12 +84,14 @@ test('Native Runner führt beobachtete UI-Aktionen aus und wertet Gerätefehler 
   assert.match(runner, /shared-action-gemeinsame-konten-oeffnen/);
   assert.match(runner, /function inputValueMatches\(actual, expected\)/);
   assert.match(runner, /replace\(',', '\.'\)/);
+  assert.match(runner, /attempt < 3 && \(!node \|\| !inputValueMatches\(node\.text, expectedValue\)\)/);
   assert.match(runner, /find\('shared-action-daten-aktualisieren'\)/);
   assert.match(runner, /session:login-tapped/);
   assert.match(runner, /session:post-login-settled/);
   assert.match(runner, /session:post-local-login-settled/);
   assert.match(runner, /session:top-scroll-done/);
   assert.match(runner, /shared-action-nur-dieses-gerat-abmelden', Math\.min\(timeoutMs, 10000\)/);
+  assert.match(runner, /session:login-visible-after-logout-probe/);
   assert.doesNotMatch(runner, /find\('Gemeinsamer Haushalt \(Test\)'\)\) \{/);
   assert.match(runner, /shell\(device, 'am', 'start', '-W', '-n'/);
   assert.match(runner, /async ensureActivityFocused\(\)/);

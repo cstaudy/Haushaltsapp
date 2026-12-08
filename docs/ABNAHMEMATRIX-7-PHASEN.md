@@ -2316,3 +2316,23 @@ Aufteilungs- und Transferempfehlungen.
 - **ABGRENZUNG:** Die Änderung betrifft ausschließlich den test-only Harness.
   Keine App-/AVD-/Datenbankdaten wurden gelöscht, kein Wipe ausgeführt und
   keine Secrets oder produktiven Cloud-Pfade verwendet.
+
+## Massgeblicher aktueller Nachtrag 08.12.2026 - Native Session- und Form-Timing
+
+- **FIX:** Der test-only Runner liest Ready-Selektoren nach Navigation mit
+  einem gemeinsamen Accessibility-Dump, wartet nach einem Bereichswechsel
+  länger auf die Session-Wiederherstellung und lässt einen sichtbaren Login
+  nach einer erfolglosen Logout-Suche fail-closed, aber ohne den Login-Pfad
+  vorzeitig abzubrechen. Nach der Betragseingabe sucht die Formularhilfe
+  zuerst in der fachlich passenden Richtung und bestätigt verzögert
+  veröffentlichte native Textwerte noch einmal.
+- **NACHWEIS:** Die fokussierten Android-Strukturtests bestehen mit **8/8
+  PASS**, `node scripts/run-full-regression.cjs` mit **1107/1107 PASS** und
+  der isolierte Owner-Flow mit **1/1 PASS** im 120-Sekunden-Fenster. Der
+  isolierte `offline-replay` erreicht Auswahl, Bereichssprung, Eingabefeld
+  und zwischenzeitlich auch die synthetische Betragseingabe; der jüngste
+  180-Sekunden-Lauf bleibt bei der variablen Accessibility-Formularsuche
+  `NOT_RUN`. Ein vollständiger Speicher-/Synchronisations-PASS wird nicht
+  behauptet.
+- **ABGRENZUNG:** Keine Produktivfachlogik, kein Wipe, keine automatische
+  Löschung, kein Secret-Transport und keine Cloud-Aktivierung wurden ergänzt.

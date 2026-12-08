@@ -233,11 +233,17 @@ class UiDriver {
   }
   async waitForAny(selectors, timeout = timeoutMs) {
     const end = Date.now() + timeout;
+    const wanted = selectors.map(String);
     while (Date.now() < end) {
-      for (const selector of selectors) {
-        const node = await this.find(selector);
-        if (node) return node;
-      }
+      // One compressed hierarchy read is materially cheaper and more stable
+      // on a slow AVD than one dump per candidate selector. This is used
+      // directly after navigation, where several equivalent ready controls
+      // may become visible at once.
+      const nodes = await this.nodes();
+      const node = nodes.find(item => boundsCenter(item.bounds) && wanted.some(selector =>
+        item['resource-id'] === selector || item['content-desc'] === selector || item.text === selector ||
+        item['resource-id']?.endsWith(`:id/${selector}`) || item['resource-id']?.endsWith(`/${selector}`)));
+      if (node) return node;
       await sleep(250);
     }
     return null;
@@ -281,7 +287,10 @@ class UiDriver {
     // selector scan used for navigation controls.
     let visibleNode = await this.find(selector);
     for (let attempt = 0; !visibleNode && attempt < 6; attempt += 1) {
-      const scrolled = attempt % 2 === 0 ? await this.scrollOnce() : await this.scrollBackOnce();
+      // The shared booking description is above the amount field. After a
+      // decimal keyboard closes, search upward first; alternate directions
+      // only when the platform restored a different viewport.
+      const scrolled = attempt % 2 === 0 ? await this.scrollBackOnce() : await this.scrollOnce();
       if (!scrolled) break;
       visibleNode = await this.find(selector);
     }
@@ -305,7 +314,14 @@ class UiDriver {
     const keyboardDismissed = await shellAsyncWithTimeout(this.device, Math.min(timeoutMs, 5000), 'input', 'keyevent', '4');
     await sleep(Math.min(700, Math.max(250, settleMs)));
     if (!keyboardDismissed.ok) { this.record('input', `Synthetischen Wert in ${selector} eingeben`, 'Tastatur konnte nicht geschlossen werden', 'FAIL', {selector, value: '[synthetisch]'}); return false; }
-    const node = await this.find(selector);
+    let node = await this.find(selector);
+    for (let attempt = 0; attempt < 3 && (!node || !inputValueMatches(node.text, expectedValue)); attempt += 1) {
+      // React Native may publish the updated native text node one dump later
+      // than the keyboard dismissal. Re-read briefly, but never re-enter the
+      // value or silently accept an unconfirmed field.
+      await sleep(Math.min(750, Math.max(250, settleMs)));
+      node = await this.find(selector);
+    }
     if (!node || !inputValueMatches(node.text, expectedValue)) {
       this.record('input', `Synthetischen Wert in ${selector} eingeben`, `UI-Wert nicht bestaetigt (${node?.text ? 'abweichend' : 'leer'})`, 'FAIL', {selector, value: '[synthetisch]'});
       return false;
@@ -560,21 +576,21 @@ async function openShared(driver) {
   await sleep(Math.max(settleMs, 1000));
   await driver.scrollToTop();
   const sharedReadySelectors = ['shared-action-synthetisch-als-testperson-1-anmelden', 'shared-action-synthetisch-als-testperson-2-anmelden', 'shared-action-synthetisch-anmelden-lokaler-test', 'shared-action-daten-aktualisieren'];
-  const waitForSharedReady = async () => {
-    if (await driver.waitForAny(sharedReadySelectors, Math.min(timeoutMs, 5000))) return true;
+  const waitForSharedReady = async (readyTimeout = Math.min(timeoutMs, 5000)) => {
+    if (await driver.waitForAny(sharedReadySelectors, readyTimeout)) return true;
     if (!(await restoreAlert())) return false;
-    return Boolean(await driver.waitForAny(sharedReadySelectors, Math.min(timeoutMs, 5000)));
+    return Boolean(await driver.waitForAny(sharedReadySelectors, readyTimeout));
   };
   if (await waitForSharedReady()) return true;
   if (await driver.find('scope-shared') && await driver.tap('scope-shared', 'Gemeinsamen Finanzbereich öffnen')) {
-    return Boolean(await waitForSharedReady());
+    return Boolean(await waitForSharedReady(Math.min(timeoutMs, 20000)));
   }
   if (!(await driver.tap('Mehr', 'Hauptnavigation Mehr öffnen'))) return false;
   await sleep(Math.max(settleMs, 750));
   const sharedMenu = await driver.find('Gemeinsamer Haushalt');
   if (sharedMenu) {
     if (!(await driver.tapNode(sharedMenu, 'Gemeinsamer Haushalt', 'Gemeinsamen Haushalt öffnen'))) return false;
-    return Boolean(await waitForSharedReady());
+    return Boolean(await waitForSharedReady(Math.min(timeoutMs, 20000)));
   }
   // Current product navigation exposes the shared scope on Start rather than
   // as a separate More-menu row. Use stable IDs and never infer shared state
@@ -584,9 +600,9 @@ async function openShared(driver) {
   await sleep(Math.max(settleMs, 750));
   const sharedScope = await driver.find('scope-shared');
   if (sharedScope && await driver.tapNode(sharedScope, 'scope-shared', 'Gemeinsamen Finanzbereich öffnen')) {
-    return Boolean(await waitForSharedReady());
+    return Boolean(await waitForSharedReady(Math.min(timeoutMs, 20000)));
   }
-  return Boolean(await driver.tap('scope-shared', 'Gemeinsamen Finanzbereich öffnen') && await waitForSharedReady());
+  return Boolean(await driver.tap('scope-shared', 'Gemeinsamen Finanzbereich öffnen') && await waitForSharedReady(Math.min(timeoutMs, 20000)));
 }
 async function establishSession(driver, person) {
   if (!(await driver.ensureActivityFocused())) return false;
@@ -605,9 +621,16 @@ async function establishSession(driver, person) {
       if (logout) {
         if (!(await driver.tap('shared-action-nur-dieses-gerat-abmelden', 'Bestehende synthetische Sitzung sicher abmelden'))) return false;
         if (!(await openShared(driver))) return false;
-      } else if (!(await driver.scrollToTop())) {
-        driver.record('session', 'Login-Bereich nach erfolgloser Logout-Suche erreichen', 'Gemeinsamer Bereich konnte nicht nach oben gescrollt werden', 'NOT_RUN');
-        return false;
+      } else {
+        // A stale token can still be in the restore probe while the UI has
+        // already fallen back to the unauthenticated login. Do not classify
+        // that recoverable transition as an authenticated-session failure;
+        // give the login controls a bounded opportunity to appear.
+        if (!(await driver.scrollToTop())) {
+          driver.record('session', 'Login-Bereich nach erfolgloser Logout-Suche erreichen', 'Gemeinsamer Bereich konnte nicht nach oben gescrollt werden', 'NOT_RUN');
+          return false;
+        }
+        if (await driver.waitFor(login, Math.min(timeoutMs, 5000))) driver.progress('session:login-visible-after-logout-probe');
       }
     }
   }
