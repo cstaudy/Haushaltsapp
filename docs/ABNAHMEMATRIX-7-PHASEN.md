@@ -2587,3 +2587,24 @@ Aufteilungs- und Transferempfehlungen.
   **NOT_RUN**. Kein Zwei-AVD-PASS wird daraus abgeleitet.
 - **PWA:** Export `be259d6e8f1572bf`, Galerie **52/52 PASS**, Accessibility
   **614 Controls**, 0 unbenannt/0 Fokusfehler, PWA-Tests **4/4 PASS**.
+
+## Massgeblicher aktueller Nachtrag 08.12.2026 - Android-Debug-Artefakt
+
+- **PASS:** Commit `c17d138` behebt den Short-Path-CMake-Handoff fuer das
+  React-Native-Autolinking. Die generierte Datei wird bei einem Alias-Lauf
+  auch gegen Gradle-`UP-TO-DATE` erneut umgeschrieben und enthaelt danach
+  `R:/react-native-safe-area-context/...`.
+- **PASS:** Der reproduzierbare Build mit
+  `scripts/build-android-debug-short-path.ps1 -DriveLetter Y:
+  -NativeDriveLetter R: -ResetCmakeCache` meldet `BUILD SUCCESSFUL`. Das
+  CMake-Backup ist recoverable; es gab keinen Wipe, kein `pm clear` und keine
+  automatische Loeschung.
+- **PASS:** Debug-APK `app-debug.apk`, 205180636 Bytes, SHA-256
+  `0C4EEB5A2A176230C6665698E6C4B46D9848FFAF9544A3AF3CB51D3D7E11A6C3`,
+  Paket `app.haushalt.planer.test`. Installation per `adb install -r` auf
+  beiden verbundenen AVDs bestand mit `Success`.
+- **NACHWEIS:** Zentrale Regression **1113/1113 PASS**, fokussierte Android-
+  Konfigurations-/Syntaxpruefungen **5/5 PASS**, Diff-Check und Secret-Scan
+  **PASS**. Dies ist ein Debug-Artefakt; geschuetzte Release-Signierung,
+  iOS/Apple-Hardware und der vollstaendige sichtbare Zwei-AVD-Lauf bleiben
+  **NOT_RUN** bzw. offen.

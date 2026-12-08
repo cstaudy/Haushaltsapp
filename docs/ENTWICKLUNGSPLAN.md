@@ -1705,3 +1705,20 @@ Zwischenstände bleiben unverändert als Verlauf erhalten.
   aber der sichtbare native Abschluss bleibt wegen variabler ADB-/AVD-
   Accessibility-Reaktion **NOT_RUN**. iOS und echte Apple-Hardware bleiben
   ebenfalls **NOT_RUN**.
+
+## Aktueller Android-Build-Nachtrag 08.12.2026
+
+- **UMGESETZT:** Commit `c17d138` stabilisiert den Short-Path-Build fuer
+  Android. Das CMake-Autolinking wird auch bei einem scheinbar aktuellen
+  Gradle-Task neu auf den temporaeren Node-Modules-Alias geschrieben; die
+  Pfadnormalisierung entfernt den abschliessenden Schraegstrich.
+- **VERIFIKATION:** Der Debug-Build mit recoverablem `-ResetCmakeCache` meldet
+  `BUILD SUCCESSFUL`. Die APK hat 205180636 Bytes und SHA-256
+  `0C4EEB5A2A176230C6665698E6C4B46D9848FFAF9544A3AF3CB51D3D7E11A6C3`.
+  `adb install -r` bestand auf `emulator-5554` und `emulator-5556`; bestehende
+  Testdaten wurden nicht zurueckgesetzt.
+- **GATE:** Regression **1113/1113 PASS**, fokussierte Android-Tests **5/5
+  PASS**, Diff-Check und Secret-Scan **PASS**.
+- **OFFEN:** Das Artefakt ist nur ein lokaler Debug-Build. Release-Signierung,
+  iOS/Apple-Hardware, manuelle Screenreader-Abnahme und der vollstaendige
+  sichtbare Zwei-AVD-Funktionslauf bleiben **NOT_RUN** bzw. offen.

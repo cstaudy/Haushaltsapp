@@ -607,3 +607,24 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
   `synthetic-multimonth-household-v1`: **52/52 PASS**, 0 Dialoge, 0 Fehler.
 - **ACCESSIBILITY:** 23 Routen, **614 Controls**, 0 unbenannt, 0 Fokusfehler,
   0 Browserfehler. Gezielte Galerie-/PWA-Tests **4/4 PASS**.
+
+## Aktueller Android-Debug-APK-Nachweis 08.12.2026
+
+- **FIX:** Commit `c17d138` erzwingt beim Short-Path-Build die erneute
+  Umschreibung der generierten CMake-Autolinking-Datei, auch wenn Gradle die
+  Upstream-Aufgabe als aktuell bewertet. Der temporaere Node-Modules-Alias
+  wird ohne doppelten Schraegstrich geschrieben.
+- **BUILD:** `scripts/build-android-debug-short-path.ps1 -DriveLetter Y:
+  -NativeDriveLetter R: -ResetCmakeCache` ist mit `BUILD SUCCESSFUL`
+  durchgelaufen. Der optionale Reset verschiebt den generierten CMake-Zustand
+  nur in ein Temp-Backup; App-/AVD-Daten wurden nicht geloescht.
+- **ARTEFAKT:** `mobile/android/app/build/outputs/apk/debug/app-debug.apk`,
+  205180636 Bytes, SHA-256
+  `0C4EEB5A2A176230C6665698E6C4B46D9848FFAF9544A3AF3CB51D3D7E11A6C3`.
+  Das Paket `app.haushalt.planer.test` wurde per `adb install -r` auf
+  `emulator-5554` und `emulator-5556` installiert; beide meldeten `Success`.
+- **NACHWEIS:** Die erzeugte CMake-Datei verwendet
+  `R:/react-native-safe-area-context/...`; Konfigurations-/Syntax-/Diff-Check
+  und die zentrale Regression bestehen mit **1113/1113 PASS**. Der APK ist ein
+  lokaler Debug-Build; Release-Signierung, iOS und der vollstaendige sichtbare
+  Zwei-AVD-Funktionslauf bleiben wie zuvor offen bzw. **NOT_RUN**.
