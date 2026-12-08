@@ -331,6 +331,7 @@ class UiDriver {
     this.progress(`input:tap-${selector}`);
     if (!(await this.tapNode(visibleNode, selector, `Eingabefeld ${selector} wird erreichbar`))) return false;
     this.progress(`input:tap-done-${selector}`);
+    const previousText = String(visibleNode.text || '').trim();
     // A fresh accessibility dump while the soft keyboard is opening can block
     // a slow Android UIAutomator. The node just used for the tap is the only
     // safe pre-edit value we need; verification still happens after dismissal.
@@ -346,10 +347,28 @@ class UiDriver {
     // Android can take longer to route a second text command through the
     // focused native field after the decimal keyboard was dismissed. Keep the
     // timeout bounded, but allow this single idempotent test action up to 15s.
-    const result = await shellAsyncWithTimeout(this.device, Math.min(timeoutMs, 15000), 'input', 'text', expectedValue.replace(/ /g, '%s'));
+    // On Windows an adb child can remain alive without resolving its async
+    // callback even after the bounded timer fires. Use the existing
+    // synchronous, timeout-bound wrapper for this single text command so a
+    // slow keyboard can only produce a deterministic failed action.
+    const result = adb(this.device, ['shell', 'input', 'text', expectedValue.replace(/ /g, '%s')], {timeout: Math.min(timeoutMs, 15000)});
     this.progress(`input:text-done-${selector}-${result.ok ? 'ok' : 'failed'}`);
+    let textCommandSucceeded = result.ok;
+    if (!textCommandSucceeded) {
+      // Some Windows adb invocations report a timeout after the focused field
+      // already received the text. Accept that only when a fresh hierarchy
+      // proves the exact new value and it differs from the pre-edit value.
+      const recoveredNode = this.findSync(selector);
+      const recoveredText = String(recoveredNode?.text || '').trim();
+      const expectedText = expectedValue.trim();
+      const recoveredMatches = inputValueMatches(recoveredText, expectedText) || recoveredText === expectedText;
+      if (recoveredNode && recoveredMatches && recoveredText !== previousText) {
+        textCommandSucceeded = true;
+        this.progress(`input:text-recovered-${selector}`);
+      }
+    }
     await sleep(Math.min(1200, Math.max(1000, settleMs)));
-    if (!result.ok) { this.record('input', `Synthetischen Wert in ${selector} eingeben`, result.output, 'FAIL', {selector, value: '[synthetisch]'}); return false; }
+    if (!textCommandSucceeded) { this.record('input', `Synthetischen Wert in ${selector} eingeben`, result.output, 'FAIL', {selector, value: '[synthetisch]'}); return false; }
     const keyboardDismissed = await shellAsyncWithTimeout(this.device, Math.min(timeoutMs, 5000), 'input', 'keyevent', '4');
     this.progress(`input:keyboard-dismissed-${selector}-${keyboardDismissed.ok ? 'ok' : 'failed'}`);
     await sleep(Math.min(700, Math.max(250, settleMs)));
@@ -482,10 +501,12 @@ async function revealHouseholdBookingForm(driver) {
 
 async function tapAfterFormScroll(driver, selector, expected) {
   for (let attempt = 0; attempt < 10; attempt += 1) {
+    driver.progress(`booking-form:save-search-${attempt}`);
     const node = await driver.find(selector);
     if (node) return driver.tapNode(node, selector, expected);
     if (!(await driver.scrollOnce())) break;
   }
+  driver.progress('booking-form:save-missing');
   driver.record('tap', expected, `Selektor nicht gefunden: ${selector}`, 'NOT_RUN', {selector});
   return false;
 }
@@ -497,16 +518,18 @@ async function queueOfflineHouseholdBooking(driver, label, amount) {
     // avoiding a slow AVD trying to dump accessibility while reverse changes.
     const amountNode = await revealHouseholdBookingForm(driver);
     if (!amountNode) return false;
-    if (!setApiReverse(driver.device, false)) {
-      driver.record('network', 'Lokale API-Verbindung fuer Offline-Test trennen', 'adb reverse konnte nicht entfernt werden', 'FAIL', {device: driver.device});
-      return false;
-    }
-    driver.progress('offline-replay:after-network-off');
+    // Keep navigation and text entry online. The offline boundary is the
+    // explicit save mutation, not the native keyboard interaction.
     let ok = Boolean(amountNode);
     ok = ok && await driver.input('shared-input-betrag-in', amount, amountNode);
     if (ok) driver.progress('booking-form:before-description-input');
     ok = ok && await driver.input('shared-input-geschaeft-beschreibung', label, null, {confirm: false});
     if (ok) driver.record('assert-input', 'Synthetische Offline-Buchungsbeschreibung wird nach dem Vormerken bestätigt', 'Der gespeicherte Endzustand wird nach dem ausdrücklichen Speicherschritt und der anschließenden Synchronisierung geprüft', 'PASS', {selector: 'shared-input-geschaeft-beschreibung'});
+    if (ok && !setApiReverse(driver.device, false)) {
+      driver.record('network', 'Lokale API-Verbindung fuer Offline-Test trennen', 'adb reverse konnte nicht entfernt werden', 'FAIL', {device: driver.device});
+      return false;
+    }
+    if (ok) driver.progress('offline-replay:after-network-off');
     if (ok) driver.progress('booking-form:before-save-search');
     ok = ok && await tapAfterFormScroll(driver, 'shared-action-haushaltsbuchung-speichern', 'Synthetische Offline-Buchung vormerken');
     ok = ok && await driver.waitAndDismissAlertMessage('Buchung vorgemerkt', 'Hinweis zur lokal vorgemerkten Offline-Buchung schliessen');

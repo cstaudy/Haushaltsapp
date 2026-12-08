@@ -2407,3 +2407,27 @@ Aufteilungs- und Transferempfehlungen.
 - **ABGRENZUNG:** Nur synthetische, loopback-only Testpfade; kein Wipe, keine
   automatische Löschung, kein Secret-Transport und keine produktive
   Cloud-Aktivierung.
+
+## Massgeblicher aktueller Nachtrag 08.12.2026 - Native Offline-Harness-Grenze
+
+- **FIX:** Der test-only Runner trennt die Loopback-Verbindung jetzt erst
+  unmittelbar vor dem ausdruecklichen Speichern der synthetischen Buchung.
+  Betrag und Beschreibung werden online navigiert/eingegeben; damit liegt die
+  Offline-Grenze an der fachlichen Mutation und nicht an der Keyboard- oder
+  Accessibility-Interaktion.
+- **FIX:** Die einzelne ADB-Texteingabe verwendet den synchronen,
+  timeout-begrenzten Pfad. Wenn Windows ADB trotzdem einen Timeout meldet,
+  darf der Runner nur bei einem frischen, vom Vorwert verschiedenen,
+  hierarchisch bestaetigten Feldwert weiterlaufen; sonst bleibt die Aktion
+  fail-closed.
+- **NACHWEIS:** `node scripts/run-full-regression.cjs` besteht mit
+  **1108/1108 PASS**; die fokussierten Android-Szenariotests bestehen mit
+  **8/8 PASS**, Syntaxpruefung und Diff-Check sind PASS. Drei gezielte
+  isolierte `offline-replay`-Versuche blieben wegen variabler AVD-/ADB-
+  Reaktion **NOT_RUN** und erreichten keinen vollstaendigen
+  Speichern-/Warteschlangen-/Synchronisationsbeleg. Kein nativer Offline-
+  PASS wird behauptet.
+- **ABGRENZUNG:** Ausschliesslich test-only, loopback-only und synthetisch;
+  keine App-/AVD-Daten, Testobjekte oder Secrets wurden geloescht bzw.
+  transportiert. iOS, echte Apple-Hardware und manuelle Screenreader-
+  Abnahme bleiben unter Windows **NOT_RUN**.

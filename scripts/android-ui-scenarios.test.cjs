@@ -34,6 +34,9 @@ test('Native Runner führt beobachtete UI-Aktionen aus und wertet Gerätefehler 
   assert.match(runner, /shellAsyncWithTimeout/);
   assert.match(runner, /input', 'tap/);
   assert.match(runner, /input', 'text/);
+  assert.match(runner, /const result = adb\(this\.device, \['shell', 'input', 'text'/);
+  assert.match(runner, /const previousText = String\(visibleNode\.text/);
+  assert.match(runner, /input:text-recovered-/);
   assert.match(runner, /async confirm/);
   assert.match(runner, /scrollBackOnce/);
   assert.match(runner, /Aktualisieren-Selektor sichtbar/);
@@ -64,9 +67,11 @@ test('Native Runner führt beobachtete UI-Aktionen aus und wertet Gerätefehler 
   assert.match(runner, /assert-input/);
   assert.match(runner, /Scroll-Reset nach Haushaltsauswahl fehlgeschlagen/);
   assert.match(runner, /async function tapAfterFormScroll/);
+  assert.match(runner, /booking-form:save-search-/);
+  assert.match(runner, /booking-form:save-missing/);
   assert.match(runner, /async tapNode/);
   assert.match(runner, /await shellAsyncWithTimeout\(this\.device, Math\.min\(timeoutMs, 5000\), 'input', 'tap'/);
-  assert.match(runner, /await shellAsyncWithTimeout\(this\.device, Math\.min\(timeoutMs, 15000\), 'input', 'text'/);
+  assert.match(runner, /const result = adb\(this\.device, \['shell', 'input', 'text'/);
   assert.match(runner, /return driver\.tapNode\(node, selector, expected\)/);
   assert.match(runner, /function shellAsyncWithTimeout/);
   assert.match(runner, /Math\.min\(timeoutMs, 5000\)/);
@@ -81,6 +86,7 @@ test('Native Runner führt beobachtete UI-Aktionen aus und wertet Gerätefehler 
   assert.match(runner, /scope-shared/);
   assert.match(runner, /optional transient alert/);
   assert.match(runner, /offline-replay:after-network-off/);
+  assert.match(runner, /if \(ok && !setApiReverse\(driver\.device, false\)\)/);
   assert.match(runner, /authenticated-ui-probe-/);
   assert.match(runner, /booking-form:initial-probe/);
   assert.match(runner, /driver\.bookingJumpAvailable = Boolean\(bookingJump\)/);

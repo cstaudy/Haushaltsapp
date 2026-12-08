@@ -447,3 +447,18 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
   iOS und manuelle Screenreader-Abnahme bleiben unter Windows `NOT_RUN`.
 - **ABGRENZUNG:** Ausschließlich synthetische Browserdaten; keine produktive
   Veröffentlichung, Signierung, Cloud-Aktivierung oder echte Finanzdaten.
+
+## Aktueller Native-Offline-Harness-Nachtrag 08.12.2026
+
+- **FIX:** Der test-only Native-Runner trennt das Loopback-Backend erst vor
+  dem Speichern der Offline-Buchung. Die einzelne ADB-Texteingabe ist synchron
+  timeout-begrenzt; ein Timeout wird nur bei einem frisch bestaetigten neuen
+  Feldwert recoverbar, sonst fail-closed.
+- **NACHWEIS:** Regression **1108/1108 PASS**, fokussierte Android-
+  Szenariotests **8/8 PASS**, Syntaxpruefung und Diff-Check PASS. Drei
+  gezielte `offline-replay`-Versuche blieben an variablen AVD-/ADB-
+  Accessibility-Stellen **NOT_RUN**; kein nativer Offline-PASS wird daraus
+  abgeleitet.
+- **SICHERHEIT:** Nur synthetisch, loopback-only und test-only; kein Wipe,
+  keine automatische Loeschung, kein Secret-Transport und keine produktive
+  Cloud-Aktivierung.
