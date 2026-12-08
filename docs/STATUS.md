@@ -323,3 +323,13 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
   Allowlist und Cache-Versionrotation.
 - **NACHWEIS:** Aktuelle Reports sind separat datiert; historische
   03.12.-Reports wurden nicht überschrieben. iOS bleibt `NOT_RUN`.
+
+## Aktueller Native-Session-/Offline-Nachtrag 08.12.2026
+
+- **PASS:** Isolierter Owner-Session-Flow **1/1** auf `emulator-5554` und
+  Member-Session-Flow **1/1** auf `emulator-5556`.
+- **NOT_RUN:** Offline-Replay erreicht Betrag, Beschreibung und Speichern,
+  bleibt beim anschliessenden nativen Dialog-/Viewport-Schritt variabel
+  `NOT_RUN`; kein vollständiger Offline-PASS wird abgeleitet.
+- **SICHERHEIT:** Loopback-only, synthetisch, `DB_PATH=:memory:`, keine
+  Löschung, kein Wipe, kein Secret-Transport. iOS bleibt `NOT_RUN`.

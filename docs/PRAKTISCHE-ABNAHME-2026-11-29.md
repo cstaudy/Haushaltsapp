@@ -425,6 +425,16 @@ Install-/Update-Test mit **3/3 PASS**. Die dated reports liegen separat unter
 `current-pwa-install-update-2026-12-07.json`; die historischen 03.12.-Berichte
 bleiben unverändert.
 
+## Aktueller Native-Runner-Nachtrag 08.12.2026
+
+Die isolierten Session-Flows bestehen aktuell mit **1/1 PASS** für Owner auf
+`emulator-5554` und **1/1 PASS** für Member auf `emulator-5556`. Der Runner
+verwendet ein frisches Loopback-Backend im Speicher und führt keinen Reset aus.
+Der Offline-Replay erreicht inzwischen beide Eingaben und den sichtbaren
+Speichern-Tap, bleibt danach wegen variabler AVD-/Accessibility-Reaktion
+`NOT_RUN`; ein vollständiger Speicher-/Synchronisations-PASS wird nicht
+behauptet.
+
 ## Aktueller Browser-/Accessibility-Nachtrag 07.12.2026
 
 Der reproduzierbare Browser-Praxislauf mit isoliertem Edge-Profil besteht mit

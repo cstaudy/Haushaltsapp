@@ -2250,3 +2250,22 @@ Aufteilungs- und Transferempfehlungen.
   `docs/ui-screenshots/current-pwa-install-update-2026-12-07.json`.
 - **ABGRENZUNG:** iOS-Installation und echte Apple-Hardware bleiben unter
   Windows `NOT_RUN`; keine produktive PWA- oder Cloud-Aktivierung.
+
+## Massgeblicher aktueller Nachtrag 08.12.2026 - Native Session-/Offline-Retry
+
+- **FIX:** Der test-only Native-Runner stabilisiert den authentifizierten
+  Bereich nach dem Login, bevorzugt sichtbare Eingabefelder, begrenzt die
+  Formular- und Scrollsuche und wartet native Bestätigungsdialoge ohne lange
+  Scrollsuche. Diese Änderungen betreffen keine Fachlogik und keinen
+  produktiven Pfad.
+- **NACHWEIS:** `owner-session` und `member-session` bestehen aktuell jeweils
+  mit **1/1 PASS** auf `emulator-5554` bzw. `emulator-5556`. Beide AVDs melden
+  `device`; der Runner verwendet weiterhin ein frisches Loopback-Backend mit
+  `DB_PATH=:memory:`.
+- **NOT_RUN:** `offline-replay` erreicht Auswahl, Bereichssprung, Betrag,
+  Beschreibung und den sichtbaren Speichern-Tap; der anschliessende native
+  Dialog-/Viewport-Lauf bleibt wegen variabler AVD-/Accessibility-Reaktion
+  `NOT_RUN`. Daraus wird kein Offline-Replay-PASS abgeleitet.
+- **ABGRENZUNG:** Keine App-/AVD-Daten, Testobjekte oder Secrets wurden
+  gelöscht bzw. transportiert; iOS und echte Apple-Hardware bleiben unter
+  Windows `NOT_RUN`.

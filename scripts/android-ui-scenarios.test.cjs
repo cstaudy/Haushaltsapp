@@ -31,6 +31,9 @@ test('Native Runner führt beobachtete UI-Aktionen aus und wertet Gerätefehler 
   assert.match(runner, /input', 'text/);
   assert.match(runner, /async confirm/);
   assert.match(runner, /scrollBackOnce/);
+  assert.match(runner, /Aktualisieren-Selektor sichtbar/);
+  assert.match(runner, /let visible = await this\.find\(message\)/);
+  assert.match(runner, /index < 6/);
   assert.match(runner, /const phases = \[/);
   assert.match(runner, /NATIVE_UI_TIMEOUT_MS \|\| 60000/);
   assert.match(runner, /dismissExpiredSessionAlert/);
@@ -44,6 +47,10 @@ test('Native Runner führt beobachtete UI-Aktionen aus und wertet Gerätefehler 
   assert.match(runner, /assertAbsent/);
   assert.match(runner, /setApiReverse/);
   assert.match(runner, /shared-input-geschaeft-beschreibung/);
+  assert.match(runner, /let visibleNode = await this\.find\(selector\)/);
+  assert.match(runner, /attempt < 6/);
+  assert.match(runner, /booking-form:before-description-input/);
+  assert.match(runner, /assert-input/);
   assert.match(runner, /Scroll-Reset nach Haushaltsauswahl fehlgeschlagen/);
   assert.match(runner, /async function tapAfterFormScroll/);
   assert.match(runner, /async tapNode/);
@@ -57,12 +64,16 @@ test('Native Runner führt beobachtete UI-Aktionen aus und wertet Gerätefehler 
   assert.match(runner, /shared-action-gemeinsame-buchungen-oeffnen/);
   assert.match(runner, /optional transient alert/);
   assert.match(runner, /offline-replay:after-network-off/);
-  assert.match(runner, /Math\.max\(timeoutMs, 60000\)/);
+  assert.match(runner, /attempt < 14/);
   assert.doesNotMatch(runner, /shared-input-geschaft-beschreibung/);
   assert.match(runner, /shared-action-gemeinsame-konten-oeffnen/);
   assert.match(runner, /function inputValueMatches\(actual, expected\)/);
   assert.match(runner, /replace\(',', '\.'\)/);
   assert.match(runner, /find\('shared-action-daten-aktualisieren'\)/);
+  assert.match(runner, /session:login-tapped/);
+  assert.match(runner, /session:post-login-settled/);
+  assert.match(runner, /session:post-local-login-settled/);
+  assert.match(runner, /session:top-scroll-done/);
   assert.doesNotMatch(runner, /find\('Gemeinsamer Haushalt \(Test\)'\)\) \{/);
   assert.match(runner, /shell\(device, 'am', 'start', '-W', '-n'/);
   assert.match(runner, /async ensureActivityFocused\(\)/);

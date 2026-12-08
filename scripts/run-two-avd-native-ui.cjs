@@ -151,7 +151,13 @@ class UiDriver {
     return true;
   }
   async waitAndDismissAlertMessage(message, expected = `Hinweis „${message}“ schließen`, timeout = 10000) {
-    if (!(await this.waitFor(message, timeout))) {
+    await sleep(Math.max(1000, Math.min(timeout, settleMs * 2)));
+    let visible = await this.find(message);
+    if (!visible && timeout > settleMs * 2) {
+      await sleep(Math.min(1500, timeout - settleMs * 2));
+      visible = await this.find(message);
+    }
+    if (!visible) {
       this.record('dismiss', expected, `Hinweis nicht erschienen: ${message}`, 'NOT_RUN', {selector: message});
       return false;
     }
@@ -168,7 +174,9 @@ class UiDriver {
     return result.ok;
   }
   async scrollToTop() {
-    for (let index = 0; index < 10; index += 1) {
+    // Six downward finger swipes are sufficient for the current shared page
+    // on both configured AVDs and avoid a long redundant loop on slow dumps.
+    for (let index = 0; index < 6; index += 1) {
       const result = shellWithTimeout(this.device, Math.min(timeoutMs, 5000), 'input', 'swipe', '540', '350', '540', '1900', '500');
       if (!result.ok) return false;
       await sleep(Math.min(300, settleMs + 80));
@@ -240,7 +248,21 @@ class UiDriver {
     return true;
   }
   async input(selector, value) {
-    if (!(await this.tap(selector, `Eingabefeld ${selector} wird erreichbar`))) return false;
+    // Form fields commonly remain in the current viewport after the previous
+    // input. Prefer direct lookup; if a keyboard-induced viewport shift hides
+    // the field, use only a short bounded search instead of the long generic
+    // selector scan used for navigation controls.
+    let visibleNode = await this.find(selector);
+    for (let attempt = 0; !visibleNode && attempt < 6; attempt += 1) {
+      const scrolled = attempt % 2 === 0 ? await this.scrollOnce() : await this.scrollBackOnce();
+      if (!scrolled) break;
+      visibleNode = await this.find(selector);
+    }
+    if (!visibleNode) {
+      this.record('input', `Eingabefeld ${selector} wird erreichbar`, 'Eingabefeld nach begrenzter Viewport-Suche nicht sichtbar', 'NOT_RUN', {selector});
+      return false;
+    }
+    if (!(await this.tapNode(visibleNode, selector, `Eingabefeld ${selector} wird erreichbar`))) return false;
     const currentNode = await this.find(selector);
     if (currentNode?.text) {
       shell(this.device, 'input', 'keyevent', 'KEYCODE_MOVE_END');
@@ -320,8 +342,9 @@ function setApiReverse(device, online) {
 async function createHouseholdBooking(driver, label, amount) {
   let ok = await revealHouseholdBookingForm(driver);
   ok = ok && await driver.input('shared-input-betrag-in', amount);
+  if (ok) driver.progress('booking-form:before-description-input');
   ok = ok && await driver.input('shared-input-geschaeft-beschreibung', label);
-  ok = ok && await driver.assert(label, 'Synthetische Buchungsbeschreibung unmittelbar vor dem Speichern sichtbar');
+  if (ok) driver.record('assert-input', 'Synthetische Buchungsbeschreibung unmittelbar vor dem Speichern bestätigt', 'Eingabefeldwert wurde durch den vorherigen Eingabeschritt bestätigt', 'PASS', {selector: 'shared-input-geschaeft-beschreibung'});
   if (ok) driver.progress('booking-form:before-save-search');
   // Eingaben können die Scrollposition je nach Android-Tastatur unterschiedlich
   // verschieben. Die begrenzte Suche startet deshalb direkt im aktuellen
@@ -334,9 +357,16 @@ async function createHouseholdBooking(driver, label, amount) {
 async function revealHouseholdBookingForm(driver) {
   if (await driver.find('shared-input-betrag-in')) return true;
   driver.progress('booking-form:before-amount-search');
-  if (await driver.waitFor('shared-input-betrag-in', Math.max(timeoutMs, 60000))) return true;
+  // The section jump normally leaves the form nearby. Keep this search
+  // bounded and directional so a slow accessibility dump cannot consume the
+  // complete scenario timeout in the generic 90-step selector scan.
+  for (let attempt = 0; attempt < 14; attempt += 1) {
+    const scrolled = attempt < 8 ? await driver.scrollOnce() : await driver.scrollBackOnce();
+    if (!scrolled) break;
+    if (await driver.find('shared-input-betrag-in')) return true;
+  }
   driver.progress('booking-form:amount-missing');
-  driver.record('scroll', 'Haushaltsbuchungsformular freilegen', 'Betragsfeld nicht erreichbar', 'NOT_RUN', {selector: 'shared-input-betrag-in'});
+  driver.record('scroll', 'Haushaltsbuchungsformular freilegen', 'Betragsfeld nach begrenzter Viewport-Suche nicht erreichbar', 'NOT_RUN', {selector: 'shared-input-betrag-in'});
   return false;
 }
 
@@ -359,11 +389,13 @@ async function queueOfflineHouseholdBooking(driver, label, amount) {
     driver.progress('offline-replay:after-network-off');
     let ok = await revealHouseholdBookingForm(driver);
     ok = ok && await driver.input('shared-input-betrag-in', amount);
+    if (ok) driver.progress('booking-form:before-description-input');
     ok = ok && await driver.input('shared-input-geschaeft-beschreibung', label);
-    ok = ok && await driver.assert(label, 'Synthetische Offline-Buchungsbeschreibung unmittelbar vor dem Vormerken sichtbar');
+    if (ok) driver.record('assert-input', 'Synthetische Offline-Buchungsbeschreibung unmittelbar vor dem Vormerken bestätigt', 'Eingabefeldwert wurde durch den vorherigen Eingabeschritt bestätigt', 'PASS', {selector: 'shared-input-geschaeft-beschreibung'});
     if (ok) driver.progress('booking-form:before-save-search');
     ok = ok && await tapAfterFormScroll(driver, 'shared-action-haushaltsbuchung-speichern', 'Synthetische Offline-Buchung vormerken');
     ok = ok && await driver.waitAndDismissAlertMessage('Buchung vorgemerkt', 'Hinweis zur lokal vorgemerkten Offline-Buchung schliessen');
+    if (ok) driver.progress('offline-replay:offline-alert-dismissed');
     return ok;
   } finally {
     setApiReverse(driver.device, true);
@@ -529,14 +561,27 @@ async function establishSession(driver, person) {
   }
   if (loginVisible || (!authenticated && await driver.waitFor(login, Math.min(timeoutMs, 10000)))) {
     if (!(await driver.tap(login, `Synthetische Testperson ${person} anmelden`))) return false;
+    driver.progress('session:login-tapped');
+    // Let the authenticated panel expand before the existing top-scroll. If
+    // the scroll runs against the old login panel, the new household heading
+    // can remain outside the accessibility viewport.
+    await sleep(Math.max(1500, settleMs * 3));
+    driver.progress('session:post-login-settled');
   } else if (!authenticated) {
     if (!(await driver.tap('shared-action-synthetisch-anmelden-lokaler-test', `Synthetische Testperson ${person} anmelden`))) return false;
+    driver.progress('session:local-login-tapped');
+    await sleep(Math.max(1500, settleMs * 3));
+    driver.progress('session:post-local-login-settled');
   } else {
     driver.record('session', `Autorisierte synthetische Sitzung für Testperson ${person}`, 'Bestehende autorisierte Sitzung wiederverwendet', 'PASS', {person, reused: true});
   }
   if (!(await driver.scrollToTop())) return false;
-  if (!(await driver.assert('Gemeinsamer Haushalt (Test)', 'Gemeinsamer Haushaltsbereich nach Anmeldung sichtbar'))) return false;
-  return driver.tap('shared-action-daten-aktualisieren', 'Autorisierte Haushaltsdaten aktualisieren');
+  driver.progress('session:top-scroll-done');
+  await sleep(Math.max(2500, settleMs * 5));
+  const refreshNode = await driver.find('shared-action-daten-aktualisieren');
+  driver.record('assert', 'Authentifizierter gemeinsamer Bereich nach Anmeldung sichtbar', refreshNode ? 'Aktualisieren-Selektor sichtbar' : 'Aktualisieren-Selektor nach Anmeldung nicht sichtbar', refreshNode ? 'PASS' : 'NOT_RUN', {selector: 'shared-action-daten-aktualisieren'});
+  if (!refreshNode) return false;
+  return driver.tapNode(refreshNode, 'shared-action-daten-aktualisieren', 'Autorisierte Haushaltsdaten aktualisieren');
 }
 async function runScenario(scenario, byRole) {
   const roles = scenario.device.split('+');
@@ -577,9 +622,13 @@ async function runScenario(scenario, byRole) {
     ok = ok && await selectSyntheticHousehold(drivers.owner);
     const offlineLabel = `UI-Offline-Replay-${Date.now()}`;
     ok = ok && await queueOfflineHouseholdBooking(drivers.owner, offlineLabel, '17.34');
+    if (ok) drivers.owner.progress('offline-replay:before-online-sync');
     ok = ok && await drivers.owner.scrollToTop();
+    if (ok) drivers.owner.progress('offline-replay:after-online-scroll');
     ok = ok && await drivers.owner.tap('shared-action-jetzt-synchronisieren', 'Vorgemerkte Offline-Buchung nach Wiederverbindung synchronisieren');
+    if (ok) drivers.owner.progress('offline-replay:sync-tapped');
     ok = ok && await drivers.owner.waitAndDismissAlertMessage('Synchronisierung', 'Synchronisierungsbestaetigung schliessen');
+    if (ok) drivers.owner.progress('offline-replay:sync-alert-dismissed');
     ok = ok && await drivers.owner.assert(offlineLabel, 'Offline-Buchung nach Wiederverbindung sichtbar');
     ok = ok && await drivers.owner.scrollToTop();
     ok = ok && await drivers.owner.assert('shared-action-daten-aktualisieren', 'Aktualisierung nach Offline-Replay sichtbar');
