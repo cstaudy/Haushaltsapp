@@ -2608,3 +2608,18 @@ Aufteilungs- und Transferempfehlungen.
   **PASS**. Dies ist ein Debug-Artefakt; geschuetzte Release-Signierung,
   iOS/Apple-Hardware und der vollstaendige sichtbare Zwei-AVD-Lauf bleiben
   **NOT_RUN** bzw. offen.
+
+## Massgeblicher aktueller Nachtrag 08.12.2026 - PWA-/UX-Artefaktbindung
+
+- **PASS:** Expo-Webexport, Galerie, Accessibility-Bericht und APK-Nachweis
+  sind auf den Quellstand `c17d138` bezogen. PWA-Build-Version:
+  `be259d6e8f1572bf`; Galerie: **52/52 PASS** mit 23 Desktop-Routen in
+  Hell/Dunkel und sechs mobilen Webansichten; Accessibility: **614 Controls**,
+  0 unbenannt, 0 Fokusfehler, 0 Browserfehler.
+- **PASS:** Das PWA-Artefakt ist mit 10 gehashten Allowlist-Dateien belegt.
+  Installations-/Update-Smoke-Test **3/3 PASS** und Zwei-Tab-/Storage-Test
+  **4/4 PASS** sind mit synthetischen Fixtures und demselben Quellstand
+  dokumentiert.
+- **ABGRENZUNG:** Die sechs mobilen Aufnahmen ersetzen keine iOS-Ausführung.
+  iOS/Apple-Hardware, manuelle Screenreader-Abnahme und der sichtbare
+  vollständige Zwei-AVD-Funktionslauf bleiben **NOT_RUN** bzw. offen.

@@ -1,8 +1,8 @@
 {
   "schema": "haushaltsapp.current-pwa-storage.v1",
-  "generatedAt": "2026-12-07T22:36:55.427Z",
+  "generatedAt": "2026-12-08T16:10:06.764Z",
   "source": "mobile/src/webDocumentStore.mjs actual browser module",
-  "commit": "45b9952",
+  "commit": "c17d138",
   "fixture": "synthetic-browser-documents-v1",
   "browser": "Microsoft Edge",
   "tabs": 2,

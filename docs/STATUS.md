@@ -628,3 +628,19 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
   und die zentrale Regression bestehen mit **1113/1113 PASS**. Der APK ist ein
   lokaler Debug-Build; Release-Signierung, iOS und der vollstaendige sichtbare
   Zwei-AVD-Funktionslauf bleiben wie zuvor offen bzw. **NOT_RUN**.
+
+## Aktueller PWA-/UX-Nachweis 08.12.2026 - Artefaktbindung
+
+- **PASS:** Der echte Expo-Webexport wurde am Quellstand `c17d138` mit
+  Build-Version `be259d6e8f1572bf` erzeugt. Galerie und Accessibility-Bericht
+  sind an denselben Quellstand gebunden: **52/52** synthetische Aufnahmen,
+  23 Routen in Hell/Dunkel, sechs mobile Webansichten, **614 Controls**, 0
+  unbenannt, 0 Fokusfehler und 0 Browserfehler.
+- **PASS:** Das PWA-Artefakt umfasst 10 gehashte Allowlist-Dateien. Der
+  Installations-/Update-Smoke-Test besteht mit **3/3 PASS**, der isolierte
+  Zwei-Tab-/Storage-Test mit **4/4 PASS**; beide Reports verwenden nur
+  synthetische Browserdaten und sind an `c17d138` gebunden.
+- **ABGRENZUNG:** Mobile Galerieaufnahmen sind keine iOS-Ausführung. iOS,
+  echte Apple-Hardware und manuelle Screenreader-Abnahme bleiben unter
+  Windows **NOT_RUN**; produktive Veröffentlichung und Cloud-Aktivierung
+  bleiben ausgeschlossen.

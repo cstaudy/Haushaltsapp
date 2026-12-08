@@ -1722,3 +1722,16 @@ Zwischenstände bleiben unverändert als Verlauf erhalten.
 - **OFFEN:** Das Artefakt ist nur ein lokaler Debug-Build. Release-Signierung,
   iOS/Apple-Hardware, manuelle Screenreader-Abnahme und der vollstaendige
   sichtbare Zwei-AVD-Funktionslauf bleiben **NOT_RUN** bzw. offen.
+
+## Aktueller PWA-/UX-Artefaktnachtrag 08.12.2026
+
+- **UMGESETZT:** Expo-Webexport, Galerie, Accessibility-Audit und PWA-
+  Artefaktmanifest wurden auf Quellstand `c17d138` neu gebunden. Build-Version
+  ist `be259d6e8f1572bf`; die Galerie umfasst 52/52 synthetische Aufnahmen.
+- **VERIFIKATION:** 23 Routen, 614 Controls, 0 unbenannte Controls, 0
+  Fokusfehler und 0 Browserfehler. Installations-/Update-Test **3/3 PASS**,
+  Zwei-Tab-/Storage-Test **4/4 PASS**, PWA-Artefakt mit 10 gehashten
+  Allowlist-Dateien.
+- **OFFEN:** Mobile Web ist kein iOS-Gerätetest. iOS/Apple-Hardware,
+  manuelle Screenreader-Abnahme und der vollständige sichtbare Zwei-AVD-
+  Funktionslauf bleiben **NOT_RUN** bzw. offen.

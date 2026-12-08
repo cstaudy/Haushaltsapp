@@ -85,3 +85,20 @@ Katalogzeilen umetikettiert.
   keine iOS-Ausführung. Native iOS-/Apple-Hardware-, Kamera-, Audio- und
   manuelle Screenreader-Nachweise bleiben unter Windows **NOT_RUN**. Alle
   Aufnahmen verwenden ausschließlich synthetische Daten.
+
+## Massgeblicher aktueller Artefaktnachweis 08.12.2026
+
+Der historische `PREPARED`-Katalog bleibt unverändert. Der aktuelle echte
+Produktnachweis ist separat an Quellstand `c17d138` gebunden:
+
+- **PASS:** Galerie `current-complete-product-gallery-2026-12-08.*`:
+  **52/52**, 23 Desktop-Routen in Hell/Dunkel und sechs mobile Webansichten;
+  Fixture `synthetic-multimonth-household-v1`, 0 Dialoge und 0 Browserfehler.
+- **PASS:** Accessibility-Bericht: **614 Controls**, 0 unbenannt, 0
+  Fokusfehler, 0 Fehler. PWA-Build `be259d6e8f1572bf` und Artefaktmanifest
+  mit 10 gehashten Allowlist-Dateien.
+- **PASS:** Installations-/Update-Test **3/3 PASS** sowie Zwei-Tab-/Storage-
+  Test **4/4 PASS**, beide mit synthetischen Daten und dem gleichen Commit.
+- **ABGRENZUNG:** Mobile Webaufnahmen sind kein iOS-Gerätenachweis. iOS,
+  Apple-Hardware, manuelle Screenreader-Abnahme und vollständige native
+  Zwei-AVD-Funktionsabnahme bleiben **NOT_RUN** bzw. offen.

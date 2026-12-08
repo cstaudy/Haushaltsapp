@@ -261,3 +261,18 @@ Dateien und Build-Version `2d6a670dd444c482` dokumentiert.
 
 iOS nativ, reale Apple-Hardware und manuelle Screenreader-Abnahme bleiben unter
 Windows **NOT_RUN**; die Galerie verwendet ausschließlich synthetische Daten.
+
+## Aktueller Artefakt-/UX-Nachweis 08.12.2026
+
+Der aktuelle echte Expo-Webexport, die vollständige Produktgalerie und der
+Accessibility-Audit sind auf Quellstand `c17d138` gebunden. Der Export hat die
+Build-Version `be259d6e8f1572bf`; die Galerie umfasst 52/52 synthetische
+Aufnahmen über 23 Routen in Hell/Dunkel sowie sechs mobile Webansichten.
+Der Accessibility-Audit bestätigt 614 Controls, 0 unbenannte Controls, 0
+Fokusfehler und 0 Browserfehler. Installations-/Update-Smoke-Test und
+Zwei-Tab-/Storage-Test bestehen mit 3/3 bzw. 4/4.
+
+Die mobilen Bilder sind Browseransichten und kein iOS-Nachweis. iOS/Apple-
+Hardware, manuelle Screenreader-Abnahme und der vollständige sichtbare
+Zwei-AVD-Lauf bleiben unter Windows **NOT_RUN** bzw. offen. Alle Fixtures
+bleiben synthetisch.
