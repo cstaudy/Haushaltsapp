@@ -2575,3 +2575,15 @@ Aufteilungs- und Transferempfehlungen.
 - **ABGRENZUNG:** Die Fixture bleibt test-only und synthetisch. iOS, reale
   Apple-Hardware, manuelle Screenreader-/Audioabnahme und der vollstaendige
   native Zwei-AVD-Lauf bleiben **NOT_RUN**.
+
+## Massgeblicher aktueller Nachtrag 08.12.2026 - Native Section-Jump
+
+- **PASS:** Commit `4196cb3` begrenzt Layout-Retries im echten gemeinsamen
+  Bereich und richtet die test-only Konten-Navigation an der beobachteten
+  Android-Viewport-Richtung aus. Strukturtests **8/8 PASS**.
+- **GRENZNACHWEIS:** Regression **1113/1113 PASS**. Ein isolierter Lauf
+  erreichte die Kontoanlage und synthetischen Eingaben; der sichtbare
+  abschliessende Native-PASS bleibt wegen variabler ADB-/AVD-Reaktion
+  **NOT_RUN**. Kein Zwei-AVD-PASS wird daraus abgeleitet.
+- **PWA:** Export `be259d6e8f1572bf`, Galerie **52/52 PASS**, Accessibility
+  **614 Controls**, 0 unbenannt/0 Fokusfehler, PWA-Tests **4/4 PASS**.

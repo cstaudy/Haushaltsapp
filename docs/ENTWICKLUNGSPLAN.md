@@ -1691,3 +1691,17 @@ Zwischenstände bleiben unverändert als Verlauf erhalten.
 - **GRENZEN:** Nur synthetische lokale Fixture-Daten; keine automatische
   Buchung, keine produktive Cloud-Aktivierung. iOS und vollstaendige native
   Zwei-AVD-Szenarien bleiben **NOT_RUN**.
+
+## Aktueller Native-/PWA-Nachtrag 08.12.2026
+
+- **UMGESETZT:** Commit `4196cb3` wiederholt den gemeinsamen Section-Jump
+  begrenzt nach Layout-Erfassung; der isolierte Native-Runner sucht den
+  Kontenbereich in der beobachteten Richtung und bleibt bei unbestaetigten
+  Eingaben fail-closed.
+- **VERIFIKATION:** Strukturtests **8/8 PASS**, Regression **1113/1113 PASS**;
+  PWA-Build `be259d6e8f1572bf`, Galerie **52/52 PASS**, Accessibility **614
+  Controls** und PWA-Tests **4/4 PASS**.
+- **OFFEN:** Ein isolierter Lauf erreichte Kontoanlage und synthetische Felder,
+  aber der sichtbare native Abschluss bleibt wegen variabler ADB-/AVD-
+  Accessibility-Reaktion **NOT_RUN**. iOS und echte Apple-Hardware bleiben
+  ebenfalls **NOT_RUN**.

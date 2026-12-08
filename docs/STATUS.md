@@ -585,3 +585,25 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
 - **SICHERHEIT:** npm Audit **0 vulnerabilities**. iOS, echte Apple-Hardware,
   manuelle Screenreader-/Audioabnahme und vollstaendige native Zwei-AVD-
   Szenarien bleiben wie zuvor **NOT_RUN**.
+
+## Aktueller Native-Navigationsnachtrag 08.12.2026
+
+- **FIX:** Der gemeinsame Section-Jump wiederholt begrenzt den Layout-Scroll,
+  und der test-only Runner verwendet fuer den Kontenbereich gerichtete,
+  begrenzte Viewport-Suchen. Keine Eingabe oder Bestatigung wird implizit
+  akzeptiert.
+- **NACHWEIS:** Strukturtests **8/8 PASS**, Gesamtregression **1113/1113 PASS**.
+  Ein isolierter Lauf erreichte Login, Haushaltsauswahl, Kontoanlage, beide
+  synthetischen Kontofelder und den ersten Freigabestatus; der abschliessende
+  sichtbare Zwei-AVD-PASS bleibt wegen variabler ADB-/AVD-Timingzustande
+  **NOT_RUN**. Der juengste 120-Sekunden-Retry blieb bereits beim Scroll-Reset
+  **NOT_RUN**.
+- **ABGRENZUNG:** Frisches In-Memory-Backend, kein Wipe, kein `pm clear`, keine
+  Secrets und keine produktive Cloud-Aktivierung. iOS bleibt **NOT_RUN**.
+
+## Aktueller PWA-Nachtrag 08.12.2026 - Section-Jump-Commit
+
+- **PASS:** PWA-Build `be259d6e8f1572bf`; Galerie am Commit `4196cb3` mit
+  `synthetic-multimonth-household-v1`: **52/52 PASS**, 0 Dialoge, 0 Fehler.
+- **ACCESSIBILITY:** 23 Routen, **614 Controls**, 0 unbenannt, 0 Fokusfehler,
+  0 Browserfehler. Gezielte Galerie-/PWA-Tests **4/4 PASS**.
