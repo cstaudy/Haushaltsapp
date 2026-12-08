@@ -12,7 +12,7 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const dist = path.join(root, 'mobile', 'dist');
 const outputDir = path.join(root, 'docs', 'ui-screenshots');
-const galleryDate = '2026-12-03';
+const galleryDate = process.env.GALLERY_DATE || '2026-12-03';
 const edgeCandidates = [
   process.env.HAUSHALTSAPP_EDGE_PATH,
   'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',

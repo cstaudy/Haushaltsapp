@@ -2371,6 +2371,23 @@ Aufteilungs- und Transferempfehlungen.
   keine automatische Löschung, kein Secret-Transport und keine produktive
   Cloud-Aktivierung.
 
+## Massgeblicher aktueller Nachtrag 08.12.2026 - Aktuelle Produktgalerie und PWA-Artefakt
+
+- **NACHWEIS:** Die echte Expo-PWA wurde am Commit `4df9be4` mit der
+  synthetischen Fixture `synthetic-multimonth-household-v1` neu aufgenommen.
+  Die aktuelle Galerie besteht aus **52/52 PASS**: 46 Desktop-Aufnahmen über
+  23 Routen in Hell/Dunkel und sechs mobile Webansichten; 0 Dialoge und 0
+  Browser-/JavaScriptfehler.
+- **ACCESSIBILITY/ARTEFAKT:** Die 23-Routen-Prüfung besteht mit **612
+  Controls, 0 unbenannten Controls, 0 Fokusfehlern und 0 Fehlern**. Das
+  aktuelle PWA-Artefakt ist mit 10 Allowlist-Dateien und Build-Version
+  `2d6a670dd444c482` an `4df9be4` gebunden. Die maschinenlesbaren Nachweise
+  liegen in `docs/ui-screenshots/current-complete-product-gallery-2026-12-08.json`,
+  `current-complete-pwa-accessibility-audit-2026-12-08.json` und
+  `current-pwa-artifact-2026-12-08.json`.
+- **ABGRENZUNG:** iOS, echte Apple-Hardware und manuelle Screenreader-Abnahme
+  bleiben unter Windows **NOT_RUN**; ausschließlich synthetische Daten.
+
 ## Massgeblicher aktueller Nachtrag 08.12.2026 - Native Texteingabe mit hartem Timeout
 
 - **FIX:** Der test-only Native-Runner nutzt für die einzelne ADB-

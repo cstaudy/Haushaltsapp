@@ -433,3 +433,17 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
 - **SICHERHEIT:** Lokal synthetisch und loopback-only; kein Wipe, keine
   automatische Löschung, kein Secret-Transport und keine produktive
   Cloud-Aktivierung.
+
+## Aktueller visueller Produktnachweis 08.12.2026
+
+- **NACHWEIS:** Die echte Expo-PWA wurde am Commit `4df9be4` mit der
+  synthetischen Fixture `synthetic-multimonth-household-v1` neu aufgenommen.
+  Die aktuelle Galerie besteht aus **52/52 PASS**: 46 Desktop-Aufnahmen über
+  23 Routen in Hell/Dunkel und sechs mobile Webansichten; 0 Dialoge und 0
+  Browser-/JavaScriptfehler.
+- **ACCESSIBILITY:** 23/23 Routen, **612 Controls**, 0 unbenannte Controls,
+  0 Fokusfehler und 0 Browserfehler. Das PWA-Artefakt ist mit 10 Allowlist-
+  Dateien und Build-Version `2d6a670dd444c482` an denselben Commit gebunden.
+  iOS und manuelle Screenreader-Abnahme bleiben unter Windows `NOT_RUN`.
+- **ABGRENZUNG:** Ausschließlich synthetische Browserdaten; keine produktive
+  Veröffentlichung, Signierung, Cloud-Aktivierung oder echte Finanzdaten.

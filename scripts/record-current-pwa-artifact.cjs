@@ -8,7 +8,8 @@ const {execFileSync} = require('node:child_process');
 
 const root = path.resolve(__dirname, '..');
 const dist = path.join(root, 'mobile', 'dist');
-const output = path.join(root, 'docs', 'ui-screenshots', 'current-pwa-artifact-2026-12-03.json');
+const artifactDate = process.env.PWA_ARTIFACT_DATE || '2026-12-03';
+const output = path.join(root, 'docs', 'ui-screenshots', `current-pwa-artifact-${artifactDate}.json`);
 const read = file => fs.readFileSync(file, 'utf8');
 const safe = relative => {
   const resolved = path.resolve(dist, relative);

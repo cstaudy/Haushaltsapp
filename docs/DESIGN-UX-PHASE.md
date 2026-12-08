@@ -241,3 +241,23 @@ jetzt reproduzierbar selbst. Der Standard-APK bleibt ohne Testschalter. Die
 gezielten sichtbaren Nachweise bestehen fuer Owner und Member mit **2/2 PASS**
 und fuer Konto-Freigabe mit **1/1 PASS**. Die vollstaendige Suite und die
 fehlenden Hardware-/Screenreader-Flows bleiben davon getrennt offen.
+
+## Aktueller vollständiger Produkt-Galerienachweis 08.12.2026
+
+Die echte Expo-PWA wurde am geprüften Quellcommit `4df9be4` erneut mit der
+synthetischen Fixture `synthetic-multimonth-household-v1` aufgenommen. Der
+aktuelle Nachweis umfasst **52/52 PASS**: 46 Desktop-Aufnahmen über 23
+erreichbare Routen in Hell/Dunkel bei `1440x1100` sowie sechs repräsentative
+mobile Webansichten bei `390x844` im Hellmodus. Es gab 0 Dialoge und 0
+Browser-/JavaScriptfehler.
+
+Die aktuelle Galerie, Hashes und das Build-Manifest liegen unter
+`docs/ui-screenshots/current-complete-product-gallery-2026-12-08.html` bzw.
+`.json`. Die Accessibility-Prüfung deckt dieselben 23 Routen ab: **612
+Controls, 0 unbenannte Controls, 0 Fokusfehler, 0 Fehler**. Das aktuelle
+PWA-Artefakt ist unter
+`docs/ui-screenshots/current-pwa-artifact-2026-12-08.json` mit 10 Allowlist-
+Dateien und Build-Version `2d6a670dd444c482` dokumentiert.
+
+iOS nativ, reale Apple-Hardware und manuelle Screenreader-Abnahme bleiben unter
+Windows **NOT_RUN**; die Galerie verwendet ausschließlich synthetische Daten.

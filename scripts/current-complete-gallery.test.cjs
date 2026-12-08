@@ -7,7 +7,7 @@ const path = require('node:path');
 const test = require('node:test');
 
 const root = path.resolve(__dirname, '..');
-const manifestPath = path.join(root, 'docs', 'ui-screenshots', 'current-complete-product-gallery-2026-12-03.json');
+const manifestPath = path.join(root, 'docs', 'ui-screenshots', 'current-complete-product-gallery-2026-12-08.json');
 
 test('complete current product gallery is synthetic, complete and hash-consistent', () => {
   assert.ok(fs.existsSync(manifestPath), 'current complete gallery manifest fehlt');
