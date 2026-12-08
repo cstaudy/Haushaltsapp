@@ -154,6 +154,7 @@ test('shared household form does not reuse private-field selectors', () => {
   assert.match(shared, /testID="shared-action-haushaltsbuchung-speichern"/);
   assert.match(shared, /testID="shared-action-gemeinsame-buchungen-oeffnen"/);
   assert.match(shared, /onSectionLayout\('bookings'/);
+  assert.match(shared, /<Text style=\{S\.title\}>Haushaltsbuchungen<\/Text>[\s\S]*?<TextInput testID="shared-input-geschaeft-beschreibung" accessibilityLabel="Haushaltsbuchung: Geschäft oder Beschreibung" onLayout=\{event=>onSectionLayout\('bookings',event\)\}/);
   assert.match(shared, /testID="shared-action-private-bearbeiten"/);
   assert.match(shared, /testID="shared-action-bearbeiten"/);
   assert.match(shared, /testID="shared-input-bearbeitung-geschaeft-beschreibung"/);

@@ -2336,3 +2336,18 @@ Aufteilungs- und Transferempfehlungen.
   behauptet.
 - **ABGRENZUNG:** Keine Produktivfachlogik, kein Wipe, keine automatische
   Löschung, kein Secret-Transport und keine Cloud-Aktivierung wurden ergänzt.
+
+## Massgeblicher aktueller Nachtrag 08.12.2026 - Buchungsnavigation
+
+- **FIX:** Der sichtbare Sprung zu "Gemeinsame Buchungen" misst jetzt das
+  erste tatsächliche Beschreibungseingabefeld statt nur die Abschnittsüberschrift.
+  Dadurch bleibt der Formulareinstieg auch bei unterschiedlichen Android-
+  Viewports erreichbar; die Buchungsfachlogik wurde nicht verändert.
+- **NACHWEIS:** Die fokussierten Android-/Mobile-Strukturtests bestehen mit
+  **43/43 PASS**, die zentrale Regression mit **1107/1107 PASS**, der
+  isolierte Owner-Flow mit **1/1 PASS**, npm Audit mit **0 vulnerabilities**
+  und der Secret-Pattern-Scan mit **0 Hochrisiko-Treffern**. Der isolierte
+  `offline-replay` bleibt nach 180 Sekunden `NOT_RUN`; ein sichtbarer
+  Speicher-/Synchronisations-PASS wird nicht behauptet.
+- **ABGRENZUNG:** Nur synthetische, loopback-only Testpfade; kein Wipe, keine
+  automatische Löschung, kein Secret-Transport und keine Cloud-Aktivierung.

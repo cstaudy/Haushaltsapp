@@ -384,3 +384,17 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
   `NOT_RUN`; kein vollständiger Offline-PASS wird behauptet.
 - **SICHERHEIT:** Test-only, loopback-only und synthetisch; keine Datenlöschung,
   kein Wipe, kein Secret-Transport und keine produktive Cloud-Aktivierung.
+
+## Aktueller Produkt-Nachtrag 08.12.2026 - Buchungsnavigation
+
+- **FIX:** Der Sprung zu den gemeinsamen Buchungen misst jetzt das erste
+  Beschreibungseingabefeld statt der Überschrift. Der native Formulareinstieg
+  bleibt damit bei unterschiedlichen Android-Viewports erreichbar.
+- **NACHWEIS:** Fokussierte Android-/Mobile-Strukturtests **43/43 PASS**,
+  Regression **1107/1107 PASS**, isolierter Owner-Flow **1/1 PASS**, npm Audit
+  **0 vulnerabilities**, Secret-Pattern-Scan **0 Hochrisiko-Treffer**.
+  `offline-replay` bleibt nach 180 Sekunden `NOT_RUN`; kein vollständiger
+  Offline-Speicher-/Synchronisations-PASS wird behauptet.
+- **SICHERHEIT:** Nur lokale synthetische/loopback-only Testpfade; kein Wipe,
+  keine automatische Löschung, kein Secret-Transport und keine produktive
+  Cloud-Aktivierung.

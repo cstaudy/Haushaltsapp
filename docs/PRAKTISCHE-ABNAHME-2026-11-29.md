@@ -501,3 +501,21 @@ Formularsuche nach 180 Sekunden `NOT_RUN`. Das ist kein Offline-Replay-PASS.
 
 Die Änderung bleibt test-only, loopback-only und synthetisch; Daten, Wipes,
 Secrets und produktive Cloud-Pfade wurden nicht verändert.
+
+## Aktueller Produkt-Nachtrag 08.12.2026 - Buchungsnavigation
+
+Der Abschnittssprung zu den gemeinsamen Buchungen ist jetzt am ersten echten
+Beschreibungseingabefeld verankert und nicht mehr an der Abschnittsüberschrift.
+Damit landet die Navigation auf dem Formulareinstieg, auch wenn Android je
+nach AVD-Viewport unterschiedlich scrollt.
+
+Die fokussierten Android-/Mobile-Strukturtests bestehen mit **43/43 PASS**,
+die Regression mit **1107/1107 PASS**, der isolierte Owner-Flow mit **1/1
+PASS**, npm Audit mit **0 vulnerabilities** und der Secret-Pattern-Scan mit
+**0 Hochrisiko-Treffern**. Der isolierte `offline-replay` bleibt nach 180
+Sekunden wegen der variablen nativen Formularsuche **NOT_RUN**; daraus wird
+kein Offline-Replay-PASS abgeleitet.
+
+Die Produktänderung ist lokal und synthetisch verifiziert. Es gab keinen Wipe,
+keine automatische Löschung, keinen Secret-Transport und keine Aktivierung
+produktiver Cloud-Pfade.
