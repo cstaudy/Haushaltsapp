@@ -2358,8 +2358,8 @@ Aufteilungs- und Transferempfehlungen.
   liegende Buchungskarte und scrollt sofort. Idempotente mobile GET-Lesezugriffe
   wiederholen einen transienten Transportabbruch begrenzt; Mutationen bleiben
   single-shot. Der test-only Native-Runner verwendet gefundene Feldknoten
-  weiter, vermeidet redundante Accessibility-Dumps und behandelt langsame
-  Android-Texteingaben mit einem begrenzten Timeout.
+  weiter, liest Accessibility-Hierarchien synchron mit hartem Timeout und
+  beendet hängende asynchrone ADB-Kommandos über einen begrenzten Prozessbaum.
 - **NACHWEIS:** `node scripts/run-full-regression.cjs` besteht mit
   **1108/1108 PASS**, fokussierte Android-Szenariotests mit **8/8 PASS**,
   npm Audit mit **0 vulnerabilities**, Diff-Check und Secret-Pattern-Scan mit

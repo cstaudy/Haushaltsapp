@@ -529,8 +529,9 @@ transienten Transportabbruch; POST/PATCH/DELETE und Versionskonflikte werden
 nicht automatisch wiederholt.
 
 Der test-only Native-Runner vermeidet redundante UI-Dumps, reicht gefundene
-Feldknoten weiter und erlaubt langsamen Android-Texteingaben bis maximal 15
-Sekunden. Regression **1108/1108 PASS**, Android-Szenariotests **8/8 PASS**,
+Feldknoten weiter, liest Hierarchien synchron mit hartem Timeout und beendet
+hängende asynchrone ADB-Kommandos über einen begrenzten Prozessbaum. Regression
+**1108/1108 PASS**, Android-Szenariotests **8/8 PASS**,
 npm Audit **0 vulnerabilities** und Secret-Pattern-Scan **0 Hochrisiko-Treffer**
 sind grün. Der jüngste isolierte Offline-Lauf erreicht Betrag und Beschreibung,
 bleibt bei der nativen Wertbestätigung des Beschreibungsfelds **NOT_RUN**.

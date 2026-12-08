@@ -423,7 +423,8 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
   Karte und scrollt sofort. Mobile GET-Lesezugriffe haben einen begrenzten
   transienten Retry; Mutationen und Versionskonflikte bleiben single-shot.
   Der Native-Runner vermeidet redundante UI-Dumps, nutzt gefundene Feldknoten
-  weiter und begrenzt langsame Android-Texteingaben auf 15 Sekunden.
+  weiter, liest Hierarchien synchron mit hartem Timeout und beendet hängende
+  asynchrone ADB-Kommandos über einen begrenzten Prozessbaum.
 - **NACHWEIS:** Regression **1108/1108 PASS**, Android-Szenariotests **8/8
   PASS**, npm Audit **0 vulnerabilities**, Secret-Pattern-Scan **0
   Hochrisiko-Treffer**. Der jüngste isolierte Offline-Lauf erreicht Auswahl,

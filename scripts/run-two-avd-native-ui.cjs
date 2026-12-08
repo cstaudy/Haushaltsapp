@@ -2,7 +2,7 @@
 
 // Actual, non-destructive native UI runner for isolated synthetic two-user
 // scenarios. Device availability alone is never a PASS.
-const {execFile, execFileSync} = require('node:child_process');
+const {execFileSync, spawn} = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -29,26 +29,42 @@ function adb(device, args, options = {}) {
   }
 }
 function shell(device, command, ...args) { return adb(device, ['shell', command, ...args]); }
+function terminateAdbProcessTree(child) {
+  if (!child || !child.pid) return;
+  try { child.kill(); } catch (_) { /* already exited */ }
+  if (process.platform !== 'win32') return;
+  // Do not wait synchronously inside the ADB timeout callback. taskkill is
+  // itself a child process and can otherwise block the timer's continuation.
+  const killer = spawn('taskkill', ['/PID', String(child.pid), '/T', '/F'], {windowsHide: true, stdio: 'ignore'});
+  const killerTimer = setTimeout(() => {
+    try { killer.kill(); } catch (_) { /* already exited */ }
+  }, 3000);
+  killer.once('close', () => clearTimeout(killerTimer));
+  killer.once('error', () => clearTimeout(killerTimer));
+}
 function adbAsyncWithTimeout(device, args, timeout) {
   return new Promise(resolve => {
     let settled = false;
-    let timer;
+    let timer = null;
     const finish = result => {
       if (settled) return;
       settled = true;
-      clearTimeout(timer);
+      if (timer) clearTimeout(timer);
       resolve(result);
     };
-    const child = execFile('adb', ['-s', device, ...args], {
-      encoding: 'utf8', windowsHide: true,
-      maxBuffer: 1024 * 1024
-    }, (error, stdout, stderr) => {
-      const output = `${stdout || ''}${stderr || ''}`.trim();
-      finish({ok: !error, output: output || (error ? error.message : '')});
+    const child = spawn('adb', ['-s', device, ...args], {windowsHide: true});
+    let stdout = '';
+    let stderr = '';
+    child.stdout?.on('data', chunk => { stdout += String(chunk); });
+    child.stderr?.on('data', chunk => { stderr += String(chunk); });
+    child.once('error', error => finish({ok: false, output: error.message}));
+    child.once('close', (code, signal) => {
+      const output = `${stdout}${stderr}`.trim();
+      finish({ok: code === 0, output: output || (signal ? `adb beendet mit ${signal}` : `adb exit ${code}`)});
     });
     timer = setTimeout(() => {
-      child.kill('SIGKILL');
       finish({ok: false, output: `adb timeout after ${timeout} ms`});
+      terminateAdbProcessTree(child);
     }, timeout);
   });
 }
@@ -116,7 +132,10 @@ class UiDriver {
     return true;
   }
   async uiDump() {
-    const result = await adbAsyncWithTimeout(this.device, ['exec-out', 'uiautomator', 'dump', '--compressed', '/dev/tty'], Math.min(timeoutMs, 5000));
+    // On Windows the asynchronous adb wrapper can leave a uiautomator child
+    // unresolved even after its timer fires. Use the same synchronous,
+    // timeout-bound path as findSync so every hierarchy read is fail-closed.
+    const result = adb(this.device, ['exec-out', 'uiautomator', 'dump', '--compressed', '/dev/tty'], {timeout: Math.min(timeoutMs, 5000)});
     if (!result.ok) return {xml: '', error: result.output};
     const start = result.output.indexOf('<?xml');
     return {xml: start >= 0 ? result.output.slice(start) : result.output, error: null};
@@ -327,11 +346,7 @@ class UiDriver {
     // Android can take longer to route a second text command through the
     // focused native field after the decimal keyboard was dismissed. Keep the
     // timeout bounded, but allow this single idempotent test action up to 15s.
-    // On Windows an adb child can remain alive without resolving its async
-    // callback even after the bounded timer fires. Use the existing
-    // synchronous, timeout-bound wrapper for this single text command so a
-    // slow keyboard can only produce a deterministic NOT_RUN/FAIL result.
-    const result = adb(this.device, ['shell', 'input', 'text', expectedValue.replace(/ /g, '%s')], {timeout: Math.min(timeoutMs, 15000)});
+    const result = await shellAsyncWithTimeout(this.device, Math.min(timeoutMs, 15000), 'input', 'text', expectedValue.replace(/ /g, '%s'));
     this.progress(`input:text-done-${selector}-${result.ok ? 'ok' : 'failed'}`);
     await sleep(Math.min(1200, Math.max(1000, settleMs)));
     if (!result.ok) { this.record('input', `Synthetischen Wert in ${selector} eingeben`, result.output, 'FAIL', {selector, value: '[synthetisch]'}); return false; }
