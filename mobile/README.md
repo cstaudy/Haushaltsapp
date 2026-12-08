@@ -5,6 +5,39 @@ produktionsreif.** Die aktuelle Abnahme ist in
 `../docs/ABNAHMEMATRIX-7-PHASEN.md` und
 `../docs/PRAKTISCHE-ABNAHME-2026-12-01.md` dokumentiert.
 
+## Aktueller Stand 08.12.2026
+
+- Die echte Expo-/React-Native-App verwendet die fünf Bereiche `Start`,
+  `Finanzen`, `Erfassen`, `Planung` und `Mehr`. Die fachlichen Daten bleiben
+  lokal bzw. im ausdrücklich gekennzeichneten synthetischen Testhaushalt;
+  automatische Bankanbindung, produktiver Cloud-Betrieb und echte Finanzdaten
+  sind ausgeschlossen.
+- Die aktuelle echte Expo-PWA-Galerie umfasst **52/52 PASS**: 23 Routen in
+  Hell/Dunkel auf Desktop und sechs mobile Webansichten. Die vollständige
+  Browser-Accessibility-Prüfung umfasst **612 Controls**, 0 unbenannte
+  Controls, 0 Fokusfehler und 0 Browser-/JavaScriptfehler. Die maschinenlesbaren
+  Nachweise liegen unter `../docs/ui-screenshots/` und sind an die geprüfte
+  Produktquelle `4df9be4` gebunden.
+- `node scripts/run-full-regression.cjs` besteht aktuell mit **1108/1108
+  PASS**; der fokussierte Mobile-/Android-/Security-Block besteht mit
+  **56/56 PASS**. Der Mobile-Audit meldet **0 vulnerabilities**, der
+  Secret-Pattern-Scan **0 Hochrisiko-Treffer**.
+- Die Offline-Warteschlange bleibt konto- und haushaltsbezogen geschützt,
+  verarbeitet Mutationen single-shot und behält unbestätigte Aufträge bis zur
+  Serverbestätigung. Der aktuelle Native-Harness trennt das Loopback-Backend
+  erst unmittelbar vor dem Offline-Speichern und wertet ADB-/Accessibility-
+  Timeouts fail-closed aus.
+- **Nicht als erledigt gewertet:** Der sichtbare native `offline-replay`-
+  Speicher-/Synchronisationsfluss blieb in drei gezielten AVD-Versuchen
+  `NOT_RUN`; der vollständige sichtbare Zwei-AVD-Folgefluss bleibt offen.
+  iOS/Apple-Toolchain, echte Geräte, manuelle Screenreader-, Kamera- und
+  Audioabnahme bleiben unter Windows `NOT_RUN`.
+
+Die maßgebliche Detailmatrix und die aktuellen maschinenlesbaren Nachweise
+stehen in `../docs/ABNAHMEMATRIX-7-PHASEN.md`, `../docs/STATUS.md` und
+`../docs/ui-screenshots/`. Die folgenden Abschnitte behalten ihre historische
+Entwicklungsgeschichte und werden nicht als aktueller Status interpretiert.
+
 ## Historischer Stand 03.12.2026
 
 - Die echte Expo-/React-Native-App nutzt die fünf Bereiche `Start`,
