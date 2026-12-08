@@ -2431,3 +2431,18 @@ Aufteilungs- und Transferempfehlungen.
   keine App-/AVD-Daten, Testobjekte oder Secrets wurden geloescht bzw.
   transportiert. iOS, echte Apple-Hardware und manuelle Screenreader-
   Abnahme bleiben unter Windows **NOT_RUN**.
+
+## Massgeblicher aktueller Nachtrag 08.12.2026 - Backendvertrag und Browserpraxis
+
+- **NACHWEIS:** `node scripts/run-two-user-isolated-test.cjs` besteht mit
+  **11/11 PASS**. Der Lauf verwendet getrennte synthetische Sitzungen, ein
+  In-Memory-Backend und prüft Haushaltstrennung, Kontenfreigabe,
+  Synchronisierung, Idempotenz, Versionskonflikt, Kostenaufteilung,
+  Löschung, Rechteentzug, Einladung, Übertragung und Trennung.
+- **NACHWEIS:** `node scripts/browser-practical-test.cjs` besteht mit
+  **2/2 PASS**, ausgeführt über den vorhandenen isolierten lokalen
+  Playwright-Runner. Geprüft wurden Browserpreview/Persistenz sowie die
+  Public-Demo mit Finanzplanung, Budget, Sparziel, Dokumentimport und
+  Bestätigung. Dieser Lauf ersetzt keinen nativen iOS- oder Screenreader-Test.
+- **ABGRENZUNG:** Ausschließlich synthetische lokale Daten; keine produktive
+  Cloud-Aktivierung, kein Deployment und keine echte Finanzquelle.

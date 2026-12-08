@@ -462,3 +462,16 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
 - **SICHERHEIT:** Nur synthetisch, loopback-only und test-only; kein Wipe,
   keine automatische Loeschung, kein Secret-Transport und keine produktive
   Cloud-Aktivierung.
+
+## Aktueller Backend-/Browser-Nachweis 08.12.2026
+
+- **BACKEND:** Der isolierte Zwei-Nutzer-Vertrag besteht mit **11/11 PASS**
+  auf einem frischen In-Memory-Backend. Rollen, Haushaltstrennung,
+  Idempotenz, Konflikt, Löschung, Rechteentzug und Übertragung wurden
+  synthetisch geprüft.
+- **BROWSER:** Der praktische lokale Browserlauf besteht mit **2/2 PASS**
+  über den isolierten Playwright-Runner. Er deckt Browserpreview/Persistenz
+  sowie die Public-Demo ab; native iOS-, Screenreader- und Audioabnahmen sind
+  davon nicht umfasst.
+- **SICHERHEIT:** Keine produktive Cloud-Aktivierung, kein Deployment und
+  keine echten Finanzdaten.
