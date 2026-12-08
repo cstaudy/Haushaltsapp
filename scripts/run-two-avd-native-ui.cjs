@@ -508,6 +508,68 @@ async function tapAfterFormScroll(driver, selector, expected) {
   return false;
 }
 
+async function tapAfterShortUpSearch(driver, selector, expected, maxAttempts = 6) {
+  for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+    driver.progress(`up-search:${selector}-${attempt}`);
+    const node = await driver.find(selector);
+    if (node) return driver.tapNode(node, selector, expected);
+    if (attempt === maxAttempts - 1 || !(await driver.scrollBackOnce())) break;
+  }
+  driver.progress(`up-search:${selector}-missing`);
+  driver.record('tap', expected, `Selektor nach begrenzter Aufwaertssuche nicht gefunden: ${selector}`, 'NOT_RUN', {selector});
+  return false;
+}
+
+async function assertAfterShortUpSearch(driver, selector, expected, maxAttempts = 6) {
+  const settleDeadline = Date.now() + Math.min(timeoutMs, 8000);
+  while (Date.now() < settleDeadline) {
+    driver.progress(`up-assert:settle-${selector}`);
+    const node = await driver.find(selector);
+    if (node) {
+      driver.record('assert', expected, 'Zustand sichtbar', 'PASS', {selector});
+      return true;
+    }
+    await sleep(500);
+  }
+  for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+    driver.progress(`up-assert:${selector}-${attempt}`);
+    const node = await driver.find(selector);
+    if (node) {
+      driver.record('assert', expected, 'Zustand sichtbar', 'PASS', {selector});
+      return true;
+    }
+    if (attempt === maxAttempts - 1 || !(await driver.scrollBackOnce())) break;
+  }
+  driver.progress(`up-assert:${selector}-missing`);
+  driver.record('assert', expected, `Selektor nach begrenzter Aufwaertssuche nicht sichtbar: ${selector}`, 'NOT_RUN', {selector});
+  return false;
+}
+
+async function assertAfterShortDownSearch(driver, selector, expected, maxAttempts = 8) {
+  const settleDeadline = Date.now() + Math.min(timeoutMs, 8000);
+  while (Date.now() < settleDeadline) {
+    driver.progress(`down-assert:settle-${selector}`);
+    const node = await driver.find(selector);
+    if (node) {
+      driver.record('assert', expected, 'Zustand sichtbar', 'PASS', {selector});
+      return true;
+    }
+    await sleep(500);
+  }
+  for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+    driver.progress(`down-assert:${selector}-${attempt}`);
+    const node = await driver.find(selector);
+    if (node) {
+      driver.record('assert', expected, 'Zustand sichtbar', 'PASS', {selector});
+      return true;
+    }
+    if (attempt === maxAttempts - 1 || !(await driver.scrollOnce())) break;
+  }
+  driver.progress(`down-assert:${selector}-missing`);
+  driver.record('assert', expected, `Selektor nach begrenzter Abwaertssuche nicht sichtbar: ${selector}`, 'NOT_RUN', {selector});
+  return false;
+}
+
 async function queueOfflineHouseholdBooking(driver, label, amount) {
   try {
     // Let the product finish its online household/form navigation first. The
@@ -767,15 +829,15 @@ async function runScenario(scenario, byRole) {
     // selectSyntheticHousehold already performs the bounded scroll reset and
     // returns with the shared section ready. A second full accessibility walk
     // can deadlock on slower AVDs before the account selector is reached.
-    ok = ok && await drivers.owner.tap('shared-action-gemeinsame-konten-oeffnen', 'Gemeinsame Konten gezielt öffnen');
-    ok = ok && await drivers.owner.assert('shared-account-create', 'Kontoanlage im gemeinsamen Bereich sichtbar');
+    ok = ok && await tapAfterShortUpSearch(drivers.owner, 'shared-action-gemeinsame-konten-oeffnen', 'Gemeinsame Konten gezielt öffnen');
+    ok = ok && await assertAfterShortDownSearch(drivers.owner, 'shared-account-create', 'Kontoanlage im gemeinsamen Bereich sichtbar');
     ok = ok && await drivers.owner.input('shared-account-input-kontoname', `UI-Testkonto-${Date.now()}`);
     ok = ok && await drivers.owner.input('shared-account-input-saldo-in-eur', '1234.56');
     ok = ok && await drivers.owner.tap('shared-account-visibility', 'Privates synthetisches Konto auf gemeinsam schalten');
     ok = ok && await drivers.owner.tap('shared-account-create', 'Synthetisches Konto speichern');
     ok = ok && await drivers.owner.assert('Privat machen', 'Freigabestatus gemeinsam sichtbar');
-    ok = ok && await drivers.owner.tap('Privat machen', 'Synthetisches Konto wieder auf privat schalten');
-    ok = ok && await drivers.owner.assert('Für Haushalt freigeben', 'Freigabestatus privat sichtbar');
+    ok = ok && await tapAfterShortUpSearch(drivers.owner, 'Privat machen', 'Synthetisches Konto wieder auf privat schalten');
+    ok = ok && await assertAfterShortUpSearch(drivers.owner, 'Für Haushalt freigeben', 'Freigabestatus privat sichtbar');
   } else if (scenario.id === 'concurrent-conflict') {
     ok = await establishSession(drivers.owner, 1) && await establishSession(drivers.member, 2);
     ok = ok && await selectSyntheticHousehold(drivers.owner) && await selectSyntheticHousehold(drivers.member);

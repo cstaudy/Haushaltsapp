@@ -135,6 +135,8 @@ test('synthetic shared login waits for persisted-session restoration', () => {
   assert.match(sharedHouseholds, /shared-action-gemeinsame-konten-oeffnen/);
   assert.match(app, /onJumpToSection/);
   assert.match(app, /scrollTo\(\{y:Math\.max\(0,y-24\),animated:false\}\)/);
+  assert.match(app, /setTimeout\(jump,180\)/);
+  assert.match(app, /attempts<10/);
 });
 
 test('shared finance resets the selected payer when the authenticated user changes', () => {

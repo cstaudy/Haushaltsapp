@@ -95,6 +95,9 @@ test('Native Runner führt beobachtete UI-Aktionen aus und wertet Gerätefehler 
   assert.match(runner, /attempt < 16/);
   assert.doesNotMatch(runner, /shared-input-geschaft-beschreibung/);
   assert.match(runner, /shared-action-gemeinsame-konten-oeffnen/);
+  assert.match(runner, /tapAfterShortUpSearch\(drivers\.owner, 'shared-action-gemeinsame-konten-oeffnen'/);
+  assert.match(runner, /assertAfterShortDownSearch\(drivers\.owner, 'shared-account-create'/);
+  assert.match(runner, /assertAfterShortUpSearch\(drivers\.owner, 'F\u00fcr Haushalt freigeben'/);
   assert.match(runner, /function inputValueMatches\(actual, expected\)/);
   assert.match(runner, /replace\(',', '\.'\)/);
   assert.match(runner, /attempt < 3 && \(!node \|\| !inputValueMatches\(node\.text, expectedValue\)\)/);
