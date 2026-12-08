@@ -475,3 +475,17 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
   davon nicht umfasst.
 - **SICHERHEIT:** Keine produktive Cloud-Aktivierung, kein Deployment und
   keine echten Finanzdaten.
+
+## Aktueller Offline-Outbox-Nachweis 08.12.2026
+
+- **FIX:** Geschützte Offline-Aufträge werden vor Receipt-Abfrage und Replay
+  typbezogen strukturell geprüft. Ungültige Änderungsziele, Versionen,
+  Beträge, Datumswerte, Sichtbarkeiten und Textgrenzen bleiben erhalten und
+  lösen keinen fehlerhaften Mutationsaufruf aus.
+- **NACHWEIS:** Outbox-/Konflikttest **29/29 PASS**, fokussierte Tests
+  **85/85 PASS**, Gesamtregression **1109/1109 PASS**; npm Audit **0
+  vulnerabilities**, Diff-Check PASS und Secret-Pattern-Scan **0
+  Hochrisiko-Treffer**.
+- **GRENZE:** Der sichtbare native `offline-replay` bleibt **NOT_RUN** wegen
+  variabler AVD-/ADB-Accessibility-Reaktion. iOS und manuelle
+  Screenreader-Abnahme bleiben unter Windows **NOT_RUN**.

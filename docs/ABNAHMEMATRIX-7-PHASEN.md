@@ -2446,3 +2446,24 @@ Aufteilungs- und Transferempfehlungen.
   Bestätigung. Dieser Lauf ersetzt keinen nativen iOS- oder Screenreader-Test.
 - **ABGRENZUNG:** Ausschließlich synthetische lokale Daten; keine produktive
   Cloud-Aktivierung, kein Deployment und keine echte Finanzquelle.
+
+## Massgeblicher aktueller Nachtrag 08.12.2026 - Fail-closed Offline-Auftragsstruktur
+
+- **FIX:** `mobile/src/pendingSync.js` prüft geschützte Offline-Aufträge vor
+  Receipt-Abfrage und Replay jetzt strukturell nach Vorgangstyp. Ungültige
+  Änderungsziele, Versionen, Beträge, Datumswerte, Sichtbarkeiten und
+  Textgrenzen bleiben lokal erhalten und erzeugen keinen fehlerhaften
+  Mutationsaufruf. Die bestehende Kompatibilität mit alten
+  Entwicklungseinträgen bleibt erhalten; der Server bleibt für erforderliche
+  Erstellungsfelder autoritativ.
+- **NACHWEIS:** Der dedizierte Outbox-/Konflikttest besteht mit **29/29 PASS**;
+  die fokussierte Regression besteht mit **85/85 PASS**, die zentrale
+  Regression mit **1109/1109 PASS** (Root CJS 675/675, Root ESM 12/12,
+  Mobile CJS 37/37, Mobile ESM 299/299, Backend 86/86). npm Audit meldet
+  **0 vulnerabilities**, Diff-Check und Secret-Pattern-Scan sind PASS mit
+  **0 Hochrisiko-Treffern**.
+- **ABGRENZUNG:** Dieser Nachweis ersetzt keinen vollständigen sichtbaren
+  nativen Offline-/Synchronisationslauf. Der isolierte Android-
+  `offline-replay` bleibt wegen variabler AVD-/ADB-Accessibility-Reaktion
+  **NOT_RUN**; iOS, echte Apple-Hardware und manuelle Screenreader-Abnahme
+  bleiben unter Windows **NOT_RUN**.
