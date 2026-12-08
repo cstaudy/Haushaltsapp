@@ -77,5 +77,7 @@ test('Android native build plugin embeds debug JS and supports the short CMake a
   assert.match(patched, /HAUSHALTSAPP_PHYSICAL_ROOT/);
   assert.match(patched, /HAUSHALTSAPP_SHORT_NODE_MODULES_ROOT/);
   assert.match(patched, /generateAutolinkingNewArchitectureFiles/);
+  assert.match(patched, /outputs\.upToDateWhen \{ false \}/);
+  assert.match(patched, /replaceAll\('\/\+\$'/);
   assert.equal(patchAndroidNativeBuildGradle(patched), patched, 'native build plugin must be idempotent');
 });
