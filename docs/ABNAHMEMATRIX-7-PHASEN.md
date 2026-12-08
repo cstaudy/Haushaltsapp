@@ -2507,3 +2507,21 @@ Aufteilungs- und Transferempfehlungen.
 - **ABGRENZUNG:** Keine Bankanbindung, kein automatisches Buchen und keine
   produktive Cloud-Aktivierung. Native AVD-Vollszenarien, iOS, reale Apple-
   Hardware und manuelle Screenreader-Abnahme bleiben **NOT_RUN**.
+
+## Massgeblicher aktueller Nachtrag 08.12.2026 - Commitgebundene Produktgalerie
+
+- **PASS:** Die echte Expo-PWA wurde nach dem aktuellen Quellstand mit
+  Build-Version `9aa406f83f83147a` exportiert. Die Galerie verwendet Commit
+  `5de412a` und ausschliesslich `synthetic-multimonth-household-v1`.
+- **PASS:** Die aktuelle Produktgalerie umfasst **52/52 PASS** ohne Dialoge
+  oder Browser-/JavaScriptfehler. Sie deckt 23 Desktop-Routen in Hell/Dunkel
+  sowie sechs mobile Webansichten ab.
+- **PASS:** Der Accessibility-Audit umfasst **614 Controls**, 0 unbenannte
+  Controls, 0 Fokusfehler und 0 Browserfehler auf allen 23 Routen bei
+  `390x844`.
+- **NACHWEIS:** `docs/ui-screenshots/current-complete-product-gallery-2026-12-08.html`
+  und `.json` sowie `current-complete-pwa-accessibility-audit-2026-12-08.json`
+  sind hashgeprueft und an den aktuellen Commit gebunden.
+- **ABGRENZUNG:** Dies ersetzt keine echte iOS-/Screenreader-/Android-
+  Native-Abnahme. iOS und manuelle Screenreader bleiben unter Windows
+  **NOT_RUN**; produktive Aktivierung und Deployment bleiben ausgeschlossen.

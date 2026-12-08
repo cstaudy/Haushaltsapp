@@ -1629,3 +1629,21 @@ Zwischenstände bleiben unverändert als Verlauf erhalten.
 - Das frische loopback-only In-Memory-Backend und alle sichtbaren Schritte von
   Anmeldung ueber konkurrierende Edits bis Konfliktdialog und Serververgleich
   wurden beobachtet. Der vollstaendige 8-Szenarien-Lauf bleibt offen.
+
+## Massgeblicher aktueller Nachtrag 08.12.2026 - Galerie und PWA-Accessibility
+
+- **PASS:** Die echte Expo-PWA wurde nach dem Planungs-Update erneut exportiert;
+  Build-Version `9aa406f83f83147a`.
+- **PASS:** Die commitgebundene Produktgalerie `current-complete-product-gallery-2026-12-08`
+  wurde mit Commit `5de412a`, der synthetischen Fixture
+  `synthetic-multimonth-household-v1` und Microsoft Edge neu aufgenommen:
+  **52/52 PASS**, 0 Dialoge und 0 Browser-/JavaScriptfehler.
+- **PASS:** Der Accessibility-Bericht prueft dieselben 23 Routen bei
+  `390x844`: **614 Controls**, 0 unbenannte Controls, 0 Fokusfehler und 0
+  Browserfehler. iOS bleibt korrekt `NOT_RUN`.
+- **NACHWEIS:** Galerie, Hashes und Audit liegen unter
+  `docs/ui-screenshots/current-complete-product-gallery-2026-12-08.*` bzw.
+  `current-complete-pwa-accessibility-audit-2026-12-08.json`; die gezielten
+  Galerie-/PWA-Tests bestehen **4/4 PASS**.
+- **ABGRENZUNG:** Ausschliesslich synthetische Browserdaten; keine echte
+  iOS-/Screenreader-/Android-Native-Abnahme und keine Produktivaktivierung.
