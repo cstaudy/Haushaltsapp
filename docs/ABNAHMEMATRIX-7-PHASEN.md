@@ -2511,8 +2511,8 @@ Aufteilungs- und Transferempfehlungen.
 ## Massgeblicher aktueller Nachtrag 08.12.2026 - Commitgebundene Produktgalerie
 
 - **PASS:** Die echte Expo-PWA wurde nach dem aktuellen Quellstand mit
-  Build-Version `9aa406f83f83147a` exportiert. Die Galerie verwendet Commit
-  `5de412a` und ausschliesslich `synthetic-multimonth-household-v1`.
+  Build-Version `4b03bac2236ada78` exportiert. Die Galerie verwendet Commit
+  `e3fa797` und ausschliesslich `synthetic-multimonth-household-v1`.
 - **PASS:** Die aktuelle Produktgalerie umfasst **52/52 PASS** ohne Dialoge
   oder Browser-/JavaScriptfehler. Sie deckt 23 Desktop-Routen in Hell/Dunkel
   sowie sechs mobile Webansichten ab.

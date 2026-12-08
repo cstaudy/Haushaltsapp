@@ -526,8 +526,8 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
   offene Zahlungen bleiben unvermischt.
 - **BACKUP:** Lokaler Cloud-Snapshot und Restore nehmen die neue Tabelle mit
   auf; bestehende Daten bleiben durch `CREATE TABLE IF NOT EXISTS` kompatibel.
-- **GALERIE:** Die echte Expo-PWA wurde mit Build `9aa406f83f83147a` und
-  Commit `5de412a` erneut aufgenommen: 52/52 PASS, 614 Controls,
+- **GALERIE:** Die echte Expo-PWA wurde mit Build `4b03bac2236ada78` und
+  Commit `e3fa797` erneut aufgenommen: 52/52 PASS, 614 Controls,
   0 unbenannte Controls, 0 Fokusfehler und 0 Browserfehler. Der iOS-/echte
   Screenreader-Nachweis bleibt **NOT_RUN**.
 - **NACHWEIS:** Fokussierte Tests **45/45 PASS**, zentrale Regression

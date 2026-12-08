@@ -1633,9 +1633,9 @@ Zwischenstände bleiben unverändert als Verlauf erhalten.
 ## Massgeblicher aktueller Nachtrag 08.12.2026 - Galerie und PWA-Accessibility
 
 - **PASS:** Die echte Expo-PWA wurde nach dem Planungs-Update erneut exportiert;
-  Build-Version `9aa406f83f83147a`.
+  Build-Version `4b03bac2236ada78`.
 - **PASS:** Die commitgebundene Produktgalerie `current-complete-product-gallery-2026-12-08`
-  wurde mit Commit `5de412a`, der synthetischen Fixture
+  wurde mit Commit `e3fa797`, der synthetischen Fixture
   `synthetic-multimonth-household-v1` und Microsoft Edge neu aufgenommen:
   **52/52 PASS**, 0 Dialoge und 0 Browser-/JavaScriptfehler.
 - **PASS:** Der Accessibility-Bericht prueft dieselben 23 Routen bei
