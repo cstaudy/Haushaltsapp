@@ -2298,3 +2298,21 @@ Aufteilungs- und Transferempfehlungen.
   `offline-replay`-Speicher-/Synchronisationsnachweis bleibt `NOT_RUN`.
 - **ABGRENZUNG:** Keine produktive Fachlogik, keine Cloud-Aktivierung und kein
   Daten-/Secret-Transport wurden geändert.
+
+## Massgeblicher aktueller Nachtrag 08.12.2026 - Native Harness-Kindprozesse
+
+- **FIX:** Der test-only Native-Runner begrenzt jetzt auch Taps, Texteingaben,
+  Tastaturaktionen und Bestätigungsdialoge mit harten ADB-Timeouts. Die
+  optionale Re-Authentifizierung sucht das Logout-Element nur noch in einem
+  begrenzten Zeitfenster; der isolierte Windows-Orchestrator beendet bei einem
+  Szenario-, Metro- oder Backend-Timeout den eigenen Prozessbaum.
+- **NACHWEIS:** `node scripts/run-full-regression.cjs` besteht mit
+  **1107/1107 PASS**, fokussierte Android-Strukturtests mit **8/8 PASS**,
+  Mobile-Audit mit **0 vulnerabilities**, `git diff --check` und der
+  Secret-Pattern-Scan mit **0 Hochrisiko-Treffern**. Ein erneuter isolierter
+  `offline-replay`-Lauf endet am definierten Szenario-Timeout mit `NOT_RUN`;
+  ein sichtbarer Speicher-/Synchronisations-PASS wird weiterhin nicht
+  behauptet.
+- **ABGRENZUNG:** Die Änderung betrifft ausschließlich den test-only Harness.
+  Keine App-/AVD-/Datenbankdaten wurden gelöscht, kein Wipe ausgeführt und
+  keine Secrets oder produktiven Cloud-Pfade verwendet.

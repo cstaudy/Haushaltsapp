@@ -353,3 +353,18 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
   `NOT_RUN`.
 - **SICHERHEIT:** Nur test-only, synthetisch und loopback-only; keine
   Produktivdaten, Löschung oder Secrets.
+
+## Aktueller Native-Harness-Nachtrag 08.12.2026 - Eingaben und Prozessbereinigung
+
+- **FIX:** Native Taps, Texteingaben, Tastaturaktionen und Bestätigungsdialoge
+  verwenden jetzt harte ADB-Timeouts. Die optionale Re-Authentifizierung ist
+  zeitlich begrenzt. Der isolierte Windows-Orchestrator beendet bei seinem
+  eigenen Szenario-/Server-Timeout den zugehörigen Prozessbaum.
+- **NACHWEIS:** Regression **1107/1107 PASS**, Android-Strukturtests **8/8
+  PASS**, Mobile-Audit **0 vulnerabilities**, Diff-Check PASS und
+  Secret-Pattern-Scan **0 Hochrisiko-Treffer**. `offline-replay` bleibt nach
+  dem definierten isolierten Timeout `NOT_RUN`; kein nativer Offline-PASS wird
+  daraus abgeleitet.
+- **SICHERHEIT:** Test-only, loopback-only, synthetisch; kein Wipe, keine
+  automatische Löschung, kein Secret-Transport und keine produktive
+  Cloud-Aktivierung.

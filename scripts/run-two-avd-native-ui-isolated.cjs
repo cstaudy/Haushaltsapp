@@ -18,6 +18,23 @@ const devices = [manifest.devices.owner, manifest.devices.member];
 
 function wait(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
 
+function terminateProcessTree(child) {
+  if (!child || child.exitCode !== null || !child.pid) return;
+  if (process.platform === 'win32') {
+    try {
+      execFileSync('taskkill', ['/PID', String(child.pid), '/T', '/F'], {
+        stdio: 'ignore',
+        windowsHide: true,
+        timeout: 5000
+      });
+    } catch (_) {
+      // The process may have exited between the timeout and taskkill.
+    }
+    return;
+  }
+  try { child.kill('SIGKILL'); } catch (_) { /* already exited */ }
+}
+
 async function fetchWithTimeout(url, timeoutMs = 1500) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -175,6 +192,7 @@ async function stopMetro(metro) {
     const timer = setTimeout(resolve, 3000);
     metro.once('close', () => { clearTimeout(timer); resolve(); });
   });
+  terminateProcessTree(metro);
 }
 
 function removeMetroReverse(device) {
@@ -191,6 +209,7 @@ async function stopBackend(server) {
       resolve();
     });
   });
+  terminateProcessTree(server);
 }
 
 function runScenario(id) {
@@ -216,7 +235,7 @@ function runScenario(id) {
       windowsHide: true
     });
     const timer = setTimeout(() => {
-      runner.kill();
+      terminateProcessTree(runner);
       const progress = output.join('').split(/\r?\n/).filter(line => line.includes('[native-ui-progress]')).slice(-12);
       finish({id, exitCode: null, result: {id, status: 'NOT_RUN', reason: `Native-UI-Runner Timeout nach ${scenarioTimeoutMs} ms`, steps: [], progress}});
     }, scenarioTimeoutMs);

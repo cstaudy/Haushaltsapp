@@ -144,7 +144,7 @@ class UiDriver {
       this.record('dismiss', 'Abgelaufenen synthetischen Sitzungshinweis schließen', 'Keine gültigen Grenzen für OK', 'FAIL', {selector: 'OK'});
       return false;
     }
-    const result = shell(this.device, 'input', 'tap', String(point.x), String(point.y));
+    const result = await shellAsyncWithTimeout(this.device, Math.min(timeoutMs, 5000), 'input', 'tap', String(point.x), String(point.y));
     await sleep(settleMs);
     if (!result.ok) {
       this.record('dismiss', 'Abgelaufenen synthetischen Sitzungshinweis schließen', result.output, 'FAIL', {selector: 'OK'});
@@ -165,7 +165,7 @@ class UiDriver {
       this.record('dismiss', expected, 'Keine gültigen Grenzen für OK', 'FAIL', {selector: 'OK'});
       return false;
     }
-    const result = shell(this.device, 'input', 'tap', String(point.x), String(point.y));
+    const result = await shellAsyncWithTimeout(this.device, Math.min(timeoutMs, 5000), 'input', 'tap', String(point.x), String(point.y));
     await sleep(settleMs);
     if (!result.ok) {
       this.record('dismiss', expected, result.output, 'FAIL', {selector: 'OK'});
@@ -253,7 +253,7 @@ class UiDriver {
     if (!node) { this.record('tap', expected, `Selektor nicht gefunden: ${selector}`, 'NOT_RUN', {selector}); return false; }
     const point = boundsCenter(node.bounds);
     if (!point) { this.record('tap', expected, `Keine gültigen Grenzen für ${selector}`, 'FAIL', {selector}); return false; }
-    const result = shell(this.device, 'input', 'tap', String(point.x), String(point.y));
+    const result = await shellAsyncWithTimeout(this.device, Math.min(timeoutMs, 5000), 'input', 'tap', String(point.x), String(point.y));
     await sleep(settleMs);
     if (!result.ok) { this.record('tap', expected, result.output, 'FAIL', {selector, bounds: node.bounds}); return false; }
     this.record('tap', expected, `getippt bei ${point.x},${point.y}`, 'PASS', {selector, bounds: node.bounds});
@@ -265,7 +265,7 @@ class UiDriver {
       this.record('tap', expected, `Keine gültigen Grenzen für ${selector}`, 'FAIL', {selector});
       return false;
     }
-    const result = shell(this.device, 'input', 'tap', String(point.x), String(point.y));
+    const result = await shellAsyncWithTimeout(this.device, Math.min(timeoutMs, 5000), 'input', 'tap', String(point.x), String(point.y));
     await sleep(settleMs);
     if (!result.ok) {
       this.record('tap', expected, result.output, 'FAIL', {selector, bounds: node.bounds});
@@ -292,17 +292,17 @@ class UiDriver {
     if (!(await this.tapNode(visibleNode, selector, `Eingabefeld ${selector} wird erreichbar`))) return false;
     const currentNode = await this.find(selector);
     if (currentNode?.text) {
-      shell(this.device, 'input', 'keyevent', 'KEYCODE_MOVE_END');
+      await shellAsyncWithTimeout(this.device, Math.min(timeoutMs, 5000), 'input', 'keyevent', 'KEYCODE_MOVE_END');
       for (let index = 0; index < currentNode.text.length; index += 1) {
-        shell(this.device, 'input', 'keyevent', 'KEYCODE_DEL');
+        await shellAsyncWithTimeout(this.device, Math.min(timeoutMs, 5000), 'input', 'keyevent', 'KEYCODE_DEL');
       }
       await sleep(Math.min(500, Math.max(150, settleMs)));
     }
     const expectedValue = String(value);
-    const result = shell(this.device, 'input', 'text', expectedValue.replace(/ /g, '%s'));
+    const result = await shellAsyncWithTimeout(this.device, Math.min(timeoutMs, 5000), 'input', 'text', expectedValue.replace(/ /g, '%s'));
     await sleep(Math.min(1200, Math.max(250, settleMs)));
     if (!result.ok) { this.record('input', `Synthetischen Wert in ${selector} eingeben`, result.output, 'FAIL', {selector, value: '[synthetisch]'}); return false; }
-    const keyboardDismissed = shell(this.device, 'input', 'keyevent', '4');
+    const keyboardDismissed = await shellAsyncWithTimeout(this.device, Math.min(timeoutMs, 5000), 'input', 'keyevent', '4');
     await sleep(Math.min(700, Math.max(250, settleMs)));
     if (!keyboardDismissed.ok) { this.record('input', `Synthetischen Wert in ${selector} eingeben`, 'Tastatur konnte nicht geschlossen werden', 'FAIL', {selector, value: '[synthetisch]'}); return false; }
     const node = await this.find(selector);
@@ -341,7 +341,7 @@ class UiDriver {
       this.record('confirm', expected, `Keine gültigen Grenzen für ${button}`, 'FAIL', {selector: button});
       return false;
     }
-    const result = shell(this.device, 'input', 'tap', String(point.x), String(point.y));
+    const result = await shellAsyncWithTimeout(this.device, Math.min(timeoutMs, 5000), 'input', 'tap', String(point.x), String(point.y));
     await sleep(settleMs);
     if (!result.ok) {
       this.record('confirm', expected, result.output, 'FAIL', {selector: button});
@@ -598,7 +598,10 @@ async function establishSession(driver, person) {
     // an app restart while still leaving an authenticated session in place.
     const loginVisibleAtStart = await driver.find(login);
     if (!loginVisibleAtStart) {
-      const logout = await driver.waitFor('shared-action-nur-dieses-gerat-abmelden', Math.max(timeoutMs, 60000));
+      // Re-authentication is a bounded fixture step, not the scenario's
+      // entire timeout. A slow AVD must not spend the full run budget looking
+      // for an optional logout control before the actual scenario starts.
+      const logout = await driver.waitFor('shared-action-nur-dieses-gerat-abmelden', Math.min(timeoutMs, 10000));
       if (logout) {
         if (!(await driver.tap('shared-action-nur-dieses-gerat-abmelden', 'Bestehende synthetische Sitzung sicher abmelden'))) return false;
         if (!(await openShared(driver))) return false;
@@ -615,7 +618,7 @@ async function establishSession(driver, person) {
     }
     if (!(await driver.tap('shared-action-nur-dieses-gerat-abmelden', 'Bestehende synthetische Sitzung sicher abmelden'))) return false;
     if (!(await openShared(driver))) return false;
-    if (!(await driver.waitFor(login, timeoutMs))) {
+    if (!(await driver.waitFor(login, Math.min(timeoutMs, 10000)))) {
       driver.record('session', `Login-Selektor für Testperson ${person} nach Abmeldung`, `Selektor nicht gefunden: ${login}`, 'NOT_RUN', {selector: login});
       return false;
     }

@@ -463,3 +463,23 @@ begrenzt; alle weiteren Formulardumps bleiben selektorspezifisch und
 fail-closed. Die Strukturtests bestehen mit **8/8 PASS**, `owner-session`
 mit **1/1 PASS**. Der Offline-Replay bleibt ohne vollständigen sichtbaren
 Speicher-/Synchronisationsnachweis `NOT_RUN`.
+
+## Aktueller Native-Runner-Nachtrag 08.12.2026 - Eingabe-Timeouts und Cleanup
+
+Der test-only Runner begrenzt jetzt auch native Taps, Texteingaben,
+Tastaturaktionen und Bestätigungsdialoge pro ADB-Aufruf. Die optionale
+Re-Authentifizierung sucht das Logout-Element nur noch in einem begrenzten
+Zeitfenster. Der isolierte Windows-Orchestrator beendet bei einem Szenario-,
+Metro- oder Backend-Timeout den eigenen Prozessbaum und hinterlässt keine
+verwaisten testseitigen Kindprozesse.
+
+Die zentrale Regression besteht mit **1107/1107 PASS**, die fokussierten
+Android-Strukturtests mit **8/8 PASS**, der Mobile-Audit meldet **0
+vulnerabilities**, `git diff --check` ist PASS und der Secret-Pattern-Scan
+findet **0 Hochrisiko-Treffer**. Der erneute isolierte `offline-replay`-Lauf
+endet am definierten 90-Sekunden-Szenario-Timeout mit `NOT_RUN`; ein
+vollständiger sichtbarer Speicher-/Synchronisations-PASS bleibt offen.
+
+Die Änderung ist test-only, loopback-only und synthetisch. Es gab keinen Wipe,
+keine automatische Löschung, keinen Secret-Transport und keine produktive
+Cloud-Aktivierung.

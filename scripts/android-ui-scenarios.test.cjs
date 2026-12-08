@@ -57,6 +57,8 @@ test('Native Runner führt beobachtete UI-Aktionen aus und wertet Gerätefehler 
   assert.match(runner, /Scroll-Reset nach Haushaltsauswahl fehlgeschlagen/);
   assert.match(runner, /async function tapAfterFormScroll/);
   assert.match(runner, /async tapNode/);
+  assert.match(runner, /await shellAsyncWithTimeout\(this\.device, Math\.min\(timeoutMs, 5000\), 'input', 'tap'/);
+  assert.match(runner, /await shellAsyncWithTimeout\(this\.device, Math\.min\(timeoutMs, 5000\), 'input', 'text'/);
   assert.match(runner, /return driver\.tapNode\(node, selector, expected\)/);
   assert.match(runner, /function shellAsyncWithTimeout/);
   assert.match(runner, /Math\.min\(timeoutMs, 5000\)/);
@@ -82,6 +84,7 @@ test('Native Runner führt beobachtete UI-Aktionen aus und wertet Gerätefehler 
   assert.match(runner, /session:post-login-settled/);
   assert.match(runner, /session:post-local-login-settled/);
   assert.match(runner, /session:top-scroll-done/);
+  assert.match(runner, /shared-action-nur-dieses-gerat-abmelden', Math\.min\(timeoutMs, 10000\)/);
   assert.doesNotMatch(runner, /find\('Gemeinsamer Haushalt \(Test\)'\)\) \{/);
   assert.match(runner, /shell\(device, 'am', 'start', '-W', '-n'/);
   assert.match(runner, /async ensureActivityFocused\(\)/);
@@ -108,6 +111,9 @@ test('Isolierter Native-UI-Orchestrator nutzt nur frische In-Memory-Backends', (
   assert.match(orchestrator, /EXPO_PUBLIC_API_URL: `http:\/\/127\.0\.0\.1:\$\{backendPort\}`/);
   assert.match(orchestrator, /start', '--localhost', '--port'/);
   assert.match(orchestrator, /reverse.*tcp:\$\{metroPort\}/s);
+  assert.match(orchestrator, /function terminateProcessTree\(child\)/);
+  assert.match(orchestrator, /taskkill', \['\/PID', String\(child\.pid\), '\/T', '\/F'\]/);
+  assert.match(orchestrator, /terminateProcessTree\(runner\)/);
   assert.match(orchestrator, /node_modules', 'expo', 'bin', 'cli'/);
   assert.match(orchestrator, /String\(scenario\.device\)\.split\('\+'\)/);
   assert.match(orchestrator, /unbekannte Native-UI-Rolle im Manifest/);
