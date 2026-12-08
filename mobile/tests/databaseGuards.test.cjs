@@ -95,7 +95,7 @@ test('booking and recurring-plan writes reject dangling category references',()=
  const account=body('saveAccountLinkedBooking');
  for(const fn of [expense,receipt])assert.match(fn,/assertCategoryReferences\(tx,allocations\.map\(a=>a\.categoryId\)\)/);
  assert.match(account,/assertCategoryReferences\(tx,\[categoryId\]\)/);
- for(const name of ['addRecurringCost','updateRecurringCost','addRecurringPlan','updateRecurringPlan']){
+  for(const name of ['addRecurringCost','updateRecurringCost','addRecurringPlan','updateRecurringPlan']){
   const fn=body(name);
   assert.match(fn,/optionalCategoryId\(categoryId\)/);
   assert.match(fn,/Kategorie nicht gefunden/);
@@ -103,7 +103,7 @@ test('booking and recurring-plan writes reject dangling category references',()=
 });
 
 test('planning and savings creation requires an existing household',()=>{
- for(const name of ['addRecurringCost','addRecurringPlan','addLoan','createSavingsGoal','createSavingsGoalWithTargetDate','createPet','addVehiclePlan','addFamilyPlan','createFutureScenario']){
+  for(const name of ['addRecurringCost','addRecurringPlan','addRecurringIncomePlan','addLoan','createSavingsGoal','createSavingsGoalWithTargetDate','createPet','addVehiclePlan','addFamilyPlan','createFutureScenario']){
   const fn=body(name);
   assert.match(fn,/assertHouseholdExists\(/);
  }
@@ -139,7 +139,7 @@ test('shopping list operations require an existing household',()=>{
 });
 
 test('recurring plan reads require an existing household',()=>{
- for(const name of ['listRecurringCosts','listRecurringPlans'])assert.match(body(name),/assertHouseholdExists\(/);
+  for(const name of ['listRecurringCosts','listRecurringPlans','listRecurringIncomePlans'])assert.match(body(name),/assertHouseholdExists\(/);
 });
 
 test('household-scoped planning and account reads require an existing household',()=>{

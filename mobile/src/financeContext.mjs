@@ -1,4 +1,4 @@
-import { monthlyReserveCents, reconcileRecurringPlanActuals, summarizePetPlans, summarizeRecurringPlans } from './phase4Planning.mjs';
+import { monthlyReserveCents, reconcileRecurringPlanActuals, summarizePetPlans, summarizeRecurringIncomes, summarizeRecurringPlans } from './phase4Planning.mjs';
 
 function scopeOf(row) {
   return row?.finance_scope || row?.scope || row?.visibility || null;
@@ -49,10 +49,11 @@ export function recurringPlanDueDateInMonth(plan, month) {
   return `${year}-${String(monthNumber).padStart(2, '0')}-${String(Math.min(Math.max(day, 1), lastDay)).padStart(2, '0')}`;
 }
 
-export function buildFinanceSummary({ scope = 'private', month, accounts = [], entries = [], recurringPlans = [], loans = [], pets = [], allowUnscopedLocal = false, ownerUserKey = null } = {}) {
+export function buildFinanceSummary({ scope = 'private', month, accounts = [], entries = [], recurringPlans = [], recurringIncomes = [], loans = [], pets = [], allowUnscopedLocal = false, ownerUserKey = null } = {}) {
   const visibleAccounts = accounts.filter(row => visibleInScope(row, scope, allowUnscopedLocal, ownerUserKey));
   const visibleEntries = entries.filter(row => visibleInScope(row, scope, allowUnscopedLocal, ownerUserKey));
   const visiblePlans = recurringPlans.filter(row => visibleInScope(row, scope, allowUnscopedLocal, ownerUserKey));
+  const visibleRecurringIncomes = recurringIncomes.filter(row => visibleInScope(row, scope, allowUnscopedLocal, ownerUserKey));
   const visibleLoans = loans.filter(row => visibleInScope(row, scope, allowUnscopedLocal, ownerUserKey));
   const visiblePets = pets.filter(row => visibleInScope(row, scope, allowUnscopedLocal, ownerUserKey));
   const monthEntries = visibleEntries.filter(row => typeof row?.booked_on === 'string' && row.booked_on.slice(0, 7) === month);
@@ -67,6 +68,9 @@ export function buildFinanceSummary({ scope = 'private', month, accounts = [], e
   const matched = new Set(reconciliation.matched.map(row => String(row.planId)));
   const openFixedCostsCents = duePlans.filter(plan => !matched.has(String(plan.id))).reduce((sum, plan) => sum + Number(plan.amountCents || 0), 0);
   const recurringSummary = summarizeRecurringPlans(plans);
+  const incomePlans = visibleRecurringIncomes.map(income => ({ id: income.id, name: income.name, amountCents: income.amount_cents ?? income.amountCents, intervalMonths: income.interval_months ?? income.intervalMonths ?? 1, annualExtraCents: income.annual_extra_cents ?? income.annualExtraCents ?? 0, dayOfMonth: income.day_of_month ?? income.dayOfMonth ?? 1, firstDueOn: income.first_due_on ?? income.firstDueOn ?? null }));
+  const recurringIncomeSummary = summarizeRecurringIncomes(incomePlans);
+  const dueIncomePlans = incomePlans.filter(plan => recurringPlanDueInMonth(plan, month));
   const petSummary = summarizePetPlans(visiblePets.map(pet => ({ name: pet.name, monthlyCents: pet.monthly_cents ?? pet.monthlyCents ?? 0, quarterlyCents: pet.quarterly_cents ?? pet.quarterlyCents ?? 0, yearlyCents: pet.yearly_cents ?? pet.yearlyCents ?? 0, annualExtraCents: pet.annual_extra_cents ?? pet.annualExtraCents ?? 0 })));
   const plannedReserveCents = recurringSummary.monthlyReserveCents + petSummary.monthlyReserveCents;
   const duePlanReserveCents = duePlans.reduce((sum, plan) => sum + monthlyReserveCents(Number(plan.amountCents || 0), Number(plan.intervalMonths || 1), Number(plan.annualExtraCents || 0)), 0);
@@ -85,6 +89,9 @@ export function buildFinanceSummary({ scope = 'private', month, accounts = [], e
     actualExpenseCents,
     monthlySurplusCents: actualIncomeCents - actualExpenseCents,
     projectedMonthlySurplusCents: actualIncomeCents - actualExpenseCents - reservedMoneyCents,
+    plannedIncomeCents: recurringIncomeSummary.monthlyExpectedCents,
+    duePlannedIncomeCents: dueIncomePlans.reduce((sum, plan) => sum + Number(plan.amountCents || 0), 0),
+    projectedWithPlannedIncomeCents: actualIncomeCents + recurringIncomeSummary.monthlyExpectedCents - actualExpenseCents - reservedMoneyCents,
     openFixedCostsCents,
     plannedReserveCents,
     duePlanReserveCents,
@@ -96,6 +103,9 @@ export function buildFinanceSummary({ scope = 'private', month, accounts = [], e
     visibleAccounts,
     visibleEntries,
     visiblePlans,
+    visibleRecurringIncomes,
+    recurringIncomeSummary,
+    plannedIncomePlans: dueIncomePlans.map(plan => Object.freeze({ id: plan.id, name: plan.name, amountCents: plan.amountCents, dueOn: recurringPlanDueDateInMonth(plan, month) })),
     visibleLoans,
     visiblePets,
     reconciliation,

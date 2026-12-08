@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { calculateSettlement, forecastLoanRepayment, forecastScenario, monthlyReserveCents, reconcileRecurringPlanActuals, summarizeMonthlyTrends, summarizePetPlans, summarizePlanActual, summarizeRecurringPlans } from './phase4Planning.mjs';
+import { calculateSettlement, forecastLoanRepayment, forecastScenario, monthlyExpectedIncomeCents, monthlyReserveCents, reconcileRecurringPlanActuals, summarizeMonthlyTrends, summarizePetPlans, summarizePlanActual, summarizeRecurringIncomes, summarizeRecurringPlans } from './phase4Planning.mjs';
 
 test('quarterly and yearly plans calculate annual costs and rounded monthly reserves', () => {
   assert.equal(monthlyReserveCents(10000, 3), 3334);
@@ -12,6 +12,14 @@ test('quarterly and yearly plans calculate annual costs and rounded monthly rese
   assert.equal(summary.annualCents, 53200);
   assert.equal(summary.monthlyReserveCents, 4434);
   assert.equal(summary.byInterval[3].count, 1);
+});
+test('recurring income plans calculate transparent monthly expectations', () => {
+  assert.equal(monthlyExpectedIncomeCents(60000, 3), 20000);
+  const summary = summarizeRecurringIncomes([{ name: 'Gehalt', amountCents: 250000, intervalMonths: 1 }, { name: 'Bonus', amountCents: 60000, intervalMonths: 3 }]);
+  assert.equal(summary.annualCents, 3240000);
+  assert.equal(summary.monthlyExpectedCents, 270000);
+  assert.equal(summary.byInterval[3].count, 1);
+  assert.throws(() => summarizeRecurringIncomes([{ name: 'Ohne Betrag', amountCents: 0 }]), /Betrag/);
 });
 test('settlement supports equal, percentage and individual cent splits', () => {
   const equal = calculateSettlement({ amountCents: 10001, payerId: 'a', memberIds: ['a', 'b'], mode: 'equal' });

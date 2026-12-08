@@ -77,6 +77,45 @@ export function summarizeRecurringPlans(plans = []) {
   });
 }
 
+/**
+ * Recurring income is a forecast only. It never creates a booking and is kept
+ * separate from the actual monthly income used by the account summary.
+ */
+export function monthlyExpectedIncomeCents(amountCents, intervalMonths = 1, annualExtraCents = 0) {
+  integer(amountCents, 'Betrag', { min: 1 });
+  validateInterval(intervalMonths);
+  integer(annualExtraCents, 'JÃ¤hrlicher Zusatzbetrag');
+  const annualRecurring = amountCents * (12 / intervalMonths);
+  if (!Number.isSafeInteger(annualRecurring + annualExtraCents)) throw new Error('Jahresbetrag zu gross');
+  return ceilDivide(annualRecurring + annualExtraCents, 12);
+}
+
+export function normalizeRecurringIncome({ name, amountCents, intervalMonths = 1, annualExtraCents = 0, dayOfMonth = 1 } = {}) {
+  const normalizedName = text(name, 'Name');
+  integer(amountCents, 'Betrag', { min: 1 });
+  validateInterval(intervalMonths);
+  integer(annualExtraCents, 'JÃ¤hrlicher Zusatzbetrag');
+  integer(dayOfMonth, 'Tag', { min: 1 });
+  if (dayOfMonth > 31) throw new Error('Tag muss zwischen 1 und 31 liegen');
+  const annualCents = amountCents * (12 / intervalMonths) + annualExtraCents;
+  if (!Number.isSafeInteger(annualCents)) throw new Error('Jahresbetrag zu gross');
+  return Object.freeze({ name: normalizedName, amountCents, intervalMonths, annualExtraCents, dayOfMonth, annualCents, monthlyExpectedCents: monthlyExpectedIncomeCents(amountCents, intervalMonths, annualExtraCents) });
+}
+
+export function summarizeRecurringIncomes(incomes = []) {
+  if (!Array.isArray(incomes)) throw new Error('Einnahmenplan muss eine Liste sein');
+  const normalized = incomes.map(income => normalizeRecurringIncome(income));
+  return Object.freeze({
+    plans: Object.freeze(normalized),
+    annualCents: normalized.reduce((sum, plan) => sum + plan.annualCents, 0),
+    monthlyExpectedCents: normalized.reduce((sum, plan) => sum + plan.monthlyExpectedCents, 0),
+    byInterval: Object.freeze(Object.fromEntries([1, 3, 12].map(interval => [interval, Object.freeze({
+      count: normalized.filter(plan => plan.intervalMonths === interval).length,
+      annualCents: normalized.filter(plan => plan.intervalMonths === interval).reduce((sum, plan) => sum + plan.annualCents, 0),
+    })]))),
+  });
+}
+
 function objectShares(shares, memberIds, label) {
   if (!shares || typeof shares !== 'object' || Array.isArray(shares)) throw new Error(`${label} fehlen`);
   const keys = Object.keys(shares);

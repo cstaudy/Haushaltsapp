@@ -490,6 +490,26 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
   variabler AVD-/ADB-Accessibility-Reaktion. iOS und manuelle
   Screenreader-Abnahme bleiben unter Windows **NOT_RUN**.
 
+## Aktueller Planungs-Nachtrag 08.12.2026 - Wiederkehrende Einnahmen
+
+- **FIX:** Die mobile Planung speichert wiederkehrende Einnahmen getrennt von
+  Kostenplaenen in `recurring_incomes`, mit Intervall, Faelligkeitsanker,
+  Benutzer-/Haushaltsbereich und fail-closed CRUD-Validierung. Das Formular
+  ist tastatur-/touchbedienbar und kennzeichnet die Werte ausdruecklich als
+  Forecast ohne automatische Buchung.
+- **FINANZLOGIK:** `financeContext` fuehrt geplante Einnahmen separat als
+  `plannedIncomeCents`, `duePlannedIncomeCents` und
+  `projectedWithPlannedIncomeCents`; Ist-Einnahmen, Kontostand, Ruecklagen und
+  offene Zahlungen bleiben unvermischt.
+- **BACKUP:** Lokaler Cloud-Snapshot und Restore nehmen die neue Tabelle mit
+  auf; bestehende Daten bleiben durch `CREATE TABLE IF NOT EXISTS` kompatibel.
+- **NACHWEIS:** Fokussierte Tests **45/45 PASS**, zentrale Regression
+  **1111/1111 PASS** (Mobile ESM 301/301), Syntax-/Diff-Pruefung PASS.
+- **GRENZE:** Kein automatisches Buchen, keine Bankanbindung und keine
+  produktive Cloud-Aktivierung. Native Vollszenarien, iOS und manuelle
+  Screenreader-Abnahme bleiben entsprechend den vorherigen Nachtraegen
+  **NOT_RUN**.
+
 ## Aktueller Native-Prozessgrenzen-Nachtrag 08.12.2026
 
 - **FIX:** Native ADB-Texteingaben und asynchrone UI-Dumps laufen im

@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Alert, Pressable as NativePressable, TextInput, View } from 'react-native';
 import { ThemeText as Text, usePanelStyles } from './ThemeProvider';
-import { addRecurringPlan, createFutureScenario, createPet, deletePet, listFutureScenarios, listPets, listPlanningEntries, listRecurringPlans, updatePet } from './database';
-import { calculateSettlement, forecastScenario, reconcileRecurringPlanActuals, summarizeMonthlyTrends, summarizePetPlans, summarizePlanActual, summarizeRecurringPlans } from './phase4Planning.mjs';
+import { addRecurringIncomePlan, addRecurringPlan, createFutureScenario, createPet, deletePet, listFutureScenarios, listPets, listPlanningEntries, listRecurringIncomePlans, listRecurringPlans, updatePet } from './database';
+import { calculateSettlement, forecastScenario, reconcileRecurringPlanActuals, summarizeMonthlyTrends, summarizePetPlans, summarizePlanActual, summarizeRecurringIncomes, summarizeRecurringPlans } from './phase4Planning.mjs';
 import { recurringPlanDueInMonth } from './financeContext.mjs';
 import { accessibleText } from './accessibilityText.mjs';
 
@@ -32,6 +32,7 @@ function Chips({ values, value, onChange }) {
 export default function PlanningPanel({ householdId, financeScope = 'private', ownerUserKey = 'local-device' }) {
   const styles = usePanelStyles();
   const [plans, setPlans] = useState([]);
+  const [incomePlans, setIncomePlans] = useState([]);
   const [pets, setPets] = useState([]);
   const [scenarios, setScenarios] = useState([]);
   const [entries, setEntries] = useState([]);
@@ -40,6 +41,11 @@ export default function PlanningPanel({ householdId, financeScope = 'private', o
   const [planExtra, setPlanExtra] = useState('');
   const [planFirstDueOn, setPlanFirstDueOn] = useState('');
   const [planInterval, setPlanInterval] = useState(1);
+  const [incomeName, setIncomeName] = useState('');
+  const [incomeAmount, setIncomeAmount] = useState('');
+  const [incomeExtra, setIncomeExtra] = useState('');
+  const [incomeFirstDueOn, setIncomeFirstDueOn] = useState('');
+  const [incomeInterval, setIncomeInterval] = useState(1);
   const [petName, setPetName] = useState('');
   const [petMonthly, setPetMonthly] = useState('');
   const [petQuarterly, setPetQuarterly] = useState('');
@@ -61,13 +67,13 @@ export default function PlanningPanel({ householdId, financeScope = 'private', o
   async function refresh() {
     if (!householdId) return;
     try {
-      const [nextPlans, nextPets, nextScenarios, nextEntries] = await Promise.all([listRecurringPlans(householdId, financeScope, ownerUserKey), listPets(householdId, financeScope, ownerUserKey), listFutureScenarios(householdId, financeScope, ownerUserKey), listPlanningEntries(householdId, financeScope, ownerUserKey)]);
+      const [nextPlans, nextIncomePlans, nextPets, nextScenarios, nextEntries] = await Promise.all([listRecurringPlans(householdId, financeScope, ownerUserKey), listRecurringIncomePlans(householdId, financeScope, ownerUserKey), listPets(householdId, financeScope, ownerUserKey), listFutureScenarios(householdId, financeScope, ownerUserKey), listPlanningEntries(householdId, financeScope, ownerUserKey)]);
       const visible = row => {
         const rowScope = row?.finance_scope || row?.scope || null;
         if (financeScope === 'shared') return rowScope === 'shared' || rowScope === 'private_shared_funds';
         return rowScope === 'private' && (!row?.owner_user_key || row.owner_user_key === ownerUserKey || row.owner_user_key === 'local-device');
       };
-      setPlans(nextPlans.filter(visible)); setPets(nextPets.filter(visible)); setScenarios(nextScenarios.filter(visible)); setEntries(nextEntries.filter(visible));
+      setPlans(nextPlans.filter(visible)); setIncomePlans(nextIncomePlans.filter(visible)); setPets(nextPets.filter(visible)); setScenarios(nextScenarios.filter(visible)); setEntries(nextEntries.filter(visible));
     } catch (error) { Alert.alert('Planung', error.message || 'Planungsdaten konnten nicht geladen werden.'); }
   }
   useEffect(() => { refresh(); }, [householdId, financeScope, ownerUserKey]);
@@ -75,6 +81,7 @@ export default function PlanningPanel({ householdId, financeScope = 'private', o
   const currentMonth = new Date().toISOString().slice(0, 7);
   const currentEntries = useMemo(() => entries.filter(entry => entry.booked_on?.slice(0, 7) === currentMonth), [entries, currentMonth]);
   const planSummary = useMemo(() => summarizeRecurringPlans(plans.map(plan => ({ name: plan.name, amountCents: plan.amount_cents, intervalMonths: plan.interval_months || 1, annualExtraCents: plan.annual_extra_cents || 0, categoryId: plan.category_id, dayOfMonth: plan.day_of_month }))), [plans]);
+  const incomeSummary = useMemo(() => summarizeRecurringIncomes(incomePlans.map(plan => ({ name: plan.name, amountCents: plan.amount_cents, intervalMonths: plan.interval_months || 1, annualExtraCents: plan.annual_extra_cents || 0, dayOfMonth: plan.day_of_month }))), [incomePlans]);
   const petSummary = useMemo(() => summarizePetPlans(pets.map(pet => ({ name: pet.name, monthlyCents: pet.monthly_cents, quarterlyCents: pet.quarterly_cents, yearlyCents: pet.yearly_cents, annualExtraCents: pet.annual_extra_cents }))), [pets]);
   const petMonthlyReserveById = useMemo(() => new Map(pets.map(pet => [pet.id, summarizePetPlans([{ name: pet.name, monthlyCents: pet.monthly_cents, quarterlyCents: pet.quarterly_cents, yearlyCents: pet.yearly_cents, annualExtraCents: pet.annual_extra_cents }]).monthlyReserveCents])), [pets]);
   const planReconciliation = useMemo(() => reconcileRecurringPlanActuals({ plans: plans.filter(plan => recurringPlanDueInMonth({ intervalMonths: plan.interval_months || 1, firstDueOn: plan.first_due_on }, currentMonth)).map(plan => ({ id: plan.id, name: plan.name, amountCents: plan.amount_cents, intervalMonths: plan.interval_months || 1, annualExtraCents: plan.annual_extra_cents || 0, categoryId: plan.category_id, dayOfMonth: plan.day_of_month, firstDueOn: plan.first_due_on })), entries: currentEntries, month: currentMonth }), [plans, currentEntries, currentMonth]);
@@ -90,6 +97,9 @@ export default function PlanningPanel({ householdId, financeScope = 'private', o
   async function savePlan() {
     try { await addRecurringPlan(householdId, { name: planName, amountCents: cents(planAmount), intervalMonths: planInterval, annualExtraCents: cents(planExtra), firstDueOn: planFirstDueOn.trim() || null, financeScope, ownerUserKey }); setPlanName(''); setPlanAmount(''); setPlanExtra(''); setPlanFirstDueOn(''); await refresh(); } catch (error) { Alert.alert('Kostenplan', error.message); }
   }
+  async function saveIncomePlan() {
+    try { await addRecurringIncomePlan(householdId, { name: incomeName, amountCents: cents(incomeAmount), intervalMonths: incomeInterval, annualExtraCents: cents(incomeExtra), firstDueOn: incomeFirstDueOn.trim() || null, financeScope, ownerUserKey }); setIncomeName(''); setIncomeAmount(''); setIncomeExtra(''); setIncomeFirstDueOn(''); await refresh(); } catch (error) { Alert.alert('Einnahmenplan', error.message); }
+  }
   async function savePet() {
     try { const values = { name: petName, monthlyCents: cents(petMonthly), quarterlyCents: cents(petQuarterly), yearlyCents: cents(petYearly), annualExtraCents: cents(petExtra), financeScope, ownerUserKey }; if (editingPet) await updatePet(householdId, editingPet.id, values); else await createPet(householdId, values); setEditingPet(null); setPetName(''); setPetMonthly(''); setPetQuarterly(''); setPetYearly(''); setPetExtra(''); await refresh(); } catch (error) { Alert.alert('Haustierplanung', error.message); }
   }
@@ -101,6 +111,7 @@ export default function PlanningPanel({ householdId, financeScope = 'private', o
   }
 
   return <View style={styles.root}>
+    <View style={styles.card}><Text style={styles.headingSmall}>Wiederkehrende Einnahmen</Text>{incomePlans.length ? incomePlans.map(plan => <View style={styles.row} key={plan.id}><Text style={styles.flex}>{plan.name} · {intervalLabel(plan.interval_months || 1)}{plan.first_due_on ? ` · ab ${plan.first_due_on}` : ''}</Text><Text>{euro(incomeSummary.plans.find(item => item.name === plan.name && item.amountCents === plan.amount_cents)?.monthlyExpectedCents || 0)} / Monat</Text></View>) : <Text style={styles.note}>Noch kein Einnahmenplan gespeichert.</Text>}<Text style={styles.strong}>Erwartet: {euro(incomeSummary.monthlyExpectedCents)} pro Monat · {euro(incomeSummary.annualCents)} pro Jahr</Text><Text style={styles.note}>Nur Planung: Es wird keine automatische Buchung erzeugt.</Text><Pressable style={styles.secondary} accessibilityLabel="Einnahmenplan bearbeiten" onPress={() => setOpenForm(openForm === 'income' ? null : 'income')}><Text>{openForm === 'income' ? 'Einnahmenplan schließen' : 'Einnahmenplan hinzufügen'}</Text></Pressable>{openForm === 'income' && <View style={styles.card}><Field label="Name der Einnahme" value={incomeName} onChangeText={setIncomeName} placeholder="Gehalt" /><Field label="Betrag pro Intervall (EUR)" value={incomeAmount} onChangeText={setIncomeAmount} placeholder="2500,00" /><Text style={styles.label}>Intervall</Text><Chips values={[[1, 'Monatlich'], [3, 'Vierteljährlich'], [12, 'Jährlich']]} value={incomeInterval} onChange={setIncomeInterval} /><Field label="Zusätzlich pro Jahr (EUR, optional)" value={incomeExtra} onChangeText={setIncomeExtra} placeholder="0,00" /><Field label="Erste Fälligkeit (JJJJ-MM-TT, optional)" value={incomeFirstDueOn} onChangeText={setIncomeFirstDueOn} placeholder="2026-11-01" /><Pressable style={styles.button} onPress={saveIncomePlan}><Text style={styles.buttonText}>Einnahmenplan speichern</Text></Pressable></View>}</View>
     <Text style={styles.heading}>Planung & Rechner</Text>
     <Text style={styles.note}>Übersichten zuerst: gespeicherte Pläne und Auswertungen bleiben sichtbar. Bearbeitungen werden erst bei Bedarf geöffnet.</Text>
     <View style={styles.info}><Text style={styles.headingSmall}>Ist und Plan getrennt</Text><Text style={styles.note}>Gespeicherte Ist-Werte: Einnahmen {euro(planActual.actualIncomeCents)} · Ausgaben {euro(planActual.actualExpenseCents)}</Text><Text style={styles.note}>Noch nicht gebuchte Monatsrücklagen: {euro(planActual.plannedOnlyCents)}</Text><Text style={styles.strong}>Verfügbar nach diesen Planwerten: {euro(planActual.availableCents)}</Text><Text style={styles.note}>Automatisch erkannt und nicht doppelt verplant: {euro(planReconciliation.matchedReserveCents)}.</Text>{planReconciliation.possibleDuplicates.length > 0 && <Text style={styles.warning}>Prüfung nötig: {planReconciliation.possibleDuplicates.length} Buchung(en) passen möglicherweise zu einem Kostenplan.</Text>}</View>

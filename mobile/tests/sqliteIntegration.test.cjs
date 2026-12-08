@@ -47,6 +47,15 @@ test('SQLite: posting validation, rollback, journal void and account guard',asyn
  await assert.rejects(db.addRecurringCost(householdId,'Ungültige Kategorie',1000,1,999999,date),/Kategorie nicht gefunden/);
  await assert.rejects(db.addRecurringPlan(householdId,{name:'Ungültiger Plan',amountCents:1000,categoryId:999999}),/Kategorie nicht gefunden/);
  const planRow=await db.addRecurringCost(householdId,'Test-Kostenplan',1000,1,planCategory.lastInsertRowId,date);
+  await assert.rejects(db.addRecurringIncomePlan(householdId,{name:'Ungültige Einnahme',amountCents:1000,firstDueOn:'2026-02-30'}));
+  const incomePlan=await db.addRecurringIncomePlan(householdId,{name:'Synthetischer Lohn',amountCents:250000,intervalMonths:1,firstDueOn:'2026-01-01',financeScope:'private',ownerUserKey:'user-a'});
+  assert.equal((await db.listRecurringIncomePlans(householdId,'private','user-a')).find(row=>row.id===incomePlan.lastInsertRowId).name,'Synthetischer Lohn');
+  assert.equal((await db.listRecurringIncomePlans(householdId,'private','user-b')).some(row=>row.id===incomePlan.lastInsertRowId),false);
+  await db.updateRecurringIncomePlan(householdId,incomePlan.lastInsertRowId,{name:'Synthetischer Lohn neu',amountCents:260000,intervalMonths:3,firstDueOn:'2026-01-01',financeScope:'private',ownerUserKey:'user-a'});
+  assert.equal((await db.listRecurringIncomePlans(householdId,'private','user-a')).find(row=>row.id===incomePlan.lastInsertRowId).amount_cents,260000);
+  await assert.rejects(db.updateRecurringIncomePlan(householdId,incomePlan.lastInsertRowId,{name:'Fremder Versuch',amountCents:1,financeScope:'private',ownerUserKey:'user-b'}),/Einnahmenplan nicht gefunden/);
+  await db.deleteRecurringIncomePlan(householdId,incomePlan.lastInsertRowId,'private','user-a');
+  assert.equal((await db.listRecurringIncomePlans(householdId,'private','user-a')).some(row=>row.id===incomePlan.lastInsertRowId),false);
  await assert.rejects(db.updateRecurringCost(householdId,planRow.lastInsertRowId,'Test-Kostenplan',1000,1,999999,date),/Kategorie nicht gefunden/);
  await assert.rejects(db.deleteCategory(planCategory.lastInsertRowId),/Kostenplänen/);
  await db.deleteRecurringCost(householdId,planRow.lastInsertRowId);

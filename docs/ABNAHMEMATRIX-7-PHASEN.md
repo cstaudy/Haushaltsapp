@@ -2485,3 +2485,25 @@ Aufteilungs- und Transferempfehlungen.
   Testpfade; kein Wipe, keine automatische Löschung, kein Secret-Transport.
   iOS, echte Apple-Hardware und manuelle Screenreader-Abnahme bleiben unter
   Windows **NOT_RUN**.
+
+## Massgeblicher aktueller Nachtrag 08.12.2026 - Wiederkehrende Einnahmen
+
+- **UMGESETZT:** Die mobile Planung besitzt eine getrennte Tabelle
+  `recurring_incomes` mit Intervall, Faelligkeitsanker, jaehrlichem
+  Zusatzbetrag und privater/gemeinsamer Scope-/Owner-Trennung. CRUD-Aufrufe
+  validieren
+  Haushalt, Betrag, Datum, Intervall und Berechtigungsbereich fail-closed.
+- **FACHLOGIK:** Wiederkehrende Einnahmen werden als Forecast aggregiert und
+  nie automatisch gebucht. `buildFinanceSummary` liefert die geplanten und im
+  Monat faelligen Einnahmen separat; bestehende Ist-/Reserve-/Kontokennzahlen
+  und die Kostenplan-Reconciliation werden nicht veraendert.
+- **BACKUP/RESTORE:** Snapshot-Manifest, lokale Restore-Transaktion und
+  Schemaanlage sichern die neue Tabelle mit. Bestehende mobile Datenbanken
+  bleiben durch additive Migration kompatibel.
+- **NACHWEIS:** Fokussierte Datenbank-, Finanz-, Backup- und Guard-Tests
+  **45/45 PASS**; zentrale Regression **1111/1111 PASS** (Root CJS 675/675,
+  Root ESM 12/12, Mobile CJS 37/37, Mobile ESM 301/301, Backend 86/86).
+  Syntax- und Diff-Check PASS.
+- **ABGRENZUNG:** Keine Bankanbindung, kein automatisches Buchen und keine
+  produktive Cloud-Aktivierung. Native AVD-Vollszenarien, iOS, reale Apple-
+  Hardware und manuelle Screenreader-Abnahme bleiben **NOT_RUN**.

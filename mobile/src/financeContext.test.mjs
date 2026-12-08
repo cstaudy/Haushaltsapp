@@ -59,6 +59,26 @@ test('paid recurring costs are matched and not subtracted again', () => {
   assert.equal(summary.availableAccountCents, 100000);
 });
 
+test('recurring income stays forecast-only and respects scope and due anchors', () => {
+  const summary = buildFinanceSummary({
+    scope: 'private',
+    ownerUserKey: 'user-a',
+    month: '2026-11',
+    accounts: [{ balance_cents: 500000, finance_scope: 'private', owner_user_key: 'user-a' }],
+    entries: [{ kind: 'income', amount_cents: 200000, booked_on: '2026-11-01', finance_scope: 'private', owner_user_key: 'user-a' }],
+    recurringIncomes: [
+      { id: 1, name: 'Gehalt', amount_cents: 250000, interval_months: 1, first_due_on: '2026-01-01', finance_scope: 'private', owner_user_key: 'user-a' },
+      { id: 2, name: 'Fremder Bonus', amount_cents: 100000, interval_months: 1, first_due_on: '2026-11-01', finance_scope: 'private', owner_user_key: 'user-b' },
+      { id: 3, name: 'Quartalsbonus', amount_cents: 60000, interval_months: 3, first_due_on: '2026-10-15', finance_scope: 'private', owner_user_key: 'user-a' },
+    ],
+  });
+  assert.equal(summary.actualIncomeCents, 200000);
+  assert.equal(summary.plannedIncomeCents, 270000);
+  assert.equal(summary.duePlannedIncomeCents, 250000);
+  assert.equal(summary.visibleRecurringIncomes.length, 2);
+  assert.equal(summary.projectedWithPlannedIncomeCents, 470000);
+});
+
 test('monthly, quarterly and yearly due dates are deterministic', () => {
   assert.equal(recurringPlanDueInMonth({ intervalMonths: 1, firstDueOn: '2026-11-01' }, '2026-11'), true);
   assert.equal(recurringPlanDueInMonth({ intervalMonths: 3, firstDueOn: '2026-10-10' }, '2026-10'), true);

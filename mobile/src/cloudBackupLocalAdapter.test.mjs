@@ -9,6 +9,7 @@ const hex = bytes => Array.from(sha256(bytes), byte => byte.toString(16).padStar
 
 function sourceDb(document) {
   const tables = {
+    recurring_incomes: [{ id: 78, household_id: 7, name: 'Synthetischer Lohn', amount_cents: 250000, day_of_month: 1, interval_months: 1, annual_extra_cents: 0, first_due_on: '2026-11-01', finance_scope: 'private', owner_user_key: 'user-a' }],
     households: [{ id: 7, name: 'Synthetischer Haushalt' }], categories: [{ id: 1, name: 'Test', parent_id: null }], merchants: [],
     entries: [{ id: 11, household_id: 7, kind: 'expense', merchant_id: null, amount_cents: 1234, booked_on: '2026-11-26', description: 'Synthetischer Beleg', finance_scope: 'private', owner_user_key: 'user-a' }],
     allocations: [], budgets: [{ id: 22, household_id: 7, category_id: 1, period: 'month', amount_cents: 5000, finance_scope: 'private', owner_user_key: 'user-a' }], financial_accounts: [{ id: 88, household_id: 7, name: 'Synthetik-Konto', balance_cents: 12345, as_of: '2026-11-26', bank_name: 'Synthetikbank', finance_scope: 'private', owner_user_key: 'user-a' }], recurring_costs: [{ id: 77, household_id: 7, name: 'Synthetisches Abo', amount_cents: 1299, day_of_month: 5, category_id: null, interval_months: 1, annual_extra_cents: 0, first_due_on: '2026-11-05', finance_scope: 'private', owner_user_key: 'user-a' }], loans: [{ id: 99, household_id: 7, name: 'Synthetischer Kredit', remaining_cents: 50000, monthly_payment_cents: 2500, day_of_month: 15, as_of: '2026-11-26', first_due_on: '2026-12-15', term_months: 24, annual_interest_percent: 3.5, start_date: '2026-01-15', finance_scope: 'private', owner_user_key: 'user-a' }], pets: [{ id: 66, household_id: 7, name: 'Synthetik-Hund', monthly_cents: 5000, quarterly_cents: 3000, yearly_cents: 12000, annual_extra_cents: 6000, created_on: '2026-11-26', finance_scope: 'private', owner_user_key: 'local-device' }], settings: [{ household_id: 7, detail: 'standard' }],
@@ -74,6 +75,7 @@ test('snapshot and restore preserve document bytes, size and SHA-256 metadata', 
   assert.equal(snapshot.settings.tables.budgets[0].owner_user_key, 'user-a');
   assert.equal(snapshot.settings.tables.local_documents[0].owner_user_key, 'user-a');
   assert.equal(snapshot.settings.tables.recurring_costs[0].owner_user_key, 'user-a');
+  assert.equal(snapshot.settings.tables.recurring_incomes[0].amount_cents, 250000);
 
   const restoredFiles = fileSystemFor(Uint8Array.from([9])).fs;
   const restoredDb = restoreDb();
@@ -84,7 +86,7 @@ test('snapshot and restore preserve document bytes, size and SHA-256 metadata', 
   assert.ok(restoredDb.inserted.some(row => row.sql.startsWith('INSERT INTO vehicle_plans')));
   assert.ok(restoredDb.inserted.some(row => row.sql.startsWith('INSERT INTO family_plans')));
   assert.ok(restoredDb.inserted.some(row => row.sql.startsWith('INSERT INTO pets')));
-  for (const table of ['recurring_costs', 'financial_accounts', 'loans', 'savings_goals', 'entries', 'budgets', 'local_documents', 'future_scenarios']) {
+  for (const table of ['recurring_costs', 'recurring_incomes', 'financial_accounts', 'loans', 'savings_goals', 'entries', 'budgets', 'local_documents', 'future_scenarios']) {
     assert.ok(restoredDb.inserted.some(row => row.sql.startsWith(`INSERT INTO ${table}(`) && row.sql.includes('finance_scope,owner_user_key')), `Scope-Spalten fehlen bei ${table}`);
   }
   assert.equal(restoredDb.inserted.filter(row => row.sql.includes('UPDATE ') && row.sql.includes('finance_scope')).length, 0, 'Scope darf nicht nachgelagert ausserhalb des Restore-Transaktionsblocks gesetzt werden');
