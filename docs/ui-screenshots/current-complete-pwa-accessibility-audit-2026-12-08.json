@@ -1,7 +1,7 @@
 {
   "schema": "haushaltsapp.current-complete-pwa-accessibility-audit.v1",
-  "generatedAt": "2026-12-08T14:03:32.559Z",
-  "commit": "e3fa797",
+  "generatedAt": "2026-12-08T14:54:10.161Z",
+  "commit": "a9238d1",
   "fixture": "synthetic-multimonth-household-v1",
   "viewport": "390x844",
   "routes": [

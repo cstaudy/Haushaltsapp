@@ -1677,3 +1677,17 @@ Zwischenstände bleiben unverändert als Verlauf erhalten.
   Hochrisiko-Treffer**.
 - **OFFEN:** iOS, echte Apple-Hardware, manuelle Screenreader-/Audioabnahme
   sowie vollständige native Zwei-AVD-Szenarien bleiben **NOT_RUN**.
+
+## Aktueller Fixture-Nachtrag 08.12.2026 - Forecast sichtbar verankert
+
+- **UMGESETZT:** Der synthetische Mehrmonats-Seeder erzeugt nun zwei
+  deterministische private Einnahmenplaene fuer die Startseiten-Prognose.
+  Bei einem bereits vorhandenen Fixture-Haushalt werden ausschliesslich
+  fehlende gleichnamige Zeilen nachgetragen; bestehende Daten bleiben erhalten.
+- **VERIFIKATION:** Commit `a9238d1`; fokussierte Tests **59/59 PASS**,
+  Regression **1113/1113 PASS**, PWA-Build `13a2000c3eaa4b12`, Galerie
+  **52/52 PASS**, Accessibility **614 Controls** und PWA-Tests **4/4 PASS**.
+  npm Audit meldet **0 vulnerabilities**.
+- **GRENZEN:** Nur synthetische lokale Fixture-Daten; keine automatische
+  Buchung, keine produktive Cloud-Aktivierung. iOS und vollstaendige native
+  Zwei-AVD-Szenarien bleiben **NOT_RUN**.

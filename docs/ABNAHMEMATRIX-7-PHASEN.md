@@ -2562,3 +2562,16 @@ Aufteilungs- und Transferempfehlungen.
 - **GRENZE:** Ausschliesslich synthetische Fixture-Daten. iOS, echte
   Apple-Hardware, manuelle Screenreader-/Audioabnahme und vollständige native
   Zwei-AVD-Szenarien bleiben **NOT_RUN**.
+
+## Massgeblicher aktueller Nachtrag 08.12.2026 - Synthetischer Forecast-Fixture
+
+- **PASS:** Commit `a9238d1` ergaenzt den synthetischen Mehrmonats-Haushalt um
+  deterministische private Plaene fuer Gehalt und Quartalsbonus. Der Seeder
+  backfillt nur fehlende Zeilen und loescht oder ueberschreibt keine Daten.
+- **NACHWEIS:** Fokussierte Tests **59/59 PASS**, zentrale Regression
+  **1113/1113 PASS**; PWA-Build `13a2000c3eaa4b12`, Galerie **52/52 PASS**,
+  Accessibility **614 Controls** mit 0 unbenannten Controls und 0 Fokusfehlern,
+  PWA-Tests **4/4 PASS**, npm Audit **0 vulnerabilities**.
+- **ABGRENZUNG:** Die Fixture bleibt test-only und synthetisch. iOS, reale
+  Apple-Hardware, manuelle Screenreader-/Audioabnahme und der vollstaendige
+  native Zwei-AVD-Lauf bleiben **NOT_RUN**.

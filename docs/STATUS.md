@@ -570,3 +570,18 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
 - **SICHERHEIT:** Nur synthetisch, loopback-only und test-only; kein Wipe,
   keine automatische Löschung und kein Secret-Transport. iOS und manuelle
   Screenreader-Abnahme bleiben unter Windows **NOT_RUN**.
+
+## Aktueller Fixture-/Forecast-Nachtrag 08.12.2026
+
+- **FIX:** Der synthetische Mehrmonats-Haushalt enthaelt jetzt deterministische
+  private Forecast-Plaene fuer Gehalt und Quartalsbonus. Bereits vorhandene
+  synthetische Haushalte werden dabei nur um fehlende Fixture-Zeilen ergaenzt;
+  vorhandene Daten bleiben unangetastet.
+- **NACHWEIS:** Commit `a9238d1`; fokussierte Tests **59/59 PASS**, zentrale
+  Regression **1113/1113 PASS** (Root CJS 677/677, Root ESM 12/12,
+  Mobile CJS 37/37, Mobile ESM 301/301, Backend 86/86). PWA-Build
+  `13a2000c3eaa4b12`, Galerie **52/52 PASS**, Accessibility **614 Controls**,
+  0 unbenannte Controls, 0 Fokus- und 0 Browserfehler; PWA-Tests **4/4 PASS**.
+- **SICHERHEIT:** npm Audit **0 vulnerabilities**. iOS, echte Apple-Hardware,
+  manuelle Screenreader-/Audioabnahme und vollstaendige native Zwei-AVD-
+  Szenarien bleiben wie zuvor **NOT_RUN**.
