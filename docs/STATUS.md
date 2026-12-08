@@ -490,6 +490,25 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
   variabler AVD-/ADB-Accessibility-Reaktion. iOS und manuelle
   Screenreader-Abnahme bleiben unter Windows **NOT_RUN**.
 
+## Aktueller Native-UI-Abgleich 08.12.2026
+
+- **GERÄTE:** Eine lesende ADB-Prüfung meldet `emulator-5554` und
+  `emulator-5556` als `device`. Der isolierte Owner-Sitzungsfluss und der
+  isolierte Mitglieds-Sitzungsfluss bestehen jeweils mit **1/1 PASS**.
+- **HARNESS-FIX:** Der Runner wiederholt nach der Haushaltsauswahl keinen
+  bereits erledigten vollständigen Accessibility-Scan mehr. Für das
+  Kontofreigabeszenario kann der optionale Buchungs-Section-Jump gezielt
+  übersprungen werden; beide Änderungen bleiben test-only und fail-closed.
+- **AKTUELLER GRENZNACHWEIS:** Die komplette Orchestrierung meldete **0 PASS,
+  0 FAIL, 2 BLOCKED, 6 NOT_RUN**. Der gezielte Kontofreigabelauf erreicht den
+  Konto-Editor, bestätigt aber die anschließende ADB-Texteingabe nicht und
+  bleibt deshalb **NOT_RUN**. Daraus wird kein nativer Voll-PASS abgeleitet.
+- **SICHERHEIT:** Die Läufe verwenden pro Szenario ein frisches
+  In-Memory-Backend, setzen keine App-/AVD-Daten zurück und transportieren
+  keine Secrets. Strukturtests bestehen **8/8 PASS**, die Gesamtregression
+  **1112/1112 PASS**; iOS und manuelle Screenreader-/Audioabnahme bleiben
+  unter Windows **NOT_RUN**.
+
 ## Aktueller App-Integrations-Nachtrag 08.12.2026
 
 - **FIX:** Wiederkehrende Einnahmen werden jetzt auch in `mobile/App.js` aus

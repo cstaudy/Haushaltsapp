@@ -558,7 +558,7 @@ async function editHouseholdBooking(driver, amount, offline = false) {
 
 // Select only the server-created synthetic household; never fall back to the
 // local SQLite household because that would make a native scenario misleading.
-async function selectSyntheticHousehold(driver) {
+async function selectSyntheticHousehold(driver, {skipBookingJump = false} = {}) {
   for (let attempt = 0; attempt < 10; attempt += 1) {
     driver.progress(`select-household:scan-${attempt}`);
     const node = (await driver.nodes()).find(item => boundsCenter(item.bounds) && /Synthetic two-user household/.test(`${item['content-desc'] || ''} ${item.text || ''}`));
@@ -580,6 +580,11 @@ async function selectSyntheticHousehold(driver) {
         if (!(await driver.scrollToTop())) {
           driver.record('scroll', 'Haushaltsbuchungsformular an reproduzierbarer Startposition suchen', 'Scroll-Reset nach Haushaltsauswahl fehlgeschlagen', 'NOT_RUN');
           return false;
+        }
+        if (skipBookingJump) {
+          driver.bookingJumpAvailable = false;
+          driver.progress('select-household:booking-jump-skipped');
+          return true;
         }
         const bookingJump = await driver.find('shared-action-gemeinsame-buchungen-oeffnen');
         driver.bookingJumpAvailable = Boolean(bookingJump);
@@ -758,8 +763,10 @@ async function runScenario(scenario, byRole) {
   else if (scenario.id === 'member-session') ok = await establishSession(drivers.member, 2);
   else if (scenario.id === 'shared-account-permission') {
     ok = await establishSession(drivers.owner, 1);
-    ok = ok && await selectSyntheticHousehold(drivers.owner);
-    ok = ok && await drivers.owner.scrollToTop();
+    ok = ok && await selectSyntheticHousehold(drivers.owner, {skipBookingJump: true});
+    // selectSyntheticHousehold already performs the bounded scroll reset and
+    // returns with the shared section ready. A second full accessibility walk
+    // can deadlock on slower AVDs before the account selector is reached.
     ok = ok && await drivers.owner.tap('shared-action-gemeinsame-konten-oeffnen', 'Gemeinsame Konten gezielt öffnen');
     ok = ok && await drivers.owner.assert('shared-account-create', 'Kontoanlage im gemeinsamen Bereich sichtbar');
     ok = ok && await drivers.owner.input('shared-account-input-kontoname', `UI-Testkonto-${Date.now()}`);

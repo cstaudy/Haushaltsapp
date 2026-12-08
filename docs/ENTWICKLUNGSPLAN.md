@@ -1648,6 +1648,19 @@ Zwischenstände bleiben unverändert als Verlauf erhalten.
 - **ABGRENZUNG:** Ausschliesslich synthetische Browserdaten; keine echte
   iOS-/Screenreader-/Android-Native-Abnahme und keine Produktivaktivierung.
 
+## Aktueller Native-UI-Abgleich 08.12.2026
+
+- **PASS:** Lesende ADB-Prüfung: `emulator-5554` und `emulator-5556` melden
+  `device`; Owner- und Member-Sitzungsfluss bestehen isoliert jeweils **1/1**.
+- **FIX:** Der Native-Runner vermeidet redundante Accessibility-Scans nach der
+  Haushaltsauswahl und kann den optionalen Buchungs-Section-Jump im
+  Kontofreigabeszenario überspringen.
+- **NOT_RUN/BLOCKED:** Vollständige Orchestrierung **0 PASS, 0 FAIL,
+  2 BLOCKED, 6 NOT_RUN**. Der Konto-Editor wird erreicht, die ADB-
+  Texteingabe bleibt unbestätigt. Kein nativer Voll-PASS.
+- **SICHERHEIT:** Nur synthetisch, frisch In-Memory, kein Wipe und keine
+  Secrets. Strukturtests **8/8 PASS**, Regression **1112/1112 PASS**.
+
 ## Aktueller Integrationsnachtrag 08.12.2026 - Einnahmen-Forecast auf der Startseite
 
 - **PASS:** Wiederkehrende Einnahmen werden im echten App-Refresh aus dem

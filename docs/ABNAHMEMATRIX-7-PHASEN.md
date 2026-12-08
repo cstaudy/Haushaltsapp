@@ -2526,6 +2526,23 @@ Aufteilungs- und Transferempfehlungen.
   Native-Abnahme. iOS und manuelle Screenreader bleiben unter Windows
   **NOT_RUN**; produktive Aktivierung und Deployment bleiben ausgeschlossen.
 
+## Massgeblicher aktueller Nachtrag 08.12.2026 - Native-UI-Abgleich
+
+- **GERÄTE:** Eine lesende ADB-Prüfung meldet `emulator-5554` und
+  `emulator-5556` als `device`. Owner- und Member-Sitzungsfluss bestehen
+  isoliert jeweils mit **1/1 PASS**.
+- **HARNESS-FIX:** Der Native-Runner wiederholt nach der Haushaltsauswahl
+  keinen bereits erledigten vollständigen Accessibility-Scan; der optionale
+  Buchungs-Section-Jump kann im Kontofreigabeszenario übersprungen werden.
+- **STATUS:** Die vollständige Orchestrierung meldete **0 PASS, 0 FAIL,
+  2 BLOCKED, 6 NOT_RUN**. Der gezielte Kontofreigabelauf erreicht den
+  Konto-Editor, bestätigt aber die ADB-Texteingabe nicht und bleibt daher
+  **NOT_RUN**. Kein nativer Voll-PASS wird behauptet.
+- **SICHERHEIT:** Frisches In-Memory-Backend je Szenario, kein App-/AVD-Wipe,
+  keine automatische Löschung, keine Secrets. Strukturtests **8/8 PASS**,
+  Gesamtregression **1112/1112 PASS**; iOS sowie manuelle
+  Screenreader-/Audioabnahme bleiben **NOT_RUN**.
+
 ## Massgeblicher aktueller Nachtrag 08.12.2026 - App-Integration Einnahmen-Forecast
 
 - **FIX:** `mobile/App.js` lädt `recurring_incomes` im aktiven Scope und

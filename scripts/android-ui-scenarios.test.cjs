@@ -78,6 +78,8 @@ test('Native Runner führt beobachtete UI-Aktionen aus und wertet Gerätefehler 
   assert.match(runner, /NATIVE_UI_PROGRESS/);
   assert.match(runner, /metadata-only/);
   assert.match(runner, /select-household:selection-ready/);
+  assert.match(runner, /skipBookingJump/);
+  assert.match(runner, /booking-jump-skipped/);
   assert.match(runner, /shared-action-gemeinsame-buchungen-oeffnen/);
   assert.match(runner, /waitForSharedReady = async \(readyTimeout = Math\.min\(timeoutMs, 5000\)\)/);
   assert.match(runner, /waitForSharedReady\(Math\.min\(timeoutMs, 20000\)\)/);
