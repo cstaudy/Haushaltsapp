@@ -2370,3 +2370,23 @@ Aufteilungs- und Transferempfehlungen.
 - **ABGRENZUNG:** Nur lokale synthetische/loopback-only Testpfade; kein Wipe,
   keine automatische Löschung, kein Secret-Transport und keine produktive
   Cloud-Aktivierung.
+
+## Massgeblicher aktueller Nachtrag 08.12.2026 - Native Texteingabe mit hartem Timeout
+
+- **FIX:** Der test-only Native-Runner nutzt für die einzelne ADB-
+  Texteingabe jetzt den synchronen, harten Timeoutpfad. Dadurch bleibt ein
+  unter Windows nicht zurückkehrender ADB-Kindprozess begrenzt und wird nicht
+  als Erfolg gewertet. Online-Felder werden weiterhin unmittelbar bestätigt;
+  der Offlinepfad prüft den fachlichen Endzustand erst nach Vormerken und
+  Wiederverbindung.
+- **NACHWEIS:** `node scripts/run-full-regression.cjs` **1108/1108 PASS**,
+  fokussierte Struktur-/Security-Tests **56/56 PASS**, Syntaxprüfung PASS,
+  npm Audit **0 vulnerabilities**, Diff-Check PASS und Secret-Pattern-Scan
+  **0 Hochrisiko-Treffer**. Der isolierte `offline-replay` bleibt im
+  120-Sekunden-Orchestratorlauf `NOT_RUN`; seine letzte beobachtete Stelle
+  wechselt abhängig vom AVD-Timing zwischen Beschreibungseingabe und
+  Betragsfeldsuche. Ein vollständiger nativer Offline-/Synchronisations-
+  Nachweis bleibt offen.
+- **ABGRENZUNG:** Nur synthetische, loopback-only Testpfade; kein Wipe, keine
+  automatische Löschung, kein Secret-Transport und keine produktive
+  Cloud-Aktivierung.

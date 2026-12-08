@@ -537,3 +537,24 @@ bleibt bei der nativen Wertbestätigung des Beschreibungsfelds **NOT_RUN**.
 
 Damit ist der Offline-/Synchronisationsnachweis weiterhin offen; es wird kein
 vollständiger nativer Offline-PASS abgeleitet.
+
+## Aktueller Native-Text-Timeout-Nachtrag 08.12.2026
+
+Der test-only Runner führt die einzelne native Texteingabe nun über den
+vorhandenen synchronen ADB-Aufruf mit hartem Timeout aus. Damit wird ein unter
+Windows nicht zurückkehrender ADB-Kindprozess fail-closed beendet. Online-
+Eingaben bleiben feldbestätigt; beim Offline-Replay wird der gespeicherte
+Endzustand nach dem ausdrücklichen Vormerken und der anschließenden
+Synchronisierung bewertet.
+
+Regression **1108/1108 PASS**, fokussierte Struktur-/Security-Tests **56/56
+PASS**, Syntaxprüfung, Diff-Check und Secret-Pattern-Scan mit **0
+Hochrisiko-Treffern** sowie npm Audit mit **0 vulnerabilities** sind grün. Der
+isolierte `offline-replay` bleibt im 120-Sekunden-Orchestratorlauf
+`NOT_RUN`; der aktuelle AVD beendet die Folge je nach Timing bei der
+Beschreibungseingabe oder bereits bei der Betragsfeldsuche. Ein vollständiger
+Speicher-/Synchronisations-PASS bleibt offen.
+
+Die Änderung ist test-only, loopback-only und synthetisch; es gab keinen Wipe,
+keine automatische Löschung, keinen Secret-Transport und keine produktive
+Cloud-Aktivierung.

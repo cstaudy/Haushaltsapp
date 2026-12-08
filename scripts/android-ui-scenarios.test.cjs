@@ -52,6 +52,8 @@ test('Native Runner führt beobachtete UI-Aktionen aus und wertet Gerätefehler 
   assert.match(runner, /assertAbsent/);
   assert.match(runner, /setApiReverse/);
   assert.match(runner, /shared-input-geschaeft-beschreibung/);
+  assert.match(runner, /options\.confirm === false/);
+  assert.match(runner, /shared-input-geschaeft-beschreibung', label, null, \{confirm: false\}/);
   assert.match(runner, /let visibleNode = initialNode \|\| await this\.find\(selector\)/);
   assert.match(runner, /const amountNode = await revealHouseholdBookingForm\(driver\)/);
   assert.match(runner, /attempt < 6/);
@@ -62,7 +64,7 @@ test('Native Runner führt beobachtete UI-Aktionen aus und wertet Gerätefehler 
   assert.match(runner, /async function tapAfterFormScroll/);
   assert.match(runner, /async tapNode/);
   assert.match(runner, /await shellAsyncWithTimeout\(this\.device, Math\.min\(timeoutMs, 5000\), 'input', 'tap'/);
-  assert.match(runner, /await shellAsyncWithTimeout\(this\.device, Math\.min\(timeoutMs, 15000\), 'input', 'text'/);
+  assert.match(runner, /adb\(this\.device, \['shell', 'input', 'text'/);
   assert.match(runner, /return driver\.tapNode\(node, selector, expected\)/);
   assert.match(runner, /function shellAsyncWithTimeout/);
   assert.match(runner, /Math\.min\(timeoutMs, 5000\)/);

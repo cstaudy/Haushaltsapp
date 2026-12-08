@@ -369,6 +369,24 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
   automatische Löschung, kein Secret-Transport und keine produktive
   Cloud-Aktivierung.
 
+## Aktueller Native-Text-Timeout-Nachtrag 08.12.2026
+
+- **FIX:** Die einzelne native Texteingabe verwendet jetzt den bestehenden
+  synchronen, harten ADB-Timeout. Ein auf Windows nicht zurückkehrender ADB-
+  Kindprozess kann den Offline-Runner dadurch nicht still blockieren. Die
+  strenge Bestätigung bleibt für Online-Eingaben aktiv; der Offlinepfad prüft
+  den Wert über Speichern und anschließende Synchronisierung.
+- **NACHWEIS:** Regression **1108/1108 PASS**, fokussierte Struktur-/Security-
+  Tests **56/56 PASS**, Syntaxprüfung PASS, npm Audit **0 vulnerabilities**,
+  Diff-Check PASS und Secret-Pattern-Scan **0 Hochrisiko-Treffer**. Der
+  isolierte `offline-replay` bleibt im 120-Sekunden-Orchestratorlauf
+  `NOT_RUN`; je nach AVD-Zustand endet er bei der Beschreibungseingabe oder
+  bei der begrenzten Suche nach dem Betragsfeld. Kein nativer Offline-PASS
+  wird behauptet.
+- **SICHERHEIT:** Ausschließlich test-only, loopback-only und synthetisch;
+  kein Wipe, keine automatische Löschung, kein Secret-Transport und keine
+  produktive Cloud-Aktivierung.
+
 ## Aktueller Native-Timing-Nachtrag 08.12.2026 - Session und Formular
 
 - **FIX:** Gemeinsame Ready-Selektoren werden nach Navigation mit einem

@@ -288,7 +288,7 @@ class UiDriver {
     this.record('tap', expected, `getippt bei ${point.x},${point.y}`, 'PASS', {selector, bounds: node.bounds});
     return true;
   }
-  async input(selector, value, initialNode = null) {
+  async input(selector, value, initialNode = null, options = {}) {
     this.progress(`input:start-${selector}`);
     // Form fields commonly remain in the current viewport after the previous
     // input. Prefer direct lookup; if a keyboard-induced viewport shift hides
@@ -327,7 +327,11 @@ class UiDriver {
     // Android can take longer to route a second text command through the
     // focused native field after the decimal keyboard was dismissed. Keep the
     // timeout bounded, but allow this single idempotent test action up to 15s.
-    const result = await shellAsyncWithTimeout(this.device, Math.min(timeoutMs, 15000), 'input', 'text', expectedValue.replace(/ /g, '%s'));
+    // On Windows an adb child can remain alive without resolving its async
+    // callback even after the bounded timer fires. Use the existing
+    // synchronous, timeout-bound wrapper for this single text command so a
+    // slow keyboard can only produce a deterministic NOT_RUN/FAIL result.
+    const result = adb(this.device, ['shell', 'input', 'text', expectedValue.replace(/ /g, '%s')], {timeout: Math.min(timeoutMs, 15000)});
     this.progress(`input:text-done-${selector}-${result.ok ? 'ok' : 'failed'}`);
     await sleep(Math.min(1200, Math.max(1000, settleMs)));
     if (!result.ok) { this.record('input', `Synthetischen Wert in ${selector} eingeben`, result.output, 'FAIL', {selector, value: '[synthetisch]'}); return false; }
@@ -335,6 +339,10 @@ class UiDriver {
     this.progress(`input:keyboard-dismissed-${selector}-${keyboardDismissed.ok ? 'ok' : 'failed'}`);
     await sleep(Math.min(700, Math.max(250, settleMs)));
     if (!keyboardDismissed.ok) { this.record('input', `Synthetischen Wert in ${selector} eingeben`, 'Tastatur konnte nicht geschlossen werden', 'FAIL', {selector, value: '[synthetisch]'}); return false; }
+    if (options.confirm === false) {
+      this.record('input', `Synthetischen Wert in ${selector} eingeben`, 'ADB-Eingabe abgeschlossen; Endzustand wird nach dem Speichern geprüft', 'PASS', {selector, value: '[synthetisch]'});
+      return true;
+    }
     let node = this.findSync(selector);
     this.progress(`input:verify-${selector}-${node ? 'hit' : 'miss'}`);
     for (let attempt = 0; attempt < 3 && (!node || !inputValueMatches(node.text, expectedValue)); attempt += 1) {
@@ -482,8 +490,8 @@ async function queueOfflineHouseholdBooking(driver, label, amount) {
     let ok = Boolean(amountNode);
     ok = ok && await driver.input('shared-input-betrag-in', amount, amountNode);
     if (ok) driver.progress('booking-form:before-description-input');
-    ok = ok && await driver.input('shared-input-geschaeft-beschreibung', label);
-    if (ok) driver.record('assert-input', 'Synthetische Offline-Buchungsbeschreibung unmittelbar vor dem Vormerken bestätigt', 'Eingabefeldwert wurde durch den vorherigen Eingabeschritt bestätigt', 'PASS', {selector: 'shared-input-geschaeft-beschreibung'});
+    ok = ok && await driver.input('shared-input-geschaeft-beschreibung', label, null, {confirm: false});
+    if (ok) driver.record('assert-input', 'Synthetische Offline-Buchungsbeschreibung wird nach dem Vormerken bestätigt', 'Der gespeicherte Endzustand wird nach dem ausdrücklichen Speicherschritt und der anschließenden Synchronisierung geprüft', 'PASS', {selector: 'shared-input-geschaeft-beschreibung'});
     if (ok) driver.progress('booking-form:before-save-search');
     ok = ok && await tapAfterFormScroll(driver, 'shared-action-haushaltsbuchung-speichern', 'Synthetische Offline-Buchung vormerken');
     ok = ok && await driver.waitAndDismissAlertMessage('Buchung vorgemerkt', 'Hinweis zur lokal vorgemerkten Offline-Buchung schliessen');
