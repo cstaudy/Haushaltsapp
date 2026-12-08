@@ -20,6 +20,7 @@ const labelSources = [
 ].map(relative => fs.readFileSync(path.join(__dirname, '..', relative), 'utf8'));
 
 const homeOverview = fs.readFileSync(path.join(__dirname, '../mobile/src/HomeOverview.js'), 'utf8');
+const databaseSource = fs.readFileSync(path.join(__dirname, '../mobile/src/database.js'), 'utf8');
 const themeProvider = fs.readFileSync(path.join(__dirname, '../mobile/src/ThemeProvider.js'), 'utf8');
 const profilePanel = fs.readFileSync(path.join(__dirname, '../mobile/src/ProfilePanel.js'), 'utf8');
 const sharedHouseholds = fs.readFileSync(path.join(__dirname, '../mobile/src/SharedHouseholds.js'), 'utf8');
@@ -70,6 +71,19 @@ test('recurring income forecasts flow into the real home finance summary', () =>
   assert.match(homeOverview, /Geplante Einnahmen \(Forecast\)/);
   assert.match(homeOverview, /projectedWithPlannedIncomeCents/);
   assert.match(homeOverview, /keine automatische Buchung/);
+});
+
+test('synthetic multi-month fixture includes deterministic recurring income forecasts', () => {
+  const seederStart = databaseSource.indexOf('export async function ensureSyntheticMultiMonthHousehold');
+  assert.ok(seederStart >= 0, 'synthetic multi-month seeder is missing');
+  const seeder = databaseSource.slice(seederStart);
+  assert.match(seeder, /INSERT INTO recurring_incomes/);
+  assert.match(seeder, /Synthetik: geplantes Gehalt/);
+  assert.match(seeder, /Synthetik: Quartalsbonus/);
+  assert.match(seeder, /SELECT id FROM recurring_incomes WHERE household_id=\? AND name=\?/);
+  assert.match(seeder, /'private','local-device'/);
+  assert.match(seeder, /'2026-11-01'/);
+  assert.match(seeder, /'2026-11-15'/);
 });
 
 test('all raw mobile pressables carry explicit accessibility labels', () => {

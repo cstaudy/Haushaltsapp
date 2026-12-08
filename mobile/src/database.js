@@ -560,7 +560,13 @@ export async function ensureSyntheticMultiMonthHousehold(){
      (SELECT COUNT(*) FROM recurring_costs WHERE household_id=?) AS recurring,
      (SELECT COUNT(*) FROM loans WHERE household_id=?) AS loans,
      (SELECT COUNT(*) FROM savings_goals WHERE household_id=?) AS savings`,id,id,id,id,id);
-   if(Object.values(existing||{}).some(value=>Number(value)>0))return;
+   if(Object.values(existing||{}).some(value=>Number(value)>0)){
+    for(const [name,amountCents,dayOfMonth,intervalMonths,firstDueOn] of [['Synthetik: geplantes Gehalt',335000,1,1,'2026-11-01'],['Synthetik: Quartalsbonus',60000,15,3,'2026-11-15']]){
+     const income=await tx.getFirstAsync('SELECT id FROM recurring_incomes WHERE household_id=? AND name=? LIMIT 1',id,name);
+     if(!income)await tx.runAsync("INSERT INTO recurring_incomes(household_id,name,amount_cents,day_of_month,interval_months,annual_extra_cents,first_due_on,finance_scope,owner_user_key) VALUES(?,?,?,?,?,?,?,?,?)",id,name,amountCents,dayOfMonth,intervalMonths,0,firstDueOn,'private','local-device');
+    }
+    return;
+   }
   }else{
    const h=await tx.runAsync("INSERT INTO households(name) VALUES('Synthetik · Mehrmonats-Haushalt')");id=h.lastInsertRowId;
   }
@@ -578,6 +584,8 @@ export async function ensureSyntheticMultiMonthHousehold(){
   }
   for(const [category,amount] of [['Lebensmittel',70000],['Wohnen',95000],['Mobilität',28000],['Haustiere',18000],['Abonnements',25000]])if(categoryId[category])await tx.runAsync('INSERT INTO budgets(household_id,category_id,period,amount_cents) VALUES(?,?,?,?)',id,categoryId[category],'month',amount);
   await tx.runAsync('INSERT INTO recurring_costs(household_id,name,amount_cents,day_of_month,category_id,interval_months,annual_extra_cents,first_due_on) VALUES(?,?,?,?,?,?,?,?)',id,'Miete',95000,1,categoryId.Wohnen||null,1,0,'2026-11-01');
+  await tx.runAsync("INSERT INTO recurring_incomes(household_id,name,amount_cents,day_of_month,interval_months,annual_extra_cents,first_due_on,finance_scope,owner_user_key) VALUES(?,?,?,?,?,?,?,?,?)",id,'Synthetik: geplantes Gehalt',335000,1,1,0,'2026-11-01','private','local-device');
+  await tx.runAsync("INSERT INTO recurring_incomes(household_id,name,amount_cents,day_of_month,interval_months,annual_extra_cents,first_due_on,finance_scope,owner_user_key) VALUES(?,?,?,?,?,?,?,?,?)",id,'Synthetik: Quartalsbonus',60000,15,3,0,'2026-11-15','private','local-device');
   await tx.runAsync('INSERT INTO recurring_costs(household_id,name,amount_cents,day_of_month,category_id,interval_months,annual_extra_cents,first_due_on) VALUES(?,?,?,?,?,?,?,?)',id,'Haushaltsversicherung',24000,15,categoryId.Wohnen||null,3,1200,'2026-11-15');
   await tx.runAsync('INSERT INTO recurring_costs(household_id,name,amount_cents,day_of_month,category_id,interval_months,annual_extra_cents,first_due_on) VALUES(?,?,?,?,?,?,?,?)',id,'Jahresservice',36000,20,categoryId.Mobilität||null,12,0,'2026-11-20');
   await tx.runAsync('INSERT INTO loans(household_id,name,remaining_cents,monthly_payment_cents,day_of_month,as_of,first_due_on) VALUES(?,?,?,?,?,?,?)',id,'Synthetischer Wohnkredit',1860000,72000,3,'2026-11-30','2026-11-03');
