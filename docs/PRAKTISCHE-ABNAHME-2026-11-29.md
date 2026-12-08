@@ -454,3 +454,12 @@ mit **1/1 PASS**. Der jüngste isolierte Offline-Lauf blieb nach der
 Haushaltsauswahl und dem Beginn der Betragsfeldsuche nach 180 Sekunden
 `NOT_RUN`; ein vollständiger Speicher-/Synchronisationsnachweis wird nicht
 behauptet.
+
+## Aktueller Native-Runner-Nachtrag 08.12.2026 - Harte ADB-Grenzen
+
+UI-Dumps und Scroll-Gesten werden im test-only Runner nun mit eigenen
+asynchronen ADB-Timeouts ausgeführt. Der native Reset ist auf zwei Gesten
+begrenzt; alle weiteren Formulardumps bleiben selektorspezifisch und
+fail-closed. Die Strukturtests bestehen mit **8/8 PASS**, `owner-session`
+mit **1/1 PASS**. Der Offline-Replay bleibt ohne vollständigen sichtbaren
+Speicher-/Synchronisationsnachweis `NOT_RUN`.

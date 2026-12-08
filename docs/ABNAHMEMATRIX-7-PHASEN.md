@@ -2285,3 +2285,16 @@ Aufteilungs- und Transferempfehlungen.
   Komprimierte Dumps und Navigations-Fallback ändern ausschließlich den
   test-only Nachweis; Fachlogik, Cloud-Default, Datenbestand und Secrets
   bleiben unverändert.
+
+## Massgeblicher aktueller Nachtrag 08.12.2026 - Native ADB-Timeouts
+
+- **FIX:** UI-Dumps und Scroll-Gesten des test-only Runners laufen jetzt über
+  eigene asynchrone, harte ADB-Timeouts. Der native Reset verwendet nur zwei
+  begrenzte Gesten; die fachliche Selektorsuche bleibt zusätzlich begrenzt und
+  fail-closed.
+- **NACHWEIS:** Strukturtests bestehen mit **8/8 PASS**; ein erneuter
+  `owner-session`-Lauf besteht mit **1/1 PASS**. Damit blockiert ein hängender
+  ADB-Kindprozess nicht mehr den Runner selbst. Der vollständige
+  `offline-replay`-Speicher-/Synchronisationsnachweis bleibt `NOT_RUN`.
+- **ABGRENZUNG:** Keine produktive Fachlogik, keine Cloud-Aktivierung und kein
+  Daten-/Secret-Transport wurden geändert.

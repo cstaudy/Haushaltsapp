@@ -343,3 +343,13 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
   nach 180 Sekunden `NOT_RUN`; kein vollständiger Offline-PASS wird behauptet.
 - **SICHERHEIT:** Nur synthetisch und loopback-only, `DB_PATH=:memory:`, kein
   Wipe, keine Löschung und kein Secret-Transport.
+
+## Aktueller Native-ADB-Timeout-Nachtrag 08.12.2026
+
+- **FIX:** UI-Dumps und Scroll-Gesten nutzen harte asynchrone ADB-Timeouts;
+  der Reset ist auf zwei Gesten begrenzt.
+- **NACHWEIS:** Strukturtests **8/8 PASS**, `owner-session` **1/1 PASS**.
+  `offline-replay` bleibt ohne vollständigen Speicher-/Synchronisationsbeleg
+  `NOT_RUN`.
+- **SICHERHEIT:** Nur test-only, synthetisch und loopback-only; keine
+  Produktivdaten, Löschung oder Secrets.

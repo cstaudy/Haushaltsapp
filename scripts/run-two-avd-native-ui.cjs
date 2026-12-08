@@ -2,7 +2,7 @@
 
 // Actual, non-destructive native UI runner for isolated synthetic two-user
 // scenarios. Device availability alone is never a PASS.
-const {execFileSync} = require('node:child_process');
+const {execFile, execFileSync} = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -20,16 +20,40 @@ function adb(device, args, options = {}) {
   try {
     const isUiDump = args[0] === 'exec-out' && args[1] === 'uiautomator';
     const commandTimeout = options.timeout || (isUiDump ? Math.min(timeoutMs, 5000) : timeoutMs);
-    return {ok: true, output: execFileSync('adb', ['-s', device, ...args], {
+    const output = execFileSync('adb', ['-s', device, ...args], {
       encoding: 'utf8', timeout: commandTimeout, windowsHide: true
-    }).trim()};
+    }).trim();
+    return {ok: true, output};
   } catch (error) {
     return {ok: false, output: `${error.stdout || ''}${error.stderr || ''}`.trim() || error.message};
   }
 }
 function shell(device, command, ...args) { return adb(device, ['shell', command, ...args]); }
-function shellWithTimeout(device, timeout, command, ...args) {
-  return adb(device, ['shell', command, ...args], {timeout});
+function adbAsyncWithTimeout(device, args, timeout) {
+  return new Promise(resolve => {
+    let settled = false;
+    let timer;
+    const finish = result => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolve(result);
+    };
+    const child = execFile('adb', ['-s', device, ...args], {
+      encoding: 'utf8', windowsHide: true,
+      maxBuffer: 1024 * 1024
+    }, (error, stdout, stderr) => {
+      const output = `${stdout || ''}${stderr || ''}`.trim();
+      finish({ok: !error, output: output || (error ? error.message : '')});
+    });
+    timer = setTimeout(() => {
+      child.kill('SIGKILL');
+      finish({ok: false, output: `adb timeout after ${timeout} ms`});
+    }, timeout);
+  });
+}
+function shellAsyncWithTimeout(device, timeout, command, ...args) {
+  return adbAsyncWithTimeout(device, ['shell', command, ...args], timeout);
 }
 function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
 function currentActivityMatches(output, activityPattern) {
@@ -92,7 +116,7 @@ class UiDriver {
     return true;
   }
   async uiDump() {
-    const result = adb(this.device, ['exec-out', 'uiautomator', 'dump', '--compressed', '/dev/tty']);
+    const result = await adbAsyncWithTimeout(this.device, ['exec-out', 'uiautomator', 'dump', '--compressed', '/dev/tty'], Math.min(timeoutMs, 5000));
     if (!result.ok) return {xml: '', error: result.output};
     const start = result.output.indexOf('<?xml');
     return {xml: start >= 0 ? result.output.slice(start) : result.output, error: null};
@@ -164,21 +188,24 @@ class UiDriver {
     return this.dismissAlertMessage(message, expected);
   }
   async scrollOnce() {
-    const result = shellWithTimeout(this.device, Math.min(timeoutMs, 5000), 'input', 'swipe', '540', '1900', '540', '350', '500');
+    const result = await shellAsyncWithTimeout(this.device, Math.min(timeoutMs, 5000), 'input', 'swipe', '540', '1900', '540', '350', '300');
     await sleep(Math.min(350, settleMs + 100));
     return result.ok;
   }
   async scrollBackOnce() {
-    const result = shellWithTimeout(this.device, Math.min(timeoutMs, 5000), 'input', 'swipe', '540', '350', '540', '1900', '500');
+    const result = await shellAsyncWithTimeout(this.device, Math.min(timeoutMs, 5000), 'input', 'swipe', '540', '350', '540', '1900', '300');
     await sleep(Math.min(350, settleMs + 100));
     return result.ok;
   }
   async scrollToTop() {
-    // Six downward finger swipes are sufficient for the current shared page
-    // on both configured AVDs and avoid a long redundant loop on slow dumps.
-    for (let index = 0; index < 6; index += 1) {
-      const result = shellWithTimeout(this.device, Math.min(timeoutMs, 5000), 'input', 'swipe', '540', '350', '540', '1900', '500');
+    // Two downward finger swipes reset the current native viewport without
+    // repeatedly overscrolling a slow AVD. The selector-specific helpers
+    // perform any additional bounded movement they actually need.
+    for (let index = 0; index < 2; index += 1) {
+      this.progress(`scroll-top:start-${index}`);
+      const result = await shellAsyncWithTimeout(this.device, Math.min(timeoutMs, 5000), 'input', 'swipe', '540', '350', '540', '1900', '300');
       if (!result.ok) return false;
+      this.progress(`scroll-top:done-${index}`);
       await sleep(Math.min(300, settleMs + 80));
     }
     return true;
@@ -355,15 +382,35 @@ async function createHouseholdBooking(driver, label, amount) {
 }
 
 async function revealHouseholdBookingForm(driver) {
-  if (await driver.find('shared-input-betrag-in')) return true;
+  for (let settleAttempt = 0; settleAttempt < 3; settleAttempt += 1) {
+    driver.progress(`booking-form:initial-probe-${settleAttempt}`);
+    if (await driver.find('shared-input-betrag-in')) {
+      driver.progress('booking-form:amount-ready');
+      return true;
+    }
+    if (settleAttempt < 2) await sleep(Math.max(750, settleMs * 2));
+  }
   driver.progress('booking-form:before-amount-search');
-  // The section jump normally leaves the form nearby. Keep this search
-  // bounded and directional so a slow accessibility dump cannot consume the
-  // complete scenario timeout in the generic 90-step selector scan.
-  for (let attempt = 0; attempt < 14; attempt += 1) {
-    const scrolled = attempt < 8 ? await driver.scrollOnce() : await driver.scrollBackOnce();
-    if (!scrolled) break;
-    if (await driver.find('shared-input-betrag-in')) return true;
+  // The section jump can land on either side of the legacy household form
+  // while async member/entry rows settle. Search upward first (the current
+  // product often leaves the viewport at the newer finance panel), then
+  // downward. Keep the two directions bounded so a slow AVD cannot consume
+  // the complete scenario timeout in a generic selector scan.
+  for (let attempt = 0; attempt < 16; attempt += 1) {
+    driver.progress(`booking-form:amount-search-${attempt}`);
+    driver.progress(`booking-form:amount-scroll-start-${attempt}`);
+    const scrolled = attempt < 8 ? await driver.scrollBackOnce() : await driver.scrollOnce();
+    if (!scrolled) {
+      driver.progress(`booking-form:amount-scroll-failed-${attempt}`);
+      break;
+    }
+    driver.progress(`booking-form:amount-scroll-done-${attempt}`);
+    driver.progress(`booking-form:amount-probe-start-${attempt}`);
+    if (await driver.find('shared-input-betrag-in')) {
+      driver.progress('booking-form:amount-ready');
+      return true;
+    }
+    driver.progress(`booking-form:amount-probe-miss-${attempt}`);
   }
   driver.progress('booking-form:amount-missing');
   driver.record('scroll', 'Haushaltsbuchungsformular freilegen', 'Betragsfeld nach begrenzter Viewport-Suche nicht erreichbar', 'NOT_RUN', {selector: 'shared-input-betrag-in'});
@@ -449,6 +496,14 @@ async function selectSyntheticHousehold(driver) {
         }
         const bookingJump = await driver.find('shared-action-gemeinsame-buchungen-oeffnen');
         if (bookingJump && !(await driver.tapNode(bookingJump, 'shared-action-gemeinsame-buchungen-oeffnen', 'Gemeinsame Buchungen direkt öffnen'))) return false;
+        if (bookingJump) {
+          // onJumpToSection uses the measured native layout position and an
+          // animated ScrollView move. Give the animation and the subsequent
+          // async household data load a bounded settle window before the
+          // offline branch removes the loopback transport.
+          await sleep(Math.max(1200, settleMs * 3));
+          if (await driver.find('shared-input-betrag-in')) driver.progress('select-household:amount-ready');
+        }
         driver.progress(bookingJump ? 'select-household:booking-jump' : 'select-household:booking-jump-unavailable');
         // The booking helpers perform the authoritative field search. Avoid a
         // duplicate full accessibility walk here; slow AVD dumps could spend

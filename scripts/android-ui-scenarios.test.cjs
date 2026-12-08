@@ -28,13 +28,15 @@ test('Native Runner führt beobachtete UI-Aktionen aus und wertet Gerätefehler 
   const runner = read('scripts/run-two-avd-native-ui.cjs');
   assert.match(runner, /uiautomator/);
   assert.match(runner, /dump', '--compressed', '\/dev\/tty/);
+  assert.match(runner, /adbAsyncWithTimeout/);
+  assert.match(runner, /shellAsyncWithTimeout/);
   assert.match(runner, /input', 'tap/);
   assert.match(runner, /input', 'text/);
   assert.match(runner, /async confirm/);
   assert.match(runner, /scrollBackOnce/);
   assert.match(runner, /Aktualisieren-Selektor sichtbar/);
   assert.match(runner, /let visible = await this\.find\(message\)/);
-  assert.match(runner, /index < 6/);
+  assert.match(runner, /index < 2/);
   assert.match(runner, /const phases = \[/);
   assert.match(runner, /NATIVE_UI_TIMEOUT_MS \|\| 60000/);
   assert.match(runner, /dismissExpiredSessionAlert/);
@@ -56,7 +58,7 @@ test('Native Runner führt beobachtete UI-Aktionen aus und wertet Gerätefehler 
   assert.match(runner, /async function tapAfterFormScroll/);
   assert.match(runner, /async tapNode/);
   assert.match(runner, /return driver\.tapNode\(node, selector, expected\)/);
-  assert.match(runner, /function shellWithTimeout/);
+  assert.match(runner, /function shellAsyncWithTimeout/);
   assert.match(runner, /Math\.min\(timeoutMs, 5000\)/);
   assert.match(runner, /reverse', '--remove', 'tcp:8787'\], \{timeout: 5000\}/);
   assert.match(runner, /NATIVE_UI_PROGRESS/);
@@ -68,7 +70,9 @@ test('Native Runner führt beobachtete UI-Aktionen aus und wertet Gerätefehler 
   assert.match(runner, /optional transient alert/);
   assert.match(runner, /offline-replay:after-network-off/);
   assert.match(runner, /authenticated-ui-probe-/);
-  assert.match(runner, /attempt < 14/);
+  assert.match(runner, /booking-form:initial-probe-/);
+  assert.match(runner, /select-household:amount-ready/);
+  assert.match(runner, /attempt < 16/);
   assert.doesNotMatch(runner, /shared-input-geschaft-beschreibung/);
   assert.match(runner, /shared-action-gemeinsame-konten-oeffnen/);
   assert.match(runner, /function inputValueMatches\(actual, expected\)/);
