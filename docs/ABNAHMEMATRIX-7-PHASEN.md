@@ -2467,3 +2467,21 @@ Aufteilungs- und Transferempfehlungen.
   `offline-replay` bleibt wegen variabler AVD-/ADB-Accessibility-Reaktion
   **NOT_RUN**; iOS, echte Apple-Hardware und manuelle Screenreader-Abnahme
   bleiben unter Windows **NOT_RUN**.
+
+## Massgeblicher aktueller Nachtrag 08.12.2026 - Native Prozessgrenzen erneut gehärtet
+
+- **FIX:** Der test-only Native-Runner verwendet für einzelne ADB-
+  Texteingaben und asynchrone `uiautomator`-Dumps jetzt den begrenzten
+  Prozessbaum-Timeout. Ein synchron blockierendes Windows-ADB-Kind darf den
+  Szenario-Runner dadurch nicht mehr unbegrenzt festhalten; ein nicht
+  bestätigter UI-Wert bleibt fail-closed.
+- **NACHWEIS:** Strukturtests und Syntaxprüfung bestehen mit **8/8 PASS**.
+  Der aktuelle isolierte `offline-replay` erreichte Betragseingabe und
+  teilweise die Beschreibungsbestätigung, blieb danach wegen variabler
+  AVD-/ADB-Reaktion bei **NOT_RUN**. Ein erneuter Owner-Flow blieb ebenfalls
+  im definierten 120-Sekunden-Fenster **NOT_RUN**; daraus wird kein nativer
+  Offline- oder Zwei-AVD-PASS abgeleitet.
+- **ABGRENZUNG:** Ausschließlich lokale synthetische/loopback-only
+  Testpfade; kein Wipe, keine automatische Löschung, kein Secret-Transport.
+  iOS, echte Apple-Hardware und manuelle Screenreader-Abnahme bleiben unter
+  Windows **NOT_RUN**.

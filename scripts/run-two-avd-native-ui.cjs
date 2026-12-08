@@ -132,10 +132,10 @@ class UiDriver {
     return true;
   }
   async uiDump() {
-    // On Windows the asynchronous adb wrapper can leave a uiautomator child
-    // unresolved even after its timer fires. Use the same synchronous,
-    // timeout-bound path as findSync so every hierarchy read is fail-closed.
-    const result = adb(this.device, ['exec-out', 'uiautomator', 'dump', '--compressed', '/dev/tty'], {timeout: Math.min(timeoutMs, 5000)});
+    // Every asynchronous hierarchy read must use the process-tree timeout.
+    // A synchronous execFileSync call can keep the whole scenario blocked on
+    // Windows even though its child timeout has elapsed.
+    const result = await adbAsyncWithTimeout(this.device, ['exec-out', 'uiautomator', 'dump', '--compressed', '/dev/tty'], Math.min(timeoutMs, 5000));
     if (!result.ok) return {xml: '', error: result.output};
     const start = result.output.indexOf('<?xml');
     return {xml: start >= 0 ? result.output.slice(start) : result.output, error: null};
@@ -345,13 +345,10 @@ class UiDriver {
     const expectedValue = String(value);
     this.progress(`input:text-${selector}`);
     // Android can take longer to route a second text command through the
-    // focused native field after the decimal keyboard was dismissed. Keep the
-    // timeout bounded, but allow this single idempotent test action up to 15s.
-    // On Windows an adb child can remain alive without resolving its async
-    // callback even after the bounded timer fires. Use the existing
-    // synchronous, timeout-bound wrapper for this single text command so a
-    // slow keyboard can only produce a deterministic failed action.
-    const result = adb(this.device, ['shell', 'input', 'text', expectedValue.replace(/ /g, '%s')], {timeout: Math.min(timeoutMs, 15000)});
+    // focused native field after the decimal keyboard was dismissed. Use the
+    // asynchronous process-tree wrapper so the timeout callback can resolve
+    // the runner even when Windows adb itself does not return synchronously.
+    const result = await shellAsyncWithTimeout(this.device, Math.min(timeoutMs, 15000), 'input', 'text', expectedValue.replace(/ /g, '%s'));
     this.progress(`input:text-done-${selector}-${result.ok ? 'ok' : 'failed'}`);
     let textCommandSucceeded = result.ok;
     if (!textCommandSucceeded) {

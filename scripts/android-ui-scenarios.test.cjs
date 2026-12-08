@@ -30,11 +30,11 @@ test('Native Runner führt beobachtete UI-Aktionen aus und wertet Gerätefehler 
   assert.match(runner, /dump', '--compressed', '\/dev\/tty/);
   assert.match(runner, /adbAsyncWithTimeout/);
   assert.match(runner, /terminateAdbProcessTree/);
-  assert.match(runner, /async uiDump\(\) \{[\s\S]*?const result = adb\(this\.device, \['exec-out', 'uiautomator', 'dump'/);
+  assert.match(runner, /async uiDump\(\) \{[\s\S]*?const result = await adbAsyncWithTimeout\(this\.device, \['exec-out', 'uiautomator', 'dump'/);
   assert.match(runner, /shellAsyncWithTimeout/);
   assert.match(runner, /input', 'tap/);
   assert.match(runner, /input', 'text/);
-  assert.match(runner, /const result = adb\(this\.device, \['shell', 'input', 'text'/);
+  assert.match(runner, /const result = await shellAsyncWithTimeout\(this\.device, Math\.min\(timeoutMs, 15000\), 'input', 'text'/);
   assert.match(runner, /const previousText = String\(visibleNode\.text/);
   assert.match(runner, /input:text-recovered-/);
   assert.match(runner, /async confirm/);
@@ -71,7 +71,6 @@ test('Native Runner führt beobachtete UI-Aktionen aus und wertet Gerätefehler 
   assert.match(runner, /booking-form:save-missing/);
   assert.match(runner, /async tapNode/);
   assert.match(runner, /await shellAsyncWithTimeout\(this\.device, Math\.min\(timeoutMs, 5000\), 'input', 'tap'/);
-  assert.match(runner, /const result = adb\(this\.device, \['shell', 'input', 'text'/);
   assert.match(runner, /return driver\.tapNode\(node, selector, expected\)/);
   assert.match(runner, /function shellAsyncWithTimeout/);
   assert.match(runner, /Math\.min\(timeoutMs, 5000\)/);

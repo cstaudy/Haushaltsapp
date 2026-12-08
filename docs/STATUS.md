@@ -489,3 +489,18 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
 - **GRENZE:** Der sichtbare native `offline-replay` bleibt **NOT_RUN** wegen
   variabler AVD-/ADB-Accessibility-Reaktion. iOS und manuelle
   Screenreader-Abnahme bleiben unter Windows **NOT_RUN**.
+
+## Aktueller Native-Prozessgrenzen-Nachtrag 08.12.2026
+
+- **FIX:** Native ADB-Texteingaben und asynchrone UI-Dumps laufen im
+  test-only Runner über den begrenzten Prozessbaum-Timeout. Nicht bestätigte
+  Eingaben bleiben fail-closed; ein synchron blockierendes Windows-ADB-Kind
+  darf den Runner nicht unbegrenzt festhalten.
+- **NACHWEIS:** Android-Strukturtests und Syntaxprüfung **8/8 PASS**. Der
+  aktuelle isolierte `offline-replay` bleibt wegen variabler AVD-/ADB-
+  Accessibility-Reaktion **NOT_RUN**; auch ein erneuter Owner-Flow erreichte
+  im definierten 120-Sekunden-Fenster keinen belastbaren Abschluss. Kein
+  nativer Offline- oder Zwei-AVD-PASS wird daraus abgeleitet.
+- **SICHERHEIT:** Nur synthetisch, loopback-only und test-only; kein Wipe,
+  keine automatische Löschung und kein Secret-Transport. iOS und manuelle
+  Screenreader-Abnahme bleiben unter Windows **NOT_RUN**.
