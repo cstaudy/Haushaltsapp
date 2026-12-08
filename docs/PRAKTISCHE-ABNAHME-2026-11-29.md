@@ -519,3 +519,21 @@ kein Offline-Replay-PASS abgeleitet.
 Die Produktänderung ist lokal und synthetisch verifiziert. Es gab keinen Wipe,
 keine automatische Löschung, keinen Secret-Transport und keine Aktivierung
 produktiver Cloud-Pfade.
+
+## Aktueller Robustheits-Nachtrag 08.12.2026 - Transport und native Formularsuche
+
+Der Shared-Buchungssprung verwendet nun die direkt im ScrollView liegende
+Buchungskarte als Messanker und scrollt ohne Animationsrace. Der mobile
+API-Client wiederholt ausschließlich idempotente GET-Lesezugriffe nach einem
+transienten Transportabbruch; POST/PATCH/DELETE und Versionskonflikte werden
+nicht automatisch wiederholt.
+
+Der test-only Native-Runner vermeidet redundante UI-Dumps, reicht gefundene
+Feldknoten weiter und erlaubt langsamen Android-Texteingaben bis maximal 15
+Sekunden. Regression **1108/1108 PASS**, Android-Szenariotests **8/8 PASS**,
+npm Audit **0 vulnerabilities** und Secret-Pattern-Scan **0 Hochrisiko-Treffer**
+sind grün. Der jüngste isolierte Offline-Lauf erreicht Betrag und Beschreibung,
+bleibt bei der nativen Wertbestätigung des Beschreibungsfelds **NOT_RUN**.
+
+Damit ist der Offline-/Synchronisationsnachweis weiterhin offen; es wird kein
+vollständiger nativer Offline-PASS abgeleitet.

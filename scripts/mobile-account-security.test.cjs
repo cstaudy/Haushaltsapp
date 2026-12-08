@@ -147,3 +147,9 @@ test('interrupted offline staging shows a safe recovery warning without disclosi
  assert.match(app,/try\{await refreshPending\(\)\}catch\(e\)\{setRecoveryIssue/);
  assert.doesNotMatch(app,/Wiederherstellung prüfen: \{JSON\.stringify/);
 });
+
+test('mobile retries only idempotent reads after transport interruption',()=>{
+ assert.match(api,/const retryDelays = method === 'GET' \? \[0, 250, 750\] : \[0\]/);
+ assert.match(api,/if \(lastError\.status \|\| attempt === retryDelays\.length - 1\) throw lastError/);
+ assert.match(api,/mutations remain single-shot/);
+});

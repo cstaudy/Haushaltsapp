@@ -398,3 +398,19 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
 - **SICHERHEIT:** Nur lokale synthetische/loopback-only Testpfade; kein Wipe,
   keine automatische Löschung, kein Secret-Transport und keine produktive
   Cloud-Aktivierung.
+
+## Aktueller Robustheits-Nachtrag 08.12.2026 - Transport und Formularsuche
+
+- **FIX:** Der Shared-Buchungssprung misst die direkt im ScrollView liegende
+  Karte und scrollt sofort. Mobile GET-Lesezugriffe haben einen begrenzten
+  transienten Retry; Mutationen und Versionskonflikte bleiben single-shot.
+  Der Native-Runner vermeidet redundante UI-Dumps, nutzt gefundene Feldknoten
+  weiter und begrenzt langsame Android-Texteingaben auf 15 Sekunden.
+- **NACHWEIS:** Regression **1108/1108 PASS**, Android-Szenariotests **8/8
+  PASS**, npm Audit **0 vulnerabilities**, Secret-Pattern-Scan **0
+  Hochrisiko-Treffer**. Der jüngste isolierte Offline-Lauf erreicht Auswahl,
+  Buchungssprung, Betrag und Beschreibung; die native Wertbestätigung des
+  Beschreibungsfelds bleibt **NOT_RUN**. Kein vollständiger Offline-PASS.
+- **SICHERHEIT:** Lokal synthetisch und loopback-only; kein Wipe, keine
+  automatische Löschung, kein Secret-Transport und keine produktive
+  Cloud-Aktivierung.

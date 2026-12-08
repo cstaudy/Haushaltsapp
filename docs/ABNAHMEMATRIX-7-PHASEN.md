@@ -2351,3 +2351,22 @@ Aufteilungs- und Transferempfehlungen.
   Speicher-/Synchronisations-PASS wird nicht behauptet.
 - **ABGRENZUNG:** Nur synthetische, loopback-only Testpfade; kein Wipe, keine
   automatische Löschung, kein Secret-Transport und keine Cloud-Aktivierung.
+
+## Massgeblicher aktueller Nachtrag 08.12.2026 - Transport- und Formularrobustheit
+
+- **FIX:** Der Shared-Buchungssprung misst jetzt die direkt im ScrollView
+  liegende Buchungskarte und scrollt sofort. Idempotente mobile GET-Lesezugriffe
+  wiederholen einen transienten Transportabbruch begrenzt; Mutationen bleiben
+  single-shot. Der test-only Native-Runner verwendet gefundene Feldknoten
+  weiter, vermeidet redundante Accessibility-Dumps und behandelt langsame
+  Android-Texteingaben mit einem begrenzten Timeout.
+- **NACHWEIS:** `node scripts/run-full-regression.cjs` besteht mit
+  **1108/1108 PASS**, fokussierte Android-Szenariotests mit **8/8 PASS**,
+  npm Audit mit **0 vulnerabilities**, Diff-Check und Secret-Pattern-Scan mit
+  **0 Hochrisiko-Treffern**. Der aktuelle isolierte `offline-replay` erreicht
+  Haushaltsauswahl, Buchungssprung, Betrag und Beschreibung; die abschließende
+  native Wertbestätigung des Beschreibungsfelds bleibt `NOT_RUN` wegen des
+  variablen UI-Automator-/Keyboard-Verhaltens. Kein Offline-PASS wird behauptet.
+- **ABGRENZUNG:** Nur lokale synthetische/loopback-only Testpfade; kein Wipe,
+  keine automatische Löschung, kein Secret-Transport und keine produktive
+  Cloud-Aktivierung.

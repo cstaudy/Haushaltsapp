@@ -126,6 +126,14 @@ class UiDriver {
     const wanted = String(selector);
     return (await this.nodes()).find(node => boundsCenter(node.bounds) && (node['resource-id'] === wanted || node['content-desc'] === wanted || node.text === wanted || node['resource-id']?.endsWith(`:id/${wanted}`) || node['resource-id']?.endsWith(`/${wanted}`)));
   }
+  findSync(selector) {
+    const wanted = String(selector);
+    const result = adb(this.device, ['exec-out', 'uiautomator', 'dump', '--compressed', '/dev/tty'], {timeout: 5000});
+    if (!result.ok) return null;
+    const start = result.output.indexOf('<?xml');
+    const xml = start >= 0 ? result.output.slice(start) : result.output;
+    return parseNodes(xml).find(node => boundsCenter(node.bounds) && (node['resource-id'] === wanted || node['content-desc'] === wanted || node.text === wanted || node['resource-id']?.endsWith(`:id/${wanted}`) || node['resource-id']?.endsWith(`/${wanted}`))) || null;
+  }
   async findCaseInsensitive(selector) {
     const wanted = String(selector).trim().toLocaleLowerCase('de-DE');
     return (await this.nodes()).find(node => boundsCenter(node.bounds) && [node.text, node['content-desc'], node['resource-id']]
@@ -280,12 +288,14 @@ class UiDriver {
     this.record('tap', expected, `getippt bei ${point.x},${point.y}`, 'PASS', {selector, bounds: node.bounds});
     return true;
   }
-  async input(selector, value) {
+  async input(selector, value, initialNode = null) {
+    this.progress(`input:start-${selector}`);
     // Form fields commonly remain in the current viewport after the previous
     // input. Prefer direct lookup; if a keyboard-induced viewport shift hides
     // the field, use only a short bounded search instead of the long generic
     // selector scan used for navigation controls.
-    let visibleNode = await this.find(selector);
+    let visibleNode = initialNode || await this.find(selector);
+    this.progress(`input:initial-probe-${selector}-${visibleNode ? 'hit' : 'miss'}`);
     for (let attempt = 0; !visibleNode && attempt < 6; attempt += 1) {
       // The shared booking description is above the amount field. After a
       // decimal keyboard closes, search upward first; alternate directions
@@ -293,34 +303,46 @@ class UiDriver {
       const scrolled = attempt % 2 === 0 ? await this.scrollBackOnce() : await this.scrollOnce();
       if (!scrolled) break;
       visibleNode = await this.find(selector);
+      this.progress(`input:viewport-probe-${selector}-${attempt}-${visibleNode ? 'hit' : 'miss'}`);
     }
     if (!visibleNode) {
       this.record('input', `Eingabefeld ${selector} wird erreichbar`, 'Eingabefeld nach begrenzter Viewport-Suche nicht sichtbar', 'NOT_RUN', {selector});
       return false;
     }
+    this.progress(`input:tap-${selector}`);
     if (!(await this.tapNode(visibleNode, selector, `Eingabefeld ${selector} wird erreichbar`))) return false;
-    const currentNode = await this.find(selector);
-    if (currentNode?.text) {
+    this.progress(`input:tap-done-${selector}`);
+    // A fresh accessibility dump while the soft keyboard is opening can block
+    // a slow Android UIAutomator. The node just used for the tap is the only
+    // safe pre-edit value we need; verification still happens after dismissal.
+    if (visibleNode.text) {
       await shellAsyncWithTimeout(this.device, Math.min(timeoutMs, 5000), 'input', 'keyevent', 'KEYCODE_MOVE_END');
-      for (let index = 0; index < currentNode.text.length; index += 1) {
+      for (let index = 0; index < visibleNode.text.length; index += 1) {
         await shellAsyncWithTimeout(this.device, Math.min(timeoutMs, 5000), 'input', 'keyevent', 'KEYCODE_DEL');
       }
       await sleep(Math.min(500, Math.max(150, settleMs)));
     }
     const expectedValue = String(value);
-    const result = await shellAsyncWithTimeout(this.device, Math.min(timeoutMs, 5000), 'input', 'text', expectedValue.replace(/ /g, '%s'));
-    await sleep(Math.min(1200, Math.max(250, settleMs)));
+    this.progress(`input:text-${selector}`);
+    // Android can take longer to route a second text command through the
+    // focused native field after the decimal keyboard was dismissed. Keep the
+    // timeout bounded, but allow this single idempotent test action up to 15s.
+    const result = await shellAsyncWithTimeout(this.device, Math.min(timeoutMs, 15000), 'input', 'text', expectedValue.replace(/ /g, '%s'));
+    this.progress(`input:text-done-${selector}-${result.ok ? 'ok' : 'failed'}`);
+    await sleep(Math.min(1200, Math.max(1000, settleMs)));
     if (!result.ok) { this.record('input', `Synthetischen Wert in ${selector} eingeben`, result.output, 'FAIL', {selector, value: '[synthetisch]'}); return false; }
     const keyboardDismissed = await shellAsyncWithTimeout(this.device, Math.min(timeoutMs, 5000), 'input', 'keyevent', '4');
+    this.progress(`input:keyboard-dismissed-${selector}-${keyboardDismissed.ok ? 'ok' : 'failed'}`);
     await sleep(Math.min(700, Math.max(250, settleMs)));
     if (!keyboardDismissed.ok) { this.record('input', `Synthetischen Wert in ${selector} eingeben`, 'Tastatur konnte nicht geschlossen werden', 'FAIL', {selector, value: '[synthetisch]'}); return false; }
-    let node = await this.find(selector);
+    let node = this.findSync(selector);
+    this.progress(`input:verify-${selector}-${node ? 'hit' : 'miss'}`);
     for (let attempt = 0; attempt < 3 && (!node || !inputValueMatches(node.text, expectedValue)); attempt += 1) {
       // React Native may publish the updated native text node one dump later
       // than the keyboard dismissal. Re-read briefly, but never re-enter the
       // value or silently accept an unconfirmed field.
       await sleep(Math.min(750, Math.max(250, settleMs)));
-      node = await this.find(selector);
+      node = this.findSync(selector);
     }
     if (!node || !inputValueMatches(node.text, expectedValue)) {
       this.record('input', `Synthetischen Wert in ${selector} eingeben`, `UI-Wert nicht bestaetigt (${node?.text ? 'abweichend' : 'leer'})`, 'FAIL', {selector, value: '[synthetisch]'});
@@ -383,8 +405,9 @@ function setApiReverse(device, online) {
 }
 
 async function createHouseholdBooking(driver, label, amount) {
-  let ok = await revealHouseholdBookingForm(driver);
-  ok = ok && await driver.input('shared-input-betrag-in', amount);
+  const amountNode = await revealHouseholdBookingForm(driver);
+  let ok = Boolean(amountNode);
+  ok = ok && await driver.input('shared-input-betrag-in', amount, amountNode);
   if (ok) driver.progress('booking-form:before-description-input');
   ok = ok && await driver.input('shared-input-geschaeft-beschreibung', label);
   if (ok) driver.record('assert-input', 'Synthetische Buchungsbeschreibung unmittelbar vor dem Speichern bestätigt', 'Eingabefeldwert wurde durch den vorherigen Eingabeschritt bestätigt', 'PASS', {selector: 'shared-input-geschaeft-beschreibung'});
@@ -398,13 +421,11 @@ async function createHouseholdBooking(driver, label, amount) {
 }
 
 async function revealHouseholdBookingForm(driver) {
-  for (let settleAttempt = 0; settleAttempt < 3; settleAttempt += 1) {
-    driver.progress(`booking-form:initial-probe-${settleAttempt}`);
-    if (await driver.find('shared-input-betrag-in')) {
-      driver.progress('booking-form:amount-ready');
-      return true;
-    }
-    if (settleAttempt < 2) await sleep(Math.max(750, settleMs * 2));
+  driver.progress('booking-form:initial-probe');
+  const directNode = await driver.find('shared-input-betrag-in');
+  if (directNode) {
+    driver.progress('booking-form:amount-ready');
+    return directNode;
   }
   driver.progress('booking-form:before-amount-search');
   // The section jump can land on either side of the legacy household form
@@ -412,19 +433,22 @@ async function revealHouseholdBookingForm(driver) {
   // product often leaves the viewport at the newer finance panel), then
   // downward. Keep the two directions bounded so a slow AVD cannot consume
   // the complete scenario timeout in a generic selector scan.
+  const searchDownFirst = driver.bookingJumpAvailable === false;
   for (let attempt = 0; attempt < 16; attempt += 1) {
     driver.progress(`booking-form:amount-search-${attempt}`);
     driver.progress(`booking-form:amount-scroll-start-${attempt}`);
-    const scrolled = attempt < 8 ? await driver.scrollBackOnce() : await driver.scrollOnce();
+    const scrollDown = searchDownFirst ? attempt < 8 : attempt >= 8;
+    const scrolled = scrollDown ? await driver.scrollOnce() : await driver.scrollBackOnce();
     if (!scrolled) {
       driver.progress(`booking-form:amount-scroll-failed-${attempt}`);
       break;
     }
     driver.progress(`booking-form:amount-scroll-done-${attempt}`);
     driver.progress(`booking-form:amount-probe-start-${attempt}`);
-    if (await driver.find('shared-input-betrag-in')) {
+    const node = await driver.find('shared-input-betrag-in');
+    if (node) {
       driver.progress('booking-form:amount-ready');
-      return true;
+      return node;
     }
     driver.progress(`booking-form:amount-probe-miss-${attempt}`);
   }
@@ -444,14 +468,19 @@ async function tapAfterFormScroll(driver, selector, expected) {
 }
 
 async function queueOfflineHouseholdBooking(driver, label, amount) {
-  if (!setApiReverse(driver.device, false)) {
-    driver.record('network', 'Lokale API-Verbindung fuer Offline-Test trennen', 'adb reverse konnte nicht entfernt werden', 'FAIL', {device: driver.device});
-    return false;
-  }
   try {
+    // Let the product finish its online household/form navigation first. The
+    // transport is then removed before any offline field interaction or save,
+    // avoiding a slow AVD trying to dump accessibility while reverse changes.
+    const amountNode = await revealHouseholdBookingForm(driver);
+    if (!amountNode) return false;
+    if (!setApiReverse(driver.device, false)) {
+      driver.record('network', 'Lokale API-Verbindung fuer Offline-Test trennen', 'adb reverse konnte nicht entfernt werden', 'FAIL', {device: driver.device});
+      return false;
+    }
     driver.progress('offline-replay:after-network-off');
-    let ok = await revealHouseholdBookingForm(driver);
-    ok = ok && await driver.input('shared-input-betrag-in', amount);
+    let ok = Boolean(amountNode);
+    ok = ok && await driver.input('shared-input-betrag-in', amount, amountNode);
     if (ok) driver.progress('booking-form:before-description-input');
     ok = ok && await driver.input('shared-input-geschaeft-beschreibung', label);
     if (ok) driver.record('assert-input', 'Synthetische Offline-Buchungsbeschreibung unmittelbar vor dem Vormerken bestätigt', 'Eingabefeldwert wurde durch den vorherigen Eingabeschritt bestätigt', 'PASS', {selector: 'shared-input-geschaeft-beschreibung'});
@@ -495,7 +524,6 @@ async function selectSyntheticHousehold(driver) {
       driver.progress('select-household:node-found');
       if (selector && await driver.tapNode(node, selector, 'Synthetischen Online-Haushalt auswählen')) {
         driver.progress('select-household:tap-done');
-        await sleep(Math.max(1200, settleMs));
         driver.progress('select-household:after-settle');
         // Do not probe an optional transient alert here: on a slow AVD a
         // synchronous accessibility dump can outlive the scenario budget.
@@ -511,15 +539,8 @@ async function selectSyntheticHousehold(driver) {
           return false;
         }
         const bookingJump = await driver.find('shared-action-gemeinsame-buchungen-oeffnen');
+        driver.bookingJumpAvailable = Boolean(bookingJump);
         if (bookingJump && !(await driver.tapNode(bookingJump, 'shared-action-gemeinsame-buchungen-oeffnen', 'Gemeinsame Buchungen direkt öffnen'))) return false;
-        if (bookingJump) {
-          // onJumpToSection uses the measured native layout position and an
-          // animated ScrollView move. Give the animation and the subsequent
-          // async household data load a bounded settle window before the
-          // offline branch removes the loopback transport.
-          await sleep(Math.max(1200, settleMs * 3));
-          if (await driver.find('shared-input-betrag-in')) driver.progress('select-household:amount-ready');
-        }
         driver.progress(bookingJump ? 'select-household:booking-jump' : 'select-household:booking-jump-unavailable');
         // The booking helpers perform the authoritative field search. Avoid a
         // duplicate full accessibility walk here; slow AVD dumps could spend

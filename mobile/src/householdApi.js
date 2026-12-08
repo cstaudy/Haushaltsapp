@@ -7,26 +7,35 @@ export function createHouseholdApi(baseUrl, getSessionToken) {
   }
   async function request(method, endpoint, payload) {
     const token = await getSessionToken();
-    const controller = new AbortController();
-    // Timeouts make stalled uploads retryable via the durable request_id.
-    const timeout = setTimeout(() => controller.abort(), 15000);
-    let response;
-    try {
-      response = await fetch(`${baseUrl}${endpoint}`, {
-        method,
-        headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-        ...(payload === undefined ? {} : { body: JSON.stringify(payload) }),
-        signal: controller.signal,
-      });
-      const data = await response.json();
-      if (!response.ok) { const error = new Error(data.error || `HTTP ${response.status}`); error.status = response.status; throw error; }
-      return data;
-    } catch (error) {
-      if (error.name === 'AbortError') throw new Error('Zeitüberschreitung: Verbindung prüfen und erneut synchronisieren');
-      throw error;
-    } finally {
-      clearTimeout(timeout);
+    // A mobile transport can close a read response while the local loopback,
+    // Wi-Fi or server connection is settling. Retry only idempotent reads;
+    // mutations remain single-shot and rely on their durable request_id.
+    const retryDelays = method === 'GET' ? [0, 250, 750] : [0];
+    let lastError;
+    for (let attempt = 0; attempt < retryDelays.length; attempt += 1) {
+      if (retryDelays[attempt]) await new Promise(resolve => setTimeout(resolve, retryDelays[attempt]));
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 15000);
+      try {
+        const response = await fetch(`${baseUrl}${endpoint}`, {
+          method,
+          headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+          ...(payload === undefined ? {} : { body: JSON.stringify(payload) }),
+          signal: controller.signal,
+        });
+        const data = await response.json();
+        if (!response.ok) { const error = new Error(data.error || `HTTP ${response.status}`); error.status = response.status; throw error; }
+        return data;
+      } catch (error) {
+        lastError = error.name === 'AbortError' ? new Error('Zeitüberschreitung: Verbindung prüfen und erneut synchronisieren') : error;
+        // Authentication, authorization, validation and conflict responses are
+        // authoritative and must surface immediately without a blind retry.
+        if (lastError.status || attempt === retryDelays.length - 1) throw lastError;
+      } finally {
+        clearTimeout(timeout);
+      }
     }
+    throw lastError;
   }
   return {
     register: (email, password, setupCode) => request('POST', '/auth/register', { email, password, setup_code: setupCode }),

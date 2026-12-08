@@ -52,7 +52,8 @@ test('Native Runner führt beobachtete UI-Aktionen aus und wertet Gerätefehler 
   assert.match(runner, /assertAbsent/);
   assert.match(runner, /setApiReverse/);
   assert.match(runner, /shared-input-geschaeft-beschreibung/);
-  assert.match(runner, /let visibleNode = await this\.find\(selector\)/);
+  assert.match(runner, /let visibleNode = initialNode \|\| await this\.find\(selector\)/);
+  assert.match(runner, /const amountNode = await revealHouseholdBookingForm\(driver\)/);
   assert.match(runner, /attempt < 6/);
   assert.match(runner, /attempt % 2 === 0 \? await this\.scrollBackOnce\(\) : await this\.scrollOnce\(\)/);
   assert.match(runner, /booking-form:before-description-input/);
@@ -61,7 +62,7 @@ test('Native Runner führt beobachtete UI-Aktionen aus und wertet Gerätefehler 
   assert.match(runner, /async function tapAfterFormScroll/);
   assert.match(runner, /async tapNode/);
   assert.match(runner, /await shellAsyncWithTimeout\(this\.device, Math\.min\(timeoutMs, 5000\), 'input', 'tap'/);
-  assert.match(runner, /await shellAsyncWithTimeout\(this\.device, Math\.min\(timeoutMs, 5000\), 'input', 'text'/);
+  assert.match(runner, /await shellAsyncWithTimeout\(this\.device, Math\.min\(timeoutMs, 15000\), 'input', 'text'/);
   assert.match(runner, /return driver\.tapNode\(node, selector, expected\)/);
   assert.match(runner, /function shellAsyncWithTimeout/);
   assert.match(runner, /Math\.min\(timeoutMs, 5000\)/);
@@ -77,8 +78,9 @@ test('Native Runner führt beobachtete UI-Aktionen aus und wertet Gerätefehler 
   assert.match(runner, /optional transient alert/);
   assert.match(runner, /offline-replay:after-network-off/);
   assert.match(runner, /authenticated-ui-probe-/);
-  assert.match(runner, /booking-form:initial-probe-/);
-  assert.match(runner, /select-household:amount-ready/);
+  assert.match(runner, /booking-form:initial-probe/);
+  assert.match(runner, /driver\.bookingJumpAvailable = Boolean\(bookingJump\)/);
+  assert.match(runner, /select-household:selection-ready/);
   assert.match(runner, /attempt < 16/);
   assert.doesNotMatch(runner, /shared-input-geschaft-beschreibung/);
   assert.match(runner, /shared-action-gemeinsame-konten-oeffnen/);
@@ -154,7 +156,7 @@ test('shared household form does not reuse private-field selectors', () => {
   assert.match(shared, /testID="shared-action-haushaltsbuchung-speichern"/);
   assert.match(shared, /testID="shared-action-gemeinsame-buchungen-oeffnen"/);
   assert.match(shared, /onSectionLayout\('bookings'/);
-  assert.match(shared, /<Text style=\{S\.title\}>Haushaltsbuchungen<\/Text>[\s\S]*?<TextInput testID="shared-input-geschaeft-beschreibung" accessibilityLabel="Haushaltsbuchung: Geschäft oder Beschreibung" onLayout=\{event=>onSectionLayout\('bookings',event\)\}/);
+  assert.match(shared, /<View onLayout=\{event=>onSectionLayout\('bookings',event\)\} style=\{S\.card\}><Text style=\{S\.title\}>Haushaltsbuchungen<\/Text>[\s\S]*?<TextInput testID="shared-input-geschaeft-beschreibung" accessibilityLabel="Haushaltsbuchung: Geschäft oder Beschreibung"/);
   assert.match(shared, /testID="shared-action-private-bearbeiten"/);
   assert.match(shared, /testID="shared-action-bearbeiten"/);
   assert.match(shared, /testID="shared-input-bearbeitung-geschaeft-beschreibung"/);

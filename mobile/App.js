@@ -110,7 +110,7 @@ const [editingAccount,setEditingAccount]=useState(null),[editingCost,setEditingC
 const [jointPlan,setJointPlan]=useState(null),[myJointAmount,setMyJointAmount]=useState(''),[partnerJointAmount,setPartnerJointAmount]=useState(''),[jointCategory,setJointCategory]=useState(''),[jointBudgetAmount,setJointBudgetAmount]=useState('');
 const entrySavingRef=useRef(false);
 const sharedScrollRef=useRef(null),sharedSectionYRef=useRef({});
-const jumpToSharedSection=useCallback(section=>{const y=sharedSectionYRef.current[section];if(Number.isFinite(y))sharedScrollRef.current?.scrollTo({y:Math.max(0,y-24),animated:true})},[]);
+const jumpToSharedSection=useCallback(section=>{const y=sharedSectionYRef.current[section];if(Number.isFinite(y))sharedScrollRef.current?.scrollTo({y:Math.max(0,y-24),animated:false})},[]);
 const captureSharedSectionLayout=useCallback((section,event)=>{sharedSectionYRef.current[section]=event.nativeEvent.layout.y},[]);
 const [entryReceipt,setEntryReceipt]=useState(null),[entryDate,setEntryDate]=useState(date()),[entryScope,setEntryScope]=useState('private'),[voiceOpen,setVoiceOpen]=useState(false),[entryRecoveryDraft,setEntryRecoveryDraft]=useState(null);
 const [balanceAdjustments,setBalanceAdjustments]=useState([]);
