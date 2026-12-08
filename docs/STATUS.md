@@ -490,6 +490,29 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
   variabler AVD-/ADB-Accessibility-Reaktion. iOS und manuelle
   Screenreader-Abnahme bleiben unter Windows **NOT_RUN**.
 
+## Aktueller App-Integrations-Nachtrag 08.12.2026
+
+- **FIX:** Wiederkehrende Einnahmen werden jetzt auch in `mobile/App.js` aus
+  dem aktiven Finanzbereich geladen und an den echten Startseiten-
+  `financeSummary` weitergereicht. Die Finanzverlaufs-Karte zeigt gebuchte
+  Einnahmen, geplante Einnahmen (Forecast) und die Prognose inklusive
+  Einnahmenplänen getrennt an.
+- **SICHERHEIT/UX:** Einnahmenpläne bleiben forecast-only; es wird keine
+  automatische Buchung erzeugt und Kontostand, Ist-Buchungen, Reserven sowie
+  offene Zahlungen werden nicht vermischt. Owner-/Scope-Filter bleiben über
+  denselben Datenbankpfad aktiv.
+- **NACHWEIS:** Struktur- und Fachtests **53/53 PASS**, zentrale Regression
+  **1112/1112 PASS** (Root CJS 676/676, Root ESM 12/12, Mobile CJS 37/37,
+  Mobile ESM 301/301, Backend 86/86). PWA-Build `4b03bac2236ada78`,
+  commitgebundene Galerie **52/52 PASS**, Accessibility **614 Controls**,
+  0 unbenannte Controls, 0 Fokus- und 0 Browserfehler; PWA-Prüfungen **4/4
+  PASS**. npm Audit: **0 vulnerabilities**; Diff-Check PASS und
+  Hochrisiko-Secret-Scan: **0 Treffer**.
+- **GRENZE:** Die Nachweise verwenden ausschließlich
+  `synthetic-multimonth-household-v1`. iOS, echte Apple-Hardware, manuelle
+  Screenreader-/Audioabnahme und vollständige native Zwei-AVD-Szenarien
+  bleiben **NOT_RUN** bzw. wie zuvor dokumentiert offen.
+
 ## Aktueller Planungs-Nachtrag 08.12.2026 - Wiederkehrende Einnahmen
 
 - **FIX:** Die mobile Planung speichert wiederkehrende Einnahmen getrennt von

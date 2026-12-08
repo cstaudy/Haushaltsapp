@@ -35,6 +35,8 @@ export default function HomeOverview({ order, enabled, accounts, costs, loans, s
     reservedMoneyCents: 0,
     actualIncomeCents: 0,
     actualExpenseCents: 0,
+    plannedIncomeCents: 0,
+    projectedWithPlannedIncomeCents: 0,
     duePayments: [],
     missingDueDates: [],
   };
@@ -93,11 +95,13 @@ export default function HomeOverview({ order, enabled, accounts, costs, loans, s
     </View>;
     if (key === 'analysis') return <View key={key} style={styles.card}>
       <ThemeText style={styles.heading}>Finanzverlauf</ThemeText>
-      <View style={styles.line}><ThemeText>Monatliche Einnahmen</ThemeText><ThemeText style={styles.strong}>{euro(summary.actualIncomeCents)}</ThemeText></View>
+      <View style={styles.line}><ThemeText>Gebuchte Einnahmen</ThemeText><ThemeText style={styles.strong}>{euro(summary.actualIncomeCents)}</ThemeText></View>
+      <View style={styles.line}><ThemeText>Geplante Einnahmen (Forecast)</ThemeText><ThemeText style={styles.strong}>{euro(summary.plannedIncomeCents)}</ThemeText></View>
       <View style={styles.line}><ThemeText>Gebuchte Ausgaben</ThemeText><ThemeText style={styles.strong}>{euro(summary.actualExpenseCents)}</ThemeText></View>
       <View style={styles.line}><ThemeText>Monatlicher Ist-Überschuss</ThemeText><ThemeText style={styles.strong}>{euro(summary.monthlySurplusCents)}</ThemeText></View>
       <View style={styles.line}><ThemeText>Prognostizierter Überschuss</ThemeText><ThemeText style={styles.strong}>{euro(summary.projectedMonthlySurplusCents)}</ThemeText></View>
-      <ThemeText style={styles.note}>Der prognostizierte Wert berücksichtigt offene Zahlungen und noch nicht fällige Rücklagen.</ThemeText>
+      <View style={styles.line}><ThemeText>Prognose inkl. Einnahmenplänen</ThemeText><ThemeText style={styles.strong}>{euro(summary.projectedWithPlannedIncomeCents)}</ThemeText></View>
+      <ThemeText style={styles.note}>Gebuchte Werte stammen aus Buchungen. Einnahmenpläne sind nur Forecasts und erzeugen keine automatische Buchung.</ThemeText>
       {report?.categories?.slice(0, 3).map(item => <View style={styles.line} key={item.id}><ThemeText style={styles.lineName}>{item.name}</ThemeText><ThemeText style={styles.strong}>{euro(item.cents)}</ThemeText></View>)}
       <Pressable accessibilityRole="button" accessibilityLabel="Alle Ausgaben analysieren" onPress={() => onNavigate('analysis')}><ThemeText style={styles.link}>Alle Ausgaben analysieren ›</ThemeText></Pressable>
     </View>;

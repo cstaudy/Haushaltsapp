@@ -1647,3 +1647,20 @@ Zwischenstände bleiben unverändert als Verlauf erhalten.
   Galerie-/PWA-Tests bestehen **4/4 PASS**.
 - **ABGRENZUNG:** Ausschliesslich synthetische Browserdaten; keine echte
   iOS-/Screenreader-/Android-Native-Abnahme und keine Produktivaktivierung.
+
+## Aktueller Integrationsnachtrag 08.12.2026 - Einnahmen-Forecast auf der Startseite
+
+- **PASS:** Wiederkehrende Einnahmen werden im echten App-Refresh aus dem
+  aktiven Finanzbereich geladen und in den zentralen `financeSummary` geführt.
+  Der Finanzverlauf trennt gebuchte Einnahmen, geplante Einnahmen (Forecast)
+  und die Prognose inklusive Einnahmenplänen.
+- **PASS:** Die Anzeige bleibt fachlich fail-closed und forecast-only: kein
+  automatisches Buchen, keine Vermischung mit Kontostand, Ist-Buchungen,
+  Reserven oder offenen Zahlungen.
+- **NACHWEIS:** Struktur-/Fachtests **53/53 PASS**, Regression
+  **1112/1112 PASS**, PWA-Build `4b03bac2236ada78`, Galerie **52/52 PASS**,
+  Accessibility **614 Controls** und gezielte Galerie-/PWA-Tests **4/4 PASS**;
+  npm Audit **0 vulnerabilities**, Diff-Check PASS und Secret-Scan **0
+  Hochrisiko-Treffer**.
+- **OFFEN:** iOS, echte Apple-Hardware, manuelle Screenreader-/Audioabnahme
+  sowie vollständige native Zwei-AVD-Szenarien bleiben **NOT_RUN**.

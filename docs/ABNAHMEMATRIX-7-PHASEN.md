@@ -2525,3 +2525,23 @@ Aufteilungs- und Transferempfehlungen.
 - **ABGRENZUNG:** Dies ersetzt keine echte iOS-/Screenreader-/Android-
   Native-Abnahme. iOS und manuelle Screenreader bleiben unter Windows
   **NOT_RUN**; produktive Aktivierung und Deployment bleiben ausgeschlossen.
+
+## Massgeblicher aktueller Nachtrag 08.12.2026 - App-Integration Einnahmen-Forecast
+
+- **FIX:** `mobile/App.js` lädt `recurring_incomes` im aktiven Scope und
+  übergibt die Daten an `buildFinanceSummary`. Die echte Startseite zeigt
+  gebuchte Einnahmen, geplante Einnahmen (Forecast) und die Prognose inklusive
+  Einnahmenplänen getrennt an.
+- **ABGRENZUNG:** Forecast-Einnahmen erzeugen weiterhin keine automatische
+  Buchung. Kontostand, Ist-Buchungen, Rücklagen und offene Zahlungen bleiben
+  fachlich getrennt; die bestehende Owner-/Scope-Filterung gilt auch für den
+  neuen Startseitenwert.
+- **NACHWEIS:** Struktur- und Fachtests **53/53 PASS**, zentrale Regression
+  **1112/1112 PASS**. PWA-Build `4b03bac2236ada78`, Galerie **52/52 PASS**,
+  Accessibility **614 Controls**, 0 unbenannte Controls, 0 Fokus- und 0
+  Browserfehler; gezielte Galerie-/PWA-Tests **4/4 PASS**. npm Audit:
+  **0 vulnerabilities**; Diff-Check PASS und Hochrisiko-Secret-Scan:
+  **0 Treffer**.
+- **GRENZE:** Ausschliesslich synthetische Fixture-Daten. iOS, echte
+  Apple-Hardware, manuelle Screenreader-/Audioabnahme und vollständige native
+  Zwei-AVD-Szenarien bleiben **NOT_RUN**.

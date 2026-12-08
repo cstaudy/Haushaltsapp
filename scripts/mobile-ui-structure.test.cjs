@@ -63,6 +63,15 @@ test('mobile raw pressables expose labels and selected state', () => {
   assert.match(sharedHouseholds, /accessibilityState=\{\{selected:selected===h\.id\}\}/);
 });
 
+test('recurring income forecasts flow into the real home finance summary', () => {
+  assert.match(app, /listRecurringIncomePlans/);
+  assert.match(app, /setRecurringIncomePlans\(await listRecurringIncomePlans\(household,financeScope,financeOwnerKey\)\)/);
+  assert.match(app, /recurringIncomes:recurringIncomePlansRaw/);
+  assert.match(homeOverview, /Geplante Einnahmen \(Forecast\)/);
+  assert.match(homeOverview, /projectedWithPlannedIncomeCents/);
+  assert.match(homeOverview, /keine automatische Buchung/);
+});
+
 test('all raw mobile pressables carry explicit accessibility labels', () => {
   for (const source of rawPressableSources) {
     const pressables = [...source.matchAll(/<Pressable\b([^>]*)>/g)].map(match => match[1]);
