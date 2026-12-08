@@ -63,3 +63,25 @@ und dem zugehörigen JSON-Manifest.
   der vollständige sichtbare Zwei-AVD-Lauf bleibt **BLOCKED/NOT_RUN** wegen
   des reproduzierten Android-System-UI-/Launcher-ANR. iOS, reale Geräte,
   manuelle Screenreader-, Kamera- und Audioabnahme bleiben **NOT_RUN**.
+
+## Massgeblicher aktueller Produktnachweis 08.12.2026
+
+Der zwanzigteilige Katalog oben bleibt der verbindliche `PREPARED`-Katalog
+für die Design-/UX-Abnahme. Der aktuelle echte Produktnachweis wird separat
+über die vollständige Galerie geführt und nicht rückwirkend in die alten
+Katalogzeilen umetikettiert.
+
+- **PASS:** `docs/ui-screenshots/current-complete-product-gallery-2026-12-08.json`
+  und die zugehörige HTML-Galerie enthalten **52/52** synthetische Aufnahmen
+  aus `synthetic-multimonth-household-v1`: 46 Desktop-Aufnahmen über 23
+  Routen in Hell/Dunkel sowie sechs mobile Webansichten bei `390x844`.
+  Quellcommit: `4df9be4`; Browser: Microsoft Edge; 0 Dialoge und 0
+  Browser-/JavaScriptfehler.
+- **PASS:** Der zugehörige Accessibility-Nachweis umfasst dieselben 23 Routen
+  mit **612 Controls, 0 unbenannten Controls, 0 Fokusfehlern und 0 Fehlern**.
+  Das PWA-Artefakt ist mit 10 Allowlist-Dateien und Build-Version
+  `2d6a670dd444c482` dokumentiert.
+- **ABGRENZUNG:** Die sechs mobilen Aufnahmen sind mobile Browseransichten,
+  keine iOS-Ausführung. Native iOS-/Apple-Hardware-, Kamera-, Audio- und
+  manuelle Screenreader-Nachweise bleiben unter Windows **NOT_RUN**. Alle
+  Aufnahmen verwenden ausschließlich synthetische Daten.
