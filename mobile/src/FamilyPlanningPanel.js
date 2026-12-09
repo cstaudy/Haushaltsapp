@@ -64,7 +64,7 @@ export default function FamilyPlanningPanel({ householdId, financeScope = 'priva
       <Text style={styles.headingSmall}>{editingId ? 'Familienplan bearbeiten' : 'Familienplan hinzufügen'}</Text>
       <TextInput accessibilityLabel="Familienbezeichnung" style={styles.input} value={name} onChangeText={setName} placeholder="z. B. Kind 1" maxLength={80} />
       <Text style={styles.label}>Personengruppe</Text>
-      <View style={styles.chips}>{FAMILY_MEMBER_TYPES.map(item => <Pressable key={item.id} accessibilityLabel={item.label} accessibilityState={{ selected: memberType === item.id }} style={[styles.chip, memberType === item.id && styles.selected]} onPress={() => setMemberType(item.id)}><Text>{item.label}</Text></Pressable>)}</View>
+      <View style={styles.chips}>{FAMILY_MEMBER_TYPES.map(item => <Pressable key={item.id} accessibilityLabel={item.label} accessibilityState={{ selected: memberType === item.id }} style={[styles.chip, memberType === item.id && styles.selected]} onPress={() => setMemberType(item.id)}><Text style={memberType === item.id ? styles.selectedText : undefined}>{item.label}</Text></Pressable>)}</View>
       <Field label="Lebensmittel pro Monat (EUR)" value={monthlyFood} onChangeText={setMonthlyFood} placeholder="z. B. 150,00" />
       <Field label="Betreuung / Alltag pro Monat (EUR)" value={monthlyCare} onChangeText={setMonthlyCare} placeholder="z. B. 50,00" />
       <Field label="Bildung / Schule pro Jahr (EUR)" value={annualEducation} onChangeText={setAnnualEducation} placeholder="z. B. 240,00" />

@@ -102,6 +102,16 @@ test('mobile display surfaces use theme palette roles for contrast colors', () =
   assert.doesNotMatch(sharedHouseholds, /borderColor:'#ddd'/);
 });
 
+test('selection controls keep active and inactive states readable across themes', () => {
+  assert.match(themeProvider, /chip: \{ backgroundColor: p\.surfaceRaised, borderColor: p\.border \}/);
+  assert.match(themeProvider, /active: \{ backgroundColor: p\.primary, borderColor: p\.primary \}/);
+  assert.match(themeProvider, /activeText: \{ color: p\.onPrimary \}/);
+  assert.match(themeProvider, /scopeSelected: \{ backgroundColor: p\.tint, borderColor: p\.primary \}/);
+  assert.match(themeProvider, /selectedText: \{ color: palette\.onPrimary \}/);
+  assert.match(app, /testID="scope-private"/);
+  assert.match(app, /testID="scope-shared"/);
+});
+
 test('mobile text inputs expose an accessible name', () => {
   const sources = [app, ...labelSources, homeOverview, profilePanel, sharedHouseholds];
   for (const source of sources) {

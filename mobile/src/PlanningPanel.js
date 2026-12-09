@@ -26,7 +26,7 @@ function Field({ label, value, onChangeText, placeholder }) {
 }
 function Chips({ values, value, onChange }) {
   const styles = usePanelStyles();
-  return <View style={styles.chips}>{values.map(([id, label]) => <Pressable key={String(id)} testID={`planning-chip-${stableId(id)}`} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: value === id }} onPress={() => onChange(id)} style={[styles.chip, value === id && styles.selected]}><Text>{label}</Text></Pressable>)}</View>;
+  return <View style={styles.chips}>{values.map(([id, label]) => <Pressable key={String(id)} testID={`planning-chip-${stableId(id)}`} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: value === id }} onPress={() => onChange(id)} style={[styles.chip, value === id && styles.selected]}><Text style={value === id ? styles.selectedText : undefined}>{label}</Text></Pressable>)}</View>;
 }
 
 export default function PlanningPanel({ householdId, financeScope = 'private', ownerUserKey = 'local-device' }) {

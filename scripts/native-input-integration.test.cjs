@@ -34,6 +34,24 @@ test('receipt OCR is native, local-only, and confirmation-gated by the app flow'
   assert.match(app, /Erkannte Angaben prüfen/);
   assert.match(app, /addLocalDocumentWithMetadata/);
   assert.match(app, /sha256File/);
+  assert.match(app, /setEntryDate\(draft\.bookedOn\)/);
+  assert.doesNotMatch(app, /else\{[\s\S]{0,400}setDocumentDate\(draft\.bookedOn\)/);
+  assert.match(app, /ocrBusy/);
+  assert.match(app, /quality:1/);
+  assert.match(app, /Safari bietet hier keinen verlässlich verfügbaren lokalen OCR-Dienst/);
+});
+
+test('receipt workflow separates archive, explicit booking and journal access', () => {
+  const app = read('mobile/App.js');
+  const db = read('mobile/src/database.js');
+  assert.match(app, /Als Ausgabe speichern/);
+  assert.match(app, /Nur archivieren/);
+  assert.match(app, /openJournalReceipt/);
+  assert.match(app, /await refresh\(\)/);
+  assert.match(db, /scopedDocumentWhere/);
+  assert.match(db, /Beleg ist bereits einer Ausgabe zugeordnet/);
+  assert.match(db, /receipt_relative_path/);
+  assert.match(db, /finance_scope=e\.finance_scope/);
 });
 
 test('document imports verify file signatures before local copy', () => {

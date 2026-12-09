@@ -67,7 +67,7 @@ export default function VehiclePlanningPanel({ householdId, financeScope = 'priv
       <Text style={styles.headingSmall}>{editingId ? 'Fahrzeugplan bearbeiten' : 'Fahrzeug hinzufügen'}</Text>
       <TextInput accessibilityLabel="Fahrzeugname" style={styles.input} value={name} onChangeText={setName} placeholder="z. B. Familienauto" maxLength={80} />
       <Text style={styles.label}>Fahrzeugart</Text>
-      <View style={styles.chips}>{VEHICLE_TYPES.map(item => <Pressable key={item.id} accessibilityLabel={item.label} accessibilityState={{ selected: vehicleType === item.id }} style={[styles.chip, vehicleType === item.id && styles.selected]} onPress={() => setVehicleType(item.id)}><Text>{item.label}</Text></Pressable>)}</View>
+      <View style={styles.chips}>{VEHICLE_TYPES.map(item => <Pressable key={item.id} accessibilityLabel={item.label} accessibilityState={{ selected: vehicleType === item.id }} style={[styles.chip, vehicleType === item.id && styles.selected]} onPress={() => setVehicleType(item.id)}><Text style={vehicleType === item.id ? styles.selectedText : undefined}>{item.label}</Text></Pressable>)}</View>
       <Field label="Kraftstoff / laufende Kosten pro Monat (EUR)" value={monthlyFuel} onChangeText={setMonthlyFuel} placeholder="z. B. 180,00" />
       <Field label="Versicherung pro Jahr (EUR)" value={annualInsurance} onChangeText={setAnnualInsurance} placeholder="z. B. 720,00" />
       <Field label="Steuer / Abgaben pro Jahr (EUR)" value={annualTax} onChangeText={setAnnualTax} placeholder="z. B. 180,00" />

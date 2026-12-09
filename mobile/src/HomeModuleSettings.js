@@ -26,7 +26,7 @@ export default function HomeModuleSettings({ order, enabled, onToggle, onMove, o
         <View style={styles.row}>
           <Pressable accessibilityRole="button" accessibilityLabel={`${module.label} nach oben`} accessibilityState={{ disabled: index === 0 }} disabled={index === 0} testID={`home-module-${module.key}-up`} onPress={() => onMove(module.key, 'up')} style={[styles.secondary, index === 0 && styles.disabled]}><ThemeText>↑</ThemeText></Pressable>
           <Pressable accessibilityRole="button" accessibilityLabel={`${module.label} nach unten`} accessibilityState={{ disabled: index === modules.length - 1 }} disabled={index === modules.length - 1} testID={`home-module-${module.key}-down`} onPress={() => onMove(module.key, 'down')} style={[styles.secondary, index === modules.length - 1 && styles.disabled]}><ThemeText>↓</ThemeText></Pressable>
-          <Pressable accessibilityRole="switch" accessibilityLabel={`${module.label} ${isEnabled ? 'ausblenden' : 'einblenden'}`} accessibilityState={{ checked: isEnabled }} testID={`home-module-${module.key}-toggle`} onPress={() => onToggle(module.key)} style={[styles.scopeChoice, isEnabled && styles.scopeSelected]}><ThemeText style={styles.scopeChoiceText}>{isEnabled ? 'An' : 'Aus'}</ThemeText></Pressable>
+          <Pressable accessibilityRole="switch" accessibilityLabel={`${module.label} ${isEnabled ? 'ausblenden' : 'einblenden'}`} accessibilityState={{ checked: isEnabled }} testID={`home-module-${module.key}-toggle`} onPress={() => onToggle(module.key)} style={[styles.scopeChoice, isEnabled && styles.scopeSelected]}><ThemeText style={[styles.scopeChoiceText,isEnabled&&styles.scopeChoiceSelectedText]}>{isEnabled ? 'An' : 'Aus'}</ThemeText></Pressable>
         </View>
       </View>;
     })}
