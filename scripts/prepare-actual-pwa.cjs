@@ -10,12 +10,25 @@ const web = path.join(root, 'mobile', 'web');
 if (!fs.existsSync(path.join(dist, 'index.html'))) throw new Error('Zuerst `npx expo export --platform web` ausführen.');
 
 const fixedAssets = ['index.html', 'manifest.webmanifest', 'pwa-bootstrap.js', 'icon.svg', 'apple-touch-icon.png', 'metadata.json'];
+const ocrAssets = [
+  ['node_modules/tesseract.js/dist/worker.min.js', 'ocr/worker.min.js'],
+  ['node_modules/tesseract.js-core/tesseract-core-lstm.wasm.js', 'ocr/core/tesseract-core-lstm.wasm.js'],
+  ['node_modules/tesseract.js-core/tesseract-core-lstm.wasm', 'ocr/core/tesseract-core-lstm.wasm'],
+  ['node_modules/@tesseract.js-data/deu/4.0.0_best_int/deu.traineddata.gz', 'ocr/lang/4.0.0_best_int/deu.traineddata.gz'],
+];
+for (const [source, target] of ocrAssets) {
+  const sourcePath = path.join(root, 'mobile', source);
+  if (!fs.existsSync(sourcePath)) throw new Error(`Lokale OCR-Ressource fehlt: ${source}`);
+  const targetPath = path.join(dist, target);
+  fs.mkdirSync(path.dirname(targetPath), { recursive: true });
+  fs.copyFileSync(sourcePath, targetPath);
+}
 const walk = (directory, prefix = '') => fs.readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
   const relative = path.posix.join(prefix, entry.name);
   return entry.isDirectory() ? walk(path.join(directory, entry.name), relative) : [relative];
 });
 const exportedAssets = walk(dist).filter(file => file.startsWith('_expo/static/js/web/') || file.startsWith('assets/'));
-const allowlist = [...new Set([...fixedAssets, ...exportedAssets])].sort();
+const allowlist = [...new Set([...fixedAssets, ...exportedAssets, ...ocrAssets.map(([, target]) => target)])].sort();
 const wasmAsset = allowlist.find(file => file.startsWith('assets/node_modules/expo-sqlite/web/wa-sqlite/') && file.endsWith('.wasm'));
 if (!wasmAsset) throw new Error('Expo-SQLite-WASM-Datei fehlt im Webexport.');
 const buildVersion = crypto.createHash('sha256').update(allowlist.join('\n')).update(readFile(path.join(dist, 'index.html'))).digest('hex').slice(0, 16);

@@ -98,7 +98,7 @@ test('booking and recurring-plan writes reject dangling category references',()=
   for(const name of ['addRecurringCost','updateRecurringCost','addRecurringPlan','updateRecurringPlan']){
   const fn=body(name);
   assert.match(fn,/optionalCategoryId\(categoryId\)/);
-  assert.match(fn,/Kategorie nicht gefunden/);
+  assert.match(fn,/assertCategoryReferences\(db,\[normalizedCategoryId\]\)/);
  }
 });
 

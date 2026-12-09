@@ -38,7 +38,15 @@ test('receipt OCR is native, local-only, and confirmation-gated by the app flow'
   assert.doesNotMatch(app, /else\{[\s\S]{0,400}setDocumentDate\(draft\.bookedOn\)/);
   assert.match(app, /ocrBusy/);
   assert.match(app, /quality:1/);
-  assert.match(app, /Safari bietet hier keinen verlässlich verfügbaren lokalen OCR-Dienst/);
+  assert.match(app, /recognizeBrowserReceipt/);
+  assert.match(app, /setOcrDraft\(draft\)/);
+  assert.match(app, /ReceiptOcrReview/);
+  assert.match(app, /await applyReceiptOcr\(next,\{forDocument:true\}\)/);
+  const browserAdapter = read('mobile/src/receiptBrowserOcr.mjs');
+  assert.match(browserAdapter, /workerPath: new URL\('worker\.min\.js'/);
+  assert.match(browserAdapter, /corePath: new URL\('core\/tesseract-core-lstm\.wasm\.js'/);
+  assert.match(browserAdapter, /langPath: new URL\('lang\/4\.0\.0_best_int'/);
+  assert.doesNotMatch(browserAdapter, /https?:\/\//);
 });
 
 test('receipt workflow separates archive, explicit booking and journal access', () => {

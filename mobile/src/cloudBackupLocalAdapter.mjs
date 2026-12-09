@@ -8,6 +8,7 @@ const JSON_TABLES = Object.freeze([
   ['households', 'SELECT * FROM households WHERE id=?', true],
   ['categories', 'SELECT * FROM categories ORDER BY id', false],
   ['merchants', 'SELECT * FROM merchants ORDER BY id', false],
+  ['merchant_category_preferences', 'SELECT * FROM merchant_category_preferences WHERE household_id=? ORDER BY finance_scope,owner_user_key,merchant_id', true],
   ['entries', 'SELECT * FROM entries WHERE household_id=? ORDER BY id', true],
   ['allocations', 'SELECT a.* FROM allocations a JOIN entries e ON e.id=a.entry_id WHERE e.household_id=? ORDER BY a.id', true],
   ['budgets', 'SELECT * FROM budgets WHERE household_id=? ORDER BY id', true],
@@ -35,6 +36,7 @@ const JSON_TABLES = Object.freeze([
 ]);
 
 const REQUIRED_TABLES = `
+CREATE TABLE IF NOT EXISTS merchant_category_preferences(household_id INTEGER NOT NULL,merchant_id INTEGER NOT NULL,category_id INTEGER NOT NULL,finance_scope TEXT NOT NULL,owner_user_key TEXT NOT NULL,last_confirmed_at TEXT NOT NULL,PRIMARY KEY(household_id,merchant_id,finance_scope,owner_user_key));
 CREATE TABLE IF NOT EXISTS household_modules (household_id INTEGER NOT NULL, module_key TEXT NOT NULL, enabled INTEGER NOT NULL CHECK(enabled IN (0,1)), position INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(household_id,module_key));
 CREATE TABLE IF NOT EXISTS household_module_preferences (household_id INTEGER NOT NULL, user_key TEXT NOT NULL, module_key TEXT NOT NULL, enabled INTEGER NOT NULL CHECK(enabled IN (0,1)), position INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(household_id,user_key,module_key));
 CREATE TABLE IF NOT EXISTS joint_plan (household_id INTEGER PRIMARY KEY, my_contribution_cents INTEGER NOT NULL DEFAULT 0, partner_contribution_cents INTEGER NOT NULL DEFAULT 0);
@@ -75,6 +77,9 @@ async function ensureBackupTables(db) {
   for (const [name, type] of [['finance_scope', "TEXT NOT NULL DEFAULT 'private'"], ['owner_user_key', "TEXT NOT NULL DEFAULT 'local-device'"]]) if (!futureScenarioColumns.some(column => column.name === name)) await db.execAsync(`ALTER TABLE future_scenarios ADD COLUMN ${name} ${type}`);
   const moduleColumns = await db.getAllAsync('PRAGMA table_info(household_modules)');
   if (!moduleColumns.some(column => column.name === 'position')) await db.execAsync('ALTER TABLE household_modules ADD COLUMN position INTEGER NOT NULL DEFAULT 0');
+  const categoryColumns = await db.getAllAsync('PRAGMA table_info(categories)');
+  if (!categoryColumns.some(column => column.name === 'sort_order')) await db.execAsync('ALTER TABLE categories ADD COLUMN sort_order INTEGER NOT NULL DEFAULT 0');
+  if (!categoryColumns.some(column => column.name === 'archived_at')) await db.execAsync('ALTER TABLE categories ADD COLUMN archived_at TEXT');
   const goalColumns = await db.getAllAsync('PRAGMA table_info(savings_goals)');
   if (!goalColumns.some(column => column.name === 'target_date')) await db.execAsync('ALTER TABLE savings_goals ADD COLUMN target_date TEXT');
   const documentColumns = await db.getAllAsync('PRAGMA table_info(local_documents)');
@@ -226,18 +231,19 @@ export function createLocalCloudRestoreAdapter({ db, fileSystem, householdId } =
         for (const row of documents) await writeDocumentBytes(fileSystem, row);
         await database.withExclusiveTransactionAsync(async tx => {
         for (const sql of [
-          'DELETE FROM account_booking_links', 'DELETE FROM account_transfers', 'DELETE FROM account_balance_adjustments',
+          'DELETE FROM merchant_category_preferences', 'DELETE FROM account_booking_links', 'DELETE FROM account_transfers', 'DELETE FROM account_balance_adjustments',
           'DELETE FROM booking_operation_keys', 'DELETE FROM local_documents', 'DELETE FROM savings_deposits',
           'DELETE FROM savings_goals', 'DELETE FROM shopping_items', 'DELETE FROM vehicle_plans', 'DELETE FROM family_plans', 'DELETE FROM joint_plan_budgets', 'DELETE FROM joint_plan', 'DELETE FROM household_modules',
           'DELETE FROM household_module_preferences',
            'DELETE FROM allocations', 'DELETE FROM entries', 'DELETE FROM budgets', 'DELETE FROM recurring_costs', 'DELETE FROM recurring_incomes', 'DELETE FROM pets', 'DELETE FROM future_scenarios', 'DELETE FROM loans',
           'DELETE FROM financial_accounts', 'DELETE FROM settings', 'DELETE FROM households', 'DELETE FROM merchants', 'DELETE FROM categories',
         ]) await tx.runAsync(sql);
-        const defaultValue = (table, column) => table === 'household_modules' && column === 'position' ? 0 : column === 'finance_scope' ? 'private' : column === 'owner_user_key' ? 'local-device' : null;
+        const defaultValue = (table, column) => (table === 'household_modules' || table === 'categories') && column === 'position' ? 0 : table === 'categories' && column === 'sort_order' ? 0 : column === 'finance_scope' ? 'private' : column === 'owner_user_key' ? 'local-device' : null;
         const insert = async (table, columns, values) => { if (values.length) for (const row of values) await tx.runAsync(`INSERT INTO ${table}(${columns.join(',')}) VALUES(${columns.map(() => '?').join(',')})`, ...columns.map(column => row[column] ?? defaultValue(table, column))); };
         await insert('households', ['id', 'name'], tables.households);
-        await insert('categories', ['id', 'name', 'parent_id'], tables.categories);
+        await insert('categories', ['id', 'name', 'parent_id', 'sort_order', 'archived_at'], tables.categories);
         await insert('merchants', ['id', 'name', 'country'], tables.merchants || []);
+        await insert('merchant_category_preferences', ['household_id', 'merchant_id', 'category_id', 'finance_scope', 'owner_user_key', 'last_confirmed_at'], tables.merchant_category_preferences || []);
         await insert('entries', ['id', 'household_id', 'kind', 'merchant_id', 'amount_cents', 'booked_on', 'description', 'finance_scope', 'owner_user_key'], tables.entries);
         await insert('allocations', ['id', 'entry_id', 'category_id', 'amount_cents'], tables.allocations);
          await insert('local_documents', ['id', 'household_id', 'name', 'mime_type', 'document_type', 'relative_path', 'created_on', 'entry_id', 'document_date', 'amount_cents', 'category', 'counterparty', 'ocr_text', 'ocr_status', 'sha256', 'finance_scope', 'owner_user_key'], documents);

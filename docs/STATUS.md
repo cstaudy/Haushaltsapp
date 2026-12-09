@@ -1,5 +1,43 @@
 # Projektstatus – Haushaltsapp
 
+## Aktueller Arbeitsnachtrag 09.12.2026 – lokale OCR und Kategorienverwaltung
+
+- **Kategorien:** `categories` besitzt nun rückwärtskompatible Felder für
+  `sort_order` und `archived_at`. Reihenfolge wird zwischen Geschwistern
+  transaktional angepasst. Archivierung ist reversibel, erhält Buchungs- und
+  Budgetverknüpfungen und blendet die Kategorie sowie Kinder eines archivierten
+  Elternteils aus neuen Auswahlfeldern aus.
+- **Backup/Restore:** Snapshot/Restore überträgt Sortierung und Archivstatus;
+  ältere Sicherungen erhalten beim Restore sichere Standardwerte. Keine
+  vorhandene Zuordnung wird automatisch geändert.
+- **Formulare:** Der gemeinsame Textfeld-Wrapper reicht Platzhalter jetzt
+  sichtbar an die Plattform weiter. Die Kategorienverwaltung bündelt Sortieren,
+  Archivieren, Bearbeiten und ausdrücklich bestätigtes Entfernen an einem Ort.
+- **Dynamischer Webnachweis:** `node scripts/verify-browser-ocr-runtime.cjs`
+  besteht in Chromium: synthetischer OCR-Beleg erkannt, Angaben editierbar,
+  Haupt-/Unterkategorie erstellt, archiviert und wiederhergestellt; keine
+  externen Anfragen und keine Laufzeitfehler. OCR benötigte in diesem Lauf
+  1,92 s; gemessener Chromium-JS-Heap ca. 15,2 MB. Kein Safari-/iPhone-Nachweis.
+- **Regression:** `node scripts/run-full-regression.cjs` besteht mit
+  **1131/1131 PASS**. Gezielte SQLite-Kategorienintegration **1/1**, Backup/
+  Restore **5/5**, UI-Struktur **40/40**, PWA-Paketierung und `git diff --check`
+  bestehen ebenfalls.
+- **Noch offen:** Lokale OCR in echtem iPhone-Safari, Kameraaufnahme und
+  WebKit-SQLite-Start; gescannte PDFs; Händlervorschläge; reale Android-
+  Installation/Update und Datenübernahme. Keine dieser Plattformprüfungen wird
+  durch Chromium- oder SQLite-Tests ersetzt.
+
+## Arbeitsnachtrag 09.12.2026 – lokale PWA-OCR und Kategorien
+
+- Die iPhone-PWA verwendet nun eine lokal gehostete Tesseract.js-v7-Erkennung mit deutschem `best_int`-Modell. Worker, WebAssembly-Core und Sprachdaten werden aus dem Expo-Webexport bereitgestellt; das Modell wird erst bei OCR-Nutzung geladen und durch den Service Worker für spätere Offline-Nutzung zwischengespeichert. Es gibt keinen externen OCR-Endpunkt.
+- Die Web-Dateiauswahl startet OCR direkt nach dem Foto. Ein sichtbarer Ladezustand, ein prüfbarer Vorschlag und getrennte Übernehmen-/Verwerfen-Aktionen führen in editierbare Händler-, Betrags- und Datumsfelder. Es wird nichts automatisch gebucht. Native OCR bleibt lokal auf Android; gescannte PDFs werden weiterhin nicht automatisch erkannt.
+- Buchungs-, Beleg- und Budgetformulare bieten jetzt getrennte Haupt- und Unterkategorieauswahl ohne Änderung gespeicherter Zuordnungen.
+- Expo-PWA-Export besteht. `scripts/verify-browser-ocr-runtime.cjs` besteht mit einem synthetischen Testbon in Chromium: Händler, Datum und Endbetrag wurden erkannt und in editierbare Felder übertragen; OCR 1,34 s, gemessener Chromium-JS-Heap danach ca. 14,3 MB, keine externen Seitenanfragen. Das ist kein Safari-/iPhone-Nachweis.
+- Der aktuelle Expo-Webexport ist im Testordner als `Haushaltsapp-iPhone-PWA-local-v5.zip` verfügbar (SHA-256 `2B0687B1C67ADC0DE57C4678B441353B4762F25DB5CEAA3129BE760FC7D97E12`). Das Archiv ist ein lokaler Build, kein installierbarer HTTPS-Link.
+- `node scripts/run-full-regression.cjs`: **1131/1131 PASS**. Gezielte Parserfälle: **9/9 PASS**. `git diff --check`, Syntaxprüfung und lokaler Secret-Pattern-Scan: PASS, 0 Treffer.
+- npm-Audit konnte die npm-Registry im eingeschränkten Netzwerk nicht erreichen; `gitleaks` ist lokal nicht installiert. iPhone-Safari/Kamera, Android-Geräte-/Updateprüfung und Live-Render-Deploy sind **NOT_RUN**. Deployment bleibt gemäß Arbeitsregeln ausgeschlossen.
+- Signierter Android-Testrelease **VersionCode 5** wurde mit Paket `app.haushalt.planer.test2` gebaut und geprüft: RSA-3072, Signaturschema v2, Zertifikat `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`. APK: `Haushaltsapp-neuer-test-v5.apk`, SHA-256 `89D7ED3B211CA137A91D9234F6974FAEF5BBD27DD351F3902C76AFD5C542D233`. Installations-/Datenübernahme auf einem Android-Gerät bleibt mangels verbundenem Gerät offen.
+
 ## Aktueller technischer Stand 09.12.2026
 
 Der aktuelle Quellstand ist `ab21607` auf dem freigegebenen
@@ -900,3 +938,20 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
 - **GITHUB:** PR #46 wurde in `main` gemerged, Merge-Commit
   `f4472172a588ad650f54904367fbd9669c223619`. APK-Updateinstallation auf
   vorhandenem Android-Gerät bleibt mangels verbundenem Gerät `NOT_RUN`.
+
+## Arbeitsnachtrag 09.12.2026 – Kategorien, OCR und Menügruppen
+
+- **KATEGORIEN:** Haupt- und Unterkategorien lassen sich sortieren, umbenennen und reversibel archivieren. Archivierte Kategorien bleiben an historischen Buchungen erhalten und werden bei neuen Buchungen, Budgets und Vorschlägen ausgeschlossen. Unbenutzte Kategorie-Löschung räumt nur verwaiste Händler-Regeln auf.
+- **VORSCHLÄGE:** Ein nach ausdrücklicher Einzelkategorie-Buchung bestätigter Händler kann eine editierbare Kategorie vorschlagen. Regeln sind nach Haushalt, Finanzbereich und Eigentümer getrennt und werden im lokalen Snapshot/Restore mitgeführt; private Vorschläge werden nicht im gemeinsamen Bereich sichtbar.
+- **NAVIGATION:** „Mehr“ ist in vier anfangs geschlossene Gruppen gegliedert: Haushalt & Dokumente, Finanzen & Buchungen, Planung sowie App & Personalisierung. Die fünf Hauptbereiche und Einzelziele bleiben erhalten.
+- **NACHWEISE:** Gesamtregression **1131/1131 PASS** (Root CJS 689, Root ESM 12, Mobile CJS 37, Mobile ESM 307, Backend 86); Mobile-UI-Struktur **40/40 PASS**; dynamische lokale Chromium-OCR-/Kategorienprüfung **PASS**, synthetischer Beleg in 1,87 s, editierbare Felder, keine externen Requests oder Browserfehler. Expo-PWA-Export `57f9a50b9c234c1a`, tatsächliche PWA-Prüfung und Shell-Prüfung PASS. iPhone-Safari und native Kamera **NOT_RUN**.
+- **ANDROID:** Geschützter Build VersionCode 7 wurde nach den bestandenen Quellcodeprüfungen gestartet; APK-Verifikation und SHA-256 folgen nach Abschluss. Reale Geräteinstallation und Datenerhalt beim Update bleiben ohne verbundenes Gerät **NOT_RUN**.
+- **BEREITSTELLUNG:** Der gepushte Integrationsbranch löst den automatischen Deploy der separaten kostenlosen Expo-Test-PWA aus. Live-Deploy und HTTP-Headerprüfung stehen nach Push noch aus; die bestehende public-demo bleibt unverändert.
+## Abschließende Abnahme dieses Arbeitspakets – 09.12.2026
+
+- **REGRESSION:** `node scripts/run-full-regression.cjs` = **1132/1132 PASS**: Root CJS 690, Root ESM 12, Mobile CJS 37, Mobile ESM 307, Backend 86. `git diff --check`, lokaler Diff-Secret-Scan (0 Treffer), Mobile-UI-Struktur (40/40), PWA-Paket/Shell, Expo-Export und dynamischer Chromium-Beleg-/Kategorieablauf bestehen.
+- **ANDROID:** Signierte Test-APK VersionCode **7**, VersionName `0.1.0-newtest.7`, Paket `app.haushalt.planer.test2`, Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`; APK-SHA-256 `624F7846054435388B4A8D894EB41D8A8C0E0F34EB37C550F6321F59C1246961`. Datei: `Haushaltsapp-neuer-test-v7.apk` im zentralen Smartphone-Testordner. Signatur, Paket und Version sind verifiziert; Updateinstallation und Datenfortbestand auf einem persönlichen Android-Gerät **NOT_RUN**.
+- **PWA:** Expo-Webexport-Build `57f9a50b9c234c1a`; ZIP-SHA-256 `E95FD27A18A39A7358773EE38258B905D233817840B996D90CD665B877899408`. Installations-URL `https://haushaltsapp-expo-pwa-test.onrender.com/`; vorhandener QR-Code `pwa-url-qr-expo-test.png` im Smartphone-Testordner.
+- **LIVE-STATUS:** Noch nicht auf den aktualisierten Integrationscommit deployed. Der Push soll den bereits konfigurierten automatischen Deploy der separaten statischen Test-PWA auslösen. COOP/COEP/CORP sind in deren Blueprint konfiguriert; der neue Live-Commit muss nach Deploy erneut über HTTPS geprüft werden.
+- **FUNKTIONSGRENZEN:** OCR mit synthetischen Fotos lokal im Chromium-Browser bestätigt (ca. 1,87 s, keine externen Requests). iOS/Safari/WebKit und native Kamera **NOT_RUN**. PDF-Dateien werden lokal archiviert; PDF-Bytes werden im Belegimport noch nicht automatisch textuell extrahiert, und gescannte PDFs werden dort nicht OCR-verarbeitet. Keine automatische Buchung; Buchungsvorschläge bleiben editierbar und bestätigungspflichtig.
+- **GIT:** Commit, Push, PR und Merge stehen noch aus; die im Checkout vorhandenen untracked Android-Screenshots bleiben unangetastet.

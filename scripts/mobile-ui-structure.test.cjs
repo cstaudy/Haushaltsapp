@@ -113,6 +113,7 @@ test('selection controls keep active and inactive states readable across themes'
 });
 
 test('mobile text inputs expose an accessible name', () => {
+  assert.match(app, /<NativeTextInput \{\.\.\.props\} placeholder=\{placeholder\}/, 'shared input wrapper must render its visible placeholder');
   const sources = [app, ...labelSources, homeOverview, profilePanel, sharedHouseholds];
   for (const source of sources) {
     const inputs = [...source.matchAll(/<TextInput\b([^>]*)>/g)].map(match => match[1]);
@@ -267,6 +268,17 @@ test('mobile shared planning panel exposes versioned shared contributions and bu
   assert.match(planning, /maxLength=\{maxLength\?\?planningInputLimit/);
   assert.match(apiSource, /getSharedPlan/);
   assert.match(apiSource, /saveSharedPlan/);
+});
+
+test('More page uses four collapsed functional groups without repeated planning shortcuts', () => {
+  assert.equal((app.match(/<MoreMenuGroup title=/g) || []).length, 4);
+  assert.match(app, /accessibilityState=\{\{expanded:open\}\}/);
+  assert.match(app, /title="Haushalt & Dokumente"/);
+  assert.match(app, /title="Finanzen & Buchungen"/);
+  assert.match(app, /title="Planung"/);
+  assert.match(app, /title="App & Personalisierung"/);
+  assert.equal((app.match(/accessibilityLabel="Fahrzeugplanung öffnen"/g) || []).length, 0);
+  assert.equal((app.match(/title="Planung"/g) || []).length, 1);
 });
 
 test('local planning draft is explicitly distinguished from synchronized household planning', () => {
@@ -434,8 +446,12 @@ test('categories expose explicit fail-closed deletion', () => {
   const database = fs.readFileSync(path.join(__dirname, '../mobile/src/database.js'), 'utf8');
   assert.match(app, /deleteCategory\(category\.id\)/);
   assert.match(app, /confirmCategoryRemoval/);
-  assert.match(app, /Kategorien verwalten/);
+  assert.match(app, /CategorySortArchive/);
+  assert.match(app, /changeCategoryArchive/);
+  assert.match(app, /shiftCategory/);
   assert.match(database, /export async function deleteCategory\(id\)/);
+  assert.match(database, /export async function setCategoryArchived\(id,archived\)/);
+  assert.match(database, /export async function moveCategory\(id,direction\)/);
   assert.match(database, /Kategorie hat Unterkategorien/);
   assert.match(database, /Kategorie ist Buchungen zugeordnet/);
   assert.match(database, /Kategorie wird in Budgets verwendet/);

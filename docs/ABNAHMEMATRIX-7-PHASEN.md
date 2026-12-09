@@ -1,5 +1,15 @@
 # Abnahmematrix der sieben Entwicklungsphasen
 
+## Massgeblicher Arbeitsnachtrag 09.12.2026 – Browser-OCR und Kategorieauswahl
+
+- Expo-PWA-Export **PASS**. Deutschsprachige Tesseract.js-v7-Ressourcen (Worker, WASM-Core, `deu` best-int) liegen im Export und werden im selben Origin geladen. Der Service Worker lässt OCR-Ressourcen zur Laufzeit cachen, lädt sie aber nicht während der Erstinstallation.
+- Der geprüfte lokale Export wurde als `Haushaltsapp-iPhone-PWA-local-v5.zip` im Smartphone-Testordner gesichert; SHA-256 `2B0687B1C67ADC0DE57C4678B441353B4762F25DB5CEAA3129BE760FC7D97E12`. Er ersetzt keine HTTPS-Veröffentlichung.
+- Synthetischer Chromium-Fotoablauf **PASS**: automatisch gestartete lokale OCR, erkannter Händler/Endbetrag/Datum, explizite Übernahme und korrekt befüllte editierbare Formularfelder. OCR-Laufzeit 1,34 s und JS-Heap ca. 14,3 MB in diesem Chromium-Lauf. Keine externen Browseranfragen. Dieser Nachweis gilt nicht als Safari-/iPhone-Abnahme.
+- Kategorieauswahl ist in Buchung, Beleg und Budget hierarchisch. Keine Datenmigration oder automatische Änderung historischer Kategoriezuordnungen.
+- Gesamtregression **1131/1131 PASS**; OCR-Parserfälle **9/9 PASS**; Build-, Syntax-, Diff- und lokaler Secret-Pattern-Scan **PASS** (0 Treffer). npm-Audit wegen Netzwerkverweigerung durch Registry **NOT_RUN**; gitleaks fehlt lokal.
+- Android-Test-APK VersionCode **5** wurde erfolgreich mit `app.haushalt.planer.test2`, RSA-3072 und v2-Signatur gebaut; Zertifikat SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`, APK SHA-256 `89D7ED3B211CA137A91D9234F6974FAEF5BBD27DD351F3902C76AFD5C542D233`. Native Installation/Update mit vorhandenen Gerätedaten und Kamera bleibt mangels Gerät **NOT_RUN**.
+- Native iOS-/Safari-Kamera und Live-Renderdeploy bleiben **NOT_RUN**. Kein Deployment im Rahmen der aktuellen Projektregeln.
+
 ## Massgeblicher Nachtrag 09.12.2026 - Merge und Render-Folgekorrektur
 
 - PR #43 ist mit Merge-Commit `25de6738fb12e59914f9cba00e92dfc3b457eca1`
@@ -2789,3 +2799,18 @@ Aufteilungs- und Transferempfehlungen.
   (4) danach die eigenständige Design-/UX-Freigabe und eine spätere
   Veröffentlichungsentscheidung getrennt behandeln. Keine dieser offenen
   Freigaben wird automatisch ausgeführt.
+
+## Aktueller Nachtrag 09.12.2026 – UX, Kategorien, OCR
+
+- **Abnahmehinweise:** Hierarchische Kategorien verfügen über Sortieren, Umbenennen und reversibles Archivieren; Archivierung erhält historische Buchungsreferenzen. Händler-Kategorievorschläge sind bestätigungsbasiert und nach Haushalt, Finanzbereich sowie Eigentümer getrennt.
+- **Navigation:** Der Bereich „Mehr“ gruppiert weitere Ziele in vier anfangs geschlossene, beschriftete Bereiche. Der gezielte Mobile-Strukturtest besteht 40/40.
+- **Browserpraxis:** Synthetischer lokal erkannter Beleg, editierbare Vorschläge, Kategorie erstellen/archivieren/wiederherstellen: PASS in Chromium; keine externen Requests. Dies belegt weder Safari/WebKit noch native Kamerafunktion.
+- **Regression:** 1131/1131 PASS. Expo-Webexport und PWA-Shell-Prüfung PASS. Android Release VersionCode 7: Build läuft, Signatur-/Hashnachweis wird nach Abschluss ergänzt.
+- **Offen:** Live-Deploy der separaten Test-PWA samt Response-Headerprüfung nach Push; echtes iOS/Safari, native Kamera und reales Android-Update **NOT_RUN**.
+## Finale Nachprüfung 09.12.2026
+
+- Regression **1132/1132 PASS** (CJS root 690, ESM root 12, CJS mobile 37, ESM mobile 307, Backend 86); Mobile-UI-Struktur **40/40 PASS**.
+- Lokale synthetische Beleg-OCR/Kategorienpraxis in Chromium: PASS, keine externen Requests; keine Aussage über Safari oder native Kamera. PWA-Export `57f9a50b9c234c1a`, Paket-/Shellchecks PASS.
+- Geschützte Android-Test-APK VersionCode 7, `app.haushalt.planer.test2`, Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`, APK-SHA-256 `624F7846054435388B4A8D894EB41D8A8C0E0F34EB37C550F6321F59C1246961`.
+- Render-Test-PWA-Deploy/Liveheader für den neuen Commit, Git-Push und PR-Abschluss: noch ausstehend. iPhone/Safari, native Kamera und reales Android-Update: **NOT_RUN**.
+- PDF-Belegtext wird im Import nicht automatisch extrahiert; OCR gescannter PDFs ist offen. Der UI-Hinweis nennt diese Grenze ausdrücklich.
