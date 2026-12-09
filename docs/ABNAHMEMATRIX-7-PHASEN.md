@@ -2814,3 +2814,9 @@ Aufteilungs- und Transferempfehlungen.
 - Geschützte Android-Test-APK VersionCode 7, `app.haushalt.planer.test2`, Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`, APK-SHA-256 `624F7846054435388B4A8D894EB41D8A8C0E0F34EB37C550F6321F59C1246961`.
 - Render-Test-PWA-Deploy/Liveheader für den neuen Commit, Git-Push und PR-Abschluss: noch ausstehend. iPhone/Safari, native Kamera und reales Android-Update: **NOT_RUN**.
 - PDF-Belegtext wird im Import nicht automatisch extrahiert; OCR gescannter PDFs ist offen. Der UI-Hinweis nennt diese Grenze ausdrücklich.
+## Abschlussnachtrag – Merge, Deployment und Geräteabgrenzung
+
+- PR #48 → `main`: merged als `0af43a90834cfe9d15eff84576ee64c896745a92`.
+- Separater Render-Deploy `dep-dccrk37f3r2c73a4pdo0`: Render meldet `live` für `42a9e6c`; `public-demo`-Quellinhalt wurde nicht geändert. Aktuelle direkte HTTP-/Header-/PWA-Laufzeitprüfung **NOT_VERIFIED**, da alle verfügbaren Browser-/Web-Egresswege blockiert waren. Die in der Testsite-Blueprintdatei festgelegten Header und lokale PWA-Prüfungen ersetzen keinen Live-HTTP-Nachweis.
+- Kein ADB-Gerät verbunden; Android-Update/Datenerhalt **NOT_RUN**. iOS/Safari, native Kamera **NOT_RUN**.
+- PDF-Textauslese und OCR gescannter PDFs im Belegimport bleiben offen.
