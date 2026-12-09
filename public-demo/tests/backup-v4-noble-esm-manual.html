@@ -1,0 +1,21 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Backup-v4 lokaler Noble-ESM-Test</title>
+<style>body{font:16px system-ui,sans-serif;max-width:800px;margin:2rem auto}li{margin:.4rem 0}.PASS{color:#087f23;font-weight:700}.FAIL{color:#b00020;font-weight:700}</style>
+<h1>Lokaler @noble/hashes 2.4.0 ESM-Test</h1>
+<p>Nur synthetische Daten; kein Manifest-, Export-, Download- oder Restorepfad.</p>
+<p>Browser: <code id="browser"></code></p>
+<ul id="results"></ul>
+<script type="module">
+import { sha256 } from '../vendor/noble-hashes-2.4.0/sha2.js';
+const results = document.querySelector('#results');
+document.querySelector('#browser').textContent = navigator.userAgent;
+const hex = bytes => Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+const data = size => { const value = new Uint8Array(size); for (let i = 0; i < size; i += 1) value[i] = i % 251; return value; };
+const incremental = async (value, slice) => { const state = sha256.create(); for (let offset = 0; offset < value.length; offset += slice) state.update(value.subarray(offset, Math.min(offset + slice, value.length))); return hex(state.digest()); };
+const subtle = async value => hex(new Uint8Array(await crypto.subtle.digest('SHA-256', value)));
+const run = async (name, fn) => { const item = document.createElement('li'); item.textContent = `${name}: läuft`; results.append(item); try { item.textContent = `${name}: PASS (${await fn()})`; item.className = 'PASS'; } catch (error) { item.textContent = `${name}: FAIL (${error})`; item.className = 'FAIL'; } };
+await run('Leere Daten', async () => { const value = data(0); if (await incremental(value, 17) !== await subtle(value)) throw Error('Hashabweichung'); return 'bytegleich mit WebCrypto'; });
+await run('Blob-Slices', async () => { const value = data(1048579); const blob = new Blob([value]); const state = sha256.create(); for (let offset = 0; offset < blob.size; offset += 65536) state.update(new Uint8Array(await blob.slice(offset, Math.min(offset + 65536, blob.size)).arrayBuffer())); if (hex(state.digest()) !== await subtle(value)) throw Error('Hashabweichung'); return '1 MiB + 3 Bytes, 64-KiB-Slices'; });
+await run('Manipulierte Bytes', async () => { const a = data(1024); const b = a.slice(); b[100] ^= 1; if (await incremental(a, 17) === await incremental(b, 17)) throw Error('Manipulation nicht erkannt'); return 'abweichender Hash erkannt'; });
+</script>

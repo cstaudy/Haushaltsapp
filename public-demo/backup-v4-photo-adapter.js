@@ -12,6 +12,10 @@
    if(total>12*1024*1024)throw Error('Fotos insgesamt zu groß');
   }
  }
+ async function* streamBlob(blob,{chunkSize=64*1024,signal}={}){
+  if(!blob||typeof blob.slice!=='function'||!Number.isSafeInteger(blob.size)||blob.size<1||!Number.isSafeInteger(chunkSize)||chunkSize<1||chunkSize>8*1024*1024)throw Error('Ungültiger Streaming-Blob');
+  for(let offset=0;offset<blob.size;offset+=chunkSize){if(signal?.aborted)throw Error('Binärlesung abgebrochen');const expected=Math.min(chunkSize,blob.size-offset);const part=blob.slice(offset,offset+expected);if(!part||typeof part.arrayBuffer!=='function')throw Error('Binärlesung nicht verfügbar');let bytes;try{bytes=new Uint8Array(await part.arrayBuffer())}catch(e){const error=Error('Binärlesung fehlgeschlagen');error.cause=e;throw error}if(bytes.byteLength!==expected)throw Error('Binärdaten während Lesung verändert');yield bytes}
+ }
  function create({indexedDB,dbName=DB}={}){
   if(!indexedDB||typeof indexedDB.open!=='function')throw Error('IndexedDB nicht verfügbar');
   function open(){return new Promise((resolve,reject)=>{
@@ -54,7 +58,9 @@
     }catch(e){if(tx)try{tx.abort()}catch(_){}finish(e)}
    });
   }
-  return Object.freeze({snapshot,replace});
+  async function* stream(id,options={}){if(!Number.isSafeInteger(id)||id<=0)throw Error('Ungültige Foto-ID');const db=await open();const blob=await new Promise((resolve,reject)=>{let tx,req,done=false;const finish=(e,v)=>{if(done)return;done=true;db.close();e?reject(e):resolve(v)};try{tx=db.transaction(STORE,'readonly');req=tx.objectStore(STORE).get(id);req.onsuccess=()=>finish(null,req.result);req.onerror=()=>finish(req.error||Error('Foto nicht lesbar'));tx.onabort=()=>finish(tx.error||Error('Fotolesung abgebrochen'))}catch(e){finish(e)}});for await(const bytes of streamBlob(blob,options))yield bytes}
+  return Object.freeze({snapshot,replace,stream});
  }
- return Object.freeze({create,DB,STORE,validate});
+ return Object.freeze({create,DB,STORE,validate,streamBlob});
 });
+

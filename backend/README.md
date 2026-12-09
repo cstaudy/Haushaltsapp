@@ -31,6 +31,7 @@ Dann die LAN-IP des Rechners in `mobile/.env` als `EXPO_PUBLIC_API_URL=http://DE
 - `GET /me`
 - `GET /households`, `POST /households`
 - `POST /households/:id/invitations` (method: `code` oder `email`)
+- `GET /households/:id/invitations` (offene Einladungen für Eigentümer/Administratoren)
 - `POST /invitations/preview`, `POST /invitations/accept`
 - `POST /households/:id/invitations/:id/revoke`
 - `GET /households/:id/members`, `POST /households/:id/leave`

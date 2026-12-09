@@ -1,6 +1,191 @@
 # Haushaltsplaner – Expo / React Native
 
-Lokaler, experimenteller Entwicklungsstand für Android und iOS. **Nicht produktionsreif.**
+Lokaler, experimenteller Entwicklungsstand für Android und iOS. **Nicht
+produktionsreif.** Die aktuelle Abnahme ist in
+`../docs/ABNAHMEMATRIX-7-PHASEN.md` und
+`../docs/PRAKTISCHE-ABNAHME-2026-12-01.md` dokumentiert.
+
+## Aktueller Stand 08.12.2026
+
+- Die echte Expo-/React-Native-App verwendet die fünf Bereiche `Start`,
+  `Finanzen`, `Erfassen`, `Planung` und `Mehr`. Die fachlichen Daten bleiben
+  lokal bzw. im ausdrücklich gekennzeichneten synthetischen Testhaushalt;
+  automatische Bankanbindung, produktiver Cloud-Betrieb und echte Finanzdaten
+  sind ausgeschlossen.
+- Die aktuelle echte Expo-PWA-Galerie umfasst **52/52 PASS**: 23 Routen in
+  Hell/Dunkel auf Desktop und sechs mobile Webansichten. Die vollständige
+  Browser-Accessibility-Prüfung umfasst **612 Controls**, 0 unbenannte
+  Controls, 0 Fokusfehler und 0 Browser-/JavaScriptfehler. Die maschinenlesbaren
+  Nachweise liegen unter `../docs/ui-screenshots/` und sind an die geprüfte
+  Produktquelle `4df9be4` gebunden.
+- `node scripts/run-full-regression.cjs` besteht aktuell mit **1108/1108
+  PASS**; der fokussierte Mobile-/Android-/Security-Block besteht mit
+  **56/56 PASS**. Der Mobile-Audit meldet **0 vulnerabilities**, der
+  Secret-Pattern-Scan **0 Hochrisiko-Treffer**.
+- Die Offline-Warteschlange bleibt konto- und haushaltsbezogen geschützt,
+  verarbeitet Mutationen single-shot und behält unbestätigte Aufträge bis zur
+  Serverbestätigung. Der aktuelle Native-Harness trennt das Loopback-Backend
+  erst unmittelbar vor dem Offline-Speichern und wertet ADB-/Accessibility-
+  Timeouts fail-closed aus.
+- **Nicht als erledigt gewertet:** Der sichtbare native `offline-replay`-
+  Speicher-/Synchronisationsfluss blieb in drei gezielten AVD-Versuchen
+  `NOT_RUN`; der vollständige sichtbare Zwei-AVD-Folgefluss bleibt offen.
+  iOS/Apple-Toolchain, echte Geräte, manuelle Screenreader-, Kamera- und
+  Audioabnahme bleiben unter Windows `NOT_RUN`.
+
+Die maßgebliche Detailmatrix und die aktuellen maschinenlesbaren Nachweise
+stehen in `../docs/ABNAHMEMATRIX-7-PHASEN.md`, `../docs/STATUS.md` und
+`../docs/ui-screenshots/`. Die folgenden Abschnitte behalten ihre historische
+Entwicklungsgeschichte und werden nicht als aktueller Status interpretiert.
+
+## Historischer Stand 03.12.2026
+
+- Die echte Expo-/React-Native-App nutzt die fünf Bereiche `Start`,
+  `Finanzen`, `Erfassen`, `Planung` und `Mehr` sowie lokale SQLite-Daten.
+- Die aktuelle PWA-Galerie deckt 23 erreichbare Routen ab; die vollständige
+  synthetische Accessibility-Prüfung meldet 573 Controls ohne unbenannte
+  Controls oder Fokusfehler.
+- Android-Native-OCR ist lokal verfügbar und schreibt Vorschläge erst nach
+  ausdrücklicher Bestätigung. Ohne lokale Audioquelle bleibt Spracheingabe
+  `NOT_RUN`; im Web wird keine automatische OCR zugesagt.
+- Der isolierte Zwei-AVD-Lauf besteht mit 8/8 PASS. Das ist ein
+  test-only-Loopback-Nachweis und keine Produktions- oder iOS-Freigabe.
+
+Ältere Abschnitte dieses Dokuments beschreiben bewusst historische
+Entwicklungsstufen. Für den aktuellen Status gelten die oben verlinkte Matrix,
+der aktuelle praktische Abnahmebericht und die maschinenlesbaren Reports unter
+`../docs/ui-screenshots/`.
+
+## Historischer Stand 04.12.2026
+
+- Commit `ca2ca9a` macht die gemeinsame Konfliktprüfung verständlicher:
+  lesbare lokale/Server-Zusammenfassungen ersetzen interne Queue-Metadaten
+  und rohe JSON-Ausgaben.
+- Die gezielten Android-/Mobile-Strukturtests bestehen **32/32**; die zentrale
+  Regression besteht mit **1074/1074 PASS**.
+- Der PWA-Export ist mit Version `2ac5daef60cea09c` PASS. Galerie **52/52**,
+  Accessibility **573 Controls / 0 unbenannt / 0 Fokusfehler / 0 Fehler**.
+- Der Android-Debug-Build ist PASS; der post-fix native Konfliktlauf ist wegen
+  Android-System-/Launcher-ANR auf beiden AVDs **1/1 BLOCKED**. Der letzte
+  flag-korrekte Gesamtstand vor dem finalen Harness-Fix war **7/8 PASS,
+  1 NOT_RUN**.
+- iOS/Apple-Toolchain, echte Geräte, manuelle Screenreader-, Kamera- und
+  Audioabnahme bleiben unter Windows **NOT_RUN**.
+
+## Recovery-/Harness-Nachtrag 04.12.2026
+
+- Beide AVDs wurden ohne Datenloeschung von den historischen System-UI- und
+  Launcher-ANR erholt und meldeten danach wieder `device` ohne sichtbaren ANR.
+- Der Runner setzt vor dem Buchungsspeichern die Scrollposition reproduzierbar
+  zurueck; der isolierte Orchestrator behandelt seine Ready-XML korrekt.
+- Der erneute Konfliktlauf bleibt **NOT_RUN**, weil der Speichern-Selector am
+  zweiten AVD bzw. die frische synthetische Sitzung nach der Eingabe nicht
+  stabil sichtbar war. Kein 8/8-Status wird behauptet.
+
+## Historischer Native-Konflikt-Nachweis 04.12.2026
+
+Der anschliessende isolierte Lauf fuer `concurrent-conflict` besteht jetzt mit
+**1/1 PASS**, **0 FAIL**, **0 NOT_RUN** auf beiden AVDs. Er verwendete ein
+frisches loopback-only In-Memory-Backend und beobachtete Anmeldung, Buchung,
+konkurrierende Edits, Synchronisierung, Konfliktdialog und Serververgleich.
+Das ersetzt nicht den noch offenen vollstaendigen 8-Szenarien-Lauf.
+
+## Aktueller Stand 06.12.2026
+
+- Ein synthetischer Prozessgrenzen-Test beendet den Schreibprozess nach dem
+  Persistieren eines lokalen Erfassungsentwurfs vor dem Commit. Ein zweiter
+  Prozess liest den Entwurf, commitet mit demselben Vorgangsschluessel genau
+  einmal und bereinigt ihn danach. Das ist ein zusaetzlicher Nachweis fuer
+  Wiederherstellung nach Prozessende; ein harter nativer Android-Abbruch und
+  iOS bleiben separat offen.
+- Das Buchungsjournal unterstützt lokale Suche nach Beschreibung, Geschäft und
+  Kategorie sowie Filter für alle Buchungen, Einnahmen, Ausgaben und
+  Stornierungen. Die Abfrage bleibt auf den aktiven privaten oder gemeinsamen
+  Finanzbereich begrenzt.
+
+- Der aktuelle Produkt-/Harnessstand ist auf dem freigegebenen
+  Integrationsbranch geprüft.
+- Die zentrale Regression besteht mit **1105/1105 PASS**; Mobile-Audit und
+  Secret-Scan sind ebenfalls PASS (**0 vulnerabilities**, **0 Hochrisiko-
+  Treffer**).
+- Die Fixkosten-/Kostenplan-Lesewege prüfen vor der Abfrage die Haushalts-
+  Existenz; fokussierte SQLite-/Guard-Tests bestehen mit **21/21 PASS**.
+- Weitere konten- und planungsbezogene Lesefunktionen prüfen denselben Scope;
+  der fokussierte Gesamtcheck besteht mit **22/22 PASS**.
+- Berichte, Sparziel-, Dokument-, Journal- und Kontobuchungslisten prüfen den
+  Haushalt ebenfalls; der fokussierte Gesamtcheck besteht mit **23/23 PASS**.
+- Der erneute isolierte Native-Zwei-AVD-Lauf endete mit **0 PASS, 0 FAIL,
+  5 BLOCKED, 3 NOT_RUN**; `emulator-5556` reproduzierte während des Laufs
+  erneut einen Android-System-/Launcher-ANR. Es wurden keine AVD- oder
+  App-Daten gelöscht.
+- Private und gemeinsame Haushaltsfelder besitzen jetzt getrennte native
+  Selektoren; der UI-Struktur-/Szenariotest besteht mit **42/42 PASS** und
+  prüft zusätzlich die globale Eindeutigkeit literaler Native-`testID`s.
+  Der gezielte `owner-session`-Lauf blieb wegen des Native-Runner-Timeouts
+  **NOT_RUN** und wird nicht als Geräte-PASS gewertet.
+- Die native App-Shell verwendet gemessene Insets aus
+  `react-native-safe-area-context`; die iOS-Keyboard-Avoidance bleibt aktiv,
+  während Android den nativen Resize-Pfad verwendet.
+- Der zentrale Collector enthält einen synthetischen Performance-Stresstest
+  mit 10.000 Buchungen und 250 Konten; die Finanzzusammenfassung bleibt dabei
+  innerhalb des lokalen Zeitbudgets.
+- Die ältere Erfasser-Übersicht behauptet nicht mehr, dass Kostenaufteilung und
+  Kostenausgleich fehlen; maßgeblich ist der bestätigungsgebundene
+  `SharedFinancePanel`.
+- Vorgemerkte Offline-Löschungen bleiben bis zur Serverbestätigung sichtbar;
+  die Oberfläche kennzeichnet diesen Zustand und projiziert private sowie
+  haushaltsbezogene Löschaufträge strikt getrennt.
+- Die vollständige PWA-Galerie wurde am 06.12.2026 aus dem aktuellen Export
+  neu erzeugt; das Manifest ist an Quellcommit `87eeff3` und Build
+  `b94b900a228566cb` gebunden und enthält 52/52 Aufnahmen ohne Dialoge oder
+  Browser-/JavaScriptfehler. Die vollständige Accessibility-Prüfung umfasst
+  612 Controls, 0 unbenannte Controls, 0 Fokusfehler und 0 Browser-/
+  JavaScriptfehler über 23 Routen.
+- Der tatsächliche Vordergrund wird im nativen Runner geprüft. Der
+  vollständige Zwei-AVD-Lauf bleibt **BLOCKED/NOT_RUN**, weil
+  `emulator-5556` und ein frischer API-35-AVD auf Port 5558 einen
+  Android-System-UI-/Launcher-ANR reproduzieren. Keine AVD-Daten wurden
+  gelöscht.
+- Der Android-Debug-Gradle-Build ist über
+  `../scripts/build-android-debug-short-path.ps1` **PASS**; der temporäre
+  Laufwerksalias umgeht den CMake/Ninja-Pfad über 260 Zeichen. Der erzeugte
+  Debug-APK-Hash lautet
+  `E8A5188DACFA84C48269E94B85E8718828AF319DB48DEDEC13024D045780A465`.
+  Bei alten generierten `.cxx`-Metadaten kann der recoverable Schalter
+  `-ResetCmakeCache` verwendet werden. Expo-Webexport und JavaScript-Gate
+  sind PASS.
+- `shared-account-permission` und `offline-replay` sind als gezielte
+  synthetische Szenarien separat bestanden; das ersetzt keinen 8/8-Lauf.
+  iOS/Apple-Toolchain, reale Geräte sowie manuelle Screenreader-, Kamera- und
+  Audioabnahme bleiben unter Windows **NOT_RUN**.
+- Die Kreditansicht zeigt bei vollständigen Vertragsdaten eine fail-closed
+  Rückzahlungsprognose mit Restschuld und ungefähren Zinskosten. Sie ist eine
+  Information und löst keine automatische Zahlung aus; fehlende oder
+  ungültige Vertragsdaten werden sichtbar als nicht prognostizierbar markiert.
+- Sparziele können jetzt innerhalb des aktiven Finanzbereichs bearbeitet und
+  nach ausdrücklicher Bestätigung entfernt werden. Ein Entfernen wird
+  fail-closed abgewiesen, solange noch Einzahlungen vorhanden sind; diese
+  müssen vorher einzeln zurückgenommen werden.
+- Budgets können im aktiven Finanzbereich nach ausdrücklicher Bestätigung
+  entfernt werden; bereits erfasste Buchungen und Auswertungen bleiben dabei
+  unverändert.
+- Kredite können nach ausdrücklicher Bestätigung aus dem aktiven Finanzbereich
+  entfernt werden. Dabei verschwinden nur die lokale Planungs- und
+  Prognosezeile; vorhandene Buchungen bleiben unverändert.
+- Kategorien können nach ausdrücklicher Bestätigung entfernt werden, wenn
+  keine Buchungen, Budgets, Kostenpläne oder Unterkategorien darauf verweisen.
+  Es findet keine automatische Umkategorisierung statt.
+- Direkte Dokumentimporte und Belege speichern nach erfolgreicher lokaler Kopie
+  den SHA-256-Hash der tatsächlich gespeicherten Bytes. Ungültige Hashwerte
+  werden fail-closed abgewiesen; der Hash ist auch Teil der lokalen
+  Idempotenzsignatur. Legacy-Dokumente ohne Hash werden beim Öffnen weiterhin
+  kontrolliert nachgetragen.
+- Buchungen, beleggebundene Buchungen und Fixkosten-/Kostenpläne weisen jetzt
+  nicht vorhandene Kategorien fail-closed zurück. Damit entstehen keine
+  verwaisten Kategorie-Referenzen in SQLite.
+- Neue Fixkostenpläne, Kredite, Sparziele, Haustiere, Fahrzeuge,
+  Familienpläne und Zukunftsszenarien werden nur noch für tatsächlich
+  vorhandene Haushalte angelegt.
 
 ## Start
 
@@ -20,7 +205,9 @@ Die App verwendet `expo-sqlite` für lokale Speicherung.
 ## Grenzen
 
 - Noch kein produktiver Cloud-Sync von Buchungen.
-- Keine Bankanbindung, kein Belegscan/OCR, kein echter E-Mail-Versand.
+- Keine Bankanbindung und kein echter E-Mail-Versand. Belegimport ist lokal;
+  native Android-OCR ist vorhanden, aber Web/iPhone-OCR und Kamerahardware
+  bleiben offen.
 - Lokale Haushalte sind keine sichere Mehrbenutzer-Datentrennung.
 - **Noch nicht alle lokalen v0.4-Quelldateien in dieses Repository importiert.**
 
@@ -100,9 +287,9 @@ Start, Konten, Analyse und Fixkosten verwenden jetzt eine gemeinsame visuelle Hi
 
 Unter **Mehr → Einrichtung** führt ein dreistufiger Assistent zu **Konten**, **Krediten** und **Fixkosten**. Die Schritte sind überspringbar. Unter **Mehr → Kredite** lassen sich Name, Restschuld zum Erfassungsdatum, Monatsrate und Abbuchungstag lokal erfassen; die Startseite zeigt Restschuld und Monatsraten als getrennte Kennzahlen. Noch keine automatische Kredit-Tilgung, Zinsberechnung, Fälligkeitserkennung oder Verrechnung mit Fixkosten/Bankkonten. Nur Testdaten verwenden. Gerätetests stehen aus.
 
-## Gemeinsame Finanzplanung – lokaler Prototyp
+## Lokaler Planungsentwurf – nicht synchronisierter Prototyp
 
-Unter **Mehr → Gemeinsame Finanzplanung** können zwei geplante Monatsbeiträge und beliebig benannte gemeinsame Monatsbudgets auf dem aktuellen Gerät gespeichert, geändert und entfernt werden. Die Ansicht berechnet die Beitragssumme, geplante Budgets und den unverplanten Rest automatisch. Ein negativer Rest ist erlaubt und zeigt eine Überplanung an.
+Unter **Mehr → Lokaler Planungsentwurf** können zwei geplante Monatsbeiträge und beliebig benannte Monatsbudgets nur auf dem aktuellen Gerät gespeichert, geändert und entfernt werden. Die Ansicht berechnet die Beitragssumme, geplante Budgets und den unverplanten Rest automatisch. Ein negativer Rest ist erlaubt und zeigt eine Überplanung an. Der serverseitige Bereich **Gemeinsame Planung** ist davon getrennt.
 
 **Wichtig:** Diese Planung ist noch **nicht** mit dem gemeinsamen Online-Haushalt verbunden. Der Beitrag der zweiten Person ist eine manuelle Planannahme und keine von ihr bestätigte Zusage. Die Beträge sind nicht automatisch von privaten Konten abgeleitet. Die Ansicht berechnet noch **keine tatsächlichen gemeinsamen Ausgaben**, keinen Ausgleich und keine gegenseitigen Freigaben. Nur Testdaten verwenden. Die neuen Änderungen sind noch nicht auf einem echten iPhone getestet.
 
@@ -116,7 +303,7 @@ Die Auswertung betrifft ausschließlich das **lokale persönliche Haushaltsbuch*
 
 Im **Mehr → Gemeinsamer Haushalt**-Testbereich gibt es jetzt zusätzlich eine Zeitraumsauswertung mit frei eingebbaren, validierten ISO-Daten (vorbelegt: **2026-11-01 bis 2026-11-30**, einschließlich). Sie summiert die **bereits vom Server geladenen** gemeinsamen Ausgaben und gruppiert sichtbare Kategorien. Für serverseitig redigierte private Buchungen wird nur ein neutraler Sammelposten „Private Ausgabe – Details geschützt“ angezeigt. Fehlende sichtbare Kategorien heißen „Noch nicht zugeordnet“.
 
-Die bestehende Gesamtausgabenübersicht nach erfassender Person bleibt davon getrennt und bezieht sich weiterhin auf **alle geladenen Daten**. Noch keine getrennte Zahlererfassung, keine Ausgleichsberechnung, keine serverseitige Zeitraumsuche und kein Vorperiodenvergleich. Offene Offline-Buchungen sind erst nach erfolgreicher Synchronisierung in der Auswertung enthalten. Nicht auf echten iPhones oder gegen den Entwicklungsserver getestet.
+Die bestehende Gesamtausgabenübersicht nach erfassender Person bleibt davon getrennt und bezieht sich weiterhin auf **alle geladenen Daten**. Die getrennte Zahlererfassung, optionale prozentuale Kostenaufteilung und der bestätigungsgebundene Kostenausgleich werden im darunterliegenden `SharedFinancePanel` aus der serverautorisierten Zusammenfassung angezeigt; es wird keine Zahlung ausgelöst. Nicht umgesetzt sind in dieser Zeitraumsauswertung weiterhin eine serverseitige Zeitraumsuche und der praktische Offline-Einbezug nicht synchronisierter Buchungen. Nicht auf echten iPhones oder als vollständiger nativer Praxistest gegen den Entwicklungsserver abgenommen.
 
 ## Vergleich mit der Vorperiode
 
@@ -183,20 +370,20 @@ Das Formular **Neue Buchung** bietet für Ausgaben optional Kamera, Galerie oder
 - Beide Importpfade prüfen vor dem Kopieren die Dateigröße. Unter **Dokumente & Kassenbons** kann eine **manuelle**, bestätigungspflichtige Bereinigung nicht referenzierter Belegdateien für den aktuellen Haushalt gestartet werden.
 - `mobile/tests/receiptFiles.test.cjs` ergänzt Cent-Rechentests; GitHub Actions unter `.github/workflows/mobile-unit-tests.yml` führt die Node-Tests bei passenden Änderungen automatisch aus.
 
-**Verbleibende Einschränkungen:** MIME wird aus Picker-Metadaten abgeleitet und nicht anhand von Dateisignaturen verifiziert. Kein iPhone-/Expo-End-to-End-Test, keine umfassende Datenbank-Integrationstest-Suite, keine atomare Transaktion zwischen Dateisystem und SQLite, keine verschlüsselte Dokumentablage oder Backup-/Sync-Strategie. GitHub Actions wurde angelegt; der erfolgreiche Workflow-Lauf ist noch nicht bestätigt.
+**Verbleibende Einschränkungen:** Kein iPhone-/Expo-End-to-End-Test, keine atomare Transaktion zwischen Dateisystem und SQLite, keine verschlüsselte Dokumentablage oder Backup-/Sync-Strategie. GitHub Actions wurde angelegt; der erfolgreiche Workflow-Lauf ist noch nicht bestätigt.
 
 ## Buchungsjournal und Stornierung
 
-Unter **Mehr → Buchungsjournal** zeigt die App bis zu 100 aktuelle Buchungen des ausgewählten Haushalts, mit Datum, Betrag, Beschreibung bzw. Geschäft, Kategorien und Beleganzahl. `voidBooking` markiert eine Einnahme/Ausgabe innerhalb einer SQLite-Transaktion als `void_income` bzw. `void_expense`; die ursprüngliche Buchung und zugeordnete Belege bleiben für die Nachvollziehbarkeit erhalten. Bereits stornierte Buchungen können nicht erneut storniert werden. Berichte verwenden weiterhin nur `income` und `expense`, wodurch stornierte Buchungen aus aktiven Summen fallen. **Keine Löschung des Buchungsverlaufs.**
+Unter **Mehr → Buchungsjournal** zeigt die App bis zu 100 aktuelle Buchungen des ausgewählten Haushalts, mit Datum, Betrag, Beschreibung bzw. Geschäft, Kategorien und Beleganzahl. Die Liste kann nach Beschreibung, Geschäft oder Kategorie durchsucht und nach allen Buchungen, Einnahmen, Ausgaben oder Stornierungen gefiltert werden. `voidBooking` markiert eine Einnahme/Ausgabe innerhalb einer SQLite-Transaktion als `void_income` bzw. `void_expense`; die ursprüngliche Buchung und zugeordnete Belege bleiben für die Nachvollziehbarkeit erhalten. Bereits stornierte Buchungen können nicht erneut storniert werden. Berichte verwenden weiterhin nur `income` und `expense`, wodurch stornierte Buchungen aus aktiven Summen fallen. **Keine Löschung des Buchungsverlaufs.**
 
-**Wichtige Abgrenzung:** Einnahmen/Ausgaben im bisherigen lokalen Journal verändern die manuell gepflegten Kontostände **nicht automatisch**. Deshalb passt auch eine Stornierung keinen Kontostand an. Dies ist keine vollständige doppelte Buchführung und noch kein Kontoabgleich. Bevor echte Konto-Abbuchungen eingebaut werden, sind Kontozuordnung, Transaktionsjournal, idempotente Buchung und automatische Gegenbuchungen erforderlich. Integrationstests und iPhone-Test stehen noch aus.
+**Wichtige Abgrenzung:** Einnahmen/Ausgaben im bisherigen lokalen Journal verändern die manuell gepflegten Kontostände **nicht automatisch**. Deshalb passt auch eine Stornierung keinen Kontostand an. Dies ist keine vollständige doppelte Buchführung und noch kein Kontoabgleich. Bevor echte Konto-Abbuchungen eingebaut werden, sind Kontozuordnung, Transaktionsjournal und automatische Gegenbuchungen erforderlich. Der SQLite-Integrationstest besteht; ein iPhone-Test steht noch aus.
 
 
 ## Kontogebundene Buchungen und Gegenbuchung bei Storno
 
 Im Formular **Neue Buchung** kann ein lokales Finanzkonto ausgewählt werden. Ohne Kontowahl bleibt die bisherige rein statistische Buchung erhalten. Mit Kontowahl führt `saveAccountLinkedBooking` in **einer SQLite-Transaktion** folgende Schritte aus: Konto und Haushaltszuordnung prüfen, Cent-Betrag validieren, Eintrag erstellen, bei Ausgaben Kategorie und optionalen Beleg speichern, eine Kontobewegung in `account_booking_links` protokollieren und den Kontostand aktualisieren. Einnahmen erhöhen den Saldo auch im Minus; Ausgaben verringern ihn. Storno von kontogebundenen Buchungen wendet in `voidAccountLinkedBooking` die entgegengesetzte Kontobewegung an, markiert den Link als storniert und die Buchung als `void_*`. Bereits stornierte Buchungen lassen sich nicht erneut stornieren. Das Buchungsjournal zeigt das verknüpfte Konto.
 
-**Wichtige Einschränkungen:** Das ist eine erste lokale Kontobuchungsfunktion, noch kein vollständiges Konto-Hauptbuch mit laufender Abstimmung. Manuelle Änderungen des Kontostands können die historische Herleitung durchbrechen; die Stornierung rechnet stets den ursprünglichen Buchungsbetrag gegen den **aktuellen** Kontostand. Eine dauerhaft gespeicherte idempotente Anfrage-ID, Konto-zu-Konto-Transfers, Rückerstattungen als eigene Vorgangsart, Abgleich mit Bankauszügen und Datenbank-Integrationstests stehen noch aus. Es wurde noch kein iPhone-Build verifiziert. Negative Kontostände sind rechnerisch erlaubt; Banküberziehungsregeln werden nicht automatisch modelliert.
+**Wichtige Einschränkungen:** Das ist eine erste lokale Kontobuchungsfunktion, noch kein vollständiges Konto-Hauptbuch mit laufender Abstimmung. Manuelle Änderungen des Kontostands können die historische Herleitung durchbrechen; die Stornierung rechnet stets den ursprünglichen Buchungsbetrag gegen den **aktuellen** Kontostand. Rückerstattungen als eigene Vorgangsart und der Abgleich mit Bankauszügen stehen noch aus. Es wurde noch kein iPhone-Build verifiziert. Negative Kontostände sind rechnerisch erlaubt; Banküberziehungsregeln werden nicht automatisch modelliert.
 
 
 ## Kontoumbuchungen und nachvollziehbare Saldenkorrekturen
@@ -205,11 +392,11 @@ Unter **Konten** lassen sich Beträge zwischen zwei **verschiedenen Konten desse
 
 Manuelle Änderungen eines Kontostands über **Konto bearbeiten** werden jetzt bei geänderter Zahl in `account_balance_adjustments` mit altem und neuem Saldo protokolliert. Der Verlauf erscheint unter **Konten → Kontostandskorrekturen**. Solche Korrekturen werden bewusst nicht als Einnahme oder Ausgabe gerechnet. Es gibt zudem eine getrennte Datenbankfunktion `reconcileAccountBalance` für spätere gezielte Saldenabgleiche.
 
-**Offen:** Es gibt noch keinen vollständigen Kontoauszugsimport und keine laufende Abstimmung von Anfangssaldo + allen Bewegungen gegen den tatsächlichen Banksaldo. Stornierungen rechnen gegen den jeweils aktuellen Saldo. Es fehlen End-to-End-Tests auf iPhone, SQLite-Integrationstests, Schutz gegen Wiederholung nach App-Neustart und eine automatische Backup-Strategie. Die UI kann derzeit mehrere Speichervorgänge bei sehr schnellem Tippen auf Umbuchungen auslösen; vor Produktivfreigabe ist persistente Idempotenz erforderlich.
+**Offen:** Es gibt noch keinen vollständigen Kontoauszugsimport und keine laufende Abstimmung von Anfangssaldo + allen Bewegungen gegen den tatsächlichen Banksaldo. Stornierungen rechnen gegen den jeweils aktuellen Saldo. Es fehlen End-to-End-Tests auf iPhone und eine automatische Backup-Strategie. Die lokale UI blockiert parallele Speichervorgänge, persistiert offene Erfassungsentwürfe vor dem Commit und verwendet für die unterstützten Buchungswege transaktionale Vorgangsschlüssel. Ein harter nativer Prozessabbruch ist nicht simuliert.
 
 
-## Persistente Wiederholungssicherheit (Kontobuchungen und Umbuchungen)
+## Wiederholungssicherheit lokaler Buchungen
 
-Für kontogebundene Buchungen **ohne Beleg** und Konto-zu-Konto-Umbuchungen verwendet die Oberfläche einen Vorgangsschlüssel, der bei einem erneuten Speicherversuch desselben Formularinhalts wiederverwendet wird. In `booking_operation_keys` wird die Kombination aus Haushalt, Vorgangsart und Schlüssel eindeutig gespeichert, zusammen mit der Nutzdaten-Signatur und der Ergebnis-ID. Der Datenbankcode nutzt `withExclusiveTransactionAsync`: erneute Anfragen mit demselben Schlüssel und denselben Daten liefern dieselbe Ergebnis-ID, ohne den Saldo erneut zu verändern; derselbe Schlüssel mit abweichenden Daten wird abgelehnt. Bei einer Änderung der wesentlichen Formularfelder erzeugt die Oberfläche einen neuen Schlüssel. Der Umbuchungsdialog blockiert außerdem wiederholtes Antippen während des Speicherns.
+Für manuelle Einnahmen, Ausgaben **ohne Beleg**, Ausgaben **mit Beleg**, kontogebundene Buchungen und Konto-zu-Konto-Umbuchungen verwendet die Oberfläche einen Vorgangsschlüssel, der bei einem erneuten Speicherversuch derselben UI-Aktion wiederverwendet wird. Vor dem lokalen Commit wird die Eingabe zusätzlich in `booking_operation_drafts` begrenzt gespeichert. Nach einem Datenbank-/App-Neustart kann der Nutzer den Entwurf ausdrücklich fortsetzen oder verwerfen; eine automatische Buchung findet nicht statt. Bei Belegen bleibt der lokale Dateiname innerhalb dieser Aktion stabil. In `booking_operation_keys` wird die Kombination aus Haushalt, Vorgangsart und Schlüssel eindeutig gespeichert, zusammen mit der Nutzdaten-Signatur und der Ergebnis-ID. Der Datenbankcode nutzt `withExclusiveTransactionAsync`: erneute Anfragen mit demselben Schlüssel und denselben Daten liefern dieselbe Ergebnis-ID, ohne den Saldo erneut zu verändern; derselbe Schlüssel mit abweichenden Daten wird abgelehnt. Bei einer Änderung der wesentlichen Formularfelder erzeugt die Oberfläche einen neuen Schlüssel. Der Umbuchungsdialog blockiert außerdem wiederholtes Antippen während des Speicherns.
 
-**Grenzen:** Für Belegbuchungen wird die neue Vorgangskennung derzeit **noch nicht** genutzt, weil die lokale Dateikopie beim Wiederholen einen neuen Dateipfad erhält. Für Buchungen **ohne Kontozuordnung** gilt ebenfalls noch die ältere Speicherlogik. Die Kennung wird in der laufenden UI-Instanz gehalten, nicht über einen vollständigen Neustart hinweg persistiert; nach einem Neustart kann ein manuell erneut erfasster Vorgang weiterhin doppelt entstehen. Auch Änderungen an Kategorie/Geschäft sollten vor produktiver Freigabe den Schlüssel sicher zurücksetzen. Eine komplette Integrationstest- und Wiederanlaufstrategie ist noch erforderlich.
+**Grenzen:** Ein harter nativer Prozessabbruch und eine manuelle Hardwareabnahme sind nicht simuliert. Änderungen an Kategorie/Geschäft oder Belegauswahl setzen den Schlüssel zurück und löschen den offenen Entwurf, damit keine veralteten Nutzdaten fortgesetzt werden. Der SQLite-Integrationstest prüft Wiederholung, Nutzdatenabweichung, Entwurfspersistenz nach Verbindungsneustart sowie die atomare Belegzuordnung; ein iPhone-Test bleibt offen.

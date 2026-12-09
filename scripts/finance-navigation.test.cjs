@@ -4,8 +4,17 @@ test('CSV preview and bank reconciliation are grouped under receipts',()=>{const
 
 test('Profile and sharing navigation does not claim live login or sync',()=>{assert.match(s,/data-section="identity"/);assert.match(s,/if\(page==='identity'\)/);assert.match(s,/keine Anmeldung und keine Synchronisierung/);assert.match(s,/bestehenden lokalen Buchungen werden nicht automatisch hochgeladen/);});
 
+test('Opening More exposes its subsection chooser after leaving Finances',()=>{
+ assert.match(s,/const currentSection=\(\)=>tab==='more'\?\(section==='categories'\?'categories':section==='fixed'\?'fixed':section==='identity'\?'identity':section==='accounts'\?'accounts':'more'\): 'entries';/);
+ assert.match(s,/const nav=e\.target\.closest\?\.\('\[data-tab="more"\]'\);/);
+ assert.match(s,/data-section="fixed"/);
+ assert.match(s,/data-section="categories"/);
+});
+
 test('Home presents two distinct concise finance areas and shared tab shows only shared entries',()=>{
  assert.match(s,/data-action="go-private"/);
+ assert.match(s,/renderBase=render/);
+ assert.match(s,/savingsGoalsPanel\(\)/);
  assert.match(s,/data-tab="shared"/);
  assert.match(s,/if\(tab==='shared'\)/);
  assert.match(s,/entriesInMonth\(selectedMonth\)\.filter\(x=>x\.scope==='shared'\)/);

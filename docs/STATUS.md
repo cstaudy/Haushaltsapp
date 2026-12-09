@@ -1,5 +1,33 @@
 # Projektstatus – Haushaltsapp
 
+## Aktueller technischer Stand 09.12.2026
+
+Der aktuelle Quellstand ist `ab21607` auf dem freigegebenen
+Entwicklungsbranch. Die Beleg-/OCR-/Kontrastkorrekturen sowie die private
+und gemeinsame Scope-Trennung sind implementiert und mit **1128/1128 PASS**,
+Expo Doctor **20/20** und mobilem Audit **0 vulnerabilities** geprueft.
+
+Die erneute dynamische PWA-Galerie besteht mit **52/52 PASS**; der aktuelle
+Accessibility-Lauf umfasst 23 Routen, 614 Controls, 0 unbenannte Controls,
+0 Fokusfehler und 0 Laufzeitfehler.
+
+Die neue geschuetzte Test-APK VersionCode 3 und die aktuelle PWA liegen im
+zentralen Smartphone-Testordner. Oeffentliche SHA-256-Nachweise und der
+geschuetzte Signaturpfad stehen in
+[ANDROID-TESTSIGNING-2026-12-09.md](ANDROID-TESTSIGNING-2026-12-09.md).
+
+In dieser Runde offen bleiben die ehrlich nicht ausfuehrbaren
+Plattformnachweise: Android-Update/Kameraabnahme ohne verbundenes ADB-Geraet,
+native iOS-Abnahme ohne Apple-Toolchain sowie die bereits dokumentierten
+fachlichen Folge-/Produktiv- und Deployment-Gates. Es wurden keine Daten
+geloescht und keine Secrets dokumentiert.
+
+## Aktueller Arbeitsnachtrag 09.12.2026
+
+Der neue geschuetzte Android-Testpfad, die verifizierten Test-APKs, die
+iPhone-PWA und die offenen Geraete-Gates sind vollstaendig dokumentiert in
+[ANDROID-TESTSIGNING-2026-12-09.md](ANDROID-TESTSIGNING-2026-12-09.md).
+
 Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
 
 ## In GitHub vorhanden
@@ -29,3 +57,760 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
 3. Sicheren iPhone-Testweg ohne Windows-PC vorbereiten.
 
 **Nur Testdaten verwenden.**
+## 26.11.2026 - Cloud-Backup-Folgephase
+
+- **PASS:** Neon-Testbranch-E2E mit aktueller SQL-Version, Version 1/2-Manifestkompatibilität, TLS, Storage-Integrität, Restore und Benutzertrennung.
+- **PASS:** Browser-/Mobile-Transport vorbereitet; Cloud-Flags bleiben standardmäßig deaktiviert.
+- **PASS:** 917/917 Regressionstests, Expo Doctor 18/18, lokaler Webexport.
+- **NOT_RUN:** reale Android-/iOS-Geräteausführung unter den verfügbaren Windows-Werkzeugen.
+- GitHub-Push auf den Entwicklungsbranch dauerhaft freigegeben; kein Force-Push und kein `main`.
+- Expo SDK 58.1.0 aktualisiert, npm Audit **0 vulnerabilities**.
+- Android-Emulator und UI-E2E noch zu prüfen; iOS unter Windows nur eingeschränkt bzw. ohne Apple-Gerät möglich.
+
+## Verifikation 26.11.2026
+
+## Authentifizierte Cloud-UI und Wiederherstellungscontroller - 26.11.2026
+
+- **PASS:** Authentifizierter Snapshot-/Cloud-/Recovery-Controller implementiert und mit der Cloud-Oberfläche verbunden. Uploads verlassen das Gerät ausschließlich als AES-GCM-Ciphertext; Integrität wird vor und nach der Wiederherstellung geprüft.
+- **PASS:** Wiederherstellung bleibt an Vorschau und ausdrückliche Bestätigung gebunden. Ohne vorhandene Sicherung wird ein nicht eingerichteter Schlüssel nicht als gültig gemeldet.
+- **PASS:** Lokaler synthetischer UI-Transport erfolgreich im Android-Emulator getestet: verschlüsselter Upload, Speicherverbrauch, Sicherungsliste, Vorschau und bestätigte Wiederherstellung; 2.409 verschlüsselte Bytes und 17 synthetische Datensätze. Keine Neon- oder Produktionsdaten verwendet.
+- **PASS:** Frische Controller-Instanz mit leerem lokalen Schlüsselbestand konnte die verschlüsselte Sicherung nach Schlüsselübergabe prüfen und wiederherstellen.
+- **BLOCKED:** Vollständige Interaktion auf der zweiten frischen Emulatorinstanz konnte wegen instabiler UI-Eingabe/Navigationszustände nicht abschließend nachgewiesen werden. Der Recovery-Schlüssel wurde nicht protokolliert oder in einer Datei abgelegt.
+- **NOT_RUN:** Wiederherstellung echter lokaler Beleg-/Dokumentbytes in der App. Der Expo-Dateiadapter verweigert den Zugriff weiterhin fail-closed, solange die Laufzeit keinen belastbaren Symlink-Sicherheitsnachweis liefert.
+- **PASS:** Drei vollständige Regressionläufe nach der Controllerkorrektur: jeweils **927/927 PASS**. Der zuvor reproduzierbare SQLite-Testfehler war eine fehlerhafte mojibake-Testregex und ist korrigiert.
+- **PASS:** `npm audit --audit-level=high` meldet **0 vulnerabilities**; Expo Doctor **20/20 PASS**; Expo-Webexport **PASS**.
+
+- **PASS:** Normaler Android-Debug-Build mit Expo SDK 58.1.0 erfolgreich; APK auf `HaushaltsappCryptoApi35` installiert.
+- **PASS:** Metro-Start, `adb reverse` und realer UI-Smoke-Test erfolgreich. Die App startet mit synthetisch/leeren lokalen Daten.
+- **PASS:** Cloud-Sicherungsbereich Ã¼ber die echte Android-OberflÃ¤che erreichbar; Status `Deaktiviert`, Aktionen deaktiviert, Hinweis bestÃ¤tigt: keine DatenÃ¼bertragung im Default-Build.
+- **PASS:** Backend 71/71 und Gesamtsuite 917/917 nach Wiederholung.
+- **PASS:** VollstÃ¤ndiger `npm audit` und `npm audit --omit=dev`: 0 vulnerabilities.
+- **PASS:** Android SDK/Emulator verfÃ¼gbar; iOS bleibt unter Windows ohne Xcode/Apple-GerÃ¤t **NOT_RUN**.
+- **NOT_RUN:** Aktivierter Cloud-UI-E2E mit authentifiziertem Benutzer und echter Snapshot-/Recovery-Adapterverkabelung; die produktive Aktivierung bleibt absichtlich aus.
+- **PASS:** Expo-Webexport nach SDK-Update erfolgreich; Browser-Bundle und SQLite-WASM wurden erzeugt.
+
+## 26.11.2026 - Dateiwiederherstellung und Emulator-Folgepruefung
+
+- **PASS:** Native Dokumentbruecke `mobile/src/cloudBackupFileSystem.mjs` beschraenkt Dateizugriffe auf den privaten, kanonisierten Beleg-Root und generierte Haushaltsdateinamen. Traversal, fremde Haushalte, falsche Endungen und Symlink-Ziele werden fail-closed abgewiesen.
+- **PASS:** Synthetische PDF-/Dokumentbytes werden beim Snapshot mit Groesse und SHA-256 erfasst. Restore prueft alle Bytes vor SQLite-Aenderungen, schreibt anschliessend ueber die geschuetzte Bridge und verifiziert den Read-back erneut. Zieltests: **5/5 PASS**.
+- **PASS:** Erster Android-Emulator: authentifizierter synthetischer Upload, Speicherverbrauch (**2.409 Bytes**), Sicherungsliste, Restore-Vorschau und ausdruecklich bestaetigte Wiederherstellung (**17 Datensaetze**) erfolgreich.
+- **PASS:** Zweiter frischer Emulator: Neuinstallation, Login, Navigation, Schluessel-Einrichtung, verschluesselter Upload, Sicherungsliste und Speicherverbrauch (**4.818 Bytes**) erfolgreich. Ein Upload ohne lokalen Recovery-Schluessel wurde korrekt fail-closed abgewiesen.
+- **BLOCKED:** Vollstaendiger Cross-Device-Restore mit dem Recovery-Schluessel konnte nicht automatisiert abgeschlossen werden, weil die sichere Eingabe aus der Sandbox nicht als ADB-Kommandoargument oder Log transportiert werden darf. Die UI selbst blieb stabil; ein manueller geschuetzter Recovery-Key-Eintrag waere der einzige verbleibende Schritt.
+- **BLOCKED/NOT_RUN:** Neuer direkter Neon-E2E-Lauf gegen den aktuellen SQL-Stand. Der autorisierte MCP-Reset/Storage-Credential-Rollover war moeglich, die lokale Uebergabe an den Windows Credential Manager wurde innerhalb der Sandbox mit `Access denied` verweigert. `-ValidateOnly` bleibt **PASS**; keine Secrets wurden ausgegeben oder gespeichert.
+- **NOT_RUN:** Reale iOS-Ausfuehrung unter Windows mangels Xcode/iOS-Simulator/Apple-Geraet.
+
+## Verifikation 27.11.2026 - aktueller Cloud- und Geraetewechselstand
+
+## Korrektur und aktueller Abgleich 28.11.2026
+
+- **PASS:** Neuer vollständiger Testcollector: **966/966** Tests bestanden. Die frühere Zahl 936 war der Stand vor der zusammengeführten v4-/Cloud-Testausführung.
+- **PASS:** Die mobile Cloud-UI lief im isolierten synthetischen Test mit authentifiziertem Backend-Transport bis zum direkten Neon-Testbranch. Upload, vollständige Liste, verschlüsselter Download, Entschlüsselung, Restore und Benutzer-/Branchtrennung wurden nachgewiesen; der produktive Default bleibt deaktiviert.
+- **PASS:** Der zweite AVD wurde vor dem Restore mit `pm clear` frisch gestartet. Nach Preview und ausdrücklicher Bestätigung wurden ein synthetischer Beleg und ein synthetisches PDF wiederhergestellt. Ein anschließender Prozessneustart zeigte beide Dateien; Bytegrößen und SHA-256 stimmten.
+- **PASS:** Neue Backup-Sätze speichern den Gesamt-Ciphertext-Hash. Alte vollständige Sätze mit leerem Hash bleiben über die versionierte Legacy-Regel lesbar; neue Sätze werden zusätzlich gegen den Gesamt-Hash geprüft.
+- **PASS:** `CloudBackupPanel` aktualisiert nach erfolgreichem Restore den lokalen Datenbestand über `onRestoreCompleted`; der Neustarttest bleibt ein unabhängiger Nachweis.
+- **NOT_RUN:** echter Browserbedienungstest, reale iOS-/Android-Geräte, vollständige Zwei-Nutzer-Synchronisierung und produktive Betriebsabnahme.
+- **BLOCKED:** keine unabhängige Entwicklungsaufgabe; die offenen Nachweise benötigen reale Geräte/Apple-Toolchain oder eine ausdrücklich nicht erteilte Produktivfreigabe.
+- **FAIL:** kein Fehler im aktuellen automatisierten oder isolierten Android-Lauf.
+
+- **PASS:** Lokale Neon-CLI-/Credential-Manager-Anbindung ausserhalb der Sandbox geprueft. Das Backend-Rollenpasswort wurde serverseitig gesetzt; das vorhandene branchgebundene Storage-Credential wurde wiederverwendet. Keine Credential-Werte wurden ausgegeben oder in Git abgelegt.
+- **PASS:** Echter synthetischer Neon-E2E-Lauf auf `green-rice-05247782` / `dev-cloud-storage` mit direktem Host und aktivierter TLS-Zertifikats-/Hostnamenpruefung: Upload, gespeicherte Bytes/Hashes, Download, Entschluesselung, Restore und Fremdbenutzer-Ablehnung; Exit-Code 0, keine automatische Loeschung.
+- **PASS:** Mobile Cloud-UI ueber authentifizierten Transport im isolierten Loopback-Fixture getestet. Der erste Emulator erzeugte `complete · 4797 Bytes`; Speicherpruefung und Sicherungsliste stimmten ueberein.
+- **PASS:** Zweiter Emulator wurde vor dem Restore mit `pm clear` frisch gestartet. Recovery-Key wurde ausschliesslich ueber den dev-only Testkanal in den SecureStore uebernommen; Vorschau meldete 21 Datensaetze; Restore erforderte und erhielt ausdrueckliche Bestaetigung und endete mit `Wiederhergestellt`.
+- **PASS:** Synthetische Dateien wurden bytegenau geraeteuebergreifend wiederhergestellt: PNG 68 Bytes, PDF 14 Bytes. Beide SHA-256-Pruefsummen stimmten auf Emulator 1 und Emulator 2 ueberein. SQLite-Vergleich: je 1 Haushalt, 16 Kategorien, 1 synthetischer Eintrag, 1 Allocation und 2 lokale Dokumente.
+- **PASS:** UI-Navigationsfehler behoben: `CloudBackupPanel` liegt wieder innerhalb der scrollbaren Einstellungsseite; Zurueck-Link und Tab-Navigation bleiben nach Upload/Restore erreichbar. Test-Fixture liefert den neuesten vollstaendigen Backup-Satz zuerst.
+- **PASS:** Gesamter Testcollector **966/966**, Backend **73/73**, PWA-/Render-Checks bestanden, Expo Doctor **20/20**, Backend- und Mobile-`npm audit --omit=dev`: **0 vulnerabilities**.
+- **PASS:** Direkte Neon-Anbindung aus der mobilen Benutzeroberflaeche im isolierten Testprozess; die App nutzte ausschliesslich den authentifizierten Backend-Transport, waehrend DB- und Storage-Secrets ausserhalb der App blieben. Produktive Aktivierung bleibt deaktiviert.
+- **NOT_RUN:** Reale iOS-Ausfuehrung unter Windows mangels Xcode, iOS-Simulator und Apple-Geraet.
+- **BLOCKED:** Keine technische Blockade fuer die unabhaengig ausfuehrbaren Entwicklungsaufgaben. Eine produktive Aktivierung, Migration, Deployment oder Freigabe fuer echte Daten bleibt ausdruecklich ausserhalb des Auftrags.
+- **FAIL:** Keine neuen Fehler in diesem Lauf.
+
+## Aktueller Nachtrag 29.11.2026
+
+### Isolierte UI-Szenarien und Designprototypen
+
+- **PASS:** Die zuvor einmalig fehlgeschlagene Suite `shared-finance-http.test.js` wurde auf freien Loopback-Port und längere Startwartezeit umgestellt. Zwei direkte Wiederholungsläufe sowie der anschließende Gesamtcollector bestehen ohne den Timeout.
+- **PASS:** `node scripts/run-full-regression.cjs` meldet **985/985 PASS** (Root CJS 609, Root ESM 12, Mobile CJS 20, Mobile ESM 267, Backend 77).
+- **PASS:** Die neue Android-Szenario-Definition und die stabilen Accessibility-IDs bestehen **3/3**. Der Szenariovertrag enthält ausschließlich synthetische Testdaten und fordert den Cloud-Default `0`.
+- **PASS:** Die lokale Designvorschau rendert sechs Aufnahmen für drei Varianten. Der isolierte Edge-Interaktionslauf prüfte Variante C im Dunkelmodus, bestätigungspflichtige Erfassung und eine ein-/ausblendbare Startseitenkarte.
+- **FAIL:** Keine neuen Fehler im abschließenden Lauf.
+- **BLOCKED:** Vollständige konkurrierende Zwei-AVD-UI-Bedienung bleibt offen; die bisherige lange Sequenz wurde bewusst nicht als Nachweis gewertet.
+- **NOT_RUN:** iOS/Apple-Hardware, reale Geräte, echte Audioquelle, produktiver Dark Mode und produktive Cloud-Aktivierung.
+
+- **PASS:** 979/979 Gesamtregression, 11/11 isolierter Zwei-Nutzer-Lauf, Browser 2/2, Expo Doctor 20/20 und beide npm-Audits 0 vulnerabilities.
+- **PASS:** Eindeutige Plan-/Ist-Zuordnung für wiederkehrende Kosten verhindert doppelte Verrechnung; mehrdeutige Fälle bleiben prüfpflichtig. Die Design-/UX-Grundlage und 27 reale synthetische Screenshots sind dokumentiert.
+- **FAIL (behoben):** Ein Testlauf gegen einen persistenten, bereits für die Android-AVDs verwendeten Server war nicht isoliert und erzeugte vier Altbestandsfehler. Der zentrale Runner verweigert jetzt unisolierte Aufrufe und verwendet ausschließlich eine In-Memory-Testdatenbank.
+- **BLOCKED/NOT_RUN:** Vollständige Zwei-AVD-UI-Abnahme für Konflikt/Rechteentzug/Trennung, echte deutsche Audioaufnahme, Dunkelmodus, iOS und reale Geräte bleiben offen.
+-
+## Aktueller Nachtrag 30.11.2026 – echte App-Shell
+
+- **PASS:** Die freigegebene kombinierte Designrichtung ist in der echten Mobile-/Web-Shell begonnen umgesetzt: gemeinsame Token, Hell/Dunkel/System, vier Akzentfarben, persistierte Darstellungsauswahl und die fünf Bereiche Start/Finanzen/Erfassen/Planung/Mehr.
+- **PASS:** `node scripts/run-full-regression.cjs` **988/988**, Expo-Webexport PASS, Designsystem **3/3**, gezielte Design-/Szenariotests **6/6**, Mobile-Audit **0 vulnerabilities**.
+- **BLOCKED/NOT_RUN:** Isolierter Edge-Produktlauf blieb beim Web-SQLite-Initialzustand; deshalb keine neuen Produkt-Screenshots. ADB-Dienst startete nicht. iOS unter Windows bleibt NOT_RUN.
+- **OFFEN:** Vollständige Übertragung der Tokens in alle Funktionspanels, Kennzahlenkarte für Kontostand/Plan/Ist/Rücklagen/Verfügbarkeit ohne Doppelzählung und der vollständige Zwei-AVD-UI-Lauf.
+-
+## Aktueller Nachtrag 04.12.2026 – technischer Gate- und Harness-Stand
+
+- **PASS:** `node scripts/run-full-regression.cjs` **1075/1075**; die ergänzten
+  Android-/Mobile-Struktur- und Harness-Prüfungen bestehen **33/33**.
+- **PASS:** Mobile-Audit **0 vulnerabilities**, Secret-Pattern-Scan **0
+  Hochrisiko-Treffer**, Syntax- und `git diff --check` PASS.
+- **PASS:** Der isolierte Runner behandelt die verspätete synthetische
+  Sitzungswarnung, wartet auf den abgeschlossenen Restore-Zustand und verbindet
+  beide AVDs ausschließlich mit dem lokalen In-Memory-Fixture über `adb reverse`.
+- **NOT_RUN:** Das Kontoformular der gemeinsamen Berechtigungssequenz lag im
+  aktuellen Lauf nach Login und Haushaltsauswahl noch außerhalb des verfügbaren
+  Accessibility-Timeouts. Der vollständige sichtbare Zwei-AVD-Nachweis bleibt
+  daher offen; iOS unter Windows bleibt **NOT_RUN**.
+
+## Aktueller Nachtrag 05.12.2026 – Vordergrundprüfung, Performance und Android-ANR
+
+- **PASS:** Der aktuelle Branch besteht mit
+  `node scripts/run-full-regression.cjs` **1083/1083**; Mobile-Audit und
+  Secret-Scan melden **0 vulnerabilities** bzw. **0 Hochrisiko-Treffer**.
+- **PASS:** `scripts/finance-performance.test.cjs` prüft die
+  Finanzzusammenfassung mit 10.000 synthetischen Buchungen und 250 Konten
+  innerhalb des lokalen Zeitbudgets.
+- **FIX/PASS:** Offline-Löschaufträge werden in der gemeinsamen Oberfläche
+  sichtbar als vorgemerkt gehalten, bis eine Serverbestätigung vorliegt; die
+  private/haushaltsbezogene Projektion ist mit 2 zusätzlichen ESM-Tests und
+  dem Strukturtest abgesichert.
+- **FIX:** Die gemeinsame Erfasser-Übersicht behauptet nicht mehr, dass
+  Kostenaufteilung und Kostenausgleich fehlen; sie verweist auf den
+  bestätigungsgebundenen serverautorisierten Shared-Finance-Bereich.
+- **PASS:** Der native Runner wertet für Blocker- und Session-Gates nur die
+  tatsächlichen Vordergrund-Activity-Felder aus. Verdeckte historische Tasks
+  können dadurch keinen falschen UI-Erfolg mehr erzeugen.
+- **BLOCKED/NOT_RUN:** `emulator-5556` und ein frischer API-35-AVD auf Port
+  5558 reproduzieren einen Android-System-UI-/Launcher-ANR. Der vollständige
+  sichtbare Zwei-AVD-Lauf für Konflikt, Offline-Replay, Löschung,
+  Rechteentzug und Haushaltstrennung bleibt offen. Es erfolgte keine
+  Datenlöschung, kein `pm clear` und kein Wipe.
+- **PASS:** Die gezielten synthetischen Szenarien
+  `shared-account-permission` und `offline-replay` bleiben separat bestanden;
+  sie werden nicht als Ersatz für den vollständigen Zwei-AVD-Nachweis gewertet.
+- **PASS:** Die vollständige echte PWA-Galerie wurde aus dem aktuellen Export
+  neu erzeugt und an Commit `da652cd` gebunden: 52/52 Aufnahmen, 0 Dialoge,
+  0 Browser-/JavaScriptfehler; Galerie- und Accessibility-Verträge bleiben
+  bestanden.
+- **PASS (Build):** Der Android-Debug-Gradle-Build besteht jetzt über
+  `scripts/build-android-debug-short-path.ps1`. Der temporäre Laufwerksalias
+  und isolierte Android-/Kotlin-Userpfade vermeiden den CMake/Ninja-Pfad über
+  260 Zeichen; der Debug-APK trägt SHA-256
+  `E8A5188DACFA84C48269E94B85E8718828AF319DB48DEDEC13024D045780A465`.
+  Das Skript hebt den Alias im `finally` wieder auf; AVD-/App-Daten werden
+  nicht gelöscht. Für alte generierte `.cxx`-Metadaten gibt es nur den
+  ausdrücklichen recoverable Schalter `-ResetCmakeCache`.
+
+## Aktueller Native-Retry 05.12.2026
+
+- **BLOCKED/NOT_RUN:** Der aktuelle isolierte Retry mit
+  `NATIVE_UI_ISOLATED_SCENARIOS=concurrent-conflict,shared-account-permission,offline-replay`
+  endete mit **0/3 PASS, 1 BLOCKED, 2 NOT_RUN**. Der Konfliktlauf wurde
+  fail-closed wegen `emulator-5556: Android-System/Launcher meldet ANR`;
+  die beiden übrigen Läufe erreichten den 120-s-Timeout.
+- **SICHERHEIT:** Der Runner meldete `persistentDataTouched=false` und
+  `appDataReset=false`; es wurden keine Wipes, `pm clear`-Aufrufe oder
+  Datenbanklöschungen verwendet. Die gezielten früheren Teilnachweise bleiben
+  als historische PASS-Nachweise getrennt vom aktuellen Retry bestehen.
+
+## Aktueller Native-Retry 06.12.2026
+
+- **BLOCKED:** Nach nichtdestruktivem Start beider vorhandener AVDs meldeten
+  `emulator-5554` und `emulator-5556` jeweils `sys.boot_completed=1`, aber die
+  Android-System-UI blieb im ANR-Zustand. Der isolierte Runner endete deshalb
+  mit **0/3 PASS, 3 BLOCKED, 0 NOT_RUN** für
+  `shared-account-permission`, `concurrent-conflict` und `offline-replay`.
+- **SICHERHEIT:** Der Runner meldete erneut `persistentDataTouched=false` und
+  `appDataReset=false`; es wurden keine Wipes, `pm clear`-Aufrufe oder
+  Datenbanklöschungen verwendet. Dieser Nachweis ist maßgeblich für den
+  aktuellen nativen Status; der 05.12.-Timeoutlauf bleibt als Verlauf erhalten.
+
+### Technische ANR-Diagnose
+
+- Beide AVDs meldeten `sys.boot_completed=1`; `dumpsys activity processes`
+  wies jedoch für `com.android.systemui` `mNotResponding=true` aus und der
+  Window-Manager fokussierte `Application Not Responding: com.android.systemui`.
+- Der System-UI-Neustart über `am force-stop` beseitigte den Zustand nicht;
+  der anschließende Runner blieb deshalb fail-closed. Es wurden keine
+  Systemdaten oder Testdaten zurückgesetzt.
+
+## Aktueller Buchungs-Idempotenz-Nachtrag 06.12.2026
+
+- **PASS:** Manuelle Einnahmen, kontolose Ausgaben und Belegbuchungen nutzen
+  jetzt den vorhandenen transaktionalen Vorgangsschlüssel zusätzlich zu
+  kontogebundenen Buchungen, Spartransfers und Umbuchungen. Gleiche Daten
+  werden bei Wiederholung dedupliziert; geänderte Nutzdaten mit demselben
+  Schlüssel werden fail-closed abgelehnt.
+- **VERIFIKATION:** SQLite-/Strukturtests **42/42 PASS**, zentrale Regression
+  **1086/1086 PASS**, npm Audit **0 vulnerabilities**, Secret-Scan **0
+  Hochrisiko-Treffer**.
+
+## Aktueller Crash-Recovery-Nachtrag 06.12.2026
+
+- **FIX:** Vor dem lokalen Schreibvorgang legt die echte Erfassungsoberfläche
+  einen begrenzten Eintrag in `booking_operation_drafts` ab. Der Datensatz
+  enthält nur die synthetische Formularbeschreibung, den Vorgangsschlüssel
+  und bei Bedarf geprüfte Belegmetadaten; es wird nichts automatisch erneut
+  gespeichert.
+- **PASS:** Nach Datenbank-Verbindungsneustart wird ein offener Entwurf im
+  aktuellen privaten Finanzbereich sichtbar angeboten. Fortsetzen verwendet
+  denselben Schlüssel und dieselbe Belegdatei; Verwerfen entfernt nur den
+  Entwurfsdatensatz. Nach erfolgreichem Commit wird der Entwurf gelöscht,
+  während die transaktionale Ergebnis-ID-Deduplizierung bestehen bleibt.
+- **VERIFIKATION:** Der echte Node-22-SQLite-Test prüft Speichern,
+  `resetDbConnection()`, Wiederlesen, idempotentes Commit und anschließendes
+  Aufräumen. Der gezielte Lauf besteht mit **42/42 PASS**; der Expo-PWA-Build
+  ist PASS.
+- **ABGRENZUNG:** Ein harter nativer Prozessabbruch und eine manuelle
+  Gerätebedienung sind weiterhin nicht simuliert; iPhone bleibt unter
+  Windows **NOT_RUN**.
+
+## Aktueller Native-Fixture-Nachtrag 07.12.2026
+
+- **FIX/PASS:** Der isolierte Native-UI-Orchestrator startet Metro jetzt nur
+  im ausdruecklichen `:memory:`-Testlauf selbst, setzt die beiden lokalen
+  `EXPO_PUBLIC_*`-Testvariablen prozessgebunden und verbindet beide AVDs mit
+  `adb reverse`. Owner- und Member-Session bestanden **2/2 PASS**;
+  `shared-account-permission` bestand **1/1 PASS**.
+- **VERIFIKATION:** Zentrale Regression **1107/1107 PASS**, fokussierte
+  Android-Szenariotests **8/8 PASS**, npm Audit **0 vulnerabilities** und
+  Secret-Scan **0 Hochrisiko-Treffer**.
+- **OFFEN:** Die vollstaendige Acht-Szenarien-Suite wurde nach dem neuen
+  Orchestrator noch nicht als Gesamt-PASS gewertet. Die fuenf weiteren
+  nativen Flows, iOS/Apple-Toolchain, reale Hardware und manuelle
+  Screenreader-/Audioabnahmen bleiben `NOT_RUN` bzw. offen. Keine App-/AVD-
+  Datenloeschung, kein Wipe, kein `pm clear`, kein Produktivpfad.
+
+## Aktueller Native-Formular-Nachtrag 07.12.2026
+
+- **FIX:** Scroll-Reset nach Haushaltsauswahl sowie begrenzte Suche nach
+  Betrag und Speichern im gemeinsamen Buchungsformular ergänzt.
+- **VERIFIKATION:** Android-Szenariotests **8/8 PASS**, zentrale Regression
+  **1107/1107 PASS**. Offline-Replay erreichte die Eingaben, endete im
+  anschliessenden ADB-/UI-Schritt aber mit dem aeusseren 300-Sekunden-Timeout.
+- **OFFEN:** Kein Offline-Replay-PASS abgeleitet; fuenf erweiterte Native-
+  Flows bleiben offen. Keine Datenloeschung, kein Wipe, kein `pm clear`.
+
+## Aktueller Native-Diagnostik-Nachtrag 07.12.2026
+
+- **FIX:** Szenarien starten nur ihre benoetigten AVD-Rollen; Scroll-ADB-
+  Aufrufe haben kurze Timeouts; gefundene UI-Knoten werden direkt getippt.
+  Ein optionaler Fortschrittskanal meldet nur Metadaten.
+- **STATUS:** Offline-Replay bleibt nach dem Haushalts-Tap im nativen
+  240-Sekunden-Timeout `NOT_RUN`; kein PASS wird behauptet. Keine Daten-
+  oder Testobjektloeschung.
+
+## Aktueller Native-Diagnostik-Nachtrag 07.12.2026 - Formularsuche
+
+- **FIX:** Nach der synthetischen Haushaltsauswahl wird die redundante zweite
+  Formularsuche uebersprungen; die jeweiligen Buchungshelfer behalten die
+  autoritative Betragsfeldsuche und bleiben fail-closed.
+- **STATUS:** Fokussierte Android-Szenariotests **8/8 PASS**. Der erneute
+  isolierte Offline-Replay-Lauf mit frischem `:memory:`-Backend blieb nach
+  180 Sekunden `NOT_RUN` und erreichte zuletzt die Betragsfeldsuche. Der
+  separate gemeinsame-Konten-Lauf blieb nach 120 Sekunden ebenfalls
+  `NOT_RUN`. Kein erweiterter Native-Flow wird als PASS behauptet; beide
+  AVDs blieben `device`, ohne Datenloeschung oder Secret-Transport.
+
+## Aktueller Browser-/Accessibility-Nachtrag 07.12.2026
+
+- **PASS:** Browser-Praxislauf mit isoliertem Edge-Profil **2/2**; Navigation,
+  lokale Persistenz, Buchungen, Fixkosten, Jahresplanung, Budget, Sparziel,
+  Foto-/PDF-Import und Bestaetigung wurden mit synthetischen Fixtures geprueft.
+- **PASS:** Vollstaendiger PWA-Accessibility-Lauf auf Commit `196c175`:
+  **23 Routen, 612 Controls, 0 unbenannt, 0 Fokusfehler, 0
+  Browser-/JavaScriptfehler**.
+- **OFFEN:** iOS/echte Screenreader-Hardware und der vollstaendige native
+  Zwei-AVD-Folgefluss bleiben `NOT_RUN` bzw. offen.
+
+## Aktueller Native-/UX-Nachtrag 07.12.2026
+
+- **FIX:** Nach der Haushaltsauswahl gibt es einen direkten, gemessenen
+  Abschnittssprung zu `Gemeinsame Buchungen öffnen`; der Native-Runner nutzt
+  den stabilen test-only Selector.
+- **NACHWEIS:** Strukturtests **8/8 PASS**, Expo-Webexport **PASS**,
+  Browser-Praxis **2/2 PASS**, Accessibility **23 Routen / 612 Controls / 0
+  unbenannt / 0 Fokusfehler / 0 Browserfehler**.
+- **OFFEN:** Offline-Replay und die vier weiteren erweiterten Native-Flows
+  bleiben trotz des UI-Fixes `NOT_RUN`, bis ein sichtbarer reproduzierbarer
+  Zwei-AVD-PASS vorliegt.
+
+## Aktueller Native-Runner-Nachtrag 07.12.2026
+
+- **FIX:** Die Formularspeichersuche bleibt nach der Eingabe im aktuellen
+  Viewport und scrollt nicht mehr unnötig an den Anfang zurück.
+- **NACHWEIS:** Fokussierte Szenariotests **8/8 PASS**, zentrale Regression
+  **1107/1107 PASS**. Offline-Replay bleibt ohne vollständigen sichtbaren
+  Speicher-/Synchronisationsnachweis `NOT_RUN`.
+
+## Aktueller PWA-Speicher-/Update-Nachtrag 07.12.2026
+
+- **PASS:** Echter PWA-Speichertest **4/4**: Multi-Tab-Lesen,
+  konkurrierende synthetische Dokumente, Größenlimit und Pfadschutz.
+- **PASS:** Echter PWA-Install-/Update-Test **3/3**: Service Worker,
+  Allowlist und Cache-Versionrotation.
+- **NACHWEIS:** Aktuelle Reports sind separat datiert; historische
+  03.12.-Reports wurden nicht überschrieben. iOS bleibt `NOT_RUN`.
+
+## Aktueller Native-Session-/Offline-Nachtrag 08.12.2026
+
+- **PASS:** Isolierter Owner-Session-Flow **1/1** auf `emulator-5554` und
+  Member-Session-Flow **1/1** auf `emulator-5556`.
+- **NOT_RUN:** Offline-Replay erreicht Betrag, Beschreibung und Speichern,
+  bleibt beim anschliessenden nativen Dialog-/Viewport-Schritt variabel
+  `NOT_RUN`; kein vollständiger Offline-PASS wird abgeleitet.
+- **SICHERHEIT:** Loopback-only, synthetisch, `DB_PATH=:memory:`, keine
+  Löschung, kein Wipe, kein Secret-Transport. iOS bleibt `NOT_RUN`.
+
+## Aktueller Native-Dump-/Navigations-Nachtrag 08.12.2026
+
+- **FIX:** Komprimierte `uiautomator`-Dumps und der aktuelle Fallback
+  `Mehr` -> `Start` -> `scope-shared` sind im test-only Runner aktiv.
+- **NACHWEIS:** Strukturtests **8/8 PASS**, `owner-session` **1/1 PASS**.
+  Der erneute Offline-Lauf blieb nach Auswahl und Beginn der Betragsfeldsuche
+  nach 180 Sekunden `NOT_RUN`; kein vollständiger Offline-PASS wird behauptet.
+- **SICHERHEIT:** Nur synthetisch und loopback-only, `DB_PATH=:memory:`, kein
+  Wipe, keine Löschung und kein Secret-Transport.
+
+## Aktueller Native-ADB-Timeout-Nachtrag 08.12.2026
+
+- **FIX:** UI-Dumps und Scroll-Gesten nutzen harte asynchrone ADB-Timeouts;
+  der Reset ist auf zwei Gesten begrenzt.
+- **NACHWEIS:** Strukturtests **8/8 PASS**, `owner-session` **1/1 PASS**.
+  `offline-replay` bleibt ohne vollständigen Speicher-/Synchronisationsbeleg
+  `NOT_RUN`.
+- **SICHERHEIT:** Nur test-only, synthetisch und loopback-only; keine
+  Produktivdaten, Löschung oder Secrets.
+
+## Aktueller Native-Harness-Nachtrag 08.12.2026 - Eingaben und Prozessbereinigung
+
+- **FIX:** Native Taps, Texteingaben, Tastaturaktionen und Bestätigungsdialoge
+  verwenden jetzt harte ADB-Timeouts. Die optionale Re-Authentifizierung ist
+  zeitlich begrenzt. Der isolierte Windows-Orchestrator beendet bei seinem
+  eigenen Szenario-/Server-Timeout den zugehörigen Prozessbaum.
+- **NACHWEIS:** Regression **1107/1107 PASS**, Android-Strukturtests **8/8
+  PASS**, Mobile-Audit **0 vulnerabilities**, Diff-Check PASS und
+  Secret-Pattern-Scan **0 Hochrisiko-Treffer**. `offline-replay` bleibt nach
+  dem definierten isolierten Timeout `NOT_RUN`; kein nativer Offline-PASS wird
+  daraus abgeleitet.
+- **SICHERHEIT:** Test-only, loopback-only, synthetisch; kein Wipe, keine
+  automatische Löschung, kein Secret-Transport und keine produktive
+  Cloud-Aktivierung.
+
+## Aktueller Native-Text-Timeout-Nachtrag 08.12.2026
+
+- **FIX:** Die einzelne native Texteingabe verwendet jetzt den bestehenden
+  synchronen, harten ADB-Timeout. Ein auf Windows nicht zurückkehrender ADB-
+  Kindprozess kann den Offline-Runner dadurch nicht still blockieren. Die
+  strenge Bestätigung bleibt für Online-Eingaben aktiv; der Offlinepfad prüft
+  den Wert über Speichern und anschließende Synchronisierung.
+- **NACHWEIS:** Regression **1108/1108 PASS**, fokussierte Struktur-/Security-
+  Tests **56/56 PASS**, Syntaxprüfung PASS, npm Audit **0 vulnerabilities**,
+  Diff-Check PASS und Secret-Pattern-Scan **0 Hochrisiko-Treffer**. Der
+  isolierte `offline-replay` bleibt im 120-Sekunden-Orchestratorlauf
+  `NOT_RUN`; je nach AVD-Zustand endet er bei der Beschreibungseingabe oder
+  bei der begrenzten Suche nach dem Betragsfeld. Kein nativer Offline-PASS
+  wird behauptet.
+- **SICHERHEIT:** Ausschließlich test-only, loopback-only und synthetisch;
+  kein Wipe, keine automatische Löschung, kein Secret-Transport und keine
+  produktive Cloud-Aktivierung.
+
+## Aktueller Native-Timing-Nachtrag 08.12.2026 - Session und Formular
+
+- **FIX:** Gemeinsame Ready-Selektoren werden nach Navigation mit einem
+  gemeinsamen UI-Dump geprüft. Die Session-Wiederherstellung erhält ein
+  begrenztes längeres Fenster; ein sichtbarer Login nach erfolgloser
+  Logout-Suche wird nicht vorzeitig verworfen. Die Formularsuche scrollt nach
+  der Betragseingabe zuerst nach oben und bestätigt native Textwerte mit einer
+  kurzen Wiederholung.
+- **NACHWEIS:** Owner isoliert **1/1 PASS** im 120-Sekunden-Fenster,
+  Regression **1107/1107 PASS**, Android-Strukturtests **8/8 PASS**. Der
+  Offline-Replay erreicht inzwischen Auswahl, Bereichssprung und Betragsfeld,
+  bleibt im jüngsten 180-Sekunden-Lauf bei der variablen Formularsuche
+  `NOT_RUN`; kein vollständiger Offline-PASS wird behauptet.
+- **SICHERHEIT:** Test-only, loopback-only und synthetisch; keine Datenlöschung,
+  kein Wipe, kein Secret-Transport und keine produktive Cloud-Aktivierung.
+
+## Aktueller Produkt-Nachtrag 08.12.2026 - Buchungsnavigation
+
+- **FIX:** Der Sprung zu den gemeinsamen Buchungen misst jetzt das erste
+  Beschreibungseingabefeld statt der Überschrift. Der native Formulareinstieg
+  bleibt damit bei unterschiedlichen Android-Viewports erreichbar.
+- **NACHWEIS:** Fokussierte Android-/Mobile-Strukturtests **43/43 PASS**,
+  Regression **1107/1107 PASS**, isolierter Owner-Flow **1/1 PASS**, npm Audit
+  **0 vulnerabilities**, Secret-Pattern-Scan **0 Hochrisiko-Treffer**.
+  `offline-replay` bleibt nach 180 Sekunden `NOT_RUN`; kein vollständiger
+  Offline-Speicher-/Synchronisations-PASS wird behauptet.
+- **SICHERHEIT:** Nur lokale synthetische/loopback-only Testpfade; kein Wipe,
+  keine automatische Löschung, kein Secret-Transport und keine produktive
+  Cloud-Aktivierung.
+
+## Aktueller Robustheits-Nachtrag 08.12.2026 - Transport und Formularsuche
+
+- **FIX:** Der Shared-Buchungssprung misst die direkt im ScrollView liegende
+  Karte und scrollt sofort. Mobile GET-Lesezugriffe haben einen begrenzten
+  transienten Retry; Mutationen und Versionskonflikte bleiben single-shot.
+  Der Native-Runner vermeidet redundante UI-Dumps, nutzt gefundene Feldknoten
+  weiter, liest Hierarchien synchron mit hartem Timeout und beendet hängende
+  asynchrone ADB-Kommandos über einen begrenzten Prozessbaum.
+- **NACHWEIS:** Regression **1108/1108 PASS**, Android-Szenariotests **8/8
+  PASS**, npm Audit **0 vulnerabilities**, Secret-Pattern-Scan **0
+  Hochrisiko-Treffer**. Der jüngste isolierte Offline-Lauf erreicht Auswahl,
+  Buchungssprung, Betrag und Beschreibung; die native Wertbestätigung des
+  Beschreibungsfelds bleibt **NOT_RUN**. Kein vollständiger Offline-PASS.
+- **SICHERHEIT:** Lokal synthetisch und loopback-only; kein Wipe, keine
+  automatische Löschung, kein Secret-Transport und keine produktive
+  Cloud-Aktivierung.
+
+## Aktueller visueller Produktnachweis 08.12.2026
+
+- **NACHWEIS:** Die echte Expo-PWA wurde am Commit `4df9be4` mit der
+  synthetischen Fixture `synthetic-multimonth-household-v1` neu aufgenommen.
+  Die aktuelle Galerie besteht aus **52/52 PASS**: 46 Desktop-Aufnahmen über
+  23 Routen in Hell/Dunkel und sechs mobile Webansichten; 0 Dialoge und 0
+  Browser-/JavaScriptfehler.
+- **ACCESSIBILITY:** 23/23 Routen, **612 Controls**, 0 unbenannte Controls,
+  0 Fokusfehler und 0 Browserfehler. Das PWA-Artefakt ist mit 10 Allowlist-
+  Dateien und Build-Version `2d6a670dd444c482` an denselben Commit gebunden.
+  iOS und manuelle Screenreader-Abnahme bleiben unter Windows `NOT_RUN`.
+- **ABGRENZUNG:** Ausschließlich synthetische Browserdaten; keine produktive
+  Veröffentlichung, Signierung, Cloud-Aktivierung oder echte Finanzdaten.
+
+## Aktueller Native-Offline-Harness-Nachtrag 08.12.2026
+
+- **FIX:** Der test-only Native-Runner trennt das Loopback-Backend erst vor
+  dem Speichern der Offline-Buchung. Die einzelne ADB-Texteingabe ist synchron
+  timeout-begrenzt; ein Timeout wird nur bei einem frisch bestaetigten neuen
+  Feldwert recoverbar, sonst fail-closed.
+- **NACHWEIS:** Regression **1108/1108 PASS**, fokussierte Android-
+  Szenariotests **8/8 PASS**, Syntaxpruefung und Diff-Check PASS. Drei
+  gezielte `offline-replay`-Versuche blieben an variablen AVD-/ADB-
+  Accessibility-Stellen **NOT_RUN**; kein nativer Offline-PASS wird daraus
+  abgeleitet.
+- **SICHERHEIT:** Nur synthetisch, loopback-only und test-only; kein Wipe,
+  keine automatische Loeschung, kein Secret-Transport und keine produktive
+  Cloud-Aktivierung.
+
+## Aktueller Backend-/Browser-Nachweis 08.12.2026
+
+- **BACKEND:** Der isolierte Zwei-Nutzer-Vertrag besteht mit **11/11 PASS**
+  auf einem frischen In-Memory-Backend. Rollen, Haushaltstrennung,
+  Idempotenz, Konflikt, Löschung, Rechteentzug und Übertragung wurden
+  synthetisch geprüft.
+- **BROWSER:** Der praktische lokale Browserlauf besteht mit **2/2 PASS**
+  über den isolierten Playwright-Runner. Er deckt Browserpreview/Persistenz
+  sowie die Public-Demo ab; native iOS-, Screenreader- und Audioabnahmen sind
+  davon nicht umfasst.
+- **SICHERHEIT:** Keine produktive Cloud-Aktivierung, kein Deployment und
+  keine echten Finanzdaten.
+
+## Aktueller Offline-Outbox-Nachweis 08.12.2026
+
+- **FIX:** Geschützte Offline-Aufträge werden vor Receipt-Abfrage und Replay
+  typbezogen strukturell geprüft. Ungültige Änderungsziele, Versionen,
+  Beträge, Datumswerte, Sichtbarkeiten und Textgrenzen bleiben erhalten und
+  lösen keinen fehlerhaften Mutationsaufruf aus.
+- **NACHWEIS:** Outbox-/Konflikttest **29/29 PASS**, fokussierte Tests
+  **85/85 PASS**, Gesamtregression **1109/1109 PASS**; npm Audit **0
+  vulnerabilities**, Diff-Check PASS und Secret-Pattern-Scan **0
+  Hochrisiko-Treffer**.
+- **GRENZE:** Der sichtbare native `offline-replay` bleibt **NOT_RUN** wegen
+  variabler AVD-/ADB-Accessibility-Reaktion. iOS und manuelle
+  Screenreader-Abnahme bleiben unter Windows **NOT_RUN**.
+
+## Aktueller Native-UI-Abgleich 08.12.2026
+
+- **GERÄTE:** Eine lesende ADB-Prüfung meldet `emulator-5554` und
+  `emulator-5556` als `device`. Der isolierte Owner-Sitzungsfluss und der
+  isolierte Mitglieds-Sitzungsfluss bestehen jeweils mit **1/1 PASS**.
+- **HARNESS-FIX:** Der Runner wiederholt nach der Haushaltsauswahl keinen
+  bereits erledigten vollständigen Accessibility-Scan mehr. Für das
+  Kontofreigabeszenario kann der optionale Buchungs-Section-Jump gezielt
+  übersprungen werden; beide Änderungen bleiben test-only und fail-closed.
+- **AKTUELLER GRENZNACHWEIS:** Die komplette Orchestrierung meldete **0 PASS,
+  0 FAIL, 2 BLOCKED, 6 NOT_RUN**. Der gezielte Kontofreigabelauf erreicht den
+  Konto-Editor, bestätigt aber die anschließende ADB-Texteingabe nicht und
+  bleibt deshalb **NOT_RUN**. Daraus wird kein nativer Voll-PASS abgeleitet.
+- **SICHERHEIT:** Die Läufe verwenden pro Szenario ein frisches
+  In-Memory-Backend, setzen keine App-/AVD-Daten zurück und transportieren
+  keine Secrets. Strukturtests bestehen **8/8 PASS**, die Gesamtregression
+  **1112/1112 PASS**; iOS und manuelle Screenreader-/Audioabnahme bleiben
+  unter Windows **NOT_RUN**.
+
+## Aktueller App-Integrations-Nachtrag 08.12.2026
+
+- **FIX:** Wiederkehrende Einnahmen werden jetzt auch in `mobile/App.js` aus
+  dem aktiven Finanzbereich geladen und an den echten Startseiten-
+  `financeSummary` weitergereicht. Die Finanzverlaufs-Karte zeigt gebuchte
+  Einnahmen, geplante Einnahmen (Forecast) und die Prognose inklusive
+  Einnahmenplänen getrennt an.
+- **SICHERHEIT/UX:** Einnahmenpläne bleiben forecast-only; es wird keine
+  automatische Buchung erzeugt und Kontostand, Ist-Buchungen, Reserven sowie
+  offene Zahlungen werden nicht vermischt. Owner-/Scope-Filter bleiben über
+  denselben Datenbankpfad aktiv.
+- **NACHWEIS:** Struktur- und Fachtests **53/53 PASS**, zentrale Regression
+  **1112/1112 PASS** (Root CJS 676/676, Root ESM 12/12, Mobile CJS 37/37,
+  Mobile ESM 301/301, Backend 86/86). PWA-Build `4b03bac2236ada78`,
+  commitgebundene Galerie **52/52 PASS**, Accessibility **614 Controls**,
+  0 unbenannte Controls, 0 Fokus- und 0 Browserfehler; PWA-Prüfungen **4/4
+  PASS**. npm Audit: **0 vulnerabilities**; Diff-Check PASS und
+  Hochrisiko-Secret-Scan: **0 Treffer**.
+- **GRENZE:** Die Nachweise verwenden ausschließlich
+  `synthetic-multimonth-household-v1`. iOS, echte Apple-Hardware, manuelle
+  Screenreader-/Audioabnahme und vollständige native Zwei-AVD-Szenarien
+  bleiben **NOT_RUN** bzw. wie zuvor dokumentiert offen.
+
+## Aktueller Planungs-Nachtrag 08.12.2026 - Wiederkehrende Einnahmen
+
+- **FIX:** Die mobile Planung speichert wiederkehrende Einnahmen getrennt von
+  Kostenplaenen in `recurring_incomes`, mit Intervall, Faelligkeitsanker,
+  Benutzer-/Haushaltsbereich und fail-closed CRUD-Validierung. Das Formular
+  ist tastatur-/touchbedienbar und kennzeichnet die Werte ausdruecklich als
+  Forecast ohne automatische Buchung.
+- **FINANZLOGIK:** `financeContext` fuehrt geplante Einnahmen separat als
+  `plannedIncomeCents`, `duePlannedIncomeCents` und
+  `projectedWithPlannedIncomeCents`; Ist-Einnahmen, Kontostand, Ruecklagen und
+  offene Zahlungen bleiben unvermischt.
+- **BACKUP:** Lokaler Cloud-Snapshot und Restore nehmen die neue Tabelle mit
+  auf; bestehende Daten bleiben durch `CREATE TABLE IF NOT EXISTS` kompatibel.
+- **GALERIE:** Die echte Expo-PWA wurde mit Build `4b03bac2236ada78` und
+  Commit `e3fa797` erneut aufgenommen: 52/52 PASS, 614 Controls,
+  0 unbenannte Controls, 0 Fokusfehler und 0 Browserfehler. Der iOS-/echte
+  Screenreader-Nachweis bleibt **NOT_RUN**.
+- **NACHWEIS:** Fokussierte Tests **45/45 PASS**, zentrale Regression
+  **1111/1111 PASS** (Mobile ESM 301/301), Syntax-/Diff-Pruefung PASS.
+- **GRENZE:** Kein automatisches Buchen, keine Bankanbindung und keine
+  produktive Cloud-Aktivierung. Native Vollszenarien, iOS und manuelle
+  Screenreader-Abnahme bleiben entsprechend den vorherigen Nachtraegen
+  **NOT_RUN**.
+
+## Aktueller Native-Prozessgrenzen-Nachtrag 08.12.2026
+
+- **FIX:** Native ADB-Texteingaben und asynchrone UI-Dumps laufen im
+  test-only Runner über den begrenzten Prozessbaum-Timeout. Nicht bestätigte
+  Eingaben bleiben fail-closed; ein synchron blockierendes Windows-ADB-Kind
+  darf den Runner nicht unbegrenzt festhalten.
+- **NACHWEIS:** Android-Strukturtests und Syntaxprüfung **8/8 PASS**. Der
+  aktuelle isolierte `offline-replay` bleibt wegen variabler AVD-/ADB-
+  Accessibility-Reaktion **NOT_RUN**; auch ein erneuter Owner-Flow erreichte
+  im definierten 120-Sekunden-Fenster keinen belastbaren Abschluss. Kein
+  nativer Offline- oder Zwei-AVD-PASS wird daraus abgeleitet.
+- **SICHERHEIT:** Nur synthetisch, loopback-only und test-only; kein Wipe,
+  keine automatische Löschung und kein Secret-Transport. iOS und manuelle
+  Screenreader-Abnahme bleiben unter Windows **NOT_RUN**.
+
+## Aktueller Fixture-/Forecast-Nachtrag 08.12.2026
+
+- **FIX:** Der synthetische Mehrmonats-Haushalt enthaelt jetzt deterministische
+  private Forecast-Plaene fuer Gehalt und Quartalsbonus. Bereits vorhandene
+  synthetische Haushalte werden dabei nur um fehlende Fixture-Zeilen ergaenzt;
+  vorhandene Daten bleiben unangetastet.
+- **NACHWEIS:** Commit `a9238d1`; fokussierte Tests **59/59 PASS**, zentrale
+  Regression **1113/1113 PASS** (Root CJS 677/677, Root ESM 12/12,
+  Mobile CJS 37/37, Mobile ESM 301/301, Backend 86/86). PWA-Build
+  `13a2000c3eaa4b12`, Galerie **52/52 PASS**, Accessibility **614 Controls**,
+  0 unbenannte Controls, 0 Fokus- und 0 Browserfehler; PWA-Tests **4/4 PASS**.
+- **SICHERHEIT:** npm Audit **0 vulnerabilities**. iOS, echte Apple-Hardware,
+  manuelle Screenreader-/Audioabnahme und vollstaendige native Zwei-AVD-
+  Szenarien bleiben wie zuvor **NOT_RUN**.
+
+## Aktueller Native-Navigationsnachtrag 08.12.2026
+
+- **FIX:** Der gemeinsame Section-Jump wiederholt begrenzt den Layout-Scroll,
+  und der test-only Runner verwendet fuer den Kontenbereich gerichtete,
+  begrenzte Viewport-Suchen. Keine Eingabe oder Bestatigung wird implizit
+  akzeptiert.
+- **NACHWEIS:** Strukturtests **8/8 PASS**, Gesamtregression **1113/1113 PASS**.
+  Ein isolierter Lauf erreichte Login, Haushaltsauswahl, Kontoanlage, beide
+  synthetischen Kontofelder und den ersten Freigabestatus; der abschliessende
+  sichtbare Zwei-AVD-PASS bleibt wegen variabler ADB-/AVD-Timingzustande
+  **NOT_RUN**. Der juengste 120-Sekunden-Retry blieb bereits beim Scroll-Reset
+  **NOT_RUN**.
+- **ABGRENZUNG:** Frisches In-Memory-Backend, kein Wipe, kein `pm clear`, keine
+  Secrets und keine produktive Cloud-Aktivierung. iOS bleibt **NOT_RUN**.
+
+## Aktueller PWA-Nachtrag 08.12.2026 - Section-Jump-Commit
+
+- **PASS:** PWA-Build `be259d6e8f1572bf`; Galerie am Commit `4196cb3` mit
+  `synthetic-multimonth-household-v1`: **52/52 PASS**, 0 Dialoge, 0 Fehler.
+- **ACCESSIBILITY:** 23 Routen, **614 Controls**, 0 unbenannt, 0 Fokusfehler,
+  0 Browserfehler. Gezielte Galerie-/PWA-Tests **4/4 PASS**.
+
+## Aktueller Android-Debug-APK-Nachweis 08.12.2026
+
+- **FIX:** Commit `c17d138` erzwingt beim Short-Path-Build die erneute
+  Umschreibung der generierten CMake-Autolinking-Datei, auch wenn Gradle die
+  Upstream-Aufgabe als aktuell bewertet. Der temporaere Node-Modules-Alias
+  wird ohne doppelten Schraegstrich geschrieben.
+- **BUILD:** `scripts/build-android-debug-short-path.ps1 -DriveLetter Y:
+  -NativeDriveLetter R: -ResetCmakeCache` ist mit `BUILD SUCCESSFUL`
+  durchgelaufen. Der optionale Reset verschiebt den generierten CMake-Zustand
+  nur in ein Temp-Backup; App-/AVD-Daten wurden nicht geloescht.
+- **ARTEFAKT:** `mobile/android/app/build/outputs/apk/debug/app-debug.apk`,
+  205180636 Bytes, SHA-256
+  `0C4EEB5A2A176230C6665698E6C4B46D9848FFAF9544A3AF3CB51D3D7E11A6C3`.
+  Das Paket `app.haushalt.planer.test` wurde per `adb install -r` auf
+  `emulator-5554` und `emulator-5556` installiert; beide meldeten `Success`.
+- **NACHWEIS:** Die erzeugte CMake-Datei verwendet
+  `R:/react-native-safe-area-context/...`; Konfigurations-/Syntax-/Diff-Check
+  und die zentrale Regression bestehen mit **1113/1113 PASS**. Der APK ist ein
+  lokaler Debug-Build; Release-Signierung, iOS und der vollstaendige sichtbare
+  Zwei-AVD-Funktionslauf bleiben wie zuvor offen bzw. **NOT_RUN**.
+
+## Aktueller PWA-/UX-Nachweis 08.12.2026 - Artefaktbindung
+
+- **PASS:** Der echte Expo-Webexport wurde am Quellstand `c17d138` mit
+  Build-Version `be259d6e8f1572bf` erzeugt. Galerie und Accessibility-Bericht
+  sind an denselben Quellstand gebunden: **52/52** synthetische Aufnahmen,
+  23 Routen in Hell/Dunkel, sechs mobile Webansichten, **614 Controls**, 0
+  unbenannt, 0 Fokusfehler und 0 Browserfehler.
+- **PASS:** Das PWA-Artefakt umfasst 10 gehashte Artefaktdateien, davon 9
+  Allowlist-Assets. Der
+  Installations-/Update-Smoke-Test besteht mit **3/3 PASS**, der isolierte
+  Zwei-Tab-/Storage-Test mit **4/4 PASS**; beide Reports verwenden nur
+  synthetische Browserdaten und sind an `c17d138` gebunden.
+- **ABGRENZUNG:** Mobile Galerieaufnahmen sind keine iOS-Ausführung. iOS,
+  echte Apple-Hardware und manuelle Screenreader-Abnahme bleiben unter
+  Windows **NOT_RUN**; produktive Veröffentlichung und Cloud-Aktivierung
+  bleiben ausgeschlossen.
+
+## Aktueller Native-Harness-Nachtrag 09.12.2026
+
+- **FIX:** Commit `f18fc80` entfernt die verschachtelte Doppelverarbeitung im
+  echten gemeinsamen Kontenformular. Der test-only Native-Runner verwendet für
+  Kontenanlage und Freigabestatus begrenzte, gerichtete Viewport-Suchen. ADB-
+  Accessibility-Dumps haben mit `NATIVE_UI_DUMP_TIMEOUT_MS` einen begrenzten
+  Default von 10 Sekunden statt eines harten 5-Sekunden-Abbruchs.
+- **NACHWEIS:** Zentrale Regression **1114/1114 PASS** (Root-CJS 678/678,
+  Root-ESM 12/12, Mobile-CJS 37/37, Mobile-ESM 301/301, Backend 86/86).
+  Fokussierte Native-/Strukturtests und Syntaxprüfung bestehen **17/17 PASS**;
+  Diff-Check und Hochrisiko-Secret-Scan sind PASS mit 0 Treffern.
+- **TEILNACHWEIS:** Der isolierte synthetische Flow
+  `shared-account-permission` wurde mit Kontoanlage, Freigabe und Rücknahme
+  des Zugriffs als **1/1 PASS** beobachtet. Die anschließende Rebind-Prüfung
+  genau des neuen Dump-Timeout-Defaults blieb wegen eines nicht startbaren
+  lokalen ADB-Daemons **NOT_RUN**; daraus wird kein vollständiger Native-PASS
+  abgeleitet.
+- **ABGRENZUNG:** Kein Wipe, kein `pm clear`, keine App-/AVD-Datenlöschung,
+  kein Secret-Transport. Der vollständige sichtbare Zwei-AVD-Lauf für Konflikt,
+  Offline-Replay, Löschung, Rechteentzug und Haushaltstrennung sowie iOS und
+  manuelle Screenreader-/Audioabnahmen bleiben offen bzw. **NOT_RUN**.
+
+## Aktueller ADB-/AVD-Diagnose-Nachtrag 09.12.2026
+
+- **PASS:** Der lokale ADB-Server lässt sich außerhalb der eingeschränkten
+  Prozessumgebung starten; es wurden keine ADB-/App-/Emulator-Daten gelöscht.
+- **BLOCKED:** Die bestehenden API-35-AVD-Prozesse starten unter der aktuellen
+  Windows-Grafikumgebung nicht bis zu einem ADB-Transport auf Port 5554/5556.
+  Der Verbose-Start bestätigt WHPX/CPU/Datenträger, meldet aber
+  `Failed to load opengl32sw` und bleibt trotz `swiftshader_indirect` ohne
+  ADB-Port. Die exakt gestarteten Diagnoseprozesse wurden beendet.
+- **ABGRENZUNG:** Der native Zwei-AVD-Nachweis wird deshalb nicht als PASS
+  gewertet. Es erfolgte kein Wipe, kein `pm clear`, keine automatische Löschung
+  und keine produktive Aktivierung.
+
+## Aktueller Qualitätsnachtrag 09.12.2026 - Layout, Galerieprüfung und Zeichencodierung
+
+- **FIX:** Commit `f0a56e8` stärkt die zentrale Theme-/Panel-Layoutschicht gegen
+  Überlauf bei langen Namen, großen Eurobeträgen, Warnungen und langen
+  Aktionsbeschriftungen. Gemeinsame Zeilen verwenden `minWidth: 0` und
+  `flexShrink`; Kennzahlwerte bleiben rechtsbündig und schrumpfbar.
+- **FIX:** `phase4Planning.mjs` und `database.js` enthalten in den betroffenen
+  Finanz- und Einnahmenplan-Fehlermeldungen wieder korrektes UTF-8-Deutsch.
+  Ein produktiver Quelltextscan findet außerhalb der absichtlichen
+  Reparaturtabellen keine Mojibake-Treffer.
+- **TEST:** Die Mobile-UI-Strukturtests bestehen mit **39/39 PASS**; die
+  zentrale Regression besteht mit **1117/1117 PASS** (Root CJS 681/681,
+  Root ESM 12/12, Mobile CJS 37/37, Mobile ESM 301/301, Backend 86/86).
+  Syntaxprüfung, Diff-Check und Secret-Scan bestehen; npm Audit meldet
+  **0 vulnerabilities**.
+- **VISUAL:** Der echte Galerie-Runner prüft nun vor jeder der 52 Aufnahmen
+  horizontales Überlaufen, sichtbare Elemente außerhalb des Viewports und
+  explizit abgeschnittenen Text für 23 Routen in Hell/Dunkel sowie sechs
+  mobile Zustände. Der neue Runner-Vertragstest besteht **2/2 PASS**.
+  Ein erneuter dynamischer Galerie-Lauf ist in dieser Umgebung **NOT_RUN**, da
+  das dafür benötigte Playwright-Modul aktuell nicht verfügbar ist; die
+  Prüfung bleibt damit fail-closed. Der vorherige 52/52-Nachweis wird nicht
+  rückwirkend als Nachweis für den neuen Layout-Guard verwendet.
+- **ABGRENZUNG:** Die Zwei-AVD-ANR-/Grafikgrenze, iOS/Apple, reale Geräte,
+  manuelle Screenreader-/Audioabnahme und geschützte Release-Signierung
+  bleiben offen. Es wurden keine App-/AVD-Daten gelöscht.
+## Aktueller Sicherheits- und Smartphone-Nachtrag 09.12.2026
+
+- **FIX:** Commit `0e71fe2` erzwingt konsistente lokale Dokumentmetadaten:
+  OCR-Status und OCR-Text können nicht mehr widersprüchlich gespeichert
+  werden; OCR-Vorschlagstext wird vor der Speicherung normalisiert. Eine
+  Metadatenänderung außerhalb des sichtbaren privaten/gemeinsamen Bereichs
+  wird vor jeder Inhaltsvalidierung als `Dokument nicht gefunden` abgewiesen.
+- **FIX:** Die geschützte Android-Release-Signatur wird nicht mehr durch eine
+  spätere Debug-Zuweisung überschrieben. Release-Aufgaben verlangen weiterhin
+  prozessgebundene lokale Testsignaturvariablen; Nicht-Release-Aufgaben bleiben
+  ohne diese Variablen debug-signierbar. Der Konfigurationsvertrag besteht
+  mit **4/4 PASS**.
+- **NACHWEIS:** Zentrale Regression **1117/1117 PASS**, SQLite-Integration,
+  OCR-/Sprachbestätigung und Signaturkonfiguration PASS; `node --check`,
+  Diff-Check und Hochrisiko-Secret-Scan PASS mit 0 Treffern. Der Stand ist als
+  `0e71fe2` auf `integration/complete-haushaltsapp-consolidation` gepusht.
+- **PWA:** Der aktuelle Expo-PWA-Export ist PASS, Build-Version
+  `19a8f385f867c375`, 9 Allowlist-Assets/10 Artefaktdateien. Das gebundene
+  Manifest ist `docs/ui-screenshots/current-pwa-artifact-2026-12-09.json` und
+  referenziert den Quellcommit `0e71fe2`; Paket-/Safari-Shell- und PWA-
+  Artefaktprüfungen bestehen. iPhone-PWA bleibt als Browser/PWA vorbereitet,
+  ohne native Apple-Toolchain.
+- **SIGNIERUNG:** Im Checkout, in der Git-Historie und in den geschützten
+  Prozessvariablen wurde kein ursprünglicher Release-Key verfügbar gefunden;
+  es wurden keine Schlüsselwerte gelesen, protokolliert oder erzeugt. Eine
+  aktuelle signierte APK bleibt bis zur persönlichen Bereitstellung des
+  geschützten Original-Key-Stores und seiner Passwörter **BLOCKED**. Eine
+  Debug-APK wäre kein Ersatz für diesen Nachweis.
+- **OFFEN:** Dynamische Galerieausführung mit dem neuen Layoutguard bleibt
+  wegen fehlendem Playwright-Runner **NOT_RUN**; der strukturelle Guard ist
+  implementiert. Zwei-AVD-Abnahme, iOS/Apple-Hardware, Screenreader-/Audio-
+  Abnahme und geschützte Release-Signierung bleiben separat offen.
+## Massgeblicher aktueller Nachtrag 09.12.2026 - Originalzertifikat, geschuetzter Updatepfad und dynamische Galerie
+
+- **ORIGINAL-APK VERIFIZIERT:** Die beiden vorhandenen Kopien von
+  `Haushaltsapp-test-0.1.0.apk` sind byte-identisch (SHA-256
+  `4BC79C87A87A72B72C0BDADF3D710162FE92A7ACB2694314A59870652EC1C4DC`).
+  `apksigner` bestaetigt genau einen v2-Signierer, RSA 3072 und das oeffentliche
+  Zertifikat SHA-256 `52d984ebdd9958af7492bde3b7d58c5ef658fbe068f7d1ad2a80691c00002433`.
+  Paket `app.haushalt.planer.test`, VersionCode 1, Version `0.1.0-test` stimmen
+  mit der historischen Testinstallation ueberein.
+- **ORIGINAL-KEY BLOCKIERT:** Checkout, Desktop-Testablagen, temporaere
+  Buildablagen, Gradle-/Android-Speicher, Windows Credential Manager und die
+  auffindbaren Sicherungsablaegen enthalten keinen wiederverwendbaren
+  Original-Keystore oder Zugang. Es wurden keine Schluesselwerte oder
+  Passwoerter gelesen, ausgegeben, erzeugt, protokolliert oder in Git abgelegt.
+- **GESCHUETZTER UPDATEPFAD:** Commit `1c7efed` versioniert den
+  Expo-Config-Plugin-Pfad fuer reproduzierbare Versions-/Paketparameter, den
+  prozessgebundenen Release-Wrapper `scripts/build-android-protected-release.ps1`
+  und den oeffentlichen APK-Verifizierer. Release-Builds verlangen den lokalen
+  Keystore ausserhalb des Checkouts, pruefen RSA 3072, das historische
+  Zertifikat, das Testpaket und einen monotonen VersionCode ab 2. Secrets werden
+  weder als Argumente noch in Logs transportiert. Ohne Variablen bricht der
+  Wrapper fail-closed ab.
+- **ALTERNATIVE:** Eine separate Debug-Testinstallation wurde ohne Installation
+  oder Aktivierung gebaut: Paket `app.haushalt.planer.alternative`, VersionCode 1,
+  Version `0.1.0-alternative.1`. Sie ist nur eine freigabepflichtige neue
+  Installation und kein Update der historischen Testinstallation.
+- **PLAYWRIGHT/GALERIE:** Eine isolierte lokale Playwright-1.65.2-Umgebung ist
+  eingerichtet; der Browser-Audit meldet 0 Schwachstellen. Die dynamische
+  vollständige Galerie besteht mit 52/52 Aufnahmen, 23 Routen, 23 Hell-/Dunkel-
+  Zustandsgruppen und sechs mobilen Zuständen. Der Layoutguard findet 0 Dialoge,
+  0 Laufzeitfehler und keine reproduzierbaren Überläufe, Out-of-Viewport-
+  Elemente oder explizit abgeschnittenen Texte. Die Accessibility-Prüfung
+  erfasst 614 Controls, 0 unbenannte Controls, 0 Fokusfehler und 0 Fehler.
+  Browser-Praxis 2/2, PWA-Update 3/3 und Storage 4/4 bleiben PASS.
+- **GATE:** `node scripts/run-full-regression.cjs` besteht mit **1120/1120 PASS**
+  (Root CJS 684, Root ESM 12, Mobile CJS 37, Mobile ESM 301, Backend 86).
+  Mobile- und Playwright-npm-Audit melden jeweils 0 vulnerabilities; der
+  Hochrisiko-Secret-Scan und `git diff --check` sind PASS. Die neue Galerie ist
+  unter `docs/ui-screenshots/current-complete-product-gallery-2026-12-09.html`
+  dokumentiert.
+- **OFFEN/BLOCKIERT:** Der Original-Key bleibt die einzige persönliche
+  Unterstützung für eine historische signierte Update-APK. Der vollständige
+  sichtbare Zwei-AVD-Lauf, iOS/Apple, reale Geräte sowie manuelle
+  Screenreader-/Audioabnahmen bleiben ohne geeignete externe Hardware bzw.
+  Toolchain NOT_RUN. Emulatorprobleme wurden nicht erneut durch unveränderte
+  Versuche belastet; keine App-/AVD-Daten, Testobjekte oder Secrets wurden
+  geloescht bzw. aktiviert.

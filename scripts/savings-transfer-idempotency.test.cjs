@@ -42,11 +42,13 @@ const db={
 };
 const validKey=key=>typeof key==='string'&&/^[a-zA-Z0-9_-]{12,100}$/.test(key);
 const signature=values=>JSON.stringify(values);
-const transfer=new Function('ensureSavingsTables','ensureIdempotencyTable','validOperationKey','validReportDate','bookingSignature','existingOperation','recordOperation','checkedBalanceChange',body+'\nreturn transferToSavingsGoal;')(
+const localTransaction=async(db,work)=>db.withExclusiveTransactionAsync(work);
+const transfer=new Function('ensureSavingsTables','ensureIdempotencyTable','validOperationKey','validReportDate','bookingSignature','existingOperation','recordOperation','checkedBalanceChange','withLocalTransaction',body+'\nreturn transferToSavingsGoal;')(
  async()=>db,async()=>db,validKey,date=>/^\d{4}-\d{2}-\d{2}$/.test(date),signature,
  async(_,hid,type,key,sig)=>{const old=operationKeys.get(hid+':'+type+':'+key);if(old&&old.signature!==sig)throw Error('Vorgangsschlüssel wurde für andere Daten verwendet');return old?.id??null},
  async(_,hid,type,key,sig,id)=>{operationKeys.set(hid+':'+type+':'+key,{signature:sig,id})},
- (balance,amount,direction)=>direction==='out'?balance-amount:balance+amount
+ (balance,amount,direction)=>direction==='out'?balance-amount:balance+amount,
+ localTransaction
 );
 test('a repeated savings transfer debits only once and returns the same deposit id',async()=>{
  reset();const args=[9,1,12,1299,'2026-11-19','savings_transfer_001'];
@@ -81,7 +83,7 @@ test('Expo savings UI supplies stable keys and prevents double taps',()=>{
  const app=fs.readFileSync(path.join(__dirname,'../mobile/App.js'),'utf8');
  assert.match(app,/savingsSavingRef\.current=true/);
  assert.match(app,/if\(savingsSavingRef\.current\)return/);
- assert.match(app,/savingsTransferRef\.current\.key\)/);
+  assert.match(app,/savingsTransferRef\.current\.key,financeScope,financeOwnerKey\)/);
  assert.match(app,/savingsTransferRef\.current=null/);
 });
 
@@ -91,10 +93,11 @@ test('manual savings deposit uses an exclusive transaction and a stable retry ke
  const end=source.indexOf('export async function listSavingsDeposits(',begin);
  assert.ok(begin>=0&&end>begin);
  const code=source.slice(begin,end).replace('export async function','async function');
- const manual=new Function('ensureSavingsTables','ensureIdempotencyTable','validOperationKey','validReportDate','bookingSignature','existingOperation','recordOperation',code+'\\nreturn addSavingsDeposit;'.replace('\\n','\n'))(
+ const manual=new Function('ensureSavingsTables','ensureIdempotencyTable','validOperationKey','validReportDate','bookingSignature','existingOperation','recordOperation','withLocalTransaction',code+'\\nreturn addSavingsDeposit;'.replace('\\n','\n'))(
   async()=>db,async()=>db,validKey,date=>/^\d{4}-\d{2}-\d{2}$/.test(date),signature,
   async(_,hid,type,key,sig)=>{const old=operationKeys.get(hid+':'+type+':'+key);if(old&&old.signature!==sig)throw Error('Vorgangsschlüssel wurde für andere Daten verwendet');return old?.id??null},
-  async(_,hid,type,key,sig,id)=>{operationKeys.set(hid+':'+type+':'+key,{signature:sig,id})}
+  async(_,hid,type,key,sig,id)=>{operationKeys.set(hid+':'+type+':'+key,{signature:sig,id})},
+  localTransaction
  );
  const args=[9,12,2500,'2026-11-19','manual_savings_001'];
  const id=await manual(...args);
@@ -109,6 +112,6 @@ test('manual savings deposit uses an exclusive transaction and a stable retry ke
 });
 test('Expo savings UI passes operation keys to manual and account transfers',()=>{
  const app=fs.readFileSync(path.join(__dirname,'../mobile/App.js'),'utf8');
- assert.match(app,/addSavingsDeposit\(household,savingsSelected,cents,today,savingsTransferRef\.current\.key\)/);
- assert.match(app,/transferToSavingsGoal\(household,sourceId,savingsSelected,cents,today,savingsTransferRef\.current\.key\)/);
+  assert.match(app,/addSavingsDeposit\(household,savingsSelected,cents,today,savingsTransferRef\.current\.key,financeScope,financeOwnerKey\)/);
+  assert.match(app,/transferToSavingsGoal\(household,sourceId,savingsSelected,cents,today,savingsTransferRef\.current\.key,financeScope,financeOwnerKey\)/);
 });

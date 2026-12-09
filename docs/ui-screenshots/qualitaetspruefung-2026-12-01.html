@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Haushaltsapp – Qualitätsprüfung 01.12.2026</title>
+  <style>
+    :root{font-family:system-ui,sans-serif;color:#173b35;background:#f4f8f6}body{margin:0;padding:2rem}h1{margin-top:0}p{max-width:70rem;line-height:1.5}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));gap:1rem}.card{background:white;border:1px solid #d5e4de;border-radius:1rem;padding:1rem;box-shadow:0 .25rem 1rem #173b3510}.card img{display:block;width:100%;height:28rem;object-fit:contain;background:#eef4f1;border-radius:.75rem}.card a{color:#0c6b56;font-weight:650}.note{font-size:.92rem;color:#48665f}</style>
+</head>
+<body>
+  <h1>Aktuelle Qualitätsprüfung der tatsächlichen Haushaltsapp</h1>
+  <p>Stand 01.12.2026 · ausschließlich synthetische Daten. Diese Galerie dokumentiert die vorhandene Produkt-App und die aktuelle PWA-Prüfung; sie ist keine vereinfachte Design-Demo.</p>
+  <p class="note">Live geprüft: lokale PWA auf <code>http://localhost:8080</code> mit SQLite-WASM-Start, Mehr, Darstellung sowie Hell-/Dunkel-/Systemauswahl. Das automatisierte Visual-Gate prüft Manifest, PNG-Integrität, Viewports und vier SHA-256-Baselines. Der private HTTPS-Host wurde nicht mit einer Zertifikatswarnungs-Umgehung geöffnet. Echtes iPhone und Safari bleiben NOT_RUN.</p>
+  <section class="grid">
+    <figure class="card"><img src="actual-app-android-5554-current-home.png" alt="Android Startseite"><figcaption><a href="actual-app-android-5554-current-home.png">Android – Startseite</a><p class="note">Finanzkontext, Kennzahlen und Schnellzugriffe</p></figcaption></figure>
+    <figure class="card"><img src="actual-app-android-5554-finanzen-final.png" alt="Android Finanzen"><figcaption><a href="actual-app-android-5554-finanzen-final.png">Android – Finanzen</a><p class="note">Finanzübersicht und getrennte Bereiche</p></figcaption></figure>
+    <figure class="card"><img src="actual-app-android-5554-erfassen-final.png" alt="Android Erfassen"><figcaption><a href="actual-app-android-5554-erfassen-final.png">Android – Erfassen</a><p class="note">Buchungserfassung und Belegzugriff</p></figcaption></figure>
+    <figure class="card"><img src="actual-app-android-5554-planung-final.png" alt="Android Planung"><figcaption><a href="actual-app-android-5554-planung-final.png">Android – Planung</a><p class="note">Planung und Rücklagen</p></figcaption></figure>
+    <figure class="card"><img src="actual-app-android-5554-mehr-final.png" alt="Android Mehr"><figcaption><a href="actual-app-android-5554-mehr-final.png">Android – Mehr</a><p class="note">Zusätzliche Werkzeuge und Einstellungen</p></figcaption></figure>
+    <figure class="card"><img src="actual-app-android-5554-shared-bookings-current.png" alt="Android gemeinsamer Haushalt"><figcaption><a href="actual-app-android-5554-shared-bookings-current.png">Android – gemeinsamer Haushalt</a><p class="note">Klar getrennter gemeinsamer Finanzbereich</p></figcaption></figure>
+    <figure class="card"><img src="browser-home-smartphone-light.png" alt="Browser Startseite hell"><figcaption><a href="browser-home-smartphone-light.png">PWA – Startseite hell</a><p class="note">Responsive Smartphone-Ansicht</p></figcaption></figure>
+    <figure class="card"><img src="browser-finances-smartphone-light.png" alt="Browser Finanzen hell"><figcaption><a href="browser-finances-smartphone-light.png">PWA – Finanzen hell</a><p class="note">Kennzahlen und Finanzlisten</p></figcaption></figure>
+    <figure class="card"><img src="browser-profile-settings-smartphone-light.png" alt="Browser Einstellungen hell"><figcaption><a href="browser-profile-settings-smartphone-light.png">PWA – Darstellung und Profil</a><p class="note">Darstellung, Profil und lokale Sicherungshinweise</p></figcaption></figure>
+    <figure class="card"><img src="product-app-settings-dark-coral.png" alt="Produkt-App Darstellung dunkel"><figcaption><a href="product-app-settings-dark-coral.png">Produkt-App – Darstellung dunkel</a><p class="note">Dunkelmodus und Akzentfarbe</p></figcaption></figure>
+    <figure class="card"><img src="product-app-android-multimonth-finance.png" alt="Android Mehrmonatsfinanzen"><figcaption><a href="product-app-android-multimonth-finance.png">Android – Mehrmonatsdaten</a><p class="note">Synthetische Finanzansicht über mehrere Monate</p></figcaption></figure>
+  </section>
+</body>
+</html>

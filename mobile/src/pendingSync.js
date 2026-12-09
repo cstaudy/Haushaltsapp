@@ -22,6 +22,50 @@ async function waitForOwner(owner){
 }
 
 const secretKey=id=>'pending_'+id; // Preserve the full request ID; no key collisions from normalization.
+const isObject=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
+const amountOk=value=>Number.isSafeInteger(value)&&value!==0&&Math.abs(value)<=100000000000;
+const versionOk=value=>Number.isSafeInteger(value)&&value>=1;
+const dateOk=value=>{
+ if(typeof value!=='string'||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(value))return false;
+ const date=new Date(value+'T00:00:00Z');
+ return !Number.isNaN(date.getTime())&&date.toISOString().slice(0,10)===value;
+};
+const optionalTextOk=(value,max)=>value===undefined||value===null||(typeof value==='string'&&value.length<=max);
+function invalidPayload(){throw new Error('Offline-Buchung strukturell ungültig; Warteschlange nicht verändert')}
+function validatePayload(row,payload){
+ if(!isObject(row)||typeof row.kind!=='string'||!isObject(payload)||payload.request_id!==row.id)invalidPayload();
+ const shared=row.kind.startsWith('household');
+ if(shared&&typeof row.household_id!=='string')invalidPayload();
+ if(!shared&&row.household_id!==null&&row.household_id!==undefined)invalidPayload();
+ if(row.kind==='personal'||row.kind==='household'){
+  // Keep the queue compatible with old development rows that only carried
+  // the request ID and amount. When fields are present, validate them before
+  // a replay; the backend remains authoritative for required creation fields.
+  if(payload.amount_cents!==undefined&&!amountOk(payload.amount_cents)||
+   (payload.booked_on!==undefined&&!dateOk(payload.booked_on))||
+   (row.kind==='household'&&payload.visibility!==undefined&&!['shared','private_shared_funds'].includes(payload.visibility))||
+   !optionalTextOk(payload.merchant,120)||!optionalTextOk(payload.category,80)||
+   (row.kind==='household'&&!optionalTextOk(payload.notes,1000)))invalidPayload();
+  return;
+ }
+ if(['personal_update','household_update'].includes(row.kind)){
+  const changes=payload.changes;
+  if(typeof payload.entry_id!=='string'||!payload.entry_id||!isObject(changes)||!versionOk(changes.expected_version)||
+   (Object.hasOwn(changes,'amount_cents')&&!amountOk(changes.amount_cents))||
+   (Object.hasOwn(changes,'booked_on')&&!dateOk(changes.booked_on))||
+   (Object.hasOwn(changes,'merchant')&&!optionalTextOk(changes.merchant,120))||
+   (Object.hasOwn(changes,'category')&&!optionalTextOk(changes.category,80))||
+   (row.kind==='household_update'&&Object.hasOwn(changes,'visibility')&&!['shared','private_shared_funds'].includes(changes.visibility))||
+   (row.kind==='household_update'&&Object.hasOwn(changes,'notes')&&!optionalTextOk(changes.notes,1000))||
+   (row.kind==='personal_update'&&(Object.hasOwn(changes,'visibility')||Object.hasOwn(changes,'notes'))))invalidPayload();
+  return;
+ }
+ if(['personal_delete','household_delete'].includes(row.kind)){
+  if(typeof payload.entry_id!=='string'||!payload.entry_id||!versionOk(payload.expected_version))invalidPayload();
+  return;
+ }
+ invalidPayload();
+}
 async function readPayload(row){
  const key=secretKey(row.id);
  let secret=await SecureStore.getItemAsync(key);
@@ -36,6 +80,7 @@ async function readPayload(row){
  try{payload=JSON.parse(secret)}catch{throw new Error('Geschützte Buchung beschädigt; Warteschlange nicht verändert')}
  // Never send a secure payload under a different SQLite request ID.
  if(!payload||typeof payload!=='object'||Array.isArray(payload)||payload.request_id!==row.id)throw new Error('Buchungskennung im geschützten Speicher stimmt nicht überein; Warteschlange nicht verändert');
+ validatePayload(row,payload);
  return payload;
 }
 async function db(){
@@ -62,7 +107,7 @@ async function recoverStagedUnlocked(owner){
  }else{
   const secret=await SecureStore.getItemAsync(secretKey(stage.id));
   if(!secret)throw new Error('Offline-Vormerkung unvollständig; bitte prüfen');
-  await readPayload({id:stage.id,owner,payload:''});
+  await readPayload({id:stage.id,owner,kind:stage.kind,household_id:stage.householdId,payload:''});
   await d.runAsync("INSERT INTO pending(id,owner,kind,household_id,payload,created_at) VALUES(?,?,?,?,?,?)",stage.id,owner,stage.kind,stage.householdId,'',stage.createdAt);
  }
  await SecureStore.deleteItemAsync(stagingKey(owner));

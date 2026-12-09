@@ -199,7 +199,44 @@ const options=(list,current)=>list.map(v=>'<option value="'+esc(v)+'" '+(v===cur
 const money=(n)=>Number.isFinite(n)?(n/100).toFixed(2).replace('.',','):'';
 const parseMoney=v=>{let s=String(v).trim().replace(',','.');if(!/^-?\d+(\.\d{1,2})?$/.test(s))return null;let n=Math.round(Number(s)*100);return Number.isSafeInteger(n)?n:null};
 const form=(type,item)=>{const isAccount=type==='accounts',isEntry=type==='entries',isFixed=type==='fixed',isCategory=type==='categories';return '<section class="card"><h2>'+(item?'Bearbeiten':'Neu hinzufügen')+'</h2><form id="edit-form" data-type="'+type+'" data-id="'+(item?.id||'')+'">'+(isAccount?'<label>Kontoinhaber<select name="owner">'+ownerOptions(item?.owner||'Gemeinsam')+'</select></label><label>Bankname<input name="bank" maxlength="80" required value="'+esc(item?.bank||'')+'" placeholder="z. B. VKB"></label><label>Kontoname<input name="label" maxlength="80" required value="'+esc(item?.name||'')+'" placeholder="z. B. Girokonto"></label>':'<label>'+(isCategory?'Kategoriename':'Bezeichnung')+'<input name="label" maxlength="80" required value="'+esc(isCategory?item:item?.label||'')+'" placeholder="'+(isCategory?'z. B. Haustiere':'z. B. Lebensmittel')+'"></label>')+(isCategory?'':'<label>'+(isAccount?'Erfasster Kontostand':'Betrag')+' in Euro<input name="amount" inputmode="decimal" required value="'+(item?money(isAccount?item.balance:item.amount):'')+'" placeholder="z. B. 25,00"></label>')+(!isAccount&&!isCategory?'<label>Kategorie<select name="category">'+options(isEntry&&(item?.type==='income'||(!item&&entryKind==='income'))?incomeCategories:data.categories,item?.category||((isEntry&&(item?.type==='income'||(!item&&entryKind==='income')))?incomeCategories[0]:data.categories[0]))+'</select></label><label>Sichtbarkeit<select name="scope"><option value="private" '+((item?.scope||newEntryScope)==='private'?'selected':'')+'>Nur für mich</option><option value="shared" '+((item?.scope||newEntryScope)==='shared'?'selected':'')+'>Gemeinsam (nur Vorschau)</option></select></label>':'')+(isFixed?'<label>Zahlungsrhythmus<select name="paymentFrequency"><option value="monthly" '+(FixedSchedule.frequency(item?.paymentFrequency)==='monthly'?'selected':'')+'>Monatlich</option><option value="quarterly" '+(item?.paymentFrequency==='quarterly'?'selected':'')+'>Vierteljährlich</option><option value="yearly" '+(item?.paymentFrequency==='yearly'?'selected':'')+'>Jährlich</option></select></label><label>Vertraglicher Fälligkeitstag (optional, 1–31)<input type="number" min="1" max="31" name="dueDay" value="'+esc(item?.dueDay||'')+'"></label><p class="muted">Bei vierteljährlichen und jährlichen Verträgen den ersten Zahlungsmonat angeben. Die Monatsplanung zeigt nur den rechnerischen Anteil, keine zusätzliche Buchung.</p><label>Erster Vertragsmonat (optional)<input type="month" name="startMonth" value="'+esc(item?.startMonth||'')+'"></label><label>Kündigung ausgesprochen am (optional)<input type="date" name="cancelledAt" value="'+esc(item?.cancelledAt||'')+'"></label><label>Letzter Vertragsmonat (optional)<input type="month" name="endMonth" value="'+esc(item?.endMonth||'')+'"></label><p class="muted">Ab dem Folgemonat nicht mehr einplanen. Frühere Zahlungen bleiben erhalten.</p>':'')+(isEntry?'<label>Art<select name="kind"><option value="expense" '+(item?.type!=='income'?'selected':'')+'>Ausgabe</option><option value="income" '+(item?.type==='income'?'selected':'')+'>Einnahme</option></select></label>':'')+(isEntry?'<label>Fixkostenplan (optional)<select name="fixedId">'+fixedChoices(item?.fixedId)+'</select></label><p class="muted">Die Zuordnung markiert eine tatsächliche Zahlung zu einem Plan. Sie erstellt keine zweite Ausgabe.</p>':'')+(isEntry?'<label>Buchungsdatum<input type="date" name="date" value="'+esc(item?.date||'')+'"></label><label>Kontostand berücksichtigen<select name="accountId">'+accountChoices(item?.accountId)+'</select></label><p class="muted">Nur bei Kontozuordnung wird der berechnete Stand angepasst. Bereits im Startstand enthaltene Zahlungen nicht nochmals zuordnen.</p>':'')+'<div class="actions">'+(isEntry&&item?.photoStored?'<button type="button" class="btn secondary" data-action="view-receipt" data-id="'+item.id+'">Belegfoto ansehen</button><button type="button" class="btn secondary" data-action="detach-receipt" data-id="'+item.id+'">Buchungsdaten entfernen · Foto behalten</button><button type="button" class="btn secondary" data-action="remove-receipt-photo" data-id="'+item.id+'">Foto entfernen</button>':'')+'<button class="btn" type="submit">Speichern</button><button type="button" class="btn secondary" data-action="cancel">Abbrechen</button>'+(item?'<button type="button" class="btn secondary" data-action="delete-item" data-id="'+(isCategory?data.categories.indexOf(item):item.id)+'">Löschen</button>':'')+'</div></form></section>'};
-const currentSection=()=>tab==='more'?(section==='categories'?'categories':section==='fixed'?'fixed':section==='identity'?'identity':'accounts'): 'entries';
+// Opening "Mehr" must show its section chooser until the user explicitly
+// selects a subsection. Otherwise the previous finance section (the default
+// is "entries") hides the chooser and makes fixed costs/categories appear
+// unreachable through the visible navigation.
+const currentSection=()=>tab==='more'?(section==='categories'?'categories':section==='fixed'?'fixed':section==='identity'?'identity':section==='accounts'?'accounts':'more'): 'entries';
+// Returning to the visible "Mehr" tab always reopens its subsection chooser.
+// This prevents the last selected subsection from hiding the other entry
+// points after a later navigation round trip.
+document.addEventListener('click',e=>{
+ const nav=e.target.closest?.('[data-tab="more"]');
+ if(nav) section='more';
+},true);
+// The older delegated submit handler is kept for the historical flows. This
+// capture-phase handler fixes the goal-month validation before that handler is
+// reached and applies the same fail-closed checks to create and edit.
+document.addEventListener('submit',e=>{
+ if(!e.target.matches?.('#savings-goal-form,.dashboard-goal-update'))return;
+ e.preventDefault();
+ e.stopImmediatePropagation();
+ const fd=new FormData(e.target);
+ const label=String(fd.get('label')||'').trim();
+ const target=parseMoney(fd.get('target'));
+ const saved=parseMoney(fd.get('saved'));
+ const deadline=String(fd.get('deadline')||'');
+ if(deadline&&!/^[0-9]{4}-(0[1-9]|1[0-2])$/.test(deadline)){alert('Bitte einen gültigen Zielmonat wählen.');return}
+ if(!label||label.length>80||target===null||target<=0||saved===null||saved<0){alert('Bitte einen Namen und gültige positive Zielbeträge eingeben.');return}
+ const before=Array.isArray(data.savingsGoals)?data.savingsGoals:[];
+ if(e.target.matches('.dashboard-goal-update')){
+  const id=String(e.target.dataset.goalId||'');
+  const index=before.findIndex(goal=>String(goal?.id)===id);
+  if(index<0){alert('Das Sparziel ist nicht mehr vorhanden. Bitte die Übersicht aktualisieren.');return}
+  data.savingsGoals=before.map((goal,itemIndex)=>itemIndex===index?{...goal,label,targetCents:target,savedCents:saved,deadline}:goal);
+ }else{
+  data.savingsGoals=[...before,{id:Math.max(Date.now(),...before.map(goal=>Number.isSafeInteger(goal?.id)?goal.id+1:0)),label,targetCents:target,savedCents:saved,deadline}];
+ }
+ if(!save())data.savingsGoals=before;
+ else render();
+},true);
 const csvStatementPanel=()=>HaushaltsCsvImport.view(data,candidate=>{const categories=data.categories.join(', ');const chosen=prompt('Fixkosten-Kategorie für „'+candidate.label+'“ wählen (exakte Bezeichnung):\n'+categories,data.categories.includes('Mobilität')?'Mobilität':data.categories[0]);if(chosen===null)return;if(!data.categories.includes(chosen)){alert('Bitte eine vorhandene Kategorie genau so eingeben.');return}if(data.fixed.some(x=>x.label.trim().toLocaleLowerCase('de-AT')===candidate.label.trim().toLocaleLowerCase('de-AT')&&x.amount===candidate.amount)){alert('Dieser Fixkostenplan ist bereits vorhanden.');return}if(!confirm('Fixkostenplan „'+candidate.label+'“ mit '+eur(candidate.amount)+' pro Monat in Kategorie „'+chosen+'“ anlegen? Es werden KEINE CSV-Buchungen importiert oder Kontostände verändert.'))return;data.fixed.push({id:Date.now()+Math.floor(Math.random()*1000),label:candidate.label,amount:candidate.amount,category:chosen,scope:'private'});save();render()});
 function render(){clearGallery();if(!scanOpen)clearScanPreview();document.querySelectorAll('[data-tab]').forEach(b=>{b.classList.toggle('active',b.dataset.tab===tab);b.setAttribute('aria-current',b.dataset.tab===tab?'page':'false')});let html='';
 if(tab==='home'){
@@ -600,6 +637,8 @@ document.addEventListener('change',async e=>{
  }
  const notes=output.querySelector('#starter-file-notes');if(notes)notes.textContent=messages.join('\n');else{output.textContent=messages.join('\n');output.style.whiteSpace='pre-wrap';}
 });
+const renderBase=render;
+render=()=>{renderBase();if(tab==='home'&&!document.getElementById('savings-goal-form'))document.getElementById('view').insertAdjacentHTML('beforeend',savingsGoalsPanel())};
 render();
 </script><script>
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
@@ -608,4 +647,4 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 
 window.addEventListener('statement-documents-updated',refreshStatementDocs);
 refreshStatementDocs();
-</script></body></html>
+</script><script src="./cloud-backup-http-transport.js"></script><script src="./cloud-backup-ui.js"></script></body></html>

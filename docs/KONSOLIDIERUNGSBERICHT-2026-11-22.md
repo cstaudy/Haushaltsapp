@@ -1,0 +1,150 @@
+# Konsolidierungsbericht Haushaltsapp
+
+**Stand:** 22.11.2026  
+**Integrationsbranch:** `integration/complete-haushaltsapp-consolidation`  
+**Basis:** `main` @ `9879af238f99f9fac96539868bd289cad2564dc6`
+
+## Ergebnis
+
+PR #43 enthält nun neben Masterplan und Ausgangsbericht isolierte technische Vertragsbausteine und deren synthetische Testdateien. Keine Änderungen an `main`, produktiven Daten, Render/Neon, Backups, Deployments oder GitHub Actions.
+
+## Branch- und PR-Befund
+
+Untersuchte PRs: #6, #32–#35, #36, #38–#42. PR #36 und Korrekturen #39–#41 sind in `main` enthalten; sie wurden nicht erneut übernommen.
+
+Vergleich gegen `main`:
+- `plan/phase2-zentrale-speicherung-2026-11-20`: 877 Commits ahead/19 behind, 129 geänderte Dateien.
+- `chore/docs-consolidation-2026-11-21`: 1.198 commits ahead/19 behind, 228 geänderte Dateien, darunter 69 Löschungen.
+- `plan/codex-sieben-phasen-2026-11-22`: 1.200 commits ahead/19 behind, 229 geänderte Dateien.
+- `integration/phase1-data-safety`: 0 commits ahead, daher keine zusätzliche technische Entwicklung.
+
+## Technische Klassifikation und Übernahme
+
+**Bereits enthalten**
+- PR-36-Sicherheits-/Atomic-Save-Stand und die Folgekorrekturen aus #39–#41.
+- Bestehende Browser-, Backend- und Mobile-Struktur auf `main`.
+
+**Sicher übernehmbar – übernommen**
+- `mobile/src/readOnlySyncPreview.mjs`
+- Phase-2-Konflikt-/Rebase-/Replay-Verträge: `phase2ConflictPlanner`, `phase2ManualRebaseGuard`, `phase2RebasePayloadGuard`, `phase2ReplayConflictOrder`, `phase2ReplayDependencies`
+- Phase-3-Verträge: `phase3HouseholdMapping`, `phase3CentralAccounts`, `phase3MonthlyBudgets`, `phase3ReceiptMetadata`, `phase3BackupImportPreview`, `phase3MigrationDryRun`, `phase3MigrationDestination`
+- Retention-/Cleanup-Gates: `phase3LocalFileRetention`, `phase3CleanupAuthorization`, `phase3CleanupExecutionGate`, `phase3CleanupJournalPolicy`, `phase3CleanupRecovery`
+- Reine OCR-/Sprachverträge: `receiptOcrDraft`, `voiceIntent`, `voiceBookingConfirmation`, `voiceQueryRange`
+- Zu jedem übernommenen Modul wurde die gleichnamige `.test.mjs`-Datei übernommen.
+
+Diese Module sind Verträge/Vorschauen und aktivieren weder automatische Synchronisierung, native OCR/Mikrofon, Dateilöschung noch Migration.
+
+**Anzupassen – nicht übernommen**
+- `mobile/App.js`, `mobile/src/SharedHouseholds.js`, `mobile/src/database.js`, `mobile/src/pendingSync.js`: große, divergierende Änderungen mit Integrationsrisiko gegenüber #36/#39–#41.
+- `backend/server.js`, `backend/package.json` und Backend-Contract-Tests: benötigen vollständigen lokalen SQLite-/HTTP-Lauf.
+- `mobile/package.json`, `eas.json`, Workflow-Dateien: Dependency-/Buildänderungen ohne lokalen reproduzierbaren Build.
+
+**Derzeit blockiert**
+- Vollständiger Backend-/SQLite-/Expo-/Geräteabgleich.
+- Zwei-Geräte-Restore/Sync, native OCR, echte Mikrofon-/TTS-Adapter und E2E-Cleanup.
+
+**Veraltet bzw. nicht sicher als Löschung belegt**
+- Die 69 Dokumentlöschungen des Docs-Consolidation-Branches. Sie wurden nicht übernommen, weil die Dateien historische und sicherheitsrelevante Nachweise enthalten können.
+
+## Dokumentationsbereinigung
+
+Keine bestehende Dokumentationsdatei wurde gelöscht. Eine Löschung ist erst nach Einzelprüfung von Inhalt, Referenzen und Ersatzstelle zulässig. Der Masterplan und alle historischen Nachweise bleiben erhalten.
+
+## Tests
+
+- GitHub-Branch-/PR-Inventar: **PASS** – API-Leselauf tatsächlich ausgeführt.
+- Refvergleiche: **PASS** – API-Vergleiche tatsächlich ausgeführt.
+- Lokaler Syntax-/Unit-Test der neu übernommenen Dateien: **BLOCKED** – kein vollständiger Checkout des Integrationsbranches verfügbar; `git` fehlt lokal. Die vorhandene lokale Snapshot-Kopie wurde nicht als Branchstand ausgegeben.
+- Backend-/SQLite-/Expo-Tests: **NOT_RUN**.
+- Android-/iOS-Gerätetests: **NOT_RUN**.
+- Render-/Neon-/GitHub-Actions: **NOT_RUN**.
+
+Keine ungetestete Funktion wird als fertig oder produktionsreif gemeldet.
+
+## Offene Risiken
+
+Native Geräteabnahme, vollständige Offline-/SQLite-/Backend-Integration, Zwei-Geräte-Restore, echte OCR-/Sprachadapter und Cleanup-E2E bleiben offen. Automatische 30-Tage-Bereinigung bleibt deaktiviert.
+
+## Nächster Codex-Auftrag
+
+Einen vollständigen Checkout dieses Integrationsbranches in einer Git-fähigen Umgebung herstellen, `npm test`/projektspezifische Teststarter und gezielte `node --test mobile/src/*.test.mjs`-Läufe tatsächlich ausführen, Ergebnisse mit Exit-Codes dokumentieren und erst danach die großen `App.js`-/Backend-Integrationen einzeln prüfen.
+
+## Nachträglicher lokaler Testlauf der vorhandenen Arbeitskopie
+
+Ausgeführt am 22.11.2026 mit Node.js über `npm.cmd` bzw. `node`:
+
+- `backend\> npm.cmd test`: **PASS**, 15/15 Tests, Exit-Code 0.
+- `node --test tests/*.test.cjs scripts/*.test.cjs`: **PASS**, 485/485 Tests, Exit-Code 0.
+- `npm test` direkt: **FAIL/ENVIRONMENT** – PowerShell ExecutionPolicy blockiert `npm.ps1`; derselbe Test wurde anschließend mit `npm.cmd` erfolgreich ausgeführt.
+
+Einschränkung: Die Arbeitskopie ist kein vollständiger Git-Checkout des Integrationsbranches. Deshalb sind diese Tests ein belastbarer Snapshot-/Regressionstest, aber kein Beweis, dass alle 47 PR-Commits gemeinsam gebaut und getestet wurden. Mobile-Expo-Tests, neue `mobile/src/*.test.mjs`-Verträge, SQLite-Integration und Geräteabnahmen bleiben **BLOCKED/NOT_RUN**.
+
+## Gesamtauftrag – Phasenstatus
+
+- Teil A Konsolidierung: **in Arbeit**, isolierte Verträge übernommen; große App-/Backend-Integration offen.
+- Phase 1: **teilweise** – Browser-/Backend-Sicherheits- und Recovery-Suites bestanden, vollständiger Branchcheckout/Backup-Gerätetest offen.
+- Phase 2: **teilweise** – Vertragsmodule vorhanden; native UI-/Finanz-/Designintegration offen.
+- Phase 3: **teilweise** – read-only Verträge vorhanden; echte verschlüsselte Sync-/Neon-/Geräteintegration offen.
+- Phase 4: **Vorbereitung** – OCR-Vertrag vorhanden; native Kamera/PDF/OCR offen.
+- Phase 5: **Vorbereitung** – Sprachverträge vorhanden; Mikrofon/TTS-Adapter offen.
+- Phase 6: **Schutzmodule** – Automatik weiterhin deaktiviert; echte Dateisystem-E2E offen.
+- Phase 7: **nicht begonnen** – Gesamt-E2E, Beta und Release offen.
+
+
+## Umgebungs- und Testprüfung (Folgelauf)
+
+- Checkoutprüfung: **BLOCKED** – `.git` fehlt im geöffneten Ordner; es handelt sich um eine entpackte Snapshot-Kopie.
+- `git`: **NOT_FOUND**; Git-Installation über Chocolatey scheiterte wegen fehlender administrativer Rechte.
+- `node --version`: **v24.19.0** – verfügbar.
+- `npm.cmd --version`: **11.17.0** – verfügbar; `npm.ps1` wird durch PowerShell-ExecutionPolicy blockiert.
+- `expo`: **NOT_FOUND**; mobile Dependencies/Expo-Laufzeit sind nicht als installiert verifiziert.
+- `node --test mobile/src/*.test.mjs`: Exit 0, aber **NOT_RUN** – lokale Kopie enthält 0 passende Testdateien.
+- `backend\\> npm.cmd test`: **PASS**, 15/15, Exit 0.
+- `node --test tests/*.test.cjs scripts/*.test.cjs`: **PASS**, 485/485, Exit 0.
+- Expo-Konfiguration: `mobile/app.json` lesbar; Name `Haushaltsplaner`, Slug `haushaltsplaner`. Kein Expo-Build ausgeführt.
+
+Die 22 PR-Testdateien liegen nur auf dem GitHub-Integrationsbranch und konnten ohne vollständigen lokalen Checkout nicht mit Node ausgeführt werden. Keine PASS-Aussage für diese 22 Tests.
+
+## Checkout-Prüfung – Folgelauf
+
+Geprüfter lokaler Ordner: `C:\\Users\\cstau\\OneDrive\\Desktop\\Haushaltsapp-main\\Haushaltsapp-main`
+
+- `.git`: **nicht vorhanden**; Ordner ist kein vollständiger Git-Checkout.
+- Geprüfte Git-Pfade: Program Files, Program Files (x86), lokales AppData, Scoop und Chocolatey: **kein git.exe gefunden**.
+- VS Code/GitHub Desktop-Pfade und GitForWindows-Registry: **nicht gefunden**.
+- Uncommitted-Dateien: konnten nicht per `git status` inventarisiert werden, weil Git fehlt. Der Ordner wird deshalb nicht überschrieben.
+- GitHub-Branch-SHA: `integration/complete-haushaltsapp-consolidation` @ `45de3f04d19015e5215d4dd7915fa5eed4c444f5` (API-verifiziert).
+
+Ein vollständiger lokaler Checkout und die geforderten 22 Modul-Testläufe bleiben **BLOCKED**. Es wurde kein unsicherer Download und keine systemweite Installation durchgeführt. Die bisherigen PASS-Ergebnisse (Backend 15/15, Snapshot-Browser-/Security-/Recovery-Suite 485/485) stammen aus der entpackten Arbeitskopie und sind nicht als Test des Branch-SHA auszugeben.
+
+## Backup-v4-Gesamtvertrag und Restore-Integration 2026-11-23
+
+Neu ergänzt:
+
+- `public-demo/backup-v4-contract.js` definiert den fail-closed Vertrag `haushaltsapp-demo-backup-v4`, Version 4.
+- Der Vertrag umfasst Haushalts-Snapshot, Belegarchiv, Foto- und Dokumentreferenzen mit SHA-256, Offline-Outbox und Konfliktjournal.
+- Doppelte Referenzen, unbekannte Versionen, fehlende Inventare, ungültige IDs und unvollständige Outbox-/Konfliktzeilen werden vor einem Restore abgewiesen.
+- `public-demo/backup-v4-restore.js` verarbeitet optional Outbox und Konfliktjournal zusätzlich zu Fotos, Dokumenten und Haushaltsdaten. Die bisherige Drei-Store-Schnittstelle bleibt kompatibel.
+- Alle Stores werden vor dem ersten Schreiben gesichert; Fehler führen zur Rücksetzung der bereits geschriebenen Stores.
+
+Testnachweise:
+
+- Fokussierte v4-Suite: **PASS 53/53**, Exit 0.
+- Mobile/SQLite: **PASS 259/259**, Exit 0.
+- Backend: **PASS 27/27**, Exit 0.
+- Browser/Security/Recovery: **PASS 489/489**, Exit 0.
+- Dieser Lauf: **828/828 PASS**.
+
+Im isolierten v4-Vertrag geschützt: Haushalts-Snapshot, Archiv, Fotos, Dokumente, SHA-256-Referenzen, Offline-Outbox und Konfliktjournal. Noch nicht vollständig produktiv angeschlossen sind sichtbarer Browser-Export, nativer Expo-SQLite-Export und Cloud-/Neon-Sync. Ein leerer Cloudbestand darf weiterhin lokale Daten nicht ersetzen.
+
+## Aktueller Freigabestatus
+
+Die Konsolidierung ist **nicht abgeschlossen**. Vor weiteren App-/Backend-Integrationen erforderlich: sicherer Git-Zugriff oder bereitgestellte Git-fähige Entwicklungsumgebung, vollständiger Checkout des oben genannten SHA, Ausführung der 22 `mobile/src/*.test.mjs`-Tests, Backend-/Browsertests auf genau diesem Checkout und Expo-/SQLite-Preflight.
+## Phase 1.4h - Inkrementeller SHA-256-Labortest (2026-11-23)
+
+Die isolierte Erprobung von `@noble/hashes@2.4.0` wurde mit einem eigenen Laborpaket und Lockfile durchgefuehrt. Registry-Metadaten, MIT-Lizenz, Laufzeitabhaengigkeiten, Node-Anforderung und Integritaetswert wurden geprueft; `npm audit --omit=dev` meldete 0 Schwachstellen. Die Paketquelle ist nicht in den produktiven Manifestpfad eingebunden.
+
+Der Test `node --test tests/backup-v4-hash-lab/incremental-sha256.test.mjs` bestand mit 5/5 (Exit 0). Dabei wurden noble-hashes-Inkrementalupdates gegen WebCrypto verglichen und Fehler-/Abbruchfaelle fail-closed geprueft. Der Browser-v3-Export/Import sowie das bestehende Binary-Manifest blieben unveraendert. Der aktuelle Testnachweis ist ein isolierter Node-Lauf; Browser-, Expo-, Hermes- und echte IndexedDB-Ausfuehrung sind NOT_RUN.
+
+Die Konsolidierung bleibt offen: Argon2id ist weiterhin BLOCKED, PBKDF2 nicht aktiviert, und die Gesamtpipeline haelt an anderen Stellen weiterhin vollstaendige Snapshots. Eine produktive Manifestumstellung benoetigt eine eigene Freigabe und zusaetzliche Browser-/Expo-Abnahme.
+

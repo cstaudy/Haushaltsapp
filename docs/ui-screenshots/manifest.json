@@ -1,0 +1,369 @@
+{
+  "generatedAt": "2026-11-29T16:11:51.273Z",
+  "source": "public-demo/index.html",
+  "fixture": "synthetic-ui-v2",
+  "commit": "f52b0d0",
+  "darkMode": "NOT_AVAILABLE: public-demo has no dark-mode implementation or toggle",
+  "ios": "NOT_RUN: Xcode/Apple device unavailable on Windows",
+  "currentActualApp": {
+    "source": "mobile/dist served through the local COOP/COEP PWA host",
+    "commit": "c1c5086",
+    "fixture": "synthetic-multimonth-household-v1",
+    "capturedAt": "2026-12-01T22:46:59.723Z",
+    "browser": "Microsoft Edge",
+    "darkMode": "PASS: product-app-current-settings-desktop-dark",
+    "ios": "NOT_RUN: Xcode/Apple device unavailable on Windows"
+  },
+  "currentComplete": {
+    "gallery": "docs/ui-screenshots/current-complete-product-gallery-2026-12-09.json",
+    "accessibility": "docs/ui-screenshots/current-complete-pwa-accessibility-audit-2026-12-09.json",
+    "artifact": "docs/ui-screenshots/current-pwa-artifact-2026-12-09.json",
+    "sourceCommit": "1c7efed",
+    "fixture": "synthetic-multimonth-household-v1",
+    "browser": "Microsoft Edge",
+    "coverage": "52 screenshots; 23 routes; 614 controls",
+    "ios": "NOT_RUN: Xcode/Apple device unavailable on Windows"
+  },
+  "screenshots": [
+    {
+      "name": "browser-home-desktop-light",
+      "label": "Startseite · synthetische Konten, Buchungen und Sparziel",
+      "file": "docs/ui-screenshots/browser-home-desktop-light.png"
+    },
+    {
+      "name": "browser-finances-desktop-light",
+      "label": "Finanzen · Plan/Ist, Einnahmen, Ausgaben und Buchungen",
+      "file": "docs/ui-screenshots/browser-finances-desktop-light.png"
+    },
+    {
+      "name": "browser-booking-form-desktop-light",
+      "label": "Buchungserfassung · Bestätigung vor Speicherung",
+      "file": "docs/ui-screenshots/browser-booking-form-desktop-light.png"
+    },
+    {
+      "name": "browser-shared-desktop-light",
+      "label": "Gemeinsamer Haushalt · synthetischer Vorschaufluss",
+      "file": "docs/ui-screenshots/browser-shared-desktop-light.png"
+    },
+    {
+      "name": "browser-accounts-desktop-light",
+      "label": "Konten · private und gemeinsame Planungsstände",
+      "file": "docs/ui-screenshots/browser-accounts-desktop-light.png"
+    },
+    {
+      "name": "browser-fixed-subscriptions-loans-desktop-light",
+      "label": "Fixkosten, Abonnements und Kredite",
+      "file": "docs/ui-screenshots/browser-fixed-subscriptions-loans-desktop-light.png"
+    },
+    {
+      "name": "browser-budgets-desktop-light",
+      "label": "Budgets und Kategorien",
+      "file": "docs/ui-screenshots/browser-budgets-desktop-light.png"
+    },
+    {
+      "name": "browser-profile-settings-desktop-light",
+      "label": "Profil und Einstellungen",
+      "file": "docs/ui-screenshots/browser-profile-settings-desktop-light.png"
+    },
+    {
+      "name": "browser-documents-desktop-light",
+      "label": "Belege, Dokumente, Suche und Prüfübersicht",
+      "file": "docs/ui-screenshots/browser-documents-desktop-light.png"
+    },
+    {
+      "name": "browser-ocr-confirmation-desktop-light",
+      "label": "OCR-/Belegvorschlag mit ausdrücklicher Prüfung",
+      "file": "docs/ui-screenshots/browser-ocr-confirmation-desktop-light.png"
+    },
+    {
+      "name": "browser-home-smartphone-light",
+      "label": "Startseite · synthetische Konten, Buchungen und Sparziel",
+      "file": "docs/ui-screenshots/browser-home-smartphone-light.png"
+    },
+    {
+      "name": "browser-finances-smartphone-light",
+      "label": "Finanzen · Plan/Ist, Einnahmen, Ausgaben und Buchungen",
+      "file": "docs/ui-screenshots/browser-finances-smartphone-light.png"
+    },
+    {
+      "name": "browser-booking-form-smartphone-light",
+      "label": "Buchungserfassung · Bestätigung vor Speicherung",
+      "file": "docs/ui-screenshots/browser-booking-form-smartphone-light.png"
+    },
+    {
+      "name": "browser-shared-smartphone-light",
+      "label": "Gemeinsamer Haushalt · synthetischer Vorschaufluss",
+      "file": "docs/ui-screenshots/browser-shared-smartphone-light.png"
+    },
+    {
+      "name": "browser-accounts-smartphone-light",
+      "label": "Konten · private und gemeinsame Planungsstände",
+      "file": "docs/ui-screenshots/browser-accounts-smartphone-light.png"
+    },
+    {
+      "name": "browser-fixed-subscriptions-loans-smartphone-light",
+      "label": "Fixkosten, Abonnements und Kredite",
+      "file": "docs/ui-screenshots/browser-fixed-subscriptions-loans-smartphone-light.png"
+    },
+    {
+      "name": "browser-budgets-smartphone-light",
+      "label": "Budgets und Kategorien",
+      "file": "docs/ui-screenshots/browser-budgets-smartphone-light.png"
+    },
+    {
+      "name": "browser-profile-settings-smartphone-light",
+      "label": "Profil und Einstellungen",
+      "file": "docs/ui-screenshots/browser-profile-settings-smartphone-light.png"
+    },
+    {
+      "name": "browser-documents-smartphone-light",
+      "label": "Belege, Dokumente, Suche und Prüfübersicht",
+      "file": "docs/ui-screenshots/browser-documents-smartphone-light.png"
+    },
+    {
+      "name": "browser-ocr-confirmation-smartphone-light",
+      "label": "OCR-/Belegvorschlag mit ausdrücklicher Prüfung",
+      "file": "docs/ui-screenshots/browser-ocr-confirmation-smartphone-light.png"
+    },
+    {
+      "name": "android-accounts-smartphone",
+      "label": "Android · Konten · synthetische Kontenübersicht",
+      "file": "docs/ui-screenshots/android-accounts-smartphone.png"
+    },
+    {
+      "name": "android-analysis-smartphone",
+      "label": "Android · Analyse · synthetische Ausgabenübersicht",
+      "file": "docs/ui-screenshots/android-analysis-smartphone.png"
+    },
+    {
+      "name": "android-fixed-smartphone",
+      "label": "Android · Fixkosten · synthetische Planung",
+      "file": "docs/ui-screenshots/android-fixed-smartphone.png"
+    },
+    {
+      "name": "android-more-smartphone",
+      "label": "Android · Mehr · weitere Funktionen",
+      "file": "docs/ui-screenshots/android-more-smartphone.png"
+    },
+    {
+      "name": "android-overview-smartphone",
+      "label": "Android · Startseite · synthetische Finanzübersicht",
+      "file": "docs/ui-screenshots/android-overview-smartphone.png"
+    },
+    {
+      "name": "android-planning-smartphone",
+      "label": "Android · Planung & Rechner · synthetischer Ist/Plan-Nachweis",
+      "file": "docs/ui-screenshots/android-planning-smartphone.png"
+    },
+    {
+      "name": "android-shared-household-smartphone",
+      "label": "Android · Gemeinsamer Haushalt · Einladung und Cloud-Testansicht",
+      "file": "docs/ui-screenshots/android-shared-household-smartphone.png"
+    },
+    {
+      "name": "product-app-overview-light",
+      "label": "Tatsächliche App · Browser Desktop · synthetischer Startzustand",
+      "file": "docs/ui-screenshots/product-app-overview-light.png"
+    },
+    {
+      "name": "product-app-mobile-overview-light",
+      "label": "Tatsächliche App · Browser Smartphone · synthetischer Startzustand",
+      "file": "docs/ui-screenshots/product-app-mobile-overview-light.png"
+    },
+    {
+      "name": "product-app-settings-dark-coral",
+      "label": "Tatsächliche App · Browser Desktop · Dunkelmodus und Koralle",
+      "file": "docs/ui-screenshots/product-app-settings-dark-coral.png"
+    },
+    {
+      "name": "product-app-android-overview",
+      "label": "Tatsächliche App · Android AVD · synthetischer Startzustand",
+      "file": "docs/ui-screenshots/product-app-android-overview.png"
+    },
+    {
+      "name": "product-app-settings-dark-violet",
+      "label": "Tatsächliche App · Browser Desktop · Dunkelmodus und Violett",
+      "file": "docs/ui-screenshots/product-app-settings-dark-violet.png"
+    },
+    {
+      "name": "product-app-shared-context-desktop",
+      "label": "Tatsächliche App · Browser Desktop · gemeinsamer Finanzbereich",
+      "file": "docs/ui-screenshots/product-app-shared-context-desktop.png"
+    },
+    {
+      "name": "product-app-home-modules-configured",
+      "label": "Anpassbare Startseite der echten App",
+      "file": "docs/ui-screenshots/product-app-home-modules-configured.png"
+    },
+    {
+      "name": "product-app-android-multimonth-finance",
+      "label": "Echte Android-App · synthetischer Mehrmonats-Finanzhaushalt",
+      "file": "docs/ui-screenshots/product-app-android-multimonth-finance.png"
+    },
+    {
+      "name": "actual-app-android-5554-seeded-finance",
+      "label": "Echte Android-App · AVD 5554 · Mehrmonatsdaten und Finanzkontext",
+      "file": "docs/ui-screenshots/actual-app-android-5554-seeded-finance.png",
+      "platform": "android",
+      "device": "emulator-5554",
+      "fixture": "synthetic-multimonth-household-v1",
+      "mode": "light",
+      "status": "actual-app"
+    },
+    {
+      "name": "actual-app-android-5554-more",
+      "label": "Echte Android-App · AVD 5554 · Mehr und gemeinsame Funktionen",
+      "file": "docs/ui-screenshots/actual-app-android-5554-more.png",
+      "platform": "android",
+      "device": "emulator-5554",
+      "fixture": "synthetic-multimonth-household-v1",
+      "mode": "light",
+      "status": "actual-app"
+    },
+    {
+      "name": "actual-app-android-5556-current",
+      "label": "Echte Android-App · AVD 5556 · zweiter isolierter Testnutzer",
+      "file": "docs/ui-screenshots/actual-app-android-5556-current.png",
+      "platform": "android",
+      "device": "emulator-5556",
+      "fixture": "two-user-loopback-v1",
+      "mode": "light",
+      "status": "actual-app"
+    },
+    {
+      "name": "actual-app-android-5554-debug-synthetic",
+      "label": "Echte Android-App · AVD 5554 · Startseite Mehrmonatsdaten",
+      "file": "docs/ui-screenshots/actual-app-android-5554-debug-synthetic.png",
+      "platform": "android",
+      "device": "emulator-5554",
+      "fixture": "synthetic-multimonth-household-v1",
+      "mode": "light",
+      "status": "actual-app"
+    },
+    {
+      "name": "actual-app-android-5556-debug-synthetic",
+      "label": "Echte Android-App · AVD 5556 · Startseite Mehrmonatsdaten",
+      "file": "docs/ui-screenshots/actual-app-android-5556-debug-synthetic.png",
+      "platform": "android",
+      "device": "emulator-5556",
+      "fixture": "two-user-loopback-v1",
+      "mode": "light",
+      "status": "actual-app"
+    },
+    {
+      "name": "actual-app-android-main-areas-2026-11-30",
+      "label": "Echte Android-App · fünf Hauptbereiche auf zwei AVDs",
+      "file": "docs/ui-screenshots/actual-app-gallery-2026-11-30.html",
+      "platform": "android",
+      "device": "emulator-5554+5556",
+      "fixture": "synthetic-multimonth-household-v1",
+      "mode": "light",
+      "status": "actual-app-gallery"
+    },
+    {
+      "name": "actual-app-android-5554-current-synthetic",
+      "label": "Aktuelle echte Android-App – AVD 5554 – Startseite mit Mehrmonatsdaten",
+      "file": "docs/ui-screenshots/actual-app-android-5554-current-synthetic.png",
+      "platform": "android",
+      "device": "emulator-5554",
+      "fixture": "synthetic-multimonth-household-v1",
+      "mode": "light",
+      "status": "current-working-state"
+    },
+    {
+      "name": "actual-app-android-5554-current-entry",
+      "label": "Aktuelle echte Android-App – AVD 5554 – kompakte Buchungserfassung",
+      "file": "docs/ui-screenshots/actual-app-android-5554-current-entry.png",
+      "platform": "android",
+      "device": "emulator-5554",
+      "fixture": "synthetic-multimonth-household-v1",
+      "mode": "light",
+      "status": "current-working-state"
+    },
+    {
+      "name": "actual-app-android-5554-current-planning",
+      "label": "Aktuelle echte Android-App – AVD 5554 – Planung mit Zusammenfassungen",
+      "file": "docs/ui-screenshots/actual-app-android-5554-current-planning.png",
+      "platform": "android",
+      "device": "emulator-5554",
+      "fixture": "synthetic-multimonth-household-v1",
+      "mode": "light",
+      "status": "current-working-state"
+    },
+    {
+      "name": "actual-app-android-5554-current-synthetic-final",
+      "label": "Aktuelle echte Android-App - AVD 5554 - Mehrmonatsdaten mit Finanzhierarchie",
+      "file": "docs/ui-screenshots/actual-app-android-5554-synthetic-final.png",
+      "platform": "android",
+      "device": "emulator-5554",
+      "fixture": "synthetic-multimonth-household-v1",
+      "mode": "light",
+      "status": "current-working-state"
+    },
+    {
+      "name": "product-app-current-overview-desktop-light",
+      "label": "Aktuelle echte Expo-PWA - Desktop - Startseite mit synthetischem Mehrmonats-Haushalt",
+      "file": "docs/ui-screenshots/product-app-current-overview-desktop-light.png",
+      "platform": "browser",
+      "browser": "Microsoft Edge",
+      "viewport": "1440x1100",
+      "fixture": "synthetic-multimonth-household-v1",
+      "mode": "light",
+      "commit": "c1c5086",
+      "status": "current-actual-app",
+      "sha256": "FC3415CA174F695D65229C484B53583638787107D0EBB69C74138A38560D5F83"
+    },
+    {
+      "name": "product-app-current-overview-mobile-light",
+      "label": "Aktuelle echte Expo-PWA - Smartphone - Startseite mit synthetischem Mehrmonats-Haushalt",
+      "file": "docs/ui-screenshots/product-app-current-overview-mobile-light.png",
+      "platform": "browser",
+      "browser": "Microsoft Edge",
+      "viewport": "390x844",
+      "fixture": "synthetic-multimonth-household-v1",
+      "mode": "light",
+      "commit": "c1c5086",
+      "status": "current-actual-app",
+      "sha256": "E37A7D7FA645BF47B13197527713117E7ABB9F0E35D6E24F73215EE69B21929D"
+    },
+    {
+      "name": "product-app-current-planning-desktop-light",
+      "label": "Aktuelle echte Expo-PWA - Desktop - Planung mit synthetischen Daten",
+      "file": "docs/ui-screenshots/product-app-current-planning-desktop-light.png",
+      "platform": "browser",
+      "browser": "Microsoft Edge",
+      "viewport": "1440x1100",
+      "fixture": "synthetic-multimonth-household-v1",
+      "mode": "light",
+      "commit": "c1c5086",
+      "status": "current-actual-app",
+      "sha256": "0C097AC2EA0B43EB1A904ABDB8EA21DAC7712659409F912DA3D754ED0CE9BD96"
+    },
+    {
+      "name": "product-app-current-more-desktop-light",
+      "label": "Aktuelle echte Expo-PWA - Desktop - Mehr und Einstellungen",
+      "file": "docs/ui-screenshots/product-app-current-more-desktop-light.png",
+      "platform": "browser",
+      "browser": "Microsoft Edge",
+      "viewport": "1440x1100",
+      "fixture": "synthetic-multimonth-household-v1",
+      "mode": "light",
+      "commit": "c1c5086",
+      "status": "current-actual-app",
+      "sha256": "531AFBD11AFBBE6B4438A82689203C8B40B90D7D0DF3EEB33BA5CD7180DA04F5"
+    },
+    {
+      "name": "product-app-current-settings-desktop-dark",
+      "label": "Aktuelle echte Expo-PWA - Desktop - Darstellung im Dunkelmodus",
+      "file": "docs/ui-screenshots/product-app-current-settings-desktop-dark.png",
+      "platform": "browser",
+      "browser": "Microsoft Edge",
+      "viewport": "1440x1100",
+      "fixture": "synthetic-multimonth-household-v1",
+      "mode": "dark",
+      "commit": "c1c5086",
+      "status": "current-actual-app",
+      "sha256": "C766F155A86CDC6C86BF6E8D0D3C9EEA1A2E00D47DEF74724A4E2F8B0B8BFC5C"
+    }
+  ]
+}

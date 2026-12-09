@@ -1,0 +1,64 @@
+{
+  "schema": "haushaltsapp.current-pwa-artifact.v1",
+  "generatedAt": "2026-12-08T16:09:37.176Z",
+  "source": "mobile/dist actual Expo PWA",
+  "commit": "c17d138",
+  "buildVersion": "be259d6e8f1572bf",
+  "allowlistedAssetCount": 9,
+  "runtimeVerified": true,
+  "runtimeVerificationCommand": "node scripts/record-current-pwa-artifact.cjs",
+  "files": [
+    {
+      "file": "_expo/static/js/web/AppEntry-589552c0e92e2df65596fd71cad3c951.js",
+      "bytes": 1082698,
+      "sha256": "7DC58C2AD88224008E111FCDE16471A78415F89442D88131E9FC5FF6CEC7FA48"
+    },
+    {
+      "file": "_expo/static/js/web/worker-7ee0739ebe3cbfd46e92ad54b2c69fd8.js",
+      "bytes": 144692,
+      "sha256": "D52AC54918A5E5D796CAA8EC0CA5B45572AB249F71D087E8B250C8DAE16329D2"
+    },
+    {
+      "file": "apple-touch-icon.png",
+      "bytes": 2888,
+      "sha256": "8DA0F1BB25EA3FAF6A8B33E3DCAC493795A69DBD58ED682E504C8A7406F0EDE2"
+    },
+    {
+      "file": "assets/node_modules/expo-sqlite/web/wa-sqlite/wa-sqlite.5e61fe84c4a4f49e0b1a33661b45c791.wasm",
+      "bytes": 641254,
+      "sha256": "9A317CE271EAC757171183A052866F5553F8E234DDC10C63AF299D8E22B86B1C"
+    },
+    {
+      "file": "icon.svg",
+      "bytes": 488,
+      "sha256": "5206D688F199B5257D36773B45BFC2E4213DBD4AD400525D93E3A3F60CE40237"
+    },
+    {
+      "file": "index.html",
+      "bytes": 1930,
+      "sha256": "C3916EEB1166AB01371477E4CD089DF0EBAE5B570910B70DC0D055EFB92292AE"
+    },
+    {
+      "file": "manifest.webmanifest",
+      "bytes": 586,
+      "sha256": "4BE7466D56A8D1B0F2C6BDBAAD960E8ED7C1BC043ADD3ED99276BC77562BEE73"
+    },
+    {
+      "file": "metadata.json",
+      "bytes": 49,
+      "sha256": "AA5F19CC84D41C0F8C70ECECB2BC82E863227EA1E121632ACA879EB616056991"
+    },
+    {
+      "file": "pwa-bootstrap.js",
+      "bytes": 926,
+      "sha256": "811F510DDD32980BD0976A9B03A6AA603CB13CBA3DC182579090899D07A90254"
+    },
+    {
+      "file": "service-worker.js",
+      "bytes": 1995,
+      "sha256": "9FF5305D70EF76960BDE3D25AF05BC9054DB988423A098F7FF36942D7C364920"
+    }
+  ],
+  "releaseScope": "local synthetic test artifact; no production signing or deployment",
+  "ios": "NOT_RUN: Xcode/Apple device unavailable on Windows"
+}

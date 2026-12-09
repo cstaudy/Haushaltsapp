@@ -1,0 +1,8 @@
+{
+  "name": "haushaltsapp-browser-tools",
+  "private": true,
+  "description": "Isolierter lokaler Browser-Testbereich; keine Produktionsabhängigkeit.",
+  "devDependencies": {
+    "playwright": "1.65.2"
+  }
+}

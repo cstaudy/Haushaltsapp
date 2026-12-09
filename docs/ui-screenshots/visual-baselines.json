@@ -1,0 +1,26 @@
+{
+  "schema": "haushaltsapp.visual-baseline.v1",
+  "source": "actual-product-app-screenshots",
+  "screenshots": [
+    {
+      "file": "docs/ui-screenshots/product-app-overview-light.png",
+      "viewport": "1280x900",
+      "sha256": "8bce6c04c7ce426efb25f24214c464abd5801887d5d0a845bde62374f3150a30"
+    },
+    {
+      "file": "docs/ui-screenshots/product-app-mobile-overview-light.png",
+      "viewport": "390x844",
+      "sha256": "c0c5a47e65f2b269b0e19cea7d1823f42b2d6ae58c28c9946bfc3f2a89cd5705"
+    },
+    {
+      "file": "docs/ui-screenshots/product-app-settings-dark-coral.png",
+      "viewport": "1280x900",
+      "sha256": "3e7612d40ef47f098043c40faf6b20c5fcd8507ff0fdddb8e14fbd079d5ec462"
+    },
+    {
+      "file": "docs/ui-screenshots/product-app-shared-context-desktop.png",
+      "viewport": "1280x900",
+      "sha256": "ae965a40e9eca4f87458e7aa43ae78fc14f1610980c3e4ab559211b43bc406b0"
+    }
+  ]
+}

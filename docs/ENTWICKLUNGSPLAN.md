@@ -194,6 +194,16 @@
 
 ## Qualitätsregeln
 
+## Aktueller autonomer Arbeitsstand 30.11.2026 – Implementierung Arbeitspaket 1
+
+- Die anpassbare Startseite ist in der echten App umgesetzt und speichert Modulreihenfolge sowie Sichtbarkeit getrennt von Finanzdaten.
+- Als Nächstes bleiben die vollständige Finanzbereichsfilterung in allen Unteransichten, die reale Zwei-AVD-UI-Abnahme und die visuelle Nachprüfung aller Module offen.
+
+## Aktueller autonomer Arbeitsstand 30.11.2026 – Finanzkontext
+
+- Die fachliche Kennzahlenbasis ist in `financeContext.mjs` zentralisiert und mit synthetischen Monats-/Intervallfällen regressionsgeprüft.
+- Die nächste unabhängige Restaufgabe ist die vollständige gemeinsame UI-Projektion einschließlich zweier test-only Sessions; die private Android-Mehrmonatsansicht ist bereits praktisch nachgewiesen.
+
 - Geldbeträge als sichere Integer-Centwerte; Buchungen müssen atomar und wiederholbar sein.
 - Keine automatische Bankverbindung behaupten, solange keine verifizierte Integration existiert.
 - Sicherheitsregeln **serverseitig** prüfen, nicht nur in der Benutzeroberfläche.
@@ -1159,3 +1169,569 @@ Code-Review der lokalen, nicht buchenden CSV-Vorschau: Die bisherige Betragsfunk
 **Risiken und Grenzen:** Die Testseite ist keine App-Integration; keine Aussage über Quota, Abbruch, Crash, Wiederanlauf nach Unterbrechung, Multi-Tab, Verschlüsselung oder iPhone-Safari. Der bisherige 51/51-Lauf beruhte auf simulierten IndexedDB-Transaktionen. Keine echten Finanzdaten, kein `main`-Merge oder Render-Deploy.
 
 **Unmittelbar nächster Schritt:** `node --test tests/backup-v4-*.test.cjs` unter Node 22 auf vollständig verifiziertem Checkout ausführen; dann isolierte HTML-Seite im Browser-Testprofil via localhost bedienen, Screenshots/Fehler/Browser-Version dokumentieren und anschließend mit Recovery-V2-Journal und Start-Sperre gegen echte IndexedDB testen. Erst nach weiteren Gate-Prüfungen Phase 1 abschließen.
+## Phase 1.4h - Isolierte Erprobung von @noble/hashes 2.4.0 (2026-11-23)
+
+- In `tests/backup-v4-hash-lab/` wurde ein separater, privater Node-Testpfad mit exakt `@noble/hashes@2.4.0` und reproduzierbarem `package-lock.json` angelegt. Der produktive Binary-Manifest-Pfad bleibt unveraendert.
+- Die Paketmetadaten wurden ueber npm Registry geprueft: MIT, keine Laufzeitabhaengigkeiten, Node >=20.19.0, Registry-Tarball mit dokumentierter Integritaet. `npm audit --omit=dev` meldete 0 bekannte Schwachstellen.
+- Der isolierte inkrementelle SHA-256-Pfad vergleicht `sha256.create().update(...).digest()` bytegenau mit `crypto.subtle.digest('SHA-256', ...)`: 5/5 Tests bestanden. Geprueft wurden leere Daten, Slice-Grenzen, synthetische grosse Blobs, Byteaenderung, Lesefehler, Abbruch und ungueltige Chunks.
+- Die Bibliothek ist noch nicht in das Binary-Manifest integriert. Es gibt keinen Download, keinen Restore und keine Passwortableitung; Argon2id bleibt BLOCKED und PBKDF2 bleibt unaktiviert.
+- Browser-Build-, Expo- und Hermes-Ausfuehrung wurden in dieser Umgebung nicht nachgewiesen. Der Testpfad nutzt Node 24.19.0; ein echter Browser-/Hermes-Test bleibt NOT_RUN.
+- Speicherbefund: Der getestete Lesepfad verwendet 64-KiB-Slices und den inkrementellen Hashzustand; der Test erzwingt, dass `source.arrayBuffer()` nicht aufgerufen wird. Das beweist keine konstante Gesamtspeichernutzung des Exporters, da Manifest-/Exportmodule weiterhin vollstaendige Snapshots halten koennen.
+
+
+## Phase 1.4i - Browsernachweis vor Manifestintegration (2026-11-23)
+
+Die geforderte echte Browserpruefung konnte in dieser Arbeitsumgebung nicht gestartet werden: Es war kein nutzbares Cloud-Desktop-/Browser-Tool verfuegbar und der bisherige lokale Arbeitsordner war nicht vorhanden. Deshalb wurde der bestehende Binary-Manifest-Hashpfad nicht geaendert und @noble/hashes nicht in den Produktionspfad importiert.
+
+Status: Browser-/IndexedDB-Test **NOT_RUN**; Expo-/Hermes-Test weiterhin **NOT_RUN**. Es gab in diesem Arbeitspaket keinen neuen Manifest-, UI-, Download-, Restore-, Mobile- oder Backend-Code. Der letzte isolierte Nachweis bleibt das Phase-1.4h-Labor mit 5/5 PASS; er ersetzt keinen echten Browsernachweis.
+
+Naechste Voraussetzung: vollstaendiger Arbeitscheckout, erreichbare Browserlaufzeit mit bestehender Projektseite und ein reproduzierbarer Test der Bibliotheksladung, Slice-Lesung und bytegleichen Manifest-Hashes. Erst nach diesem Nachweis darf die interne Manifestintegration erneut geprueft werden. production_ready bleibt false; Argon2id bleibt BLOCKED und PBKDF2 unaktiviert.
+
+## Phase 1.4j - Lokale Browserumgebung geprueft (2026-11-23)
+
+Der angegebene VS-Code-Pfad ist nicht erreichbar und enthaelt keinen `.git`-Checkout. Die vorhandene temporaere Arbeitskopie ist ebenfalls kein Git-Checkout. `git` und Playwright sind nicht verfuegbar. Node `v24.19.0` und npm `11.17.0` sind verfuegbar.
+
+Microsoft Edge ist lokal vorhanden: `Microsoft Edge 158.0.4370.33`. Ein isolierter lokaler HTTP-Testserver und eine synthetische Hash-/IndexedDB-Testseite wurden vorbereitet, aber der echte Browserlauf konnte nicht abgeschlossen werden. Der erste headless Start brach vor dem Seitentest mit `GPU process isn't usable` ab. Ein gezielter softwarebasierter/in-process-GPU-Lauf und ein Smoke-Test lieferten innerhalb des Zeitlimits keinen DOM-Abschluss.
+
+Status: Browserhash-/IndexedDB-Test **BLOCKED/NOT_RUN**. Es wurde kein Browser-PASS behauptet. Keine Installation zusaetzlicher Browserpakete, kein Deployment und keine Manifestintegration. Naechste Voraussetzung ist eine interaktiv oder headless nutzbare Edge-/Chromium-Umgebung ohne die lokale GPU-/Prozessinitialisierungsblockade sowie ein vollstaendiger Git-Checkout. `production_ready` bleibt `false`.
+
+## Phase 1.4t - Fail-closed-Konsistenzpruefung vor verschluesselter Rueckgabe (2026-11-23)
+
+- `exportEncryptedBrowser()` verifiziert die tatsaechlich serialisierten Foto- und Dokumentbytes vor der Chunk-Erzeugung erneut gegen das bestehende Binary-Manifest.
+- Abweichende Bytes, Groessen, IDs, Reihenfolgen, Dokumentmetadaten, fehlende Dateien und Lesefehler brechen den Export ohne Container-Rueckgabe ab. Das Backupformat und der sichtbare v3-Pfad bleiben unveraendert.
+- Regressionen: gezielt 38/38 PASS; gesamter lokaler Backup-v4-/Security-/Recovery-Lauf 263/263 PASS, jeweils Exit 0.
+- Speichergrenze: Die zweite Verifikation dekodiert den Payload erneut und baut temporaere Verifikationsgruppen auf. Die Pipeline puffert weiterhin Snapshots, Blobbytes, Base64-JSON und Chunks; `production_ready: false` bleibt bestehen.
+
+## Phase 1.4w - Lokaler SHA-256-ESM-Vendorpfad (2026-11-23)
+
+- `@noble/hashes@2.4.0` wurde fuer den isolierten Browserpfad lokal und unveraendert vendort: `sha2.js`, `_md.js`, `_u64.js`, `utils.js` sowie MIT-Lizenz und `INTEGRITY.json`.
+- Node-Pruefung: 3/3 Vendor-Tests PASS; gesamter Backup-v4-/Security-/Recovery-Lauf: 266/266 PASS. Der lokale HTTP-Server liefert HTML und ESM mit Status 200 und weist einen Traversalpfad mit 404 ab.
+- Der Nutzer bestaetigte den manuellen interaktiven Microsoft-Edge-158-Test der neuen Seite mit 3/3 PASS (WebCrypto, Blob-Slices, manipulierte Bytes). Dies ist ein Nutzer-Nachweis, kein von Codex selbst ausgefuehrter Browserlauf.
+- Der produktive UMD-/Manifest-/Export-/Chunkpfad bleibt unveraendert; Argon2id bleibt BLOCKED, PBKDF2 unaktiviert und `production_ready: false` bestehen.
+
+## Phase 1.4y - Inkrementelle SHA-256-Manifestintegration (2026-11-23)
+
+- Der UMD-Manifestcodec akzeptiert jetzt einen expliziten `hashProvider` mit `hashMode: 'incremental'`. Der Browser-Export weist den Legacy-Puffermodus ab; es gibt dort keinen stillen Rueckfall auf `blob.arrayBuffer()` zur Hashbildung.
+- Der lokale `@noble/hashes@2.4.0`-Provider liest ueber begrenzte `Blob.slice()`-Abschnitte. Identische Daten erzeugen weiterhin dieselbe Manifeststruktur und dieselben SHA-256-Werte.
+- Geprueft: Provider-/Manifest-/Exporttests sowie Abbruch, Lesefehler, Groessenabweichung, Hashgleichheit und Fail-closed-Konsistenz. Gesamtlauf: **271/271 PASS**, Exit-Code 0.
+- Der Nutzer bestaetigte manuell in Microsoft Edge 158 den UMD-Manifestlauf mit explizitem ESM-Provider und WebCrypto-Hashgleichheit: **2/2 PASS**. Dies ist als Nutzer-Nachweis dokumentiert, nicht als Codex-eigener Browserlauf.
+- Vollpufferungen bestehen weiterhin in `wirePayload()`, Base64-/JSON-Aufbau, Chunklisten und der spaeteren Verifikation; `production_ready: false` bleibt bestehen.
+
+## Phase 1.5a - Kanonischer isolierter Payload-Streaming-Serializer (2026-11-23)
+
+- `public-demo/backup-v4-payload-stream-serializer.js` erzeugt den Browser-v4-Payload als begrenzte Async-Byteabschnitte. Der Pfad ist isoliert und nicht mit `backup-v4-browser-export.js` verbunden.
+- Die Bytefolge wurde gegen die bisherige `JSON.stringify()`-/`TextEncoder`-Referenz verglichen. Feldreihenfolge, JSON-Escaping, UTF-8, Base64url, Unicode, mehrere Foto-/Dokumentdateien, Dokumentmetadaten und leere Gruppen sind bytegleich.
+- Die Quelldateien werden ausschließlich über begrenzte `Blob.slice()`-Abschnitte gelesen. Ein vollständiger Quell-`arrayBuffer()`-Aufruf ist im Test verboten und wird nicht verwendet. Der Serializer benötigt einen injizierten SHA-256-Provider und prüft jede Datei gegen das übergebene Binary-Manifest.
+- Fail-closed getestet: geänderte Bytes oder Größen, fehlende/vertauschte Dateien, Metadatenabweichungen, Lesefehler, Abbruch, Größenlimits und leere Binärdateien. Leere Gruppen werden als `files:[]` bytegleich serialisiert; leere Dateien bleiben entsprechend der Manifestregeln abgewiesen.
+- Tests: isoliert **9/9 PASS**; vollständiger verfügbarer Backup-v4-/Security-/Recovery-Lauf einschließlich Serializer **280/280 PASS**, Exit-Code 0. Syntaxprüfungen mit `node --check` bestanden.
+- Speichergrenze: Binärlesungen und Serializer-Ausgaben sind begrenzt; der Testpfad misst maximal 19-Byte-Slices bei synthetischen Testdaten. Für den Bytevergleich materialisiert nur der Testcollector den Gesamtoutput. Statische JSON-Teilbereiche werden weiterhin je Teilbereich durch `JSON.stringify()` erzeugt.
+- Die produktive Chunkpipeline, `wirePayload()`, Base64-/JSON-Aufbau, Chunklisten und Verifikation bleiben unverändert und puffernd. Der Serializer ist daher nicht produktionsintegriert und nicht als vollständige Streamingpipeline freigegeben; `production_ready: false` bleibt bestehen.
+## Phase 1.5b - Isolierter Async-Chunk-Adapter (2026-11-23)
+
+- `public-demo/backup-v4-async-chunk-adapter.js` wandelt eine replaybare Async-Bytequelle in begrenzte v4-Chunks um. Der Adapter ist nicht an Export, Manifest oder UI angeschlossen.
+- Der erste Durchlauf erzeugt Chunkanzahl, Indizes, Größen und SHA-256-Hashes über die bestehende `backup-v4-chunks.js`-Schnittstelle. Der zweite Durchlauf liefert eine frische Async-Quelle und wird vom bestehenden `encryptChunks()` vor AES-GCM gegen das erste Manifest geprüft.
+- Wiederverwendete Iteratoren werden bereits vor der zweiten Verarbeitung fail-closed abgewiesen. Änderungen von Bytes oder Länge, vertauschte/fehlende Quellen, Abbruch und Lesefehler liefern keinen Container.
+- Die bestehende AES-GCM-Funktion erzeugt weiterhin Nonces und AAD unverändert. Identische Eingaben erzeugen dasselbe Chunkmanifest und dieselben AAD-Bindungen; die Nonces bleiben pro Verschlüsselung zufällig.
+- Adaptertests: **8/8 PASS**; vollständiger verfügbarer Backup-v4-/Security-/Recovery-Lauf: **288/288 PASS**, Exit-Code 0. Syntaxprüfungen mit `node --check` bestanden.
+- Speichergrenze: Der Adapter hält nur den aktuellen Klartextchunk und kleine Zusammenführungsdaten. `encrypted[]` sammelt weiterhin alle verschlüsselten Chunks; vollständige Streamingfähigkeit ist daher nicht erreicht. `production_ready: false` bleibt bestehen.
+## Phase 1.5c - Isolierter Streaming-End-to-End-Nachweis (2026-11-23)
+
+- `tests/backup-v4-streaming-e2e.test.cjs` verbindet ausschließlich im Testharness den kanonischen Streaming-Serializer, den Async-Chunk-Adapter, den inkrementellen Manifestprovider, die bestehende AES-GCM-Schicht und `verifyEncryptedBrowser()`.
+- Der Streamingpfad erzeugt seine Bytes ausschließlich über `serializer.serialize(snapshot)` und verarbeitet die Quelle in zwei Durchläufen. Der bisherige vollpuffernde Export wird nur in `fullPayloadBytes()` als Bytevergleichsoracle verwendet.
+- Der synthetische Positivfall umfasst zwei Fotos mit insgesamt 9 MiB und ein Dokument. Payloadbytes und Chunkmanifest sind bytegleich zum bisherigen Export; Fotos, Dokumentbytes und Metadaten stimmen nach bestehender Verifikation überein.
+- Spezifische Negativassertions prüfen Manifestabweichungen, fehlende Payloaddateien, Abbruch, Lesefehler, wiederverwendete Async-Quellen, Chunkmanifestbindung, Ciphertextauthentifizierung und falsche Containerbindung. Kein fehlerhafter Container wird zurückgegeben.
+- E2E-Harness: **4/4 PASS**. Vollständiger verfügbarer Backup-v4-/Security-/Recovery-Lauf einschließlich Harness: **292/292 PASS**, Exit-Code 0. `node --check` bestanden.
+- Speichergrenze: Der Referenzoracle und die Verifikation erzeugen absichtlich vollständige Testpuffer. Im Streamingpfad bleiben `encrypted[]`, Containerassemblierung und die bestehende vollpuffernde Verifikation bestehen. Es wurde keine produktive Streamingintegration vorgenommen; `production_ready: false` bleibt bestehen.
+
+## Phase 1.5d - Kontrollierte Integration des internen verschlüsselten Browser-v4-Exports (2026-11-23)
+
+- `exportEncryptedBrowser()` verwendet jetzt verpflichtend den explizit injizierten `backup-v4-payload-stream-serializer.js` und `backup-v4-async-chunk-adapter.js`. Fehlende oder unvollständige Streamingabhängigkeiten werden fail-closed abgewiesen; der alte vollpuffernde `wirePayload()`-Pfad ist dort nicht mehr erreichbar.
+- `exportBrowser()` erstellt weiterhin den Snapshot und das inkrementelle Binary-Manifest. Der Serializer erzeugt in beiden Durchläufen dieselben kanonischen Payloadbytes aus den Snapshot-Referenzen und prüft Foto-/Dokumentbytes, Größen, IDs, Typen und Dokumentmetadaten jeweils gegen das ursprüngliche Manifest.
+- Der erste Adapterdurchlauf erstellt das Chunkmanifest. Der zweite Durchlauf prüft jeden Chunk vor AES-GCM gegen Index, Größe und SHA-256; bestehende AAD-/Containerbindungen und Nonce-Erzeugung bleiben unverändert. Manipulationen, Quellenänderungen, Abbruch und Lesefehler liefern keinen Container.
+- Nachweis: Browser-Export-Integration **16/16 PASS**, Streaming-E2E **4/4 PASS**, gesamter verfügbarer Backup-v4-/Security-/Recovery-Lauf **292/292 PASS**, jeweils Exit-Code 0; Syntax- und Diffprüfungen bestanden.
+- Die E2E-Referenz ist test-only und nicht Teil des Produktionspfads. Vollständige Puffer bleiben in `encrypted[]`, der Containerassemblierung und `verifyEncryptedBrowser()`; Snapshots, JSON-/Base64-Verifikation und weitere Adapterpuffer bestehen ebenfalls. Daher bleibt `production_ready: false`.
+- Echte Browser-, Expo-, Hermes-, Android- und iOS-Gerätetests wurden in diesem Arbeitspaket nicht ausgeführt und bleiben **NOT_RUN**; Argon2id bleibt **BLOCKED**.
+
+## Phase 1.5e - Manueller Edge-Nachweis des verschlüsselten Browser-v4-Streamingexports (2026-11-23)
+
+- Der isolierte Harness unter `public-demo/tests/backup-v4-encrypted-streaming-manual.html` verwendet den tatsächlich integrierten `exportEncryptedBrowser()`- und den bestehenden `verifyEncryptedBrowser()`-Pfad. Er lädt die UMD-/ESM-Module ausschließlich lokal und verwendet nur synthetische Haushalts-, Foto- und Dokumentdaten.
+- Der Nutzer bestätigte den manuellen Lauf per Screenshot in Microsoft Edge **158 unter Windows**: **10 PASS, 0 FAIL, 1 NOT_RUN**. PASS umfasst den verschlüsselten Export mit bestehender Verifikation sowie neun spezifische Negativfälle für Provider, Quellenänderungen, Lesefehler, Abbruch, Ciphertext und Containerbindung. Der einzige NOT_RUN-Fall betrifft Android-/iOS-Gerätetests. Dies ist ausdrücklich ein Nutzer-Nachweis und kein von Codex ausgeführter Browserlauf.
+- Der lokale HTTP-/MIME-/Traversal-Test bestand: Testseite und lokale `.js`-/`.mjs`-Module 200 mit JavaScript-/HTML-MIME-Typ, Traversal 404. Der vollständige verfügbare Node-Lauf einschließlich Harness bestand mit **295/295 PASS**, Exit-Code 0.
+- Die verbleibenden Speichergrenzen sind unverändert: `encrypted[]`, Containerassemblierung und `verifyEncryptedBrowser()` puffern vollständige Daten; `production_ready: false` bleibt bestehen. Expo-, Hermes- und native Geräteabnahme bleiben **NOT_RUN**, Argon2id bleibt **BLOCKED**.
+
+## Phase 1.5g - Isolierter EncryptedChunkSink-Vertrag (2026-11-23)
+
+- `public-demo/backup-v4-encrypted-chunk-sink.js` definiert einen ausschließlich In-Memory arbeitenden Sink mit `begin`, getrennten `accept`-/`store`-Stufen, `write`, `complete`, `abort`, `cleanup` und `result`. Die Zustände sind `pending`, `complete` und `aborted`; Staging-IDs werden nicht wiederverwendet.
+- Der Sink erzwingt die AES-GCM-Prüfung selbst über das unveränderte `containerCrypto.decrypt()` mit einem nicht exportierbaren AES-256-GCM-Key. Danach werden Plaintext-Größe und SHA-256 gegen das bestehende Chunkmanifest geprüft. Eine beliebige positive Callback-Rückgabe ist nicht mehr ausreichend und wird nicht als Sicherheitsvertrag verwendet.
+- Vor `complete()` ist kein Container über `result()` sichtbar. Fehlende, doppelte, vertauschte oder falsch gebundene Chunks, Nonce-Kollisionen bereits während `accept()` sowie Schreib-/Quota-Fehler, Abbruch und Abschlussfehler führen zu keiner Freigabe. `complete()` assembliert erst nach vollständiger Prüfung über die bestehende Containerstruktur.
+- Sinktests: **13/13 PASS**. Vollständiger verfügbarer Backup-v4-/Security-/Recovery-Lauf einschließlich Sink: **308/308 PASS**, Exit-Code 0. Der In-Memory-Sink beweist keine Speicheroptimierung; ein persistenter Sink benötigt eigene Transaktions-, Cleanup-, Quota- und Recovery-Regeln.
+- Keine IndexedDB-/OPFS-Anbindung und keine produktive Exportintegration. Wiederaufnahme nach Reload ist nicht freigegeben; Speicheroptimierung und native Tests bleiben offen. `production_ready: false`, Argon2id **BLOCKED**.
+
+## Phase 1.5h - Isolierte Zwei-Pass-Sink-Integration (2026-11-23)
+
+- `public-demo/backup-v4-sink-two-pass-integration.js` verbindet ausschließlich isoliert den bestehenden Async-Chunkadapter, `backup-v4-chunks.js` und den EncryptedChunkSink. Der erste Durchlauf erstellt das Chunkmanifest; der zweite Durchlauf validiert jeden Klartextchunk über `encryptChunks()` gegen dieses Manifest, verschlüsselt ihn mit dem unveränderten AES-GCM-Modul und übergibt ihn unmittelbar an `sink.write()`.
+- `encryptChunks()` ist ein Async-Generator: Pro Iteration wird genau ein Klartextchunk geprüft und ein einzelner Ciphertext erzeugt. Der neue aufrufende Pfad baut keine `encrypted[]`-Liste auf. Der Sink authentifiziert jeden Chunk weiterhin selbst, einschließlich AAD-/Manifestbindung, Plaintextgröße, SHA-256 und Nonce-Eindeutigkeit; Nonce-Kollisionen werden auch zwischen `accept()` und `store()` erkannt.
+- Der erfolgreich abgeschlossene synthetische Container wurde mit der bestehenden `verifyEncryptedBrowser()`-Logik geprüft; künstliche Foto-, Dokument- und Metadatenreferenzen blieben korrekt. Negative Integrationstests decken Quellenänderungen, fehlende/vertauschte/manipulierte Chunks, falsche Bindungen, Nonce-Kollisionen, Abbruch und Lesefehler im zweiten Durchlauf, Schreib-/Quota-/Abschlussfehler, Cleanup und Async-Quellenwiederverwendung ab.
+- Syntax- und isolierte Integrationstests: **6/6 PASS**. Vollständiger verfügbarer Backup-v4-/Security-/Recovery-/Hash-Lauf einschließlich neuem Harness: **314/314 PASS**, Exit-Code 0. Die Verifikation lief in Node mit synthetischen Daten; dies ist kein neuer echter Browsertest.
+- Der Aufrufer sammelt kein `encrypted[]`; der In-Memory-Sink und `assemble()` halten weiterhin alle verschlüsselten Chunks, und `verifyEncryptedBrowser()` puffert weiterhin entschlüsselte Nutzdaten. Eine produktive Speicheroptimierung ist nicht nachgewiesen. Keine produktive Sink-Anbindung, keine IndexedDB-/OPFS-/Dateisystemanbindung, keine Wiederaufnahme nach Reload; Browser-, Expo-/Hermes- und native Gerätetests dieses Pakets bleiben **NOT_RUN**, Argon2id bleibt **BLOCKED**, `production_ready: false`.
+
+## 2026-11-25 – Isolierte Neon-Cloud-Storage-V1 übernommen
+
+Das bereitgestellte Paket `haushaltsapp-cloud-v1` wurde kontrolliert in den bestehenden Checkout übernommen. Neu integriert sind der deaktivierte Metadatenadapter unter `backend/cloud-storage/`, die 10 isolierten Adaptertests, die bereits angewandte SQL-Referenzmigration und der synthetische SQL-Sicherheitsnachweis. Die unveränderte Paketkopie bleibt als Prüfkopie erhalten.
+
+Der bestehende SQLite-Backendpfad und die Haushalts-/Finanzlogik wurden nicht ersetzt. Der Adapter verwendet ausschließlich serverseitig aufgelöste Identitäten, transaktionslokales `haushaltsapp.actor_id`, parametrisierte Abfragen und die erzwungene PostgreSQL-RLS-Isolation. Es gibt weiterhin keine HTTP-Routen, S3-Operationen, Downloads, Restore-Funktion oder produktive Aktivierung.
+
+Die Migration `001-metadata.sql` wurde nicht erneut ausgeführt, weil sie laut Paket bereits auf `dev-cloud-storage` angewandt ist. Keine Dateien, echten Finanzdaten oder Zugangsdaten wurden übertragen. Die sichere Upload-Anbindung bleibt offen, bis Byte-/Hash-Verifikation über den tatsächlichen verschlüsselten Objektinhalt, Part-/Manifest-Abschluss, kurzlebige Backend-Berechtigungen und Fehler-/Quota-/Recovery-Tests implementiert und geprüft sind.
+
+## 2026-11-25 – Regression, PostgreSQL-Treiber und lokaler verschlüsselter Storage-Vertrag
+
+- Der lokale Stand wurde vor der Weiterarbeit nach `C:\Users\cstau\AppData\Local\Temp\haushaltsapp-dev-backup-20261125-185759` gesichert. Die unveränderte Paketkopie `haushaltsapp-cloud-v1/` blieb erhalten.
+- Die neun ursprünglichen Regressionfehler wurden behoben: ein zeilenendenabhängiger Dashboard-Test und fehlerhaft doppelt kodierte deutsche Textstellen in Mobile/Savings. Tests wurden nicht entfernt, abgeschwächt oder übersprungen.
+- Die aktuelle 69-Dateien-Suite unter `scripts/` und `tests/` endet mit **595/595 PASS**, **0 FAIL**, **0 SKIPPED**, Exit 0. Die Backend-Suite endet mit **53/53 PASS**; die Cloud-Komponentenprüfungen einschließlich persistentem Adapter mit **26/26 PASS**.
+- Die dokumentierten **771/771** stammen aus einem historischen getrennten Aggregat (Mobile 259 + Backend 27 + Browser/Security/Recovery 485) und sind kein identischer aktueller Collector. Der aktuelle reproduzierbare Collector umfasst 69 Dateien und 595 Tests; Backend wird separat mit 49 Tests gezählt. Die frühere 585-Angabe war ein Zwischenstand eines anderen Umfangs.
+- `pg@8.16.3` wurde exakt gelockt und mit `npm ci --ignore-scripts` installiert. Der Adapter erzwingt für entfernte PostgreSQL-Ziele `rejectUnauthorized: true`, entfernt URL-SSL-Overrides außer `application_name`, erlaubt unverschlüsselte Verbindungen nur lokal außerhalb von Production und bleibt auf `dev-cloud-storage`/`CLOUD_STORAGE_EXPERIMENTAL=1` begrenzt.
+- Der lokale Storage-Vertrag ist standardmäßig deaktiviert. Er verschlüsselt vor Übertragung mit AES-256-GCM, nutzt private Bucket-Zuordnung, eindeutige `v1/<uuid>`-Pfade, serverseitige Identität, unveränderliche Objekte, Byte-/SHA-256-Prüfung, Idempotenz, atomare Backup-Freigabe und autorisierte Restore-Downloads. Es gibt keine öffentlichen URLs und keine automatische Löschung.
+- Ein echter Neon-PostgreSQL-/Object-Storage-Upload wurde **NOT_RUN/BLOCKED**: `DATABASE_URL` und die getrennten Storage-Testbranch-Umgebungsvariablen liegen nicht vor; ein Lauf erfordert außerdem eine separate Freigabe. `001-metadata.sql` und `002-security-test.sql` wurden nicht erneut ausgeführt.
+
+## 2026-11-25 – Abschlussvorbereitung für lokalen Commit und Neon-Test
+
+- Die zuvor beauftragte IndexedDB-Sicherheitskorrektur ist vollständig enthalten: Journal- und Binär-Staging schreiben mit `add()` und schützen bestehende pending-/Staging-IDs vor Überschreiben. Der gezielte Lauf aus 13 Testdateien endete mit **109/109 PASS**.
+- Die Paketkopie enthält vier byteidentische Dateien zur kontrollierten Übernahme (`001-metadata.sql`, `002-security-test.sql`, `boundary.cjs`, `boundary.test.cjs`). Sie bleibt auf ausdrückliche Vorgabe erhalten. Eine zusätzliche bestehende identische `icon.svg`-Kopie ist unabhängig vom Cloud-Paket.
+- `.env.example` enthält ausschließlich Platzhalter. `.env`, `.env.*` und lokale Backend-Varianten bleiben durch `.gitignore` ausgeschlossen; nur `.env.example` ist erlaubt.
+- `runtime-role.sql.example` bereitet eine separate, nicht privilegierte Login-Rolle vor. Kein Datenbank-Owner-Passwort wird im Backend oder Repository verwendet.
+- `scripts/neon-cloud-storage-backup-test.cjs` vorbereitet den vollständigen synthetischen Ablauf: Finanzdaten, verschlüsselte Belege/Dokumente/Backup, private S3-Objekte mit `IfNoneMatch`, Read-back-Hash, atomare lokale Adapterfreigabe, Restore, falscher Schlüssel, Manipulation, unvollständiges Backup und fremde Identität. Standard ist **NOT_RUN**; keine automatische Löschung.
+- Abschlussprüfungen: Gesamtregression **595/595 PASS**, Backend **53/53 PASS**, `npm audit --omit=dev --audit-level=high` **0 vulnerabilities**. Direkte Neon-Uploads bleiben **BLOCKED/NOT_RUN**, bis geschützte Testbranch-Variablen und die Ausführungsfreigabe vorhanden sind.
+
+## 2026-11-25 – Neon-Testbranch freigegeben, Credentials fehlen noch
+
+- `@aws-sdk/client-s3@3.1177.0` ist exakt gelockt; der Sicherheits-Audit meldet 0 Schwachstellen.
+- Gegen den echten Neon-Host wurde mit einem synthetischen Platzhalterpasswort ein schreibfreier TLS-Test ausgeführt: `TLS_PASS_AUTH_REJECTED`. Das belegt die aktive Zertifikats-/Hostnamenprüfung ohne Datenzugriff.
+- Die Login-Rolle `haushaltsapp_cloud_backend` ist ausschließlich Mitglied der NOLOGIN-Runtime-Rolle und besitzt keine Owner-/Superuser-Rechte. `persistent.cjs` nutzt keine Privilegieneskalation.
+- Der End-to-End-Test wird erst nach lokaler Secret-Injektion gestartet. Vor jedem Upload prüft er die erforderlichen Verifikationsrechte; bei fehlendem `UPDATE`/Part-Insert endet er mit **BLOCKED** ohne Owner-Fallback und ohne automatische Löschung.
+## 2026-11-25 - Neon-Korrekturpruefung und Restart-Restore
+
+- Die Capability-Pruefung nutzt `has_column_privilege` fuer alle benoetigten INSERT-Spalten und `has_function_privilege` fuer atomare Statusfunktionen; pauschale Status-UPDATE-Rechte und Owner-Fallback sind ausgeschlossen.
+- Der freigegebene Ablauf nutzt `prepareBackup`, pinned den S3-Client `@aws-sdk/client-s3@3.1177.0` aus `backend/node_modules`, validiert Projekt/Branch/Hosts/Region vor Netzwerkzugriff und verwendet eindeutige Run-IDs.
+- Das verschluesselte synthetische Backup enthaelt Finanzdaten sowie vollstaendige Beleg- und Dokumentbytes. Nach Schliessen des ersten Pools erfolgt Adapter-/Pool-Neuinitialisierung, Restore ueber ein verschluesseltes Schluesselenvelope und bytegenauer Vergleich.
+- Regressionen decken Wiederholung, Pfadkollision, DB-Fehler nach Object-Upload und das bewusste Ausbleiben automatischer Loeschung ab. Die unveraenderte Paketkopie bleibt erhalten.
+- Nachweis: **598/598 PASS** Gesamtregression (70 Dateien), **56/56 PASS** Backend, **29/29 PASS** Cloud-Adapter, **15/15 PASS** gezielte Korrekturtests. Echter Neon-Upload: **BLOCKED/NOT_RUN** wegen fehlender geschuetzter Variablen und noch nicht bestaetigter minimaler Runtime-Rechte. Keine Migration, kein Deployment, kein Push, kein Merge.
+# Neon-Testbranch-Anbindung – Status 26.11.2026
+
+- PASS: Autorisierte Neon-MCP-Sitzung für Projekt `green-rice-05247782` und Branch `dev-cloud-storage` bestätigt; Branch ist `ready`.
+- PASS: Region `aws-eu-central-1`, PostgreSQL 18 und Object Storage aktiviert; alle drei Buckets sind privat.
+- PASS: `haushaltsapp_cloud_backend` ist LOGIN-fähig, nicht SUPERUSER/CREATEROLE/CREATEDB, NOINHERIT und NOBYPASSRLS; Mitgliedschaft nur in `haushaltsapp_cloud_runtime`.
+- PASS: Testbranch-spezifische Minimalrechte für Part-INSERT sowie die atomaren `verify_file`-/`complete_backup`-Funktionen angewandt. Keine DELETE-Rechte, kein Owner-Fallback.
+- PASS: Lokale Backend-Regression `56/56`.
+- BLOCKED: Echter TLS-/S3-Backup-Lauf konnte wegen lokaler Netzwerk-Sandbox und fehlender sicherer Secret-Store-Übergabe nicht außerhalb der Sandbox ausgeführt werden. Keine Secrets gespeichert.
+
+## Secret-Store-Automatisierung – 26.11.2026
+
+- PASS: `scripts/start-neon-cloud-test.ps1` unterstützt Windows Credential Manager mit drei benannten Generic-Credentials und liest diese ohne Dateien oder Kommandoargumente.
+- PASS: `-ValidateOnly` prüft Projektpfad, Git-Branch, Node.js, lokale Abhängigkeiten und PowerShell-Syntax ohne Netzwerkzugriff.
+- BLOCKED: Die einmalige Befüllung des Windows Credential Managers darf nicht durch den Agenten aus MCP-Secretwerten simuliert werden. Dafür ist eine direkte geschützte Eingabe im lokalen Terminal erforderlich.
+
+## Neon CLI und echter Cloud-Lauf – 26.11.2026
+
+- PASS: Offizielle Neon CLI 9.10.0 per Browser-OAuth angemeldet; Profil `DEFAULT` liegt im Windows-Keyring.
+- PASS: CLI-Provisionierung setzt das Passwort von `haushaltsapp_cloud_backend` zurück und verwendet ein vorhandenes gültiges Storage-Credential. Es wurde kein neuer Storage-Schlüssel erzeugt.
+- PASS: S3-Zuordnung korrigiert: `token_id` ist `AWS_ACCESS_KEY_ID`; `s3_secret_access_key` ist `AWS_SECRET_ACCESS_KEY`. `api_token` wird nicht für S3 verwendet.
+- PASS: Echter synthetischer Cloud-Test Exit-Code 0; vier private Objekte, Byte-/SHA-256-Prüfung, Download, Entschlüsselung, Restore und Benutzertrennung erfolgreich.
+- PASS: Vollständige Regression 598/598 in 70 Testdateien. Die vorherigen 586/586 umfassten nur 67 CommonJS-Dateien; drei zusätzliche ESM-Dateien enthielten zusammen 12 Tests.
+
+## Abschluss Cloud-Integration und Backup-Vorbereitung - 26.11.2026
+
+- Der echte Neon-Testbranch-Lauf ist PASS. Vier private Objekte mit insgesamt 581 Bytes sowie der vollständige verschlüsselte Backup-Satz wurden ohne automatische Löschung geprüft.
+- Die SQL-Abschlussfunktion prüft Manifest-Hash, Part-Lücken, Part-Status und Byte-Gesamtsumme atomar; der bestehende `complete`/`pending`-Widerspruch wurde durch Verifikation der beiden Parts behoben.
+- Der standardmäßig deaktivierte Cloud-Backup-Kern ist vorbereitet: vollständiger Snapshot, Upload-Fortschritt, unterbrochene Backups, Intervall-/WLAN-Konfiguration, Speicherverbrauch, verschlüsselter Download sowie Restore-Vorschau und ausdrückliche Bestätigung.
+- Die Wiederherstellung umfasst den Snapshot-Vertrag für Finanzdaten, Konten/Buchungen, Kategorien, Sparziele, Haushalte, Belege, Dokumente, Einstellungen, Outbox und Konflikte. Die erneute Download-/Entschlüsselungsprüfung verhindert die Nutzung eines alten Arbeitsspeicherzustands.
+- Die mobile Schlüsselwiederherstellung ist als passphrasenbasierte, geräteunabhängige AES-GCM-Hülle vorbereitet; Windows Credential Manager wird nicht vorausgesetzt. Mobile und produktive Aktivierung bleiben deaktiviert.
+- `-ValidateOnly` des Windows-PowerShell-Startskripts ist ohne Netzwerk und ohne Zugangsdaten PASS. Es verwendet ausschließlich direkte Neon-Ziele, TLS-Zertifikats-/Hostnamenprüfung und prozessgebundene Geheimnisse.
+- Aktueller Regressionstand: **877/877 PASS**. Android-/iOS-Gerätetests, produktive UI-Aktivierung und Deployment sind NOT_RUN.
+
+## Folgephase: Cloud-Backup-UI und SQL-Integrität - 26.11.2026
+
+- SQL berechnet den Manifest-Hash unabhängig aus den gespeicherten Backup-Parts und sperrt die Backup-Zeile beim atomaren Abschluss. Nach `complete` sind Backup-Satz, Parts und verifizierte Backup-Objekte unveränderlich.
+- Browser- und Mobile-Oberfläche sind hinter standardmäßig deaktivierten Flags vorbereitet: Sofortsicherung, Zeitplan, WLAN-only, Status, Fortschritt, Speicherverbrauch, Sicherungsliste, Schlüssel einrichten/prüfen und Restore-Vorschau.
+- Der vollständige Snapshot deckt zusätzlich Budgets und wiederkehrende Buchungen ab. Restore bleibt an frischen Download, Integritätsprüfung, Vorschau und ausdrückliche Bestätigung gebunden.
+- Neuer Regressionstand: **886/886 PASS**, gezielt **20/20 PASS**, Backend **56/56 PASS**. Mobile-Abhängigkeiten sind im Checkout nicht installiert; native Geräteabnahme ist NOT_RUN.
+## Folgephase: versionierte Neon-Kompatibilität und plattformübergreifender Transport - 26.11.2026
+
+## Abschlussprüfung Controller, Android-UI und Gerätewechsel - 26.11.2026
+
+- **PASS:** Authentifizierter Snapshot-, Upload-, Listen-, Usage-, Recovery- und Restore-Controller ergänzt; UI-Aufrufe in `CloudBackupPanel` nutzen den Bearer-gebundenen Transport.
+- **PASS:** AES-GCM-Implementierung verwendet portable Noble-Krypto mit Expo-Zufallsquelle als Hermes-Fallback. TLS-/Hostnamenprüfung bleibt im Transport unverändert aktiviert.
+- **PASS:** Verschlüsselter synthetischer Android-UI-Lauf mit Upload, Fortschritt, Bytesummen, Schlüsselprüfung, Vorschau und ausdrücklicher Wiederherstellung. Cloud-Feature-Flag war nur im lokalen Testprozess aktiviert.
+- **PASS:** Prozess-/Gerätewechsellogik als frische Controller-Instanz mit leerem lokalem Store, verschlüsselten Bytes und expliziter Schlüsselübergabe getestet.
+- **BLOCKED:** Zweite frische Emulatorinstanz ließ sich nach erfolgreichem Login nicht stabil durch die komplette Recovery-UI bedienen; keine Aussage über einen vollständigen zweiten Geräte-UI-Lauf.
+- **NOT_RUN:** Dokument-/Belegbyte-Restore in der App, solange Expo keinen verifizierbaren Symlink-Status liefert; der Adapter bleibt absichtlich fail-closed. Reale iOS-Ausführung unter Windows bleibt NOT_RUN.
+- **PASS:** **927/927** in drei vollständigen Läufen; gezielte Controller-/Gerätewechseltests **6/6**. `npm audit` **0 vulnerabilities**, Expo Doctor **20/20**, Webexport **PASS**.
+
+- **PASS:** Zwei bestehende vollständige Test-Backups bleiben unverändert als `manifest_version=1` lesbar und bestehen die unabhängige Legacy-Hash-Prüfung. Neue Backups verwenden ausschließlich Version 2; unbekannte Versionen werden abgewiesen.
+- **PASS:** `complete_backup` sperrt die Backup-Zeile, berechnet den Hash je Version aus den registrierten Parts und akzeptiert keine nachträgliche Mutation. Die Triggerfunktion ist tabellenspezifisch, sodass `backup_id` nicht mehr für `file_objects` ausgewertet wird.
+- **PASS:** Echter Neon-End-to-End-Test mit aktueller SQL-Version: direkter TLS-Host, private Storage-Objekte, verschlüsselter Upload/Download, Byte-/SHA-256-Prüfung, Entschlüsselung, Neustart-Restore und Benutzertrennung. Exit-Code 0; keine automatische Löschung.
+- **PASS:** Browser- und Expo-Transport sprechen die authentifizierten Cloud-Routen an; unverschlüsselte Nutzdaten werden nicht akzeptiert. Cloud bleibt standardmäßig deaktiviert.
+- **PASS:** Mobile-Abhängigkeiten installiert; Expo Doctor **18/18 PASS**, Expo-Webexport **PASS** inklusive `expo-sqlite`-WASM-Konfiguration.
+- **PASS:** Gesamtsuite **917/917 PASS**, Backend **71/71 PASS**, Cloud-Transporttests **2/2 PASS**. `adb` 37.0.3 vorhanden.
+- **NOT_RUN:** Echter Android-Gerätetest mangels angeschlossenem Gerät/Emulator. Echter iOS-Test unter Windows mangels Xcode/iOS-Simulator/Apple-Gerät. Keine produktive Aktivierung, kein Deployment, kein Push/Merge.
+- **PASS:** Dauerhafte Freigabe für normale Pushes auf `integration/complete-haushaltsapp-consolidation` ist in `AGENTS.md`, Masterplan und Übergabe festgehalten. Force-Push, `main`, Deployment und Produktivmigration bleiben ausgeschlossen.
+- **PASS:** Expo SDK **58.1.0** und kompatible Expo-Module installiert. Die 13 npm-Warnungen wurden analysiert; `image-size`/`postcss` wurden durch das SDK-Update behoben, `minimatch@11.0.1` beseitigt die verbleibenden Hinweise.
+- **PASS:** `npm audit --omit=dev` meldet **0 vulnerabilities**.
+- **NOT_RUN:** Android-Emulator-/UI-E2E und reale iOS-Ausführung bleiben bis zur verfügbaren Testinstanz offen.
+- **PASS:** Android-Debug-Build und Emulator-Smoke-Test nach Metro-Verbindung erfolgreich. Cloud-UI ist erreichbar und im Default-Build sichtbar deaktiviert; kein Datentransfer.
+- **PASS:** Vollständiger npm-Audit inklusive Entwicklungsabhängigkeiten: 0 vulnerabilities.
+- **PASS:** Gesamtsuite im Wiederholungslauf 917/917 und Backend 71/71.
+
+## Dateisystem- und Emulator-Folgepruefung - 26.11.2026
+
+- **PASS:** `cloudBackupFileSystem.mjs` erzwingt einen privaten kanonisierten Expo-Root, generierte Haushaltsdateinamen sowie PDF/JPG/PNG-Endungen. Traversal, fremde Haushalte und Symlink-Ziele werden vor Lesen und Schreiben verworfen.
+- **PASS:** Snapshot und Restore speichern bzw. pruefen Dateigroesse und SHA-256. Alle Dokumentbytes werden vor SQLite-Aenderungen validiert; nach dem Schreiben erfolgt ein Read-back-Hash. Ein absichtlicher Schreibfehler hinterlaesst keine SQLite-Aenderung.
+- **PASS:** Zieltests fuer Dateibridge und lokalen Adapter **5/5**.
+- **PASS:** Android-Emulator 1: Upload, Usage (**2409 Bytes**), Liste, Vorschau und bestaetigter Restore (**17 synthetische Datensaetze**). Emulator 2 nach `pm clear`: Login, Navigation, Recovery-Key-Einrichtung, Upload, Liste und Usage (**4818 Bytes**) erfolgreich.
+- **BLOCKED:** Der Cross-Device-Restore des ersten Backup-Satzes bleibt bis zur geschuetzten Eingabe des Recovery-Schluessels in Emulator 2 offen. Ein ADB-Kommandoargument oder eine Ausgabe des Schluessels ist aus Sicherheitsgruenden ausgeschlossen; ohne gueltigen lokalen Schluessel verweigert die App den Restore korrekt.
+- **BLOCKED/NOT_RUN:** Aktueller echter Neon-E2E-Lauf. MCP konnte Rolle und vorhandenes branchgebundenes Storage-Credential erneuern; der lokale Credential-Manager-Schreibzugriff wurde in der Codex-Sandbox mit `Access denied` blockiert. Keine geheimen Werte wurden ausgegeben, gespeichert oder committed.
+- **PASS:** `start-neon-cloud-test.ps1 -ValidateOnly` bleibt ohne Netzwerk und Zugangsdaten erfolgreich; TLS- und Hostnamenpruefung sowie direkter Neon-Host bleiben unveraendert.
+- **NOT_RUN:** iOS-Ausfuehrung unter Windows mangels Xcode/iOS-Simulator/Apple-Geraet; kein Deployment, keine produktive Aktivierung und keine produktive Migration.
+- **HISTORISCHER STAND VOR DER FOLGEPRUEFUNG:** Aktivierter Cloud-UI-/Restore-Lauf und reale iOS-Ausfuehrung waren zu diesem Zeitpunkt noch nicht ausgefuehrt.
+
+## 2026-11-27 - Siebenphasen-Abgleich und aktueller Abschlussnachweis
+
+## Korrekturstand 28.11.2026 - direkte Cloud-UI und Abnahmematrix
+
+- **PASS:** Der aktuelle gemeinsame Lauf endet mit **966/966 PASS**. Backend 73/73; die übrigen Tests umfassen Mobile-, Browser-, v4-, PWA- und Sicherheitsverträge.
+- **PASS:** Die Cloud-Benutzeroberfläche wurde im isolierten synthetischen Build mit dem authentifizierten Backend-Transport und dem freigegebenen Neon-Testbranch bedient. Es wurden keine DB- oder S3-Secrets in die App übertragen.
+- **PASS:** Neuer Backup-Satz mit Gesamt-Ciphertext-Hash; ältere vollständige Sätze ohne dieses optionale Feld bleiben über die Legacy-Kompatibilität lesbar.
+- **PASS:** Zwei-AVD-Gerätewechsel: zweiter AVD vor Restore frisch geleert, Recovery-Key nur über dev-only Testkanal, Vorschau plus ausdrückliche Bestätigung, Prozessneustart, zwei Dateien und SHA-256-Bytevergleich PASS.
+- **PASS:** Restore aktualisiert die mobile Anzeige nach Abschluss jetzt über `CloudBackupPanel` → `onRestoreCompleted`.
+- **PASS:** Zentrale Anforderungsbewertung in [ABNAHMEMATRIX-7-PHASEN.md](ABNAHMEMATRIX-7-PHASEN.md). Offene Phasen-3-bis-7-Funktionen sind nicht als abgeschlossen markiert.
+- **NOT_RUN:** manuelle Browserbedienung, reale Geräte/iOS und produktive Aktivierung.
+- **BLOCKED:** keine unabhängige Entwicklungsaufgabe; offene Punkte sind Plattform- oder Produktivfreigabegates.
+- **FAIL:** kein Fehler im aktuellen Lauf.
+
+Die sieben Phasen wurden gegen den aktuellen Checkout, die Tests und die Emulatornachweise abgeglichen. Historische `BLOCKED`-/`NOT_RUN`-Eintraege bleiben als Verlauf erhalten; die folgenden Eintraege sind der aktuelle Stand.
+
+1. **Phase 1 - Browser-Backup und Recovery: PASS fuer automatisierte Vertrags-, Sicherheits- und Regressionstests.** Echte iOS-/Safari-Abnahme bleibt `NOT_RUN`.
+2. **Phase 2 - Lokale Haushaltsapp und Mobile-UI: PASS.** Android-Debug-App, Metro, Navigation, Cloud-Ansicht und Default-off-Verhalten wurden auf zwei AVDs geprueft.
+3. **Phase 3 - Authentifizierung, Haushaltstrennung und Backend: PASS.** Backend-Suite 73/73; produktives HTTPS-/Deployment-Gate bleibt absichtlich offen.
+4. **Phase 4 - Neon/Object Storage: PASS im freigegebenen Testbranch.** Direkter Neon-Host, TLS, SQL-Manifest-Neuberechnung, atomare Statusuebergaenge, Immutability, Upload/Download/Entschluesselung/Restore und Benutzertrennung sind nachgewiesen. Keine Loeschung und keine produktive Migration.
+5. **Phase 5 - Cloud-Transport und UI: PASS im isolierten synthetischen Neon-UI-Test.** Authentifizierter Bearer-Transport, Fortschritt, Liste, Usage, Recovery-Key, Vorschau, ausdrueckliche Bestaetigung und der direkte Neon-Testbranch sind verbunden. DB- und Storage-Secrets bleiben ausserhalb der mobilen App.
+6. **Phase 6 - Geraetewechsel und Dateiwiederherstellung: PASS fuer den synthetischen Android-Nachweis.** Zweiter AVD wurde mit `pm clear` frisch gestartet; 21 Datensaetze, 2 Dateien, Bytegroessen und SHA-256 wurden ohne Zugriff auf den ersten Geraetespeicher wiederhergestellt. Der Test-Key bleibt dev-only und wird nicht in produktive Builds uebernommen.
+7. **Phase 7 - Qualitaet, Dokumentation und Uebergabe: PASS.** 966/966 Gesamtregression, 73/73 Backend, PWA-/Render-Checks, Expo Doctor 20/20 und beide npm-Audits 0 vulnerabilities. AGENTS.md, Status, Entwicklungsplan und Uebergabe sind aktualisiert.
+
+### Verbleibende Freigabegates
+
+- `NOT_RUN`: echte iOS-Ausfuehrung ohne Xcode, iOS-Simulator oder Apple-Geraet.
+- `NOT_RUN`: produktive mobile UI gegen Neon und produktiver Betrieb; der isolierte synthetische UI-Test gegen den Neon-Testbranch ist PASS.
+- `NOT_RUN`: produktive Aktivierung, produktive Migration, Deployment oder Merge nach `main`.
+- **FAIL:** keine neuen Fehler im aktuellen Lauf.
+- **BLOCKED:** keine unabhaengige Entwicklungsaufgabe ist aktuell technisch blockiert; die genannten Gates erfordern ausdrueckliche Produktiv-/Plattformfreigaben.
+
+## 2026-11-28 - Fachliche Folgefunktionen und UX-Vorbereitung
+
+- **PASS:** Die lokale mobile Planungsdomäne deckt wiederkehrende Kosten mit monatlichem, quartalsweisem und jaehrlichem Intervall, zusaetzliche Jahreskosten, Haustierplanung, Zukunftsszenarien, Monatsruecklagen, centgenauen Kostenausgleich und Monats-/Trendzusammenfassungen ab. Die Funktionen sind in `PlanningPanel` erreichbar und standardmaessig lokal; es gibt keinen automatischen Zahlungs- oder Cloud-Schreibpfad.
+- **PASS:** Die mobile Dokumentenansicht besitzt eine lokale Suche und Typfilterung. Die vorhandene Dateibruecke bleibt fail-closed; die Restore-Transaktion stellt bereits geschriebene Dateien bei einem nachfolgenden SQLite-Fehler zurueck.
+- **PASS:** Profile sind als authentifizierter Backend-Endpunkt und als sichere, secretfreie Mobile-UI vorbereitet. Profile bleiben benutzergetrennt; die App uebertraegt kein Passwort und keine Datenbank-/Storage-Secrets.
+- **PASS:** Gezielte neue Tests: Planung 4/4, Dokumentensuche 2/2, Dateirestore-Rollback 4/4 und Profilisolierung 1/1. Vollstaendige aktuell ausgefuehrte Suiten: Root CJS 596/596, Root ESM 12/12, Mobile CJS 20/20, Mobile ESM 261/261, Backend 74/74, zusaetzlicher Cloud-UI-Gate 2/2.
+- **NOT_RUN:** Manuelle Browser-/Android-UI-Abnahme der neuen Planungs-, Profil- und Suchbereiche sowie reale iOS-Abnahme. Der Webexport wurde erneut erfolgreich gebundelt; das ersetzt keinen manuellen Praxistest.
+- **OFFEN:** Vollstaendige Zwei-Nutzer-Offlinesynchronisierung, native OCR-/Speech-to-Text-Anbindung, echte Geraeteabnahme und produktive Betriebs-/Monitoringphase bleiben in der Matrix offen. Die verbindliche spaetere Design-/UX-Phase ist in `docs/DESIGN-UX-PHASE.md` und `docs/SYNTHETIC-UI-SCREENSHOT-MANIFEST.md` vorbereitet.
+## Fortschreibung 28.11.2026 - gemeinsamer Haushalt, native Eingabe und Dokumentintegritaet
+
+- **PASS:** Backend- und Mobile-Pfade fuer private/gemeinsame Haushaltskonten, Sichtbarkeit, Rollen, optimistic concurrency, Eigentumsuebertragung und Austritt sind implementiert und automatisiert mit 77/77 Backendtests geprueft.
+- **PASS:** Zwei AVDs wurden frisch gestartet. Die isolierte Test-UI meldet Testperson 1 als Owner und Testperson 2 als Member desselben synthetischen Haushalts; gemeinsame Konten-/Buchungsansichten und eine gemeinsame synthetische Buchung sind nach Aktualisierung sichtbar.
+- **PASS:** Lokaler Dokumenthash `sha256File` ist in den Import-/Metadatenpfad aufgenommen und mit synthetischen Bytes getestet. Der bestehende Backup-Adapter prueft weiterhin Dateigroesse und Hash vor und nach Restore.
+- **PASS:** Zentraler Regressionstest 975/975; Webexport PASS; Android-Debug-Build PASS; npm-Installationslauf weiterhin 0 vulnerabilities.
+- **PASS:** Expo Doctor 20/20 nach dokumentierter Ausnahme fuer die als New-Architecture-untested markierte, lokal isolierte ML-Kit-OCR-Abhaengigkeit.
+- **PARTIAL/NOT_RUN:** Der vollstaendige Zwei-Nutzer-Offline-/Konflikt-/Loesch-/Rechteentzug-UI-Lauf, praktische Foto-/PDF-Auswahl, reale OCR-Transkription und erfolgreiche deutsche Offline-Spracheingabe sind noch nicht abgenommen. Der Android-Recognizer meldet auf dem AVD ein fehlendes deutsches Offline-Modell.
+- **BLOCKED:** Browser-Realbedienung ist wegen fehlender separater autorisierter Browserinstanz/Playwright-Laufzeit blockiert. iOS-Ausfuehrung bleibt unter Windows ohne Xcode/Apple-Geraet `NOT_RUN`.
+
+## Fortschreibung 29.11.2026 - praktische Browser-/Android-Abnahme
+
+- **PASS:** Die separate Edge-/Playwright-Instanz mit temporärem Profil prüft Browser-Navigation, Konto, Buchung, Fixkosten, Jahresplan, Budget, Sparziel, lokale Datei-Vorschau und Bestätigungsdialog reproduzierbar mit 2/2 Fällen.
+- **PASS:** Der echte Android-Picker importiert synthetische PDF- und PNG-Dateien. Die gespeicherten Dateien sind bytegleich und ihre SHA-256-Prüfsummen stimmen mit den Ausgangsdateien überein. Die native ML-Kit-OCR erkennt einen synthetischen Händler, Betrag und Termin und übernimmt die Werte erst nach Bestätigung.
+- **PARTIAL/NOT_RUN:** Das deutsche Offline-Sprachmodell ist installiert und der On-Device-Recognizer startet; ohne Audioquelle ist die Transkription nicht ausgeführt. Kamerahardware, reale Geräte und iOS bleiben offen.
+- **PASS:** Backend- und Mobile-Audit melden 0 vulnerabilities; Expo Doctor besteht 20/20. `node scripts/run-full-regression.cjs` meldet 976/976 PASS.
+- **PASS:** Der aktuelle direkte Neon-E2E lief nach gezieltem CLI-Refresh der bestehenden Credential und des Rollenpassworts mit Exit-Code 0; TLS, verschlüsselter Upload/Download, Entschlüsselung, Restore und Benutzertrennung sind PASS. Keine automatische Löschung wurde ausgeführt.
+- **Nächster autonomer Schwerpunkt:** Zwei-Nutzer-Offlinesynchronisierung einschließlich konkurrierender UI-Änderungen, Löschsynchronisierung und Rechteentzug fachlich abschließen und danach mit zwei AVDs abnehmen. Die Design-/UX-Phase startet erst nach diesem Gate; bis dahin keine umfassende optische Neugestaltung.
+
+## Autonomer Nachweis 29.11.2026 – Zwei-Nutzer-Abnahme und UX-Vorbereitung
+
+- **PASS:** `scripts/two-user-practical-test.cjs` lief gegen einen frischen, lokalen synthetischen Datenbankprozess mit 11/11 PASS. Abgedeckt sind getrennte Sitzungen, Haushaltsrollen, private/gemeinsame Konten, Freigabe und Entzug, private/gemeinsame Buchungen, Idempotenz, Versionskonflikt, Zahler/Kostenaufteilung, bestätigte Löschsynchronisierung, Eigentumsübertragung, Austritt und erneute Einladung.
+- **PASS:** Zwei Android-AVDs bedienten den test-only Einladungs-/Annahmefluss und die gemeinsame Haushaltsansicht. Der Offline-Queue-/Wiederanlaufpfad wurde mit gestopptem Loopback-Server und anschließendem synthetischem Wiederanlauf tatsächlich bedient; die Buchung wurde einmalig übertragen.
+- **PASS:** `SharedHouseholds` enthält keine nicht definierte Logout-State-Referenz mehr. `SharedFinancePanel` zeigt Mitgliederlabels statt technischer IDs und kann centgenaue Zielanteile lesbar ausgeben.
+- **PASS:** Browser-Praxistest 2/2, Gesamtregression 976/976, npm Audit 0. Die reale UI-Galerie umfasst 22 Aufnahmen; der UX-Bericht dokumentiert alle erfassten Bereiche und offenen Nachweise.
+- **PARTIAL/NOT_RUN:** Die vollständige konkurrierende Zwei-AVD-UI-Sequenz für Konflikt, Löschsynchronisierung, Rechteentzug und Haushaltstrennung ist noch nicht als durchgängige Bedienabnahme durchgeführt. Deutsche Audio-Transkription, Kamerahardware, Dunkelmodus, iOS und reale Geräte bleiben offen.
+
+## Fortschrittsnachtrag 29.11.2026
+
+### Stabile Android-Szenarien und Designprototypen
+
+- **PASS:** Der zentrale Regressionstest meldet 985/985. Die neuen Dateien `scripts/android-ui-scenarios.json`, `scripts/android-ui-scenarios.test.cjs`, `scripts/design-preview.test.cjs` und `scripts/design-preview-interaction.cjs` enthalten keine Geheimnisse oder produktiven Endpunkte.
+- **PASS:** Mobile Kernaktionen haben deterministische `testID`-/Accessibility-IDs. Die vorherige lange AVD-Sequenz wurde in kurze, isolierte Szenarien für Owner, Member, Kontenfreigabe, Konflikt, Offline-Replay, Löschsynchronisierung, Rechteentzug und Trennung aufgeteilt.
+- **PASS:** Die lokale Designvorschau ist interaktiv und gerendert: drei Varianten mit identischer synthetischer Datenbasis, sechs PNG-Nachweise, Hell-/Dunkelmodus und responsive Smartphone-/Desktop-Ansichten.
+- **BLOCKED:** Die vollständige Ausführung aller neuen UI-Szenarien auf zwei frischen AVD-Sitzungen ist noch nicht reproduzierbar abgeschlossen. Der Backend-Vertrag bleibt durch den isolierten 11/11-Lauf abgedeckt; UI und Backend werden nicht vermischt.
+- **NOT_RUN:** iOS/Apple-Hardware, reale Geräte, echte Audioquelle und produktiver Dark Mode. Die optische Umgestaltung der bestehenden App bleibt bis zur gemeinsamen Richtungswahl ausgesetzt.
+
+- **PASS:** `node scripts/run-full-regression.cjs` meldet 979/979. Die drei neuen Planungsfälle für eindeutige Zuordnung, mehrdeutige Beträge und jährliche Zahlungen sind enthalten.
+- **PASS:** `node scripts/run-two-user-isolated-test.cjs` meldet 11/11. Der Wrapper verwendet `DB_PATH=:memory:`, Loopback und eine bereinigte Kindprozessumgebung ohne Cloud-Secrets. Der direkte Test ohne explizite Basis wurde bewusst gesperrt, damit ein laufender AVD-Server keine Altbestände in die Abnahme mischt.
+- **PASS:** Die UI-Galerie wurde auf 27 reale Aufnahmen erweitert; der Design-/UX-Bericht und das Konzept dokumentieren die sichtbaren Probleme und drei mögliche Richtungen.
+- **BLOCKED/NOT_RUN:** UI-Konfliktprüfung, Rechteentzug, Haushaltstrennung, echte Audio-Transkription, Dunkelmodus, iOS und reale Geräte bleiben offen. Die nächste Ausführung muss neue Sitzungen verwenden und die AVD-Datenbasis von der isolierten Backend-Abnahme getrennt halten.
+-
+## Autonomer Fortschrittsnachtrag 30.11.2026
+
+Weitere Umsetzung: Die echten Unterpanels beziehen ihre Darstellung jetzt aus usePanelStyles/useTheme; der gemeinsame Finanzbereich erhält einen klar getrennten Kontext und keine implizite persönliche Verfügbarkeitsdarstellung. Ein visueller Dunkelmodus-Check korrigierte die Lesbarkeit ausgewählter Chips und Bereichsschalter.
+
+Nachtrag: Die echte App ist jetzt im Browser und auf dem vorhandenen Android-AVD bedienbar. Die ThemeProvider-Shell verwendet am Desktop eine Seitenleiste und am Smartphone eine beschriftete Unterleiste; SQLite-WASM/Worker werden exportiert. Der aktuelle Gate-Lauf beträgt **991/991 PASS**. Produktaufnahmen und die offenen Header-/Zwei-AVD-Grenzen sind in `docs/PRAKTISCHE-ABNAHME-2026-11-30.md` festgehalten.
+
+Die freigegebene Designrichtung A+B+C wird in der echten App fortgeführt. Die erste Umsetzung zentralisiert die Shell-Token und die Hauptnavigation, ohne Daten- oder Sicherheitslogik zu ersetzen. Die vorhandenen Eingabe-, Dokument-, OCR-, Sprach-, Haushalts-, Cloud- und Planungsflüsse bleiben in ihren echten Panels.
+
+Aktueller Gate: `node scripts/run-full-regression.cjs` **988/988 PASS**; Expo-Webexport PASS; `npm.cmd --prefix mobile audit --omit=dev --audit-level=high` **0 vulnerabilities**. Browser-Produktlauf ist wegen Web-SQLite-Initialisierung NOT_RUN/BLOCKED, ADB/Android wegen nicht startendem Dienst NOT_RUN und iOS unter Windows NOT_RUN. Nächster Schwerpunkt ist die wiederverwendbare Komponentenübertragung in die Unterpanels plus belastbare Produkt-Screenshots.
+## Autonomer Fortschrittsnachtrag 30.11.2026 - aktuelle Fach- und Geräteprüfung
+
+- **PASS:** Der aktuelle Gate-Lauf beträgt **1000/1000 PASS**; Webexport, npm-Audit (0 vulnerabilities), Secret-Scan, Manifest-JSON und Diff-Prüfung sind PASS.
+- **PASS:** `financeContext.mjs` trennt Kontostand, verfügbares Kontogeld, offene fällige Zahlungen, geplante Rücklagen und monatsbezogenen Überschuss. Der bestehende Plan-/Ist-Abgleich verhindert Doppelabzüge.
+- **PASS:** Persönliche Startseitenprofile sind benutzerbezogen gespeichert und in SQLite-/Backup-Pfaden berücksichtigt.
+- **PASS:** Der echte synthetische Mehrmonats-Haushalt ist auf Android sichtbar; beide vorhandenen AVDs sind als `device` verbunden. Der System-UI-Zustand des zweiten AVDs wurde ohne Datenlöschung behoben.
+- **OFFEN:** Vollständige native Zwei-AVD-Sequenzen, iOS, produktiver Browser-Header-Nachweis sowie die noch ausstehenden professionellen SVG-Symbole/Diagramm- und Schnellaktionsausbaustufen.
+
+## Autonomer Fortschrittsnachtrag 30.11.2026 – nächste überprüfbare Schritte
+
+- Finanzkontext, Fälligkeitsanker, Rücklagen-/Verfügbarkeitskennzahlen und Scope-Schutz sind implementiert und fachlich regressionsgeprüft.
+- Die echte Android-App ist mit synthetischen Mehrmonatsdaten abgenommen; die Galerie dokumentiert die sichtbaren Produktansichten statt einer reinen Designvorschau.
+- Als nächste unabhängige Aufgaben verbleiben die vollständige native Zwei-AVD-UI-Sequenz, die Erweiterung der realen Galerie auf weitere Unterbereiche sowie die explizite Browser-Header-/WASM-Produktprüfung. Nicht verfügbare iOS-Prüfungen bleiben NOT_RUN.
+- Jeder weitere geprüfte Stand muss weiterhin Regression, Secret-Scan, diff-check und die Sicherheitsgrenzen erfüllen; `main`, Deployment, produktive Aktivierung und automatische Löschung bleiben ausgeschlossen.
+
+### Fortschrittsnachtrag 30.11.2026 – fachliche Korrektur und Gerätegalerie
+
+- **PASS:** `node scripts/run-full-regression.cjs` **1002/1002**, gezielte Fachtests **17/17**, Webexport, Browser **2/2**, Audit **0 vulnerabilities**, Secret-Scan und Diff-Check.
+- **PASS:** Rücklagen werden nach offen/fällig und zukünftigen Reserven getrennt; bezahlte fällige Kosten führen nicht mehr zu einem Abzug aus späteren Rücklagen. Tatsächliche `first_due_on`-Anker sind in Datenbank und Backup abgebildet.
+- **PASS:** Beide AVDs zeigen die echte App mit synthetischem Haushalt. Die geprüfte Galerie wurde auf die fünf Hauptbereiche beider Geräte erweitert.
+- **OFFEN:** Die fünf langen Zwei-AVD-UI-Szenarien bleiben unabhängig vom erfolgreichen Backend-Vertrag offen; iOS und reale Geräte sind unter Windows nicht ausführbar.
+## Phase 1.5m - Abschlusspruefung des isolierten IndexedDB-Sinks (2026-11-30)
+
+- **PASS:** Die fuenf Sink-/Harness-Dateien wurden erneut statisch und sicherheitsorientiert geprueft. Die Implementierung ist bereits in `f4953589e959b414fe0d32bc8e6b26265790a3f0` enthalten; produktive App-, Restore- und Recovery-Module blieben unveraendert.
+- **PASS:** Der Sink verwendet ausschliesslich `haushaltsapp-demo-encrypted-export-staging-v1` mit den Stores `sessions` und `chunks`. Bekannte produktive App-/Recovery-Datenbanknamen werden abgewiesen; der manuelle Edge-Harness akzeptiert nur `haushaltsapp-phase1-idb-sink-edge-v1-` und loescht nur diese synthetische Testdatenbank.
+- **PASS:** Web Locks serialisieren jede Session fail-closed. Persistiert werden nur Ciphertext und notwendige Integritaetsmetadaten; der nicht exportierbare AES-256-GCM-Key und Klartext werden nicht persistiert. Entschluesselter Klartext wird nur zur Authentifizierung im Speicher verwendet und danach best-effort genullt.
+- **PASS:** Unique-Nonce-Index, AAD-/Manifestbindung, Plaintextgroesse, SHA-256, Transaktionsabbruch, Revisionspruefung und vollstaendige Chunkmenge verhindern eine Freigabe bei Duplikaten, Manipulation, Quota-/Schreibfehlern oder unvollstaendiger Session. `result()` bleibt bis `complete()` gesperrt.
+- **PASS:** Reload-, getrennte Session-, Cleanup- und Fehlerpfade sind durch den gezielten Lauf abgedeckt. Eine pending Session bleibt nach Reload unveroeffentlicht; Cleanup ist auf die eigene Session begrenzt und wiederholbar.
+- **PASS:** Historischer Phase-1.5m-Wert: Node **332/332 PASS**, erneut ausgefuehrt. Aktueller Collector: Root CJS **612/612**, Root ESM **12/12**, Mobile CJS **20/20**, Mobile ESM **286/286**, Backend **77/77**, insgesamt **1007/1007 PASS**. Gezielter Sink-/Harness-Lauf: **18/18 PASS**; Syntaxpruefungen und `git diff --check` PASS.
+- **PASS (Nutzer-Nachweis):** Microsoft Edge manuell **13 PASS, 0 FAIL, 1 NOT_RUN**. Der NOT_RUN-Fall betrifft die Quota-/Transaktionssimulation im Browser; diese ist nur im Node-Fake abgedeckt.
+- **NOT_RUN:** Echte Browserabsturz-, Quota- und Mehrtab-Fehlersimulationen sind nicht nachgewiesen. Expo-, Hermes-, Android- und iOS-Tests wurden in diesem Arbeitspaket nicht ausgefuehrt. Eine produktive Speicheroptimierung ist nicht nachgewiesen.
+- **BLOCKED:** Argon2id bleibt BLOCKED; Produktionsfreigabe: **nein**. Keine produktive Exportintegration, neue Dependency, Mobile-/Backend-Aenderung, Migration, Deployment oder Merge nach `main`. PR #43 bleibt Draft.
+- **Empfohlene kleinste Folgephase:** ein separat isolierter Browser-Fehlerharness fuer echte Transaktions-/Quota-/Mehrtab-Simulationen und dokumentierte Crash-Wiederaufnahme, weiterhin ohne Produktivintegration oder Format-/Kryptoaenderung.
+
+## Autonomer Fortschrittsnachtrag 30.11.2026 – iPhone-Kompatibilität und echte Haushaltsapp-PWA
+
+- **PASS:** Die bestehende Expo-/React-Native-Codebasis erzeugt mit `npm.cmd --prefix mobile run pwa:build` einen installierbaren Webexport in `mobile/dist`. Der Export enthält Manifest, Service Worker, Safari-Home-Screen-Metadaten, Safe-Area-Viewport, professionelles SVG-/PNG-Symbol und die reale App-Oberfläche; es wurde keine vereinfachte Parallel-Demo erzeugt.
+- **PASS:** Offline-Shell, versionierter Cache und Netzwerk-Fallback sind auf statische App-Ressourcen begrenzt. API-, Session- und Backup-Anfragen werden nicht vom Service Worker gecacht. `navigator.storage.persisted()`/`persist()` wird nur best effort angefragt; eine Safari-Quota-Garantie wird nicht behauptet.
+- **PASS:** Der vorhandene Dokumentimport unterstützt im Web zusätzlich Safari-kompatible `<input type=file>`-/Kamera-Auswahl. Die Blob-Datei wird in einem eigenen IndexedDB-Dateispeicher abgelegt, mit Dateiname/Größe validiert und beim Öffnen erst als Object-URL erzeugt. Datenbankzeilen und Blob-Transaktionen bleiben getrennt; Cleanup entfernt nur die eigene Datei.
+- **PASS:** Web-SQLite-WASM und Worker werden weiterhin aus Expo exportiert. Für den späteren HTTPS-Host sind COOP `same-origin` und COEP `credentialless`/`require-corp` erforderlich; der Export selbst ersetzt keine Header-Konfiguration. SQLite-Daten und Dokumente bleiben origin-gebunden.
+- **PASS:** Native iOS-Konfiguration ist für einen späteren TestFlight-Schritt vorbereitet: Bundle-ID `app.haushalt.planer.iphone.test`, Build `1`, App-Symbol sowie Kamera-, Fotomediathek- und Mikrofon-Hinweise. Es wurde kein iOS-Build signiert, hochgeladen oder veröffentlicht.
+- **PASS:** Web-PWA-, Service-Worker-, IndexedDB-Dateispeicher- und iOS-Konfigurationsprüfungen bestehen; Syntax und Expo-Webexport bestehen. Der Web-Pfad speichert keine CryptoKeys oder Session-Secrets in der PWA-Shell. Der Web-Dokumentenspeicher ist bewusst kein Ersatz für verschlüsselte Backup-Payloads.
+- **PASS:** Final erneut ausgeführt: `node scripts/run-full-regression.cjs` **1008/1008 PASS** (Root CJS 613/613, Root ESM 12/12, Mobile CJS 20/20, Mobile ESM 286/286, Backend 77/77); `node scripts/check-pwa.cjs`, gezielter PWA-Test **1/1**, Expo-Webexport, `git diff --check`, Secret-Pattern-Scan und `npm audit --omit=dev --audit-level=high` (**0 vulnerabilities**) bestehen.
+- **NOT_RUN:** Safari auf einem echten iPhone, Home-Screen-Installation, Neustart-/Offline-/Persistenzprüfung, Kamera-/PDF-Auswahl, SQLite-WASM mit echten Safari-Headern, Browserabsturz, Quota und Mehrtab unter Safari. Diese Nachweise benötigen ein iPhone und einen autorisierten HTTPS-Host.
+- **OFFEN:** Web-Datenbankverschlüsselung, produktiver verschlüsselter PWA-Backup-Export, Safari-spezifische Recovery-/Migrationstests, lokale OCR-/Spracheingabe-Alternativen und der vollständige Android↔iPhone-Sync bleiben separate Abnahmestufen. Die PWA darf deshalb nicht als Produktionsfreigabe gelten.
+- **BLOCKED:** Argon2id bleibt BLOCKED; Cloud-Default, Deployment, öffentliche Freigabe und echte Finanzdaten bleiben ausgeschlossen.
+
+### Verbindliche iPhone-/PWA-Grenzen
+
+## Autonomer Fortschrittsnachtrag 30.11.2026 - iPhone-Testhost und Firewall
+
+- **PASS:** Der lokale HTTPS-Testhost laeuft weiterhin auf `10.0.0.169:8443`. Die aktuelle strikte TLS-Pruefung liefert fuer `__healthz`, Startseite, Service Worker, Expo-Worker und den tatsaechlich exportierten `expo-sqlite`-WASM-Pfad HTTP 200.
+- **PASS:** Zertifikat `CN=10.0.0.169`, Fingerprint `D4D9FD26DA22A63F6897F3D291DBDC02387F5ECE`, gueltig `01.12.2026 00:13:12` bis `30.11.2028 00:13:12`. Keine Zertifikatspruefung wurde umgangen.
+- **PASS:** Eine UAC-bestaetigte Windows-Firewallregel erlaubt ausschliesslich eingehenden TCP-Port 8443 vom privaten Netz `10.0.0.0/24` zur lokalen Adresse `10.0.0.169`, nur fuer `C:\Program Files\nodejs\node.exe` und nur im Profil `Private`. Keine globale Deaktivierung und kein Portforwarding.
+- **PASS:** Der Desktop-Ordner `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test` enthaelt Zertifikat, QR-Code, URL, APK und Installationsanleitung; kein privater Schluessel und kein PFX.
+- **NOT_RUN:** Safari-Aufruf auf einem echten iPhone, Zertifikatsaktivierung, Home-Screen-Installation, Standalone-Start, synthetische Buchung, Neustart-Persistenz, Offline-Start, Dokumentimport sowie Hell-/Dunkelmodus auf iOS. Der Edge-Produktnachweis ist kein iPhone-Nachweis.
+- **OFFEN:** Echte Browserabsturz-, Quota- und Mehrtabtests, produktive Web-Datenbankverschluesselung, vollstaendig verschluesselter PWA-Backup-/Recovery-Export, Android-APK-Update auf einem Geraet und Android<->iPhone-Sync bleiben offen. Argon2id bleibt **BLOCKED**; Produktionsfreigabe bleibt **nein**.
+
+## Autonomer Fortschrittsnachtrag 30.11.2026 - lokaler HTTPS-PWA-Host und SQLite-WASM
+
+- **PASS:** `npm.cmd --prefix mobile run pwa:build` erzeugt die echte PWA aus der gemeinsamen Expo-/React-Native-Codebasis. Build-Version `2cee95e4d1743f79`; 9 Shell-/Bundle-Assets werden explizit allowlisted. Die WASM-URL wird buildabhaengig absolut in der Bootstrap-Konfiguration gesetzt.
+- **PASS:** Der Service Worker loescht nur eigene `haushaltsplaner-pwa-*`-Caches, verwendet die buildabhaengige Version und cached nur die explizite Asset-Allowlist. Finanz-, Session-, API- und Backup-Anfragen bleiben ausserhalb des Caches.
+- **PASS:** Der lokale HTTPS-Testhost `scripts/start-pwa-test-host.cjs` bindet an `10.0.0.169`, nutzt eine rekursive explizite Allowlist, setzt COOP `same-origin`, COEP `credentialless`, CORP `same-origin`, `Permissions-Policy` und `nosniff`. Der kanonische Host ist `https://10.0.0.169:8443/`; QR und Zertifikat liegen ausserhalb des Git-Checkouts.
+- **PASS:** Strikte Node-TLS-Pruefung ohne `rejectUnauthorized`-Umgehung: HTTP 200, COOP/COEP/CORP korrekt, `assetCount=10`. Eine Windows-Firewallregel wurde wegen fehlender administrativer Berechtigung nicht automatisch gesetzt; keine oeffentliche Erreichbarkeit wurde hergestellt.
+- **PASS:** Edge-Produktnachweis auf dem lokalen HTTPS-Host: Die echte Startseite wurde nach SQLite-WASM-/Worker-Initialisierung angezeigt. Die vorherige `Invalid URL`-Fehlermeldung wurde auf die einstufige Host-Allowlist fuer den verschachtelten WASM-Pfad zurueckgefuehrt und behoben.
+- **PASS:** Syntaxpruefungen, `scripts/check-pwa.cjs`, gezielter PWA-Test **1/1**, `git diff --check` und `node scripts/run-full-regression.cjs` **1008/1008 PASS**. Keine Dependency-, AES-GCM-, SHA-256-, AAD-, Nonce- oder Backupformat-Aenderung.
+- **NOT_RUN:** Echtes iPhone-Safari, Zertifikatsinstallation auf dem iPhone, Home-Screen-Installation, Safari-Offline-/Reload-/Persistenz-/Quota-/Crash-/Mehrtabtests, Browser-Quota-/Transaktionssimulation und Kamera-/Dokumentimport auf iOS. Der Edge-Nachweis ist kein iPhone-Nachweis.
+- **OFFEN:** Web-Datenbankverschluesselung, vollstaendig verschluesselter PWA-Backup-/Recovery-Export, produktive Speicheroptimierung und Android<->iPhone-Synchronisierung sind nicht nachgewiesen. Argon2id bleibt **BLOCKED**; Produktionsfreigabe bleibt **nein**.
+
+Safari unterstützt Web App Manifest/Service Worker und Web Locks; trotzdem muss der Mehrtab- und Worker-Fall für jede kritische Recovery-Operation empirisch auf der Ziel-Safari-Version geprüft werden. Der aktuelle isolierte IndexedDB-Sink bleibt bei fehlenden Locks fail-closed. IndexedDB-Transaktionen werden atomar und kurz gehalten; Versionwechsel müssen offene App-Tabs zum Reload auffordern. Best-effort-Speicher kann unter Quota-/Speicherdruck evicted werden, daher bleiben verschlüsselte Backups und Recovery für die spätere Abnahme zwingend.
+
+Die kleinste nächste iPhone-Stufe ist ein autorisierter HTTPS-Host mit COOP/COEP, danach ein einzelner synthetischer Safari-Test auf einem iPhone: Installation, SQLite-Start, Buchung, Dokumentimport, Reload, Offline-Neustart und Export-/Recovery-Fehlerpfad. Erst danach folgt die native iOS-/TestFlight-Abnahme.
+
+## Qualitäts- und Verständlichkeitsprüfung 01.12.2026
+
+- **PASS:** Die tatsächliche Expo-/React-Native-App wurde auf dem vorhandenen Android-AVD und als lokale PWA mit synthetischem Datenpfad geprüft. Die fünf Hauptbereiche `Start`, `Finanzen`, `Erfassen`, `Planung` und `Mehr` bleiben unverändert erhalten.
+- **PASS:** Die allgemeine Finanzkopfzeile wird in `Mehr` und `Darstellung` nicht mehr doppelt wiederholt. Dadurch bleiben zusätzliche Werkzeuge und Einstellungen auf kleinen Displays übersichtlicher; Finanzkontext und Bereichsschalter bleiben in den fachlichen Bereichen sichtbar.
+- **PASS:** Sichtbare Profiltexte und der Hinweis zur nicht verfügbaren Bankanbindung verwenden verständliche Alltagssprache. Technische Begriffe werden dort nicht als normale Benutzerbeschriftung verwendet.
+- **PASS:** `ensureSyntheticMultiMonthHousehold()` vervollständigt einen zuvor leer angelegten synthetischen Haushalt einmalig, ohne vorhandene Konten, Buchungen oder Benutzerdaten zu löschen oder zu überschreiben.
+- **PASS:** Die PWA wurde erneut mit `npm.cmd --prefix mobile run pwa:build` gebaut. Build-Version: `ccf5f431b6a118dc`; SQLite-WASM/Worker, Manifest, Safe-Area-Metadaten und der buildabhängig versionierte Service Worker sind enthalten.
+- **PASS:** `node scripts/actual-pwa.test.cjs`, `node scripts/check-pwa.cjs`, Syntaxprüfungen, `git diff --check` und der lokale Android-Debug-Kompilierungslauf bestanden. Der Debug-Lauf diente nur der Quellvalidierung und erzeugte keinen Ersatz für die geschützte Release-Signatur.
+- **PASS:** Der vollständige Regressionstest wurde erneut ausgeführt: Root CJS **613/613**, Root ESM **12/12**, Mobile CJS **20/20**, Mobile ESM **286/286**, Backend **77/77**; insgesamt **1008/1008 PASS**.
+- **PASS:** Hell-, Dunkel- und Systemmodus sowie die lokale PWA-Darstellungseinstellung wurden visuell geprüft. Die aktuelle Galerie ist `docs/ui-screenshots/qualitaetspruefung-2026-12-01.html`.
+- **BLOCKED:** Die bestehende geschützte Release-Keystore-Übergabe ist in dieser Prozessumgebung nicht verfügbar. Deshalb wurde die vorhandene signierte APK nicht überschrieben; ein Debug-APK wurde nicht als Smartphone-Testversion ausgegeben.
+- **NOT_RUN:** Echtes Android-Smartphone, echtes iPhone/Safari, Home-Screen-Installation, Safari-Offline-/Reload-/Quota-/Crash-/Mehrtabtests, produktive verschlüsselte Web-Datenbank, produktive Backup-/Recovery-Optimierung, Android↔iPhone-Sync und Argon2id (BLOCKED). Produktionsfreigabe bleibt **nein**.
+
+## Aktueller autonomer Abgleich 03.12.2026
+
+Der aktuelle Checkout wird gegen die verbindliche Matrix bewertet; ältere
+Zwischenstände bleiben unverändert als Verlauf erhalten.
+
+- **GATE:** `node scripts/run-full-regression.cjs` **1072/1072 PASS**.
+- **PWA:** Build-Version `d4953c1f1e6eebda`; Galerie 52/52, 23 Routen,
+  Accessibility 573 Controls/0 unbenannt/0 Fokusfehler, Update 3/3 und
+  Browser-Speicher 4/4. Die Reports sind unter `docs/ui-screenshots/`
+  versioniert.
+- **ANDROID:** Der isolierte Native-Zwei-AVD-Lauf besteht mit 8/8 PASS und
+  ausschließlich synthetischen Loopback-Szenarien. Das ist kein iOS- oder
+  Produktionsnachweis.
+- **UX:** Lokale Planung wird als „Lokaler Planungsentwurf“ bezeichnet und
+  nicht mit der serverseitigen „Gemeinsamen Planung“ gleichgesetzt.
+- **NÄCHSTE EIGENSTÄNDIGE PRÜFUNG:** Bei Verfügbarkeit eines autorisierten
+  Apple-Geräts bzw. der geschützten Release-Signatur die offenen Plattform-
+  und Update-Nachweise ausführen. Bis dahin bleiben sie ehrlich `NOT_RUN`/
+  `BLOCKED`; keine Produktivaktivierung, Migration oder Veröffentlichung.
+
+## Aktueller autonomer Nachtrag 04.12.2026
+
+- **FIX:** Die gemeinsame Konfliktansicht zeigt verständliche Betrags-,
+  Datums-, Beschreibungs- und Kategorie-Zusammenfassungen statt interner
+  Queue-Metadaten oder roher JSON-Ausgaben. Der Bearbeiten-Speichern-Schritt
+  nutzt einen expliziten stabilen nativen Selector.
+- **VERIFIKATION:** Commit `ca2ca9a`; zentrale Regression **1074/1074 PASS**,
+  Android-/Mobile-Harness- und Strukturtests **32/32 PASS**. PWA-Export,
+  Galerie **52/52**, Accessibility 573/0/0 und die PWA-Update-/Speicherläufe
+  **3/3** bzw. **4/4** sind auf den Commit gebunden. Android-Debug-Build PASS
+  über einen temporären kurzen Windows-Pfad.
+- **AKTUELL OFFEN/BLOCKED:** Der post-fix native Konfliktlauf startete mit
+  beiden AVDs, wurde aber wegen Android-System-/Launcher-ANR auf beiden
+  Geräten als **1/1 BLOCKED, 0 UI-Schritte** beendet. Der letzte vollständige
+  flag-korrekte Lauf vor dem Harness-Fix war **7/8 PASS, 1 NOT_RUN**. Der
+  Status bleibt daher offen und wird nicht als 8/8 bewertet.
+- **GRENZEN:** iOS/Apple-Toolchain, echte Geräte, manuelle Screenreader-,
+  Kamera- und Audioabnahme bleiben `NOT_RUN`; Deployment, Produktivmigration,
+  Cloud-Default und `main` bleiben ausgeschlossen.
+
+## Aktueller Recovery-/Harness-Nachtrag 04.12.2026
+
+- Beide AVDs wurden ohne Wipe oder `pm clear` von den zuvor beobachteten
+  System-UI-/Launcher-ANR erholt; beide meldeten anschliessend `device` ohne
+  sichtbaren ANR.
+- Der Native-Runner setzt die Scrollposition vor dem Speichern reproduzierbar
+  zurueck; der isolierte Orchestrator behandelt den ADB-Ready-String korrekt.
+- Der erneute Konfliktversuch blieb **NOT_RUN**, weil nach synthetischer
+  Eingabe am zweiten AVD kein stabil sichtbarer Speichern-Selector bzw. keine
+  frische synthetische Sitzung vorlag. Der Nachweis bleibt offen und wird
+  nicht als 8/8 bewertet.
+
+## Aktueller Native-Konflikt-Nachweis 04.12.2026
+
+- Der isolierte Lauf fuer `concurrent-conflict` besteht mit **1/1 PASS**,
+  **0 FAIL**, **0 NOT_RUN** auf beiden AVDs.
+- Das frische loopback-only In-Memory-Backend und alle sichtbaren Schritte von
+  Anmeldung ueber konkurrierende Edits bis Konfliktdialog und Serververgleich
+  wurden beobachtet. Der vollstaendige 8-Szenarien-Lauf bleibt offen.
+
+## Massgeblicher aktueller Nachtrag 08.12.2026 - Galerie und PWA-Accessibility
+
+- **PASS:** Die echte Expo-PWA wurde nach dem Planungs-Update erneut exportiert;
+  Build-Version `4b03bac2236ada78`.
+- **PASS:** Die commitgebundene Produktgalerie `current-complete-product-gallery-2026-12-08`
+  wurde mit Commit `e3fa797`, der synthetischen Fixture
+  `synthetic-multimonth-household-v1` und Microsoft Edge neu aufgenommen:
+  **52/52 PASS**, 0 Dialoge und 0 Browser-/JavaScriptfehler.
+- **PASS:** Der Accessibility-Bericht prueft dieselben 23 Routen bei
+  `390x844`: **614 Controls**, 0 unbenannte Controls, 0 Fokusfehler und 0
+  Browserfehler. iOS bleibt korrekt `NOT_RUN`.
+- **NACHWEIS:** Galerie, Hashes und Audit liegen unter
+  `docs/ui-screenshots/current-complete-product-gallery-2026-12-08.*` bzw.
+  `current-complete-pwa-accessibility-audit-2026-12-08.json`; die gezielten
+  Galerie-/PWA-Tests bestehen **4/4 PASS**.
+- **ABGRENZUNG:** Ausschliesslich synthetische Browserdaten; keine echte
+  iOS-/Screenreader-/Android-Native-Abnahme und keine Produktivaktivierung.
+
+## Aktueller Native-UI-Abgleich 08.12.2026
+
+- **PASS:** Lesende ADB-Prüfung: `emulator-5554` und `emulator-5556` melden
+  `device`; Owner- und Member-Sitzungsfluss bestehen isoliert jeweils **1/1**.
+- **FIX:** Der Native-Runner vermeidet redundante Accessibility-Scans nach der
+  Haushaltsauswahl und kann den optionalen Buchungs-Section-Jump im
+  Kontofreigabeszenario überspringen.
+- **NOT_RUN/BLOCKED:** Vollständige Orchestrierung **0 PASS, 0 FAIL,
+  2 BLOCKED, 6 NOT_RUN**. Der Konto-Editor wird erreicht, die ADB-
+  Texteingabe bleibt unbestätigt. Kein nativer Voll-PASS.
+- **SICHERHEIT:** Nur synthetisch, frisch In-Memory, kein Wipe und keine
+  Secrets. Strukturtests **8/8 PASS**, Regression **1112/1112 PASS**.
+
+## Aktueller Integrationsnachtrag 08.12.2026 - Einnahmen-Forecast auf der Startseite
+
+- **PASS:** Wiederkehrende Einnahmen werden im echten App-Refresh aus dem
+  aktiven Finanzbereich geladen und in den zentralen `financeSummary` geführt.
+  Der Finanzverlauf trennt gebuchte Einnahmen, geplante Einnahmen (Forecast)
+  und die Prognose inklusive Einnahmenplänen.
+- **PASS:** Die Anzeige bleibt fachlich fail-closed und forecast-only: kein
+  automatisches Buchen, keine Vermischung mit Kontostand, Ist-Buchungen,
+  Reserven oder offenen Zahlungen.
+- **NACHWEIS:** Struktur-/Fachtests **53/53 PASS**, Regression
+  **1112/1112 PASS**, PWA-Build `4b03bac2236ada78`, Galerie **52/52 PASS**,
+  Accessibility **614 Controls** und gezielte Galerie-/PWA-Tests **4/4 PASS**;
+  npm Audit **0 vulnerabilities**, Diff-Check PASS und Secret-Scan **0
+  Hochrisiko-Treffer**.
+- **OFFEN:** iOS, echte Apple-Hardware, manuelle Screenreader-/Audioabnahme
+  sowie vollständige native Zwei-AVD-Szenarien bleiben **NOT_RUN**.
+
+## Aktueller Fixture-Nachtrag 08.12.2026 - Forecast sichtbar verankert
+
+- **UMGESETZT:** Der synthetische Mehrmonats-Seeder erzeugt nun zwei
+  deterministische private Einnahmenplaene fuer die Startseiten-Prognose.
+  Bei einem bereits vorhandenen Fixture-Haushalt werden ausschliesslich
+  fehlende gleichnamige Zeilen nachgetragen; bestehende Daten bleiben erhalten.
+- **VERIFIKATION:** Commit `a9238d1`; fokussierte Tests **59/59 PASS**,
+  Regression **1113/1113 PASS**, PWA-Build `13a2000c3eaa4b12`, Galerie
+  **52/52 PASS**, Accessibility **614 Controls** und PWA-Tests **4/4 PASS**.
+  npm Audit meldet **0 vulnerabilities**.
+- **GRENZEN:** Nur synthetische lokale Fixture-Daten; keine automatische
+  Buchung, keine produktive Cloud-Aktivierung. iOS und vollstaendige native
+  Zwei-AVD-Szenarien bleiben **NOT_RUN**.
+
+## Aktueller Native-/PWA-Nachtrag 08.12.2026
+
+- **UMGESETZT:** Commit `4196cb3` wiederholt den gemeinsamen Section-Jump
+  begrenzt nach Layout-Erfassung; der isolierte Native-Runner sucht den
+  Kontenbereich in der beobachteten Richtung und bleibt bei unbestaetigten
+  Eingaben fail-closed.
+- **VERIFIKATION:** Strukturtests **8/8 PASS**, Regression **1113/1113 PASS**;
+  PWA-Build `be259d6e8f1572bf`, Galerie **52/52 PASS**, Accessibility **614
+  Controls** und PWA-Tests **4/4 PASS**.
+- **OFFEN:** Ein isolierter Lauf erreichte Kontoanlage und synthetische Felder,
+  aber der sichtbare native Abschluss bleibt wegen variabler ADB-/AVD-
+  Accessibility-Reaktion **NOT_RUN**. iOS und echte Apple-Hardware bleiben
+  ebenfalls **NOT_RUN**.
+
+## Aktueller Android-Build-Nachtrag 08.12.2026
+
+- **UMGESETZT:** Commit `c17d138` stabilisiert den Short-Path-Build fuer
+  Android. Das CMake-Autolinking wird auch bei einem scheinbar aktuellen
+  Gradle-Task neu auf den temporaeren Node-Modules-Alias geschrieben; die
+  Pfadnormalisierung entfernt den abschliessenden Schraegstrich.
+- **VERIFIKATION:** Der Debug-Build mit recoverablem `-ResetCmakeCache` meldet
+  `BUILD SUCCESSFUL`. Die APK hat 205180636 Bytes und SHA-256
+  `0C4EEB5A2A176230C6665698E6C4B46D9848FFAF9544A3AF3CB51D3D7E11A6C3`.
+  `adb install -r` bestand auf `emulator-5554` und `emulator-5556`; bestehende
+  Testdaten wurden nicht zurueckgesetzt.
+- **GATE:** Regression **1113/1113 PASS**, fokussierte Android-Tests **5/5
+  PASS**, Diff-Check und Secret-Scan **PASS**.
+- **OFFEN:** Das Artefakt ist nur ein lokaler Debug-Build. Release-Signierung,
+  iOS/Apple-Hardware, manuelle Screenreader-Abnahme und der vollstaendige
+  sichtbare Zwei-AVD-Funktionslauf bleiben **NOT_RUN** bzw. offen.
+
+## Aktueller PWA-/UX-Artefaktnachtrag 08.12.2026
+
+- **UMGESETZT:** Expo-Webexport, Galerie, Accessibility-Audit und PWA-
+  Artefaktmanifest wurden auf Quellstand `c17d138` neu gebunden. Build-Version
+  ist `be259d6e8f1572bf`; die Galerie umfasst 52/52 synthetische Aufnahmen.
+- **VERIFIKATION:** 23 Routen, 614 Controls, 0 unbenannte Controls, 0
+  Fokusfehler und 0 Browserfehler. Installations-/Update-Test **3/3 PASS**,
+  Zwei-Tab-/Storage-Test **4/4 PASS**, PWA-Artefakt mit 10 gehashten
+  Artefaktdateien, davon 9 Allowlist-Assets.
+- **OFFEN:** Mobile Web ist kein iOS-Gerätetest. iOS/Apple-Hardware,
+  manuelle Screenreader-Abnahme und der vollständige sichtbare Zwei-AVD-
+  Funktionslauf bleiben **NOT_RUN** bzw. offen.

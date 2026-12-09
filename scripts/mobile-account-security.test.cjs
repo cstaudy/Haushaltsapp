@@ -25,12 +25,12 @@ test('mobile client exposes protected endpoints without writing passwords to loc
 
 test('mobile refresh uses authorized snapshot and clears revoked household data',()=>{
  assert.match(app,/const snapshot=await api\.getSyncSnapshot\(\)/);
- assert.match(app,/snapshot\.snapshot_version!==1/);
+ assert.match(app,/snapshot\.snapshot_version<1/);
  assert.match(app,/if\(selectedRef\.current&&!allowed\.has\(selectedRef\.current\)\)/);
  assert.match(app,/selectedRef\.current=null;setSelected\(null\);setEntries\(\[\]\);setMembers\(\[\]\)/);
  assert.match(app,/reconcilePending\(userId,snapshot\.personal_entries,byHousehold\)/);
  assert.match(app,/setConflictReview\(review=>review\?\.householdId&&!allowed\.has\(review\.householdId\)\?null:review\)/);
- const reload=app.slice(app.indexOf('async function reload()'),app.indexOf('async function synchronize('));
+ const reload=app.slice(app.indexOf('async function reload('),app.indexOf('async function synchronize('));
  assert.match(reload,/Object\.hasOwn\(byHousehold,group\.household_id\)/);
  assert.match(api,/getSyncSnapshot:.*'\/sync\/snapshot'/);
  assert.doesNotMatch(app,/async function reload\(\)\{\s*const \[householdList,privateList\]/);
@@ -94,7 +94,7 @@ test('mobile recovers committed offline mutations before retrying the outbox',()
 test('restored mobile session validates the complete snapshot before showing financial data',()=>{
  const restore=app.slice(app.indexOf('useEffect(()=>{let mounted=true;'),app.indexOf('async function perform(action)'));
  assert.match(restore,/const snapshot=await restoredApi\.getSyncSnapshot\(\)/);
- assert.match(restore,/snapshot\.snapshot_version!==1/);
+ assert.match(restore,/assertSnapshot\(snapshot\)/);
  assert.match(restore,/snapshot\.households\.some\(h=>!Object\.hasOwn\(byHousehold,h\.id\)\)/);
  assert.match(restore,/await reconcileReceipts\(identity\.id,restoredApi\)/);
  assert.match(restore,/catch\(e\)\{if\(e\?\.status===401\|\|e\?\.status===403\)throw e/);
@@ -146,4 +146,10 @@ test('interrupted offline staging shows a safe recovery warning without disclosi
  assert.match(app,/Bitte keine App-Daten löschen oder die App neu installieren/);
  assert.match(app,/try\{await refreshPending\(\)\}catch\(e\)\{setRecoveryIssue/);
  assert.doesNotMatch(app,/Wiederherstellung prüfen: \{JSON\.stringify/);
+});
+
+test('mobile retries only idempotent reads after transport interruption',()=>{
+ assert.match(api,/const retryDelays = method === 'GET' \? \[0, 250, 750\] : \[0\]/);
+ assert.match(api,/if \(lastError\.status \|\| attempt === retryDelays\.length - 1\) throw lastError/);
+ assert.match(api,/mutations remain single-shot/);
 });

@@ -1,0 +1,10 @@
+-- Nur Vorlage für den ausdrücklich freigegebenen Neon-Testbranch.
+-- NICHT auf main ausführen. Diese Rechte wurden nicht automatisch angewandt.
+-- Kein Owner-Zugriff im Backend und keine DELETE-/öffentlichen Storage-Rechte.
+
+-- GRANT INSERT (owner_id, backup_id, part_index, object_id, kind)
+--   ON cloud_storage.backup_parts TO haushaltsapp_cloud_runtime;
+
+-- Danach separat mit pg_catalog.has_column_privilege prüfen.
+-- Die atomaren Statusübergänge erfolgen ausschließlich über die
+-- runtime-verification-functions.sql.example-Funktionen.

@@ -1,0 +1,15 @@
+-- Nur Vorlage; nicht automatisch ausführen und niemals ein Passwort hier eintragen.
+-- Ziel: separater Login für den Backend-Dienst, nicht der Datenbank-Owner.
+-- Die bestehende Rolle haushaltsapp_cloud_runtime bleibt NOLOGIN/NOBYPASSRLS.
+
+-- CREATE ROLE haushaltsapp_cloud_backend LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE
+--   NOINHERIT NOREPLICATION NOBYPASSRLS
+--   PASSWORD '<INJECT_FROM_SECRET_MANAGER_AT_PROVISION_TIME>';
+-- GRANT CONNECT ON DATABASE <DATABASE_NAME> TO haushaltsapp_cloud_backend;
+-- GRANT haushaltsapp_cloud_runtime TO haushaltsapp_cloud_backend;
+
+-- Der Dienst setzt innerhalb einer Transaktion explizit:
+--   SET LOCAL ROLE haushaltsapp_cloud_runtime;
+--   SELECT set_config('haushaltsapp.actor_id', $1, true);
+-- Keine Owner-, Superuser-, CREATE-, UPDATE-, DELETE- oder öffentliche Bucketrechte
+-- vergeben. Provisionierung und Passwortrotation erfolgen außerhalb des Repositories.

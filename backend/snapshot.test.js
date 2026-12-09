@@ -33,7 +33,7 @@ test('sync snapshot includes only own personal data and authorized redacted hous
   const inv=(await call('POST',`/households/${hid}/invitations`,{method:'email',email:'two@example.test'},one)).data;
   assert.equal((await call('POST','/invitations/accept',{token:inv.development_token},two)).status,200);
   const joined=await call('GET','/sync/snapshot',null,two);
-  assert.equal(joined.status,200);assert.equal(joined.data.snapshot_version,1);
+  assert.equal(joined.status,200);assert.equal(joined.data.snapshot_version,2);assert.deepEqual(joined.data.household_accounts,[{household_id:hid,accounts:[]}]);
   assert.equal(joined.data.households.length,1);
   assert.equal(joined.data.shared_entries[0].entries.length,1);
   const redacted=joined.data.shared_entries[0].entries[0];

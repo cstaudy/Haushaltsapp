@@ -21,7 +21,7 @@ function harness({hasColumn=false,failAlterOnce=false,omitColumnAfterAlter=false
    }
    throw Error('Unexpected SQL '+sql);
   },
-  async getAllAsync(sql){assert.equal(sql,'PRAGMA table_info(savings_deposits)');tableInfoCount++;await Promise.resolve();return column?[{name:'id'},{name:'source_account_id'}]:[{name:'id'}];}
+  async getAllAsync(sql){if(sql==='PRAGMA table_info(savings_goals)')return [{name:'id'},{name:'target_date'}];assert.equal(sql,'PRAGMA table_info(savings_deposits)');tableInfoCount++;await Promise.resolve();return column?[{name:'id'},{name:'source_account_id'}]:[{name:'id'}];}
  };
  const ensure=new Function('getDb',migration+'\nreturn ensureSavingsTables;') (async()=>db);
  return {ensure,db,stats:()=>({column,alterCount,createCount,tableInfoCount})};

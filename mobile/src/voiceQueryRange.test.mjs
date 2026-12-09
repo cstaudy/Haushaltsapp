@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {voiceQueryRange} from './voiceQueryRange.mjs';
+const query=(year,month,metric='expense')=>({kind:'query',year,month,metric});
+test('October full month',()=>assert.deepEqual(voiceQueryRange(query(2026,10)),{start:'2026-10-01',end:'2026-10-31',metric:'expense'}));
+test('Leap-year February',()=>assert.deepEqual(voiceQueryRange(query(2028,2,'income')),{start:'2028-02-01',end:'2028-02-29',metric:'income'}));
+test('Non-leap February',()=>assert.equal(voiceQueryRange(query(2027,2)).end,'2027-02-28'));
+test('December year boundary',()=>assert.equal(voiceQueryRange(query(2026,12)).end,'2026-12-31'));
+test('invalid month rejected',()=>assert.equal(voiceQueryRange(query(2026,13)),null));
+test('invalid metric rejected',()=>assert.equal(voiceQueryRange(query(2026,10,'balance')),null));
+test('booking drafts cannot open analysis',()=>assert.equal(voiceQueryRange({kind:'booking_draft',year:2026,month:10,metric:'expense'}),null));

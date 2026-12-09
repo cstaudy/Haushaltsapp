@@ -334,6 +334,24 @@ test('mismatched protected request ID cannot be replayed as another operation',a
  assert.equal(await h.countPending(owner),1);
 });
 
+test('structurally malformed mutations fail closed before receipt lookup or replay',async()=>{
+ const h=harness(),owner='malformed-structure';
+ await h.enqueuePending(owner,'personal_update',null,{request_id:uuid(52),entry_id:'entry-a'});
+ await h.enqueuePending(owner,'personal_delete',null,{request_id:uuid(53),entry_id:'entry-b',expected_version:'1'});
+ let receiptCalls=0,writes=0;
+ const result=await h.syncPending(owner,{
+  getSyncReceipts:async()=>{receiptCalls++;return {acknowledged:[]}},
+  updatePersonalEntry:async()=>{writes++},
+  queueDeletePersonalEntry:async()=>{writes++}
+ });
+ assert.equal(receiptCalls,0);
+ assert.equal(writes,0);
+ assert.equal(result.error.kind,'receipts');
+ assert.match(result.error.message,/strukturell/);
+ assert.equal(result.remaining,2);
+ assert.equal(await h.countPending(owner),2);
+ });
+
 test('receipt response with a valid ID followed by an unknown ID removes neither',async()=>{
  const h=harness(),owner='receipt-atomic-validate';
  await h.enqueuePending(owner,'personal',null,{request_id:uuid(46),amount_cents:100});
