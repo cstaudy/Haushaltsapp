@@ -3,6 +3,7 @@
 ## Massgeblicher Arbeitsnachtrag 09.12.2026 – Browser-OCR und Kategorieauswahl
 
 - Expo-PWA-Export **PASS**. Deutschsprachige Tesseract.js-v7-Ressourcen (Worker, WASM-Core, `deu` best-int) liegen im Export und werden im selben Origin geladen. Der Service Worker lässt OCR-Ressourcen zur Laufzeit cachen, lädt sie aber nicht während der Erstinstallation.
+- Der geprüfte lokale Export wurde als `Haushaltsapp-iPhone-PWA-local-v5.zip` im Smartphone-Testordner gesichert; SHA-256 `2B0687B1C67ADC0DE57C4678B441353B4762F25DB5CEAA3129BE760FC7D97E12`. Er ersetzt keine HTTPS-Veröffentlichung.
 - Synthetischer Chromium-Fotoablauf **PASS**: automatisch gestartete lokale OCR, erkannter Händler/Endbetrag/Datum, explizite Übernahme und korrekt befüllte editierbare Formularfelder. OCR-Laufzeit 1,34 s und JS-Heap ca. 14,3 MB in diesem Chromium-Lauf. Keine externen Browseranfragen. Dieser Nachweis gilt nicht als Safari-/iPhone-Abnahme.
 - Kategorieauswahl ist in Buchung, Beleg und Budget hierarchisch. Keine Datenmigration oder automatische Änderung historischer Kategoriezuordnungen.
 - Gesamtregression **1131/1131 PASS**; OCR-Parserfälle **9/9 PASS**; Build-, Syntax-, Diff- und lokaler Secret-Pattern-Scan **PASS** (0 Treffer). npm-Audit wegen Netzwerkverweigerung durch Registry **NOT_RUN**; gitleaks fehlt lokal.
