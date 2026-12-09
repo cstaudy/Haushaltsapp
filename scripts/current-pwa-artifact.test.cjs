@@ -8,7 +8,7 @@ const test = require('node:test');
 
 const root = path.resolve(__dirname, '..');
 const dist = path.join(root, 'mobile', 'dist');
-const reportPath = path.join(root, 'docs', 'ui-screenshots', 'current-pwa-artifact-2026-12-08.json');
+const reportPath = path.join(root, 'docs', 'ui-screenshots', 'current-pwa-artifact-2026-12-09.json');
 const read = file => fs.readFileSync(file, 'utf8');
 
 test('current PWA artifact is versioned, allowlisted and hash-consistent', () => {

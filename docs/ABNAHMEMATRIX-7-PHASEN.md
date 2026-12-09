@@ -2384,7 +2384,7 @@ Aufteilungs- und Transferempfehlungen.
   `2d6a670dd444c482` an `4df9be4` gebunden. Die maschinenlesbaren Nachweise
   liegen in `docs/ui-screenshots/current-complete-product-gallery-2026-12-08.json`,
   `current-complete-pwa-accessibility-audit-2026-12-08.json` und
-  `current-pwa-artifact-2026-12-08.json`.
+  `current-pwa-artifact-2026-12-09.json`.
 - **ABGRENZUNG:** iOS, echte Apple-Hardware und manuelle Screenreader-Abnahme
   bleiben unter Windows **NOT_RUN**; ausschließlich synthetische Daten.
 
@@ -2674,3 +2674,25 @@ Aufteilungs- und Transferempfehlungen.
 - **OFFEN:** Der neue dynamische Browsernachweis, der vollständige sichtbare
   Zwei-AVD-Funktionslauf, iOS/Apple, reale Geräte, manuelle Screenreader- und
   Audioabnahme sowie Release-Signierung bleiben separat offen.
+## Massgeblicher aktueller Nachtrag 09.12.2026 - Metadaten, Release-Signatur und PWA
+
+- **UMGESETZT:** Commit `0e71fe2` validiert den lokalen OCR-Zustandsautomaten
+  fail-closed. `not_requested`/`unavailable` dürfen keinen OCR-Text tragen;
+  `draft`/`confirmed` benötigen einen nichtleeren Vorschlag. Texte werden vor
+  dem Speichern getrimmt. Bereichsrechte werden vor Metadatenfehlern geprüft,
+  damit private Daten nicht über Validierungsdetails verraten werden.
+- **UMGESETZT:** Die Android-Gradle-Konfiguration hält bei Release-Aufgaben
+  die geschützte lokale Testsignatur aktiv; die frühere nachfolgende
+  Debug-Zuweisung konnte sie nicht mehr überschreiben. Der Schutzvertrag
+  besteht **4/4 PASS**. Ein echter Original-Release-Key ist weiterhin nicht
+  im Checkout oder in der geschützten Prozessumgebung vorhanden.
+- **NACHWEIS:** Regression **1117/1117 PASS**, SQLite-Dokumentmetadaten,
+  OCR-/Sprachbestätigung und Android-Signaturtests PASS; PWA-Export,
+  `node scripts/actual-pwa.test.cjs`, PWA-Shell-Prüfung und aktuelles
+  Artefaktmanifest PASS. PWA-Build `19a8f385f867c375` ist mit 10 Dateien
+  an `0e71fe2` gebunden.
+- **ABGRENZUNG:** Eine signierte Release-APK benötigt die persönliche,
+  geschützte Bereitstellung des Original-Key-Stores samt Passwörtern; bis
+  dahin **BLOCKED**. Keine Schlüsselwerte wurden erzeugt, gelesen oder
+  ausgegeben. iPhone-PWA ist vorbereitet; native iOS-Ausführung bleibt unter
+  Windows **NOT_RUN**.

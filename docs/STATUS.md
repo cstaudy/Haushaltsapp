@@ -707,3 +707,35 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
 - **ABGRENZUNG:** Die Zwei-AVD-ANR-/Grafikgrenze, iOS/Apple, reale Geräte,
   manuelle Screenreader-/Audioabnahme und geschützte Release-Signierung
   bleiben offen. Es wurden keine App-/AVD-Daten gelöscht.
+## Aktueller Sicherheits- und Smartphone-Nachtrag 09.12.2026
+
+- **FIX:** Commit `0e71fe2` erzwingt konsistente lokale Dokumentmetadaten:
+  OCR-Status und OCR-Text können nicht mehr widersprüchlich gespeichert
+  werden; OCR-Vorschlagstext wird vor der Speicherung normalisiert. Eine
+  Metadatenänderung außerhalb des sichtbaren privaten/gemeinsamen Bereichs
+  wird vor jeder Inhaltsvalidierung als `Dokument nicht gefunden` abgewiesen.
+- **FIX:** Die geschützte Android-Release-Signatur wird nicht mehr durch eine
+  spätere Debug-Zuweisung überschrieben. Release-Aufgaben verlangen weiterhin
+  prozessgebundene lokale Testsignaturvariablen; Nicht-Release-Aufgaben bleiben
+  ohne diese Variablen debug-signierbar. Der Konfigurationsvertrag besteht
+  mit **4/4 PASS**.
+- **NACHWEIS:** Zentrale Regression **1117/1117 PASS**, SQLite-Integration,
+  OCR-/Sprachbestätigung und Signaturkonfiguration PASS; `node --check`,
+  Diff-Check und Hochrisiko-Secret-Scan PASS mit 0 Treffern. Der Stand ist als
+  `0e71fe2` auf `integration/complete-haushaltsapp-consolidation` gepusht.
+- **PWA:** Der aktuelle Expo-PWA-Export ist PASS, Build-Version
+  `19a8f385f867c375`, 9 Allowlist-Assets/10 Artefaktdateien. Das gebundene
+  Manifest ist `docs/ui-screenshots/current-pwa-artifact-2026-12-09.json` und
+  referenziert den Quellcommit `0e71fe2`; Paket-/Safari-Shell- und PWA-
+  Artefaktprüfungen bestehen. iPhone-PWA bleibt als Browser/PWA vorbereitet,
+  ohne native Apple-Toolchain.
+- **SIGNIERUNG:** Im Checkout, in der Git-Historie und in den geschützten
+  Prozessvariablen wurde kein ursprünglicher Release-Key verfügbar gefunden;
+  es wurden keine Schlüsselwerte gelesen, protokolliert oder erzeugt. Eine
+  aktuelle signierte APK bleibt bis zur persönlichen Bereitstellung des
+  geschützten Original-Key-Stores und seiner Passwörter **BLOCKED**. Eine
+  Debug-APK wäre kein Ersatz für diesen Nachweis.
+- **OFFEN:** Dynamische Galerieausführung mit dem neuen Layoutguard bleibt
+  wegen fehlendem Playwright-Runner **NOT_RUN**; der strukturelle Guard ist
+  implementiert. Zwei-AVD-Abnahme, iOS/Apple-Hardware, Screenreader-/Audio-
+  Abnahme und geschützte Release-Signierung bleiben separat offen.

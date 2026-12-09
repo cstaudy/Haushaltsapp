@@ -256,7 +256,7 @@ Die aktuelle Galerie, Hashes und das Build-Manifest liegen unter
 `.json`. Die Accessibility-Prüfung deckt dieselben 23 Routen ab: **612
 Controls, 0 unbenannte Controls, 0 Fokusfehler, 0 Fehler**. Das aktuelle
 PWA-Artefakt ist unter
-`docs/ui-screenshots/current-pwa-artifact-2026-12-08.json` mit 10 Allowlist-
+`docs/ui-screenshots/current-pwa-artifact-2026-12-09.json` mit 10 Allowlist-
 Dateien und Build-Version `2d6a670dd444c482` dokumentiert.
 
 iOS nativ, reale Apple-Hardware und manuelle Screenreader-Abnahme bleiben unter
