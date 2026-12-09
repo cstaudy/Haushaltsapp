@@ -1,5 +1,11 @@
 # Projektstatus – Haushaltsapp
 
+## Aktueller Arbeitsnachtrag 09.12.2026
+
+Der neue geschuetzte Android-Testpfad, die verifizierten Test-APKs, die
+iPhone-PWA und die offenen Geraete-Gates sind vollstaendig dokumentiert in
+[ANDROID-TESTSIGNING-2026-12-09.md](ANDROID-TESTSIGNING-2026-12-09.md).
+
 Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
 
 ## In GitHub vorhanden

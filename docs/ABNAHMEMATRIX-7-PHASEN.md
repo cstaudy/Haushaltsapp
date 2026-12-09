@@ -1,5 +1,11 @@
 # Abnahmematrix der sieben Entwicklungsphasen
 
+## Aktueller Arbeitsnachtrag 09.12.2026
+
+Der aktuelle Nachweis fuer den separaten Android-Testsignierer, die beiden
+Release-APKs, die iPhone-PWA und die offenen Freigabegates steht in
+[ANDROID-TESTSIGNING-2026-12-09.md](ANDROID-TESTSIGNING-2026-12-09.md).
+
 Stand: 28.11.2026. Grundlage ist der geprüfte Branchstand `35b8e9a`. Historische Statusangaben in Übergabedokumenten werden nicht gelöscht; diese Matrix ist die aktuelle Bewertung.
 
 Legende: `PASS` bedeutet den jeweils nachgewiesenen Testtyp, `Teilweise` einen begrenzten Nachweis, `NOT_RUN` einen nicht ausgeführten Nachweis. `Abnahmebereit` wird nur gesetzt, wenn alle für die Anforderung erforderlichen Plattform- und Sicherheitsnachweise vorliegen.
