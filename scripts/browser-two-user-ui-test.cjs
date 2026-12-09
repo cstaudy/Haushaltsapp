@@ -133,7 +133,7 @@ async function setup({owner, member}) {
 async function main() {
   assert.ok(edge, 'Microsoft Edge wurde nicht gefunden');
   let chromium;
-  try { ({chromium} = require('playwright')); } catch (error) { throw new Error('Playwright ist nicht installiert.', {cause: error}); }
+  try { ({chromium} = require('./playwright-loader.cjs')); } catch (error) { throw new Error('Playwright ist nicht installiert.', {cause: error}); }
   const browser = await chromium.launch({executablePath: edge, headless: true});
   const scenarios = [];
   scenarios.push(await runScenario(browser, 'authenticated-identities', async pages => {

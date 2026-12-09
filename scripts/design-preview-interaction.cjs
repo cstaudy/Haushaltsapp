@@ -33,7 +33,7 @@ function startServer() {
 async function main() {
   const edge = findEdge();
   if (!edge) throw new Error('Microsoft Edge wurde nicht gefunden');
-  const { chromium } = require('playwright');
+  const { chromium } = require('./playwright-loader.cjs');
   const server = await startServer();
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'haushaltsapp-design-interaction-'));
   const context = await chromium.launchPersistentContext(profile, { executablePath: edge, headless: true, locale: 'de-DE', serviceWorkers: 'block' });

@@ -121,7 +121,7 @@ async function capture(page, name, label, viewport, mode, commit, fixture) {
 async function main() {
   assert.ok(edge, 'Microsoft Edge wurde nicht gefunden');
   let chromium;
-  try { ({chromium} = require('playwright')); } catch (error) { throw new Error('Playwright ist nicht installiert.', {cause: error}); }
+  try { ({chromium} = require('./playwright-loader.cjs')); } catch (error) { throw new Error('Playwright ist nicht installiert.', {cause: error}); }
   fs.mkdirSync(outputDir, {recursive: true});
   const server = await startServer();
   const port = server.address().port;

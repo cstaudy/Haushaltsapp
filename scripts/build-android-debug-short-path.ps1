@@ -5,6 +5,14 @@ param(
   [ValidatePattern('^[A-Z]:$')]
   [string] $NativeDriveLetter = 'Q:',
   [string] $GradleUserHome = '',
+  [ValidateSet('app:assembleDebug', 'app:assembleRelease')]
+  [string] $GradleTask = 'app:assembleDebug',
+  [ValidateRange(1, 2147483647)]
+  [int] $VersionCode = 1,
+  [ValidatePattern('^[0-9][0-9A-Za-z.+-]{0,31}$')]
+  [string] $VersionName = '0.1.0',
+  [ValidatePattern('^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*){2,}$')]
+  [string] $ApplicationId = 'app.haushalt.planer.test',
   [switch] $ResetCmakeCache
 )
 
@@ -80,7 +88,8 @@ $env:HAUSHALTSAPP_SHORT_NODE_MODULES_ROOT = "$NativeDriveLetter\"
 
   Push-Location (Join-Path $DriveLetter 'mobile\android')
   try {
-    & '.\gradlew.bat' '-g' $GradleUserHome 'app:assembleDebug' '--no-daemon' '-Pkotlin.compiler.execution.strategy=in-process'
+    $gradleArgs = @('-g', $GradleUserHome, $GradleTask, '--no-daemon', '-Pkotlin.compiler.execution.strategy=in-process', "-Pandroid.versionCode=$VersionCode", "-Pandroid.versionName=$VersionName", "-Pandroid.applicationId=$ApplicationId")
+    & '.\gradlew.bat' @gradleArgs
     $exitCode = $LASTEXITCODE
   } finally {
     Pop-Location

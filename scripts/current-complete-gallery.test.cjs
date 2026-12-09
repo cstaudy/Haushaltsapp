@@ -7,7 +7,7 @@ const path = require('node:path');
 const test = require('node:test');
 
 const root = path.resolve(__dirname, '..');
-const manifestPath = path.join(root, 'docs', 'ui-screenshots', 'current-complete-product-gallery-2026-12-08.json');
+const manifestPath = path.join(root, 'docs', 'ui-screenshots', 'current-complete-product-gallery-2026-12-09.json');
 
 test('complete current product gallery is synthetic, complete and hash-consistent', () => {
   assert.ok(fs.existsSync(manifestPath), 'current complete gallery manifest fehlt');
@@ -46,4 +46,15 @@ test('complete gallery runner enforces viewport and explicit text-clipping check
   assert.match(runner, /outOfViewport/);
   assert.match(runner, /clippedText/);
   assert.match(runner, /await assertViewportLayout\(page, route, mode, viewport\)/);
+});
+
+test('browser acceptance scripts use the isolated Playwright runner', () => {
+  const packageJson = JSON.parse(fs.readFileSync(path.join(root, 'scripts', 'browser-tools', 'package.json'), 'utf8'));
+  const loader = fs.readFileSync(path.join(root, 'scripts', 'playwright-loader.cjs'), 'utf8');
+  assert.equal(packageJson.devDependencies.playwright, '1.65.2');
+  assert.match(loader, /browser-tools[\s\S]*node_modules[\s\S]*playwright/);
+  assert.match(loader, /HAUSHALTSAPP_BROWSER_TEST_NODE_MODULES/);
+  for (const file of ['browser-practical-test.cjs', 'browser-two-user-ui-test.cjs', 'capture-current-complete-gallery.cjs', 'current-pwa-accessibility-audit.cjs']) {
+    assert.match(fs.readFileSync(path.join(root, 'scripts', file), 'utf8'), /playwright-loader\.cjs/);
+  }
 });

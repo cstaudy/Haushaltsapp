@@ -56,7 +56,7 @@ async function main() {
   assert.ok(edge, 'Microsoft Edge wurde nicht gefunden');
   let chromium;
   try {
-    ({chromium} = require('playwright'));
+    ({chromium} = require('./playwright-loader.cjs'));
   } catch (error) {
     throw new Error('Playwright ist nicht installiert. Setze NODE_PATH auf den lokalen Playwright-Runner.', {cause: error});
   }

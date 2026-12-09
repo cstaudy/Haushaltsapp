@@ -10,6 +10,12 @@ def releaseTaskRequested = gradle.startParameter.taskNames.any { taskName ->
 }
 `;
 
+const VERSIONED_ANDROID_CONFIG_BLOCK = `
+def configuredVersionCode = (findProperty('android.versionCode') ?: '1').toInteger()
+def configuredVersionName = findProperty('android.versionName') ?: '0.1.0'
+def configuredApplicationId = findProperty('android.applicationId') ?: 'app.haushalt.planer.test'
+`;
+
 const PROTECTED_SIGNING_BLOCK = `
     if (releaseTaskRequested) {
         signingConfigs {
@@ -31,6 +37,34 @@ const PROTECTED_SIGNING_BLOCK = `
 `;
 
 function patchAndroidBuildGradle(appGradle) {
+  if (!appGradle.includes('def configuredVersionCode')) {
+    appGradle = appGradle.replace(
+      /(def enableMinifyInReleaseBuilds[^\r\n]*\r?\n)/,
+      `$1${VERSIONED_ANDROID_CONFIG_BLOCK}`,
+    );
+  }
+
+  const defaultConfigMatch = appGradle.match(/(\r?\n    defaultConfig \{)([\s\S]*?)(\r?\n    \})/);
+  if (defaultConfigMatch) {
+    let defaultConfigBody = defaultConfigMatch[2];
+    defaultConfigBody = defaultConfigBody.replace(
+      /(\r?\n\s*)applicationId\s+["'][^"']+["']/,
+      '$1applicationId configuredApplicationId',
+    );
+    defaultConfigBody = defaultConfigBody.replace(
+      /(\r?\n\s*)versionCode\s+\d+/,
+      '$1versionCode configuredVersionCode',
+    );
+    defaultConfigBody = defaultConfigBody.replace(
+      /(\r?\n\s*)versionName\s+["'][^"']+["']/,
+      '$1versionName configuredVersionName',
+    );
+    appGradle = appGradle.replace(
+      defaultConfigMatch[0],
+      `${defaultConfigMatch[1]}${defaultConfigBody}${defaultConfigMatch[3]}`,
+    );
+  }
+
   if (!appGradle.includes('def releaseTaskRequested')) {
     appGradle = appGradle.replace(
       /(def enableMinifyInReleaseBuilds[^\r\n]*\r?\n)/,

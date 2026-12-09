@@ -84,7 +84,7 @@ async function inspectResponsiveState(page, viewport) {
 async function main() {
   const edge = findEdge();
   if (!edge) throw new Error('Microsoft Edge wurde nicht gefunden');
-  const { chromium } = require('playwright');
+  const { chromium } = require('./playwright-loader.cjs');
   fs.mkdirSync(outputRoot, { recursive: true });
   const server = await startServer();
   const port = server.address().port;
