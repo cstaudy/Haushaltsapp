@@ -869,3 +869,34 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
   Android-Updateabnahme, echte iPhone-Safari-/Home-Screen-Pruefung und
   Apple-Toolchain bleiben `NOT_RUN`; es wurden keine Daten geloescht oder
   produktiv migriert.
+
+## Aktueller Nachtrag 09.12.2026 - Expo-Test-PWA und Android v4
+
+- **NAVIGATION:** `navigate('overview')` erhält nun den aktiven privaten oder
+  gemeinsamen Finanzbereich. Gezielte Navigationstests bestehen 3/3; die
+  Gesamtregression besteht **1131/1131 PASS**.
+- **SEPARATE RENDER-PWA:** Der kostenlose Static-Site-Dienst
+  `haushaltsapp-expo-pwa-test` (`srv-dccmt3vlot8c73df00kg`) veröffentlicht
+  `mobile/dist` automatisch vom Integrationsbranch. Die dedizierte Blueprint-
+  Konfiguration `render-pwa-test.yaml` setzt COOP `same-origin`, COEP
+  `require-corp` und CORP `same-origin`; die bestehende `public-demo`-Site
+  bleibt unverändert. Render meldet Blueprint `in_sync`.
+- **LIVE-BROWSER:** HTTPS 200 und alle drei Header bestätigt.
+  Chromium-Liveprüfung: `crossOriginIsolated=true`, Service Worker `activated`,
+  SQLite-WASM 641254 Bytes geladen, keine Browserfehler. Eine synthetische
+  Ausgabe blieb nach Reload und Offline-Neustart sichtbar.
+- **ANDROID:** Signierte Test-APK VersionCode 4, VersionName `0.1.0-newtest.4`,
+  Paket `app.haushalt.planer.test2`, Zertifikat SHA-256
+  `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`,
+  APK SHA-256 `5625015AE480B88C94C7CEC2E9BE16C055FCAD7808EF32649AB17EE47870EC39`.
+- **INSTALLATION:** iPhone-Testlink
+  `https://haushaltsapp-expo-pwa-test.onrender.com/`; QR-Datei
+  `Haushaltsapp – Smartphone-Test/pwa-url-qr-expo-test.png`. Die WebKit-
+  Laufzeit konnte in diesem Windows-Runner wegen eines transienten
+  Datenbank-/Speicherfehlers nicht starten; echtes iOS-Safari bleibt `NOT_RUN`.
+  Browser-OCR bleibt nicht verfügbar; Tesseract.js wurde als lokale WASM-Option
+  untersucht, aber nicht integriert oder auf Safari verifiziert. Belegbilder
+  werden weiterhin nicht extern übertragen.
+- **GITHUB:** PR #46 wurde in `main` gemerged, Merge-Commit
+  `f4472172a588ad650f54904367fbd9669c223619`. APK-Updateinstallation auf
+  vorhandenem Android-Gerät bleibt mangels verbundenem Gerät `NOT_RUN`.

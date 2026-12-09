@@ -1772,3 +1772,10 @@ Entwicklungshistorie erhalten.
   und ohne neuen Dienst verifiziert.
 - Native Android-Updateinstallation sowie echte iPhone-/Safari-Abnahme bleiben
   `NOT_RUN`; die APK und PWA im Smartphone-Testordner bleiben unveraendert.
+
+**Nachtrag 09.12.2026 – vollständige Expo-Test-PWA:** Separate kostenlose
+Render-Site `https://haushaltsapp-expo-pwa-test.onrender.com/` (`srv-dccmt3vlot8c73df00kg`, Publish Path `mobile/dist`) ist per dediziertem Blueprint an den Integrationsbranch gebunden. COOP `same-origin`, COEP `require-corp`, CORP `same-origin`; HTTPS 200 und Chromium Live-Smoke PASS (`crossOriginIsolated`, SQLite-WASM, Service Worker, synthetische persistente Buchung, Offline-Neustart). Bestehende `public-demo`-Site blieb unverändert. PR #46 Merge-Commit `f4472172a588ad650f54904367fbd9669c223619`.
+
+Der Navigationsrücksprung zur Startseite erhält jetzt `financeScope`; Gesamtregression 1131/1131. Signierte APK v4 für `app.haushalt.planer.test2` liegt im zentralen Smartphone-Testordner; SHA-256 `5625015AE480B88C94C7CEC2E9BE16C055FCAD7808EF32649AB17EE47870EC39`. iPhone-Installationslink und QR: `https://haushaltsapp-expo-pwa-test.onrender.com/` und `pwa-url-qr-expo-test.png`.
+
+Einschränkungen: WebKit-Runner scheiterte beim SQLite-Start mit transientem Speicher-/Datenbankfehler; echtes iOS Safari und Android-Update auf einem Gerät bleiben `NOT_RUN`. Browser-OCR ist nicht integriert. Tesseract.js kann lokal mit gebündeltem Worker/Core/Sprachmodell betrieben werden, aber benötigt zusätzliche Modellbytes und Safari-Gerätenachweise; bis dahin bleibt OCR auf iPhone manuell. Keine Fotoübertragung an externe OCR-Dienste.
