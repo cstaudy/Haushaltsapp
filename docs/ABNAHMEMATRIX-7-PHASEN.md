@@ -2820,3 +2820,15 @@ Aufteilungs- und Transferempfehlungen.
 - Separater Render-Deploy `dep-dccrk37f3r2c73a4pdo0`: Render meldet `live` für `42a9e6c`; `public-demo`-Quellinhalt wurde nicht geändert. Aktuelle direkte HTTP-/Header-/PWA-Laufzeitprüfung **NOT_VERIFIED**, da alle verfügbaren Browser-/Web-Egresswege blockiert waren. Die in der Testsite-Blueprintdatei festgelegten Header und lokale PWA-Prüfungen ersetzen keinen Live-HTTP-Nachweis.
 - Kein ADB-Gerät verbunden; Android-Update/Datenerhalt **NOT_RUN**. iOS/Safari, native Kamera **NOT_RUN**.
 - PDF-Textauslese und OCR gescannter PDFs im Belegimport bleiben offen.
+## Aktueller Abgleich 09.12.2026 – PDF-Belegfluss und hierarchische Budgets
+
+- **Programmierung:** Durchsuchbare PDF-Dateien werden in der Expo-PWA lokal mit PDF.js (20 MB/10 Seiten Begrenzung) extrahiert und in den bestehenden bestätigungspflichtigen editierbaren Belegentwurf übergeben. PDF.js Worker same-origin ausgeliefert. Scannte PDFs werden weiterhin nicht lokal gerastert/OCR-verarbeitet; die Oberfläche bietet Bildimport/manuelle Erfassung.
+- **Finanzlogik:** Hauptkategorie-Budgets summieren direkte und kindliche Allokationen; Unterkategorie-Budgets bleiben spezifisch. Statistiken zeigen Pfade und zählen Beträge nicht doppelt. Synthetische SQLite-Regression PASS.
+- **Verifikation:** Gesamtregression 1132/1132 PASS; Mobile-UI-Struktur 41/41 PASS; synthetische Chromium-Fotobeleg/Text-PDF/Scan-PDF- und Kategoriegallerie PASS, keine externen Requests oder Browserfehler; PWA-Export/-Paket PASS; Diff-Secret-Scan 0 Hochrisikotreffer.
+- **NOT_RUN:** npm Audit (Registry nicht erreichbar); echte Safari/WebKit- und iPhone-Prüfung; native Kamera; APK-Update und Datenerhalt am Gerät; neuer Live-HTTP-/Headercheck.
+- **Bereitstellung:** Separate Test-PWA und `public-demo`-Abgrenzung unverändert. APK v8-Build läuft; GitHub- und Render-Abschluss folgen erst nach erfolgreicher Signatur-/Artefaktprüfung.
+## Mobile-Artefaktprüfung v8 – 09.12.2026
+
+- **Android-Release:** VersionCode 8, `0.1.0-newtest.8`, Paket `app.haushalt.planer.test2`; geschützter Build erfolgreich, Signaturzertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`; APK-SHA-256 `C65EC7A9C173C5AE2C10A5914CC7E2E7BF67F547925C4F802CEF5D9CD6858022`.
+- **iPhone-PWA:** Expo-Export `58b872508a8ab48f`; lokales ZIP-SHA-256 `518B53CD4C56B20903956EB8700DE6AA1C53D53A6CC947768ACDCAFD584EDDD2`; Installationslink/QR-Ziel `https://haushaltsapp-expo-pwa-test.onrender.com/`.
+- **Grenzen:** Android-Update mit erhaltenen Gerätedaten, iPhone-Installation/Safari/WebKit und native Kamera NOT_RUN. Render-Autodeploy und anschließende Liveprüfung folgen nach Push.

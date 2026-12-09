@@ -7,9 +7,31 @@ const path = require('node:path');
 const { chromium } = require('./browser-tools/node_modules/playwright');
 
 const dist = path.resolve(__dirname, '../mobile/dist');
-const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.wasm': 'application/wasm', '.gz': 'application/gzip', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml' };
+const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.wasm': 'application/wasm', '.gz': 'application/gzip', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml' };
 const browserOcrSource = fs.readFileSync(path.resolve(__dirname, '../mobile/src/receiptBrowserOcr.mjs'), 'utf8');
 assert.doesNotMatch(browserOcrSource, /https?:\/\//, 'Browser OCR adapter must not use a remote worker, model or service');
+
+function syntheticPdf(text = '') {
+  const content = text.split(/\r?\n/).map((line, index) => `BT /F1 18 Tf 48 ${760 - index * 24} Td (${line.replace(/[()\\]/g, '\\$&')}) Tj ET`).join('\n');
+  const objects = [
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>',
+    `<< /Length ${Buffer.byteLength(content)} >>\nstream\n${content}\nendstream`,
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+  ];
+  let pdf = '%PDF-1.4\n';
+  const offsets = [0];
+  for (let index = 0; index < objects.length; index++) {
+    offsets.push(Buffer.byteLength(pdf));
+    pdf += `${index + 1} 0 obj\n${objects[index]}\nendobj\n`;
+  }
+  const xref = Buffer.byteLength(pdf);
+  pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+  for (const offset of offsets.slice(1)) pdf += `${String(offset).padStart(10, '0')} 00000 n \n`;
+  pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+  return Buffer.from(pdf);
+}
 
 function safeFile(urlPath) {
   const decoded = decodeURIComponent(new URL(urlPath, 'http://localhost').pathname);
@@ -75,6 +97,32 @@ function safeFile(urlPath) {
     assert.ok(formValues.some(input => input.value === '2026-11-12'), 'recognized receipt date was not transferred to editable form');
     assert.ok(formValues.some(input => input.value === 'TESTMARKT'), 'recognized merchant was not transferred to editable form');
     await page.getByRole('tab', { name: 'Mehr' }).click();
+    await page.getByRole('button', { name: 'Haushalt & Dokumente' }).click();
+    await page.getByRole('button', { name: 'Dokumente & Fotos' }).click();
+    const pdfChooserPromise = page.waitForEvent('filechooser');
+    await page.getByText('PDF oder Bilddatei auswählen', { exact: true }).click();
+    const pdfChooser = await pdfChooserPromise;
+    await pdfChooser.setFiles({ name: 'synthetic-text-receipt.pdf', mimeType: 'application/pdf', buffer: syntheticPdf('TESTMARKT\n12.11.2026\nGESAMT 24,90 EUR') });
+    await page.getByText('Ausgewählt: synthetic-text-receipt.pdf', { exact: true }).waitFor({ timeout: 10000 });
+    await page.waitForTimeout(3000);
+    const pdfReviewText = await page.locator('body').innerText();
+    assert.match(pdfReviewText, /Erkannte Angaben prüfen/, `Text-PDF extraction did not prepare a review draft. UI: ${pdfReviewText}; Browser errors: ${errors.join('; ')}`);
+    const pdfText = await page.locator('body').innerText();
+    assert.match(pdfText, /TESTMARKT/);
+    assert.match(pdfText, /24,90/);
+    await page.getByRole('button', { name: 'Angaben übernehmen' }).click();
+    await page.getByPlaceholder('2026-11-28').waitFor({ timeout: 10000 });
+    const pdfFormValues = await page.locator('input').evaluateAll(inputs => inputs.map(input => input.value));
+    assert.ok(pdfFormValues.includes('2026-11-12'), 'PDF date was not transferred to editable document metadata');
+    assert.ok(pdfFormValues.includes('24,90'), 'PDF total was not transferred to editable document metadata');
+    assert.ok(pdfFormValues.includes('TESTMARKT'), 'PDF merchant was not transferred to editable document metadata');
+
+    const scannedChooserPromise = page.waitForEvent('filechooser');
+    await page.getByText('PDF oder Bilddatei auswählen', { exact: true }).click();
+    const scannedChooser = await scannedChooserPromise;
+    await scannedChooser.setFiles({ name: 'synthetic-scanned-receipt.pdf', mimeType: 'application/pdf', buffer: syntheticPdf() });
+    await page.getByText(/Das PDF enthält keinen maschinenlesbaren Text|Das PDF enthÃ¤lt keinen maschinenlesbaren Text/).waitFor({ timeout: 15000 });
+    await page.getByRole('tab', { name: 'Mehr' }).click();
     await page.getByRole('button', { name: 'App & Personalisierung' }).click();
     await page.getByRole('button', { name: 'Meine Kategorien' }).click();
     await page.getByText('Vorhandene Kategorien', { exact: true }).waitFor({ timeout: 10000 });
@@ -94,7 +142,7 @@ function safeFile(urlPath) {
     assert.equal(errors.length, 0, `Browser runtime errors: ${errors.join('; ')}`);
     assert.deepEqual(externalRequests, [], 'Browser OCR attempted to contact an external service');
     const browserHeapBytes = await page.evaluate(() => performance.memory?.usedJSHeapSize ?? null);
-    console.log(JSON.stringify({ result: 'PASS', browser: 'Chromium', syntheticReceipt: true, recognizedProposalVisible: true, editableFieldsPrefilled: true, categoryParentChildCreateArchiveRestore: true, ocrElapsedMs, browserHeapBytes, externalRequests, errors }, null, 2));
+    console.log(JSON.stringify({ result: 'PASS', browser: 'Chromium', syntheticReceiptImage: true, syntheticTextPdfLocalExtraction: true, scannedPdfHandledWithoutRemoteOcr: true, recognizedProposalVisible: true, editableFieldsPrefilled: true, categoryParentChildCreateArchiveRestore: true, ocrElapsedMs, browserHeapBytes, externalRequests, errors }, null, 2));
   } finally {
     await browser.close();
     await new Promise(resolve => server.close(resolve));
