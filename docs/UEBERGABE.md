@@ -6,6 +6,9 @@
 - Nach der Korrektur von Auswahlkontrasten, Belegbuchung, OCR-Uebernahme und
   Scope-/Doppelbuchungsschutz besteht die Gesamtregression mit **1128/1128
   PASS**. Expo Doctor: **20/20**; mobiles Audit: **0 vulnerabilities**.
+- Die aktuelle dynamische PWA-Galerie besteht mit **52/52 PASS**; 23 Routen,
+  614 Controls, 0 unbenannte Controls, 0 Fokusfehler und 0 Laufzeitfehler
+  wurden mit der synthetischen Fixture geprueft.
 - Neue geschuetzte Android-Test-APK: VersionCode 3, Paket
   `app.haushalt.planer.test2`. Aktuelle APK und PWA liegen im zentralen
   Smartphone-Testordner; Hashes und Signaturnachweise stehen in

@@ -9,9 +9,10 @@ OCR-Uebernahme ist bestaetigungspflichtig und setzt das Buchungsdatum korrekt,
 Hashes/Adoption/Idempotenz verhindern Doppelbuchungen, und private sowie
 gemeinsame Scopes bleiben getrennt.
 
-Nachweis: Gesamtregression **1128/1128 PASS**, Expo Doctor **20/20**, mobiles
-Audit **0 vulnerabilities**, PWA-Export/-Check PASS und geschuetzte
-Android-Test-APK VersionCode 3. Der aktuelle Android-/PWA-Artefakt- und
+Nachweis: Gesamtregression **1128/1128 PASS**, dynamische PWA-Galerie
+**52/52 PASS**, Accessibility **614 Controls / 0 unbenannt / 0 Fokusfehler / 0
+Laufzeitfehler**, Expo Doctor **20/20**, mobiles Audit **0 vulnerabilities**,
+PWA-Export/-Check PASS und geschuetzte Android-Test-APK VersionCode 3. Der aktuelle Android-/PWA-Artefakt- und
 Signaturnachweis steht in
 [ANDROID-TESTSIGNING-2026-12-09.md](ANDROID-TESTSIGNING-2026-12-09.md).
 

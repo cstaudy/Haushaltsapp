@@ -6,7 +6,7 @@ const path = require('node:path');
 const test = require('node:test');
 
 const root = path.resolve(__dirname, '..');
-const reportPath = path.join(root, 'docs', 'ui-screenshots', 'current-complete-pwa-accessibility-audit-2026-12-08.json');
+const reportPath = path.join(root, 'docs', 'ui-screenshots', 'current-complete-pwa-accessibility-audit-2026-12-09.json');
 const expectedRoutes = [
   'overview', 'finances', 'capture', 'planning', 'more', 'shared', 'journal',
   'entry', 'budgets', 'savings', 'shopping', 'pets', 'subscriptions',

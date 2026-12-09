@@ -9,6 +9,12 @@ fuer Parser, SQLite-Scope/Idempotenz, native Eingabeflows, Auswahlkontraste
 und Designsystem bestehen ebenfalls; Expo Doctor besteht mit **20/20** und
 das mobile Audit meldet **0 vulnerabilities**.
 
+Die erneute dynamische PWA-Abnahme nach diesen Aenderungen umfasst **52/52
+PASS** (23 Routen in Hell/Dunkel sowie sechs mobile Ansichten). Der aktuelle
+Accessibility-Lauf umfasst 23 Routen, **614 Controls**, 0 unbenannte Controls,
+0 Fokusfehler und 0 Laufzeitfehler. Beide Nachweise verwenden ausschliesslich
+die synthetische Mehrmonats-Fixture.
+
 Die persoenlichen Smartphone-Rueckmeldungen wurden im Quellcode adressiert:
 
 - `Privat`/`Gemeinsam` sowie vergleichbare Auswahlfelder verwenden klare

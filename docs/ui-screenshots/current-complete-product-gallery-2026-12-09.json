@@ -1,9 +1,9 @@
 {
   "schema": "haushaltsapp.current-complete-product-gallery.v1",
-  "generatedAt": "2026-12-09T09:32:30.038Z",
+  "generatedAt": "2026-12-09T13:25:38.565Z",
   "source": "mobile/dist actual Expo PWA",
   "fixture": "synthetic-multimonth-household-v1",
-  "commit": "1c7efed",
+  "commit": "cc34c3270f960f131088090057ee67abc0dec47f",
   "browser": "Microsoft Edge",
   "coverage": {
     "desktop": "23 routes × light/dark",
@@ -24,9 +24,9 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "1c7efed",
+      "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "9C7F61329DBF00B19DD6615421EB83E9F37873BEC5ED956EBCF4390D641B572B"
+      "sha256": "46C93C9F623E838EBD602D6BC067D92CEEA4BBB6E6F33CCFF5D97D6F781127F2"
     },
     {
       "name": "product-app-complete-2026-12-09-finances-light-1440x1100",
@@ -40,9 +40,9 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "1c7efed",
+      "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "F30CBE4300B99FC74D087F5E340DD502412E91D7F5A6A7AA6DFC2733C73072B5"
+      "sha256": "60BB1D6F7E70A54C476466B1459508C231C903A8D9134528C5038722C83729B9"
     },
     {
       "name": "product-app-complete-2026-12-09-capture-light-1440x1100",
@@ -56,9 +56,9 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "1c7efed",
+      "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "B1FF0F8A42ADFA6D3DACF504D3B6395260D6C193462D5061369472A624AA1C98"
+      "sha256": "9A3D64D22C5A32FE869B5B9E0E7304345E8628B52656F341A5F0D092B2DE998B"
     },
     {
       "name": "product-app-complete-2026-12-09-planning-light-1440x1100",
@@ -72,9 +72,9 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "1c7efed",
+      "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "EF89466C081DE2DFB2290F8BDB225B4787677C01D49B7E771EC320EEF8970FC7"
+      "sha256": "A0AE1B7D21D43C03D9936DADDC0D7EB7CC7F346BE1AD208B3FC0FCC65D17600C"
     },
     {
       "name": "product-app-complete-2026-12-09-more-light-1440x1100",
@@ -88,7 +88,7 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "1c7efed",
+      "commit": "working-tree",
       "status": "current-actual-app",
       "sha256": "2AD3CF9A8C823C0E0E85C4676FA861A78A1B2199A8515500EB8B4A58A34ADDD4"
     },
@@ -104,9 +104,9 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "1c7efed",
+      "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "BEB3DBE8C440FD1CAB1235657EEE44F5DE27B1A83505FAA1C7DC017C31E83261"
+      "sha256": "E87C98DBDC36161DFE1F286994B23FA98CD9984C71FEB769DFE4DFBF706E4D6C"
     },
     {
       "name": "product-app-complete-2026-12-09-journal-light-1440x1100",
@@ -120,9 +120,9 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "1c7efed",
+      "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "D83AD1C5EAE5FF33026802BDA8A69B4837FA0BE72EBD6ACF1B3F1311F2FBBC4A"
+      "sha256": "BDA70D02BCCED24695A1B6686BBFFCF65B4C5BE0C0EADA9BCC621E0E1593F211"
     },
     {
       "name": "product-app-complete-2026-12-09-entry-light-1440x1100",
@@ -136,9 +136,9 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "1c7efed",
+      "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "D330464A20F8FD54666463F0A1116F00506DFD82AC551FE7A21E1A267BE1E532"
+      "sha256": "2B05AB0804F3345388EA6A5C58BEA519D5DED23C42B0D4B2559ABC300168ABCC"
     },
     {
       "name": "product-app-complete-2026-12-09-budgets-light-1440x1100",
@@ -152,9 +152,9 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "1c7efed",
+      "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "928F677E641B595686D92C532CBD45F0AFDFF8678CC181347906319DA051B063"
+      "sha256": "F4BFB293CEB5F17827742172DB309858B716E7A00A8F88C9CE3DA72EC365CFD6"
     },
     {
       "name": "product-app-complete-2026-12-09-savings-light-1440x1100",
@@ -168,9 +168,9 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "1c7efed",
+      "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "2438A08FB62E8341F403044534F8976B1AEC1B5F3F02F4BF2382935CEADD87D8"
+      "sha256": "5C3C21375EAB03C01600BFCAEF9DDA8A15E0A835B5A8ED9D9F2CB11EE024DC3A"
     },
     {
       "name": "product-app-complete-2026-12-09-shopping-light-1440x1100",
@@ -184,9 +184,9 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "1c7efed",
+      "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "914BDB3DA62A2B9FB2D3ABD7BCD68E991AEAA89BF5FB4263FB34D75EEBC8D389"
+      "sha256": "9F7F31799F3008F4FF4DD22E9D07CC86E17E5FC51203DFFD06824F380525F500"
     },
     {
       "name": "product-app-complete-2026-12-09-pets-light-1440x1100",
@@ -200,9 +200,9 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "1c7efed",
+      "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "0F429C0EF2C8D642D05BA9C2663703F7C6B2A5D708238358DAD13D5DAF4BDCE2"
+      "sha256": "5C705B51574525DB0D86EC2A5BE3393F60A943CD62F1F2912DAE3F786CA12F05"
     },
     {
       "name": "product-app-complete-2026-12-09-subscriptions-light-1440x1100",
@@ -216,9 +216,9 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "1c7efed",
+      "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "BE2B2AC42B41A8407F133DE7E0E28D704819259A1F8C94CACA0483DC244CC4A7"
+      "sha256": "B04DA7339DAED6031B76D43F7DF465D5079F4BD944B4C797C06AC6044D6CD95C"
     },
     {
       "name": "product-app-complete-2026-12-09-jointplan-light-1440x1100",
@@ -232,9 +232,9 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "1c7efed",
+      "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "D34C0B5389743633FCE7CF498F155C96EE3CD7BCD9CD1FE1463DDBE6AC384015"
+      "sha256": "9DBB7032824E263DEBFD9A661E4B4988E9FF06E3434313FD7BB930B9416CEF8B"
     },
     {
       "name": "product-app-complete-2026-12-09-modules-light-1440x1100",
@@ -248,9 +248,9 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "1c7efed",
+      "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "24842999FDA07A058CEF8B79EB5C5768C4D96308AD5A89A886F88079A1480669"
+      "sha256": "8FC2174D4B4AA74BA9A250B2CC85C9D5972C4E22A59DACEAB66788FADEB8EDB5"
     },
     {
       "name": "product-app-complete-2026-12-09-categories-light-1440x1100",
@@ -264,9 +264,9 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "1c7efed",
+      "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "D60B1FD44D8C9FF976EEBDC22F2F64F695EC5210AED2D75F6E35469024CDA414"
+      "sha256": "C42ECFB7B9E8F312D1334B177E12AD120518532349344A3FF39F6BE20DB4756E"
     },
     {
       "name": "product-app-complete-2026-12-09-documents-light-1440x1100",
@@ -280,9 +280,9 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "1c7efed",
+      "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "E5708378E692BDABF6619628E032E655AA5D93DD3F9D22DAB9A2CA9B14F07F71"
+      "sha256": "ADB46E209F57E88457A71532ECA6408663B6196390BAF31F1504A41804F36FA7"
     },
     {
       "name": "product-app-complete-2026-12-09-loans-light-1440x1100",
@@ -296,9 +296,9 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "1c7efed",
+      "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "C4639295984BB2EB3D3D53AB73C4184D7222190CB3AC6827139E2824D5C25620"
+      "sha256": "D602DA2D594FB71FE9DEAE5A0105EABD24EF783D3B4B4B35DADFFCD95D986190"
     },
     {
       "name": "product-app-complete-2026-12-09-setup-light-1440x1100",
@@ -312,9 +312,9 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "1c7efed",
+      "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "76F106C47DFDC51BE8A0106531D26E14394C9D25BDAAC89DD673CF279F0BCEAB"
+      "sha256": "50C974B7A5ECC1AAE599BEFAFE76AEE8D5AFEB50C7495F0FD94C9A7EDD2C272B"
     },
     {
       "name": "product-app-complete-2026-12-09-settings-light-1440x1100",
@@ -328,9 +328,9 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "1c7efed",
+      "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "6DF6D55737CE30238E8D5567739CFE1400CA0655FB36F81CB5DA0BFD5B280881"
+      "sha256": "A6F1381E79366690EB77DF2A76A898B54CD18EB665CC8908828922C1D1A82C1A"
     },
     {
       "name": "product-app-complete-2026-12-09-vehicles-light-1440x1100",
@@ -344,9 +344,9 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "1c7efed",
+      "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "78F3787747370B6A6045DE3A268F02E0741FA8C071CEC79826C8B4855CFB1225"
+      "sha256": "DD0F0381F8AC5C836863DA60A9C56C20C3B913512F369E433982E2A7A268C043"
     },
     {
       "name": "product-app-complete-2026-12-09-family-light-1440x1100",
@@ -360,9 +360,9 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "1c7efed",
+      "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "874537559510E69589C2780F02F0773AAE05EDAAF3EFAC95DD5077D1A50A1E52"
+      "sha256": "22554A25EBB0DE2CDB772DCF5361EEEA8CF660BC19F48C4242D160E72A04A173"
     },
     {
       "name": "product-app-complete-2026-12-09-home-modules-light-1440x1100",
@@ -376,9 +376,9 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "1c7efed",
+      "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "5FA429AF77518DE954E9E0AF7A433221D0EF9BACB60ECD760DACFEFB015AF9B4"
+      "sha256": "AE7C672BB458ED8A2061F9DE023AAF2403A0B015502C4D075D0723C2991F1DCE"
     },
     {
       "name": "product-app-complete-2026-12-09-overview-dark-1440x1100",
@@ -392,9 +392,9 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "dark",
-      "commit": "1c7efed",
+      "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "7DE5B0571B20977BA9F391317E30FACA78154EC6F6D004BDABEF659CBD006B61"
+      "sha256": "79C4E488DDC202C7E75108ABE974EFE87FB41AA0947488059DB3AB6F9C38317C"
     },
     {
       "name": "product-app-complete-2026-12-09-finances-dark-1440x1100",
@@ -408,9 +408,9 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "dark",
-      "commit": "1c7efed",
+      "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "9F2A06C56AE00C3BBEABD573E0C4C62857395EDD085F68721A4CDB70E78E1AEC"
+      "sha256": "93C78DA8B6D97C7E05FC1A9AE8918AD99F71921021F49AA69C0C022510C377E2"
     },
     {
       "name": "product-app-complete-2026-12-09-capture-dark-1440x1100",
@@ -424,9 +424,9 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "dark",
-      "commit": "1c7efed",
+      "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "9441F207834268A64993A0D57345A1967E6A90ABBB8B58770EB0341C5B81C551"
+      "sha256": "25FD3AC5E2C65CE249EA6FD1F1F668273041B837B34CBE12F89C1D011AC9602B"
     },
     {
       "name": "product-app-complete-2026-12-09-planning-dark-1440x1100",
@@ -440,9 +440,9 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "dark",
-      "commit": "1c7efed",
+      "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "6ED4C78ACD6A3C3F6D61BF37D66FEC93B0B2C16C5AB548C7CF67273BAC80786F"
+      "sha256": "22B85FC827C95A49FA50A62401C8C2E467FDF41569EA6B723E947676DD766A30"
     },
     {
       "name": "product-app-complete-2026-12-09-more-dark-1440x1100",
@@ -456,7 +456,7 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "dark",
-      "commit": "1c7efed",
+      "commit": "working-tree",
       "status": "current-actual-app",
       "sha256": "B7B190754F5944EF874263CFA752BCDD4E22ACF32B1C95AA8505F72681392813"
     },
@@ -472,9 +472,9 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "dark",
-      "commit": "1c7efed",
+      "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "C16D442D43334B63F0B5C2223822FB7F62B86919274D35D7FCCA414E66E8C743"
+      "sha256": "6500E7FE9DC9FDD7F446C85D45780029C2AA894CC899FAAF2C712569F7D65134"
     },
     {
       "name": "product-app-complete-2026-12-09-journal-dark-1440x1100",
@@ -488,9 +488,9 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "dark",
-      "commit": "1c7efed",
+      "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "537D289DA8A49B4ED32D5D6547D1B05D6AEC993F82E26F07C159AB83C2DFC67D"
+      "sha256": "B51851A54E151C22C4B7E0F3468C57BAFA8FF216EFBCD7B9BA5601820AD0FDD3"
     },
     {
       "name": "product-app-complete-2026-12-09-entry-dark-1440x1100",
@@ -504,9 +504,9 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "dark",
-      "commit": "1c7efed",
+      "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "8F991BB37FBFBB77418CFD9B535ADC0C9F4587597C2B23A950F392EBE8F36372"
+      "sha256": "19B0CA6438B11C1D9C14B674A1B3776040859F8E8CA18408323FBF997D5B3C27"
     },
     {
       "name": "product-app-complete-2026-12-09-budgets-dark-1440x1100",
@@ -520,9 +520,9 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "dark",
-      "commit": "1c7efed",
+      "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "EA30241722EBB5813067B97CDA434CC6CB27BD725DD4EBEEB6ACD37C1271E578"
+      "sha256": "BB108F48EED1BB2CC9DF04C47B2306B341A35D5A2A394F640E3F637BFE03D883"
     },
     {
       "name": "product-app-complete-2026-12-09-savings-dark-1440x1100",
@@ -536,9 +536,9 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "dark",
-      "commit": "1c7efed",
+      "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "EA3AF5982D00ACFE1E527A7753979F09392B2F4C74F0EF6C27CF06708C49420B"
+      "sha256": "110AFC3D0E729844FB417896D1742E2D9101BCDBCB64929FAAD241571C0094BE"
     },
     {
       "name": "product-app-complete-2026-12-09-shopping-dark-1440x1100",
@@ -552,9 +552,9 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "dark",
-      "commit": "1c7efed",
+      "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "75C6B4B20D2B55C6E1B8F02AE9ECDDD558085D9305A4EBA8C13EA5284D04EF72"
+      "sha256": "B49F02E0C56CDBD169372869B2A8F92ED0F66DCA0AABE33EE4CFFA99BAB034D8"
     },
     {
       "name": "product-app-complete-2026-12-09-pets-dark-1440x1100",
@@ -568,9 +568,9 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "dark",
-      "commit": "1c7efed",
+      "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "C8418E209B26B465187DD5A22CE31BF4C1AE15445E403457EEA64A4DFF0EC0BE"
+      "sha256": "214C52651DC211C22EB1CE94A7DBF2C3498C2805D68658C0D9E9EB039F45A057"
     },
     {
       "name": "product-app-complete-2026-12-09-subscriptions-dark-1440x1100",
@@ -584,9 +584,9 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "dark",
-      "commit": "1c7efed",
+      "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "3013ABFE24FA4389247A60615091D3038A9ADC7B93B6069A88BBB1AC5BB465EE"
+      "sha256": "CDA57D6E1FFEDC24DDD98D344402250B81DBB7F49A445EDE13799D3CAFC1A75C"
     },
     {
       "name": "product-app-complete-2026-12-09-jointplan-dark-1440x1100",
@@ -600,9 +600,9 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "dark",
-      "commit": "1c7efed",
+      "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "2C678F11832A7A4131FE2198BE66FB9F3BCD6F41617DD9691209D6EEF43FB1CB"
+      "sha256": "9FCDE04D164737BF7D33CB0F9D454AB39C00D9C130B0835D9EE38B411AB72CDC"
     },
     {
       "name": "product-app-complete-2026-12-09-modules-dark-1440x1100",
@@ -616,9 +616,9 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "dark",
-      "commit": "1c7efed",
+      "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "41D0E0858CF0F999184AD64B832E2D36B491C4D3FE5E94289211B529C1CF50A6"
+      "sha256": "7BD54EEC64074CB769B934B9CE1A26C016C5E150E5D499ACA4530C4414700343"
     },
     {
       "name": "product-app-complete-2026-12-09-categories-dark-1440x1100",
@@ -632,9 +632,9 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "dark",
-      "commit": "1c7efed",
+      "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "62327D8EDF4AF608765BEE1DFBEBDAB62EA59D5F5DA198D5967F508BA267F6A9"
+      "sha256": "7C1CAB7467EAB90F15C2967C4EEF335D1AA9BBBC871AB96FCB089EDD9CD5E7A1"
     },
     {
       "name": "product-app-complete-2026-12-09-documents-dark-1440x1100",
@@ -648,9 +648,9 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "dark",
-      "commit": "1c7efed",
+      "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "B8435AD205E05B4F0565470D8CD6E0BBD87A41809CF8DDD38F95146E231F5F2E"
+      "sha256": "4536F38C730AE9A78429582B51EBC059788C1FFD8AF939FCF03073DC1E60649C"
     },
     {
       "name": "product-app-complete-2026-12-09-loans-dark-1440x1100",
@@ -664,9 +664,9 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "dark",
-      "commit": "1c7efed",
+      "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "BC37C9310F374E9A18C37B0B388E9C674630F53286424A29B87A0D3284730D54"
+      "sha256": "FF04867EC80DB22D99544F95C49153EBEB0899E8801C14462B998AD280E9ADAB"
     },
     {
       "name": "product-app-complete-2026-12-09-setup-dark-1440x1100",
@@ -680,9 +680,9 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "dark",
-      "commit": "1c7efed",
+      "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "2BDBC077C97BB1C38A021DEC6E84F0D89382EF498E9A2F2997C62F2A9FE2DA35"
+      "sha256": "CF14B01116D96DF1154075F4CBBB008F7DF1C2A4B4B4CD7492115E412E56CA86"
     },
     {
       "name": "product-app-complete-2026-12-09-settings-dark-1440x1100",
@@ -696,9 +696,9 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "dark",
-      "commit": "1c7efed",
+      "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "26C873BB285AD1B4E9CCE2964E0BDB2D67E9F6F8752F592227D310258A667651"
+      "sha256": "B6F19DFEFA841B2827A04544E976582E5D8C9F33C4F7D59A89EAA8A21C5CDD1F"
     },
     {
       "name": "product-app-complete-2026-12-09-vehicles-dark-1440x1100",
@@ -712,9 +712,9 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "dark",
-      "commit": "1c7efed",
+      "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "93A9FB78B94CFB7719786F6A65D3A8EA2CF0E8A837DE34D3216D4E76288CC981"
+      "sha256": "E4882CA11B92D713D11225FC780A14A484A346DDCF900F0AE8D9B764FA1C83BB"
     },
     {
       "name": "product-app-complete-2026-12-09-family-dark-1440x1100",
@@ -728,9 +728,9 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "dark",
-      "commit": "1c7efed",
+      "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "F7DC54F02A59D43F2B7D5109B625681A6F1EBB9CCC7F95276F3C9CB957D4EF68"
+      "sha256": "8F10D7559DBB431897AA442DE2AEC25A2DD9ABD85754F48418BF78600F79531F"
     },
     {
       "name": "product-app-complete-2026-12-09-home-modules-dark-1440x1100",
@@ -744,9 +744,9 @@
       "viewportClass": "desktop-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "dark",
-      "commit": "1c7efed",
+      "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "41D0E0858CF0F999184AD64B832E2D36B491C4D3FE5E94289211B529C1CF50A6"
+      "sha256": "7BD54EEC64074CB769B934B9CE1A26C016C5E150E5D499ACA4530C4414700343"
     },
     {
       "name": "product-app-complete-2026-12-09-overview-light-390x844",
@@ -760,9 +760,9 @@
       "viewportClass": "mobile-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "1c7efed",
+      "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "4EB08F363F1B5A7B7E9978C3E18A51D70D01D997E9A095124B7E59B4855D6167"
+      "sha256": "65A5C42586673109665AC511F07855EE95EDF112797473F0281C774DC63FCD53"
     },
     {
       "name": "product-app-complete-2026-12-09-planning-light-390x844",
@@ -776,9 +776,9 @@
       "viewportClass": "mobile-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "1c7efed",
+      "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "092773D39CE793450836806DC154FCBC25FD578F6D03B267F38F165577D744B3"
+      "sha256": "FB0E019C883E5588C3859CABF57E4B5BB7A9456E49AEC4C1B1B5F07021A25008"
     },
     {
       "name": "product-app-complete-2026-12-09-more-light-390x844",
@@ -792,7 +792,7 @@
       "viewportClass": "mobile-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "1c7efed",
+      "commit": "working-tree",
       "status": "current-actual-app",
       "sha256": "142553237013477796A4022D69D8A71BABCF985DAF3AE0787CE5552AC3CC4B82"
     },
@@ -808,9 +808,9 @@
       "viewportClass": "mobile-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "1c7efed",
+      "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "6D64179D79A2369DB78AC11FD81780097D7274C9647449EE943CAA84F2736C0E"
+      "sha256": "BC52B4E432EBDC7554A717BB356A071E79D4A7A91B57A8724CD675EC2F991C12"
     },
     {
       "name": "product-app-complete-2026-12-09-documents-light-390x844",
@@ -824,9 +824,9 @@
       "viewportClass": "mobile-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "1c7efed",
+      "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "AEFD0DD34D7413FB8EE23B7B9DE74D269B11E04E72AEB0DA306BBCB2B1F2BF50"
+      "sha256": "93E145129ED7B9538C20AC742E1E5FCDB27CE9A5CFEB548A4AE7DC781327A79B"
     },
     {
       "name": "product-app-complete-2026-12-09-settings-light-390x844",
@@ -840,9 +840,9 @@
       "viewportClass": "mobile-web",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "1c7efed",
+      "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "5E7C5C473C8C9593FED9E0CFAD11C9722AE4A8C054603C33235255E6E304A452"
+      "sha256": "8502899B3AC6A7EC336DA366457D04B3E3FB87F0751FEE468DECE98C2B54FA9E"
     }
   ]
 }
