@@ -645,3 +645,25 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
   echte Apple-Hardware und manuelle Screenreader-Abnahme bleiben unter
   Windows **NOT_RUN**; produktive Veröffentlichung und Cloud-Aktivierung
   bleiben ausgeschlossen.
+
+## Aktueller Native-Harness-Nachtrag 09.12.2026
+
+- **FIX:** Commit `f18fc80` entfernt die verschachtelte Doppelverarbeitung im
+  echten gemeinsamen Kontenformular. Der test-only Native-Runner verwendet für
+  Kontenanlage und Freigabestatus begrenzte, gerichtete Viewport-Suchen. ADB-
+  Accessibility-Dumps haben mit `NATIVE_UI_DUMP_TIMEOUT_MS` einen begrenzten
+  Default von 10 Sekunden statt eines harten 5-Sekunden-Abbruchs.
+- **NACHWEIS:** Zentrale Regression **1114/1114 PASS** (Root-CJS 678/678,
+  Root-ESM 12/12, Mobile-CJS 37/37, Mobile-ESM 301/301, Backend 86/86).
+  Fokussierte Native-/Strukturtests und Syntaxprüfung bestehen **17/17 PASS**;
+  Diff-Check und Hochrisiko-Secret-Scan sind PASS mit 0 Treffern.
+- **TEILNACHWEIS:** Der isolierte synthetische Flow
+  `shared-account-permission` wurde mit Kontoanlage, Freigabe und Rücknahme
+  des Zugriffs als **1/1 PASS** beobachtet. Die anschließende Rebind-Prüfung
+  genau des neuen Dump-Timeout-Defaults blieb wegen eines nicht startbaren
+  lokalen ADB-Daemons **NOT_RUN**; daraus wird kein vollständiger Native-PASS
+  abgeleitet.
+- **ABGRENZUNG:** Kein Wipe, kein `pm clear`, keine App-/AVD-Datenlöschung,
+  kein Secret-Transport. Der vollständige sichtbare Zwei-AVD-Lauf für Konflikt,
+  Offline-Replay, Löschung, Rechteentzug und Haushaltstrennung sowie iOS und
+  manuelle Screenreader-/Audioabnahmen bleiben offen bzw. **NOT_RUN**.

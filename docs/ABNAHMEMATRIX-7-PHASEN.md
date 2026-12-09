@@ -2624,3 +2624,18 @@ Aufteilungs- und Transferempfehlungen.
 - **ABGRENZUNG:** Die sechs mobilen Aufnahmen ersetzen keine iOS-Ausführung.
   iOS/Apple-Hardware, manuelle Screenreader-Abnahme und der sichtbare
   vollständige Zwei-AVD-Funktionslauf bleiben **NOT_RUN** bzw. offen.
+
+## Massgeblicher aktueller Nachtrag 09.12.2026 - Native-Harness und Kontenformular
+
+- **FIX:** Commit `f18fc80` entfernt die verschachtelte Doppelverarbeitung im
+  gemeinsamen Kontenformular. Der Native-Runner sucht Kontenanlage und
+  Freigabestatus begrenzt in der jeweils passenden Scrollrichtung; UI-Dumps
+  sind über `NATIVE_UI_DUMP_TIMEOUT_MS` mit 10 Sekunden begrenzt.
+- **NACHWEIS:** Regression **1114/1114 PASS**, fokussierte Native-/Strukturtests
+  und Syntaxprüfung **17/17 PASS**, Diff-Check und Hochrisiko-Secret-Scan
+  **PASS / 0 Treffer**. `shared-account-permission` wurde isoliert synthetisch
+  mit Kontoanlage, Freigabe und Rücknahme als **1/1 PASS** beobachtet.
+- **GRENZE:** Die Rebind-Prüfung des neuen Dump-Timeout-Defaults und der
+  vollständige sichtbare Zwei-AVD-Lauf bleiben wegen des aktuell nicht
+  startbaren lokalen ADB-Daemons **NOT_RUN**. Kein Wipe, kein `pm clear`, keine
+  App-/AVD-Datenlöschung und kein produktiver Pfad.
