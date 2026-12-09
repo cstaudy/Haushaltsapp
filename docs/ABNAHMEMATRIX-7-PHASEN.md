@@ -1,5 +1,14 @@
 # Abnahmematrix der sieben Entwicklungsphasen
 
+## Massgeblicher Arbeitsnachtrag 09.12.2026 – Browser-OCR und Kategorieauswahl
+
+- Expo-PWA-Export **PASS**. Deutschsprachige Tesseract.js-v7-Ressourcen (Worker, WASM-Core, `deu` best-int) liegen im Export und werden im selben Origin geladen. Der Service Worker lässt OCR-Ressourcen zur Laufzeit cachen, lädt sie aber nicht während der Erstinstallation.
+- Synthetischer Chromium-Fotoablauf **PASS**: automatisch gestartete lokale OCR, erkannter Händler/Endbetrag/Datum, explizite Übernahme und korrekt befüllte editierbare Formularfelder. OCR-Laufzeit 1,34 s und JS-Heap ca. 14,3 MB in diesem Chromium-Lauf. Keine externen Browseranfragen. Dieser Nachweis gilt nicht als Safari-/iPhone-Abnahme.
+- Kategorieauswahl ist in Buchung, Beleg und Budget hierarchisch. Keine Datenmigration oder automatische Änderung historischer Kategoriezuordnungen.
+- Gesamtregression **1131/1131 PASS**; OCR-Parserfälle **9/9 PASS**; Build-, Syntax-, Diff- und lokaler Secret-Pattern-Scan **PASS** (0 Treffer). npm-Audit wegen Netzwerkverweigerung durch Registry **NOT_RUN**; gitleaks fehlt lokal.
+- Android-Test-APK VersionCode **5** wurde erfolgreich mit `app.haushalt.planer.test2`, RSA-3072 und v2-Signatur gebaut; Zertifikat SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`, APK SHA-256 `89D7ED3B211CA137A91D9234F6974FAEF5BBD27DD351F3902C76AFD5C542D233`. Native Installation/Update mit vorhandenen Gerätedaten und Kamera bleibt mangels Gerät **NOT_RUN**.
+- Native iOS-/Safari-Kamera und Live-Renderdeploy bleiben **NOT_RUN**. Kein Deployment im Rahmen der aktuellen Projektregeln.
+
 ## Massgeblicher Nachtrag 09.12.2026 - Merge und Render-Folgekorrektur
 
 - PR #43 ist mit Merge-Commit `25de6738fb12e59914f9cba00e92dfc3b457eca1`

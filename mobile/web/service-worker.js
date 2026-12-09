@@ -2,7 +2,8 @@
 const VERSION = 'haushaltsplaner-pwa-__PWA_BUILD_VERSION__';
 const SHELL = `${VERSION}-shell`;
 const ASSET_ALLOWLIST = new Set(__PWA_ASSET_ALLOWLIST__);
-const ASSETS = [...ASSET_ALLOWLIST];
+// Heavy OCR runtime/model assets are cached on first use, not during install.
+const ASSETS = [...ASSET_ALLOWLIST].filter(asset => !asset.startsWith('ocr/'));
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(SHELL).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));

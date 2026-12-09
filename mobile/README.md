@@ -397,6 +397,14 @@ Manuelle Änderungen eines Kontostands über **Konto bearbeiten** werden jetzt b
 
 ## Wiederholungssicherheit lokaler Buchungen
 
+## Lokale OCR in der iPhone-PWA
+
+Die Webfassung nutzt Tesseract.js 7 mit lokal ausgeliefertem deutschem `best_int`-Modell. `scripts/prepare-actual-pwa.cjs` kopiert Worker, WASM-Core und Sprachdaten in `mobile/dist/ocr/`. Die OCR-Ressourcen stehen auf demselben Origin wie die App; der Service Worker speichert sie erst beim ersten Aufruf und danach für Offline-Nutzung zwischen. Kein OCR-Dienst eines Drittanbieters wird aufgerufen.
+
+JPG-/PNG-Fotos starten die OCR direkt nach der Auswahl. Der Vorschlag verlangt eine ausdrückliche Übernahme, füllt Händler/Betrag/Datum vor und erlaubt anschließend manuelle Korrekturen. Fehlende Werte bleiben leer. PDF-Texterkennung ist nicht implementiert; PDF-Belege bleiben manuell prüfbar.
+
+Der synthetische Chromium-End-to-End-Lauf ist `node scripts/verify-browser-ocr-runtime.cjs` und setzt einen aktuellen `npm --prefix mobile run pwa:build` voraus. Er belegt Browser-OCR, keine echte iPhone-Kamera und keine Safari-Ausführung.
+
 Für manuelle Einnahmen, Ausgaben **ohne Beleg**, Ausgaben **mit Beleg**, kontogebundene Buchungen und Konto-zu-Konto-Umbuchungen verwendet die Oberfläche einen Vorgangsschlüssel, der bei einem erneuten Speicherversuch derselben UI-Aktion wiederverwendet wird. Vor dem lokalen Commit wird die Eingabe zusätzlich in `booking_operation_drafts` begrenzt gespeichert. Nach einem Datenbank-/App-Neustart kann der Nutzer den Entwurf ausdrücklich fortsetzen oder verwerfen; eine automatische Buchung findet nicht statt. Bei Belegen bleibt der lokale Dateiname innerhalb dieser Aktion stabil. In `booking_operation_keys` wird die Kombination aus Haushalt, Vorgangsart und Schlüssel eindeutig gespeichert, zusammen mit der Nutzdaten-Signatur und der Ergebnis-ID. Der Datenbankcode nutzt `withExclusiveTransactionAsync`: erneute Anfragen mit demselben Schlüssel und denselben Daten liefern dieselbe Ergebnis-ID, ohne den Saldo erneut zu verändern; derselbe Schlüssel mit abweichenden Daten wird abgelehnt. Bei einer Änderung der wesentlichen Formularfelder erzeugt die Oberfläche einen neuen Schlüssel. Der Umbuchungsdialog blockiert außerdem wiederholtes Antippen während des Speicherns.
 
 **Grenzen:** Ein harter nativer Prozessabbruch und eine manuelle Hardwareabnahme sind nicht simuliert. Änderungen an Kategorie/Geschäft oder Belegauswahl setzen den Schlüssel zurück und löschen den offenen Entwurf, damit keine veralteten Nutzdaten fortgesetzt werden. Der SQLite-Integrationstest prüft Wiederholung, Nutzdatenabweichung, Entwurfspersistenz nach Verbindungsneustart sowie die atomare Belegzuordnung; ein iPhone-Test bleibt offen.

@@ -1,5 +1,14 @@
 # Projektübergabe – immer aktuell halten
 
+## Aktueller Arbeitsnachtrag 09.12.2026 – Browser-OCR
+
+- Tesseract.js 7, deutsches `best_int`-Sprachmodell, Worker und WASM-Core werden in der Expo-PWA same-origin gehostet. OCR-Dateien werden bei der PWA-Installation nicht vorab geladen; nach erster Verwendung kann der Service Worker sie offline ausliefern. Keine Belegbilder oder OCR-Texte werden an einen externen Dienst gesendet.
+- Die PWA startet OCR unmittelbar nach Foto-/Bildauswahl und zeigt einen bestätigungspflichtigen Vorschlag. Händler, Betrag und Datum werden anschließend in editierbaren Formularfeldern angezeigt. Fehlende Felder bleiben leer. Native Android-OCR bleibt ML Kit; PDF-Texterkennung ist weiterhin offen.
+- Synthetischer Chromium-End-to-End-Test: **PASS**, erkannte Werte TESTMARKT / 24,90 EUR / 12.11.2026, Formübernahme PASS, 0 externe Browseranfragen, 0 Laufzeitfehler, OCR 1,34 s. Safari/WebKit und echte Kamera bleiben **NOT_RUN**.
+- Kategorien können in Buchung, Belegzuordnung und Budget hierarchisch Hauptkategorie → optionale Unterkategorie gewählt werden. Keine Migration und keine Umkategorisierung gespeicherter Buchungen.
+- Expo-Webexport PASS; Gesamtregression **1131/1131 PASS**. Gezielte OCR-Parserregression **9/9 PASS**. npm-Audit ist wegen gesperrtem Registry-Zugriff offen; gitleaks fehlt, der lokale Secret-Pattern-Scan fand 0 Treffer.
+- Signierter Android-Testrelease **VersionCode 5** wurde geprüft: `app.haushalt.planer.test2`, RSA-3072, v2-Signatur, Zertifikat SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`. Datei `Haushaltsapp-neuer-test-v5.apk`, SHA-256 `89D7ED3B211CA137A91D9234F6974FAEF5BBD27DD351F3902C76AFD5C542D233`. Native Installation, Upgrade mit erhaltenen Gerätedaten und Kameraabnahme sind mangels verbundenem Android-Gerät **NOT_RUN**. Render-Livebereitstellung bleibt nach Projektregeln ausgesetzt.
+
 ## Aktueller Uebergabestand 09.12.2026
 
 - Quellstand: `ab21607` auf `integration/complete-haushaltsapp-consolidation`.

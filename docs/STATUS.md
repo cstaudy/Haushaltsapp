@@ -1,5 +1,15 @@
 # Projektstatus – Haushaltsapp
 
+## Arbeitsnachtrag 09.12.2026 – lokale PWA-OCR und Kategorien
+
+- Die iPhone-PWA verwendet nun eine lokal gehostete Tesseract.js-v7-Erkennung mit deutschem `best_int`-Modell. Worker, WebAssembly-Core und Sprachdaten werden aus dem Expo-Webexport bereitgestellt; das Modell wird erst bei OCR-Nutzung geladen und durch den Service Worker für spätere Offline-Nutzung zwischengespeichert. Es gibt keinen externen OCR-Endpunkt.
+- Die Web-Dateiauswahl startet OCR direkt nach dem Foto. Ein sichtbarer Ladezustand, ein prüfbarer Vorschlag und getrennte Übernehmen-/Verwerfen-Aktionen führen in editierbare Händler-, Betrags- und Datumsfelder. Es wird nichts automatisch gebucht. Native OCR bleibt lokal auf Android; gescannte PDFs werden weiterhin nicht automatisch erkannt.
+- Buchungs-, Beleg- und Budgetformulare bieten jetzt getrennte Haupt- und Unterkategorieauswahl ohne Änderung gespeicherter Zuordnungen.
+- Expo-PWA-Export besteht. `scripts/verify-browser-ocr-runtime.cjs` besteht mit einem synthetischen Testbon in Chromium: Händler, Datum und Endbetrag wurden erkannt und in editierbare Felder übertragen; OCR 1,34 s, gemessener Chromium-JS-Heap danach ca. 14,3 MB, keine externen Seitenanfragen. Das ist kein Safari-/iPhone-Nachweis.
+- `node scripts/run-full-regression.cjs`: **1131/1131 PASS**. Gezielte Parserfälle: **9/9 PASS**. `git diff --check`, Syntaxprüfung und lokaler Secret-Pattern-Scan: PASS, 0 Treffer.
+- npm-Audit konnte die npm-Registry im eingeschränkten Netzwerk nicht erreichen; `gitleaks` ist lokal nicht installiert. iPhone-Safari/Kamera, Android-Geräte-/Updateprüfung und Live-Render-Deploy sind **NOT_RUN**. Deployment bleibt gemäß Arbeitsregeln ausgeschlossen.
+- Signierter Android-Testrelease **VersionCode 5** wurde mit Paket `app.haushalt.planer.test2` gebaut und geprüft: RSA-3072, Signaturschema v2, Zertifikat `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`. APK: `Haushaltsapp-neuer-test-v5.apk`, SHA-256 `89D7ED3B211CA137A91D9234F6974FAEF5BBD27DD351F3902C76AFD5C542D233`. Installations-/Datenübernahme auf einem Android-Gerät bleibt mangels verbundenem Gerät offen.
+
 ## Aktueller technischer Stand 09.12.2026
 
 Der aktuelle Quellstand ist `ab21607` auf dem freigegebenen
