@@ -1,0 +1,20 @@
+# Blueprint scoped only to the separate Expo PWA test site.
+# It must not be used to change haushaltsplaner-vorschau or other services.
+services:
+  - type: web
+    name: haushaltsapp-expo-pwa-test
+    runtime: static
+    branch: integration/complete-haushaltsapp-consolidation
+    buildCommand: npm ci --prefix mobile --ignore-scripts --no-audit --no-fund && npm --prefix mobile run pwa:build
+    staticPublishPath: mobile/dist
+    autoDeployTrigger: commit
+    headers:
+      - path: /*
+        name: Cross-Origin-Opener-Policy
+        value: same-origin
+      - path: /*
+        name: Cross-Origin-Embedder-Policy
+        value: require-corp
+      - path: /*
+        name: Cross-Origin-Resource-Policy
+        value: same-origin
