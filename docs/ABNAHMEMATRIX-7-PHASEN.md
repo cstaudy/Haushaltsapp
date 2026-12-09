@@ -1,5 +1,24 @@
 # Abnahmematrix der sieben Entwicklungsphasen
 
+## Massgeblicher Nachtrag 09.12.2026 - Merge und Render-Folgekorrektur
+
+- PR #43 ist mit Merge-Commit `25de6738fb12e59914f9cba00e92dfc3b457eca1`
+  in `main` enthalten. Der vorherige `main`-Stand ist als
+  `backup/main-before-merge-2026-12-09` gesichert.
+- Die lokalen Nachweise bestehen aktuell mit **1128/1128 PASS**. Die
+  vollstaendige dynamische Galerie besteht mit **52/52 PASS**; Accessibility
+  prueft 614 Controls mit 0 unbenannten Controls, 0 Fokusfehlern und 0
+  Browser-/JavaScriptfehlern.
+- Der erste automatische Render-Deploy der bestehenden statischen
+  `public-demo`-Vorschau scheiterte mit `Cannot find module 'pg'`, weil der
+  Service nur Root-Abhaengigkeiten installierte. Es gab keinen produktiven
+  Datenbank-, Backend- oder Mobile-Deploy.
+- `render.yaml` und `scripts/check-render-build.cjs` beheben diesen
+  Konfigurationsfehler durch einen gepinnten Backend-Dependency-Preflight vor
+  dem unveraenderten Gate. Der reparierte lokale Render-Gate-Lauf besteht mit
+  **323/323** isolierten Recovery-Tests und **80/80** Backend-Tests. Der
+  Folge-PR mit dieser Korrektur ist der naechste externe Nachweis.
+
 ## Aktueller Bewertungsnachtrag 09.12.2026
 
 Der aktuelle Code- und Nachweisstand ist `ab21607`. Die persoenlichen

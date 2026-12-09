@@ -814,3 +814,40 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
   Toolchain NOT_RUN. Emulatorprobleme wurden nicht erneut durch unveränderte
   Versuche belastet; keine App-/AVD-Daten, Testobjekte oder Secrets wurden
   geloescht bzw. aktiviert.
+
+## Massgeblicher Nachtrag 09.12.2026 - Merge, Render-Gate und Folgekorrektur
+
+- **GITHUB:** PR #43 wurde nach den lokalen Qualitaets- und Sicherheitsgates
+  erfolgreich nach `main` gemergt. Merge-Commit ist
+  `25de6738fb12e59914f9cba00e92dfc3b457eca1`. Der vorherige `main`-Stand ist
+  dauerhaft als `backup/main-before-merge-2026-12-09` gesichert und zeigt auf
+  `9879af238f99f9fac96539868bd289cad2564dc6`.
+- **QUALITAET:** Der aktuelle Stand besteht mit **1128/1128 PASS**. Die
+  vollstaendige dynamische Galerie besteht mit **52/52**, der Accessibility-
+  Lauf erfasst **614 Controls, 0 unbenannte Controls, 0 Fokusfehler und 0
+  Browser-/JavaScriptfehler**. Der Render-Build-Gate besteht lokal mit
+  **323/323** isolierten Backup-/Recovery-Tests und **80/80** Backend-Tests;
+  npm-Audit, Diff-Check und Secret-Scan bleiben PASS.
+- **RENDER-BLOCKER:** Der automatische Deploy der bestehenden statischen
+  Vorschau `haushaltsplaner-vorschau` zur URL
+  `https://haushaltsplaner-vorschau.onrender.com` startete fuer den Merge-
+  Commit `25de673...`, scheiterte aber reproduzierbar im Build mit
+  `Cannot find module 'pg'`. Ursache war die service-seitige Installation nur
+  am Repository-Root, obwohl `pg` ausschliesslich in `backend/package.json`
+  liegt. Es erfolgte dadurch kein produktiver App- oder Datenbank-Deploy.
+- **KORREKTUR:** `render.yaml` und `scripts/check-render-build.cjs` installieren
+  die gepinnten Backend-Abhaengigkeiten nun vor dem unveraenderten vollstaendigen
+  Render-Gate. Der lokale reparierte Gate-Lauf ist PASS. Die Korrektur wird
+  ueber einen Folge-PR nach `main` gebracht; ein unveraenderter Deploy wurde
+  nicht wiederholt.
+- **ARTEFAKTE:** Die geschuetzte Test-APK bleibt VersionCode 3,
+  Paket `app.haushalt.planer.test2`, SHA-256
+  `50EEB92E995BC1ABDE2CA4621B745EF0A3F86860D8D7B2C850BFF203EEE33C5A`.
+  Die iPhone-PWA ist als ZIP mit Build-Version `c1c2a33b062452d7` und SHA-256
+  `325CE6F2D93AA92CCC530CA8D5280883549C709B076858C400CCA77A3F8C01BB`
+  bereitgestellt.
+- **ABGRENZUNG:** Der Render-Dienst ist nur eine statische `public-demo`
+  Vorschau und kein nachgewiesener produktiver Backend-/Mobile-Deploy.
+  Native Update-Installation auf einem persoenlichen Android-Geraet,
+  iPhone-Safari/Home-Screen sowie iOS-Toolchain bleiben `NOT_RUN`; keine
+  Benutzerdaten, Testobjekte oder Secrets wurden geloescht oder aktiviert.
