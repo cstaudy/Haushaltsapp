@@ -1756,3 +1756,19 @@ Entwicklungshistorie erhalten.
   aktualisierte PWA liegen im zentralen Smartphone-Testordner. Die native
   Update-Abnahme auf dem persoenlichen Android-Geraet und echte iPhone-/Safari-
   Pruefungen bleiben `NOT_RUN`.
+
+## Uebergabenachtrag 09.12.2026 - Render-Vorschau live verifiziert
+
+- Folge-PR #44 ist mit Merge-Commit
+  `d960d6df82f09db1903ee782207784112c453a8c` in `main` enthalten. Der
+  automatische Render-Deploy `dep-dcclpf60tbcc73fb7o7g` ist live.
+- Die statische Vorschau `https://haushaltsplaner-vorschau.onrender.com`
+  antwortet per HTTPS mit HTTP 200 und liefert die erwartete
+  `Haushaltsplaner - iPhone-Test`-Shell. Sie bleibt bewusst `public-demo` und
+  ist kein produktiver Backend-, Cloud- oder Finanzdaten-Deploy.
+- Der Live-Headercheck bestaetigt HSTS, `X-Content-Type-Options: nosniff`,
+  `Referrer-Policy: no-referrer` und `X-Frame-Options: DENY`. Die beiden
+  zuletzt fehlenden Header wurden im bestehenden Render-Service nachgezogen
+  und ohne neuen Dienst verifiziert.
+- Native Android-Updateinstallation sowie echte iPhone-/Safari-Abnahme bleiben
+  `NOT_RUN`; die APK und PWA im Smartphone-Testordner bleiben unveraendert.

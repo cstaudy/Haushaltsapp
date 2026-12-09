@@ -851,3 +851,21 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
   Native Update-Installation auf einem persoenlichen Android-Geraet,
   iPhone-Safari/Home-Screen sowie iOS-Toolchain bleiben `NOT_RUN`; keine
   Benutzerdaten, Testobjekte oder Secrets wurden geloescht oder aktiviert.
+
+## Massgeblicher Abschlussnachtrag 09.12.2026 - Vorschau live verifiziert
+
+- **DEPLOYMENT:** Der Folge-PR #44 ist mit Merge-Commit
+  `d960d6df82f09db1903ee782207784112c453a8c` in `main` enthalten. Der
+  automatische Render-Deploy `dep-dcclpf60tbcc73fb7o7g` ist **live**.
+- **LIVE-CHECK:** `https://haushaltsplaner-vorschau.onrender.com` antwortet mit
+  HTTP **200**, liefert die erwartete PWA-Shell `Haushaltsplaner - iPhone-Test`
+  und bleibt eine statische `public-demo`-Vorschau ohne Backend- oder
+  Datenbankaktivierung.
+- **SICHERHEITSHEADER:** Der bestehende Render-Service liefert jetzt am
+  Live-Endpunkt HSTS, `X-Content-Type-Options: nosniff`,
+  `Referrer-Policy: no-referrer` und `X-Frame-Options: DENY`. Die Header wurden
+  im autorisierten Render-Dashboard gesetzt und per HTTPS erneut verifiziert.
+- **ABGRENZUNG:** Dies ist kein produktiver Finanz-/Backend-Deploy. Native
+  Android-Updateabnahme, echte iPhone-Safari-/Home-Screen-Pruefung und
+  Apple-Toolchain bleiben `NOT_RUN`; es wurden keine Daten geloescht oder
+  produktiv migriert.
