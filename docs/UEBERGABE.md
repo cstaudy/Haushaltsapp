@@ -1,5 +1,20 @@
 # Projektübergabe – immer aktuell halten
 
+## Aktueller Uebergabestand 09.12.2026
+
+- Quellstand: `ab21607` auf `integration/complete-haushaltsapp-consolidation`.
+- Nach der Korrektur von Auswahlkontrasten, Belegbuchung, OCR-Uebernahme und
+  Scope-/Doppelbuchungsschutz besteht die Gesamtregression mit **1128/1128
+  PASS**. Expo Doctor: **20/20**; mobiles Audit: **0 vulnerabilities**.
+- Neue geschuetzte Android-Test-APK: VersionCode 3, Paket
+  `app.haushalt.planer.test2`. Aktuelle APK und PWA liegen im zentralen
+  Smartphone-Testordner; Hashes und Signaturnachweise stehen in
+  [ANDROID-TESTSIGNING-2026-12-09.md](ANDROID-TESTSIGNING-2026-12-09.md).
+- Android-Update mit erhaltenen Daten und native Kamera-/Screenshotabnahme
+  sind **NOT_RUN**, weil `adb devices` aktuell kein Geraet meldet. iOS-nativ
+  bleibt unter Windows **NOT_RUN**. Es gab keine Deinstallation, kein
+  `pm clear`, keine Datenloeschung und keine Secret-Ausgabe.
+
 **Phase 1 – Render-Testlauf grün (20.11.2026):** Isolierte Testinstanz `haushaltsplaner-phase1-test` erfolgreich deployed (`dep-dc020gf40ujc73f6fnqg`, `live`). **222/222 Backup-/Recovery-Tests und 15/15 Backend-Tests bestanden**; alle Render-Build-Prüfungen grün, Node 26.13.1. Vorherige drei Fehler durch veralteten IndexedDB-Mock `put` statt `add` behoben. Echter Browser-/IndexedDB-/Safari-Restore noch nicht abgenommen; kein Merge nach `main`. [Render-Bericht](PHASE1-RENDER-BACKUP-TESTS.md).
 
 ## Aktueller autonomer Arbeitsstand 30.11.2026 – echte Startseite

@@ -1,5 +1,26 @@
 # Abnahmematrix der sieben Entwicklungsphasen
 
+## Aktueller Bewertungsnachtrag 09.12.2026
+
+Der aktuelle Code- und Nachweisstand ist `ab21607`. Die persoenlichen
+Smartphone-Fehler wurden fuer den unabhaengig pruefbaren Teil behoben:
+Auswahlkontraste sind themegebunden, Belegarchiv und Ausgabe sind getrennt,
+OCR-Uebernahme ist bestaetigungspflichtig und setzt das Buchungsdatum korrekt,
+Hashes/Adoption/Idempotenz verhindern Doppelbuchungen, und private sowie
+gemeinsame Scopes bleiben getrennt.
+
+Nachweis: Gesamtregression **1128/1128 PASS**, Expo Doctor **20/20**, mobiles
+Audit **0 vulnerabilities**, PWA-Export/-Check PASS und geschuetzte
+Android-Test-APK VersionCode 3. Der aktuelle Android-/PWA-Artefakt- und
+Signaturnachweis steht in
+[ANDROID-TESTSIGNING-2026-12-09.md](ANDROID-TESTSIGNING-2026-12-09.md).
+
+Die Matrix bewertet keinen neuen nativen Geraetenachweis: `adb devices` war
+leer, daher sind Android-Update mit erhaltenen Daten, Kamera-/OCR-Abnahme auf
+dem Smartphone und neue native Screenshots **NOT_RUN**. iOS bleibt unter
+Windows **NOT_RUN**. Historische Status weiter unten bleiben als Verlauf
+erhalten.
+
 ## Aktueller Arbeitsnachtrag 09.12.2026
 
 Der aktuelle Nachweis fuer den separaten Android-Testsignierer, die beiden

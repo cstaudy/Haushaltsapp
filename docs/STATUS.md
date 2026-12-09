@@ -1,5 +1,23 @@
 # Projektstatus – Haushaltsapp
 
+## Aktueller technischer Stand 09.12.2026
+
+Der aktuelle Quellstand ist `ab21607` auf dem freigegebenen
+Entwicklungsbranch. Die Beleg-/OCR-/Kontrastkorrekturen sowie die private
+und gemeinsame Scope-Trennung sind implementiert und mit **1128/1128 PASS**,
+Expo Doctor **20/20** und mobilem Audit **0 vulnerabilities** geprueft.
+
+Die neue geschuetzte Test-APK VersionCode 3 und die aktuelle PWA liegen im
+zentralen Smartphone-Testordner. Oeffentliche SHA-256-Nachweise und der
+geschuetzte Signaturpfad stehen in
+[ANDROID-TESTSIGNING-2026-12-09.md](ANDROID-TESTSIGNING-2026-12-09.md).
+
+In dieser Runde offen bleiben die ehrlich nicht ausfuehrbaren
+Plattformnachweise: Android-Update/Kameraabnahme ohne verbundenes ADB-Geraet,
+native iOS-Abnahme ohne Apple-Toolchain sowie die bereits dokumentierten
+fachlichen Folge-/Produktiv- und Deployment-Gates. Es wurden keine Daten
+geloescht und keine Secrets dokumentiert.
+
 ## Aktueller Arbeitsnachtrag 09.12.2026
 
 Der neue geschuetzte Android-Testpfad, die verifizierten Test-APKs, die
