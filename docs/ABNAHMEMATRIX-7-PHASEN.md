@@ -19,6 +19,19 @@
   **323/323** isolierten Recovery-Tests und **80/80** Backend-Tests. Der
   Folge-PR mit dieser Korrektur ist der naechste externe Nachweis.
 
+## Aktueller Deployment-Abgleich 09.12.2026
+
+- Folge-PR #44 ist mit Merge-Commit
+  `d960d6df82f09db1903ee782207784112c453a8c` in `main` enthalten. Der
+  automatische Render-Deploy `dep-dcclpf60tbcc73fb7o7g` ist **live**.
+- Der HTTPS-Livecheck der statischen `public-demo`-Vorschau besteht mit HTTP
+  200 und der erwarteten PWA-Shell. HSTS, `nosniff`,
+  `Referrer-Policy: no-referrer` und `X-Frame-Options: DENY` sind live
+  verifiziert.
+- Der Render-Dienst bleibt eine isolierte statische Vorschau. Kein produktiver
+  Backend-/Datenbankbetrieb, keine Migration und keine echten Finanzdaten sind
+  aktiviert. Native Android-Update- und iOS-Abnahmen bleiben `NOT_RUN`.
+
 ## Aktueller Bewertungsnachtrag 09.12.2026
 
 Der aktuelle Code- und Nachweisstand ist `ab21607`. Die persoenlichen
