@@ -28,6 +28,7 @@ import {getDb,resetDbConnection,initDatabase,migrateV02,saveExpense,saveIncome,u
 import {ThemeProvider,ThemeText as AppText,useStyles,useTheme} from './src/ThemeProvider';
 import HomeModuleSettings from './src/HomeModuleSettings';
 import HomeOverview from './src/HomeOverview';
+import { resolveNavigation } from './src/navigationState.mjs';
 import {defaultHomeModuleOrder,moveHomeModule,moveHomeModuleBefore,normalizeHomeModuleOrder} from './src/homeModuleLayout.mjs';
 import {buildFinanceSummary} from './src/financeContext.mjs';
 import {forecastLoanRepayment} from './src/phase4Planning.mjs';
@@ -472,7 +473,7 @@ const cloudTestFixtureSeeder=useMemo(()=>{
   return {fileCount:files.length,byteCount:files.reduce((sum,file)=>sum+Math.floor(file.bytesBase64.length*3/4)-(file.bytesBase64.endsWith('==')?2:(file.bytesBase64.endsWith('=')?1:0)),0)};
  };
 },[cloudSession,household,category]);
-function navigate(next){if(next==='shared'){setFinanceScope('shared');return setPage('shared')}if(next==='overview'){setFinanceScope('private');return setPage('overview')}if(next==='modules')return setPage('modules2');if(next==='finances')return setPage('analysis');if(next==='capture')return setPage('entry');if(next==='planning'||next==='pets')return setPage('planning');if(next==='subscriptions')return setPage('fixed');setPage(next)}
+function navigate(next){const destination=resolveNavigation(next,financeScope);if(destination.financeScope!==financeScope)setFinanceScope(destination.financeScope);setPage(destination.page)}
 const showFinanceContext=!['more','settings'].includes(page);
 if(!ready&&!startupChecked)return <SafeAreaView style={styles.root}><View style={styles.startupError}><Text style={styles.startupErrorTitle}>Haushaltsplaner wird gestartet</Text><Text style={styles.note}>Die lokale Datenbank und deine Einstellungen werden vorbereitet …</Text></View></SafeAreaView>;
 if(!ready)return <SafeAreaView style={styles.root}><View style={styles.startupError}><Text style={styles.startupErrorTitle}>Start nicht möglich</Text><Text style={styles.note}>{startupError||'Die lokale App konnte nicht gestartet werden.'}</Text><Pressable style={styles.button} onPress={()=>{setStartupChecked(false);setStartupError(null);setStartupAttempt(value=>value+1)}}><Text style={styles.buttonText}>Erneut versuchen</Text></Pressable></View></SafeAreaView>;

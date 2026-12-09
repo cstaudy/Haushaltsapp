@@ -357,8 +357,10 @@ test('family planning exposes scoped cost reserves and explicit deletion', () =>
 test('pet planning enforces scope, supports editing and confirms deletion', () => {
   const planning = fs.readFileSync(path.join(__dirname, '../mobile/src/PlanningPanel.js'), 'utf8');
   const database = fs.readFileSync(path.join(__dirname, '../mobile/src/database.js'), 'utf8');
+  const navigation = fs.readFileSync(path.join(__dirname, '../mobile/src/navigationState.mjs'), 'utf8');
   assert.match(app, /'pets'.*Haustierplanung/);
-  assert.match(app, /next==='planning'\|\|next==='pets'/);
+  assert.match(app, /resolveNavigation\(next,financeScope\)/);
+  assert.match(navigation, /next === 'planning' \|\| next === 'pets'/);
   assert.match(planning, /listPets\(householdId, financeScope, ownerUserKey\)/);
   assert.match(planning, /updatePet/);
   assert.match(planning, /Alert\.alert\('Haustierplan entfernen\?/);
