@@ -4,7 +4,6 @@ services:
   - type: web
     name: haushaltsapp-expo-pwa-test
     runtime: static
-    plan: free
     branch: integration/complete-haushaltsapp-consolidation
     buildCommand: npm ci --prefix mobile --ignore-scripts --no-audit --no-fund && npm --prefix mobile run pwa:build
     staticPublishPath: mobile/dist
