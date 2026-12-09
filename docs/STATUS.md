@@ -667,3 +667,16 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
   kein Secret-Transport. Der vollständige sichtbare Zwei-AVD-Lauf für Konflikt,
   Offline-Replay, Löschung, Rechteentzug und Haushaltstrennung sowie iOS und
   manuelle Screenreader-/Audioabnahmen bleiben offen bzw. **NOT_RUN**.
+
+## Aktueller ADB-/AVD-Diagnose-Nachtrag 09.12.2026
+
+- **PASS:** Der lokale ADB-Server lässt sich außerhalb der eingeschränkten
+  Prozessumgebung starten; es wurden keine ADB-/App-/Emulator-Daten gelöscht.
+- **BLOCKED:** Die bestehenden API-35-AVD-Prozesse starten unter der aktuellen
+  Windows-Grafikumgebung nicht bis zu einem ADB-Transport auf Port 5554/5556.
+  Der Verbose-Start bestätigt WHPX/CPU/Datenträger, meldet aber
+  `Failed to load opengl32sw` und bleibt trotz `swiftshader_indirect` ohne
+  ADB-Port. Die exakt gestarteten Diagnoseprozesse wurden beendet.
+- **ABGRENZUNG:** Der native Zwei-AVD-Nachweis wird deshalb nicht als PASS
+  gewertet. Es erfolgte kein Wipe, kein `pm clear`, keine automatische Löschung
+  und keine produktive Aktivierung.

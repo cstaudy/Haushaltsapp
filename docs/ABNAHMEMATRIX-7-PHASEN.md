@@ -2639,3 +2639,16 @@ Aufteilungs- und Transferempfehlungen.
   vollständige sichtbare Zwei-AVD-Lauf bleiben wegen des aktuell nicht
   startbaren lokalen ADB-Daemons **NOT_RUN**. Kein Wipe, kein `pm clear`, keine
   App-/AVD-Datenlöschung und kein produktiver Pfad.
+
+## Massgeblicher aktueller Nachtrag 09.12.2026 - ADB-/AVD-Bootgrenze
+
+- **PASS:** Der lokale ADB-Server konnte außerhalb der eingeschränkten
+  Prozessumgebung gestartet werden; dadurch ist der frühere reine ADB-Daemon-
+  Fehler abgegrenzt.
+- **BLOCKED:** Die bestehenden API-35-AVD-Prozesse erreichten unter der
+  aktuellen Windows-Grafikumgebung weder Port 5554 noch Port 5556. Verbose-
+  Diagnose bestätigte WHPX/CPU/Datenträger, aber `Failed to load opengl32sw`;
+  auch der explizite `swiftshader_indirect`-Fallback ergab kein ADB-Gerät.
+- **ABGRENZUNG:** Der sichtbare Zwei-AVD-Funktionslauf bleibt deshalb
+  **BLOCKED/NOT_RUN**. Die Diagnose verwendete keinen Wipe, kein `pm clear`,
+  keine App-/AVD-Datenlöschung und keinen Produktivpfad.
