@@ -2832,3 +2832,9 @@ Aufteilungs- und Transferempfehlungen.
 - **Android-Release:** VersionCode 8, `0.1.0-newtest.8`, Paket `app.haushalt.planer.test2`; geschützter Build erfolgreich, Signaturzertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`; APK-SHA-256 `C65EC7A9C173C5AE2C10A5914CC7E2E7BF67F547925C4F802CEF5D9CD6858022`.
 - **iPhone-PWA:** Expo-Export `58b872508a8ab48f`; lokales ZIP-SHA-256 `518B53CD4C56B20903956EB8700DE6AA1C53D53A6CC947768ACDCAFD584EDDD2`; Installationslink/QR-Ziel `https://haushaltsapp-expo-pwa-test.onrender.com/`.
 - **Grenzen:** Android-Update mit erhaltenen Gerätedaten, iPhone-Installation/Safari/WebKit und native Kamera NOT_RUN. Render-Autodeploy und anschließende Liveprüfung folgen nach Push.
+## Live-Bereitstellung / CI-Nachtrag 09.12.2026
+
+- Render-Deploy `dep-dccsgl4ipgvc7387t6dg` des Integrationscommits ist **live**; HTTPS 200, COOP `same-origin`, COEP `require-corp`, CORP `same-origin`, HSTS.
+- Live-Chromium-Smoke: crossOriginIsolated true, Service Worker aktiviert, SQLite-WASM 641254 Bytes, synthetische Buchung über Reload/Offline-Neustart erhalten, keine Browserfehler.
+- PR #50 bleibt offen. GitHub Actions scheiterten in drei Workflows auch nach einem Retry vor dem Start der Steps; `steps=null`, keine Logs. Als NOT_RUN dokumentiert, nicht als bestandene CI gewertet. Keine Mergefreigabe aus diesem Status abgeleitet.
+- npm Audit wegen Registry-Netzwerkfehler NOT_RUN; Geräte-/Safari-Abnahmen NOT_RUN.

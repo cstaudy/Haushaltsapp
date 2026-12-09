@@ -1820,3 +1820,8 @@ Der signierte Android-Testbuild wurde als VersionCode 8 / `0.1.0-newtest.8` für
 Die iPhone-PWA stammt aus Expo-Webexport `58b872508a8ab48f` und liegt als `Haushaltsapp-iPhone-PWA-local-v8.zip` vor; SHA-256 `518B53CD4C56B20903956EB8700DE6AA1C53D53A6CC947768ACDCAFD584EDDD2`. Der Installationslink und vorhandene QR-Code bleiben `https://haushaltsapp-expo-pwa-test.onrender.com/` bzw. `pwa-url-qr-expo-test.png`.
 
 Quell- und PWA-Nachweise sind lokal bestanden; reale Android-Update-/Datenerhalt-, iPhone-/Safari-/WebKit- und native Kameratests bleiben NOT_RUN. Der neue Integrationscommit und Render-Livedeploy müssen noch dokumentiert werden.
+## Live-/CI-Nachtrag 09.12.2026
+
+Render-Deploy `dep-dccsgl4ipgvc7387t6dg` ist live für `ef49981721d04c76ca21c71a0a1a509c7ed1bb43`. HTTPS 200; Response-Header COOP `same-origin`, COEP `require-corp`, CORP `same-origin`, HSTS vorhanden. Live-Chromium: crossOriginIsolated, aktiver Service Worker, SQLite-WASM 641254 Bytes, synthetische Buchung nach Reload/Offline-Neustart vorhanden, 0 Seitenfehler.
+
+PR #50 bleibt offen: drei Workflows brachen unmittelbar ohne Runner, Ausführungsschritte oder Logs ab; auch der eine Retry lieferte `steps=null`. Das ist kein fehlgeschlagener Testbefund zum Quellcode, sondern eine nicht ausgeführte CI-Prüfung. Lokale Regression 1132/1132 ist PASS; bis GitHub Actions wieder echte Läufe ausführt, erfolgt kein Merge. npm Audit konnte die Registry nicht erreichen (NOT_RUN). `public-demo`-Inhalt blieb unberührt.
