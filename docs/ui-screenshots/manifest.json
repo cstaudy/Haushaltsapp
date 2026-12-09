@@ -15,13 +15,13 @@
     "ios": "NOT_RUN: Xcode/Apple device unavailable on Windows"
   },
   "currentComplete": {
-    "gallery": "docs/ui-screenshots/current-complete-product-gallery-2026-12-08.json",
-    "accessibility": "docs/ui-screenshots/current-complete-pwa-accessibility-audit-2026-12-08.json",
+    "gallery": "docs/ui-screenshots/current-complete-product-gallery-2026-12-09.json",
+    "accessibility": "docs/ui-screenshots/current-complete-pwa-accessibility-audit-2026-12-09.json",
     "artifact": "docs/ui-screenshots/current-pwa-artifact-2026-12-09.json",
-    "sourceCommit": "4df9be4",
+    "sourceCommit": "1c7efed",
     "fixture": "synthetic-multimonth-household-v1",
     "browser": "Microsoft Edge",
-    "coverage": "52 screenshots; 23 routes; 612 controls",
+    "coverage": "52 screenshots; 23 routes; 614 controls",
     "ios": "NOT_RUN: Xcode/Apple device unavailable on Windows"
   },
   "screenshots": [

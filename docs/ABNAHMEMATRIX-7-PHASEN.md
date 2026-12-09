@@ -2696,3 +2696,36 @@ Aufteilungs- und Transferempfehlungen.
   dahin **BLOCKED**. Keine Schlüsselwerte wurden erzeugt, gelesen oder
   ausgegeben. iPhone-PWA ist vorbereitet; native iOS-Ausführung bleibt unter
   Windows **NOT_RUN**.
+## Massgeblicher aktueller Nachtrag 09.12.2026 - Signaturpfad, Browserlayout und Restabnahme
+
+- **Phase 1-5:** Fachlogik, private Datenbereiche, lokale Dokumente, OCR-/
+  Spracheingabe mit ausdruecklicher Bestaetigung, Finanzplanung, Profile und
+  gemeinsame Testvertraege bleiben durch die zentrale Regression und die
+  bestehenden synthetischen Fachnachweise abgedeckt. Der Cloud-Default bleibt
+  deaktiviert; produktive Aktivierung und externe Daten bleiben ausgeschlossen.
+- **Phase 6 - Design/UX:** Der dynamische Browsernachweis besteht mit 52/52
+  Aufnahmen, 23 Routen, Hell-/Dunkelzuständen und sechs mobilen Ansichten.
+  Der Layoutguard prueft Ueberlauf, Viewportgrenzen und Text-Clipping; 614
+  Controls bestehen die Accessibility-Pruefung ohne unbenannte Controls,
+  Fokusfehler oder Laufzeitfehler. Keine bekannte reproduzierbare Darstellung-
+  stoerung wurde in den getesteten synthetischen Zuständen gefunden.
+- **Phase 7 - Sicherheit/Betrieb:** npm-Audit fuer App und isolierte
+  Playwright-Umgebung meldet jeweils 0 vulnerabilities; Regression **1120/1120**,
+  Secret-Scan und Diff-Check bestehen. Der historische APK-Signer ist mit
+  RSA-3072/v2 und dem oeffentlichen Zertifikat verifiziert. Der Original-
+  Keystore selbst bleibt nach der lokalen Bestandsaufnahme nicht auffindbar;
+  die geschuetzte, reproduzierbare Update-Strecke ist vorbereitet und bleibt
+  ohne Originalzugang fail-closed.
+- **ABNAHMESTATUS:** Die getrennte Debug-Alternative
+  `app.haushalt.planer.alternative` wurde gebaut, aber nicht installiert oder
+  aktiviert. iOS native, reale Geräte und der sichtbare vollständige Zwei-AVD-
+  Lauf bleiben **NOT_RUN/BLOCKED** und werden nicht durch Browser- oder
+  Backendnachweise ersetzt.
+- **RESTARBEITSPLAN:** (1) Original-Keystore und Zugang ausschließlich über
+  geschützte lokale Prozessübergabe bereitstellen und danach den signierten
+  VersionCode-2-Updatebau prüfen; (2) bei weiter fehlendem Original-Key nur
+  nach persönlicher Freigabe die getrennte Alternative verteilen; (3) sichtbare
+  Zwei-AVD-Sequenzen und iOS/Apple-Abnahme mit geeigneter Hardware nachholen;
+  (4) danach die eigenständige Design-/UX-Freigabe und eine spätere
+  Veröffentlichungsentscheidung getrennt behandeln. Keine dieser offenen
+  Freigaben wird automatisch ausgeführt.

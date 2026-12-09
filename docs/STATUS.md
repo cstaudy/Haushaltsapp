@@ -739,3 +739,50 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
   wegen fehlendem Playwright-Runner **NOT_RUN**; der strukturelle Guard ist
   implementiert. Zwei-AVD-Abnahme, iOS/Apple-Hardware, Screenreader-/Audio-
   Abnahme und geschützte Release-Signierung bleiben separat offen.
+## Massgeblicher aktueller Nachtrag 09.12.2026 - Originalzertifikat, geschuetzter Updatepfad und dynamische Galerie
+
+- **ORIGINAL-APK VERIFIZIERT:** Die beiden vorhandenen Kopien von
+  `Haushaltsapp-test-0.1.0.apk` sind byte-identisch (SHA-256
+  `4BC79C87A87A72B72C0BDADF3D710162FE92A7ACB2694314A59870652EC1C4DC`).
+  `apksigner` bestaetigt genau einen v2-Signierer, RSA 3072 und das oeffentliche
+  Zertifikat SHA-256 `52d984ebdd9958af7492bde3b7d58c5ef658fbe068f7d1ad2a80691c00002433`.
+  Paket `app.haushalt.planer.test`, VersionCode 1, Version `0.1.0-test` stimmen
+  mit der historischen Testinstallation ueberein.
+- **ORIGINAL-KEY BLOCKIERT:** Checkout, Desktop-Testablagen, temporaere
+  Buildablagen, Gradle-/Android-Speicher, Windows Credential Manager und die
+  auffindbaren Sicherungsablaegen enthalten keinen wiederverwendbaren
+  Original-Keystore oder Zugang. Es wurden keine Schluesselwerte oder
+  Passwoerter gelesen, ausgegeben, erzeugt, protokolliert oder in Git abgelegt.
+- **GESCHUETZTER UPDATEPFAD:** Commit `1c7efed` versioniert den
+  Expo-Config-Plugin-Pfad fuer reproduzierbare Versions-/Paketparameter, den
+  prozessgebundenen Release-Wrapper `scripts/build-android-protected-release.ps1`
+  und den oeffentlichen APK-Verifizierer. Release-Builds verlangen den lokalen
+  Keystore ausserhalb des Checkouts, pruefen RSA 3072, das historische
+  Zertifikat, das Testpaket und einen monotonen VersionCode ab 2. Secrets werden
+  weder als Argumente noch in Logs transportiert. Ohne Variablen bricht der
+  Wrapper fail-closed ab.
+- **ALTERNATIVE:** Eine separate Debug-Testinstallation wurde ohne Installation
+  oder Aktivierung gebaut: Paket `app.haushalt.planer.alternative`, VersionCode 1,
+  Version `0.1.0-alternative.1`. Sie ist nur eine freigabepflichtige neue
+  Installation und kein Update der historischen Testinstallation.
+- **PLAYWRIGHT/GALERIE:** Eine isolierte lokale Playwright-1.65.2-Umgebung ist
+  eingerichtet; der Browser-Audit meldet 0 Schwachstellen. Die dynamische
+  vollständige Galerie besteht mit 52/52 Aufnahmen, 23 Routen, 23 Hell-/Dunkel-
+  Zustandsgruppen und sechs mobilen Zuständen. Der Layoutguard findet 0 Dialoge,
+  0 Laufzeitfehler und keine reproduzierbaren Überläufe, Out-of-Viewport-
+  Elemente oder explizit abgeschnittenen Texte. Die Accessibility-Prüfung
+  erfasst 614 Controls, 0 unbenannte Controls, 0 Fokusfehler und 0 Fehler.
+  Browser-Praxis 2/2, PWA-Update 3/3 und Storage 4/4 bleiben PASS.
+- **GATE:** `node scripts/run-full-regression.cjs` besteht mit **1120/1120 PASS**
+  (Root CJS 684, Root ESM 12, Mobile CJS 37, Mobile ESM 301, Backend 86).
+  Mobile- und Playwright-npm-Audit melden jeweils 0 vulnerabilities; der
+  Hochrisiko-Secret-Scan und `git diff --check` sind PASS. Die neue Galerie ist
+  unter `docs/ui-screenshots/current-complete-product-gallery-2026-12-09.html`
+  dokumentiert.
+- **OFFEN/BLOCKIERT:** Der Original-Key bleibt die einzige persönliche
+  Unterstützung für eine historische signierte Update-APK. Der vollständige
+  sichtbare Zwei-AVD-Lauf, iOS/Apple, reale Geräte sowie manuelle
+  Screenreader-/Audioabnahmen bleiben ohne geeignete externe Hardware bzw.
+  Toolchain NOT_RUN. Emulatorprobleme wurden nicht erneut durch unveränderte
+  Versuche belastet; keine App-/AVD-Daten, Testobjekte oder Secrets wurden
+  geloescht bzw. aktiviert.
