@@ -2652,3 +2652,25 @@ Aufteilungs- und Transferempfehlungen.
 - **ABGRENZUNG:** Der sichtbare Zwei-AVD-Funktionslauf bleibt deshalb
   **BLOCKED/NOT_RUN**. Die Diagnose verwendete keinen Wipe, kein `pm clear`,
   keine App-/AVD-Datenlöschung und keinen Produktivpfad.
+
+## Massgeblicher aktueller Nachtrag 09.12.2026 - Layoutschutz und UTF-8-Meldungen
+
+- **UMGESETZT:** Commit `f0a56e8` ergänzt zentrale `flexShrink`-/`minWidth`-
+  Regeln für Karten, Zeilen, Kennzahlen, Warnungen, Labels und Aktionen. Damit
+  werden lange deutsche Beschriftungen, große Beträge und schmale Smartphone-
+  Ansichten nicht mehr durch die gemeinsamen Layoutrollen abgeschnitten.
+- **UMGESETZT:** Fehlertexte für jährliche Zusatzbeträge und ungültige
+  Einnahmenpläne wurden von tatsächlichem Mojibake auf korrektes UTF-8
+  korrigiert; ein Regressionstest verhindert neue Treffer in den betroffenen
+  Produktionsquellen.
+- **NACHWEIS:** Mobile UI-Struktur **39/39 PASS**, zentrale Regression
+  **1117/1117 PASS**, npm Audit **0 vulnerabilities**, Hochrisiko-Secret-Scan
+  **0 Treffer**, Diff-Check und Syntaxprüfung PASS.
+- **NACHWEIS:** Der vollständige Galerie-Runner besitzt jetzt einen
+  fail-closed Layoutguard für horizontales Überlaufen, Out-of-viewport-
+  Elemente und explizites Text-Clipping. Der strukturelle Vertragstest besteht
+  **2/2 PASS**; die neue dynamische 52-Aufnahmen-Ausführung bleibt wegen
+  fehlendem Playwright-Runner **NOT_RUN**.
+- **OFFEN:** Der neue dynamische Browsernachweis, der vollständige sichtbare
+  Zwei-AVD-Funktionslauf, iOS/Apple, reale Geräte, manuelle Screenreader- und
+  Audioabnahme sowie Release-Signierung bleiben separat offen.

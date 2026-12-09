@@ -680,3 +680,30 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
 - **ABGRENZUNG:** Der native Zwei-AVD-Nachweis wird deshalb nicht als PASS
   gewertet. Es erfolgte kein Wipe, kein `pm clear`, keine automatische Löschung
   und keine produktive Aktivierung.
+
+## Aktueller Qualitätsnachtrag 09.12.2026 - Layout, Galerieprüfung und Zeichencodierung
+
+- **FIX:** Commit `f0a56e8` stärkt die zentrale Theme-/Panel-Layoutschicht gegen
+  Überlauf bei langen Namen, großen Eurobeträgen, Warnungen und langen
+  Aktionsbeschriftungen. Gemeinsame Zeilen verwenden `minWidth: 0` und
+  `flexShrink`; Kennzahlwerte bleiben rechtsbündig und schrumpfbar.
+- **FIX:** `phase4Planning.mjs` und `database.js` enthalten in den betroffenen
+  Finanz- und Einnahmenplan-Fehlermeldungen wieder korrektes UTF-8-Deutsch.
+  Ein produktiver Quelltextscan findet außerhalb der absichtlichen
+  Reparaturtabellen keine Mojibake-Treffer.
+- **TEST:** Die Mobile-UI-Strukturtests bestehen mit **39/39 PASS**; die
+  zentrale Regression besteht mit **1117/1117 PASS** (Root CJS 681/681,
+  Root ESM 12/12, Mobile CJS 37/37, Mobile ESM 301/301, Backend 86/86).
+  Syntaxprüfung, Diff-Check und Secret-Scan bestehen; npm Audit meldet
+  **0 vulnerabilities**.
+- **VISUAL:** Der echte Galerie-Runner prüft nun vor jeder der 52 Aufnahmen
+  horizontales Überlaufen, sichtbare Elemente außerhalb des Viewports und
+  explizit abgeschnittenen Text für 23 Routen in Hell/Dunkel sowie sechs
+  mobile Zustände. Der neue Runner-Vertragstest besteht **2/2 PASS**.
+  Ein erneuter dynamischer Galerie-Lauf ist in dieser Umgebung **NOT_RUN**, da
+  das dafür benötigte Playwright-Modul aktuell nicht verfügbar ist; die
+  Prüfung bleibt damit fail-closed. Der vorherige 52/52-Nachweis wird nicht
+  rückwirkend als Nachweis für den neuen Layout-Guard verwendet.
+- **ABGRENZUNG:** Die Zwei-AVD-ANR-/Grafikgrenze, iOS/Apple, reale Geräte,
+  manuelle Screenreader-/Audioabnahme und geschützte Release-Signierung
+  bleiben offen. Es wurden keine App-/AVD-Daten gelöscht.
