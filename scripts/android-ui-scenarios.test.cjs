@@ -46,6 +46,7 @@ test('Native Runner führt beobachtete UI-Aktionen aus und wertet Gerätefehler 
   assert.match(runner, /const wanted = selectors\.map\(String\)/);
   assert.match(runner, /const nodes = await this\.nodes\(\)/);
   assert.match(runner, /NATIVE_UI_TIMEOUT_MS \|\| 60000/);
+  assert.match(runner, /NATIVE_UI_DUMP_TIMEOUT_MS \|\| 10000/);
   assert.match(runner, /dismissExpiredSessionAlert/);
   assert.match(runner, /Sitzung nicht wiederhergestellt/);
   assert.match(runner, /Synthetic two-user household/);
@@ -73,7 +74,7 @@ test('Native Runner führt beobachtete UI-Aktionen aus und wertet Gerätefehler 
   assert.match(runner, /await shellAsyncWithTimeout\(this\.device, Math\.min\(timeoutMs, 5000\), 'input', 'tap'/);
   assert.match(runner, /return driver\.tapNode\(node, selector, expected\)/);
   assert.match(runner, /function shellAsyncWithTimeout/);
-  assert.match(runner, /Math\.min\(timeoutMs, 5000\)/);
+  assert.match(runner, /uiDumpTimeoutMs/);
   assert.match(runner, /reverse', '--remove', 'tcp:8787'\], \{timeout: 5000\}/);
   assert.match(runner, /NATIVE_UI_PROGRESS/);
   assert.match(runner, /metadata-only/);
@@ -97,6 +98,8 @@ test('Native Runner führt beobachtete UI-Aktionen aus und wertet Gerätefehler 
   assert.match(runner, /shared-action-gemeinsame-konten-oeffnen/);
   assert.match(runner, /tapAfterShortUpSearch\(drivers\.owner, 'shared-action-gemeinsame-konten-oeffnen'/);
   assert.match(runner, /assertAfterShortDownSearch\(drivers\.owner, 'shared-account-create'/);
+  assert.match(runner, /tapAfterShortDownSearch\(drivers\.owner, 'shared-account-create'/);
+  assert.match(runner, /assertAfterShortUpSearch\(drivers\.owner, 'Privat machen'/);
   assert.match(runner, /assertAfterShortUpSearch\(drivers\.owner, 'F\u00fcr Haushalt freigeben'/);
   assert.match(runner, /function inputValueMatches\(actual, expected\)/);
   assert.match(runner, /replace\(',', '\.'\)/);

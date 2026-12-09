@@ -14,6 +14,7 @@ const mobileRoot = path.join(root, 'mobile');
 const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, 'android-ui-scenarios.json'), 'utf8'));
 const backendPort = Number(process.env.NATIVE_UI_ISOLATED_API_PORT || 8787);
 const metroPort = Number(process.env.NATIVE_UI_ISOLATED_METRO_PORT || 8081);
+const uiDumpTimeoutMs = Math.max(1000, Number(process.env.NATIVE_UI_DUMP_TIMEOUT_MS || 10000));
 const devices = [manifest.devices.owner, manifest.devices.member];
 
 function wait(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
@@ -49,7 +50,7 @@ function adb(device, args) {
   return execFileSync('adb', ['-s', device, ...args], {
     cwd: root,
     encoding: 'utf8',
-    timeout: args[0] === 'exec-out' && args[1] === 'uiautomator' ? 5000 : 30000,
+    timeout: args[0] === 'exec-out' && args[1] === 'uiautomator' ? uiDumpTimeoutMs : 30000,
     windowsHide: true
   });
 }

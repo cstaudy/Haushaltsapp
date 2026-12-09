@@ -29,11 +29,12 @@ export default function SharedAccountsPanel({api,householdId,userId,onChanged=()
   async function perform(action){setBusy(true);setIssue(null);try{await action();await load();onChanged()}catch(e){setIssue(e.message||'Konto konnte nicht geändert werden')}finally{setBusy(false)}}
   function reset(){setName('');setBalance('');setAsOf(new Date().toISOString().slice(0,10));setVisibility('private');setEditing(null)}
   function startEdit(account){setEditing(account.id);setName(account.name);setBalance((account.balance_cents/100).toFixed(2).replace('.',','));setAsOf(account.as_of);setVisibility(account.visibility)}
-  function save(){
+  async function save(){
     const parsed=cents(balance);if(!name.trim()||name.trim().length>100||parsed===null||!/^\d{4}-\d{2}-\d{2}$/.test(asOf))throw new Error('Bitte Kontoname, Betrag und Datum prüfen');
     const current=editing?accounts.find(item=>item.id===editing):null;
     const payload={name:name.trim(),balance_cents:parsed,as_of:asOf,visibility, ...(current?{expected_version:current.version}:{})};
-    return perform(async()=>{if(current)await api.updateHouseholdAccount(householdId,current.id,payload);else await api.createHouseholdAccount(householdId,payload);reset()});
+    if(current)await api.updateHouseholdAccount(householdId,current.id,payload);else await api.createHouseholdAccount(householdId,payload);
+    reset();
   }
   return <View style={S.card} onLayout={onLayout}>
     <Text style={S.title}>Private und gemeinsame Konten</Text>

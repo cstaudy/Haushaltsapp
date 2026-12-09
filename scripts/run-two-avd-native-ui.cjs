@@ -15,6 +15,7 @@ const deviceIds = {
 };
 const timeoutMs = Math.max(5000, Number(process.env.NATIVE_UI_TIMEOUT_MS || 60000));
 const settleMs = Math.max(100, Number(process.env.NATIVE_UI_SETTLE_MS || 450));
+const uiDumpTimeoutMs = Math.max(1000, Number(process.env.NATIVE_UI_DUMP_TIMEOUT_MS || 10000));
 
 function adb(device, args, options = {}) {
   try {
@@ -135,7 +136,7 @@ class UiDriver {
     // Every asynchronous hierarchy read must use the process-tree timeout.
     // A synchronous execFileSync call can keep the whole scenario blocked on
     // Windows even though its child timeout has elapsed.
-    const result = await adbAsyncWithTimeout(this.device, ['exec-out', 'uiautomator', 'dump', '--compressed', '/dev/tty'], Math.min(timeoutMs, 5000));
+    const result = await adbAsyncWithTimeout(this.device, ['exec-out', 'uiautomator', 'dump', '--compressed', '/dev/tty'], Math.min(timeoutMs, uiDumpTimeoutMs));
     if (!result.ok) return {xml: '', error: result.output};
     const start = result.output.indexOf('<?xml');
     return {xml: start >= 0 ? result.output.slice(start) : result.output, error: null};
@@ -147,7 +148,7 @@ class UiDriver {
   }
   findSync(selector) {
     const wanted = String(selector);
-    const result = adb(this.device, ['exec-out', 'uiautomator', 'dump', '--compressed', '/dev/tty'], {timeout: 5000});
+    const result = adb(this.device, ['exec-out', 'uiautomator', 'dump', '--compressed', '/dev/tty'], {timeout: Math.min(timeoutMs, uiDumpTimeoutMs)});
     if (!result.ok) return null;
     const start = result.output.indexOf('<?xml');
     const xml = start >= 0 ? result.output.slice(start) : result.output;
@@ -520,6 +521,18 @@ async function tapAfterShortUpSearch(driver, selector, expected, maxAttempts = 6
   return false;
 }
 
+async function tapAfterShortDownSearch(driver, selector, expected, maxAttempts = 8) {
+  for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+    driver.progress(`down-search:${selector}-${attempt}`);
+    const node = await driver.find(selector);
+    if (node) return driver.tapNode(node, selector, expected);
+    if (attempt === maxAttempts - 1 || !(await driver.scrollOnce())) break;
+  }
+  driver.progress(`down-search:${selector}-missing`);
+  driver.record('tap', expected, `Selektor nach begrenzter Abwaertssuche nicht gefunden: ${selector}`, 'NOT_RUN', {selector});
+  return false;
+}
+
 async function assertAfterShortUpSearch(driver, selector, expected, maxAttempts = 6) {
   const settleDeadline = Date.now() + Math.min(timeoutMs, 8000);
   while (Date.now() < settleDeadline) {
@@ -834,8 +847,8 @@ async function runScenario(scenario, byRole) {
     ok = ok && await drivers.owner.input('shared-account-input-kontoname', `UI-Testkonto-${Date.now()}`);
     ok = ok && await drivers.owner.input('shared-account-input-saldo-in-eur', '1234.56');
     ok = ok && await drivers.owner.tap('shared-account-visibility', 'Privates synthetisches Konto auf gemeinsam schalten');
-    ok = ok && await drivers.owner.tap('shared-account-create', 'Synthetisches Konto speichern');
-    ok = ok && await drivers.owner.assert('Privat machen', 'Freigabestatus gemeinsam sichtbar');
+    ok = ok && await tapAfterShortDownSearch(drivers.owner, 'shared-account-create', 'Synthetisches Konto speichern');
+    ok = ok && await assertAfterShortUpSearch(drivers.owner, 'Privat machen', 'Freigabestatus gemeinsam sichtbar');
     ok = ok && await tapAfterShortUpSearch(drivers.owner, 'Privat machen', 'Synthetisches Konto wieder auf privat schalten');
     ok = ok && await assertAfterShortUpSearch(drivers.owner, 'Für Haushalt freigeben', 'Freigabestatus privat sichtbar');
   } else if (scenario.id === 'concurrent-conflict') {

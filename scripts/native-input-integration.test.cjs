@@ -86,3 +86,10 @@ test('shared account refresh does not race the pending-write reconciliation lock
   assert.match(shared, /if\(userId&&reconcilePendingWrites\)await reconcilePending/);
   assert.match(shared, /reload\(\{reconcilePendingWrites:false\}\)/);
 });
+
+test('shared account save uses one guarded async operation', () => {
+  const accounts = read('mobile/src/SharedAccountsPanel.js');
+  assert.match(accounts, /async function save\(\)/);
+  assert.match(accounts, /onPress=\{\(\)=>perform\(save\)\}/);
+  assert.doesNotMatch(accounts, /return perform\(async\(\)=>\{/);
+});
