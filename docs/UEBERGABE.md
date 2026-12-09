@@ -1732,3 +1732,27 @@ Entwicklungshistorie erhalten.
 - Beide synthetischen Testpersonen, gemeinsame Buchung, konkurrierende Edits,
   Synchronisierung, Konfliktdialog und Serververgleich wurden sichtbar
   ausgefuehrt. Der vollstaendige 8-Szenarien-Lauf bleibt offen.
+
+## Uebergabenachtrag 09.12.2026 - Merge und Render-Folgekorrektur
+
+- PR #43 ist nach erfolgreichem Qualitaetsabschluss in `main` enthalten:
+  Merge-Commit `25de6738fb12e59914f9cba00e92dfc3b457eca1`. Der vorherige
+  `main`-Stand ist als `backup/main-before-merge-2026-12-09` erhalten.
+- Der aktuelle lokale Nachweis umfasst **1128/1128 Regressionstests PASS**,
+  dynamische Galerie **52/52 PASS**, Accessibility **614 Controls / 0
+  unbenannt / 0 Fokusfehler / 0 Browserfehler**, PWA- und Mobile-Audit PASS
+  sowie 0 Hochrisiko-Secret-Treffer.
+- Der automatische Render-Deploy `dep-dcclil4s728c73eeg1hg` auf der
+  bestehenden statischen Vorschau schlug mit `Cannot find module 'pg'` fehl.
+  Die Vorschau installierte nur Root-Abhaengigkeiten; das Backend-Paket liegt
+  separat. Es gab keinen produktiven Datenbank-, Backend- oder Mobile-Deploy.
+- Die versionierte Korrektur in `render.yaml` und
+  `scripts/check-render-build.cjs` installiert `backend`-Abhaengigkeiten
+  reproduzierbar vor dem Gate. Der reparierte lokale Render-Gate-Lauf besteht
+  mit **323/323** isolierten Recovery-Tests und **80/80** Backend-Tests. Der
+  Folge-PR, Push und der danach automatisch ausgeloeste Render-Nachweis stehen
+  noch aus.
+- Die signierte Test-APK VersionCode 3 (`app.haushalt.planer.test2`) und die
+  aktualisierte PWA liegen im zentralen Smartphone-Testordner. Die native
+  Update-Abnahme auf dem persoenlichen Android-Geraet und echte iPhone-/Safari-
+  Pruefungen bleiben `NOT_RUN`.
