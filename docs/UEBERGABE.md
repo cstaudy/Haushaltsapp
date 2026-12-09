@@ -1789,3 +1789,16 @@ Render-Site `https://haushaltsapp-expo-pwa-test.onrender.com/` (`srv-dccmt3vlot8
 Der Navigationsrücksprung zur Startseite erhält jetzt `financeScope`; Gesamtregression 1131/1131. Signierte APK v4 für `app.haushalt.planer.test2` liegt im zentralen Smartphone-Testordner; SHA-256 `5625015AE480B88C94C7CEC2E9BE16C055FCAD7808EF32649AB17EE47870EC39`. iPhone-Installationslink und QR: `https://haushaltsapp-expo-pwa-test.onrender.com/` und `pwa-url-qr-expo-test.png`.
 
 Einschränkungen: WebKit-Runner scheiterte beim SQLite-Start mit transientem Speicher-/Datenbankfehler; echtes iOS Safari und Android-Update auf einem Gerät bleiben `NOT_RUN`. Browser-OCR ist nicht integriert. Tesseract.js kann lokal mit gebündeltem Worker/Core/Sprachmodell betrieben werden, aber benötigt zusätzliche Modellbytes und Safari-Gerätenachweise; bis dahin bleibt OCR auf iPhone manuell. Keine Fotoübertragung an externe OCR-Dienste.
+
+## Übergabe 09.12.2026 – Benutzerführung, Kategorien und lokale OCR
+
+Die aktuelle Arbeit ergänzt reversibles Sortieren/Archivieren hierarchischer Kategorien und datenschutzgetrennte, bestätigungsbasierte Händler-Kategorievorschläge. Die „Mehr“-Seite verwendet vier geschlossene Funktionsgruppen; die Browser-Galerieprüfung öffnet sie im Test wie ein Nutzer. Dynamische Chromium-Prüfung der synthetischen Belegerkennung besteht ohne Netzwerkanfragen; erkanntes Datum, Händler und Betrag werden als bearbeitbarer Entwurf übernommen. Keine automatische Buchung.
+
+Nachweis am Quellstand: **1131/1131 Gesamtregression**, **40/40 Mobile-Strukturtests**, Expo-PWA-Build `57f9a50b9c234c1a`, PWA-Shell PASS, Chromium-OCR/Kategorie-Praxis PASS. Android VersionCode 7 ist gerade im geschützten Build. Noch offen: finaler APK-Hash/Artefakt, Secret-Scan/Git-Push, automatischer Render-Deploy und Live-Prüfung. Safari/WebKit, native Kamera, echtes Android-Update und iOS-Home-Screen bleiben **NOT_RUN**.
+
+Vorhandene untracked Android-Screenshots im Repository gehören zum bestehenden Arbeitsstand und wurden nicht gestaged. Nur die neun geänderten, geprüften Quell-/Dokumentationsdateien werden für den Commit ausgewählt.
+## Finale Übergabe 09.12.2026 – signierter Stand und Testnachweise
+
+Regression 1132/1132 PASS; Mobile-UI-Struktur 40/40 PASS; dynamische lokale Chromium-OCR/Kategorienprüfung PASS, keine externen OCR-Requests oder Browserfehler. PWA-Export `57f9a50b9c234c1a` und Shell-Checks PASS. Geschützte Android-Test-APK VersionCode 7 wurde erfolgreich gebaut und vom Wrapper für Paket und Signatur verifiziert. APK-SHA-256 `624F7846054435388B4A8D894EB41D8A8C0E0F34EB37C550F6321F59C1246961`; ZIP-SHA-256 der iPhone-PWA `E95FD27A18A39A7358773EE38258B905D233817840B996D90CD665B877899408`.
+
+Die neue Codeversion ist noch nicht auf den Integrationsbranch gepusht; der automatische separate Render-Testdeploy, HTTPS-Liveprüfung, PR/Merge und Statusdokumentation nach Deploy folgen noch. iPhone-Safari/WebKit, native Kamera, echtes Android-Update und Datenerhalt am persönlichen Gerät bleiben NOT_RUN. PDF-Text wird im Belegimport nicht automatisch extrahiert; gescannte PDFs werden dort nicht OCR-verarbeitet.

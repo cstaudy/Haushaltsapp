@@ -48,6 +48,7 @@ function safeFile(urlPath) {
     await page.goto(origin, { waitUntil: 'networkidle', timeout: 90000 });
     await page.waitForTimeout(5000);
     await page.getByRole('tab', { name: 'Mehr' }).click();
+    await page.getByRole('button', { name: 'Haushalt & Dokumente' }).click();
     await page.getByRole('button', { name: 'Dokumente & Fotos' }).click();
     const chooserPromise = page.waitForEvent('filechooser');
     await page.getByText('Bild auswählen', { exact: true }).click();
@@ -73,10 +74,27 @@ function safeFile(urlPath) {
     assert.ok(formValues.some(input => input.value === '24,90'), 'recognized receipt amount was not transferred to editable form');
     assert.ok(formValues.some(input => input.value === '2026-11-12'), 'recognized receipt date was not transferred to editable form');
     assert.ok(formValues.some(input => input.value === 'TESTMARKT'), 'recognized merchant was not transferred to editable form');
+    await page.getByRole('tab', { name: 'Mehr' }).click();
+    await page.getByRole('button', { name: 'App & Personalisierung' }).click();
+    await page.getByRole('button', { name: 'Meine Kategorien' }).click();
+    await page.getByText('Vorhandene Kategorien', { exact: true }).waitFor({ timeout: 10000 });
+    const categoryName = page.getByPlaceholder('z. B. Streaming');
+    await categoryName.fill('SYNTHETIC_PARENT');
+    await page.getByRole('button', { name: '+ Kategorie anlegen' }).click();
+    await page.waitForFunction(() => document.querySelector('input[placeholder="z. B. Streaming"]')?.value === '', null, { timeout: 10000 });
+    await page.getByRole('button', { name: 'SYNTHETIC_PARENT', exact: true }).click();
+    await categoryName.fill('SYNTHETIC_CHILD');
+    await page.getByRole('button', { name: '+ Kategorie anlegen' }).click();
+    await page.getByRole('button', { name: 'Archivieren: SYNTHETIC_CHILD' }).waitFor({ timeout: 10000 });
+    await page.getByRole('button', { name: 'Archivieren: SYNTHETIC_CHILD' }).click();
+    await page.getByRole('button', { name: 'Reaktivieren: SYNTHETIC_CHILD' }).waitFor({ timeout: 10000 });
+    assert.match(await page.locator('body').innerText(), /SYNTHETIC_CHILD · Archiviert/);
+    await page.getByRole('button', { name: 'Reaktivieren: SYNTHETIC_CHILD' }).click();
+    await page.getByRole('button', { name: 'Archivieren: SYNTHETIC_CHILD' }).waitFor({ timeout: 10000 });
     assert.equal(errors.length, 0, `Browser runtime errors: ${errors.join('; ')}`);
     assert.deepEqual(externalRequests, [], 'Browser OCR attempted to contact an external service');
     const browserHeapBytes = await page.evaluate(() => performance.memory?.usedJSHeapSize ?? null);
-    console.log(JSON.stringify({ result: 'PASS', browser: 'Chromium', syntheticReceipt: true, recognizedProposalVisible: true, editableFieldsPrefilled: true, ocrElapsedMs, browserHeapBytes, externalRequests, errors }, null, 2));
+    console.log(JSON.stringify({ result: 'PASS', browser: 'Chromium', syntheticReceipt: true, recognizedProposalVisible: true, editableFieldsPrefilled: true, categoryParentChildCreateArchiveRestore: true, ocrElapsedMs, browserHeapBytes, externalRequests, errors }, null, 2));
   } finally {
     await browser.close();
     await new Promise(resolve => server.close(resolve));
