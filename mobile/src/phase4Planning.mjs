@@ -84,7 +84,7 @@ export function summarizeRecurringPlans(plans = []) {
 export function monthlyExpectedIncomeCents(amountCents, intervalMonths = 1, annualExtraCents = 0) {
   integer(amountCents, 'Betrag', { min: 1 });
   validateInterval(intervalMonths);
-  integer(annualExtraCents, 'JÃ¤hrlicher Zusatzbetrag');
+  integer(annualExtraCents, 'Jährlicher Zusatzbetrag');
   const annualRecurring = amountCents * (12 / intervalMonths);
   if (!Number.isSafeInteger(annualRecurring + annualExtraCents)) throw new Error('Jahresbetrag zu gross');
   return ceilDivide(annualRecurring + annualExtraCents, 12);
@@ -94,7 +94,7 @@ export function normalizeRecurringIncome({ name, amountCents, intervalMonths = 1
   const normalizedName = text(name, 'Name');
   integer(amountCents, 'Betrag', { min: 1 });
   validateInterval(intervalMonths);
-  integer(annualExtraCents, 'JÃ¤hrlicher Zusatzbetrag');
+  integer(annualExtraCents, 'Jährlicher Zusatzbetrag');
   integer(dayOfMonth, 'Tag', { min: 1 });
   if (dayOfMonth > 31) throw new Error('Tag muss zwischen 1 und 31 liegen');
   const annualCents = amountCents * (12 / intervalMonths) + annualExtraCents;

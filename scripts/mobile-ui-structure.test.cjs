@@ -228,6 +228,24 @@ test('hero supporting text uses the primary-surface contrast role', () => {
   assert.match(themeProvider, /heroNote: \{ color: p\.onPrimary \}/);
 });
 
+test('shared layout roles protect long labels, actions and euro values from clipping', () => {
+  assert.match(themeProvider, /buttonText: \{ flexShrink: 1, textAlign: 'center' \}/);
+  assert.match(themeProvider, /lineName: \{ flex: 1, minWidth: 0, flexShrink: 1 \}/);
+  assert.match(themeProvider, /tileAmount: \{ fontSize: 20, fontWeight: '700', flexShrink: 1, minWidth: 0, textAlign: 'right' \}/);
+  assert.match(themeProvider, /summaryAmount: \{ fontSize: 18, fontWeight: '700', flexShrink: 1, minWidth: 0, textAlign: 'right' \}/);
+  assert.match(themeProvider, /field: \{ flex: 1, gap: 4, minWidth: 0 \}/);
+  assert.match(themeProvider, /warning: \{ backgroundColor: palette\.warningSurface, color: palette\.warning, borderRadius: 12, padding: 12, fontWeight: '600', flexShrink: 1 \}/);
+});
+
+test('finance error messages contain valid UTF-8 German text', () => {
+  const phase4Planning = fs.readFileSync(path.join(__dirname, '../mobile/src/phase4Planning.mjs'), 'utf8');
+  const database = fs.readFileSync(path.join(__dirname, '../mobile/src/database.js'), 'utf8');
+  assert.doesNotMatch(phase4Planning, /[ÃÂâ]/, 'phase4Planning enthält Mojibake');
+  assert.doesNotMatch(database, /[ÃÂâ]/, 'database enthält Mojibake');
+  assert.match(phase4Planning, /Jährlicher Zusatzbetrag/);
+  assert.match(database, /Einnahmenplan ungültig/);
+});
+
 test('mobile shared planning panel exposes versioned shared contributions and budgets', () => {
   const planning = fs.readFileSync(path.join(__dirname, '../mobile/src/SharedPlanningPanel.js'), 'utf8');
   const apiSource = fs.readFileSync(path.join(__dirname, '../mobile/src/householdApi.js'), 'utf8');

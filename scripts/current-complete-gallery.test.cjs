@@ -38,3 +38,12 @@ test('complete current product gallery is synthetic, complete and hash-consisten
     assert.equal(item.status, 'current-actual-app');
   }
 });
+
+test('complete gallery runner enforces viewport and explicit text-clipping checks', () => {
+  const runner = fs.readFileSync(path.join(root, 'scripts', 'capture-current-complete-gallery.cjs'), 'utf8');
+  assert.match(runner, /async function assertViewportLayout\(/);
+  assert.match(runner, /document\.documentElement\.scrollWidth/);
+  assert.match(runner, /outOfViewport/);
+  assert.match(runner, /clippedText/);
+  assert.match(runner, /await assertViewportLayout\(page, route, mode, viewport\)/);
+});

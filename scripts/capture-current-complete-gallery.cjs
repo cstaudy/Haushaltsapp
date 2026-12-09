@@ -172,9 +172,43 @@ async function returnToMore(page, route) {
   await page.waitForTimeout(300);
 }
 
+async function assertViewportLayout(page, route, mode, viewport) {
+  const result = await page.evaluate(() => {
+    const visible = element => {
+      const style = getComputedStyle(element);
+      const box = element.getBoundingClientRect();
+      return style.display !== 'none' && style.visibility !== 'hidden' && Number(box.width) > 0 && Number(box.height) > 0;
+    };
+    const viewportWidth = window.innerWidth;
+    const horizontalOverflow = Math.max(document.documentElement.scrollWidth, document.body?.scrollWidth || 0) > viewportWidth + 1;
+    const outOfViewport = [];
+    const clippedText = [];
+    for (const element of document.querySelectorAll('body *')) {
+      if (!visible(element)) continue;
+      const box = element.getBoundingClientRect();
+      const style = getComputedStyle(element);
+      if (box.left < -1 || box.right > viewportWidth + 1) {
+        const position = style.position;
+        if (position !== 'absolute' || (box.right > viewportWidth + 1 && box.left >= -1)) {
+          outOfViewport.push({tag: element.tagName.toLowerCase(), text: (element.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 100), left: Math.round(box.left), right: Math.round(box.right)});
+        }
+      }
+      const isTextClipped = style.textOverflow === 'ellipsis' || style.webkitLineClamp !== 'none';
+      if (isTextClipped && (element.scrollWidth > element.clientWidth + 1 || element.scrollHeight > element.clientHeight + 1)) {
+        clippedText.push({tag: element.tagName.toLowerCase(), text: (element.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 100), scrollWidth: element.scrollWidth, clientWidth: element.clientWidth, scrollHeight: element.scrollHeight, clientHeight: element.clientHeight});
+      }
+    }
+    return {horizontalOverflow, outOfViewport, clippedText};
+  });
+  assert.equal(result.horizontalOverflow, false, `${route.id}/${mode}/${viewport.width}x${viewport.height}: horizontales Überlaufen`);
+  assert.deepEqual(result.outOfViewport, [], `${route.id}/${mode}/${viewport.width}x${viewport.height}: sichtbares Element außerhalb des Viewports ${JSON.stringify(result.outOfViewport)}`);
+  assert.deepEqual(result.clippedText, [], `${route.id}/${mode}/${viewport.width}x${viewport.height}: explizit abgeschnittener Text ${JSON.stringify(result.clippedText)}`);
+}
+
 async function capture(page, route, mode, viewport, commit) {
   await page.setViewportSize(viewport);
   await page.waitForTimeout(250);
+  await assertViewportLayout(page, route, mode, viewport);
   const name = `product-app-complete-${galleryDate}-${route.id}-${mode}-${viewport.width}x${viewport.height}`;
   const file = path.join(outputDir, `${name}.png`);
   await page.screenshot({path: file, fullPage: false});
