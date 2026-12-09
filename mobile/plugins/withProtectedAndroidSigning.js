@@ -47,9 +47,17 @@ function patchAndroidBuildGradle(appGradle) {
     appGradle = appGradle.replace(/(\r?\n    buildTypes \{)/, `${PROTECTED_SIGNING_BLOCK}$1`);
     appGradle = appGradle.replace(
       /(\r?\n        release \{\r?\n)/,
-      '$1            if (releaseTaskRequested) {\n                signingConfig signingConfigs.testRelease\n            }\n',
+      '$1            if (releaseTaskRequested) {\n                signingConfig signingConfigs.testRelease\n            } else {\n                signingConfig signingConfigs.debug\n            }\n',
     );
   }
+
+  // Expo's generated template may leave a later debug assignment in the
+  // release block. That would silently override the protected test key.
+  // Keep debug signing only for non-release Gradle invocations.
+  appGradle = appGradle.replace(
+    /(\r?\n        release \{\r?\n            if \(releaseTaskRequested\) \{\r?\n                signingConfig signingConfigs\.testRelease\r?\n            \}\r?\n)([\s\S]*?)(\r?\n            signingConfig signingConfigs\.debug\r?\n)/,
+    '$1            } else {\n                signingConfig signingConfigs.debug\n            }\n',
+  );
 
   return appGradle;
 }

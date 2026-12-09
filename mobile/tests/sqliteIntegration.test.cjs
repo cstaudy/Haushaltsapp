@@ -386,6 +386,10 @@ test('SQLite: posting validation, rollback, journal void and account guard',asyn
   assert.equal(await adapter.getFirstAsync('SELECT id FROM budgets WHERE id=?',privateBudget.id),null);
   const scopedDocument=await db.addLocalDocumentWithMetadata(householdId,'synthetic-scope.pdf','application/pdf','receipt','scope-document.pdf',null,{ocrStatus:'not_requested'},'private','user-a');
   assert.equal((await db.listLocalDocuments(householdId,'private','user-a')).some(row=>row.id===scopedDocument.lastInsertRowId),true);
+  await assert.rejects(db.addLocalDocumentWithMetadata(householdId,'synthetic-invalid-ocr.pdf','application/pdf','receipt','invalid-ocr-document.pdf',null,{ocrStatus:'confirmed'}),/Dokumentmetadaten/);
+  await assert.rejects(db.addLocalDocumentWithMetadata(householdId,'synthetic-invalid-ocr-state.pdf','application/pdf','receipt','invalid-ocr-state-document.pdf',null,{ocrText:'unbestätigter Vorschlag',ocrStatus:'not_requested'}),/Dokumentmetadaten/);
+  const normalizedDocument=await db.addLocalDocumentWithMetadata(householdId,'synthetic-normalized-ocr.pdf','application/pdf','receipt','normalized-ocr-document.pdf',null,{ocrText:'  Lokaler Vorschlag  ',ocrStatus:'draft'},'private','user-a');
+  assert.equal((await db.listLocalDocuments(householdId,'private','user-a')).find(row=>row.id===normalizedDocument.lastInsertRowId).ocr_text,'Lokaler Vorschlag');
   assert.equal((await db.listLocalDocuments(householdId,'private','user-b')).some(row=>row.id===scopedDocument.lastInsertRowId),false);
   await assert.rejects(db.updateLocalDocumentMetadata(householdId,scopedDocument.lastInsertRowId,{ocrStatus:'confirmed'},'private','user-b'),/Dokument nicht gefunden/);
 });

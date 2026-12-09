@@ -32,6 +32,8 @@ test('Android debug configuration does not require protected release credentials
   assert.match(buildGradle, /debuggableVariants\s*=\s*\[\]/);
   assert.match(buildGradle, /HAUSHALTSAPP_PHYSICAL_ROOT/);
   assert.match(buildGradle, /release \{\s*if \(releaseTaskRequested\) \{\s*signingConfig signingConfigs\.testRelease/);
+  assert.match(buildGradle, /if \(releaseTaskRequested\) \{\s*signingConfig signingConfigs\.testRelease\s*\} else \{[\s\S]*?signingConfig signingConfigs\.debug/);
+  assert.doesNotMatch(buildGradle, /release \{[\s\S]*?signingConfig signingConfigs\.debug\s*def enableShrinkResources/);
   assert.match(signingPlugin, /module\.exports\.patchAndroidBuildGradle = patchAndroidBuildGradle/);
   assert.match(signingPlugin, /taskBaseName in \['assemble', 'build', 'bundle'\] \|\| taskBaseName\.contains\('release'\)/);
   assert.match(signingPlugin, /Protected local test signing variables are required for a release task/);
@@ -62,6 +64,7 @@ android {
   assert.match(patched, /taskBaseName in \['assemble', 'build', 'bundle'\] \|\| taskBaseName\.contains\('release'\)/);
   assert.match(patched, /Protected local test signing variables are required for a release task/);
   assert.match(patched, /signingConfig signingConfigs\.testRelease/);
+  assert.match(patched, /if \(releaseTaskRequested\) \{\s*signingConfig signingConfigs\.testRelease\s*\} else \{\s*signingConfig signingConfigs\.debug/);
   assert.equal(patchAndroidBuildGradle(patched), patched, 'config plugin must be idempotent');
 });
 
