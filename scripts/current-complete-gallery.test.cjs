@@ -46,6 +46,26 @@ test('complete gallery runner enforces viewport and explicit text-clipping check
   assert.match(runner, /outOfViewport/);
   assert.match(runner, /clippedText/);
   assert.match(runner, /await assertViewportLayout\(page, route, mode, viewport\)/);
+  assert.match(runner, /groupByLabel/);
+  assert.match(runner, /'Darstellung': 'App & Personalisierung'/);
+  assert.match(runner, /if \(!\(await target\.isVisible\(\)\) && groupByLabel\)/);
+});
+
+test('aktuelle Galerie vom 10.12.2026 belegt alle synthetischen Browseransichten', () => {
+  const file = path.join(root, 'docs', 'ui-screenshots', 'current-complete-product-gallery-2026-12-10.json');
+  const index = fs.readFileSync(path.join(root, 'docs', 'ui-screenshots', 'index.html'), 'utf8');
+  const manifest = JSON.parse(fs.readFileSync(file, 'utf8'));
+  assert.match(index, /current-complete-product-gallery-2026-12-10\.html/);
+  assert.equal(manifest.commit, 'working-tree');
+  assert.equal(manifest.fixture, 'synthetic-multimonth-household-v1');
+  assert.equal(manifest.screenshots.length, 52);
+  assert.equal(manifest.coverage.iosNative.startsWith('NOT_RUN:'), true);
+  assert.equal(manifest.screenshots.filter(item => item.viewportClass === 'mobile-web').length, 6);
+  for (const item of manifest.screenshots) {
+    const screenshot = path.join(root, item.file);
+    assert.ok(fs.existsSync(screenshot), `${item.file} fehlt`);
+    assert.equal(crypto.createHash('sha256').update(fs.readFileSync(screenshot)).digest('hex').toUpperCase(), item.sha256, `${item.file} SHA-256`);
+  }
 });
 
 test('browser acceptance scripts use the isolated Playwright runner', () => {

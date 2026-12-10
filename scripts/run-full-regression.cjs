@@ -21,7 +21,9 @@ function files(directory,extension,recursive=false){
 }
 function redact(value){return String(value).replace(/(postgres(?:ql)?:\/\/[^\s"']+|password\s*[:=]\s*)[^\s,;"']+/gi,'$1[REDACTED]')}
 function count(output,label){
-  const get=name=>{const matches=[...output.matchAll(new RegExp(`^ℹ ${name} (\\d+)$`,'gmi'))];return matches.length?Number(matches[matches.length-1][1]):null};
+  // Node 22 prefixes summary rows with "#"; newer Node versions use the
+  // information symbol. Accept both while still requiring every count.
+  const get=name=>{const matches=[...output.matchAll(new RegExp(`^(?:ℹ|#)\\s+${name}\\s+(\\d+)$`,'gmi'))];return matches.length?Number(matches[matches.length-1][1]):null};
   const tests=get('tests'),pass=get('pass'),fail=get('fail');
   if(tests===null||pass===null||fail===null)throw new Error(`${label}: Node-Testzusammenfassung fehlt`);
   return {tests,pass,fail};

@@ -127,7 +127,31 @@ async function clickTab(page, label) {
 }
 
 async function clickMenu(page, label) {
-  await page.getByRole('button', {name: label, exact: true}).first().click();
+  const target = page.getByRole('button', {name: label, exact: true}).first();
+  const groupByLabel = {
+    'Gemeinsamer Haushalt': 'Haushalt & Dokumente',
+    'Einkaufsliste': 'Haushalt & Dokumente',
+    'Haustierplanung': 'Haushalt & Dokumente',
+    'Lokaler Planungsentwurf': 'Haushalt & Dokumente',
+    'Dokumente & Fotos': 'Haushalt & Dokumente',
+    'Einrichtung': 'Haushalt & Dokumente',
+    'Buchungsjournal': 'Finanzen & Buchungen',
+    'Buchung erfassen': 'Finanzen & Buchungen',
+    'Budgets verwalten': 'Finanzen & Buchungen',
+    'Sparen & Rücklagen': 'Finanzen & Buchungen',
+    'Abonnements': 'Finanzen & Buchungen',
+    'Kredite': 'Finanzen & Buchungen',
+    'Planung & Rechner': 'Planung',
+    'Fahrzeugplanung öffnen': 'Planung',
+    'Familienkostenplanung öffnen': 'Planung',
+    'Meine Finanzbereiche': 'App & Personalisierung',
+    'Meine Kategorien': 'App & Personalisierung',
+    'Darstellung': 'App & Personalisierung',
+  }[label];
+  if (!(await target.isVisible()) && groupByLabel) {
+    await page.getByRole('button', {name: groupByLabel, exact: true}).click();
+  }
+  await target.click();
   await page.waitForTimeout(500);
 }
 

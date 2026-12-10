@@ -27,7 +27,7 @@ const protectedReleaseBuild = fs.readFileSync(path.join(__dirname, 'build-androi
 const alternativeTestBuild = fs.readFileSync(path.join(__dirname, 'build-android-alternative-test.ps1'), 'utf8');
 
 test('Android debug configuration does not require protected release credentials', () => {
-  assert.match(buildGradle, /def releaseTaskRequested = gradle\.startParameter\.taskNames\.any/);
+  assert.match(buildGradle, /def releaseTaskRequested = \(findProperty\('haushaltsapp\.testRelease'\) \?: 'false'\)\.toBoolean\(\) \|\| gradle\.startParameter\.taskNames\.any/);
   assert.match(buildGradle, /def taskBaseName = normalizedTaskName\.tokenize\('\:'\)\.last\(\)/);
   assert.match(buildGradle, /taskBaseName in \['assemble', 'build', 'bundle'\] \|\| taskBaseName\.contains\('release'\)/);
   assert.match(buildGradle, /if \(releaseTaskRequested\) \{\s*signingConfigs \{\s*testRelease \{/);
@@ -39,6 +39,9 @@ test('Android debug configuration does not require protected release credentials
   assert.match(buildGradle, /if \(releaseTaskRequested\) \{\s*signingConfig signingConfigs\.testRelease\s*\} else \{[\s\S]*?signingConfig signingConfigs\.debug/);
   assert.doesNotMatch(buildGradle, /release \{[\s\S]*?signingConfig signingConfigs\.debug\s*def enableShrinkResources/);
   assert.match(signingPlugin, /module\.exports\.patchAndroidBuildGradle = patchAndroidBuildGradle/);
+  assert.match(signingPlugin, /withAppBuildGradle\(config/);
+  assert.doesNotMatch(signingPlugin, /withDangerousMod/);
+  assert.match(signingPlugin, /findProperty\('haushaltsapp\.testRelease'\)/);
   assert.match(signingPlugin, /taskBaseName in \['assemble', 'build', 'bundle'\] \|\| taskBaseName\.contains\('release'\)/);
   assert.match(signingPlugin, /Protected local test signing variables are required for a release task/);
 });
@@ -82,10 +85,20 @@ android {
   assert.match(patched, /signingConfig signingConfigs\.testRelease/);
   assert.match(patched, /if \(releaseTaskRequested\) \{\s*signingConfig signingConfigs\.testRelease\s*\} else \{\s*signingConfig signingConfigs\.debug/);
   assert.equal(patchAndroidBuildGradle(patched), patched, 'config plugin must be idempotent');
+  const partiallyWrittenVersionConfig = patched.replace(
+    /def configuredVersionCode[^\r\n]*/,
+    "def configuredVersionCode = (findProperty('android.versionCode 1",
+  );
+  const repaired = patchAndroidBuildGradle(partiallyWrittenVersionConfig);
+  assert.match(repaired, /def configuredVersionCode = \(findProperty\('android\.versionCode'\) \?: '1'\)\.toInteger\(\)/);
+  assert.match(repaired, /versionCode configuredVersionCode/);
+  assert.equal(patchAndroidBuildGradle(repaired), repaired, 'repaired config must be idempotent');
 });
 
 test('Android native build plugin embeds debug JS and supports the short CMake alias', () => {
   assert.match(svgPlugin, /module\.exports\.patchAndroidBuildGradle = patchAndroidBuildGradle/);
+  assert.match(svgPlugin, /withAppBuildGradle\(config/);
+  assert.doesNotMatch(svgPlugin, /readFileSync\(appGradlePath/);
   assert.match(svgPlugin, /withMainApplication/);
   assert.match(svgPlugin, /haushaltsappBuildRoot/);
   assert.match(svgPlugin, /HAUSHALTSAPP_LONG_ROOT/);
@@ -114,6 +127,8 @@ test('protected Android update path verifies the original public certificate and
   assert.match(shortPathBuild, /-Pandroid\.versionName=\$VersionName/);
   assert.match(shortPathBuild, /ApplicationId = 'app\.haushalt\.planer\.test'/);
   assert.match(shortPathBuild, /-Pandroid\.applicationId=\$ApplicationId/);
+  assert.match(shortPathBuild, /-Phaushaltsapp\.testRelease=true/);
+  assert.match(shortPathBuild, /if \(\$GradleTask -eq 'app:assembleRelease'\)/);
 });
 
 test('release and alternative Android build wrappers keep secrets process-bound and packages separate', () => {

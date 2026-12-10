@@ -42,6 +42,14 @@ test('receipt OCR is native, local-only, and confirmation-gated by the app flow'
   assert.match(app, /setOcrDraft\(draft\)/);
   assert.match(app, /ReceiptOcrReview/);
   assert.match(app, /await applyReceiptOcr\(next,\{forDocument:true\}\)/);
+  assert.match(app, /applyOcrMerchantSuggestion\(draft\.merchant\)/);
+  assert.match(app, /findExistingMerchantByName\(name,country\)/);
+  assert.match(app, /getMerchantCategorySuggestion\(household,match\.id,financeScope,financeOwnerKey\)/);
+  assert.match(app, /Kategorie vorgeschlagen anhand früher bestätigter Buchungen/);
+  assert.match(app, /ocrSuggestionRequestRef/);
+  const database = read('mobile/src/database.js');
+  assert.match(database, /export async function findExistingMerchantByName/);
+  assert.match(database, /lower\(trim\(name\)\)=lower\(trim\(\?\)\)/);
   const browserAdapter = read('mobile/src/receiptBrowserOcr.mjs');
   assert.match(browserAdapter, /workerPath: new URL\('worker\.min\.js'/);
   assert.match(browserAdapter, /corePath: new URL\('core\/tesseract-core-lstm\.wasm\.js'/);

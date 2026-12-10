@@ -1,6 +1,6 @@
 const fs = require('node:fs');
 const path = require('node:path');
-const { withDangerousMod, withMainApplication } = require('@expo/config-plugins');
+const { withAppBuildGradle, withDangerousMod, withMainApplication } = require('@expo/config-plugins');
 
 function patchAndroidBuildGradle(source) {
   let patched = source;
@@ -102,23 +102,24 @@ function patchAndroidBuildGradle(source) {
 // omitting it from the generated Android PackageList. Keep the fallback in a
 // config plugin so every prebuild reproduces the same native registration.
 module.exports = function withReactNativeSvgAndroid(config) {
-  const withGradleFallback = withDangerousMod(config, ['android', async (modConfig) => {
+  const withSvgBuildGradle = withAppBuildGradle(config, (modConfig) => {
+    let appGradle = patchAndroidBuildGradle(modConfig.modResults.contents);
+    if (!appGradle.includes("implementation project(':react-native-svg')")) {
+      appGradle = appGradle.replace(/dependencies \{/, "dependencies {\n    implementation project(':react-native-svg')");
+    }
+    modConfig.modResults.contents = appGradle;
+    return modConfig;
+  });
+
+  const withGradleFallback = withDangerousMod(withSvgBuildGradle, ['android', async (modConfig) => {
     const root = modConfig.modRequest.platformProjectRoot;
     const settingsPath = path.join(root, 'settings.gradle');
-    const appGradlePath = path.join(root, 'app', 'build.gradle');
 
     let settings = fs.readFileSync(settingsPath, 'utf8');
     if (!settings.includes("include ':react-native-svg'")) {
       settings += "\n// Explicit fallback for react-native-svg when Expo autolinking omits PackageList registration.\ndef haushaltsappNodeModulesRoot = System.getenv('HAUSHALTSAPP_LONG_ROOT') ? new File(System.getenv('HAUSHALTSAPP_LONG_ROOT'), 'node_modules') : new File(rootProject.projectDir, '../node_modules')\ninclude ':react-native-svg'\nproject(':react-native-svg').projectDir = new File(haushaltsappNodeModulesRoot, 'react-native-svg/android')\n";
       fs.writeFileSync(settingsPath, settings);
     }
-
-    const originalAppGradle = fs.readFileSync(appGradlePath, 'utf8');
-    let appGradle = patchAndroidBuildGradle(originalAppGradle);
-    if (!appGradle.includes("implementation project(':react-native-svg')")) {
-      appGradle = appGradle.replace(/dependencies \{/, "dependencies {\n    implementation project(':react-native-svg')");
-    }
-    if (appGradle !== originalAppGradle) fs.writeFileSync(appGradlePath, appGradle);
 
     return modConfig;
   }]);

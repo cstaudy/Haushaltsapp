@@ -68,7 +68,7 @@ test('manual account edits serialize read, audit and balance update',()=>{
 });
 test('budget spending counts only active expense entries',()=>{
  const fn=body('getPeriodReport');
- assert.match(fn,/e\.kind='expense' AND a\.category_id=b\.category_id/);
+ assert.match(fn,/e\.kind='expense' AND \(a\.category_id=b\.category_id OR allocated\.parent_id=b\.category_id\)/);
 });
 
 test('account-linked postings and transfers reject nonnumeric account identifiers',()=>{

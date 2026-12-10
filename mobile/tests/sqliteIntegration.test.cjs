@@ -170,9 +170,9 @@ test('SQLite: posting validation, rollback, journal void and account guard',asyn
  await db.upsertBudget({householdId,categoryId,period:'month',amountCents:5000});
  await db.upsertBudget({householdId,categoryId,period:'year',amountCents:60000});
  const reportBefore=await db.getPeriodReport(householdId,'month');
- const budgetBefore=reportBefore.budgets.find(b=>b.category_name==='Lebensmittel')||reportBefore.budgets.find(b=>b.spent_cents===1000);
+  const budgetBefore=reportBefore.budgets.find(b=>b.spent_cents===1000);
  assert.ok(budgetBefore,'expected test budget');
- assert.equal(budgetBefore.spent_cents,1000);
+  assert.equal(budgetBefore.spent_cents,1000);
  const yearReport=await db.getPeriodReport(householdId,'year');
  assert.equal(yearReport.budgets.find(b=>b.amount_cents===60000)?.amount_cents,60000);
  assert.equal(yearReport.totals.find(row=>row.kind==='income')?.cents,12000);
@@ -180,7 +180,21 @@ test('SQLite: posting validation, rollback, journal void and account guard',asyn
  assert.equal((await adapter.getFirstAsync('SELECT kind FROM entries WHERE id=?',expense.id)).kind,'void_expense');
  const reportAfter=await db.getPeriodReport(householdId,'month');
  const budgetAfter=reportAfter.budgets.find(b=>b.id===budgetBefore.id);
- assert.equal(budgetAfter.spent_cents,0,'voided expenses must not consume budgets');
+  assert.equal(budgetAfter.spent_cents,0,'voided expenses must not consume budgets');
+
+  const hierarchyHouseholdId=(await adapter.runAsync('INSERT INTO households(name) VALUES(?)','Synthetischer Hierarchiebudget-Test')).lastInsertRowId;
+  const hierarchyParentId=(await db.addCategory('Test-Hauptkategorie')).lastInsertRowId;
+  const hierarchyChildId=(await db.addCategory('Test-Unterkategorie',hierarchyParentId)).lastInsertRowId;
+  await db.saveExpense({householdId:hierarchyHouseholdId,amountCents:1000,date,allocations:[{categoryId:hierarchyParentId,amountCents:1000}]});
+  await db.saveExpense({householdId:hierarchyHouseholdId,amountCents:500,date,allocations:[{categoryId:hierarchyChildId,amountCents:500}]});
+  await db.upsertBudget({householdId:hierarchyHouseholdId,categoryId:hierarchyParentId,period:'month',amountCents:5000});
+  await db.upsertBudget({householdId:hierarchyHouseholdId,categoryId:hierarchyChildId,period:'month',amountCents:2000});
+  const hierarchyReport=await db.getPeriodReport(hierarchyHouseholdId,'month');
+  assert.equal(hierarchyReport.totals.find(row=>row.kind==='expense')?.cents,1500,'hierarchical analysis counts each allocation once');
+  assert.equal(hierarchyReport.categories.find(row=>row.name==='Test-Hauptkategorie')?.cents,1000);
+  assert.equal(hierarchyReport.categories.find(row=>row.name==='Test-Hauptkategorie / Test-Unterkategorie')?.cents,500);
+  assert.equal(hierarchyReport.budgets.find(row=>row.category_name==='Test-Hauptkategorie')?.spent_cents,1500,'a parent budget aggregates its direct category and child categories');
+  assert.equal(hierarchyReport.budgets.find(row=>row.category_name==='Test-Hauptkategorie / Test-Unterkategorie')?.spent_cents,500);
 
  await assert.rejects(db.voidBooking(householdId,expense.id));
  const account=await adapter.runAsync('INSERT INTO financial_accounts(household_id,name,balance_cents,as_of) VALUES(?,?,?,?)',householdId,'Testkonto',50000,date);

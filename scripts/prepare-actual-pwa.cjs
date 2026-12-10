@@ -23,6 +23,11 @@ for (const [source, target] of ocrAssets) {
   fs.mkdirSync(path.dirname(targetPath), { recursive: true });
   fs.copyFileSync(sourcePath, targetPath);
 }
+const pdfWorkerSource = path.join(root, 'mobile', 'node_modules', 'pdfjs-dist', 'legacy', 'build', 'pdf.worker.mjs');
+const pdfWorkerTarget = path.join(dist, 'assets', 'pdf.worker.mjs');
+if (!fs.existsSync(pdfWorkerSource)) throw new Error('Lokaler PDF.js-Worker fehlt.');
+fs.mkdirSync(path.dirname(pdfWorkerTarget), { recursive: true });
+fs.copyFileSync(pdfWorkerSource, pdfWorkerTarget);
 const walk = (directory, prefix = '') => fs.readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
   const relative = path.posix.join(prefix, entry.name);
   return entry.isDirectory() ? walk(path.join(directory, entry.name), relative) : [relative];

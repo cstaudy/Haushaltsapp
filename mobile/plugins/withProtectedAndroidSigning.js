@@ -1,9 +1,7 @@
-const fs = require('node:fs');
-const path = require('node:path');
-const { withDangerousMod } = require('@expo/config-plugins');
+const { withAppBuildGradle } = require('@expo/config-plugins');
 
 const RELEASE_TASK_BLOCK = `
-def releaseTaskRequested = gradle.startParameter.taskNames.any { taskName ->
+def releaseTaskRequested = (findProperty('haushaltsapp.testRelease') ?: 'false').toBoolean() || gradle.startParameter.taskNames.any { taskName ->
     def normalizedTaskName = taskName.toLowerCase(Locale.ROOT)
     def taskBaseName = normalizedTaskName.tokenize(':').last()
     taskBaseName in ['assemble', 'build', 'bundle'] || taskBaseName.contains('release')
@@ -37,7 +35,11 @@ const PROTECTED_SIGNING_BLOCK = `
 `;
 
 function patchAndroidBuildGradle(appGradle) {
-  if (!appGradle.includes('def configuredVersionCode')) {
+  const versionConfigIsValid = /^def configuredVersionCode = \(findProperty\('android\.versionCode'\) \?: '1'\)\.toInteger\(\)\r?\ndef configuredVersionName = findProperty\('android\.versionName'\) \?: '0\.1\.0'\r?\ndef configuredApplicationId = findProperty\('android\.applicationId'\) \?: 'app\.haushalt\.planer\.test'$/m.test(appGradle);
+  if (!versionConfigIsValid) {
+    appGradle = appGradle.replace(/^def configuredVersionCode[^\r\n]*(?:\r?\n|$)/m, '');
+    appGradle = appGradle.replace(/^def configuredVersionName[^\r\n]*(?:\r?\n|$)/m, '');
+    appGradle = appGradle.replace(/^def configuredApplicationId[^\r\n]*(?:\r?\n|$)/m, '');
     appGradle = appGradle.replace(
       /(def enableMinifyInReleaseBuilds[^\r\n]*\r?\n)/,
       `$1${VERSIONED_ANDROID_CONFIG_BLOCK}`,
@@ -97,17 +99,11 @@ function patchAndroidBuildGradle(appGradle) {
 }
 
 module.exports = function withProtectedAndroidSigning(config) {
-  return withDangerousMod(config, ['android', async (modConfig) => {
-    const appGradlePath = path.join(
-      modConfig.modRequest.platformProjectRoot,
-      'app',
-      'build.gradle',
-    );
-    const original = fs.readFileSync(appGradlePath, 'utf8');
-    const patched = patchAndroidBuildGradle(original);
-    if (patched !== original) fs.writeFileSync(appGradlePath, patched);
+  return withAppBuildGradle(config, (modConfig) => {
+    const patched = patchAndroidBuildGradle(modConfig.modResults.contents);
+    modConfig.modResults.contents = patched;
     return modConfig;
-  }]);
+  });
 };
 
 module.exports.patchAndroidBuildGradle = patchAndroidBuildGradle;

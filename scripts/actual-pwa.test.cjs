@@ -47,6 +47,7 @@ const index = read(path.join(dist, 'index.html'));
 for (const expected of ['manifest.webmanifest', 'apple-touch-icon.png', 'apple-mobile-web-app-capable', 'viewport-fit=cover', 'pwa-bootstrap.js', 'safe-area-inset-bottom']) assert.match(index, new RegExp(expected.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
 for (const required of ['manifest.webmanifest', 'service-worker.js', 'pwa-bootstrap.js', 'icon.svg', 'apple-touch-icon.png']) assert.ok(fs.existsSync(path.join(dist, required)), `Exported PWA file missing: ${required}`);
 for (const required of ['ocr/worker.min.js', 'ocr/core/tesseract-core-lstm.wasm.js', 'ocr/core/tesseract-core-lstm.wasm', 'ocr/lang/4.0.0_best_int/deu.traineddata.gz']) assert.ok(fs.existsSync(path.join(dist, required)), `Local OCR asset missing: ${required}`);
+assert.ok(fs.existsSync(path.join(dist, 'assets', 'pdf.worker.mjs')), 'Same-origin PDF.js worker missing from PWA export');
 
 const store = read(path.join(mobile, 'src', 'webDocumentStore.mjs'));
 assert.match(store, /indexedDB\.open/);
@@ -61,12 +62,20 @@ assert.match(app, /Platform\.OS==='web'/);
 assert.match(app, /pickWebFile/);
 assert.match(app, /putWebDocument/);
 assert.match(app, /recognizeBrowserReceipt/);
+assert.match(app, /extractBrowserReceiptPdf/);
+assert.match(app, /supportsReceiptOcr\(next\.mimeType\)/);
 assert.match(app, /await applyReceiptOcr\(next,\{forDocument:true\}\)/);
 assert.match(app, /ReceiptOcrReview/);
 const browserOcr = read(path.join(mobile, 'src', 'receiptBrowserOcr.mjs'));
 assert.match(browserOcr, /workerBlobURL: false/);
 assert.match(browserOcr, /corePath: new URL\('core\/tesseract-core-lstm\.wasm\.js'/);
 assert.doesNotMatch(browserOcr, /https?:\/\//);
+const pdfReader = read(path.join(mobile, 'src', 'receiptPdfText.web.js'));
+assert.match(pdfReader, /pdfjs-dist\/legacy\/build\/pdf\.mjs/);
+assert.match(pdfReader, /MAX_PDF_BYTES/);
+assert.match(pdfReader, /MAX_PDF_PAGES/);
+assert.match(pdfReader, /kein maschinenlesbarer Text|keinen maschinenlesbaren Text|gescannt/i);
+assert.doesNotMatch(pdfReader, /https?:\/\//);
 
 const config = JSON.parse(read(path.join(mobile, 'app.json'))).expo;
 assert.equal(config.ios.bundleIdentifier, 'app.haushalt.planer.iphone.test');

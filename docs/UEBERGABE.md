@@ -1805,3 +1805,23 @@ Die neue Codeversion ist noch nicht auf den Integrationsbranch gepusht; der auto
 ## Abschlussnachtrag 09.12.2026 – PR #48 und Live-Deploystatus
 
 PR #48 ist gemerged (`0af43a90834cfe9d15eff84576ee64c896745a92`). Render meldet die separate Expo-Test-PWA für App-Commit `42a9e6c` als live (`dep-dccrk37f3r2c73a4pdo0`); die `public-demo`-Quelldateien im PR sind unverändert. Eine neue HTTPS-Seiten-/Headerprüfung war wegen blockiertem externem Netzwerk und nicht verfügbarem CUA-Browserhost nicht möglich; aktueller Live-Response bleibt daher **NOT_VERIFIED**. `adb devices -l` war leer, reale APK-Update-/Datenerhaltsprüfung bleibt **NOT_RUN**. PDF-Text-Extraktion und OCR für gescannte PDFs im Belegimport sind weiterhin offen.
+## Übergabe 09.12.2026 – PDF-Belegerkennung und Budgethierarchie
+
+- Hauptkategorie-Budgets zählen Buchungen der direkten Kategorie plus Unterkategorien; Auswertungen zeigen Kategoriepfade und zählen Allokationen genau einmal. Synthetische SQLite-Integration besteht.
+- Expo-PWA liest durchsuchbare PDFs lokal mit PDF.js (max. 20 MB/10 Seiten). Der gleichursprüngliche Worker ist im Export/Service-Worker-Allowlist. Lokale Chromium-Galerie für synthetisches Foto, Text-PDF und Scan-PDF besteht; erkannte Vorschläge sind editierbar, keine externen Requests, keine automatische Buchung. Scan-PDFs werden derzeit nicht gerastert/OCR-verarbeitet; Bildimport oder manuelle Erfassung ist die Alternative.
+- Regression 1132/1132 PASS; Mobile-UI-Struktur 41/41 PASS; PWA-Paket PASS; Export `58b872508a8ab48f`; lokaler Diff-Secret-Scan 0 Hochrisikotreffer. npm Audit konnte die Registry nicht erreichen (NOT_RUN).
+- APK VersionCode 8 wird mit dem vorhandenen geschützten Testschlüssel erstellt. APK-Hash/Artefakt folgen nach abgeschlossenem Build. Android-Update und Datenerhalt auf Gerät bleiben mangels Gerät NOT_RUN.
+- iPhone/Safari/WebKit und native Kamera bleiben NOT_RUN. Separate Render-Test-PWA, iPhone-Link und QR bleiben erhalten; Push/Deploy/Liveprüfung des neuen Commits stehen noch aus. `public-demo` bleibt unangetastet.
+- Untracked Android-Screenshots im Repository sind bestehende lokale Dateien und dürfen nicht gestaged oder gelöscht werden.
+## Artefakte v8 – 09.12.2026
+
+Der signierte Android-Testbuild wurde als VersionCode 8 / `0.1.0-newtest.8` für `app.haushalt.planer.test2` erstellt. Buildwrapper bestätigt das fortgeführte Zertifikat mit SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`; APK-Datei `Haushaltsapp-neuer-test-v8.apk`, SHA-256 `C65EC7A9C173C5AE2C10A5914CC7E2E7BF67F547925C4F802CEF5D9CD6858022`.
+
+Die iPhone-PWA stammt aus Expo-Webexport `58b872508a8ab48f` und liegt als `Haushaltsapp-iPhone-PWA-local-v8.zip` vor; SHA-256 `518B53CD4C56B20903956EB8700DE6AA1C53D53A6CC947768ACDCAFD584EDDD2`. Der Installationslink und vorhandene QR-Code bleiben `https://haushaltsapp-expo-pwa-test.onrender.com/` bzw. `pwa-url-qr-expo-test.png`.
+
+Quell- und PWA-Nachweise sind lokal bestanden; reale Android-Update-/Datenerhalt-, iPhone-/Safari-/WebKit- und native Kameratests bleiben NOT_RUN. Der neue Integrationscommit und Render-Livedeploy müssen noch dokumentiert werden.
+## Live-/CI-Nachtrag 09.12.2026
+
+Render-Deploy `dep-dccsgl4ipgvc7387t6dg` ist live für `ef49981721d04c76ca21c71a0a1a509c7ed1bb43`. HTTPS 200; Response-Header COOP `same-origin`, COEP `require-corp`, CORP `same-origin`, HSTS vorhanden. Live-Chromium: crossOriginIsolated, aktiver Service Worker, SQLite-WASM 641254 Bytes, synthetische Buchung nach Reload/Offline-Neustart vorhanden, 0 Seitenfehler.
+
+PR #50 bleibt offen: drei Workflows brachen unmittelbar ohne Runner, Ausführungsschritte oder Logs ab; auch der eine Retry lieferte `steps=null`. Das ist kein fehlgeschlagener Testbefund zum Quellcode, sondern eine nicht ausgeführte CI-Prüfung. Lokale Regression 1132/1132 ist PASS; bis GitHub Actions wieder echte Läufe ausführt, erfolgt kein Merge. npm Audit konnte die Registry nicht erreichen (NOT_RUN). `public-demo`-Inhalt blieb unberührt.
