@@ -1833,3 +1833,15 @@ Quell- und PWA-Nachweise sind lokal bestanden; reale Android-Update-/Datenerhalt
 Render-Deploy `dep-dccsgl4ipgvc7387t6dg` ist live für `ef49981721d04c76ca21c71a0a1a509c7ed1bb43`. HTTPS 200; Response-Header COOP `same-origin`, COEP `require-corp`, CORP `same-origin`, HSTS vorhanden. Live-Chromium: crossOriginIsolated, aktiver Service Worker, SQLite-WASM 641254 Bytes, synthetische Buchung nach Reload/Offline-Neustart vorhanden, 0 Seitenfehler.
 
 PR #50 bleibt offen: drei Workflows brachen unmittelbar ohne Runner, Ausführungsschritte oder Logs ab; auch der eine Retry lieferte `steps=null`. Das ist kein fehlgeschlagener Testbefund zum Quellcode, sondern eine nicht ausgeführte CI-Prüfung. Lokale Regression 1132/1132 ist PASS; bis GitHub Actions wieder echte Läufe ausführt, erfolgt kein Merge. npm Audit konnte die Registry nicht erreichen (NOT_RUN). `public-demo`-Inhalt blieb unberührt.
+
+## Aktueller Stand nach PR #50-Merge – 10.12.2026
+
+PR #50 wurde vom Auftraggeber regulär gemergt (Merge-Commit `c070ac6664818e973125f2ea58bb4fd3f4ba3025`). Der Integrationsbranch ist lokal fast-forward synchronisiert und der Stand ohne Dateiunterschied zum bestätigten `main` geprüft. Es gab keine weiteren Mergeversuche. Dokumentationscommit `40c5514` wurde regulär auf den Integrationsbranch gepusht; Render-Deploy `dep-dcdd7ivf3r2c739ethbg` steht für diesen Commit auf `live`.
+
+Neu behoben: OCR-Betragsauswertung verwechselt Datumszahlen nicht mehr mit Beträgen, auch wenn Datum und klar beschriftete Gesamtsumme auf derselben Zeile stehen. Ganze Euro und österreichische Tausendergruppierung sind gezielt abgedeckt. Gesamtregression 1139/1139 PASS; dynamische lokale Chromium-PWA-Prüfung mit synthetischem Foto, Text-PDF und Scan-PDF besteht ohne externe OCR-Requests oder Browserfehler. Keine Buchung erfolgt ohne Bestätigung.
+
+Safari-Probe: WebKit kann IndexedDB schreiben, aber der OPFS-Sync-Access-Handle des Expo-SQLite-Workers scheitert mit `UnknownError`. Ein persistenter IndexedDB-SQLite-VFS ist noch nicht integriert; keine flüchtige Datenbank wird als Ersatz genutzt. Reales iPhone/Safari bleibt NOT_RUN.
+
+Aktueller `npm audit --omit=dev --audit-level=moderate` meldet drei moderate transitive CSS-Befunde in `react-native-svg@15.16.0` → `css-select@5.2.2` → `css-what@6.2.2`. `react-native-svg@15.16.2` nutzt weiterhin css-select 5; css-select 7 ist ein ESM-only Majorwechsel. Kein sicher kompatibler Fix nachgewiesen. Die App rendert nur statische primitive SVG-Icons; `SvgCss`/`SvgXml` und nutzerkontrollierte Selektoren werden nicht verwendet. Befund bleibt offen und dokumentiert.
+
+APK v10 bleibt durch die `Restricted`-PowerShell-Ausführungsrichtlinie blockiert; keine Umgehung vorgenommen. Lokaler Regressionserfolg ist keine GitHub-Actions-Abnahme. Android-Update-/Datenerhalt und echte iPhone-/Safari-/Kameraausführung bleiben NOT_RUN.
