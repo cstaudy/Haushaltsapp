@@ -2914,3 +2914,8 @@ Aufteilungs- und Transferempfehlungen.
 - **Phase 5 / Release:** APK v10 wurde mit dem geschuetzten Testschluessel geprueft. Artefakt liegt im bestehenden Smartphone-Testordner. Die aktuelle OCR-Aenderung betrifft Web-PDF-Code; kein neuer APK-Build erforderlich, solange kein nativer Android-Code geaendert wird.
 - **Phase 6 / Git und Testhosting:** PR #52 regulaer gemergt (`02c3b628fb1e5a833d9fc687f99e0db9d9582a48`); sein Render-Testdeploy ist live. Der neue lokale OCR-Fix ist noch nicht gepusht; daher noch kein zugehoeriger PR oder Render-Deploy.
 - **Phase 7 / Freigabe:** keine Produktionsfreigabe. Offen: Safari-Persistenz, echtes iPhone-/Android-Geraet, Android-Update-Datenerhalt und kompatible Aktualisierung der moderaten Abhaengigkeiten.
+
+## Merge- und Hosting-Nachtrag 10.12.2026
+
+- **GitHub:** PR #53 regulär gemergt; Merge-Commit `a63e61069cf2f666d9f93db53e7438be1b77609e`.
+- **Render-Testhosting:** API-Status `live` für `dep-dcdhg27b9u1s73b5a950`, Commit `3e420c2db487d8a9b4e4bbe521a3f031dbbf7335`. Externer HTTPS-Abruf blockiert; Header-/Live-Browserabnahme **NOT_VERIFIED**.
