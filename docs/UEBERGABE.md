@@ -1,5 +1,13 @@
 # Projektübergabe – immer aktuell halten
 
+## Aktueller Uebergabe-Nachtrag 10.12.2026 – signierter Android-Release v10
+
+- APK v10 ist mit dem vorhandenen geschuetzten Testschluessel erstellt und verifiziert. Paket `app.haushalt.planer.test2`, VersionCode `10`, Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`, APK-SHA-256 `51C9B8FE9599057F6DDC3B4D7047F649E0FA00C729E96F4CD958F0821C8FB08E`. Pfad: `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\Haushaltsapp-neuer-test-v10.apk`.
+- Buildnachweis: Gradle 9.4.1, CMake 3.31.6/Ninja 1.12.1, NDK 27.1.12297006. ExecutionPolicy war auf allen Scopes `Undefined`; `RemoteSigned` galt nur fuer den autorisierten Buildprozess und wurde nicht dauerhaft gesetzt.
+- Der Shortpath-Helper schreibt nun die beiden erforderlichen CMake-Einstellungen in das projektspezifische Gradle-User-Home und blockiert Konflikte. Alle vier ABI-CMake-Caches bestaetigen `CMAKE_OBJECT_PATH_MAX=2048`; Zieltests 4/4, PowerShell-Parser, Diff-Check und Gesamtregression 1139/1139 PASS.
+- `npm audit` konnte den Registry-Endpunkt aktuell nicht erreichen. Die drei `css-what`-Advisories sind upstream bekannt und ab 8.1.0 behoben; das Projekt bleibt auf `css-what` 6.2.2 ueber `css-select` 5.x. Der Appcode uebergibt keine Nutzereingaben an SVG-XML-/CSS-Selector-Parser; der Audit ist trotzdem offen und wurde nicht als bestanden gewertet. Safari-SQLite/echtes iPhone bleiben NOT_RUN; kein fluechtiger Speicher-Fallback. OCR fuer gescannte PDFs laeuft lokal, aber mehrseitige Scan-PDFs erkennen bislang nur Seite 1. Native Update-/Datenerhaltpruefung der APK v10 bleibt NOT_RUN.
+- Es wurden noch keine Codeaenderungen gepusht oder gemergt. Der Render-Integrationsdienst deployt automatisch; Buildhelper-/Dokumentationsaenderungen aendern den App-Webexport nicht.
+
 ## Aktueller Uebergabe-Nachtrag 10.12.2026
 
 - PR #50 wurde als `c070ac6664818e973125f2ea58bb4fd3f4ba3025` nach `main` gemergt. Der lokale Integrationsbranch steht per Fast-Forward auf diesem Merge-Commit; es gibt keine Dateiabweichungen zum aktuellen `main`.

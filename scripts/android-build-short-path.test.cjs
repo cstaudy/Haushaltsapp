@@ -7,6 +7,7 @@ const test = require('node:test');
 
 const root = path.resolve(__dirname, '..');
 const script = fs.readFileSync(path.join(root, 'scripts', 'build-android-debug-short-path.ps1'), 'utf8');
+const toolchain = fs.readFileSync(path.join(root, 'scripts', 'android-cmake-gradle-home.ps1'), 'utf8');
 
 test('Android short-path build helper is fail-safe and non-destructive', () => {
   assert.match(script, /ResetCmakeCache/);
@@ -21,6 +22,12 @@ test('Android short-path build helper is fail-safe and non-destructive', () => {
   assert.match(script, /HAUSHALTSAPP_SHORT_NODE_MODULES_ROOT/);
   assert.match(script, /app:assembleDebug/);
   assert.match(script, /kotlin\.compiler\.execution\.strategy=in-process/);
+  assert.match(script, /Set-HaushaltsappAndroidGradleProperties -GradleUserHome \$GradleUserHome/);
+  assert.match(toolchain, /'android\.cmakeVersion' = '3\.31\.6'/);
+  assert.match(toolchain, /'expo\.android\.cmakeObjectPathMax' = '2048'/);
+  assert.match(toolchain, /conflicting \$name setting; refusing to override it/);
+  assert.match(toolchain, /duplicate setting \$name/);
+  assert.match(toolchain, /Set-Content -LiteralPath \$propertiesPath/);
   assert.match(script, /Move-Item -LiteralPath \$cmakeCache/);
   assert.doesNotMatch(script, /Remove-Item\s+-Recurse|rd\s+\/s|rmdir\s+\/s/i);
 });

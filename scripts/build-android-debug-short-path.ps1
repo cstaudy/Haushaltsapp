@@ -17,6 +17,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'android-cmake-gradle-home.ps1')
 $repo = Split-Path -Parent $PSScriptRoot
 $repoShort = (& cmd.exe /d /c "for %I in (`"$repo`") do @echo %~sI").Trim()
 $androidProject = Join-Path $repo 'mobile\android'
@@ -84,7 +85,9 @@ $env:HAUSHALTSAPP_SHORT_NODE_MODULES_ROOT = "$NativeDriveLetter\"
     # its original path when Ninja opens files from the Gradle user home.
     $GradleUserHome = Join-Path $env:SystemDrive 'haushaltsapp-gradle-user'
   }
-  New-Item -ItemType Directory -Force -Path $GradleUserHome | Out-Null
+  # Expo SDK 58's default CMake/Ninja pair can fail on Windows paths even when
+  # the project is mounted through SUBST. Use only this build's Gradle home.
+  Set-HaushaltsappAndroidGradleProperties -GradleUserHome $GradleUserHome
 
   Push-Location (Join-Path $DriveLetter 'mobile\android')
   try {
