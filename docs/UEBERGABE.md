@@ -1,5 +1,13 @@
 # Projektübergabe – immer aktuell halten
 
+## Aktueller Uebergabe-Nachtrag 10.12.2026
+
+- PR #50 wurde als `c070ac6664818e973125f2ea58bb4fd3f4ba3025` nach `main` gemergt. Der lokale Integrationsbranch steht per Fast-Forward auf diesem Merge-Commit; es gibt keine Dateiabweichungen zum aktuellen `main`.
+- Auf dem gemergten Code bestand die letzte Node-22-Gesamtregression mit **1136/1136 PASS**; der nachfolgende Commit war ausschliesslich Dokumentation. GitHub-Actions-Laeufe ohne gestartete Schritte bleiben `NOT_RUN`.
+- Naechste Prioritaeten: OCR-/Belegfluss weiter absichern; Kategorien und Navigation schlank halten; Safari-SQLite dauerhaft und ohne fluechtige Ersatzdaten loesen; APK v10 mit geschuetztem Buildpfad erstellen; moderate Mobile-Auditbefunde kompatibel beheben oder begruendet offen halten.
+- Reale iOS-/Safari-Pruefung, Android-Update/Datenerhalt und APK v10 sind nicht bestanden/nicht nachgewiesen. Keine produktive Aktivierung oder Datenmigration.
+- Detaillierter Nachweis: `docs/FINALSTATUS-2026-12-10.md`.
+
 ## Aktueller Arbeitsnachtrag 09.12.2026 – Browser-OCR
 
 - Tesseract.js 7, deutsches `best_int`-Sprachmodell, Worker und WASM-Core werden in der Expo-PWA same-origin gehostet. OCR-Dateien werden bei der PWA-Installation nicht vorab geladen; nach erster Verwendung kann der Service Worker sie offline ausliefern. Keine Belegbilder oder OCR-Texte werden an einen externen Dienst gesendet.

@@ -31,3 +31,11 @@
 - `1dd3d96` - Node-22-Lokalpruefungen dokumentiert.
 
 Der Merge nach `main` ist ausdruecklich keine Produktionsfreigabe. Produktivmigration, Datenloeschung, kostenpflichtige Dienste und Deployment auf produktive Systeme bleiben ausgeschlossen.
+
+## Nachtrag nach Bestaetigung des Merges
+
+- PR #50 wurde durch den Auftraggeber am 10.12.2026 regulaer gemergt: `c070ac6664818e973125f2ea58bb4fd3f4ba3025`.
+- `git fetch` aktualisierte `origin/main` auf `c070ac6`. GitHub bestaetigt PR #50 als `closed` und `merged`; der PR-Head war `4296406`.
+- Lokaler Integrationsbranch wurde mit `git merge --ff-only origin/main` auf `c070ac6` vorgezogen. Der lokale Datei-Baum stimmt mit `origin/main` ueberein; keine lokalen getrackten Aenderungen gingen verloren. Der Remote-Integrationsref steht weiterhin auf dem PR-Head und weicht nur in der Historie ab.
+- GitHub Actions haben auf dem zuletzt abgefragten PR-Stand keine Job-Schritte ausgefuehrt. Das lokale Regressionsergebnis gilt fuer den gemergten App-Code; der anschliessende Dokumentationscommit aendert keinen App-Code.
+- Die Synchronisierung bestaetigt nicht nachtraeglich eine Safari-, iPhone-, APK-v10-, npm-Audit- oder CI-Abnahme. Diese Punkte bleiben offen.

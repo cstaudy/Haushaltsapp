@@ -1,5 +1,12 @@
 # Projektstatus – Haushaltsapp
 
+## Aktueller Merge-Nachtrag 10.12.2026
+
+- PR #50 wurde regulaer nach `main` gemergt. Merge-Commit: `c070ac6664818e973125f2ea58bb4fd3f4ba3025`.
+- `origin/main` enthaelt den Merge; der lokale Integrationsbranch wurde per Fast-Forward auf denselben Commit synchronisiert. Die Datei-Baeume von `main` und der gemergten Integration stimmen ueberein. Ungetrackte lokale Screenshots und `mobile/dist-ios/` blieben erhalten und uncommitted.
+- Node-22-Gesamtregression vor dem Merge: **1136/1136 PASS**. GitHub Actions auf den letzten PR-Stand liefen ohne Runner-Schritte und sind kein PASS. Safari/iPhone, Mobile-Audit und APK v10 bleiben offen; dieser Merge ist keine Produktionsfreigabe.
+- Die vollstaendige Merge-/Render-Pruefung steht in `docs/FINALSTATUS-2026-12-10.md`.
+
 ## Aktueller Arbeitsnachtrag 09.12.2026 – lokale OCR und Kategorienverwaltung
 
 - **Kategorien:** `categories` besitzt nun rückwärtskompatible Felder für
