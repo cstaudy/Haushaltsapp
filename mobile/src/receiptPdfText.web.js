@@ -1,6 +1,7 @@
 import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { prepareReceiptOcrDraft } from './receiptOcrDraft.mjs';
-import { recognizeBrowserReceiptImageSource } from './receiptBrowserOcr.mjs';
+import { recognizeBrowserReceiptImagePages } from './receiptBrowserOcr.mjs';
+export { receiptPdfProgressText } from './receiptPdfScan.mjs';
 
 const MAX_PDF_BYTES = 20 * 1024 * 1024;
 const MAX_PDF_PAGES = 10;
@@ -36,41 +37,54 @@ export async function extractBrowserReceiptPdf(file, { householdId, onProgress =
     disableStream: true,
   });
   let document;
+  const pdfPages = [];
   try {
     document = await task.promise;
     if (document.numPages > MAX_PDF_PAGES) throw new Error('Das PDF hat mehr als 10 Seiten. Bitte nur die Belegseiten auswählen.');
     const pages = [];
     for (let pageNumber = 1; pageNumber <= document.numPages; pageNumber++) {
-      onProgress({ status: 'pdf-text', progress: pageNumber / document.numPages });
+      onProgress({ status: 'pdf-text', progress: pageNumber / document.numPages, pageNumber, pageCount: document.numPages });
       const page = await document.getPage(pageNumber);
+      pdfPages.push(page);
       pages.push(pageText((await page.getTextContent()).items));
-      page.cleanup();
     }
     const text = pages.join('\n').trim();
     if (text.length < 8) {
-      onProgress({ status: 'pdf-render', progress: 0 });
-      const page = await document.getPage(1);
-      const base = page.getViewport({ scale: 1 });
-      const maxPixels = 4_000_000;
-      const scale = Math.min(2, 2200 / Math.max(base.width, base.height), Math.sqrt(maxPixels / (base.width * base.height)));
-      const viewport = page.getViewport({ scale: Math.max(0.1, scale) });
-      const canvas = createCanvas(Math.ceil(viewport.width), Math.ceil(viewport.height));
-      const context = canvas.getContext('2d', { alpha: false, willReadFrequently: false });
-      if (!context) throw new Error('Das gescannte PDF konnte auf diesem Browser nicht als Bild vorbereitet werden. Bitte eine Seite als JPG/PNG importieren oder die Angaben manuell erfassen.');
-      context.fillStyle = '#fff';
-      context.fillRect(0, 0, canvas.width, canvas.height);
-      await page.render({ canvasContext: context, viewport, canvas }).promise;
-      page.cleanup();
-      onProgress({ status: 'pdf-ocr', progress: 0 });
-      return recognizeBrowserReceiptImageSource(canvas, {
+      return await recognizeBrowserReceiptImagePages({
+        pageCount: document.numPages,
+        renderPage: async pageNumber => {
+          const page = pdfPages[pageNumber - 1];
+          if (!page) throw new Error('PDF page proxy is unavailable.');
+          try {
+            const base = page.getViewport({ scale: 1 });
+            const maxPixels = 4_000_000;
+            const scale = Math.min(2, 2200 / Math.max(base.width, base.height), Math.sqrt(maxPixels / (base.width * base.height)));
+            const viewport = page.getViewport({ scale: Math.max(0.1, scale) });
+            const canvas = createCanvas(Math.ceil(viewport.width), Math.ceil(viewport.height));
+            const context = canvas.getContext('2d', { alpha: false, willReadFrequently: false });
+            if (!context) throw new Error('Das gescannte PDF konnte auf diesem Browser nicht als Bild vorbereitet werden. Bitte eine Seite als JPG/PNG importieren oder die Angaben manuell erfassen.');
+            context.fillStyle = '#fff';
+            context.fillRect(0, 0, canvas.width, canvas.height);
+            await page.render({ canvasContext: context, viewport, canvas }).promise;
+            return canvas;
+          } finally {
+            page.cleanup();
+            pdfPages[pageNumber - 1] = null;
+          }
+        },
+        releasePage: canvas => { canvas.width = 0; canvas.height = 0; },
         householdId,
-        source: 'file',
         onProgress,
-        extraWarnings: [document.numPages > 1 ? 'Gescannte PDF: Nur Seite 1 wurde lokal erkannt. Weitere Seiten bitte einzeln prüfen.' : 'Gescannte PDF: Angaben aus Seite 1 sind ein lokaler Vorschlag und müssen geprüft werden.'],
+        extraWarnings: [document.numPages > 1
+          ? `Gescannte PDF: Alle ${document.numPages} Seiten wurden lokal ausgewertet. Erkannte Angaben bleiben ein Vorschlag und müssen geprüft werden.`
+          : 'Gescannte PDF: Angaben aus Seite 1 sind ein lokaler Vorschlag und müssen geprüft werden.'],
       });
     }
     return prepareReceiptOcrDraft(text, { householdId, source: 'file' });
   } finally {
+    for (const page of pdfPages) {
+      try { page?.cleanup(); } catch { /* PDF.js may already have released this page. */ }
+    }
     try { await task.destroy(); } catch { /* PDF.js may already have released a failed or completed worker. */ }
   }
 }

@@ -35,15 +35,20 @@ function syntheticPdf(text = '') {
   return Buffer.from(pdf);
 }
 
-function syntheticScannedPdf(jpeg, width, height) {
-  const content = Buffer.from('q\n500 0 0 700 56 46 cm\n/Im0 Do\nQ\n');
-  const objects = [
-    Buffer.from('<< /Type /Catalog /Pages 2 0 R >>'),
-    Buffer.from('<< /Type /Pages /Kids [3 0 R] /Count 1 >>'),
-    Buffer.from('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /XObject << /Im0 5 0 R >> >> /Contents 4 0 R >>'),
-    Buffer.concat([Buffer.from(`<< /Length ${content.length} >>\nstream\n`), content, Buffer.from('endstream')]),
-    Buffer.concat([Buffer.from(`<< /Type /XObject /Subtype /Image /Width ${width} /Height ${height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.length} >>\nstream\n`), jpeg, Buffer.from('\nendstream')]),
-  ];
+function syntheticScannedPdf(images) {
+  assert.ok(Array.isArray(images) && images.length > 0 && images.length <= 10);
+  const pageRefs = images.map((_, index) => `${3 + index * 3} 0 R`).join(' ');
+  const objects = [Buffer.from('<< /Type /Catalog /Pages 2 0 R >>'), Buffer.from(`<< /Type /Pages /Kids [${pageRefs}] /Count ${images.length} >>`)];
+  for (let index = 0; index < images.length; index++) {
+    const image = images[index];
+    const pageRef = 3 + index * 3;
+    const contentRef = pageRef + 1;
+    const imageRef = pageRef + 2;
+    const content = Buffer.from('q\n500 0 0 700 56 46 cm\n/Im0 Do\nQ\n');
+    objects.push(Buffer.from(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /XObject << /Im0 ${imageRef} 0 R >> >> /Contents ${contentRef} 0 R >>`));
+    objects.push(Buffer.concat([Buffer.from(`<< /Length ${content.length} >>\nstream\n`), content, Buffer.from('endstream')]));
+    objects.push(Buffer.concat([Buffer.from(`<< /Type /XObject /Subtype /Image /Width ${image.width} /Height ${image.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${image.jpeg.length} >>\nstream\n`), image.jpeg, Buffer.from('\nendstream')]));
+  }
   const chunks = [Buffer.from('%PDF-1.4\n')];
   const offsets = [0];
   let length = chunks[0].length;
@@ -126,7 +131,11 @@ function safeFile(urlPath) {
     await chooser.setFiles({ name: 'synthetic-receipt.png', mimeType: 'image/png', buffer: Buffer.from(png.png, 'base64') });
     await page.waitForFunction(() => document.body.innerText.includes('Ausgewählt: synthetic-receipt.png'), null, { timeout: 15000 });
     const ocrStartedAt = Date.now();
-    await page.getByText('Erkannte Angaben prüfen', { exact: true }).waitFor({ timeout: 60000 });
+    try { await page.getByText('Erkannte Angaben prüfen', { exact: true }).waitFor({ timeout: 15000 }); }
+    catch (error) {
+      const state = await page.locator('body').innerText().catch(() => 'UI nicht verfügbar');
+      throw new Error(`Synthetic receipt photo did not prepare a review draft. UI: ${state}; Browser errors: ${errors.join('; ') || 'none'}; wait: ${error.message}`);
+    }
     const ocrElapsedMs = Date.now() - ocrStartedAt;
     const text = await page.locator('body').innerText();
     assert.match(text, /TESTMARKT/);
@@ -191,8 +200,22 @@ function safeFile(urlPath) {
     const scannedChooserPromise = page.waitForEvent('filechooser');
     await page.getByText('PDF oder Bilddatei auswählen', { exact: true }).click();
     const scannedChooser = await scannedChooserPromise;
-    await scannedChooser.setFiles({ name: 'synthetic-scanned-receipt.pdf', mimeType: 'application/pdf', buffer: syntheticScannedPdf(Buffer.from(png.jpeg, 'base64'), png.width, png.height) });
-    await page.getByText('Erkannte Angaben prüfen', { exact: true }).waitFor({ timeout: 60000 });
+    const scanPages = await page.evaluate(() => [
+      [['TESTMARKT', 60, 90, 46, true], ['12.11.2026', 60, 170, 36, false], ['Brot 4,90 EUR', 60, 255, 36, false]],
+      [['GESAMT 24,90 EUR', 60, 355, 42, true]],
+    ].map(lines => {
+      const canvas = document.createElement('canvas'); canvas.width = 900; canvas.height = 520;
+      const context = canvas.getContext('2d'); context.fillStyle = '#fff'; context.fillRect(0, 0, canvas.width, canvas.height);
+      context.fillStyle = '#111';
+      for (const [text, x, y, size, bold] of lines) { context.font = `${bold ? 'bold ' : ''}${size}px Arial`; context.fillText(text, x, y); }
+      return { jpeg: canvas.toDataURL('image/jpeg', 0.94).split(',')[1], width: canvas.width, height: canvas.height };
+    }));
+    await scannedChooser.setFiles({ name: 'synthetic-scanned-receipt.pdf', mimeType: 'application/pdf', buffer: syntheticScannedPdf(scanPages.map(image => ({ ...image, jpeg: Buffer.from(image.jpeg, 'base64') }))) });
+    try { await page.getByText('Erkannte Angaben prüfen', { exact: true }).waitFor({ timeout: 60000 }); }
+    catch (error) {
+      const state = await page.locator('body').innerText().catch(() => 'UI nicht verfügbar');
+      throw new Error(`Scanned PDF did not prepare a review draft. UI: ${state}; Browser errors: ${errors.join('; ') || 'none'}; wait: ${error.message}`);
+    }
     const scannedText = await page.locator('body').innerText();
     assert.match(scannedText, /TESTMARKT/);
     assert.match(scannedText, /24,90/);
