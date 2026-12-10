@@ -1022,3 +1022,8 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
 - **NACHWEISE:** `node scripts/run-full-regression.cjs` **1143/1143 PASS**. Gezielte PDF-Seitenpipeline **3/3 PASS**. Expo-PWA-Export `8636ca931291ddbc`. Dynamischer Chromium-Ablauf mit synthetischem zweiseitigem Scan (Händler/Datum auf Seite 1, Gesamtbetrag auf Seite 2): **PASS**, OCR 1.877 ms, Heap 29,4 MB, 0 externe Requests, 0 Browserfehler. PWA-Update-Smoke-Test nach abgeschlossenem Export **2/2 PASS**.
 - **GRENZEN:** Dieser Browsernachweis ist keine Safari-/iPhone- oder native Android-Kameraabnahme. WebKit-SQLite-Persistenz, echtes iPhone, Android-Update/Datenerhalt und die drei moderaten CSS-Abhaengigkeitsbefunde bleiben offen. `npm audit` ist wegen nicht erreichbarer Registry weiterhin NOT_RUN.
 - **RELEASE/GIT:** Signierte Android-Test-APK v10 liegt im Smartphone-Testordner; Paket und Zertifikat wurden verifiziert. Sie stammt aus dem unveraenderten nativen Android-Quellpfad; die aktuelle Aenderung betrifft nur Web-PDF/OCR. PR #52 wurde mit `02c3b628fb1e5a833d9fc687f99e0db9d9582a48` regulaer gemergt. Der Render-Deploy des vorigen Integrationsstands ist live; der vorliegende OCR-Fix wartet auf Commit/Push und den automatischen neuen Testdeploy.
+
+## Merge- und Render-Nachtrag 10.12.2026
+
+- PR #53 wurde regulär nach `main` gemergt: `a63e61069cf2f666d9f93db53e7438be1b77609e`. Der Integrationsbranch enthält den geprüften Codecommit `3e420c2db487d8a9b4e4bbe521a3f031dbbf7335`.
+- Render-Deploy `dep-dcdhg27b9u1s73b5a950` ist laut Render-API **live** für Commit `3e420c2db487d8a9b4e4bbe521a3f031dbbf7335`. Ein unabhängiger HTTPS-Abruf war aus der Sandbox nicht möglich (Verbindung zum externen Host blockiert); aktuelle Response-Header und Live-Browserlaufzeit sind deshalb **NOT_VERIFIED**.

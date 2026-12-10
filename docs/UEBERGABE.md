@@ -1871,3 +1871,8 @@ APK v10 bleibt durch die `Restricted`-PowerShell-Ausführungsrichtlinie blockier
 - Der aktuelle PWA-Export ist `8636ca931291ddbc`. iOS/Safari/WebKit und echte native Kamera bleiben **NOT_RUN**; WebKit-SQLite bleibt blockiert bei Expo `AccessHandlePoolVFS`/OPFS. Es wurde keine fluechtige Ersatzdatenbank aktiviert.
 - Android APK v10 bleibt das aktuelle signierte Testartefakt: `app.haushalt.planer.test2`, VersionCode 10, Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`, APK-SHA-256 `51C9B8FE9599057F6DDC3B4D7047F649E0FA00C729E96F4CD958F0821C8FB08E`. Persoenlicher Update-/Datenerhaltstest **NOT_RUN**.
 - Drei moderate transitive CSS-Befunde bleiben dokumentiert; keine inkompatible Ueberschreibung. Registry-Audit derzeit nicht abrufbar. Die neue Aenderung ist noch lokal und muss nach Diff-/Secret-Scan committed, auf den freigegebenen Integrationsbranch gepusht und danach im automatischen Render-Testdeploy geprueft werden.
+
+## Merge-/Deploy-Status 10.12.2026
+
+- PR #53 ist regulaer gemergt (`a63e61069cf2f666d9f93db53e7438be1b77609e`); Quellcommit `3e420c2db487d8a9b4e4bbe521a3f031dbbf7335`.
+- Render meldet `dep-dcdhg27b9u1s73b5a950` fuer den Quellcommit **live**. Ein direkter HTTPS-Aufruf scheiterte an der Sandbox-Netzwerkgrenze; daher sind aktuelle HTTP-Header und ein Live-Browser-Smoke **NOT_VERIFIED**, nicht PASS.
