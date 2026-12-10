@@ -89,6 +89,12 @@ $env:HAUSHALTSAPP_SHORT_NODE_MODULES_ROOT = "$NativeDriveLetter\"
   Push-Location (Join-Path $DriveLetter 'mobile\android')
   try {
     $gradleArgs = @('-g', $GradleUserHome, $GradleTask, '--no-daemon', '-Pkotlin.compiler.execution.strategy=in-process', "-Pandroid.versionCode=$VersionCode", "-Pandroid.versionName=$VersionName", "-Pandroid.applicationId=$ApplicationId")
+    if ($GradleTask -eq 'app:assembleRelease') {
+      # Explicitly carry the protected release intent through Gradle's project
+      # evaluation; task-name normalization alone proved insufficient on the
+      # Windows wrapper path and silently selected the debug signer.
+      $gradleArgs += '-Phaushaltsapp.testRelease=true'
+    }
     & '.\gradlew.bat' @gradleArgs
     $exitCode = $LASTEXITCODE
   } finally {
