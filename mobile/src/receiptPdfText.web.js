@@ -1,5 +1,6 @@
 import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { prepareReceiptOcrDraft } from './receiptOcrDraft.mjs';
+import { recognizeBrowserReceiptImageSource } from './receiptBrowserOcr.mjs';
 
 const MAX_PDF_BYTES = 20 * 1024 * 1024;
 const MAX_PDF_PAGES = 10;
@@ -47,12 +48,39 @@ export async function extractBrowserReceiptPdf(file, { householdId, onProgress =
     }
     const text = pages.join('\n').trim();
     if (text.length < 8) {
-      throw new Error('Das PDF enthält keinen maschinenlesbaren Text. Es wirkt gescannt. Bitte ein Seitenbild importieren und lokal erkennen lassen oder die Angaben manuell erfassen.');
+      onProgress({ status: 'pdf-render', progress: 0 });
+      const page = await document.getPage(1);
+      const base = page.getViewport({ scale: 1 });
+      const maxPixels = 4_000_000;
+      const scale = Math.min(2, 2200 / Math.max(base.width, base.height), Math.sqrt(maxPixels / (base.width * base.height)));
+      const viewport = page.getViewport({ scale: Math.max(0.1, scale) });
+      const canvas = createCanvas(Math.ceil(viewport.width), Math.ceil(viewport.height));
+      const context = canvas.getContext('2d', { alpha: false, willReadFrequently: false });
+      if (!context) throw new Error('Das gescannte PDF konnte auf diesem Browser nicht als Bild vorbereitet werden. Bitte eine Seite als JPG/PNG importieren oder die Angaben manuell erfassen.');
+      context.fillStyle = '#fff';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      await page.render({ canvasContext: context, viewport, canvas }).promise;
+      page.cleanup();
+      onProgress({ status: 'pdf-ocr', progress: 0 });
+      return recognizeBrowserReceiptImageSource(canvas, {
+        householdId,
+        source: 'file',
+        onProgress,
+        extraWarnings: [document.numPages > 1 ? 'Gescannte PDF: Nur Seite 1 wurde lokal erkannt. Weitere Seiten bitte einzeln prüfen.' : 'Gescannte PDF: Angaben aus Seite 1 sind ein lokaler Vorschlag und müssen geprüft werden.'],
+      });
     }
     return prepareReceiptOcrDraft(text, { householdId, source: 'file' });
   } finally {
     try { await task.destroy(); } catch { /* PDF.js may already have released a failed or completed worker. */ }
   }
+}
+
+function createCanvas(width, height) {
+  if (typeof globalThis.document === 'undefined' || typeof globalThis.document.createElement !== 'function') throw new Error('Lokale PDF-Bilderkennung ist in dieser Umgebung nicht verfügbar.');
+  const canvas = globalThis.document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  return canvas;
 }
 
 export { pageText as pdfReceiptPageText };

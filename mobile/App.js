@@ -255,7 +255,7 @@ async function saveCost(){const cents=parseCents(costAmount);try{if(editingCost)
         if(receipt.mimeType==='application/pdf'){
           const {extractBrowserReceiptPdf}=await import('./src/receiptPdfText.web.js');
           setDocumentOcrText('PDF-Text wird lokal gelesen.');
-          draft=await extractBrowserReceiptPdf(file,{householdId:household,onProgress:message=>setDocumentOcrText(`PDF-Text lokal lesen (${Math.round(message.progress*100)} %)`)});
+          draft=await extractBrowserReceiptPdf(file,{householdId:household,onProgress:message=>setDocumentOcrText(message.status==='pdf-ocr'?'Gescannte PDF-Seite wird lokal erkannt …':message.status==='pdf-render'?'Gescannte PDF-Seite wird lokal vorbereitet …':`PDF-Text lokal lesen (${Math.round(message.progress*100)} %)`)});
         }else{
           const {recognizeBrowserReceipt,receiptOcrProgressText}=await import('./src/receiptBrowserOcr.mjs');
           draft=await recognizeBrowserReceipt(file,{householdId:household,onProgress:message=>setDocumentOcrText('Lokale Texterkennung: '+receiptOcrProgressText(message))});
