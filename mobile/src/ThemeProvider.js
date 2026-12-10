@@ -15,7 +15,7 @@ const styleDefinitions = {
   tabSelected: {}, tabIcon: { fontSize: 22 }, tabLabel: { fontSize: 11, fontWeight: '600', flexShrink: 1, textAlign: 'center' }, tabTextSelected: {},
   title: { fontSize: 24, fontWeight: '700', marginTop: 0 }, heading: { fontSize: 18, fontWeight: '700', marginTop: 8 }, desktopScroll: { marginLeft: 196 }, desktopContainer: { paddingTop: 32, paddingHorizontal: 32 },
   balance: { fontSize: 32, fontWeight: '700', marginTop: 8 }, row: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
-  chip: { paddingHorizontal: 11, paddingVertical: 9, borderRadius: 10, borderWidth: 1 }, active: {}, chipText: { fontSize: 13 },
+  chip: { paddingHorizontal: 11, paddingVertical: 9, borderRadius: 10, borderWidth: 1 }, active: {}, chipText: { fontSize: 13 }, activeText: {},
   input: { borderWidth: 1, borderRadius: 10, padding: 13, fontSize: 16 }, button: { padding: 16, borderRadius: 12, alignItems: 'center' },
   buttonText: { flexShrink: 1, textAlign: 'center' }, link: { paddingVertical: 8, flexShrink: 1 }, note: { lineHeight: 21, fontSize: 13, flexShrink: 1 }, card: { padding: 16, borderRadius: 12, gap: 7 },
   line: { flexDirection: 'row', justifyContent: 'space-between', gap: 8, paddingVertical: 9, borderBottomWidth: 1, minWidth: 0 }, lineName: { flex: 1, minWidth: 0, flexShrink: 1 }, strong: { fontWeight: '700', flexShrink: 1 },

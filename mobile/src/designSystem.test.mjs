@@ -1,5 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { ACCENT_OPTIONS, APPEARANCE_OPTIONS, formatEuro, resolvePalette } from './designSystem.mjs';
 
 test('Designsystem liefert alle drei Darstellungsmodi und vier Akzentfarben', () => {
@@ -39,6 +42,18 @@ test('Alle Akzentfarben bleiben in Hell- und Dunkelmodus kontrastreich', () => {
       assert.ok(contrast(palette.text, palette.background) >= 4.5, `${accent}/${mode}: Haupttext`);
       assert.ok(contrast(palette.primaryStrong, palette.soft) >= 4.5, `${accent}/${mode}: Auswahltext`);
       assert.ok(contrast(palette.text, palette.tint) >= 4.5, `${accent}/${mode}: getönte Oberfläche`);
+    }
+  }
+});
+
+test('aktive Chips verwenden den kontrastreichen On-Primary-Textstil', () => {
+  const source = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'ThemeProvider.js'), 'utf8');
+  assert.match(source, /chipText: \{ fontSize: 13 \}, activeText: \{\}/);
+  assert.match(source, /activeText: \{ color: p\.onPrimary \}/);
+  for (const accent of ACCENT_OPTIONS.map(item => item.id)) {
+    for (const mode of ['light', 'dark']) {
+      const palette = resolvePalette(mode, mode, accent);
+      assert.ok(contrast(palette.onPrimary, palette.primary) >= 4.5, `${accent}/${mode}: aktiver Chip`);
     }
   }
 });
