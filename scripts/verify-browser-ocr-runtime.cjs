@@ -4,7 +4,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
-const { chromium } = require('./browser-tools/node_modules/playwright');
+const { chromium, webkit } = require('./browser-tools/node_modules/playwright');
+const browserName = process.argv[2] === 'webkit' ? 'WebKit' : 'Chromium';
+const browserType = browserName === 'WebKit' ? webkit : chromium;
 
 const dist = path.resolve(__dirname, '../mobile/dist');
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.wasm': 'application/wasm', '.gz': 'application/gzip', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml' };
@@ -80,7 +82,7 @@ function safeFile(urlPath) {
   });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   const origin = `http://127.0.0.1:${server.address().port}`;
-  const browser = await chromium.launch({ headless: true });
+  const browser = await browserType.launch({ headless: true });
   try {
     const page = await browser.newPage();
     page.on('dialog', async dialog => { await dialog.accept(); });
@@ -95,7 +97,19 @@ function safeFile(urlPath) {
     page.on('requestfailed', request => errors.push(`request: ${request.url()} ${request.failure()?.errorText || ''}`));
     await page.goto(origin, { waitUntil: 'networkidle', timeout: 90000 });
     await page.waitForTimeout(5000);
-    await page.getByRole('tab', { name: 'Mehr' }).click();
+    try { await page.getByRole('tab', { name: 'Mehr' }).click({ timeout: 10000 }); }
+    catch (error) {
+      if (browserName !== 'WebKit') throw error;
+      const state = await page.evaluate(async () => ({
+        title: document.title,
+        body: document.body.innerText.slice(0, 1200),
+        crossOriginIsolated: self.crossOriginIsolated,
+        secureContext: isSecureContext,
+        indexedDb: typeof indexedDB !== 'undefined',
+        opfs: typeof navigator.storage?.getDirectory === 'function',
+      }));
+      throw new Error(`WebKit app did not expose navigation controls: ${JSON.stringify({ state, errors })}`);
+    }
     await page.getByRole('button', { name: 'Haushalt & Dokumente' }).click();
     await page.getByRole('button', { name: 'Dokumente & Fotos' }).click();
     const chooserPromise = page.waitForEvent('filechooser');
@@ -122,6 +136,37 @@ function safeFile(urlPath) {
     assert.ok(formValues.some(input => input.value === '24,90'), 'recognized receipt amount was not transferred to editable form');
     assert.ok(formValues.some(input => input.value === '2026-11-12'), 'recognized receipt date was not transferred to editable form');
     assert.ok(formValues.some(input => input.value === 'TESTMARKT'), 'recognized merchant was not transferred to editable form');
+    await page.getByText('Als Ausgabe speichern', { exact: true }).click();
+    await page.getByText('Buchung speichern', { exact: true }).waitFor({ timeout: 10000 });
+    const bookingValues = await page.locator('input').evaluateAll(inputs => inputs.map(input => input.value));
+    assert.ok(bookingValues.includes('24,90'), 'receipt total was not carried into the booking');
+    assert.ok(bookingValues.includes('2026-11-12'), 'receipt date was not carried into the booking');
+    assert.ok(bookingValues.includes('TESTMARKT'), 'receipt merchant was not carried into the booking description');
+    await page.getByText('Buchung speichern', { exact: true }).click();
+    await page.waitForFunction(() => document.body.innerText.includes('Meine Finanzen'), null, { timeout: 15000 });
+    await page.getByRole('button', { name: /Buchungsjournal.*öffnen/i }).click();
+    await page.waitForFunction(() => document.body.innerText.includes('Lokales Buchungsjournal dieses Geräts'), null, { timeout: 10000 });
+    await page.waitForFunction(() => document.body.innerText.includes('Belege: 1'), null, { timeout: 10000 });
+    const journalText = await page.locator('body').innerText();
+    assert.match(journalText, /Ausgabe\s*·\s*€\s*24,90/);
+    assert.match(journalText, /TESTMARKT/);
+    assert.match(journalText, /Belege: 1/);
+    await page.getByText('Beleg öffnen', { exact: true }).click();
+    await page.getByText('Vorschau schließen', { exact: true }).waitFor({ timeout: 10000 });
+    const receiptLinkedText = await page.locator('body').innerText();
+    assert.match(receiptLinkedText, /synthetic-receipt\.png/);
+    await page.getByRole('tab', { name: 'Start' }).click();
+    await page.getByTestId('scope-shared').click();
+    await page.getByRole('tab', { name: 'Start' }).click();
+    await page.waitForFunction(() => document.body.innerText.includes('Gemeinsamer Haushalt'), null, { timeout: 10000 });
+    await page.getByRole('tab', { name: 'Mehr' }).click();
+    await page.getByTestId('more-group-finanzen-buchungen').click();
+    await page.getByRole('button', { name: 'Buchungsjournal' }).click();
+    await page.waitForFunction(() => document.body.innerText.includes('Buchungen durchsuchen'), null, { timeout: 10000 });
+    const sharedJournalText = await page.locator('body').innerText();
+    assert.doesNotMatch(sharedJournalText, /TESTMARKT|synthetic-receipt\.png|Belege: 1/, 'private receipt leaked into the shared finance journal');
+    await page.getByRole('tab', { name: 'Start' }).click();
+    await page.getByTestId('scope-private').click();
     await page.getByRole('tab', { name: 'Mehr' }).click();
     await page.getByRole('button', { name: 'Haushalt & Dokumente' }).click();
     await page.getByRole('button', { name: 'Dokumente & Fotos' }).click();
@@ -172,7 +217,7 @@ function safeFile(urlPath) {
     assert.equal(errors.length, 0, `Browser runtime errors: ${errors.join('; ')}`);
     assert.deepEqual(externalRequests, [], 'Browser OCR attempted to contact an external service');
     const browserHeapBytes = await page.evaluate(() => performance.memory?.usedJSHeapSize ?? null);
-    console.log(JSON.stringify({ result: 'PASS', browser: 'Chromium', syntheticReceiptImage: true, syntheticTextPdfLocalExtraction: true, syntheticScannedPdfLocalOcr: true, recognizedProposalVisible: true, editableFieldsPrefilled: true, categoryParentChildCreateArchiveRestore: true, ocrElapsedMs, browserHeapBytes, externalRequests, errors }, null, 2));
+    console.log(JSON.stringify({ result: 'PASS', browser: browserName, syntheticReceiptImage: true, syntheticTextPdfLocalExtraction: true, syntheticScannedPdfLocalOcr: true, recognizedProposalVisible: true, editableFieldsPrefilled: true, categoryParentChildCreateArchiveRestore: true, ocrElapsedMs, browserHeapBytes, externalRequests, errors }, null, 2));
   } finally {
     await browser.close();
     await new Promise(resolve => server.close(resolve));
