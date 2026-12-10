@@ -1,6 +1,7 @@
 // Conservative offline OCR text -> editable draft. Never books, uploads or writes files.
 // OCR must be provided by a separate explicitly authorized on-device adapter.
 const amountPattern=/(?<!\d)(?:(?:\d{1,3}(?:[ .]\d{3})+)|\d+)(?:[,.]\d{1,2})(?:\s*(?:€|EUR|EURO|â‚¬))?(?!\d)/giu;
+const wholeAmountPattern=/(?<![\d.,])(?:\d{1,3}(?:[ .]\d{3})+|\d+)(?![\d.,])/g;
 const datePattern=/(?<!\d)(?:(\d{4})[-/.](\d{2})[-/.](\d{2})|(\d{2})[.\/-](\d{2})[.\/-](\d{2,4}))(?!\d)/g;
 const dateInLine=/(?<!\d)(?:(?:\d{4})[-/.]\d{2}[-/.]\d{2}|\d{2}[.\/-]\d{2}[.\/-]\d{2,4})(?!\d)/;
 const strongTotalLabel=/\b(?:zu\s+zahlen|zahlbetrag|zahl\s*betrag|endbetrag|gesamt(?:betrag|summe)?|summe|total|rechnungsbetrag|betrag)\b/i;
@@ -10,8 +11,10 @@ const iso=(y,m,d)=>String(y)+'-'+String(m).padStart(2,'0')+'-'+String(d).padStar
 function dateOf(d,m,y){const dt=new Date(Date.UTC(y,m-1,d));return dt.getUTCFullYear()===y&&dt.getUTCMonth()===m-1&&dt.getUTCDate()===d?iso(y,m,d):null}
 function parseDateMatch(match){if(match[1])return dateOf(Number(match[3]),Number(match[2]),Number(match[1]));const year=Number(match[6].length===2?'20'+match[6]:match[6]);return dateOf(Number(match[4]),Number(match[5]),year)}
 function normalizeAmountText(value){return String(value||'').replace(/[€]|EUR|EURO|â‚¬/giu,'').replace(/\s/g,'')}
-function centsOf(value){let raw=normalizeAmountText(value);if(!raw)return null;const comma=raw.lastIndexOf(','),dot=raw.lastIndexOf('.');const decimal=Math.max(comma,dot);if(decimal>=0){const decimals=raw.slice(decimal+1);if(!/^\d{1,2}$/.test(decimals))return null;const whole=raw.slice(0,decimal).replace(/[. ,]/g,'');if(!/^\d+$/.test(whole))return null;const cents=Number(whole)*100+Number(decimals.padEnd(2,'0'));return Number.isSafeInteger(cents)&&cents>0&&cents<=999999999?cents:null}const whole=raw.replace(/[. ,]/g,'');if(!/^\d+$/.test(whole))return null;const cents=Number(whole)*100;return Number.isSafeInteger(cents)&&cents>0&&cents<=999999999?cents:null}
-function amountsIn(line){return [...String(line).matchAll(amountPattern)].map(match=>({value:centsOf(match[0]),text:match[0]})).filter(item=>item.value!==null)}
+function centsOf(value){let raw=normalizeAmountText(value);if(!raw)return null;if(/^\d{1,3}(?:[. ]\d{3})+$/.test(raw)){const cents=Number(raw.replace(/[. ]/g,''))*100;return Number.isSafeInteger(cents)&&cents>0&&cents<=999999999?cents:null}const comma=raw.lastIndexOf(','),dot=raw.lastIndexOf('.');const decimal=Math.max(comma,dot);if(decimal>=0){const decimals=raw.slice(decimal+1);if(!/^\d{1,2}$/.test(decimals))return null;const whole=raw.slice(0,decimal).replace(/[. ,]/g,'');if(!/^\d+$/.test(whole))return null;const cents=Number(whole)*100+Number(decimals.padEnd(2,'0'));return Number.isSafeInteger(cents)&&cents>0&&cents<=999999999?cents:null}const whole=raw.replace(/[. ,]/g,'');if(!/^\d+$/.test(whole))return null;const cents=Number(whole)*100;return Number.isSafeInteger(cents)&&cents>0&&cents<=999999999?cents:null}
+function withoutDateTokens(line){return String(line).replace(new RegExp(dateInLine.source,'g'),' ')}
+function amountsIn(line){return [...withoutDateTokens(line).matchAll(amountPattern)].map(match=>({value:centsOf(match[0]),text:match[0]})).filter(item=>item.value!==null)}
+function wholeAmountsIn(line){return [...withoutDateTokens(line).matchAll(wholeAmountPattern)].map(match=>({value:centsOf(match[0]),text:match[0]})).filter(item=>item.value!==null)}
 function normalizedLines(text){return text.split(/\r?\n/).map(line=>line.replace(/\s+/g,' ').trim()).filter(Boolean)}
 function findDates(text,lines){const matches=[...String(text).matchAll(datePattern)];return matches.map(match=>{const line=lines.find(item=>item.includes(match[0]))||'';return {date:parseDateMatch(match),line,label:/\b(?:datum|date|kaufdatum|belegdatum)\b/i.test(line)}})}
 function merchantOf(lines){return lines.find(line=>line.length>=2&&line.length<=100&&/[\p{L}]/u.test(line)&&!genericMerchant.test(line)&&!dateInLine.test(line)&&amountsIn(line).length===0&&!/^(?:artikel|pos|nr|menge|preis|summe|gesamt|total|zwischensumme|mehrwertsteuer|mwst|ust|rabatt|pfand|zahlung|gegeben|r[üu]ckgeld|wechselgeld)\b/i.test(line))||null}
@@ -28,7 +31,7 @@ export function prepareReceiptOcrDraft(text,{householdId,source='photo'}={}){
  else if(dateRows.some(row=>!row.date)||distinctDates.length!==1)dateReason='ambiguous_date';
  else bookedOn=distinctDates[0];
  const totalRows=[];
- for(const line of lines){const amounts=amountsIn(line);if(!amounts.length||ignoredAmountLabel.test(line))continue;if(strongTotalLabel.test(line))for(const amount of amounts)totalRows.push({amount:amount.value,line})}
+ for(const line of lines){if(ignoredAmountLabel.test(line)||!strongTotalLabel.test(line))continue;const amounts=amountsIn(line);for(const amount of amounts.length?amounts:wholeAmountsIn(line))totalRows.push({amount:amount.value,line})}
  const totalValues=[...new Set(totalRows.map(row=>row.amount))];let amountCents=null,amountReason=null;
  if(totalRows.length===0)amountReason='ambiguous_total';
  else if(totalValues.length!==1)amountReason='ambiguous_total';

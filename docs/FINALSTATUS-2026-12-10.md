@@ -31,3 +31,20 @@
 - `1dd3d96` - Node-22-Lokalpruefungen dokumentiert.
 
 Der Merge nach `main` ist ausdruecklich keine Produktionsfreigabe. Produktivmigration, Datenloeschung, kostenpflichtige Dienste und Deployment auf produktive Systeme bleiben ausgeschlossen.
+
+## Nachtrag nach Bestaetigung des Merges
+
+- PR #50 wurde durch den Auftraggeber am 10.12.2026 regulaer gemergt: `c070ac6664818e973125f2ea58bb4fd3f4ba3025`.
+- `git fetch` aktualisierte `origin/main` auf `c070ac6`. GitHub bestaetigt PR #50 als `closed` und `merged`; der PR-Head war `4296406`.
+- Lokaler Integrationsbranch wurde mit `git merge --ff-only origin/main` auf `c070ac6` vorgezogen. Der lokale Datei-Baum stimmt mit `origin/main` ueberein; keine lokalen getrackten Aenderungen gingen verloren. Der Remote-Integrationsref steht weiterhin auf dem PR-Head und weicht nur in der Historie ab.
+- GitHub Actions haben auf dem zuletzt abgefragten PR-Stand keine Job-Schritte ausgefuehrt. Das lokale Regressionsergebnis gilt fuer den gemergten App-Code; der anschliessende Dokumentationscommit aendert keinen App-Code.
+- Die Synchronisierung bestaetigt nicht nachtraeglich eine Safari-, iPhone-, APK-v10-, npm-Audit- oder CI-Abnahme. Diese Punkte bleiben offen.
+
+## Fortschritt nach Merge – 10.12.2026
+
+- **OCR-KORREKTUR:** Endbetragszeilen mit gleichzeitig gedrucktem Datum werden korrekt verarbeitet; Datums-Token werden vor Geldbeträgen ausgeblendet. Ganze Eurobeträge und gruppierte Tausenderbeträge sind nur bei klarer Endbetragsbeschriftung zulässig. Tests decken Datum+Endbetrag, Datum ohne Endbetrag und `1.234 EUR` ab.
+- **PRÜFUNG:** Vollregression **1139/1139 PASS**. Lokale dynamische Chromium-PWA-Prüfung nutzt nur synthetische Belege und bestätigt Foto-/PDF-/Scan-PDF-Erkennung, editierbare Vorschläge sowie keine externen Requests und keine Browserfehler. Echte iPhone-Safari- und Kameraprüfung bleibt NOT_RUN.
+- **SAFARI-BLOCKER:** Playwright WebKit: IndexedDB-Write funktioniert; Expo-SQLite-OPFS-Worker `createSyncAccessHandle()` endet weiterhin mit `UnknownError`. Persistenter SQLite-Ersatz ist nicht eingebaut. Vor Verwendung eines IndexedDB-VFS sind Schema-/Datenmigration, atomare Transaktionen und Neustart/Update/Offline-Dauerhaftigkeit zu belegen.
+- **ABHÄNGIGKEITEN:** Aktueller Registry-Audit meldet drei moderate transitive CSS-Befunde (`react-native-svg@15.16.0`, `css-select@5.2.2`, `css-what@6.2.2`). `react-native-svg@15.16.2` behebt den Baum nicht; `css-select@7` wäre ESM-only und inkompatibel zum bisherigen Major/API-Pfad. Keine Overrides gesetzt. Der App-eigene SVG-Code rendert ausschließlich statische Primitive und importiert kein dynamisches `SvgXml`/`SvgCss`; das senkt die belegte Angriffsfläche, beseitigt aber den Auditbefund nicht.
+- **ANDROID:** APK v10 wurde nicht gebaut: `Restricted`-PowerShell-Richtlinie verhindert den geschützten Buildskriptstart. Keine Richtlinienumgehung. Dafür ist ein autorisierter Buildkontext erforderlich. Persönlicher Update-/Datenerhaltstest NOT_RUN.
+- **DEPLOY:** Render-Testsite ist für OCR-Fix `0af387e` live (`dep-dcddfvlg1s2s73dhtumg`). PR #50 bleibt geschlossen/gemergt; keine Merge-Wiederholung.

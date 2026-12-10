@@ -1,5 +1,12 @@
 # Projektstatus – Haushaltsapp
 
+## Aktueller Merge-Nachtrag 10.12.2026
+
+- PR #50 wurde regulaer nach `main` gemergt. Merge-Commit: `c070ac6664818e973125f2ea58bb4fd3f4ba3025`.
+- `origin/main` enthaelt den Merge; der lokale Integrationsbranch wurde per Fast-Forward auf denselben Commit synchronisiert. Die Datei-Baeume von `main` und der gemergten Integration stimmen ueberein. Ungetrackte lokale Screenshots und `mobile/dist-ios/` blieben erhalten und uncommitted.
+- Node-22-Gesamtregression vor dem Merge: **1136/1136 PASS**. GitHub Actions auf den letzten PR-Stand liefen ohne Runner-Schritte und sind kein PASS. Safari/iPhone, Mobile-Audit und APK v10 bleiben offen; dieser Merge ist keine Produktionsfreigabe.
+- Die vollstaendige Merge-/Render-Pruefung steht in `docs/FINALSTATUS-2026-12-10.md`.
+
 ## Aktueller Arbeitsnachtrag 09.12.2026 – lokale OCR und Kategorienverwaltung
 
 - **Kategorien:** `categories` besitzt nun rückwärtskompatible Felder für
@@ -978,3 +985,21 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
 - Live-Chromium-Smoke: `crossOriginIsolated=true`, Service Worker `activated`, SQLite-WASM HTTP 200 / 641254 Bytes. Synthetische Buchung blieb nach Reload und Offline-Neustart erhalten; keine Laufzeitfehler. Keine produktiven Daten verwendet.
 - PR #50 ist offen. Drei GitHub-Actions-Läufe scheiterten zweimal unmittelbar ohne Runner/Steps/Logs (`runner_id=0`, erneut `steps=null`); die Workflowtests selbst wurden dort nicht ausgeführt. Lokale vollständige Regression bleibt 1132/1132 PASS. Merge wird bis zur wieder verfügbaren CI-Ausführung nicht ausgeführt.
 - npm Audit bleibt wegen nicht erreichbarer Registry NOT_RUN; unabhängige aktuelle Advisory-Abfrage meldete für `pdfjs-dist@6.5.438` keine bekannten Advisories. Reale Geräte/Safari weiterhin NOT_RUN.
+
+## Arbeitsnachtrag 10.12.2026 – OCR, Safari und Abhängigkeitssicherheit
+
+- **OCR-PARSER:** Beim Kassenbon „Gesamt 30.11.2026 24,90 EUR“ konnte das Datum auf derselben starken Endbetragzeile als zusätzlicher Geldbetrag gewertet werden. Der Parser entfernt jetzt erkannte Datums-Token vor der Betragsuche. Ganze Eurobeträge werden nur auf eindeutig beschrifteten Endbetragzeilen übernommen; `1.234 EUR` wird als 1234 Euro interpretiert. Ein Datum ohne Betrag bleibt mehrdeutig.
+- **NACHWEISE:** `node scripts/run-full-regression.cjs` **1139/1139 PASS** (Root CJS 691, Root ESM 12, Mobile CJS 37, Mobile ESM 313, Backend 86). Dynamischer Chromium-Test der lokalen PWA: synthetisches Foto, durchsuchbares PDF und gescanntes PDF, editierbarer Entwurf, Kategorien sowie keine externen Requests oder Browserfehler. Keine iPhone-/Safari-/Kameraabnahme.
+- **SAFARI:** Isolierter Playwright-WebKit-Probehost bestätigt Secure Context, `crossOriginIsolated`, IndexedDB-Schreibtransaktion und OPFS-Verfügbarkeit. SQLite-Workerzugriff über `createSyncAccessHandle()` scheitert weiterhin mit WebKit-`UnknownError`. Keine flüchtige Ersatzdatenbank aktiviert. Nächster Schritt: dauerhaften IndexedDB-SQLite-VFS-Prototyp mit Migration sowie Transaktions-, Reload-, Update- und Offline-Nachweisen isoliert prüfen.
+- **AUDIT:** Aktueller Registry-Audit meldet drei moderate transitive Befunde über `react-native-svg@15.16.0` → `css-select@5.2.2` → `css-what@6.2.2`. Upstream `react-native-svg@15.16.2` behält weiterhin `css-select@^5.1.0`; bereinigtes `css-select@7` ist ESM-only und zieht einen neuen Major-Stack nach sich. Kein erzwungenes inkompatibles Override. Der App-Code importiert nur statische `Svg`/`Path`/`Circle`/`Rect`-Icons, keine dynamischen `SvgCss`/`SvgXml`-Inhalte oder nutzerkontrollierten Selektoren. Befunde bleiben bis zu einem kompatiblen Upstream-Pfad dokumentiert.
+- **ANDROID:** APK v10 bleibt offen. Der vorgesehene geschützte Buildpfad ist vorhanden; lokale Windows-PowerShell-Richtlinie `Restricted` blockiert dessen Start. Keine Umgehung. Android-Update und Datenerhalt auf einem persönlichen Gerät weiterhin `NOT_RUN`.
+- **GIT/RENDER:** PR #50 ist bereits gemergt mit `c070ac6664818e973125f2ea58bb4fd3f4ba3025`. Lokaler Integrationsbranch wurde fast-forward synchronisiert. Der OCR-Fix `0af387e` ist gepusht; Render-Testdeploy `dep-dcddfvlg1s2s73dhtumg` dafür ist **live**. Keine erneuten Mergeversuche.
+
+## Arbeitsnachtrag 10.12.2026 – Journalaktualisierung und WebKit-Nachweis
+
+- **BELEGABLAUF:** Nach dem Speichern aktualisierte die Startübersicht, das Journal blieb aber veraltet, weil dessen Ladeeffekt nicht an das Öffnen der Journalansicht gebunden war. Der Effekt lädt jetzt beim Eintritt in die Journalansicht neu. Ein lokaler Beleg lässt sich aus einem Journaleintrag öffnen; `openLocalDocument` wechselt dafür zur Dokumentvorschau. Der Browser-Ende-zu-Ende-Lauf prüft Foto → lokale OCR → editierbaren Entwurf → bestätigte Ausgabe → Journal mit genau einem Beleg → Vorschau und zusätzlich, dass die private Buchung im gemeinsamen Journal fehlt.
+- **NACHWEISE:** `node scripts/run-full-regression.cjs` = **1139/1139 PASS** (Root CJS 691, Root ESM 12, Mobile CJS 37, Mobile ESM 313, Backend 86). Der Chromium-Ende-zu-Ende-Lauf besteht: synthetisches Foto, durchsuchbares PDF und gescanntes PDF, Kategorien, private/gemeinsame Trennung, keine externen Requests oder Seitenfehler; OCR-Laufzeit ca. 1,35 s. Expo-PWA-Export `543c088b5653c0ce` ist erstellt.
+- **WEBKIT:** Playwright-WebKit 27.2 startet. Der tatsächliche Testhost ist secure und `crossOriginIsolated`; IndexedDB und OPFS-API sind vorhanden. Die App bleibt dennoch bei „Start nicht möglich – lokale Datenbank antwortet nicht“; eine Blob-Workerressource schlägt fehl. Dies bestätigt keinen Safari-Gerätenachweis. Expo-SQLite-Web verwendet `AccessHandlePoolVFS`; der mitgelieferte Build enthält keinen IndexedDB-VFS. Ein persistenter IndexedDB-Ansatz benötigt einen kompatiblen SQLite-WASM/VFS-Build und geprüfte Migration der vorhandenen OPFS-Daten. Keine flüchtige Ersatzdatenbank aktiviert.
+- **SICHERHEIT:** npm Audit konnte den Registry-Audit-Endpunkt diesmal nicht abrufen; ein aktueller vollständiger Audit ist daher NOT_RUN. Der zuvor bestätigte moderate Befund liegt im Pfad `react-native-svg` → `css-select` → `css-what`; Upstream `css-what` 8.1.0 behebt die neuen Rekursionsfehler, aber `css-select` 7 / `css-what` 8 ist ein Major-/ESM-Stack, den die aktuelle `react-native-svg`-Abhängigkeit nicht verwendet. Kein Override oder inkompatibles Upgrade vorgenommen.
+- **ANDROID:** Die korrekte Testsignatur-Release-Pipeline ist `build-android-new-test-release.ps1` (Paket `app.haushalt.planer.test2`). Die effektive PowerShell-Ausführungsrichtlinie lautet `Restricted`; die geschützte Buildpipeline lässt sich daher in dieser Sitzung nicht ausführen. Keine Richtlinienumgehung. APK v10, APK-SHA-256 und Update-Datenerhalt bleiben offen. ADB ist in PATH nicht verfügbar.
+- **OFFEN:** echte iPhone-Safari/Kamera, native Android-Updateprüfung, v10, ein voll erreichbarer npm-Audit-Endpunkt und kompatible sichere Behebung der CSS-Abhängigkeiten.

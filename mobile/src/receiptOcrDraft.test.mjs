@@ -67,6 +67,25 @@ test('keeps partial recognition editable and never invents missing fields',()=>{
  assert.equal(confirmed.writePerformed,false);
 });
 
+test('does not mistake a date printed on the total line for the receipt amount',()=>{
+ const draft=parse('SPAR\nGesamt 30.11.2026 24,90 EUR\nKaufdatum 30.11.2026',opts);
+ assert.equal(draft.amountCents,2490);
+ assert.equal(draft.bookedOn,'2026-11-30');
+});
+
+test('does not infer an amount from a date-only total line',()=>{
+ const draft=parse('BILLA\nGesamtbetrag vom 30.11.2026',opts);
+ assert.equal(draft.amountCents,null);
+ assert.equal(draft.reason,'ambiguous_total');
+});
+
+test('accepts explicit whole-euro totals and Austrian grouped whole-euro totals',()=>{
+ const whole=parse('BILLA\n30.11.2026\nZu zahlen 24 EUR',opts);
+ const grouped=parse('HOFER\n30.11.2026\nGesamtbetrag 1.234 EUR',opts);
+ assert.equal(whole.amountCents,2400);
+ assert.equal(grouped.amountCents,123400);
+});
+
 test('does not select subtotal, VAT, deposit, discount or change as final total',()=>{
  const draft=parse('HOFER\n30.11.2026\nZwischensumme 50,00\nRabatt 5,00\nPfand 0,25\nUSt 8,29\nZu zahlen 45,25\nGegeben 50,00\nRückgeld 4,75',opts);
  assert.equal(draft.amountCents,4525);
