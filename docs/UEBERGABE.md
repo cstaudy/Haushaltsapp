@@ -1836,7 +1836,7 @@ PR #50 bleibt offen: drei Workflows brachen unmittelbar ohne Runner, Ausführung
 
 ## Aktueller Stand nach PR #50-Merge – 10.12.2026
 
-PR #50 wurde vom Auftraggeber regulär gemergt (Merge-Commit `c070ac6664818e973125f2ea58bb4fd3f4ba3025`). Der Integrationsbranch ist lokal fast-forward synchronisiert und der Stand ohne Dateiunterschied zum bestätigten `main` geprüft. Es gab keine weiteren Mergeversuche. Dokumentationscommit `40c5514` wurde regulär auf den Integrationsbranch gepusht; Render-Deploy `dep-dcdd7ivf3r2c739ethbg` steht für diesen Commit auf `live`.
+PR #50 wurde vom Auftraggeber regulär gemergt (Merge-Commit `c070ac6664818e973125f2ea58bb4fd3f4ba3025`). Der Integrationsbranch ist lokal fast-forward synchronisiert und der Stand ohne Dateiunterschied zum bestätigten `main` geprüft. Es gab keine weiteren Mergeversuche. Der OCR-Fix `0af387e` wurde regulär auf den Integrationsbranch gepusht; Render-Deploy `dep-dcddfvlg1s2s73dhtumg` für diesen Commit steht auf `live`.
 
 Neu behoben: OCR-Betragsauswertung verwechselt Datumszahlen nicht mehr mit Beträgen, auch wenn Datum und klar beschriftete Gesamtsumme auf derselben Zeile stehen. Ganze Euro und österreichische Tausendergruppierung sind gezielt abgedeckt. Gesamtregression 1139/1139 PASS; dynamische lokale Chromium-PWA-Prüfung mit synthetischem Foto, Text-PDF und Scan-PDF besteht ohne externe OCR-Requests oder Browserfehler. Keine Buchung erfolgt ohne Bestätigung.
 
