@@ -102,6 +102,16 @@ function safeFile(urlPath) {
     page.on('requestfailed', request => errors.push(`request: ${request.url()} ${request.failure()?.errorText || ''}`));
     await page.goto(origin, { waitUntil: 'networkidle', timeout: 90000 });
     await page.waitForTimeout(5000);
+    await page.getByRole('button', { name: /Beispielhaushalt/ }).click();
+    await page.waitForFunction(() => document.body.innerText.includes('Privatkonto'), null, { timeout: 15000 });
+    await page.reload({ waitUntil: 'networkidle', timeout: 90000 });
+    try { await page.waitForFunction(() => document.body.innerText.includes('Privatkonto'), null, { timeout: 20000 }); }
+    catch (error) {
+      const state = await page.evaluate(() => ({ body: document.body.innerText.slice(0, 1800), buttons: [...document.querySelectorAll('button,[role="tab"]')].map(button => button.innerText || button.getAttribute('aria-label')).filter(Boolean) }));
+      throw new Error(`Synthetic private account missing after reload: ${JSON.stringify(state)}`);
+    }
+    const persistedSyntheticHome = await page.locator('body').innerText();
+    assert.match(persistedSyntheticHome, /1\.200,00/, 'synthetic private account did not survive a local database restart');
     try { await page.getByRole('tab', { name: 'Mehr' }).click({ timeout: 10000 }); }
     catch (error) {
       if (browserName !== 'WebKit') throw error;
@@ -241,7 +251,7 @@ function safeFile(urlPath) {
     assert.equal(errors.length, 0, `Browser runtime errors: ${errors.join('; ')}`);
     assert.deepEqual(externalRequests, [], 'Browser OCR attempted to contact an external service');
     const browserHeapBytes = await page.evaluate(() => performance.memory?.usedJSHeapSize ?? null);
-    console.log(JSON.stringify({ result: 'PASS', browser: browserName, syntheticReceiptImage: true, syntheticTextPdfLocalExtraction: true, syntheticScannedPdfLocalOcr: true, recognizedProposalVisible: true, editableFieldsPrefilled: true, categoryParentChildCreateArchiveRestore: true, ocrElapsedMs, browserHeapBytes, externalRequests, errors }, null, 2));
+    console.log(JSON.stringify({ result: 'PASS', browser: browserName, syntheticScopePersistenceAcrossReload: true, syntheticReceiptImage: true, syntheticTextPdfLocalExtraction: true, syntheticScannedPdfLocalOcr: true, recognizedProposalVisible: true, editableFieldsPrefilled: true, categoryParentChildCreateArchiveRestore: true, ocrElapsedMs, browserHeapBytes, externalRequests, errors }, null, 2));
   } finally {
     await browser.close();
     await new Promise(resolve => server.close(resolve));

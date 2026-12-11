@@ -86,6 +86,23 @@ test('synthetic multi-month fixture includes deterministic recurring income fore
   assert.match(seeder, /'2026-11-15'/);
 });
 
+test('synthetic scope normalization is one-time and keeps its private account private after restart', () => {
+  assert.match(databaseSource, /normalizeSyntheticFinanceScopeOnce\(db,synthetic\.id\)/);
+  assert.match(databaseSource, /CREATE TABLE IF NOT EXISTS local_migrations/);
+  assert.match(databaseSource, /local_migrations WHERE migration_key=\?/);
+  assert.match(databaseSource, /WHERE household_id=\? AND name<>\?/);
+  assert.match(databaseSource, /UPDATE financial_accounts SET finance_scope='private',owner_user_key='local-device'/);
+});
+
+test('active household selection is persisted and restored from the local database', () => {
+  assert.match(databaseSource, /CREATE TABLE IF NOT EXISTS app_preferences\(preference_key TEXT PRIMARY KEY,preference_value TEXT NOT NULL\)/);
+  assert.match(databaseSource, /export async function getActiveHouseholdPreference\(\)/);
+  assert.match(databaseSource, /export async function setActiveHouseholdPreference\(householdId\)/);
+  assert.match(app, /getActiveHouseholdPreference\(\)/);
+  assert.match(app, /setActiveHouseholdPreference\(demoId\)/);
+  assert.match(app, /onChange=\{selectHousehold\}/);
+});
+
 test('all raw mobile pressables carry explicit accessibility labels', () => {
   for (const source of rawPressableSources) {
     const pressables = [...source.matchAll(/<Pressable\b([^>]*)>/g)].map(match => match[1]);
