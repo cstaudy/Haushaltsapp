@@ -1,5 +1,15 @@
 # Abnahmematrix der sieben Entwicklungsphasen
 
+## Arbeitsfortsetzung 11.12.2026 – verifizierter Ausgangsstand 545bc924
+
+- **Phase 1 – Projekt-/Datenintegrität:** Ausgangscommit `545bc924d617e2be770c22271d495bbcbfa95585`; Arbeitsbaum beim Start sauber. In dieser Runde keine Nutzerdaten gelesen, gelöscht oder migriert.
+- **Phase 2 – App-/OCR-Fluss:** Letzter praktischer Nachweis bleibt der 100-Bild-Lauf: Händler und Datum je 100/100, exakter Betrag 97/100; drei unsichere Endbeträge leer, null falsche Beträge vorausgefüllt, null automatische Buchungen. Kein neuer OCR-Lauf in dieser Fortsetzung.
+- **Phase 3 – Browser/Plattform:** Expo SQLite 58.0.18 bindet Web an OPFS `AccessHandlePoolVFS`. Neuer Playwright-WebKit-Probeversuch **NOT_RUN**, da das passende Browserbinary auf diesem Computer fehlt. Echtes iPhone bleibt **NOT_RUN**; keine VFS-Änderung oder Datenmigration.
+- **Phase 4 – Abhängigkeitssicherheit:** Drei moderate GitHub-Advisories betreffen den installierten `css-what@6.2.2`-Pfad: GHSA-2xp8-p559-r942, GHSA-9j36-46c5-8qff, GHSA-4x64-245j-54h4. Upstream-Fix 8.1.0; Major-/ESM- und App-Bundler-Kompatibilität nicht belegt. npm-Konfiguration `offline=true`; Audit-Ausgabe ohne Findings zählt nicht als sauberer vollständiger Audit. Keine inkompatible Änderung vorgenommen.
+- **Phase 5 – Android-Release:** Geschützter bisheriger Testschlüssel auf diesem Computer nicht vorhanden; kein Ersatz erzeugt. APK v14 ist das letzte bekannte signierte Artefakt. Native Update-/Datenerhaltprüfung bleibt **NOT_RUN**.
+- **Phase 6 – Integration/Hosting:** In dieser Fortsetzung noch keine Codeänderung, kein Push/Merge/Deploy. Frühere dokumentierte PR-/Render-Nachweise gelten für ihre jeweiligen Commits.
+- **Phase 7 – Freigabe:** Aktuelle Test-PWA-Bereitstellung weiterhin autorisiert; kein Produktivdeployment. Offene Punkte bleiben Safari-Persistenz, kompatible CSS-Advisory-Behebung, tatsächliche Geräteprüfung und Schlüsselverfügbarkeit.
+
 ## Aktive Freigabe und Regelvorrang 11.12.2026
 
 - Projektbezogene Commits, normale Pushes auf `integration/complete-haushaltsapp-consolidation`, reguläre PR-Merges nach `main`, automatische Bereitstellungen auf die bestehende Render-Test-PWA `haushaltsapp-expo-pwa-test` sowie signierte Android-Test-APKs sind ausdrücklich freigegeben, sofern die jeweils relevanten Qualitäts- und Sicherheitsgates bestanden sind.

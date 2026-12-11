@@ -1,5 +1,14 @@
 # Projektübergabe – immer aktuell halten
 
+## Aktuelle Fortsetzung 11.12.2026 – Stand 545bc924
+
+- Lokale Integration sauber auf `545bc924d617e2be770c22271d495bbcbfa95585`.
+- Den geschützten bisherigen Testsignaturschlüssel auf diesem Computer nicht gefunden: Store unter `%LOCALAPPDATA%\Haushaltsapp\TestSigning\new-test-release`, `C:\HA11`, früherer Smartphone-Testordner und passender Credential-Manager-Eintrag fehlen. Kein Ersatzschlüssel erzeugt. APK v14 bleibt das letzte bekannte signierte Update-Artefakt.
+- Safari-Fehler bleibt bei Expo SQLite 58.0.18 / OPFS `AccessHandlePoolVFS`; kein unterstützter IndexedDB-Schalter. Der lokale Playwright-WebKit-Probeversuch ist wegen fehlendem WebKit-Binary **NOT_RUN**. Kein Wechsel, keine Migration und kein Zugriff auf App-Daten.
+- Drei moderate Advisories für `css-what@6.2.2`: GHSA-2xp8-p559-r942, GHSA-9j36-46c5-8qff und GHSA-4x64-245j-54h4. `npm config get offline` ist `true`; der lokale Audit mit null Findings ist nicht aussagekräftig. Upstream nennt 8.1.0 als Fix, aber die Änderung ist im Expo-/React-Native-Bundler nicht als kompatibel verifiziert.
+- OCR-Benchmark vom 11.12. bleibt bei 97/100 exakten Beträgen; die drei unsicheren Endbeträge wurden leer gelassen, kein falscher Betrag vorausgefüllt. Die nächsten Geräte- und Bildverbesserungen sind noch offen.
+- Keine Produktivmigration oder -bereitstellung, Datenlöschung, Force-Push, zusätzliche Kosten oder Sicherheitsumgehung.
+
 ## Aktueller Uebergabe-Nachtrag 10.12.2026 – signierter Android-Release v10
 
 - APK v10 ist mit dem vorhandenen geschuetzten Testschluessel erstellt und verifiziert. Paket `app.haushalt.planer.test2`, VersionCode `10`, Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`, APK-SHA-256 `51C9B8FE9599057F6DDC3B4D7047F649E0FA00C729E96F4CD958F0821C8FB08E`. Pfad: `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\Haushaltsapp-neuer-test-v10.apk`.
