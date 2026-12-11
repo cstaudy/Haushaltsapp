@@ -30,9 +30,24 @@ async function ensureBudgetScopeSchema(db){
  await db.execAsync("CREATE TABLE budgets_scope_new(id INTEGER PRIMARY KEY,household_id INTEGER NOT NULL,category_id INTEGER NOT NULL,period TEXT NOT NULL,amount_cents INTEGER NOT NULL,finance_scope TEXT NOT NULL DEFAULT 'private',owner_user_key TEXT NOT NULL DEFAULT 'local-device');INSERT INTO budgets_scope_new(id,household_id,category_id,period,amount_cents,finance_scope,owner_user_key) SELECT id,household_id,category_id,period,amount_cents,COALESCE(finance_scope,'private'),COALESCE(owner_user_key,'local-device') FROM budgets;DROP TABLE budgets;ALTER TABLE budgets_scope_new RENAME TO budgets;CREATE UNIQUE INDEX budgets_scope_unique ON budgets(household_id,category_id,period,finance_scope,CASE WHEN finance_scope='shared' THEN 'shared' ELSE owner_user_key END)");
 }
 async function normalizeSyntheticFinanceScope(db,householdId){
- for(const table of FINANCE_SCOPE_TABLES)await db.runAsync(`UPDATE ${table} SET finance_scope='shared',owner_user_key='synthetic-shared' WHERE household_id=?`,householdId);
- const privateAccount=await db.getFirstAsync("SELECT id FROM financial_accounts WHERE household_id=? AND name='Anna · Privatkonto'",householdId);
- if(!privateAccount)await db.runAsync("INSERT INTO financial_accounts(household_id,name,balance_cents,as_of,bank_name,finance_scope,owner_user_key) VALUES(?,?,?,?,?,?,?)",householdId,'Anna · Privatkonto',120000,'2026-11-30','Synthetikbank','private','local-device');
+ const privateAccountName='Anna '+String.fromCharCode(0xB7)+' Privatkonto';
+ for(const table of FINANCE_SCOPE_TABLES){
+  if(table==='financial_accounts')await db.runAsync(`UPDATE ${table} SET finance_scope='shared',owner_user_key='synthetic-shared' WHERE household_id=? AND name<>?`,householdId,privateAccountName);
+  else await db.runAsync(`UPDATE ${table} SET finance_scope='shared',owner_user_key='synthetic-shared' WHERE household_id=?`,householdId);
+ }
+ const privateAccount=await db.getFirstAsync('SELECT id FROM financial_accounts WHERE household_id=? AND name=?',householdId,privateAccountName);
+ if(privateAccount)await db.runAsync("UPDATE financial_accounts SET finance_scope='private',owner_user_key='local-device' WHERE id=?",privateAccount.id);
+ else await db.runAsync('INSERT INTO financial_accounts(household_id,name,balance_cents,as_of,bank_name,finance_scope,owner_user_key) VALUES(?,?,?,?,?,?,?)',householdId,privateAccountName,120000,'2026-11-30','Synthetikbank','private','local-device');
+}
+async function normalizeSyntheticFinanceScopeOnce(db,householdId){
+ await db.execAsync('CREATE TABLE IF NOT EXISTS local_migrations(migration_key TEXT PRIMARY KEY,applied_at TEXT NOT NULL)');
+ const migrationKey=`synthetic_finance_scope_v2_${householdId}`;
+ await withLocalTransaction(db,async tx=>{
+  const migration=await tx.getFirstAsync('SELECT migration_key FROM local_migrations WHERE migration_key=?',migrationKey);
+  if(migration)return;
+  await normalizeSyntheticFinanceScope(tx,householdId);
+  await tx.runAsync('INSERT OR IGNORE INTO local_migrations(migration_key,applied_at) VALUES(?,?)',migrationKey,today());
+ });
 }
 const startOf=(period)=>{const d=new Date();d.setHours(0,0,0,0);if(period==='year')d.setMonth(0,1);else if(period==='month')d.setDate(1);else d.setDate(d.getDate()-({week:6,two_weeks:13,four_weeks:27}[period]||6));return iso(d)};
 const endOf=()=>{const d=new Date();d.setDate(d.getDate()+1);return iso(d)};
@@ -49,6 +64,7 @@ CREATE TABLE IF NOT EXISTS financial_accounts(id INTEGER PRIMARY KEY,household_i
 CREATE TABLE IF NOT EXISTS recurring_costs(id INTEGER PRIMARY KEY,household_id INTEGER NOT NULL,name TEXT NOT NULL,amount_cents INTEGER NOT NULL,day_of_month INTEGER NOT NULL CHECK(day_of_month BETWEEN 1 AND 31),category_id INTEGER,first_due_on TEXT,FOREIGN KEY(household_id) REFERENCES households(id));
 CREATE TABLE IF NOT EXISTS loans(id INTEGER PRIMARY KEY,household_id INTEGER NOT NULL,name TEXT NOT NULL,remaining_cents INTEGER NOT NULL CHECK(remaining_cents>=0),monthly_payment_cents INTEGER NOT NULL CHECK(monthly_payment_cents>0),day_of_month INTEGER NOT NULL CHECK(day_of_month BETWEEN 1 AND 31),as_of TEXT NOT NULL,first_due_on TEXT,FOREIGN KEY(household_id) REFERENCES households(id));
  CREATE TABLE IF NOT EXISTS settings(household_id INTEGER PRIMARY KEY,detail TEXT NOT NULL DEFAULT 'standard');
+ CREATE TABLE IF NOT EXISTS app_preferences(preference_key TEXT PRIMARY KEY,preference_value TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS pets(id INTEGER PRIMARY KEY,household_id INTEGER NOT NULL,name TEXT NOT NULL,monthly_cents INTEGER NOT NULL DEFAULT 0,quarterly_cents INTEGER NOT NULL DEFAULT 0,yearly_cents INTEGER NOT NULL DEFAULT 0,annual_extra_cents INTEGER NOT NULL DEFAULT 0,created_on TEXT NOT NULL,FOREIGN KEY(household_id) REFERENCES households(id));
  CREATE TABLE IF NOT EXISTS future_scenarios(id INTEGER PRIMARY KEY,household_id INTEGER NOT NULL,name TEXT NOT NULL,monthly_income_cents INTEGER NOT NULL DEFAULT 0,monthly_expense_cents INTEGER NOT NULL DEFAULT 0,monthly_reserve_cents INTEGER NOT NULL DEFAULT 0,months INTEGER NOT NULL DEFAULT 12,annual_growth_bps INTEGER NOT NULL DEFAULT 0,created_on TEXT NOT NULL,FOREIGN KEY(household_id) REFERENCES households(id));
  CREATE TABLE IF NOT EXISTS shopping_items(id INTEGER PRIMARY KEY,household_id INTEGER NOT NULL,name TEXT NOT NULL,quantity TEXT NOT NULL DEFAULT '',estimated_cents INTEGER NOT NULL DEFAULT 0,purchased INTEGER NOT NULL DEFAULT 0 CHECK(purchased IN (0,1)),created_on TEXT NOT NULL,FOREIGN KEY(household_id) REFERENCES households(id));`);
@@ -62,11 +78,13 @@ if(!(await db.getAllAsync('PRAGMA table_info(financial_accounts)')).some(c=>c.na
   await ensureBudgetScopeSchema(db);
   await ensureBookingOperationTables();
  const synthetic=await db.getFirstAsync("SELECT id FROM households WHERE name='Synthetik · Mehrmonats-Haushalt' ORDER BY id LIMIT 1");
- if(synthetic)await normalizeSyntheticFinanceScope(db,synthetic.id);
+ if(synthetic)await normalizeSyntheticFinanceScopeOnce(db,synthetic.id);
 if(!(await db.getFirstAsync('SELECT id FROM households LIMIT 1')))await db.runAsync('INSERT INTO households(name) VALUES(?)','Mein Haushalt');
 for(const name of ["Wohnen","Lebensmittel","Haushalt & Drogerie","Mobilität","Gesundheit","Versicherungen","Kommunikation & Internet","Abonnements","Freizeit","Kleidung","Familie & Kinder","Haustiere","Kredite & Raten","Sparen & Rücklagen","Bildung & Beruf","Geschenke & Spenden"])await db.runAsync('INSERT OR IGNORE INTO categories(name,parent_id) VALUES(?,NULL)',name);
 }
 export async function migrateV02(){const db=await getDb();await db.runAsync("DELETE FROM categories WHERE name='Sonstiges' AND id NOT IN (SELECT category_id FROM allocations UNION SELECT category_id FROM budgets UNION SELECT category_id FROM recurring_costs) AND id NOT IN (SELECT parent_id FROM categories WHERE parent_id IS NOT NULL)");return true}
+export async function getActiveHouseholdPreference(){const db=await getDb();const row=await db.getFirstAsync("SELECT preference_value FROM app_preferences WHERE preference_key='active_household_id'");const id=Number(row?.preference_value);return Number.isSafeInteger(id)&&id>0?id:null}
+export async function setActiveHouseholdPreference(householdId){if(!validHouseholdId(householdId))throw Error('Haushalt ungültig');const db=await getDb();await assertHouseholdExists(db,householdId);await db.runAsync("INSERT INTO app_preferences(preference_key,preference_value) VALUES('active_household_id',?) ON CONFLICT(preference_key) DO UPDATE SET preference_value=excluded.preference_value",String(householdId));return householdId}
 async function ensureCategoryMetadata(db){const columns=await db.getAllAsync('PRAGMA table_info(categories)');if(!columns.some(column=>column.name==='sort_order'))await db.execAsync('ALTER TABLE categories ADD COLUMN sort_order INTEGER NOT NULL DEFAULT 0');if(!columns.some(column=>column.name==='archived_at'))await db.execAsync('ALTER TABLE categories ADD COLUMN archived_at TEXT');}
 async function ensureMerchantCategoryPreferences(db){await db.execAsync('CREATE TABLE IF NOT EXISTS merchant_category_preferences(household_id INTEGER NOT NULL,merchant_id INTEGER NOT NULL,category_id INTEGER NOT NULL,finance_scope TEXT NOT NULL,owner_user_key TEXT NOT NULL,last_confirmed_at TEXT NOT NULL,PRIMARY KEY(household_id,merchant_id,finance_scope,owner_user_key))')}
 function validHouseholdId(value){return Number.isSafeInteger(value)&&value>0}
@@ -621,7 +639,7 @@ export async function ensureSyntheticMultiMonthHousehold(){
   await tx.runAsync('INSERT INTO savings_deposits(goal_id,amount_cents,booked_on) VALUES(?,?,?)',goal.lastInsertRowId,25000,'2026-11-05');
   await tx.runAsync('INSERT INTO future_scenarios(household_id,name,monthly_income_cents,monthly_expense_cents,monthly_reserve_cents,months,annual_growth_bps,created_on) VALUES(?,?,?,?,?,?,?,?)',id,'2027 mit Haustier und Rücklage',335000,185000,25000,12,200,'2026-11-30');
  });
- await normalizeSyntheticFinanceScope(db,id);
+ await normalizeSyntheticFinanceScopeOnce(db,id);
  return id;
 }
 
