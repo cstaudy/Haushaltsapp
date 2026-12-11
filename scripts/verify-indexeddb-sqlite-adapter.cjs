@@ -7,7 +7,9 @@ const http = require('node:http');
 const { chromium, webkit } = require('./playwright-loader.cjs');
 
 const root = path.resolve(__dirname, '..');
-const adapterPath = path.join(__dirname, 'indexeddb-sqlite-adapter.mjs');
+const adapterPath = path.join(root, 'mobile', 'src', 'indexedDbSqliteAdapter.mjs');
+const facadePath = path.join(root, 'mobile', 'src', 'indexedDbExpoSqlite.mjs');
+const documentStorePath = path.join(root, 'mobile', 'src', 'webDocumentStore.mjs');
 const sqlDir = path.join(__dirname, 'browser-tools', 'node_modules', 'sql.js', 'dist');
 const requests = [];
 
@@ -15,6 +17,8 @@ function html(origin) {
   return `<!doctype html><meta charset="utf-8"><script src="/sql-wasm.js"></script><script>
   window.sqlPromise=initSqlJs({locateFile: f => '/'+f});
   window.adapterPromise=import('/adapter.mjs').then(async m => ({m,SQL:await sqlPromise}));
+  window.facadePromise=import('/expo-sqlite-facade.mjs');
+  window.documentStorePromise=import('/web-document-store.mjs');
   </script><body>adapter-test-ready</body>`;
 }
 
@@ -27,6 +31,8 @@ function server() {
       res.setHeader('Cache-Control', 'no-store');
       if (req.url === '/') { res.setHeader('Content-Type', 'text/html'); return res.end(html()); }
       if (req.url === '/adapter.mjs') { res.setHeader('Content-Type', 'text/javascript'); return fs.createReadStream(adapterPath).pipe(res); }
+      if (req.url === '/expo-sqlite-facade.mjs') { res.setHeader('Content-Type', 'text/javascript'); return fs.createReadStream(facadePath).pipe(res); }
+      if (req.url === '/web-document-store.mjs') { res.setHeader('Content-Type', 'text/javascript'); return fs.createReadStream(documentStorePath).pipe(res); }
       if (req.url === '/sql-wasm.js' || req.url === '/sql-wasm.wasm') {
         res.setHeader('Content-Type', req.url.endsWith('.wasm') ? 'application/wasm' : 'text/javascript');
         return fs.createReadStream(path.join(sqlDir, path.basename(req.url))).pipe(res);
@@ -121,17 +127,64 @@ async function main() {
       await context.setOffline(true);
       const offline = await page.evaluate(async () => { await db.transaction(d=>d.run('UPDATE totals SET value=value+1')); return db.read(d=>d.exec('SELECT value FROM totals')[0].values[0][0]); });
       report(`${engineName} IndexedDB reads and writes offline`, offline === 17);
+      const appFacade = await page.evaluate(async () => {
+        let stage='facade';
+        try {
+        const { createExpoSqliteAsyncFacade } = await window.facadePromise;
+        const adapter = window.make('synthetic-app');
+        const database = createExpoSqliteAsyncFacade({ adapter, databasePath: 'synthetic-household.db' });
+        await database.execAsync(`CREATE TABLE households(id INTEGER PRIMARY KEY,name TEXT NOT NULL); CREATE TABLE categories(id INTEGER PRIMARY KEY,name TEXT NOT NULL,parent_id INTEGER REFERENCES categories(id),UNIQUE(name,parent_id)); CREATE TABLE accounts(id INTEGER PRIMARY KEY,household_id INTEGER NOT NULL REFERENCES households(id),name TEXT NOT NULL,balance_cents INTEGER NOT NULL); CREATE TABLE entries(id INTEGER PRIMARY KEY,household_id INTEGER NOT NULL REFERENCES households(id),account_id INTEGER NOT NULL REFERENCES accounts(id),category_id INTEGER NOT NULL REFERENCES categories(id),amount_cents INTEGER NOT NULL,booked_on TEXT NOT NULL); CREATE TABLE local_documents(id INTEGER PRIMARY KEY,entry_id INTEGER NOT NULL REFERENCES entries(id),name TEXT NOT NULL,bytes BLOB NOT NULL,sha256 TEXT NOT NULL);`);
+        stage='household';
+        const household=await database.runAsync('INSERT INTO households(name) VALUES(?)',['Synthetischer Haushalt']);
+        stage='parent category';
+        const parent=await database.runAsync('INSERT INTO categories(name,parent_id) VALUES(?,NULL)',['Lebensmittel']);
+        stage=`child category parent=${String(parent.lastInsertRowId)} changes=${String(parent.changes)}`;
+        const child=await database.runAsync('INSERT INTO categories(name,parent_id) VALUES($name,$parent_id)',{ $name:'Bäckerei', $parent_id:parent.lastInsertRowId });
+        stage='account';
+        const account=await database.runAsync('INSERT INTO accounts(household_id,name,balance_cents) VALUES(?,?,?)',[household.lastInsertRowId,'Testkonto',12345]);
+        stage='booking';
+        const entry=await database.runAsync('INSERT INTO entries(household_id,account_id,category_id,amount_cents,booked_on) VALUES(?,?,?,?,?)',[household.lastInsertRowId,account.lastInsertRowId,child.lastInsertRowId,-425,'2026-12-11']);
+        stage='document blob';
+        const bytes=new Uint8Array([0,1,2,255]);
+        await database.runAsync('INSERT INTO local_documents(entry_id,name,bytes,sha256) VALUES(?,?,?,?)',[entry.lastInsertRowId,'synthetic-receipt.bin',bytes,'synthetic-hash']);
+        const joined=await database.getFirstAsync('SELECT h.name household,c.name category,p.name parent,a.name account,e.amount_cents,d.name document,d.bytes FROM entries e JOIN households h ON h.id=e.household_id JOIN accounts a ON a.id=e.account_id JOIN categories c ON c.id=e.category_id JOIN categories p ON p.id=c.parent_id JOIN local_documents d ON d.entry_id=e.id WHERE e.booked_on=?','2026-12-11');
+        let rolledBack=false;
+        try { await database.withTransactionAsync(async()=>{ await database.runAsync('INSERT INTO categories(name,parent_id) VALUES(?,NULL)','ROLLBACK_ONLY'); throw new Error('synthetic rollback'); }); } catch { rolledBack=true; }
+        let foreignKeyRejected=false;
+        try { await database.runAsync('INSERT INTO entries(household_id,account_id,category_id,amount_cents,booked_on) VALUES(999,999,999,-1,?)','2026-12-11'); } catch { foreignKeyRejected=true; }
+        const rows=await database.getAllAsync('SELECT name,parent_id FROM categories ORDER BY id');
+        const transactionState=await database.isInTransactionAsync();
+        stage='migration';
+        const {migrateExpoSqliteToIndexedDb}=await window.facadePromise;
+        const migrationTarget=window.make('synthetic-app-migrated');
+        const migrationResult=await migrateExpoSqliteToIndexedDb(database,migrationTarget,{targetUserVersion:0,validate(d){const found=d.exec("SELECT COUNT(*) FROM entries WHERE amount_cents=-425")[0].values[0][0];if(found!==1)throw Error('synthetic migrated booking missing')}});
+        const migrationRetry=await migrateExpoSqliteToIndexedDb(database,migrationTarget,{targetUserVersion:0});
+        const migrationBackup=await migrationTarget.getMigrationBackup();
+        const migratedFacade=createExpoSqliteAsyncFacade({adapter:migrationTarget,databasePath:'synthetic-household-migrated.db'});
+        const migratedHousehold=await migratedFacade.getFirstAsync('SELECT h.name household,c.name category,a.balance_cents balance,e.amount_cents amount FROM entries e JOIN households h ON h.id=e.household_id JOIN accounts a ON a.id=e.account_id JOIN categories c ON c.id=e.category_id');
+        await migratedFacade.closeAsync();
+        await database.closeAsync();
+        return {householdId:household.lastInsertRowId,categoryIds:[parent.lastInsertRowId,child.lastInsertRowId],accountId:account.lastInsertRowId,entryId:entry.lastInsertRowId,joined:{household:joined?.household,category:joined?.category,parent:joined?.parent,account:joined?.account,amount:joined?.amount_cents,document:joined?.document,bytes:[...joined.bytes]},rows,rolledBack,foreignKeyRejected,transactionState,migrationResult,migrationRetry,migrationBackupMatches:migrationBackup?.sourceDigest===migrationResult.sourceDigest&&migrationBackup.bytes.length>0,migratedHousehold};
+        } catch(error) { return {error:String(error),stage}; }
+      });
+      report(`${engineName} Expo async facade migrates a synthetic app dataset without changing the source`, appFacade?.joined?.household==='Synthetischer Haushalt' && appFacade.joined.category==='Bäckerei' && appFacade.joined.parent==='Lebensmittel' && appFacade.joined.account==='Testkonto' && appFacade.joined.amount===-425 && appFacade.joined.document==='synthetic-receipt.bin' && JSON.stringify(appFacade.joined.bytes)==='[0,1,2,255]' && appFacade.rolledBack && appFacade.foreignKeyRejected && !appFacade.transactionState && appFacade.migrationResult?.alreadyImported===false && appFacade.migrationRetry?.alreadyImported===true && appFacade.migrationBackupMatches && appFacade.migratedHousehold?.household==='Synthetischer Haushalt' && appFacade.migratedHousehold?.category==='Bäckerei' && appFacade.migratedHousehold?.balance===12345 && appFacade.migratedHousehold?.amount===-425, JSON.stringify(appFacade));
+      const documentBlob=await page.evaluate(async()=>{const store=await window.documentStorePromise;const key='1765430000000_1_synthetic.png';const bytes=new Uint8Array([137,80,78,71,13,10,26,10,1,2,3]);await store.putWebDocument(key,new Blob([bytes],{type:'image/png'}));const info=await store.getWebDocumentInfo(key);const data=new Uint8Array(await (await store.getWebDocument(key)).arrayBuffer());const db=await new Promise((resolve,reject)=>{const request=indexedDB.open('haushaltsapp-web-documents-v1');request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error)});const record=await new Promise((resolve,reject)=>{const request=db.transaction('documents').objectStore('documents').get(key);request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error)});db.close();return {size:info.size,mime:info.mimeType,bytes:[...data],arrayBuffer:record.data instanceof ArrayBuffer,legacyBlob:'blob' in record};});
+      report(`${engineName} local document bytes survive IndexedDB commit without Safari Blob cloning`,documentBlob.size===11&&documentBlob.mime==='image/png'&&JSON.stringify(documentBlob.bytes)==='[137,80,78,71,13,10,26,10,1,2,3]'&&documentBlob.arrayBuffer&&!documentBlob.legacyBlob,JSON.stringify(documentBlob));
       await context.setOffline(false);
       await context.close();
 
       const restarted = await engine.launchPersistentContext(userDataDir, { headless: true });
       contexts.push(restarted);
       const reopened = await restarted.newPage(); await reopened.goto(origin); await reopened.waitForFunction(() => window.adapterPromise);
+      await reopened.evaluate(async()=>{const {m,SQL}=await window.adapterPromise;window.SQL=SQL;window.make=name=>m.createIndexedDbSqliteAdapter({name,SQL});});
       const persisted = await reopened.evaluate(async () => {const {m,SQL}=await window.adapterPromise; const d=m.createIndexedDbSqliteAdapter({name:'transactions',SQL}); return {value:await d.read(x=>x.exec('SELECT value FROM totals')[0].values[0][0]),generation:(await d.inspect()).generation};});
       report(`${engineName} data survives browser restart`, persisted.value === 17 && persisted.generation === 18, JSON.stringify(persisted));
+      const facadeReload=await reopened.evaluate(async()=>{const {createExpoSqliteAsyncFacade}=await window.facadePromise;const database=createExpoSqliteAsyncFacade({adapter:window.make('synthetic-app'),databasePath:'synthetic-household.db'});const result=await database.getFirstAsync('SELECT h.name household,c.name category,a.balance_cents balance,e.amount_cents amount,d.name document FROM entries e JOIN households h ON h.id=e.household_id JOIN accounts a ON a.id=e.account_id JOIN categories c ON c.id=e.category_id JOIN local_documents d ON d.entry_id=e.id');await database.closeAsync();return result});
+      report(`${engineName} Expo async app data survives offline browser restart`, facadeReload?.household==='Synthetischer Haushalt'&&facadeReload?.category==='Bäckerei'&&facadeReload?.balance===12345&&facadeReload?.amount===-425&&facadeReload?.document==='synthetic-receipt.bin',JSON.stringify(facadeReload));
       await restarted.close();
     }
-    report('isolated runner made no external requests', requests.every(url => url === '/' || url === '/adapter.mjs' || url === '/sql-wasm.js' || url === '/sql-wasm.wasm'));
+    const allowedRequests=new Set(['/', '/adapter.mjs', '/expo-sqlite-facade.mjs', '/web-document-store.mjs', '/sql-wasm.js', '/sql-wasm.wasm']);
+    report('isolated runner made no external requests', requests.every(url => allowedRequests.has(url)));
   } finally {
     await Promise.all(contexts.map(context => context.close().catch(() => {})));
     await new Promise(resolve => app.close(resolve));

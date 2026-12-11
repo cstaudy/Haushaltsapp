@@ -116,7 +116,7 @@ async function readPayload(row){
  return payload;
 }
 async function db(){
- if(!connection){connection=SQLite.openDatabaseAsync('haushaltsapp_pending_dev.db').then(async d=>{
+ if(!connection){connection=(async()=>{if(typeof window!=='undefined'&&window.__HAUSHALTSAPP_SQLITE_BACKEND_TEST__==='indexeddb'){const {openSafariIndexedDbSqlite}=await import('./safariIndexedDbSqlite.mjs');return openSafariIndexedDbSqlite('haushaltsapp_pending_dev.db')}return SQLite.openDatabaseAsync('haushaltsapp_pending_dev.db')})().then(async d=>{
   await d.execAsync('CREATE TABLE IF NOT EXISTS pending(id TEXT PRIMARY KEY, owner TEXT NOT NULL, kind TEXT NOT NULL, household_id TEXT, payload TEXT NOT NULL, created_at TEXT NOT NULL)');
   await d.execAsync('CREATE TABLE IF NOT EXISTS pending_conflicts(request_id TEXT PRIMARY KEY, owner TEXT NOT NULL, kind TEXT NOT NULL)');
   await d.execAsync('CREATE TABLE IF NOT EXISTS pending_backup_stage(request_id TEXT PRIMARY KEY, owner TEXT NOT NULL, kind TEXT NOT NULL, household_id TEXT, created_at TEXT NOT NULL, payload_key TEXT NOT NULL, conflict_kind TEXT)');
