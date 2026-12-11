@@ -7,7 +7,7 @@
 - Safari-Fehler bleibt bei Expo SQLite 58.0.18 / OPFS `AccessHandlePoolVFS`; kein unterstützter IndexedDB-Schalter. Der lokale Playwright-WebKit-Probeversuch ist wegen fehlendem WebKit-Binary **NOT_RUN**. Kein Wechsel, keine Migration und kein Zugriff auf App-Daten.
 - Drei moderate Advisories für `css-what@6.2.2`: GHSA-2xp8-p559-r942, GHSA-9j36-46c5-8qff und GHSA-4x64-245j-54h4. `npm config get offline` ist `true`; der lokale Audit mit null Findings ist nicht aussagekräftig. Upstream nennt 8.1.0 als Fix, aber die Änderung ist im Expo-/React-Native-Bundler nicht als kompatibel verifiziert.
 - OCR-Benchmark vom 11.12. bleibt bei 97/100 exakten Beträgen; die drei unsicheren Endbeträge wurden leer gelassen, kein falscher Betrag vorausgefüllt. Die nächsten Geräte- und Bildverbesserungen sind noch offen.
-- Dokumentations-PR #62 ist regulär nach `main` gemergt (`074ea072ba5bd87464c3e1d86c7a3524f3d661b0`). Die bestehende Render-Test-PWA meldet `dep-dce1annf3r2c7399shk0` für Integrationscommit `1ea58ae475b092943228676a67431bc2b9348949` **live**. Externer HTTPS-/Browserabruf: **NOT_VERIFIED**.
+- Dokumentations-PR #62 ist regulär nach `main` gemergt (`074ea072ba5bd87464c3e1d86c7a3524f3d661b0`); PR #63 hält den Merge-/Deploy-Status aktuell. Render-Testdeploy `dep-dce1c50u01pc73bqplkg` für Commit `c7c3fb6e58562260c10c593742658c882c2498db`: **live**. Praktischer isolierter Edge-Smoke: HTTP 200, Datenbankstart und Navigation „Erfassen“/„Finanzen“ PASS, `crossOriginIsolated=true`, 0 Browserfehler und fehlgeschlagene Requests. Keine Datenänderung.
 - Lokaler Integrationsbranch per Fast-Forward auf `origin/main` synchronisiert.
 - Keine Produktivmigration oder -bereitstellung, Datenlöschung, Force-Push, zusätzliche Kosten oder Sicherheitsumgehung.
 
