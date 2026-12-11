@@ -133,7 +133,7 @@ function safeFile(urlPath) {
     const png = await page.evaluate(() => {
       const canvas = document.createElement('canvas'); canvas.width = 900; canvas.height = 520;
       const context = canvas.getContext('2d'); context.fillStyle = '#fff'; context.fillRect(0, 0, canvas.width, canvas.height);
-      context.fillStyle = '#111'; context.font = 'bold 46px Arial'; context.fillText('TESTMARKT', 60, 90);
+      context.fillStyle = '#111'; context.font = 'bold 46px Arial'; context.fillText('TEST MARKT', 60, 90);
       context.font = '36px Arial'; context.fillText('12.11.2026', 60, 170); context.fillText('Brot 4,90 EUR', 60, 255);
       context.font = 'bold 42px Arial'; context.fillText('GESAMT 24,90 EUR', 60, 355);
       return { png: canvas.toDataURL('image/png').split(',')[1], jpeg: canvas.toDataURL('image/jpeg', 0.94).split(',')[1], width: canvas.width, height: canvas.height };
@@ -148,27 +148,55 @@ function safeFile(urlPath) {
     }
     const ocrElapsedMs = Date.now() - ocrStartedAt;
     const text = await page.locator('body').innerText();
-    assert.match(text, /TESTMARKT/);
+    assert.match(text, /TEST.?MARKT/);
     assert.match(text, /24,90/);
     await page.getByRole('button', { name: 'Angaben übernehmen' }).click();
     const formValues = await page.locator('input').evaluateAll(inputs => inputs.map(input => ({ placeholder: input.placeholder, value: input.value })));
     assert.ok(formValues.some(input => input.value === '24,90'), 'recognized receipt amount was not transferred to editable form');
     assert.ok(formValues.some(input => input.value === '2026-11-12'), 'recognized receipt date was not transferred to editable form');
-    assert.ok(formValues.some(input => input.value === 'TESTMARKT'), 'recognized merchant was not transferred to editable form');
+    assert.ok(formValues.some(input => /TEST.?MARKT/.test(input.value)), 'recognized merchant was not transferred to editable form');
     await page.getByText('Ausgabe pr\u00fcfen', { exact: true }).click();
+    await page.getByLabel('Geschäft').fill('TEST-MARKT');
+    await page.getByText('TEST-MARKT\u201c hinzuf\u00fcgen', { exact: false }).click();
     await page.getByText('Buchung speichern', { exact: true }).waitFor({ timeout: 10000 });
     const bookingValues = await page.locator('input').evaluateAll(inputs => inputs.map(input => input.value));
     assert.ok(bookingValues.includes('24,90'), 'receipt total was not carried into the booking');
     assert.ok(bookingValues.includes('2026-11-12'), 'receipt date was not carried into the booking');
-    assert.ok(bookingValues.includes('TESTMARKT'), 'receipt merchant was not carried into the booking description');
+    assert.ok(bookingValues.some(value => /TEST.?MARKT/.test(value)), 'receipt merchant was not carried into the booking description');
     await page.getByText('Buchung speichern', { exact: true }).click();
-    await page.waitForFunction(() => document.body.innerText.includes('Meine Finanzen'), null, { timeout: 15000 });
+    await page.getByText('Buchung speichern', { exact: true }).waitFor({ state: 'hidden', timeout: 15000 });
+    await page.waitForTimeout(500);
+
+    // A confirmed merchant/category pair must be reusable by a later receipt.
+    await page.getByRole('tab', { name: 'Erfassen' }).click();
+    await page.getByRole('heading', { name: 'Neue Buchung', exact: true }).waitFor({ timeout: 10000 });
+    const repeatChooserPromise = page.waitForEvent('filechooser');
+    await page.getByText('Bild auswählen', { exact: true }).click();
+    const repeatChooser = await repeatChooserPromise;
+    const repeatReceipt = await page.evaluate(() => {
+      const canvas = document.createElement('canvas'); canvas.width = 900; canvas.height = 520;
+      const context = canvas.getContext('2d'); context.fillStyle = '#fff'; context.fillRect(0, 0, canvas.width, canvas.height);
+      context.fillStyle = '#111'; context.font = 'bold 46px Arial'; context.fillText('TESTMARKT', 60, 90);
+      context.font = '36px Arial'; context.fillText('13.11.2026', 60, 170);
+      context.font = 'bold 42px Arial'; context.fillText('GESAMT 8,25 EUR', 60, 355);
+      return canvas.toDataURL('image/png').split(',')[1];
+    });
+    await repeatChooser.setFiles({ name: 'synthetic-repeat-merchant.png', mimeType: 'image/png', buffer: Buffer.from(repeatReceipt, 'base64') });
+    try { await page.getByText(/Kategorie vorgeschlagen anhand früher bestätigter Buchungen:/).waitFor({ timeout: 30000 }); }
+    catch (error) {
+      const state = await page.locator('body').innerText().catch(() => 'UI nicht verfügbar');
+      throw new Error(`Repeat merchant OCR did not prepare a review draft. UI: ${state}; Browser errors: ${errors.join('; ') || 'none'}; wait: ${error.message}`);
+    }
+    const learnedCategoryText = await page.locator('body').innerText();
+    assert.match(learnedCategoryText, /Kategorie vorgeschlagen anhand früher bestätigter Buchungen: .*Bitte prüfen\./);
+
+    await page.getByRole('tab', { name: 'Start' }).click();
     await page.getByRole('button', { name: /Buchungsjournal.*öffnen/i }).click();
     await page.waitForFunction(() => document.body.innerText.includes('Lokales Buchungsjournal dieses Geräts'), null, { timeout: 10000 });
     await page.waitForFunction(() => document.body.innerText.includes('Belege: 1'), null, { timeout: 10000 });
     const journalText = await page.locator('body').innerText();
     assert.match(journalText, /Ausgabe\s*·\s*€\s*24,90/);
-    assert.match(journalText, /TESTMARKT/);
+    assert.match(journalText, /TEST.?MARKT/);
     assert.match(journalText, /Belege: 1/);
     await page.getByText('Beleg öffnen', { exact: true }).click();
     await page.getByText('Vorschau schließen', { exact: true }).waitFor({ timeout: 10000 });
@@ -183,7 +211,7 @@ function safeFile(urlPath) {
     await page.getByRole('button', { name: 'Buchungsjournal' }).click();
     await page.waitForFunction(() => document.body.innerText.includes('Buchungen durchsuchen'), null, { timeout: 10000 });
     const sharedJournalText = await page.locator('body').innerText();
-    assert.doesNotMatch(sharedJournalText, /TESTMARKT|synthetic-receipt\.png|Belege: 1/, 'private receipt leaked into the shared finance journal');
+    assert.doesNotMatch(sharedJournalText, /TEST.?MARKT|synthetic-receipt\.png|Belege: 1/, 'private receipt leaked into the shared finance journal');
     await page.getByRole('tab', { name: 'Start' }).click();
     await page.getByTestId('scope-private').click();
     await page.getByRole('tab', { name: 'Mehr' }).click();
@@ -252,7 +280,7 @@ function safeFile(urlPath) {
     assert.equal(errors.length, 0, `Browser runtime errors: ${errors.join('; ')}`);
     assert.deepEqual(externalRequests, [], 'Browser OCR attempted to contact an external service');
     const browserHeapBytes = await page.evaluate(() => performance.memory?.usedJSHeapSize ?? null);
-    console.log(JSON.stringify({ result: 'PASS', browser: browserName, syntheticScopePersistenceAcrossReload: true, syntheticReceiptImage: true, syntheticTextPdfLocalExtraction: true, syntheticScannedPdfLocalOcr: true, recognizedProposalVisible: true, editableFieldsPrefilled: true, categoryParentChildCreateArchiveRestore: true, ocrElapsedMs, browserHeapBytes, externalRequests, errors }, null, 2));
+    console.log(JSON.stringify({ result: 'PASS', browser: browserName, syntheticScopePersistenceAcrossReload: true, syntheticReceiptImage: true, syntheticTextPdfLocalExtraction: true, syntheticScannedPdfLocalOcr: true, recognizedProposalVisible: true, editableFieldsPrefilled: true, repeatMerchantCategorySuggestion: true, categoryParentChildCreateArchiveRestore: true, ocrElapsedMs, browserHeapBytes, externalRequests, errors }, null, 2));
   } finally {
     await browser.close();
     await new Promise(resolve => server.close(resolve));

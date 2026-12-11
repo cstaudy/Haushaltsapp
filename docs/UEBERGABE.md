@@ -1,5 +1,14 @@
 # Projektübergabe – immer aktuell halten
 
+## Aktuelle Fortsetzung 11.12.2026 – OCR-Händler/Kategorie
+
+- Branch wurde zu Beginn per Fast-Forward mit `main` synchronisiert: `182f72cf15395084373f645bc251619ee14af318`.
+- `mobile/src/merchantNameMatch.mjs` ergänzt jetzt konservativen OCR-Händlerabgleich: deutsche Umlaute/ß und Trennzeichen werden normalisiert; exakte Schreibweise zuerst; normalisierter Treffer nur dann, wenn er innerhalb des Landes eindeutig ist; kein Fuzzy-Matching. In der echten Buchungsmaske wird die frühere, scope-/owner-gebundene Kategorie weiterhin nur als Vorschlag mit Prüfhinweis übernommen.
+- Gezielter Resolvertest **4/4 PASS**; drei SQLite-Integrationstestdateien **3/3 PASS**; Gesamtregression **1155/1155 PASS**. Praktischer PWA-Test `node scripts/verify-browser-ocr-runtime.cjs chromium` **PASS**: `TEST-MARKT` aus bestätigter Buchung wurde beim zweiten OCR-Text `TESTMARKT` eindeutig wiedergefunden; Kategorie vorgeschlagen; 0 externe Requests/Browserfehler. Bild, Text-PDF, Scan-PDF, lokale Persistenz und Scope-Trennung ebenfalls geprüft.
+- Expo-Webexport/PWA-Aufbereitung **PASS**, Build-ID `71c5068f519d29f6`; Browsernachweis enthält `repeatMerchantCategorySuggestion: true`. Promotion dieses Änderungspakets folgt nach regulärem Push/PR und Render-Deploy.
+- Beim Source-Abgleich gefunden: `pendingSync.js` hält ausstehende sensible Payloads separat in SecureStore und Metadaten in `haushaltsapp_pending_dev.db`; der Cloud-Snapshotadapter nimmt diese Queue derzeit nicht auf und setzt Konflikte beim Snapshot auf `[]`. Für Restore muss dafür ein expliziter sicherer Block-/Reconcile-Vertrag folgen; keine Test- oder Nutzerdaten wurden verändert.
+- Safari-DB bleibt unverändert und der OPFS-Bestand wurde nicht gelesen/exportiert. Kein Android-Schlüssel ersetzt.
+
 ## Aktuelle Fortsetzung 11.12.2026 – Implementierungen ab 151a795
 
 - **Arbeitsbasis/Promotion:** Ausgangspunkt `151a795340bf25fcc02da31e96680f3e5847df4e`; App-Commit `4cc0dd415aa1c729a809e58680fcf1e46da53d1b` wurde regulär mit PR #65 nach `main` gemergt (Merge-Commit `bcab1e65ba75152320e46390570c3d60548bf42e`). Lokaler Integrationsbranch per Fast-Forward auf `origin/main` synchronisiert. Render-Testdienst `haushaltsapp-expo-pwa-test` hat den App-Commit als `dep-dce2a73bc2fs73f47e8g` automatisch erfolgreich auf **live** bereitgestellt. Separater HTTP-Smoke ist durch den lokalen Proxy `127.0.0.1:9` blockiert. Lokale Gesamtregression **1151/1151 PASS**, Expo-Webexport und PWA-Aufbereitung PASS.

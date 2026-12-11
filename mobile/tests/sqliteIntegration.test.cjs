@@ -10,6 +10,8 @@ const money=fs.readFileSync(path.join(__dirname,'../src/moneyRules.js'),'utf8');
 const moneyUrl='data:text/javascript;base64,'+Buffer.from(money).toString('base64');
 const modulePreferences=fs.readFileSync(path.join(__dirname,'../src/modulePreferences.mjs'),'utf8');
 const modulePreferencesUrl='data:text/javascript;base64,'+Buffer.from(modulePreferences).toString('base64');
+const merchantNameMatch=fs.readFileSync(path.join(__dirname,'../src/merchantNameMatch.mjs'),'utf8');
+const merchantNameMatchUrl='data:text/javascript;base64,'+Buffer.from(merchantNameMatch).toString('base64');
 let databaseSource=fs.readFileSync(path.join(__dirname,'../src/database.js'),'utf8');
 const fakeSQLite={openDatabaseAsync:async()=>adapter};
 const adapter={
@@ -23,6 +25,7 @@ const adapter={
 const sqlite=new DatabaseSync(':memory:');
 databaseSource=databaseSource.replace("import {checkedBalanceChange} from './moneyRules';",'import {checkedBalanceChange} from '+JSON.stringify(moneyUrl)+';');
 databaseSource=databaseSource.replace("import {mergeLegacyModuleRows,modulePreferenceScope,normalizeModuleUserKey} from './modulePreferences.mjs';",'import {mergeLegacyModuleRows,modulePreferenceScope,normalizeModuleUserKey} from '+JSON.stringify(modulePreferencesUrl)+';');
+databaseSource=databaseSource.replace("import {resolveMerchantNameMatch} from './merchantNameMatch.mjs';",'import {resolveMerchantNameMatch} from '+JSON.stringify(merchantNameMatchUrl)+';');
 databaseSource=databaseSource.replace("import * as SQLite from 'expo-sqlite';",'const SQLite=globalThis.__testSQLite;');
 assert.ok(databaseSource.includes('globalThis.__testSQLite'),'Expo SQLite import replacement failed');
 globalThis.__testSQLite=fakeSQLite;
@@ -37,6 +40,7 @@ test('SQLite: posting validation, rollback, journal void and account guard',asyn
  const date=new Date().toISOString().slice(0,10);
  const suggestedCategory=await db.addCategory('Test-Haendler-Vorschlag');
  const merchant=await adapter.runAsync('INSERT INTO merchants(name,country) VALUES(?,?)','Synthetikmarkt','AT');
+ assert.equal((await db.findExistingMerchantByName('Synthetik-Markt','AT')).id,merchant.lastInsertRowId,'OCR punctuation variants should reuse the unique local merchant');
  const suggestionEntry=await db.saveExpense({householdId,merchantId:merchant.lastInsertRowId,amountCents:1234,date,description:'Synthetischer Vorschlagstest',allocations:[{categoryId:suggestedCategory.lastInsertRowId,amountCents:1234}],financeScope:'private',ownerUserKey:'user-a'});
  assert.equal((await db.getMerchantCategorySuggestion(householdId,merchant.lastInsertRowId,'private','user-a')).category_id,suggestedCategory.lastInsertRowId);
  assert.equal(await db.getMerchantCategorySuggestion(householdId,merchant.lastInsertRowId,'private','user-b'),null,'private merchant suggestions must not cross user boundaries');
