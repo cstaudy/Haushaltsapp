@@ -1,5 +1,21 @@
 # Abnahmematrix der sieben Entwicklungsphasen
 
+## Aktueller Integrations-/Hostingnachtrag 11.12.2026
+
+- Arbeitscommit `4cc0dd415aa1c729a809e58680fcf1e46da53d1b` ist auf `integration/complete-haushaltsapp-consolidation`; PR #65 nach `main` offen. Lokale Gesamtregression 1151/1151 PASS, Expo-Webexport und PWA-Aufbereitung PASS.
+- Bestehende Render-Test-PWA hat den Commit automatisch mit Deploy `dep-dce2a73bc2fs73f47e8g` auf **live** gesetzt. Kein Produktionsdienst und keine Produktionsmigration. Separater HTTP-Smoke vom Entwicklungsrechner blockiert: lokaler Proxy `127.0.0.1:9` verweigert Verbindung.
+- GitHub Actions: drei betroffene Workflows bleiben `failure`, nach Retry weiterhin ohne ausgeführte Schritte und ohne abrufbare Logs (`404 BlobNotFound`). Damit kein CI-PASS; diese Läufe wurden nicht als Anwendungstest gewertet. Normaler PR-Merge bleibt bis zu ausführbaren CI-Gates offen.
+
+## Fortschrittsnachtrag 11.12.2026 – konkrete Fortsetzung ab 151a795
+
+- **Phase 1 – Persistenz/Safari:** Test-only IndexedDB/SQLite-Adapter besteht in Playwright WebKit und Chromium: Transaktionsrollback, SQLite-Integrität, Prüfsummen/Korruptionserkennung, Migration und Quellbackup, Fehlerfall ohne Zieländerung, Offline, Neustart und konkurrierende Tabs. WebKit besitzt OPFS, aber kein `createSyncAccessHandle`; App-Expo-SQLite bleibt unverändert. Kein sicherer Export/Import vorhandener Expo-OPFS-Daten belegt. Integration, Safari-Fix und echtes iPhone **OFFEN/NOT_RUN**.
+- **Phase 2 – OCR/Appfluss:** Jeder neue Lauf setzt einen fehlenden Betrag und Buchungszeitpunkt jetzt leer, damit keine Werte des vorherigen Belegs stehen bleiben. Bei grenznaher Gesamtzeile wird eine zweite lokale Kontrast-OCR genutzt; abweichende Betragskandidaten werden verworfen. Basis-PWA 100 Bilder: Händler 100/100, Datum 100/100, Betrag 97/100; 0 falsche Vorausfüllungen. Separate erweiterte 30-Bilder-Diagnostik: Glanz 0/10 exakte Beträge (alle 10 leer), ungleichmäßige Beleuchtung 10/10, Niedrigauflösung 9/10; 0 falsche Vorausfüllungen. Der OCR-Stresstest ist keine Kaufbeleg-/Kameraprüfung.
+- **Phase 3 – Browser/UI:** Webexport PASS. WebKit/Chromium bestehen den isolierten IndexedDB-Adaptertest; direkter App-Safari-Datenbankstart bleibt nicht unterstützt und wird nicht als behoben gewertet. Web-Icondarstellung per statischen SVG-DOM-Formen visuell im PWA-Screenshot `docs/ui-screenshots/ui-static-icon-validation-2026-12-11.png` kontrolliert. Kein Android-Gerät per ADB verbunden; native Laufzeit **NOT_RUN**.
+- **Phase 4 – Abhängigkeitssicherheit:** `react-native-svg` wurde entfernt, damit verschwand die komplette mobile `css-select`/`css-what`-Kette. `npm ls` zeigt keinen Treffer; Offline-Cache-Audit zeigt 0. Live-Registry-Audit **NOT_RUN**, da der konfigurierte lokale Proxy `127.0.0.1:9` die Verbindung abweist.
+- **Phase 5 – Android-Release:** Geschützter bestehender Testsignaturschlüssel auf diesem Computer weiterhin nicht verfügbar; kein Ersatz erstellt. Kein Android-Gerät angeschlossen. Kein Release-APK erstellt.
+- **Phase 6 – Integration/Hosting:** Der dokumentierte Ausgangscommit ist `151a795340bf25fcc02da31e96680f3e5847df4e`. Dieser Arbeitsstand ist noch nicht gepusht, gemergt oder auf Render bereitgestellt. Vorher bestanden Webexport, Sicherheitsprüfung ohne Treffer und **1151/1151** Gesamtregression.
+- **Phase 7 – Freigabe/Sicherheit:** Test-PWA bleibt die einzige zulässige Bereitstellung. Keine Produktivmigration, Datenlöschung, Schlüsselersetzung oder Sicherheitsumgehung vorgenommen. Online-Abhängigkeitsaudit und Render-Neubereitstellung dieses Arbeitsstands sind noch ausstehend.
+
 ## Arbeitsfortsetzung 11.12.2026 – verifizierter Ausgangsstand 545bc924
 
 - **Phase 1 – Projekt-/Datenintegrität:** Ausgangscommit `545bc924d617e2be770c22271d495bbcbfa95585`; Arbeitsbaum beim Start sauber. In dieser Runde keine Nutzerdaten gelesen, gelöscht oder migriert.

@@ -238,13 +238,13 @@ async function saveCost(){const cents=parseCents(costAmount);try{if(editingCost)
   function ocrSummary(draft){const fields=[];if(draft.merchant)fields.push('Händler: '+draft.merchant);if(draft.amountCents!=null)fields.push('Betrag: '+formatOcrAmount(draft.amountCents)+' EUR');if(draft.bookedOn)fields.push('Datum: '+draft.bookedOn);return fields.length?fields.join('\n'):'Keine verlässlichen Angaben erkannt.'}
   function applyOcrDraft(draft,forDocument){
     if(forDocument){
-      if(draft.bookedOn)setDocumentDate(draft.bookedOn);
-      if(draft.amountCents!=null)setDocumentAmount(formatOcrAmount(draft.amountCents));
-      if(draft.merchant)setDocumentCounterparty(draft.merchant);
+      setDocumentDate(draft.bookedOn||'');
+      setDocumentAmount(draft.amountCents==null?'':formatOcrAmount(draft.amountCents));
+      setDocumentCounterparty(draft.merchant||'');
       setDocumentOcrText('Lokale OCR übernommen: '+ocrSummary(draft)+(draft.warnings?.length?'\nHinweise: '+draft.warnings.join(' '):''));
     }else{
-      if(draft.reason==='low_confidence_total')setAmount('');else if(draft.amountCents!=null)setAmount(formatOcrAmount(draft.amountCents));
-      if(draft.bookedOn)setEntryDate(draft.bookedOn);
+      setAmount(draft.amountCents==null?'':formatOcrAmount(draft.amountCents));
+      setEntryDate(draft.bookedOn||'');
        if(draft.merchant){setDescription(draft.merchant);setSearch(draft.merchant);void applyOcrMerchantSuggestion(draft.merchant)}else{ocrSuggestionRequestRef.current++;setCategory(null);setMerchant(null);setMerchantCategoryHint('Geschäft nicht erkannt. Bitte Geschäft und Kategorie prüfen.')}
       setEntryType('expense');
     }

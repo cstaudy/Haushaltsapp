@@ -3,6 +3,7 @@
   "private": true,
   "description": "Isolierter lokaler Browser-Testbereich; keine Produktionsabhängigkeit.",
   "devDependencies": {
-    "playwright": "1.65.2"
+    "playwright": "1.65.2",
+    "sql.js": "1.17.0"
   }
 }

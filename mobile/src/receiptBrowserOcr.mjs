@@ -1,5 +1,5 @@
 import { createWorker } from 'tesseract.js';
-import { guardReceiptOcrDraftTotalConfidence, prepareReceiptOcrDraft } from './receiptOcrDraft.mjs';
+import { guardReceiptOcrDraftTotalConfidence, prepareReceiptOcrDraft, shouldPreferReceiptOcrRetry, suppressReceiptOcrDraftAmount } from './receiptOcrDraft.mjs';
 import { recognizeScannedReceiptPages } from './receiptPdfScan.mjs';
 
 const OCR_ROOT = new URL('./ocr/', window.location.href).href;
@@ -60,19 +60,61 @@ async function prepareImage(file) {
   }
 }
 
+async function prepareContrastRetry(image) {
+  if (typeof OffscreenCanvas !== 'function' || !(image instanceof OffscreenCanvas)) return null;
+  const scale = Math.min(1, 2200 / Math.max(image.width, image.height));
+  const canvas = new OffscreenCanvas(Math.max(1, Math.round(image.width * scale)), Math.max(1, Math.round(image.height * scale)));
+  const context = canvas.getContext('2d');
+  if (!context) return null;
+  context.filter = 'grayscale(1) contrast(2) brightness(1.15)';
+  context.drawImage(image, 0, 0, canvas.width, canvas.height);
+  return canvas;
+}
+
+function totalLineConfidence(result) {
+  const lines = (Array.isArray(result?.data?.blocks) ? result.data.blocks : [])
+    .flatMap(block => Array.isArray(block?.paragraphs) ? block.paragraphs : [])
+    .flatMap(paragraph => Array.isArray(paragraph?.lines) ? paragraph.lines : [])
+    .filter(line => /\b(?:zu\s+zahlen|zahlbetrag|zahl\s*betrag|endbetrag|gesamt(?:betrag|summe)?|summe|total|rechnungsbetrag|betrag)\b/i.test(String(line?.text || '')) && Number.isFinite(line?.confidence));
+  return lines.length ? Math.round(Math.min(...lines.map(line => line.confidence))) : null;
+}
+
 async function recognizeImageSource(image, { householdId, onProgress = () => {}, source = 'photo', extraWarnings = [] } = {}) {
   if (!image || typeof image !== 'object') throw new Error('Belegbild kann nicht vorbereitet werden.');
   const task = imageRecognitionQueue.then(async () => {
     try {
       const worker = await getSharedImageWorker(onProgress);
-      const result = await worker.recognize(image, { rotateAuto: true }, { blocks: true });
-      const text = result?.data?.text || '';
+      let result = await worker.recognize(image, { rotateAuto: true }, { blocks: true });
+      let text = result?.data?.text || '';
       if (!text.trim() || (result?.data?.confidence != null && result.data.confidence < 15)) {
         throw new Error('Das Foto ist zu undeutlich. Bitte neu und gut beleuchtet fotografieren oder die Angaben manuell erfassen.');
       }
-      const draft = prepareReceiptOcrDraft(text, { householdId, source });
-      const totalLines = (Array.isArray(result?.data?.blocks) ? result.data.blocks : []).flatMap(block => Array.isArray(block?.paragraphs) ? block.paragraphs : []).flatMap(paragraph => Array.isArray(paragraph?.lines) ? paragraph.lines : []).filter(line => /\b(?:zu\s+zahlen|zahlbetrag|zahl\s*betrag|endbetrag|gesamt(?:betrag|summe)?|summe|total|rechnungsbetrag|betrag)\b/i.test(String(line?.text || '')) && Number.isFinite(line?.confidence));
-      const ocrTotalConfidence = totalLines.length ? Math.round(Math.min(...totalLines.map(line => line.confidence))) : null;
+      let draft = prepareReceiptOcrDraft(text, { householdId, source });
+      let ocrTotalConfidence = totalLineConfidence(result);
+      // Retry only when the printed total is uncertain; this avoids adding latency to clean images.
+      if (ocrTotalConfidence !== null && ocrTotalConfidence < 98) {
+        const retryImage = await prepareContrastRetry(image);
+        if (retryImage) {
+          const retry = await worker.recognize(retryImage, { rotateAuto: true }, { blocks: true });
+          const retryConfidence = totalLineConfidence(retry);
+          const retryDraft = prepareReceiptOcrDraft(retry?.data?.text || '', { householdId, source });
+          if (retryConfidence !== null) {
+            const amountAgrees = draft.amountCents === retryDraft.amountCents;
+            if (!amountAgrees) {
+              result = retry;
+              text = retry?.data?.text || text;
+              draft = suppressReceiptOcrDraftAmount(retryDraft, 'Zwei Texterkennungen lesen unterschiedliche Endbeträge. Bitte den Betrag manuell ergänzen.');
+              ocrTotalConfidence = Math.min(ocrTotalConfidence, retryConfidence);
+            } else if (shouldPreferReceiptOcrRetry(draft, ocrTotalConfidence, retryDraft, retryConfidence)) {
+              result = retry;
+              text = retry?.data?.text || text;
+              draft = retryDraft;
+              // A retry may corroborate but may not raise total confidence.
+              ocrTotalConfidence = Math.min(ocrTotalConfidence, retryConfidence);
+            }
+          }
+        }
+      }
       const guardedDraft = guardReceiptOcrDraftTotalConfidence(draft, ocrTotalConfidence);
       return Object.freeze({ ...guardedDraft, warnings: Object.freeze([...(guardedDraft.warnings || []), ...extraWarnings]), ocrConfidence: Number.isFinite(result?.data?.confidence) ? Math.round(result.data.confidence) : null });
     } catch (error) {

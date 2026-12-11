@@ -48,6 +48,19 @@ export function guardReceiptOcrDraftTotalConfidence(draft,confidence,{minimum=90
  const warnings=[...(draft.warnings||[]),'Endbetrag unsicher erkannt. Bitte den Betrag manuell eingeben.'];
  return Object.freeze({...draft,amountCents:null,reason:'low_confidence_total',missingFields:Object.freeze(missingFields),warnings:Object.freeze(warnings),ocrTotalConfidence:Math.round(confidence)});
 }
+
+export function shouldPreferReceiptOcrRetry(primaryDraft,primaryConfidence,retryDraft,retryConfidence){
+ if(!primaryDraft||!retryDraft||!Number.isFinite(retryConfidence))return false;
+ if(primaryDraft.amountCents!==retryDraft.amountCents)return false;
+ return !Number.isFinite(primaryConfidence)||retryConfidence>primaryConfidence;
+}
+
+export function suppressReceiptOcrDraftAmount(draft,warning='Endbetrag wurde widersprüchlich erkannt. Bitte manuell ergänzen.'){
+ if(!draft?.ok)return draft;
+ const missingFields=Object.freeze([...new Set([...(draft.missingFields||[]),'amount'])]);
+ const warnings=Object.freeze([...(draft.warnings||[]),warning]);
+ return Object.freeze({...draft,amountCents:null,reason:'ambiguous_total',missingFields,warnings});
+}
 export function confirmReceiptOcrDraft(draft,{confirmed=false,currentHouseholdId}={}){
  const deny=reason=>Object.freeze({ok:false,reason});
  if(confirmed!==true)return deny('confirmation_required');
