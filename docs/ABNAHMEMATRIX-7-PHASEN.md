@@ -3032,3 +3032,8 @@ Aufteilungs- und Transferempfehlungen.
 - **Phase 4 – Abhängigkeiten:** Registry-Audit für Mobile-Produktions- und Gesamtgraph meldet jeweils null Vulnerabilities; `react-native-svg`, `css-select` und `css-what` sind im Mobile-Dependency-Baum nicht vorhanden.
 - **Weiterhin offen / kein Go-Live:** Das installierte Expo-Web-SQLite-Backend kann seinen persistierenden OPFS-Bestand im Playwright-WebKit-Port wegen fehlendem `createSyncAccessHandle` nicht öffnen. Dadurch konnte kein echtes Quellabbild aus Safari-OPFS exportiert und keine bestehende Safari-Datenbank migriert werden. Der synthetische Kopierpfad ist kein Nachweis für dieses Quell-VFS. Kein automatischer Backendwechsel und keine Bestandsmigration; echtes iPhone-Safari bleibt **NOT_RUN**.
 - **Veröffentlichung:** Änderungspaket lokal geprüft; Diff-/Secret-Gates, Commit, Push, regulärer PR-Merge und Render-Testbereitstellung stehen noch aus.
+
+## Promotionsnachtrag 11.12.2026
+
+- Diff- und Secret-Gates bestanden. Commit `e8b48008a68996585305d7baa214771c12c0acfa` wurde regulär gepusht; PR #73 ist regulär nach `main` gemergt (Merge-Commit `f510049b2a80626130813b9c0648df91ecc7d9ac`), Integration ist per Fast-Forward synchron.
+- Render-Testbereitstellung noch zu verifizieren; der Render-Connector erfordert zunächst die Auswahl des Workspaces „My Workspace“ (`tea-da5cvhgu01pc73eqrbe0`).
