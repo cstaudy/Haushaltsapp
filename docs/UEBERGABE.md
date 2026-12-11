@@ -1908,3 +1908,10 @@ APK v10 bleibt durch die `Restricted`-PowerShell-Ausführungsrichtlinie blockier
 - Gezielter Nachweis: 4 synthetische Bildbelege, Haendler/Datum 4/4, 3 unsichere Summen leer, 1 sauberer Betrag vorausgefuellt, 0 falsche Betraege vorausgefuellt. `docs/ui-screenshots/receipt-ocr-image-diagnostic-2026-12-11.json`; Schutz-/Parser-Tests 14/14 PASS.
 - Aktuelle Regression 1150/1150 PASS; tatsaechlicher PWA-Foto-/Text-PDF-/Scan-PDF-Ablauf in Chromium PASS (OCR 1.357 ms, 24,5 MB Heap, keine externen Requests/Browserfehler); PWA-Build `f725e84af893bf51`; Secret-Pattern-Scan 0 Treffer.
 - Die aktualisierte 100er-Pruefung wurde wegen der Laufzeit des zusaetzlichen OCR-Blockexports unterbrochen und ist NOT_RUN. Der letzte vollstaendige Benchmark bleibt 100 Belege mit Haendler 100/100, Datum 100/100 und Betrag 97/100. Native Kamera und echtes iPhone bleiben NOT_RUN.
+
+## Uebergabe 11.12.2026 - Android-Testrelease v13
+
+- Der geschuetzte Release-Build wurde in `C:\HA11` erfolgreich abgeschlossen. CMake/Ninja meldete bei allen vier ABIs kurze Quellpfade; der zuvor beobachtete Fehler aus dem langen Benutzerprofilpfad trat nicht erneut auf.
+- Paket `app.haushalt.planer.test2`, VersionCode 13, VersionName `0.1.0-newtest.13`. Der Buildskript-Nachweis bestaetigt das erwartete Zertifikat `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`. APK-SHA-256: `B9658D59527ADA5696D3135D0A621BCE0930C911536A5DFD7EADBAB8ED9FF76D`.
+- Datei: `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\Haushaltsapp-neuer-test-v13.apk`. Native Installations- und Datenerhaltpruefung bleibt mangels angeschlossenem Testgeraet NOT_RUN.
+- Lokaler Quellstand ist Commit `9963a12`; kein Push und kein Render-Deploy in diesem Arbeitsschritt.
