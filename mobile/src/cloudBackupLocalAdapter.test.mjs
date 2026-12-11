@@ -13,7 +13,7 @@ function sourceDb(document) {
     households: [{ id: 7, name: 'Synthetischer Haushalt' }], categories: [{ id: 1, name: 'Test', parent_id: null, sort_order: 7, archived_at: '2026-10-01' }], merchants: [{ id: 9, name: 'Testmarkt', country: 'AT' }], merchant_category_preferences: [{ household_id: 7, merchant_id: 9, category_id: 1, finance_scope: 'private', owner_user_key: 'user-a', last_confirmed_at: '2026-10-01' }],
     entries: [{ id: 11, household_id: 7, kind: 'expense', merchant_id: null, amount_cents: 1234, booked_on: '2026-11-26', description: 'Synthetischer Beleg', finance_scope: 'private', owner_user_key: 'user-a' }],
     allocations: [], budgets: [{ id: 22, household_id: 7, category_id: 1, period: 'month', amount_cents: 5000, finance_scope: 'private', owner_user_key: 'user-a' }], financial_accounts: [{ id: 88, household_id: 7, name: 'Synthetik-Konto', balance_cents: 12345, as_of: '2026-11-26', bank_name: 'Synthetikbank', finance_scope: 'private', owner_user_key: 'user-a' }], recurring_costs: [{ id: 77, household_id: 7, name: 'Synthetisches Abo', amount_cents: 1299, day_of_month: 5, category_id: null, interval_months: 1, annual_extra_cents: 0, first_due_on: '2026-11-05', finance_scope: 'private', owner_user_key: 'user-a' }], loans: [{ id: 99, household_id: 7, name: 'Synthetischer Kredit', remaining_cents: 50000, monthly_payment_cents: 2500, day_of_month: 15, as_of: '2026-11-26', first_due_on: '2026-12-15', term_months: 24, annual_interest_percent: 3.5, start_date: '2026-01-15', finance_scope: 'private', owner_user_key: 'user-a' }], pets: [{ id: 66, household_id: 7, name: 'Synthetik-Hund', monthly_cents: 5000, quarterly_cents: 3000, yearly_cents: 12000, annual_extra_cents: 6000, created_on: '2026-11-26', finance_scope: 'private', owner_user_key: 'local-device' }], settings: [{ household_id: 7, detail: 'standard' }],
-    household_modules: [], joint_plan: [], joint_plan_budgets: [], savings_goals: [{ id: 111, household_id: 7, name: 'Synthetische Rücklage', target_cents: 100000, opening_cents: 10000, monthly_plan_cents: 5000, target_date: '2027-12-31', created_on: '2026-11-26', finance_scope: 'private', owner_user_key: 'user-a' }], savings_deposits: [], shopping_items: [{ id: 33, household_id: 7, name: 'Synthetische Milch', quantity: '2', estimated_cents: 399, purchased: 0, created_on: '2026-11-26' }], vehicle_plans: [{ id: 44, household_id: 7, name: 'Synthetik-Auto', vehicle_type: 'car', monthly_fuel_cents: 10000, annual_insurance_cents: 60000, annual_tax_cents: 12000, annual_maintenance_cents: 50000, created_on: '2026-11-26', finance_scope: 'private', owner_user_key: 'local-device' }], family_plans: [{ id: 55, household_id: 7, name: 'Synthetisches Kind', member_type: 'child', monthly_food_cents: 15000, monthly_care_cents: 5000, annual_education_cents: 24000, annual_health_cents: 12000, annual_activities_cents: 18000, created_on: '2026-11-26', finance_scope: 'private', owner_user_key: 'local-device' }], future_scenarios: [{ id: 56, household_id: 7, name: 'Synthetisches Szenario', monthly_income_cents: 250000, monthly_expense_cents: 180000, monthly_reserve_cents: 20000, months: 12, annual_growth_bps: 0, created_on: '2026-11-26', finance_scope: 'private', owner_user_key: 'user-a' }], local_documents: [document],
+    household_modules: [], joint_plan: [], joint_plan_budgets: [], savings_goals: [{ id: 111, household_id: 7, name: 'Synthetische Rücklage', target_cents: 100000, opening_cents: 10000, monthly_plan_cents: 5000, target_date: '2027-12-31', created_on: '2026-11-26', finance_scope: 'private', owner_user_key: 'user-a' }], savings_deposits: [], shopping_items: [{ id: 33, household_id: 7, name: 'Synthetische Milch', quantity: '2', estimated_cents: 399, purchased: 0, created_on: '2026-11-26' }], vehicle_plans: [{ id: 44, household_id: 7, name: 'Synthetik-Auto', vehicle_type: 'car', monthly_fuel_cents: 10000, annual_insurance_cents: 60000, annual_tax_cents: 12000, annual_maintenance_cents: 50000, created_on: '2026-11-26', finance_scope: 'private', owner_user_key: 'local-device' }], family_plans: [{ id: 55, household_id: 7, name: 'Synthetisches Kind', member_type: 'child', monthly_food_cents: 15000, monthly_care_cents: 5000, annual_education_cents: 24000, annual_health_cents: 12000, annual_activities_cents: 18000, created_on: '2026-11-26', finance_scope: 'private', owner_user_key: 'local-device' }], future_scenarios: [{ id: 56, household_id: 7, name: 'Synthetisches Szenario', monthly_income_cents: 250000, monthly_expense_cents: 180000, monthly_reserve_cents: 20000, months: 12, annual_growth_bps: 0, created_on: '2026-11-26', finance_scope: 'private', owner_user_key: 'user-a' }], local_documents: document ? [document] : [],
     booking_operation_keys: [], account_booking_links: [], account_transfers: [], account_balance_adjustments: [],
   };
   return {
@@ -171,4 +171,46 @@ test('restore rolls local files back when SQLite fails after file staging', asyn
   };
   await assert.rejects(() => createLocalCloudRestoreAdapter({ db: failingDb, fileSystem: restoreFs, householdId: 7 }).apply(snapshot, { explicitConfirmation: true }), /synthetic SQLite failure/);
   assert.equal(files.get(path), toBase64(Uint8Array.from([9, 9])));
+});
+
+test('snapshot carries the authenticated encrypted-payload queue separately from booking idempotency keys', async () => {
+  const source = sourceDb(null);
+  source.tables.booking_operation_keys = [{ household_id: 7, operation_type: 'entry', operation_key: 'operation-1', payload_signature: 'synthetic-signature', result_id: 11 }];
+  const bundle = { version: 1, owner: 'user-a', entries: [{ id: '00000000-0000-4000-8000-000000000001', kind: 'personal', householdId: null, createdAt: '2026-12-11T09:00:00.000Z', payload: { request_id: '00000000-0000-4000-8000-000000000001', amount_cents: -1234, booked_on: '2026-12-11', merchant: 'Synthetikmarkt', category: 'Lebensmittel' } }], conflicts: [] };
+  const store = { async export(owner) { assert.equal(owner, 'user-a'); return bundle; }, async preview(owner, value) { assert.equal(owner, 'user-a'); assert.equal(value.entries.length, 1); return { entries: 1, conflicts: 0 }; }, async merge(owner, value) { assert.equal(owner, 'user-a'); assert.equal(value.entries.length, 1); return { added: 1, alreadyPresent: 0, conflicts: 0 }; } };
+  const snapshot = await createLocalCloudSnapshotAdapter({ db: source, householdId: 7, owner: 'user-a', pendingSyncStore: store }).create();
+  assert.deepEqual(snapshot.outbox, source.tables.booking_operation_keys);
+  assert.deepEqual(snapshot.pendingSync, bundle);
+  const restore = createLocalCloudRestoreAdapter({ db: restoreDb(), householdId: 7, owner: 'user-a', pendingSyncStore: store });
+  assert.deepEqual((await restore.preview(snapshot)).counts.pendingSync, 1);
+  const result = await restore.apply(snapshot, { explicitConfirmation: true });
+  assert.deepEqual(result.pendingSync, { added: 1, alreadyPresent: 0, conflicts: 0 });
+});
+
+test('pending queue restore rejects another authenticated owner before changing app data', async () => {
+  const source = sourceDb(null);
+  const bundle = { version: 1, owner: 'account-a', entries: [], conflicts: [] };
+  const snapshot = await createLocalCloudSnapshotAdapter({ db: source, householdId: 7, owner: 'account-a', pendingSyncStore: { export: async () => bundle } }).create();
+  const db = restoreDb();
+  const restore = createLocalCloudRestoreAdapter({ db, householdId: 7, owner: 'account-b', pendingSyncStore: { preview: async () => ({ entries: 0, conflicts: 0 }), merge: async () => { throw new Error('must not merge'); } } });
+  await assert.rejects(restore.preview(snapshot), /anderes oder nicht angemeldetes Konto/);
+  await assert.rejects(restore.apply(snapshot, { explicitConfirmation: true }), /anderes oder nicht angemeldetes Konto/);
+  assert.equal(db.inserted.length, 0);
+});
+
+test('retry after household-table restore interruption keeps imported queue IDs exactly once', async () => {
+  const id = '00000000-0000-4000-8000-000000000002';
+  const bundle = { version: 1, owner: 'user-retry', entries: [{ id, kind: 'personal', householdId: null, createdAt: '2026-12-11T09:00:00.000Z', payload: { request_id: id, amount_cents: 500 } }], conflicts: [] };
+  const source = sourceDb(null);
+  const snapshot = await createLocalCloudSnapshotAdapter({ db: source, householdId: 7, owner: 'user-retry', pendingSyncStore: { export: async () => bundle } }).create();
+  const imported = new Map();
+  const pendingSyncStore = { preview: async () => ({ entries: 1, conflicts: 0 }), async merge(owner, value) { assert.equal(owner, 'user-retry'); let added = 0; for (const item of value.entries) if (!imported.has(item.id)) { imported.set(item.id, item); added += 1; } return { added, alreadyPresent: value.entries.length - added, conflicts: 0 }; } };
+  const failedDb = { async execAsync() {}, async getAllAsync() { return []; }, async getFirstAsync() { return null; }, async withExclusiveTransactionAsync() { throw new Error('synthetic household restore interruption'); } };
+  const failedRestore = createLocalCloudRestoreAdapter({ db: failedDb, householdId: 7, owner: 'user-retry', pendingSyncStore });
+  await assert.rejects(failedRestore.apply(snapshot, { explicitConfirmation: true }), /synthetic household restore interruption/);
+  assert.equal(imported.size, 1);
+  const retryRestore = createLocalCloudRestoreAdapter({ db: restoreDb(), householdId: 7, owner: 'user-retry', pendingSyncStore });
+  const result = await retryRestore.apply(snapshot, { explicitConfirmation: true });
+  assert.equal(result.pendingSync.added, 0);
+  assert.equal(imported.size, 1);
 });

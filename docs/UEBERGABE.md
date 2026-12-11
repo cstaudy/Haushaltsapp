@@ -1,5 +1,12 @@
 # Projektübergabe – immer aktuell halten
 
+## Fortsetzung 11.12.2026 – verschlüsselte Offline-Queue-Sicherung
+
+- `pendingSync` wird jetzt separat von den serverseitigen `booking_operation_keys` im bestehenden verschlüsselten Snapshot übertragen. Der Backupinhalt enthält nur angemeldeten Owner, erlaubte Warteschlangenpayloads, request IDs und Konfliktmarker; credentialartige Felder werden abgewiesen.
+- Restore prüft Owner und Integrität und führt die Queue additiv zusammen. Gleiche request ID plus gleicher Inhalt ist idempotent; abweichender Inhalt blockiert. SecureStore-Payloads werden über metadata-only SQLite-Staging wiederaufgenommen, wenn der Prozess während Restore abbricht. Die Household-Daten werden erst danach ersetzt.
+- 49 gezielte Backup-/Queue-/Crypto-Tests PASS, darunter ein abgebrochener Haushaltrestore mit anschließendem idempotentem Retry; Gesamtregression **1164/1164 PASS**, Expo-Web/PWA-Build `db00c098b5bc7460` PASS. Es gab keinen Restore mit Echtdaten und keine Geräteabnahme; Cloud-Backup bleibt standardmäßig deaktiviert. Ein Scheitern nach dem Queue-Merge kann restaurierte Queue-Einträge stehen lassen; erneuter Merge ist gefahrlos wiederholbar.
+- Basis dieses Pakets: bestätigter Commit `dc0c3d802e6faeef7ef8df6d257550769167b583`. Safari-/OPFS-Integration bleibt separat offen.
+
 ## Aktuelle Fortsetzung 11.12.2026 – OCR-Händler/Kategorie
 
 - Commit `3a00a14d33a8fa0ec48560a053b8c908b40d5d7a` wurde mit PR #67 regulär gemergt. Main und Integrationsbranch sind nun auf `8ce7da70ef236a16f121d8f49e0eda195f213143` synchronisiert; Render-Test-PWA ist mit Deploy `dep-dce31kk9v7es73bvo7mg` **live**. Für diesen PR wurden keine GitHub-Actions-Läufe angelegt.

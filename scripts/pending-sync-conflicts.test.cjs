@@ -11,25 +11,27 @@ const source=fs.readFileSync(path.join(__dirname,'../mobile/src/pendingSync.js')
  .replace("import * as SecureStore from 'expo-secure-store';",'')
  .replace(/export async function /g,'async function ');
 function harness(){
- const rows=new Map(),secrets=new Map(),conflictRows=new Map(),calls=[];
+ const rows=new Map(),secrets=new Map(),conflictRows=new Map(),backupStages=new Map(),calls=[];
  let blockWrite=null;
  const db={
   execAsync:async()=>{},
   withTransactionAsync:async fn=>fn(),
-  getFirstAsync:async(sql,id)=>sql.startsWith('SELECT COUNT(*)')?{total:[...rows.values()].filter(r=>r.owner===id).length}:rows.get(id)||null,
-  getAllAsync:async(sql,owner)=>sql.includes('FROM pending_conflicts')?[...conflictRows.values()].filter(r=>r.owner===owner):[...rows.values()].filter(r=>r.owner===owner).sort((a,b)=>a.created_at.localeCompare(b.created_at)||a.id.localeCompare(b.id)),
+  getFirstAsync:async(sql,...args)=>{if(sql.startsWith('SELECT COUNT(*)'))return {total:[...rows.values()].filter(r=>r.owner===args[0]).length};if(sql.includes('FROM pending_conflicts')){const [,id]=args;return conflictRows.get(id)||null}return rows.get(args[0])||null},
+  getAllAsync:async(sql,owner)=>sql.includes('FROM pending_backup_stage')?[...backupStages.values()].filter(r=>r.owner===owner):sql.includes('FROM pending_conflicts')?[...conflictRows.values()].filter(r=>r.owner===owner):[...rows.values()].filter(r=>r.owner===owner).sort((a,b)=>a.created_at.localeCompare(b.created_at)||a.id.localeCompare(b.id)),
   runAsync:async(sql,...args)=>{
+   if(sql.startsWith('INSERT INTO pending_backup_stage')){const [request_id,owner,kind,household_id,created_at,payload_key,conflict_kind]=args;backupStages.set(request_id,{request_id,owner,kind,household_id,created_at,payload_key,conflict_kind});return {changes:1}}
+   if(sql.startsWith('DELETE FROM pending_backup_stage')){const [owner,id]=args;if(backupStages.get(id)?.owner===owner){backupStages.delete(id);return {changes:1}}return {changes:0}}
    if(sql.startsWith('INSERT OR IGNORE INTO pending_conflicts')){const [request_id,owner,kind]=args;conflictRows.set(request_id,{request_id,owner,kind});return {changes:1}}
    if(sql.startsWith('DELETE FROM pending_conflicts')){const [owner,id]=args;const match=conflictRows.get(id);if(match&&match.owner===owner){conflictRows.delete(id);return {changes:1}}return {changes:0}}
-   if(sql.startsWith('INSERT INTO pending')){const [id,owner,kind,household_id,payload,created_at]=args;rows.set(id,{id,owner,kind,household_id,payload,created_at});return {changes:1}}
+   if(sql.startsWith('INSERT INTO pending(')){const [id,owner,kind,household_id,payload,created_at]=args;rows.set(id,{id,owner,kind,household_id,payload,created_at});return {changes:1}}
    if(sql.startsWith('DELETE FROM pending')){const [owner,id]=args;const match=rows.get(id);if(match&&match.owner===owner){rows.delete(id);return {changes:1}}return {changes:0}}
    throw Error('unexpected SQL: '+sql);
   }
  };
  const context={SQLite:{openDatabaseAsync:async()=>db},SecureStore:{getItemAsync:async k=>secrets.get(k)||null,setItemAsync:async(k,v)=>{if(blockWrite)await blockWrite(k);secrets.set(k,v)},deleteItemAsync:async k=>{secrets.delete(k)}},Map,Set,Date,JSON,Error,Promise};
  vm.createContext(context);
- vm.runInContext(source+'\nthis.outbox={enqueuePending,replacePending,discardPending,listPending,countPending,listSyncConflicts,syncPending,reconcilePending,reconcileReceipts};',context);
- return {...context.outbox,syncPending:(owner,api)=>context.outbox.syncPending(owner,{getSyncReceipts:async()=>({acknowledged:[]}),...api}),rows,secrets,conflictRows,calls,setBlockWrite:fn=>{blockWrite=fn}};
+ vm.runInContext(source+'\nthis.outbox={enqueuePending,replacePending,discardPending,listPending,countPending,listSyncConflicts,syncPending,reconcilePending,reconcileReceipts,exportPendingBackup,previewPendingBackup,mergePendingBackup};',context);
+ return {...context.outbox,syncPending:(owner,api)=>context.outbox.syncPending(owner,{getSyncReceipts:async()=>({acknowledged:[]}),...api}),rows,secrets,conflictRows,backupStages,calls,setBlockWrite:fn=>{blockWrite=fn}};
 }
 const uuid=n=>('00000000-0000-4000-8000-'+String(n).padStart(12,'0'));
 test('409 on one entry does not block unrelated writes but blocks dependent writes',async()=>{
@@ -397,4 +399,58 @@ test('incomplete crash staging remains visible and blocks unsafe replay',async()
  assert.match(result.error.message,/unvollständig/);
  assert.equal(writes,0);
  assert.equal(h.secrets.has('pending_staging_'+encodeURIComponent(owner)),true);
+});
+test('encrypted backup export includes pending create, update and conflict metadata without credentials',async()=>{
+ const h=harness(),owner='backup-owner',id=uuid(52),update=uuid(53);
+ await h.enqueuePending(owner,'personal',null,{request_id:id,amount_cents:-1234,booked_on:'2026-12-11',merchant:'Synthetischer Markt',category:'Lebensmittel'});
+ await h.enqueuePending(owner,'personal_update',null,{request_id:update,entry_id:'entry-5',changes:{expected_version:3,amount_cents:-1300}});
+ await h.syncPending(owner,{addPersonalEntry:async()=>{throw Object.assign(new Error('version'),{status:409})},updatePersonalEntry:async()=>{throw Object.assign(new Error('version'),{status:409})}});
+ const backup=await h.exportPendingBackup(owner);
+ assert.equal(backup.owner,owner);assert.deepEqual(backup.entries.map(x=>x.id),[id,update]);
+ assert.deepEqual(backup.conflicts.map(x=>x.request_id),[id,update]);
+ assert.equal(Object.hasOwn(backup.entries[0],'owner'),false);
+ assert.equal(JSON.stringify(backup).includes('password'),false);
+ assert.equal(JSON.stringify(await h.previewPendingBackup(owner,backup)),JSON.stringify({entries:2,conflicts:2}));
+});
+test('backup merge is additive, repeatable and retains conflicts and unrelated local work',async()=>{
+ const source=harness(),destination=harness(),owner='portable-owner';
+ const incoming=uuid(54),existing=uuid(55),extra=uuid(56);
+ await source.enqueuePending(owner,'household', 'household-9',{request_id:incoming,amount_cents:900,booked_on:'2026-12-10',merchant:'Synthetisch',category:null,visibility:'shared'});
+ await source.syncPending(owner,{addHouseholdEntry:async()=>{throw Object.assign(new Error('version'),{status:409})}});
+ const bundle=await source.exportPendingBackup(owner);
+ await destination.enqueuePending(owner,'personal',null,{request_id:existing,amount_cents:100});
+ await destination.enqueuePending(owner,'personal',null,{request_id:extra,amount_cents:200});
+ assert.equal(JSON.stringify(await destination.mergePendingBackup(owner,bundle)),JSON.stringify({added:1,alreadyPresent:0,conflicts:1}));
+ assert.equal(JSON.stringify(await destination.mergePendingBackup(owner,bundle)),JSON.stringify({added:0,alreadyPresent:1,conflicts:1}));
+ const queue=await destination.listPending(owner);
+ assert.deepEqual(queue.map(x=>x.id),[incoming,existing,extra]);
+ assert.deepEqual((await destination.listSyncConflicts(owner)).map(x=>x.request_id),[incoming]);
+ assert.equal(destination.backupStages.size,0);
+});
+test('backup merge rejects other accounts, credential-like fields, and changed duplicate IDs without queue mutation',async()=>{
+ const h=harness(),owner='backup-isolation',id=uuid(57);
+ await h.enqueuePending(owner,'personal',null,{request_id:id,amount_cents:100});
+ const backup=await h.exportPendingBackup(owner);
+ await assert.rejects(h.mergePendingBackup('other-account',backup),/anderen Konto/);
+ const credential={...backup,entries:backup.entries.map(x=>({...x,payload:{...x.payload,access_token:'not-a-real-token'}}))};
+ await assert.rejects(h.mergePendingBackup(owner,credential),/ungültig|geheimnisfrei/);
+ const changed={...backup,entries:backup.entries.map(x=>({...x,payload:{...x.payload,amount_cents:200}}))};
+ await assert.rejects(h.mergePendingBackup(owner,changed),/abweichenden lokalen Buchung/);
+ assert.equal(await h.countPending(owner),1);
+ assert.equal(h.backupStages.size,0);
+});
+test('interrupted backup restore resumes from protected staging without duplicate queue entries',async()=>{
+ const source=harness(),destination=harness(),owner='backup-resume',id=uuid(58);
+ await source.enqueuePending(owner,'personal',null,{request_id:id,amount_cents:321,booked_on:'2026-12-11'});
+ const bundle=await source.exportPendingBackup(owner);
+ destination.setBlockWrite(key=>{if(key==='pending_'+id)throw new Error('synthetic SecureStore interruption')});
+ await assert.rejects(destination.mergePendingBackup(owner,bundle),/synthetic SecureStore interruption/);
+ assert.equal(destination.rows.size,0);
+ assert.equal(destination.backupStages.size,1);
+ destination.setBlockWrite(null);
+ const restored=await destination.listPending(owner);
+ assert.equal(restored.length,1);assert.equal(restored[0].payload.amount_cents,321);
+ assert.equal(destination.backupStages.size,0);
+ assert.equal((await destination.mergePendingBackup(owner,bundle)).added,0);
+ assert.equal((await destination.listPending(owner)).length,1);
 });
