@@ -15,3 +15,12 @@ test('ordinary navigation preserves either finance scope', () => {
     assert.deepEqual(resolveNavigation('accounts', financeScope), { page: 'accounts', financeScope });
   }
 });
+
+test('Finanzen opens its own hub without changing the selected scope', () => {
+  assert.deepEqual(resolveNavigation('finances', 'private'), { page: 'finances', financeScope: 'private' });
+  assert.deepEqual(resolveNavigation('finances', 'shared'), { page: 'finances', financeScope: 'shared' });
+});
+
+test('switching explicitly to private finances clears the shared context', () => {
+  assert.deepEqual(resolveNavigation('private', 'shared'), { page: 'overview', financeScope: 'private' });
+});

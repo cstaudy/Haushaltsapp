@@ -7,7 +7,7 @@ const path = require('node:path');
 const test = require('node:test');
 
 const root = path.resolve(__dirname, '..');
-const manifestPath = path.join(root, 'docs', 'ui-screenshots', 'current-complete-product-gallery-2026-12-09.json');
+const manifestPath = path.join(root, 'docs', 'ui-screenshots', 'current-complete-product-gallery-2026-12-11.json');
 
 test('complete current product gallery is synthetic, complete and hash-consistent', () => {
   assert.ok(fs.existsSync(manifestPath), 'current complete gallery manifest fehlt');
@@ -15,15 +15,17 @@ test('complete current product gallery is synthetic, complete and hash-consisten
   assert.equal(manifest.schema, 'haushaltsapp.current-complete-product-gallery.v1');
   assert.equal(manifest.fixture, 'synthetic-multimonth-household-v1');
   assert.match(manifest.commit, /^[0-9a-f]{7,40}$|^working-tree$/i);
-  assert.equal(manifest.screenshots.length, 52);
+  assert.equal(manifest.screenshots.length, 92);
   assert.equal(manifest.coverage.iosNative.startsWith('NOT_RUN:'), true);
 
   const desktop = manifest.screenshots.filter(item => item.viewportClass === 'desktop-web');
   const mobile = manifest.screenshots.filter(item => item.viewportClass === 'mobile-web');
   assert.equal(desktop.length, 46);
-  assert.equal(mobile.length, 6);
+  assert.equal(mobile.length, 46);
   assert.deepEqual(new Set(desktop.map(item => item.mode)), new Set(['light', 'dark']));
-  assert.deepEqual(new Set(mobile.map(item => item.mode)), new Set(['light']));
+  assert.deepEqual(new Set(mobile.map(item => item.mode)), new Set(['light', 'dark']));
+  assert.equal(new Set(mobile.filter(item => item.mode === 'light').map(item => item.route)).size, 23);
+  assert.equal(new Set(mobile.filter(item => item.mode === 'dark').map(item => item.route)).size, 23);
   assert.equal(new Set(desktop.filter(item => item.mode === 'light').map(item => item.route)).size, 23);
   assert.equal(new Set(desktop.filter(item => item.mode === 'dark').map(item => item.route)).size, 23);
 
@@ -47,20 +49,24 @@ test('complete gallery runner enforces viewport and explicit text-clipping check
   assert.match(runner, /clippedText/);
   assert.match(runner, /await assertViewportLayout\(page, route, mode, viewport\)/);
   assert.match(runner, /groupByLabel/);
-  assert.match(runner, /'Darstellung': 'App & Personalisierung'/);
+  assert.match(runner, /'Kategorien': 'Kategorien & Einstellungen'/);
   assert.match(runner, /if \(!\(await target\.isVisible\(\)\) && groupByLabel\)/);
 });
 
-test('aktuelle Galerie vom 10.12.2026 belegt alle synthetischen Browseransichten', () => {
-  const file = path.join(root, 'docs', 'ui-screenshots', 'current-complete-product-gallery-2026-12-10.json');
+test('aktuelle Galerie vom 11.12.2026 belegt alle synthetischen Browseransichten', () => {
+  const file = path.join(root, 'docs', 'ui-screenshots', 'current-complete-product-gallery-2026-12-11.json');
   const index = fs.readFileSync(path.join(root, 'docs', 'ui-screenshots', 'index.html'), 'utf8');
   const manifest = JSON.parse(fs.readFileSync(file, 'utf8'));
-  assert.match(index, /current-complete-product-gallery-2026-12-10\.html/);
+  assert.match(index, /current-complete-product-gallery-2026-12-11\.html/);
   assert.equal(manifest.commit, 'working-tree');
   assert.equal(manifest.fixture, 'synthetic-multimonth-household-v1');
-  assert.equal(manifest.screenshots.length, 52);
+  assert.equal(manifest.screenshots.length, 92);
   assert.equal(manifest.coverage.iosNative.startsWith('NOT_RUN:'), true);
-  assert.equal(manifest.screenshots.filter(item => item.viewportClass === 'mobile-web').length, 6);
+  const mobile = manifest.screenshots.filter(item => item.viewportClass === 'mobile-web');
+  assert.equal(mobile.length, 46);
+  assert.deepEqual(new Set(mobile.map(item => item.mode)), new Set(['light', 'dark']));
+  assert.equal(new Set(mobile.filter(item => item.mode === 'light').map(item => item.route)).size, 23);
+  assert.equal(new Set(mobile.filter(item => item.mode === 'dark').map(item => item.route)).size, 23);
   for (const item of manifest.screenshots) {
     const screenshot = path.join(root, item.file);
     assert.ok(fs.existsSync(screenshot), `${item.file} fehlt`);

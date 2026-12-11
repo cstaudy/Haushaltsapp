@@ -13,6 +13,24 @@ const workerOptions = {
   logger: () => {},
 };
 
+
+let sharedImageWorker = null;
+let activeImageProgress = () => {};
+let imageRecognitionQueue = Promise.resolve();
+
+async function getSharedImageWorker(onProgress) {
+  activeImageProgress = onProgress;
+  if (!sharedImageWorker) {
+    sharedImageWorker = createWorker('deu', 1, { ...workerOptions, logger: message => activeImageProgress(message) })
+      .then(async worker => {
+        await worker.setParameters({ preserve_interword_spaces: '1', user_defined_dpi: '300' });
+        return worker;
+      })
+      .catch(error => { sharedImageWorker = null; throw error; });
+  }
+  return sharedImageWorker;
+}
+
 function progressText(message) {
   const status = String(message?.status || '');
   const pct = Math.max(0, Math.min(100, Math.round((message?.progress || 0) * 100)));
@@ -34,7 +52,7 @@ async function prepareImage(file) {
     const canvas = new OffscreenCanvas(Math.max(1, Math.round(bitmap.width * scale)), Math.max(1, Math.round(bitmap.height * scale)));
     const context = canvas.getContext('2d', { willReadFrequently: false });
     if (!context) return file;
-    context.filter = 'grayscale(1) contrast(1.2)';
+      context.filter = 'grayscale(1) contrast(1.2)';
     context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
     return canvas;
   } finally {
@@ -43,24 +61,24 @@ async function prepareImage(file) {
 }
 
 async function recognizeImageSource(image, { householdId, onProgress = () => {}, source = 'photo', extraWarnings = [] } = {}) {
-  if (!image || typeof image !== 'object') throw new Error('Das Belegbild konnte nicht für die lokale Erkennung vorbereitet werden.');
-  let worker;
-  try {
-    worker = await createWorker('deu', 1, { ...workerOptions, logger: onProgress });
-    await worker.setParameters({ preserve_interword_spaces: '1', user_defined_dpi: '300' });
-    const result = await worker.recognize(image, { rotateAuto: true });
-    const text = result?.data?.text || '';
-    if (!text.trim() || (result?.data?.confidence != null && result.data.confidence < 15)) {
-      throw new Error('Das Foto war für eine sichere Texterkennung zu undeutlich. Bitte neu und gut beleuchtet fotografieren oder die Angaben manuell erfassen.');
+  if (!image || typeof image !== 'object') throw new Error('Belegbild kann nicht vorbereitet werden.');
+  const task = imageRecognitionQueue.then(async () => {
+    try {
+      const worker = await getSharedImageWorker(onProgress);
+      const result = await worker.recognize(image, { rotateAuto: true });
+      const text = result?.data?.text || '';
+      if (!text.trim() || (result?.data?.confidence != null && result.data.confidence < 15)) {
+        throw new Error('Das Foto ist zu undeutlich. Bitte neu und gut beleuchtet fotografieren oder die Angaben manuell erfassen.');
+      }
+      const draft = prepareReceiptOcrDraft(text, { householdId, source });
+      return Object.freeze({ ...draft, warnings: Object.freeze([...(draft.warnings || []), ...extraWarnings]), ocrConfidence: Number.isFinite(result?.data?.confidence) ? Math.round(result.data.confidence) : null });
+    } catch (error) {
+      if (error instanceof Error && /undeutlich/.test(error.message)) throw error;
+      throw new Error('Lokale Texterkennung konnte nicht abgeschlossen werden. Bitte erneut fotografieren oder manuell erfassen.');
     }
-    const draft = prepareReceiptOcrDraft(text, { householdId, source });
-    return Object.freeze({ ...draft, warnings: Object.freeze([...(draft.warnings || []), ...extraWarnings]), ocrConfidence: Number.isFinite(result?.data?.confidence) ? Math.round(result.data.confidence) : null });
-  } catch (error) {
-    if (error instanceof Error && /undeutlich/.test(error.message)) throw error;
-    throw new Error('Lokale Texterkennung konnte nicht abgeschlossen werden. Prüfe die Internetverbindung für den erstmaligen Modell-Download oder fotografiere den Beleg erneut.');
-  } finally {
-    await worker?.terminate().catch(() => {});
-  }
+  });
+  imageRecognitionQueue = task.catch(() => {});
+  return task;
 }
 
 export async function recognizeBrowserReceiptImagePages({ pageCount, renderPage, releasePage, householdId, onProgress = () => {}, extraWarnings = [] } = {}) {

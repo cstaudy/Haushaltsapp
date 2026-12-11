@@ -28,6 +28,13 @@ const DARK_TINTS = Object.freeze({
   coral: '#402723',
 });
 
+const DARK_LINK_COLORS = Object.freeze({
+  teal: '#73D7B3',
+  blue: '#83BCFF',
+  violet: '#C2AEFF',
+  coral: '#FFAA99',
+});
+
 const PALETTES = Object.freeze({
   light: Object.freeze({
     background: '#FFFFFF', surface: '#F4F6F5', surfaceRaised: '#FFFFFF', text: '#17343A', muted: '#5E7066',
@@ -47,7 +54,7 @@ export function resolvePalette(mode = 'system', systemScheme = 'light', accent =
   const accentTokens = effectiveMode === 'dark'
     ? { ...(ACCENTS[accent] || ACCENTS.teal), tint: DARK_TINTS[accent] || DARK_TINTS.teal }
     : (ACCENTS[accent] || ACCENTS.teal);
-  return Object.freeze({ ...base, ...accentTokens, mode: effectiveMode, accent });
+  return Object.freeze({ ...base, ...accentTokens, link: effectiveMode === 'dark' ? (DARK_LINK_COLORS[accent] || DARK_LINK_COLORS.teal) : accentTokens.primaryStrong, mode: effectiveMode, accent });
 }
 
 export function formatEuro(cents) {

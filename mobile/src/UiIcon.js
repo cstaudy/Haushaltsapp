@@ -27,5 +27,5 @@ const paths = {
 export default function UiIcon({ name, size = 22, color, strokeWidth = 1.8, accessibilityLabel }) {
   const { palette } = useTheme();
   const resolved = aliases[name] || name || 'grid';
-  return <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color || palette.primary} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" accessible accessibilityRole="image" accessibilityLabel={accessibilityLabel}>{paths[resolved] || paths.grid}</Svg>;
+  return <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color || palette.link} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" accessible accessibilityRole="image" accessibilityLabel={accessibilityLabel}>{paths[resolved] || paths.grid}</Svg>;
 }

@@ -270,20 +270,22 @@ test('mobile shared planning panel exposes versioned shared contributions and bu
   assert.match(apiSource, /saveSharedPlan/);
 });
 
-test('More page uses four collapsed functional groups without repeated planning shortcuts', () => {
-  assert.equal((app.match(/<MoreMenuGroup title=/g) || []).length, 4);
+test('More page contains archive, organization and settings destinations only', () => {
+  assert.equal((app.match(/<MoreMenuGroup title=/g) || []).length, 5);
   assert.match(app, /accessibilityState=\{\{expanded:open\}\}/);
-  assert.match(app, /title="Haushalt & Dokumente"/);
-  assert.match(app, /title="Finanzen & Buchungen"/);
-  assert.match(app, /title="Planung"/);
-  assert.match(app, /title="App & Personalisierung"/);
-  assert.equal((app.match(/accessibilityLabel="Fahrzeugplanung öffnen"/g) || []).length, 0);
-  assert.equal((app.match(/title="Planung"/g) || []).length, 1);
+  assert.match(app, /title="Archiv"/);
+  assert.match(app, /title="Kategorien & Einstellungen"/);
+  assert.match(app, /title="Buchungen & Auswertungen"/);
+  assert.match(app, /title="Weitere Planungen"/);
+  assert.doesNotMatch(app, /title="Haushalt & Dokumente"|title="Finanzen & Buchungen"|title="App & Personalisierung"/);
+  assert.match(app, /if\(page==='finances'\)/);
+  assert.match(app, /\{page==='planning'&&/);
+  assert.match(app, /const showFinanceContext=!\['more','settings','entry','categories','documents','modules','modules2'\]\.includes\(page\)/);
 });
 
-test('local planning draft is explicitly distinguished from synchronized household planning', () => {
+test('local and synchronized planning entries remain visibly distinct', () => {
   const app = fs.readFileSync(path.join(__dirname, '../mobile/App.js'), 'utf8');
-  assert.match(app, /\['jointplan','€','Lokaler Planungsentwurf','Beiträge und monatliche Budgets nur auf diesem Gerät'\]/);
+  assert.match(app, /Gemeinsamer Planungsentwurf/);
   assert.match(app, /<Heading>Lokaler Planungsentwurf<\/Heading>/);
   const sharedPlanning = fs.readFileSync(path.join(__dirname, '../mobile/src/SharedPlanningPanel.js'), 'utf8');
   assert.match(sharedPlanning, /Gemeinsame Planung/);
@@ -321,7 +323,7 @@ test('shopping list exposes local persistence, estimates and explicit deletion',
   const shopping = fs.readFileSync(path.join(__dirname, '../mobile/src/ShoppingPanel.js'), 'utf8');
   const database = fs.readFileSync(path.join(__dirname, '../mobile/src/database.js'), 'utf8');
   assert.match(app, /ShoppingPanel/);
-  assert.match(app, /\['shopping','▣','Einkaufsliste'/);
+  assert.match(app, /items=\{\[\[\s*'shopping','grid','Einkaufsliste'/);
   assert.match(shopping, /listShoppingItems/);
   assert.match(shopping, /addShoppingItem/);
   assert.match(shopping, /toggleShoppingItem/);
@@ -335,7 +337,7 @@ test('vehicle planning exposes scoped cost reserves and explicit deletion', () =
   const rules = fs.readFileSync(path.join(__dirname, '../mobile/src/vehicleRules.mjs'), 'utf8');
   const database = fs.readFileSync(path.join(__dirname, '../mobile/src/database.js'), 'utf8');
   assert.match(app, /VehiclePlanningPanel/);
-  assert.match(app, /Fahrzeugplanung öffnen/);
+  assert.match(app, /'vehicles','calendar','Fahrzeugplanung'/);
   assert.match(vehicle, /listVehiclePlans/);
   assert.match(vehicle, /summarizeVehiclePlans/);
   assert.match(vehicle, /Alert\.alert\('Fahrzeugplan entfernen'/);
@@ -353,7 +355,7 @@ test('family planning exposes scoped cost reserves and explicit deletion', () =>
   const rules = fs.readFileSync(path.join(__dirname, '../mobile/src/familyRules.mjs'), 'utf8');
   const database = fs.readFileSync(path.join(__dirname, '../mobile/src/database.js'), 'utf8');
   assert.match(app, /FamilyPlanningPanel/);
-  assert.match(app, /Familienkostenplanung öffnen/);
+  assert.match(app, /'family','home','Familienkostenplanung'/);
   assert.match(family, /listFamilyPlans/);
   assert.match(family, /summarizeFamilyPlans/);
   assert.match(family, /Alert\.alert\('Familienplan entfernen'/);
@@ -370,7 +372,7 @@ test('pet planning enforces scope, supports editing and confirms deletion', () =
   const planning = fs.readFileSync(path.join(__dirname, '../mobile/src/PlanningPanel.js'), 'utf8');
   const database = fs.readFileSync(path.join(__dirname, '../mobile/src/database.js'), 'utf8');
   const navigation = fs.readFileSync(path.join(__dirname, '../mobile/src/navigationState.mjs'), 'utf8');
-  assert.match(app, /'pets'.*Haustierplanung/);
+  assert.match(app, /'pets','Haustiere','Kosten für Tiere'/);
   assert.match(app, /resolveNavigation\(next,financeScope\)/);
   assert.match(navigation, /next === 'planning' \|\| next === 'pets'/);
   assert.match(planning, /listPets\(householdId, financeScope, ownerUserKey\)/);

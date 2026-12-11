@@ -27,28 +27,28 @@ const smartphone = {width: 390, height: 844};
 const routes = [
   {id: 'overview', kind: 'tab', label: 'Start', title: 'Startseite'},
   {id: 'finances', kind: 'tab', label: 'Finanzen', title: 'Finanzen'},
-  {id: 'capture', kind: 'tab', label: 'Erfassen', title: 'Buchung erfassen'},
+  {id: 'entry', kind: 'tab', label: 'Erfassen', title: 'Buchung erfassen'},
   {id: 'planning', kind: 'tab', label: 'Planung', title: 'Planung'},
-  {id: 'more', kind: 'tab', label: 'Mehr', title: 'Mehr'},
-  {id: 'shared', kind: 'menu', label: 'Gemeinsamer Haushalt', title: 'Gemeinsamer Haushalt'},
-  {id: 'journal', kind: 'menu', label: 'Buchungsjournal', title: 'Buchungsjournal'},
-  {id: 'entry', kind: 'menu', label: 'Buchung erfassen', title: 'Neue Buchung'},
-  {id: 'budgets', kind: 'menu', label: 'Budgets verwalten', title: 'Budgets'},
-  {id: 'savings', kind: 'menu', label: 'Sparen & Rücklagen', title: 'Sparen & Rücklagen'},
-  {id: 'shopping', kind: 'menu', label: 'Einkaufsliste', title: 'Einkaufsliste'},
-  {id: 'pets', kind: 'menu', label: 'Haustierplanung', title: 'Haustierplanung'},
-  {id: 'subscriptions', kind: 'menu', label: 'Abonnements', title: 'Abonnements'},
-  {id: 'jointplan', kind: 'menu', label: 'Lokaler Planungsentwurf', title: 'Lokaler Planungsentwurf'},
-  {id: 'modules', kind: 'menu', label: 'Meine Finanzbereiche', title: 'Startseite anpassen'},
-  {id: 'categories', kind: 'menu', label: 'Meine Kategorien', title: 'Meine Kategorien'},
-  {id: 'documents', kind: 'menu', label: 'Dokumente & Fotos', title: 'Dokumente & Kassenbons'},
-  {id: 'loans', kind: 'menu', label: 'Kredite', title: 'Kredite & Rückzahlungen'},
-  {id: 'setup', kind: 'menu', label: 'Einrichtung', title: 'Deine Finanzen einrichten'},
-  {id: 'settings', kind: 'menu', label: 'Darstellung', title: 'Darstellung'},
-  {id: 'vehicles', kind: 'extra', label: 'Fahrzeugplanung öffnen', title: 'Fahrzeugplanung'},
-  {id: 'family', kind: 'extra', label: 'Familienkostenplanung öffnen', title: 'Familienkostenplanung'},
+  {id: 'more', kind: 'tab', label: 'Mehr', title: 'Organisation'},
+  {id: 'shared', kind: 'finance-button', label: 'Gemeinsamer Haushalt', title: 'Gemeinsamer Haushalt'},
+  {id: 'journal', kind: 'finance-menu', label: 'Buchungsjournal', title: 'Buchungsjournal'},
+  {id: 'analysis', kind: 'finance-menu', label: 'Ausgabenanalyse', title: 'Ausgabenanalyse'},
+  {id: 'budgets', kind: 'finance-menu', label: 'Budgets', title: 'Budgets'},
+  {id: 'accounts', kind: 'finance-menu', label: 'Konten', title: 'Konten'},
+  {id: 'fixed', kind: 'finance-menu', label: 'Fixkosten & Abos', title: 'Fixkosten & Abos'},
+  {id: 'savings', kind: 'finance-menu', label: 'Sparziele', title: 'Sparziele'},
+  {id: 'loans', kind: 'finance-menu', label: 'Kredite', title: 'Kredite'},
+  {id: 'setup', kind: 'finance-menu', label: 'Finanzen einrichten', title: 'Finanzen einrichten'},
+  {id: 'shopping', kind: 'planning-menu', label: 'Einkaufsliste', title: 'Einkaufsliste'},
+  {id: 'jointplan', kind: 'planning-menu', label: 'Gemeinsamer Planungsentwurf', title: 'Gemeinsame Planung'},
+  {id: 'vehicles', kind: 'planning-menu', label: 'Fahrzeugplanung', title: 'Fahrzeugplanung'},
+  {id: 'family', kind: 'planning-menu', label: 'Familienkostenplanung', title: 'Familienkostenplanung'},
+  {id: 'categories', kind: 'org-menu', label: 'Kategorien', title: 'Kategorien'},
+  {id: 'documents', kind: 'org-menu', label: 'Beleg- und Dokumentarchiv', title: 'Beleg- und Dokumentarchiv'},
+  {id: 'modules', kind: 'org-menu', label: 'Startseite anpassen', title: 'Startseite anpassen'},
+  {id: 'settings', kind: 'org-menu', label: 'Darstellung', title: 'Darstellung'},
   {id: 'home-modules', kind: 'home-modules', label: 'Startseite anpassen', title: 'Startseite anpassen'},
-];
+];;
 
 function safeFile(relative) {
   const resolved = path.resolve(dist, relative);
@@ -129,34 +129,17 @@ async function clickTab(page, label) {
 async function clickMenu(page, label) {
   const target = page.getByRole('button', {name: label, exact: true}).first();
   const groupByLabel = {
-    'Gemeinsamer Haushalt': 'Haushalt & Dokumente',
-    'Einkaufsliste': 'Haushalt & Dokumente',
-    'Haustierplanung': 'Haushalt & Dokumente',
-    'Lokaler Planungsentwurf': 'Haushalt & Dokumente',
-    'Dokumente & Fotos': 'Haushalt & Dokumente',
-    'Einrichtung': 'Haushalt & Dokumente',
-    'Buchungsjournal': 'Finanzen & Buchungen',
-    'Buchung erfassen': 'Finanzen & Buchungen',
-    'Budgets verwalten': 'Finanzen & Buchungen',
-    'Sparen & Rücklagen': 'Finanzen & Buchungen',
-    'Abonnements': 'Finanzen & Buchungen',
-    'Kredite': 'Finanzen & Buchungen',
-    'Planung & Rechner': 'Planung',
-    'Fahrzeugplanung öffnen': 'Planung',
-    'Familienkostenplanung öffnen': 'Planung',
-    'Meine Finanzbereiche': 'App & Personalisierung',
-    'Meine Kategorien': 'App & Personalisierung',
-    'Darstellung': 'App & Personalisierung',
+    'Buchungsjournal': 'Buchungen & Auswertungen', 'Ausgabenanalyse': 'Buchungen & Auswertungen', 'Budgets': 'Buchungen & Auswertungen',
+    'Konten': 'Konten & regelmäßige Zahlungen', 'Fixkosten & Abos': 'Konten & regelmäßige Zahlungen', 'Sparziele': 'Konten & regelmäßige Zahlungen', 'Kredite': 'Konten & regelmäßige Zahlungen', 'Finanzen einrichten': 'Konten & regelmäßige Zahlungen',
+    'Einkaufsliste': 'Weitere Planungen', 'Gemeinsamer Planungsentwurf': 'Weitere Planungen', 'Fahrzeugplanung': 'Weitere Planungen', 'Familienkostenplanung': 'Weitere Planungen',
+    'Beleg- und Dokumentarchiv': 'Archiv', 'Kategorien': 'Kategorien & Einstellungen', 'Startseite anpassen': 'Kategorien & Einstellungen', 'Darstellung': 'Kategorien & Einstellungen',
   }[label];
-  if (!(await target.isVisible()) && groupByLabel) {
-    await page.getByRole('button', {name: groupByLabel, exact: true}).click();
-  }
-  await target.click();
-  await page.waitForTimeout(500);
+  if (!(await target.isVisible()) && groupByLabel) await page.getByRole('button', {name: groupByLabel, exact: true}).click();
+  await target.click(); await page.waitForTimeout(500);
 }
 
 async function seedSyntheticFixture(page) {
-  await clickTab(page, 'Mehr');
+  await clickTab(page, 'Start');
   await clickMenu(page, 'Beispielhaushalt öffnen');
   await page.waitForTimeout(900);
   await clickTab(page, 'Start');
@@ -171,29 +154,21 @@ async function setAppearance(page, mode) {
 }
 
 async function openRoute(page, route) {
+  await clickTab(page, 'Start');
+  await page.getByTestId('scope-private').click();
   if (route.kind === 'tab') return clickTab(page, route.label);
-  if (route.kind === 'menu') {
-    await clickTab(page, 'Mehr');
-    return clickMenu(page, route.label);
-  }
-  if (route.kind === 'extra') {
-    await clickTab(page, 'Mehr');
-    return clickMenu(page, route.label);
-  }
-  if (route.kind === 'home-modules') {
-    await clickTab(page, 'Start');
-    return clickMenu(page, route.label);
-  }
+  if (route.kind === 'finance-button') { await clickTab(page, 'Finanzen'); await page.getByTestId('scope-shared').click(); return; }
+  if (route.kind === 'finance-menu') { await clickTab(page, 'Finanzen'); return clickMenu(page, route.label); }
+  if (route.kind === 'planning-menu') { await clickTab(page, 'Planung'); return clickMenu(page, route.label); }
+  if (route.kind === 'org-menu') { await clickTab(page, 'Mehr'); return clickMenu(page, route.label); }
+  if (route.kind === 'home-modules') { await clickTab(page, 'Start'); return clickMenu(page, route.label); }
   throw new Error(`Unbekannter Galerieweg: ${route.kind}`);
 }
 
 async function returnToMore(page, route) {
-  if (route.kind === 'tab' || !['modules', 'home-modules'].includes(route.id)) {
-    await clickTab(page, 'Mehr');
-    return;
-  }
-  await page.getByRole('button', {name: '‹ Zurück zu Mehr', exact: true}).click();
-  await page.waitForTimeout(300);
+  if (['modules', 'home-modules'].includes(route.id)) { await page.getByRole('button', {name: /Zur/}).click(); return; }
+  const tab = route.kind === 'finance-menu' || route.kind === 'finance-button' ? 'Finanzen' : route.kind === 'planning-menu' ? 'Planung' : 'Mehr';
+  await clickTab(page, tab);
 }
 
 async function assertViewportLayout(page, route, mode, viewport) {
@@ -300,14 +275,18 @@ async function main() {
       }
     }
 
-    await setAppearance(page, 'light');
-    for (const route of routes.filter(item => ['overview', 'planning', 'more', 'entry', 'documents', 'settings'].includes(item.id))) {
-      await openRoute(page, route);
-      screenshots.push(await capture(page, route, 'light', smartphone, commit));
-      await returnToMore(page, route);
+    const mobileRoutes = process.env.FULL_MOBILE === '1' ? routes : routes.filter(item => ['overview', 'planning', 'more', 'entry', 'documents', 'settings'].includes(item.id));
+    for (const mode of (process.env.FULL_MOBILE === '1' ? ['light', 'dark'] : ['light'])) {
+      await setAppearance(page, mode);
+      for (const route of mobileRoutes) {
+        await openRoute(page, route);
+        screenshots.push(await capture(page, route, mode, process.env.FULL_MOBILE === '1' ? {width: 360, height: 780} : smartphone, commit));
+        await returnToMore(page, route);
+      }
     }
 
-    assert.equal(screenshots.length, 52, 'Vollständige Galerie muss 52 Aufnahmen enthalten');
+    const expectedScreenshotCount = 46 + mobileRoutes.length * (process.env.FULL_MOBILE === '1' ? 2 : 1);
+    assert.equal(screenshots.length, expectedScreenshotCount, `Vollständige Galerie muss ${expectedScreenshotCount} Aufnahmen enthalten`);
     assert.deepEqual(errors, [], `Browserfehler: ${errors.join(' | ')}`);
     const manifest = {
       schema: 'haushaltsapp.current-complete-product-gallery.v1',
@@ -318,7 +297,7 @@ async function main() {
       browser: 'Microsoft Edge',
       coverage: {
         desktop: '23 routes × light/dark',
-        mobileWeb: '6 representative routes at 390x844, light',
+        mobileWeb: process.env.FULL_MOBILE === '1' ? `${mobileRoutes.length} routes at 360x780, light and dark` : '6 representative routes at 390x844, light',
         iosNative: 'NOT_RUN: Xcode/Apple device unavailable on Windows',
         nativeAndroid: 'Documented separately in actual-app-gallery-2026-11-30.html and native two-AVD evidence',
       },
