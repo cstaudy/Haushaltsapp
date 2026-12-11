@@ -7,7 +7,7 @@
 - **Automatisierung:** Resolver 4/4; SQLite-Adaptertests 3/3; gesamte Regression **1155/1155 PASS**; Expo-Webexport/PWA-Aufbereitung PASS (`71c5068f519d29f6`); End-to-End-Nachweis `repeatMerchantCategorySuggestion: true`.
 - **Phase 1 / Backup, Restore und Sync:** Quellabgleich bestätigt, dass die ausstehende Offline-Queue getrennt von der Haushalts-Snapshotdatenbank in SQLite-Metadaten plus SecureStore-Payloads liegt. Snapshot exportiert stattdessen Idempotenzschlüssel, setzt Konflikte leer und enthält die Queue nicht. Kein tatsächlicher Restore geprüft/ausgeführt. Sichere Sperr-/Reconcile-Behandlung vor Restore bleibt offen.
 - **Phase 1 / Safari:** Keine Integration geändert: vorhandene Expo-SQLite-OPFS-Daten sind noch nicht verlustfrei exportiert/übernommen. Kein App-Datenzugriff oder Safari-Migration.
-- **Synchronisierung/Promotion:** Integrationsbranch vor Arbeit per Fast-Forward auf `main` synchronisiert. Dieses neue Paket ist lokal geprüft; Push/PR/Render-Test-Promotion stehen noch aus.
+- **Synchronisierung/Promotion:** Änderungspaket per Commit `3a00a14d33a8fa0ec48560a053b8c908b40d5d7a` auf Integrationsbranch gepusht und mit PR #67 regulär gemergt. `main` und Integration synchronisiert auf `8ce7da70ef236a16f121d8f49e0eda195f213143`; Render-Test-PWA Deploy `dep-dce31kk9v7es73bvo7mg` **live**. Für diesen PR wurden keine GitHub-Actions-Läufe angelegt; lokale Regression und Browser-Praxistest bestanden.
 
 ## Aktueller Integrations-/Hostingnachtrag 11.12.2026
 
