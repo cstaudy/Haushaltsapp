@@ -27,7 +27,7 @@
       "expo-sharing",
       "expo-sqlite",
       "expo-status-bar",
-      "./plugins/withReactNativeSvgAndroid",
+      "./plugins/withAndroidBuildCompatibility",
       "./plugins/withProtectedAndroidSigning",
       "expo-speech-recognition"
     ]

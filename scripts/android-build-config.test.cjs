@@ -15,12 +15,12 @@ const signingPlugin = fs.readFileSync(
   path.join(__dirname, '../mobile/plugins/withProtectedAndroidSigning.js'),
   'utf8',
 );
-const svgPlugin = fs.readFileSync(
-  path.join(__dirname, '../mobile/plugins/withReactNativeSvgAndroid.js'),
+const buildCompatibilityPlugin = fs.readFileSync(
+  path.join(__dirname, '../mobile/plugins/withAndroidBuildCompatibility.js'),
   'utf8',
 );
 const patchAndroidBuildGradle = require('../mobile/plugins/withProtectedAndroidSigning').patchAndroidBuildGradle;
-const patchAndroidNativeBuildGradle = require('../mobile/plugins/withReactNativeSvgAndroid').patchAndroidBuildGradle;
+const patchAndroidNativeBuildGradle = require('../mobile/plugins/withAndroidBuildCompatibility').patchAndroidBuildGradle;
 const releaseVerifier = fs.readFileSync(path.join(__dirname, 'verify-android-release-apk.cjs'), 'utf8');
 const shortPathBuild = fs.readFileSync(path.join(__dirname, 'build-android-debug-short-path.ps1'), 'utf8');
 const cmakeGradleHome = fs.readFileSync(path.join(__dirname, 'android-cmake-gradle-home.ps1'), 'utf8');
@@ -102,13 +102,12 @@ android {
   assert.equal(patchAndroidBuildGradle(repaired), repaired, 'repaired config must be idempotent');
 });
 
-test('Android native build plugin embeds debug JS and supports the short CMake alias', () => {
-  assert.match(svgPlugin, /module\.exports\.patchAndroidBuildGradle = patchAndroidBuildGradle/);
-  assert.match(svgPlugin, /withAppBuildGradle\(config/);
-  assert.doesNotMatch(svgPlugin, /readFileSync\(appGradlePath/);
-  assert.match(svgPlugin, /withMainApplication/);
-  assert.match(svgPlugin, /haushaltsappBuildRoot/);
-  assert.match(svgPlugin, /HAUSHALTSAPP_LONG_ROOT/);
+test('Android build compatibility stays independent of the removed SVG dependency', () => {
+  assert.match(buildCompatibilityPlugin, /module\.exports\.patchAndroidBuildGradle = patchAndroidBuildGradle/);
+  assert.match(buildCompatibilityPlugin, /withAppBuildGradle\(config/);
+  assert.doesNotMatch(buildCompatibilityPlugin, /react-native-svg|SvgPackage|withMainApplication|withDangerousMod/);
+  assert.match(buildCompatibilityPlugin, /haushaltsappBuildRoot/);
+  assert.match(buildCompatibilityPlugin, /HAUSHALTSAPP_LONG_ROOT/);
   const generatedGradle = `apply plugin: "com.facebook.react"\nreact {\n    /* Folders */\n    /* Bundling */\n}\ndependencies {\n}\n`;
   const patched = patchAndroidNativeBuildGradle(generatedGradle);
   assert.match(patched, /debuggableVariants\s*=\s*\[\]/);
