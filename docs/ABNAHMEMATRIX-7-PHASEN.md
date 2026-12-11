@@ -2,9 +2,9 @@
 
 ## Aktueller Integrations-/Hostingnachtrag 11.12.2026
 
-- Arbeitscommit `4cc0dd415aa1c729a809e58680fcf1e46da53d1b` ist auf `integration/complete-haushaltsapp-consolidation`; PR #65 nach `main` offen. Lokale Gesamtregression 1151/1151 PASS, Expo-Webexport und PWA-Aufbereitung PASS.
+- App-Commit `4cc0dd415aa1c729a809e58680fcf1e46da53d1b` wurde per PR #65 regulär nach `main` gemergt (Merge-Commit `bcab1e65ba75152320e46390570c3d60548bf42e`); lokaler Integrationsbranch ist per Fast-Forward auf `origin/main` synchronisiert. Gesamtregression 1151/1151 PASS, Expo-Webexport und PWA-Aufbereitung PASS.
 - Bestehende Render-Test-PWA hat den Commit automatisch mit Deploy `dep-dce2a73bc2fs73f47e8g` auf **live** gesetzt. Kein Produktionsdienst und keine Produktionsmigration. Separater HTTP-Smoke vom Entwicklungsrechner blockiert: lokaler Proxy `127.0.0.1:9` verweigert Verbindung.
-- GitHub Actions: drei betroffene Workflows bleiben `failure`, nach Retry weiterhin ohne ausgeführte Schritte und ohne abrufbare Logs (`404 BlobNotFound`). Damit kein CI-PASS; diese Läufe wurden nicht als Anwendungstest gewertet. Normaler PR-Merge bleibt bis zu ausführbaren CI-Gates offen.
+- GitHub Actions: drei betroffene Workflows meldeten auch nach Retry `failure`, ohne ausgeführte Schritte oder abrufbare Logs (`404 BlobNotFound`). Kein CI-PASS; diese Läufe wurden nicht als Anwendungstest gewertet. Der reguläre Merge erfolgte ohne Sicherheitsumgehung; als Nachweis gilt die bestandene lokale Regression.
 
 ## Fortschrittsnachtrag 11.12.2026 – konkrete Fortsetzung ab 151a795
 
