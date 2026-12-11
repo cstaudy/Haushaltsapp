@@ -1,10 +1,18 @@
 # Haushaltsapp – dauerhafte Entwicklungsregeln
 
+## Aktuelle ausdrückliche Auftraggeberfreigabe (11.12.2026)
+
+- Diese Freigabe hat Vorrang vor abweichenden älteren Verboten oder Freigabevermerken in diesem Dokument und in historischen Statusberichten.
+- Dauerhaft freigegeben sind projektbezogene Commits, normale Pushes auf `integration/complete-haushaltsapp-consolidation`, reguläre Merges geprüfter Entwicklungsstände nach `main`, automatische Bereitstellungen auf die bestehende Render-Test-PWA `haushaltsapp-expo-pwa-test` sowie Erstellung und Bereitstellung signierter Android-Test-APKs.
+- Vor Push/Merge/Deploy müssen die jeweils relevanten Qualitäts- und Sicherheitsprüfungen erfolgreich sein. Keine verbindlichen Schutzregeln umgehen. Nicht ausgeführte Prüfungen bleiben `NOT_RUN` und blockieren eine Veröffentlichung, wenn sie für deren Sicherheit wesentlich sind.
+- Diese Freigabe umfasst kein Produktivdeployment, keine produktiven Datenbankmigrationen, keinen Force-Push, keine Datenlöschung, keine zusätzlichen Kosten, keine echten Finanzdaten für Tests und keine Abschwächung von Sicherheitsmechanismen.
+- Historische Einträge behalten ihren damaligen Wahrheitsgehalt, sind aber keine aktuellen Verbote. Der jeweils neueste datierte Arbeitsnachtrag und diese Freigabe bestimmen den aktiven Stand.
+
 ## Git und GitHub
 
 - Zielbranch für geprüfte Entwicklungsstände: `integration/complete-haushaltsapp-consolidation`.
 - Normale Pushes auf diesen Branch sind dauerhaft freigegeben. Vor jedem Push müssen relevante Tests und ein Secret-Scan erfolgreich sein.
-- Kein Force-Push, kein Push nach `main` und kein Merge nach `main` ohne ausdrückliche Freigabe.
+- Kein Force-Push. Push auf `main` bleibt ausgeschlossen; geprüfte Stände dürfen nach erfolgreicher Qualitäts- und Sicherheitsprüfung regulär über einen Pull Request gemergt werden.
 - Pull Request #43 darf auf dem bestehenden Entwicklungsbranch aktualisiert werden.
 
 ## Neon-Testumgebung
@@ -20,13 +28,13 @@
 - Nach Änderungen Regressionstests, Syntaxprüfung und Secret-Scan ausführen.
 - Cloud-UI bleibt hinter dem Feature-Flag deaktiviert, solange keine ausdrückliche Testaktivierung für den isolierten Branch vorliegt.
 - Android- und Browserprüfungen lokal durchführen, wenn Werkzeuge verfügbar sind. Reale iOS-Ausführung unter Windows ehrlich als `NOT_RUN` dokumentieren, sofern kein Apple-Gerät/Xcode verfügbar ist.
-- Kostenpflichtige Dienste, echtes Finanzmaterial, Änderungen an `CFS-Zockt`, Deployment und automatische Löschung sind ausgeschlossen.
+- Kostenpflichtige Dienste, echtes Finanzmaterial, Änderungen an `CFS-Zockt`, Produktivdeployment/-migration und automatische Löschung sind ausgeschlossen. Das automatische Deployment ausschließlich auf die freigegebene Render-Test-PWA ist erlaubt.
 
 ## Dauerauftrag und Abnahmematrix
 
 - Die Auftraggeberfreigabe gilt dauerhaft für die selbstständige Bearbeitung aller sieben Phasen innerhalb dieser Sicherheitsgrenzen. Nach einem Arbeitspaket dokumentieren, testen und mit unabhängigen Aufgaben fortfahren; nicht auf eine weitere Zwischenfreigabe warten.
 - Die zentrale Abnahmematrix steht in `docs/ABNAHMEMATRIX-7-PHASEN.md`. Ein Status darf nur mit nachvollziehbarem Quellcode-, Test- oder Gerätenachweis gesetzt werden.
-- Geprüfte Commits dürfen auf `integration/complete-haushaltsapp-consolidation` gepusht werden. Force-Push, `main`, Deployment, Produktivmigration, echte Finanzdaten, kostenpflichtige Dienste und automatische Löschung bleiben ausgeschlossen.
+- Geprüfte Commits dürfen auf `integration/complete-haushaltsapp-consolidation` gepusht und nach bestandenen relevanten Gates regulär nach `main` gemergt werden. Der Integrationsbranch darf die bestehende Render-Test-PWA `haushaltsapp-expo-pwa-test` automatisch aktualisieren. Force-Push, Produktivdeployment/-migration, echte Finanzdaten, kostenpflichtige Dienste und automatische Löschung bleiben ausgeschlossen.
 - Historische BLOCKED-/NOT_RUN-Berichte bleiben als Verlauf erhalten; ein aktueller Abschnitt oder die Abnahmematrix hat Vorrang für den gegenwärtigen Status.
 
 ## Isolierter mobiler Cloud-UI-Test
@@ -38,7 +46,7 @@
 ## Verbindliche Design- und UX-Folgephase
 
 - Nach der fachlichen Bearbeitung der sieben Phasen folgt eine eigenständige Design-/UX-Abnahme. Die verbindlichen Regeln stehen in `docs/DESIGN-UX-PHASE.md` und die Bildschirm-/Zustandsliste in `docs/SYNTHETIC-UI-SCREENSHOT-MANIFEST.md`.
-- Bis zu diesem Gate keine umfassende optische Neugestaltung durchführen. Neue Funktionen müssen trotzdem verständlich beschriftet, konsistent gruppiert, tastatur-/touchbedienbar und mit sicheren Fehler- und Bestätigungszuständen versehen sein.
+- Die Auftraggeberfreigabe vom 11.12.2026 erlaubt die direkte, gezielte Überarbeitung der bestehenden App vor und während dieser Abnahme. Keine isolierten Designprototypen statt Produktänderungen. Neue und überarbeitete Funktionen müssen verständlich beschriftet, konsistent gruppiert, tastatur-/touchbedienbar und mit sicheren Fehler- und Bestätigungszuständen versehen sein.
 - Screenshots und UI-Fixtures dürfen ausschließlich synthetische Daten enthalten. Keine echten Finanzdaten, Dokumente, Recovery-Schlüssel oder Secrets in Aufnahmen, Fixtures, Logs oder Git.
 - Browser- und Android-Screenshotnachweise werden mit Plattform, Zustand, Fixture-Version und Commit dokumentiert. iOS unter Windows bleibt ohne Apple-Toolchain `NOT_RUN`.
 
@@ -87,7 +95,7 @@
 - Variante A bleibt die bevorzugte Basis; B ist für Desktop/Statistiken und C für schnelle alltägliche Aktionen vorbereitet. Die bestehende App wurde nicht umfassend optisch umgebaut.
 - Der vollständige Zwei-AVD-Lauf für konkurrierende UI-Änderungen, Rechteentzug und Haushaltstrennung bleibt **BLOCKED/NOT_RUN**. Stabile IDs und isolierte Szenarien sind ein technischer Fortschritt, aber kein Ersatz für den fehlenden Gerätebeweis. iOS, reale Geräte und echte deutsche Audio-Transkription bleiben `NOT_RUN`.
 
-- Der dauerhafte Generalauftrag gilt innerhalb der dokumentierten Sicherheitsgrenzen ohne erneute Zwischenfreigabe. Geprüfte lokale Stände dürfen auf den freigegebenen Entwicklungsbranch gepusht werden; `main`, Deployment und produktive Aktivierung bleiben ausgeschlossen.
+- Aktive Freigabe: geprüfte Stände dürfen nach den relevanten Qualitäts- und Sicherheitsgates regulär über Pull Request nach `main` gemergt werden; Pushes auf den Integrationsbranch und das automatische Deployment der bestehenden Render-Test-PWA sind erlaubt. Produktivaktivierung, Produktivmigration, Force-Push, Datenlöschung und zusätzliche Kosten bleiben ausgeschlossen.
 - Der zentrale reproduzierbare Zwei-Nutzer-Nachweis ist `node scripts/run-two-user-isolated-test.cjs`. Er verwendet eine In-Memory-Datenbank und keine Cloud-Zugangsdaten. `scripts/two-user-practical-test.cjs` verweigert einen nicht isolierten Aufruf ohne explizite `TWO_USER_TEST_BASE_URL`.
 - Plan-/Ist-Abgleich und UX-Vorbereitung gelten nur mit den Nachweisen aus `docs/ABNAHMEMATRIX-7-PHASEN.md` als bewertet. Nicht durchgeführte Plattform- oder Hardwaretests werden nicht als abgeschlossen markiert.
 -
@@ -122,7 +130,7 @@
 - Die echte App verwendet die monatsbezogene Plan-/Ist-Zusammenfassung; Kontostand, verfügbares Kontogeld, offene fällige Zahlungen, geplante Rücklagen und Monatsüberschuss bleiben getrennte Kennzahlen.
 - `household_module_preferences` trennt Sichtbarkeit und Reihenfolge per `user_key`; SQLite-Integration prüft zwei unabhängige Benutzerprofile sowie Reset und Legacy-Migration.
 - `emulator-5554` und `emulator-5556` sind als `device` verbunden und zeigen die echte App. Der zweite AVD wurde durch nichtdestruktives Warten, `adb reverse` und App-Neustart wieder nutzbar gemacht; vorhandene Daten wurden nicht gelöscht. Der vollständige sichtbare Zwei-AVD-Lauf der offenen Sequenzen bleibt **NOT_RUN**.
-- Der aktuelle echte Android-Nachweis ist `docs/ui-screenshots/product-app-android-multimonth-finance.png`. iOS/Apple-Toolchain bleibt unter Windows **NOT_RUN**; Cloud-Default, Deployment und `main` bleiben ausgeschlossen.
+- Der aktuelle echte Android-Nachweis ist `docs/ui-screenshots/product-app-android-multimonth-finance.png`. iOS/Apple-Toolchain bleibt unter Windows **NOT_RUN**; Cloud-Default und produktives Deployment bleiben ausgeschlossen. Die freigegebene Render-Test-PWA darf nach erfolgreichen Gates aktualisiert werden.
 
 ## Aktueller autonomer Arbeitsstand 30.11.2026 – Finanzlogik und echte App-Abnahme
 

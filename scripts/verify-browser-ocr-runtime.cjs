@@ -242,6 +242,7 @@ function safeFile(urlPath) {
     await categoryName.fill('SYNTHETIC_CHILD');
     await page.getByRole('button', { name: 'Kategorie hinzufügen' }).click();
     await page.getByRole('button', { name: 'Aufklappen: SYNTHETIC_PARENT' }).click();
+    await page.getByRole('button', { name: 'Aktionen: SYNTHETIC_CHILD' }).click();
     await page.getByRole('button', { name: 'Archivieren: SYNTHETIC_CHILD' }).waitFor({ timeout: 10000 });
     await page.getByRole('button', { name: 'Archivieren: SYNTHETIC_CHILD' }).click();
     await page.getByRole('button', { name: 'Reaktivieren: SYNTHETIC_CHILD' }).waitFor({ timeout: 10000 });

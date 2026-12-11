@@ -41,6 +41,13 @@ export function prepareReceiptOcrDraft(text,{householdId,source='photo'}={}){
  if(!merchant&&bookedOn===null&&amountCents===null)return reject('no_recognized_fields',{missingFields,warnings});
  return Object.freeze({ok:true,kind:'receipt_ocr_draft',householdId,source,merchant,bookedOn,amountCents,reason:amountReason||dateReason||null,missingFields,warnings,requiresConfirmation:true,readOnly:true});
 }
+export function guardReceiptOcrDraftTotalConfidence(draft,confidence,{minimum=90}={}){
+ if(!draft||draft.ok!==true||draft.kind!=='receipt_ocr_draft'||!Number.isFinite(minimum)||minimum<0||minimum>100)return draft;
+ if(!Number.isFinite(confidence)||confidence>=minimum||draft.amountCents===null)return Object.freeze({...draft,ocrTotalConfidence:Number.isFinite(confidence)?Math.round(confidence):null});
+ const missingFields=[...new Set([...(draft.missingFields||[]),'amount'])];
+ const warnings=[...(draft.warnings||[]),'Endbetrag unsicher erkannt. Bitte den Betrag manuell eingeben.'];
+ return Object.freeze({...draft,amountCents:null,reason:'low_confidence_total',missingFields:Object.freeze(missingFields),warnings:Object.freeze(warnings),ocrTotalConfidence:Math.round(confidence)});
+}
 export function confirmReceiptOcrDraft(draft,{confirmed=false,currentHouseholdId}={}){
  const deny=reason=>Object.freeze({ok:false,reason});
  if(confirmed!==true)return deny('confirmation_required');

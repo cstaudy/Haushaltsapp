@@ -1,5 +1,9 @@
 # Verbindliche Design- und UX-Folgephase
 
+## Aktuelle Arbeitsfreigabe 11.12.2026
+
+Die Auftraggeberfreigabe erlaubt die direkte Überarbeitung der bestehenden App und aktuelle Vorher-/Nachher-Nachweise. Die ältere Startbedingung, die umfassende Verbesserungen bis zum Design-Gate aufschiebt, ist damit aufgehoben. Keine isolierten Prototypen anstelle der echten App. Historische Nachweise darunter behalten ihren damaligen Umfang; tatsächliche Plattform- und Geräteprüfungen müssen weiterhin praktisch erfolgen und dürfen nicht aus Browser-Simulationen abgeleitet werden.
+
 Stand: 28.11.2026
 
 Diese Phase beginnt erst nach der fachlichen Fertigstellung der sieben Produktphasen. Sie ist als eigener Abnahmeschritt im Masterplan verankert und darf nicht durch eine pauschale visuelle Neugestaltung vorgezogen werden.
@@ -54,7 +58,7 @@ Die Aufnahmen sind ein Vorbereitungsgate, keine pauschale Abnahme aller Produkta
 
 Die Auftraggeberfreigabe für die kombinierte Richtung A+B+C liegt vor. Die Übertragung in die echte App ist deshalb freigegeben und wurde mit dem gemeinsamen Tokenmodul `mobile/src/designSystem.mjs` sowie der fünfteiligen Hauptnavigation begonnen. Die Regeln dieses Dokuments bleiben für alle weiteren Panels verbindlich: synthetische Fixtures, klare Bestätigungen, verständliche Fehler, Touch-Ziele, Kontrast, Privat-/Gemeinsam-Kennzeichnung und ehrliche NOT_RUN-/BLOCKED-Dokumentation.
 
-Die Designvorschau bleibt Referenz und wird nicht als Produktnachweis gezählt. Neue Produkt-Screenshots werden erst nach einem erfolgreichen Browser-/Android-Realbedienungslauf in die Galerie aufgenommen.
+Die Designvorschau bleibt Referenz und wird nicht als Produktnachweis gezählt. Neue Produkt-Screenshots werden nach einem erfolgreichen Browser-/Android-Realbedienungslauf in die Galerie aufgenommen.
 
 ## Aktueller UX-Nachweis 02.12.2026
 

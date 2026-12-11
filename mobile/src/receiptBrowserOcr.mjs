@@ -1,5 +1,5 @@
 import { createWorker } from 'tesseract.js';
-import { prepareReceiptOcrDraft } from './receiptOcrDraft.mjs';
+import { guardReceiptOcrDraftTotalConfidence, prepareReceiptOcrDraft } from './receiptOcrDraft.mjs';
 import { recognizeScannedReceiptPages } from './receiptPdfScan.mjs';
 
 const OCR_ROOT = new URL('./ocr/', window.location.href).href;
@@ -65,13 +65,16 @@ async function recognizeImageSource(image, { householdId, onProgress = () => {},
   const task = imageRecognitionQueue.then(async () => {
     try {
       const worker = await getSharedImageWorker(onProgress);
-      const result = await worker.recognize(image, { rotateAuto: true });
+      const result = await worker.recognize(image, { rotateAuto: true }, { blocks: true });
       const text = result?.data?.text || '';
       if (!text.trim() || (result?.data?.confidence != null && result.data.confidence < 15)) {
         throw new Error('Das Foto ist zu undeutlich. Bitte neu und gut beleuchtet fotografieren oder die Angaben manuell erfassen.');
       }
       const draft = prepareReceiptOcrDraft(text, { householdId, source });
-      return Object.freeze({ ...draft, warnings: Object.freeze([...(draft.warnings || []), ...extraWarnings]), ocrConfidence: Number.isFinite(result?.data?.confidence) ? Math.round(result.data.confidence) : null });
+      const totalLines = (Array.isArray(result?.data?.blocks) ? result.data.blocks : []).flatMap(block => Array.isArray(block?.paragraphs) ? block.paragraphs : []).flatMap(paragraph => Array.isArray(paragraph?.lines) ? paragraph.lines : []).filter(line => /\b(?:zu\s+zahlen|zahlbetrag|zahl\s*betrag|endbetrag|gesamt(?:betrag|summe)?|summe|total|rechnungsbetrag|betrag)\b/i.test(String(line?.text || '')) && Number.isFinite(line?.confidence));
+      const ocrTotalConfidence = totalLines.length ? Math.round(Math.min(...totalLines.map(line => line.confidence))) : null;
+      const guardedDraft = guardReceiptOcrDraftTotalConfidence(draft, ocrTotalConfidence);
+      return Object.freeze({ ...guardedDraft, warnings: Object.freeze([...(guardedDraft.warnings || []), ...extraWarnings]), ocrConfidence: Number.isFinite(result?.data?.confidence) ? Math.round(result.data.confidence) : null });
     } catch (error) {
       if (error instanceof Error && /undeutlich/.test(error.message)) throw error;
       throw new Error('Lokale Texterkennung konnte nicht abgeschlossen werden. Bitte erneut fotografieren oder manuell erfassen.');
