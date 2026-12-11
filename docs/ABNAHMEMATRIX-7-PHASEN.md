@@ -1,5 +1,11 @@
 # Abnahmematrix der sieben Entwicklungsphasen
 
+## Aktueller Integrations-/Hostingnachtrag 11.12.2026
+
+- Arbeitscommit `4cc0dd415aa1c729a809e58680fcf1e46da53d1b` ist auf `integration/complete-haushaltsapp-consolidation`; PR #65 nach `main` offen. Lokale Gesamtregression 1151/1151 PASS, Expo-Webexport und PWA-Aufbereitung PASS.
+- Bestehende Render-Test-PWA hat den Commit automatisch mit Deploy `dep-dce2a73bc2fs73f47e8g` auf **live** gesetzt. Kein Produktionsdienst und keine Produktionsmigration. Separater HTTP-Smoke vom Entwicklungsrechner blockiert: lokaler Proxy `127.0.0.1:9` verweigert Verbindung.
+- GitHub Actions: drei betroffene Workflows bleiben `failure`, nach Retry weiterhin ohne ausgeführte Schritte und ohne abrufbare Logs (`404 BlobNotFound`). Damit kein CI-PASS; diese Läufe wurden nicht als Anwendungstest gewertet. Normaler PR-Merge bleibt bis zu ausführbaren CI-Gates offen.
+
 ## Fortschrittsnachtrag 11.12.2026 – konkrete Fortsetzung ab 151a795
 
 - **Phase 1 – Persistenz/Safari:** Test-only IndexedDB/SQLite-Adapter besteht in Playwright WebKit und Chromium: Transaktionsrollback, SQLite-Integrität, Prüfsummen/Korruptionserkennung, Migration und Quellbackup, Fehlerfall ohne Zieländerung, Offline, Neustart und konkurrierende Tabs. WebKit besitzt OPFS, aber kein `createSyncAccessHandle`; App-Expo-SQLite bleibt unverändert. Kein sicherer Export/Import vorhandener Expo-OPFS-Daten belegt. Integration, Safari-Fix und echtes iPhone **OFFEN/NOT_RUN**.
