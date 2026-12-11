@@ -1900,3 +1900,11 @@ APK v10 bleibt durch die `Restricted`-PowerShell-Ausführungsrichtlinie blockier
 - **Safari-Nachweis:** Der lokale Playwright-WebKit-Port wirft fuer das aktuelle `createSyncAccessHandle` `NotSupportedError: Backend does not support this operation`. Das belegt nur diesen Testport; echtes iPhone-Safari bleibt **NOT_RUN**.
 - **Abhaengigkeitsbefunde:** Lokaler Baum: `react-native-svg` 15.16.0 -> `css-select` 5.2.2 -> `css-what` 6.2.2. App-Quellen importieren nur statische `Svg`/`Path`/`Circle`/`Rect`-Icons; `SvgXml`/`SvgCss`/dynamische XML-Eingaben werden nicht verwendet. Das senkt die beobachtete Angriffsoberflaeche, hebt die drei moderaten Advisory-Befunde aber nicht auf. `npm audit` wurde bei nicht erreichbarer Registry nicht wiederholt; kein inkompatibles Override gesetzt.
 - **Quellen:** [Expo SDK 58 SQLite](https://docs.expo.dev/versions/v58.0.0/sdk/sqlite/), [wa-sqlite-Beispiele und VFS-Eigenschaften](https://github.com/rhashimoto/wa-sqlite/blob/master/src/examples/README.md).
+
+## Uebergabe 11.12.2026 - OCR-Sicherheitsregel
+
+- Drei bekannte synthetische Schatten-/Schriftfehler wurden im echten PWA-Bildimport reproduziert: erkannte Summenzeilen-Konfidenz 86-87 %, aber falsche fuehrende Ziffern. Ein sauberes Kontrollbild hatte 96 %.
+- Die Web-OCR fordert jetzt Tesseract-Zeilenbloecke an und setzt Summen unter 90 % Konfidenz im Entwurf auf leer. Der Nutzer bekommt eine klare manuelle Eingabeaufforderung; erkannte Haendler-/Datumswerte bleiben editierbar und es gibt keine automatische Buchung.
+- Gezielter Nachweis: 4 synthetische Bildbelege, Haendler/Datum 4/4, 3 unsichere Summen leer, 1 sauberer Betrag vorausgefuellt, 0 falsche Betraege vorausgefuellt. `docs/ui-screenshots/receipt-ocr-image-diagnostic-2026-12-11.json`; Schutz-/Parser-Tests 14/14 PASS.
+- Aktuelle Regression 1150/1150 PASS; tatsaechlicher PWA-Foto-/Text-PDF-/Scan-PDF-Ablauf in Chromium PASS (OCR 1.357 ms, 24,5 MB Heap, keine externen Requests/Browserfehler); PWA-Build `f725e84af893bf51`; Secret-Pattern-Scan 0 Treffer.
+- Die aktualisierte 100er-Pruefung wurde wegen der Laufzeit des zusaetzlichen OCR-Blockexports unterbrochen und ist NOT_RUN. Der letzte vollstaendige Benchmark bleibt 100 Belege mit Haendler 100/100, Datum 100/100 und Betrag 97/100. Native Kamera und echtes iPhone bleiben NOT_RUN.

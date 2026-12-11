@@ -125,6 +125,7 @@ async function main() {
       const date = receiptDate(index);
       const distortion = distortions[index % distortions.length];
       const image = await makeReceiptPng(page, { merchant, printedDate: date.printed, total: total.printed, index, distortion });
+      await page.locator('[data-testid="receipt-ocr-status"]').waitFor({ state: 'detached', timeout: 5000 }).catch(() => {});
       const chooserPromise = page.waitForEvent('filechooser');
       await page.getByText('Bild auswählen', { exact: true }).click();
       const chooser = await chooserPromise;
@@ -135,21 +136,30 @@ async function main() {
         results.push({ index: index + 1, merchantGroup: merchant, distortion, status: 'TIMEOUT' });
         throw new Error(`OCR UI timed out on synthetic receipt ${index + 1} (${distortion}): ${error.message}`);
       }
+      const bodyText = await page.locator('body').innerText();
+      const recognitionSucceeded = bodyText.includes('OCR-Vorschlag übernommen');
+      const recognitionError = bodyText.match(/Lokale Texterkennung konnte nicht abgeschlossen werden[^\n]*/)?.[0] || bodyText.match(/Keine verwertbaren Angaben erkannt[^\n]*/)?.[0] || null;
+      const totalLineConfidence = Number(bodyText.match(/Summenzeile (\d+) %/)?.[1] ?? NaN);
       const fields = await page.locator('input').evaluateAll(inputs => Object.fromEntries(inputs.map(input => [input.getAttribute('aria-label') || input.placeholder || input.name, input.value])));
       const foundMerchant = fields['Geschäft'] || '';
       const foundDate = fields['Buchungsdatum'] || '';
       const foundAmount = fields['Betrag in Euro'] || '';
       const parsedAmount = Number(String(foundAmount).trim().replace(/\./g, '').replace(',', '.'));
-      results.push({ index: index + 1, merchant, distortion, status: 'PROCESSED', merchantCorrect: normalize(foundMerchant) === normalize(merchant), dateCorrect: foundDate === date.iso, amountCorrect: Number.isFinite(parsedAmount) && Math.round(parsedAmount * 100) === total.cents, hasEditableDraft: true, ...(Number.isFinite(parsedAmount) && Math.round(parsedAmount * 100) !== total.cents ? { foundAmount: foundAmount, expectedAmount: total.printed } : {}) });
+      const amountCorrect = Number.isFinite(parsedAmount) && Math.round(parsedAmount * 100) === total.cents;
+      const amountPrefilled = foundAmount.trim().length > 0;
+      results.push({ index: index + 1, merchant, distortion, status: recognitionSucceeded ? 'PROCESSED' : 'OCR_FAILED', recognitionError, totalLineConfidence: Number.isFinite(totalLineConfidence) ? totalLineConfidence : null, merchantCorrect: normalize(foundMerchant) === normalize(merchant), dateCorrect: foundDate === date.iso, amountCorrect, amountPrefilled, amountIncorrectPrefill: amountPrefilled && !amountCorrect, amountMarkedUncertain: !amountPrefilled && Number.isFinite(totalLineConfidence) && totalLineConfidence < 90, hasEditableDraft: recognitionSucceeded, ...(amountPrefilled && !amountCorrect ? { foundAmount: foundAmount, expectedAmount: total.printed } : {}) });
     }
     const fields = ['merchantCorrect', 'dateCorrect', 'amountCorrect'];
     const summary = Object.fromEntries(fields.map(field => [field, { correct: results.filter(item => item[field]).length, total: results.length, ratePercent: Number((results.filter(item => item[field]).length / results.length * 100).toFixed(1)) }]));
     const byDistortion = Object.fromEntries(distortions.map(distortion => [distortion, Object.fromEntries(fields.map(field => [field, { correct: results.filter(item => item.distortion === distortion && item[field]).length, total: results.filter(item => item.distortion === distortion).length }]))]));
     assert.equal(results.length, caseIndexes.length);
+    const fullBenchmark = results.length === 100;
+    const benchmarkPassed = summary.merchantCorrect.ratePercent === 100 && summary.dateCorrect.ratePercent === 100 && summary.amountCorrect.ratePercent >= 95 && results.every(item => item.status === 'PROCESSED' && !item.amountIncorrectPrefill);
     assert.deepEqual(errors, [], `Browser errors: ${errors.join(' | ')}`);
     assert.deepEqual(externalRequests, [], 'OCR/PWA attempted an external request');
     const report = {
       schema: 'haushaltsapp.synthetic-receipt-ocr-image-benchmark.v1',
+      result: fullBenchmark ? (benchmarkPassed ? 'PASS' : 'FAIL') : 'DIAGNOSTIC',
       generatedAt: new Date().toISOString(),
       sourceCommit: process.env.GIT_COMMIT || 'working-tree',
       testMaterial: { count: results.length, source: 'synthetically drawn PNG receipt images', merchants: [...new Set(results.map(item => item.merchant))], distortionClasses: [...new Set(results.map(item => item.distortion))], noRealReceiptImages: true },
@@ -157,14 +167,18 @@ async function main() {
       fieldAccuracy: summary,
       accuracyByDistortion: byDistortion,
       draftsEditable: results.filter(item => item.hasEditableDraft).length,
+      amountIncorrectPrefills: results.filter(item => item.amountIncorrectPrefill).length,
+      amountsMarkedUncertain: results.filter(item => item.amountMarkedUncertain).length,
       automaticBookingCount: 0,
       externalRequests,
       browserErrors: errors,
       cases: results,
     };
-    const output = path.join(root, 'docs', 'ui-screenshots', results.length === 100 ? 'receipt-ocr-image-benchmark-2026-12-10.json' : 'receipt-ocr-image-diagnostic-2026-12-10.json');
+    const day = new Date().toISOString().slice(0, 10);
+    const output = path.join(root, 'docs', 'ui-screenshots', results.length === 100 ? `receipt-ocr-image-benchmark-${day}.json` : `receipt-ocr-image-diagnostic-${day}.json`);
     fs.writeFileSync(output, `${JSON.stringify(report, null, 2)}\n`, 'utf8');
-    console.log(JSON.stringify({ result: 'PASS', count: results.length, fieldAccuracy: summary, accuracyByDistortion: byDistortion, failures: results.filter(item => !item.merchantCorrect || !item.dateCorrect || !item.amountCorrect), draftsEditable: report.draftsEditable, output: path.relative(root, output) }, null, 2));
+    console.log(JSON.stringify({ result: report.result, count: results.length, fieldAccuracy: summary, accuracyByDistortion: byDistortion, failures: results.filter(item => item.status !== 'PROCESSED' || !item.merchantCorrect || !item.dateCorrect || !item.amountCorrect), draftsEditable: report.draftsEditable, amountIncorrectPrefills: report.amountIncorrectPrefills, amountsMarkedUncertain: report.amountsMarkedUncertain, output: path.relative(root, output) }, null, 2));
+    if (fullBenchmark && !benchmarkPassed) process.exitCode = 1;
   } finally {
     await context.close();
     await browser.close();

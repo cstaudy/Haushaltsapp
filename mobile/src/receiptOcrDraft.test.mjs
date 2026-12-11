@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {prepareReceiptOcrDraft as parse,confirmReceiptOcrDraft as confirm} from './receiptOcrDraft.mjs';
+import {prepareReceiptOcrDraft as parse,confirmReceiptOcrDraft as confirm,guardReceiptOcrDraftTotalConfidence as guardConfidence} from './receiptOcrDraft.mjs';
 const text='TESTMARKT\n12.11.2026\nBrot 4,90 EUR\nObst 20,00 EUR\nGesamt 24,90 EUR';
 const opts={householdId:1,source:'photo'};
 test('extracts synthetic merchant, date and final total without booking',()=>{
@@ -89,4 +89,23 @@ test('accepts explicit whole-euro totals and Austrian grouped whole-euro totals'
 test('does not select subtotal, VAT, deposit, discount or change as final total',()=>{
  const draft=parse('HOFER\n30.11.2026\nZwischensumme 50,00\nRabatt 5,00\nPfand 0,25\nUSt 8,29\nZu zahlen 45,25\nGegeben 50,00\nRückgeld 4,75',opts);
  assert.equal(draft.amountCents,4525);
+});
+
+test('requires manual entry when the OCR confidence of a parsed total is low',()=>{
+ const draft=guardConfidence(parse(text,opts),87);
+ assert.equal(draft.amountCents,null);
+ assert.equal(draft.reason,'low_confidence_total');
+ assert.equal(draft.ocrTotalConfidence,87);
+ assert.ok(draft.missingFields.includes('amount'));
+ assert.match(draft.warnings.join(' '),/manuell eingeben/);
+ assert.equal(confirm(draft,{confirmed:true,currentHouseholdId:1}).amountCents,null);
+});
+
+test('keeps a high confidence total editable and leaves missing confidence explicitly unknown',()=>{
+ const high=guardConfidence(parse(text,opts),96);
+ const unknown=guardConfidence(parse(text,opts),null);
+ assert.equal(high.amountCents,2490);
+ assert.equal(high.ocrTotalConfidence,96);
+ assert.equal(unknown.amountCents,2490);
+ assert.equal(unknown.ocrTotalConfidence,null);
 });
