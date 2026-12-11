@@ -177,13 +177,13 @@ test('snapshot carries the authenticated encrypted-payload queue separately from
   const source = sourceDb(null);
   source.tables.booking_operation_keys = [{ household_id: 7, operation_type: 'entry', operation_key: 'operation-1', payload_signature: 'synthetic-signature', result_id: 11 }];
   const bundle = { version: 1, owner: 'user-a', entries: [{ id: '00000000-0000-4000-8000-000000000001', kind: 'personal', householdId: null, createdAt: '2026-12-11T09:00:00.000Z', payload: { request_id: '00000000-0000-4000-8000-000000000001', amount_cents: -1234, booked_on: '2026-12-11', merchant: 'Synthetikmarkt', category: 'Lebensmittel' } }], conflicts: [] };
-  const store = { async export(owner) { assert.equal(owner, 'user-a'); return bundle; }, async preview(owner, value) { assert.equal(owner, 'user-a'); assert.equal(value.entries.length, 1); return { entries: 1, conflicts: 0 }; }, async merge(owner, value) { assert.equal(owner, 'user-a'); assert.equal(value.entries.length, 1); return { added: 1, alreadyPresent: 0, conflicts: 0 }; } };
+  const store = { async export(owner) { assert.equal(owner, 'user-a'); return bundle; }, async preview(owner, value) { assert.equal(owner, 'user-a'); assert.equal(value.entries.length, 1); return { entries: 1, conflicts: 0 }; }, async beginRestore(owner, restoreId) { assert.equal(owner, 'user-a'); assert.equal(restoreId, 'restore-1'); return { blocked: true }; }, async merge(owner, value) { assert.equal(owner, 'user-a'); assert.equal(value.entries.length, 1); return { added: 1, alreadyPresent: 0, conflicts: 0 }; }, async completeRestore(owner, restoreId) { assert.equal(owner, 'user-a'); assert.equal(restoreId, 'restore-1'); return { released: true }; } };
   const snapshot = await createLocalCloudSnapshotAdapter({ db: source, householdId: 7, owner: 'user-a', pendingSyncStore: store }).create();
   assert.deepEqual(snapshot.outbox, source.tables.booking_operation_keys);
   assert.deepEqual(snapshot.pendingSync, bundle);
   const restore = createLocalCloudRestoreAdapter({ db: restoreDb(), householdId: 7, owner: 'user-a', pendingSyncStore: store });
   assert.deepEqual((await restore.preview(snapshot)).counts.pendingSync, 1);
-  const result = await restore.apply(snapshot, { explicitConfirmation: true });
+  const result = await restore.apply(snapshot, { explicitConfirmation: true, restoreId: 'restore-1' });
   assert.deepEqual(result.pendingSync, { added: 1, alreadyPresent: 0, conflicts: 0 });
 });
 
@@ -204,13 +204,16 @@ test('retry after household-table restore interruption keeps imported queue IDs 
   const source = sourceDb(null);
   const snapshot = await createLocalCloudSnapshotAdapter({ db: source, householdId: 7, owner: 'user-retry', pendingSyncStore: { export: async () => bundle } }).create();
   const imported = new Map();
-  const pendingSyncStore = { preview: async () => ({ entries: 1, conflicts: 0 }), async merge(owner, value) { assert.equal(owner, 'user-retry'); let added = 0; for (const item of value.entries) if (!imported.has(item.id)) { imported.set(item.id, item); added += 1; } return { added, alreadyPresent: value.entries.length - added, conflicts: 0 }; } };
+  let blockedByRestore = false;
+  const pendingSyncStore = { preview: async () => ({ entries: 1, conflicts: 0 }), async beginRestore(owner, restoreId) { assert.equal(owner, 'user-retry'); blockedByRestore = true; return { blocked: true }; }, async merge(owner, value) { assert.equal(owner, 'user-retry'); let added = 0; for (const item of value.entries) if (!imported.has(item.id)) { imported.set(item.id, item); added += 1; } return { added, alreadyPresent: value.entries.length - added, conflicts: 0 }; }, async completeRestore(owner, restoreId) { assert.equal(owner, 'user-retry'); blockedByRestore = false; return { released: true }; } };
   const failedDb = { async execAsync() {}, async getAllAsync() { return []; }, async getFirstAsync() { return null; }, async withExclusiveTransactionAsync() { throw new Error('synthetic household restore interruption'); } };
   const failedRestore = createLocalCloudRestoreAdapter({ db: failedDb, householdId: 7, owner: 'user-retry', pendingSyncStore });
-  await assert.rejects(failedRestore.apply(snapshot, { explicitConfirmation: true }), /synthetic household restore interruption/);
+  await assert.rejects(failedRestore.apply(snapshot, { explicitConfirmation: true, restoreId: 'backup-retry' }), /synthetic household restore interruption/);
   assert.equal(imported.size, 1);
+  assert.equal(blockedByRestore, true, 'sync stays held while the household restore is incomplete');
   const retryRestore = createLocalCloudRestoreAdapter({ db: restoreDb(), householdId: 7, owner: 'user-retry', pendingSyncStore });
-  const result = await retryRestore.apply(snapshot, { explicitConfirmation: true });
+  const result = await retryRestore.apply(snapshot, { explicitConfirmation: true, restoreId: 'backup-retry' });
   assert.equal(result.pendingSync.added, 0);
   assert.equal(imported.size, 1);
+  assert.equal(blockedByRestore, false, 'sync is released only after the household transaction succeeds');
 });

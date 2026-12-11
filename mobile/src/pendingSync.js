@@ -120,6 +120,7 @@ async function db(){
   await d.execAsync('CREATE TABLE IF NOT EXISTS pending(id TEXT PRIMARY KEY, owner TEXT NOT NULL, kind TEXT NOT NULL, household_id TEXT, payload TEXT NOT NULL, created_at TEXT NOT NULL)');
   await d.execAsync('CREATE TABLE IF NOT EXISTS pending_conflicts(request_id TEXT PRIMARY KEY, owner TEXT NOT NULL, kind TEXT NOT NULL)');
   await d.execAsync('CREATE TABLE IF NOT EXISTS pending_backup_stage(request_id TEXT PRIMARY KEY, owner TEXT NOT NULL, kind TEXT NOT NULL, household_id TEXT, created_at TEXT NOT NULL, payload_key TEXT NOT NULL, conflict_kind TEXT)');
+  await d.execAsync('CREATE TABLE IF NOT EXISTS pending_restore_gate(owner TEXT PRIMARY KEY, restore_id TEXT NOT NULL, created_at TEXT NOT NULL)');
   return d;
  }).catch(e=>{connection=null;throw e})}
  return connection;
@@ -182,6 +183,7 @@ export async function replacePending(owner,oldId,kind,householdId,payload){
  if(activeSyncs.has(owner)||activeReplacements.has(owner))throw new Error('Synchronisierung oder Bearbeitung läuft. Bitte danach erneut versuchen.');
  activeReplacements.add(owner);
  try{
+ if(await pendingRestoreGateUnlocked(owner))throw restoreInProgressError();
  await recoverStagedUnlocked(owner);
  await recoverPendingBackupUnlocked(owner);
  const d=await db();
@@ -249,10 +251,39 @@ async function recoverPendingBackupUnlocked(owner){
  }
  return stages.length;
 }
+async function pendingRestoreGateUnlocked(owner){const d=await db();return d.getFirstAsync('SELECT owner,restore_id,created_at FROM pending_restore_gate WHERE owner=?',owner)}
+function restoreInProgressError(){const error=new Error('Synchronisierung ist während der Haushaltswiederherstellung angehalten');error.status=409;error.kind='restore';return error}
+export async function beginPendingRestore(owner,restoreId){
+ if(typeof owner!=='string'||!owner||typeof restoreId!=='string'||!/^[A-Za-z0-9._:-]{1,256}$/.test(restoreId))throw new Error('Wiederherstellungskennung ungültig');
+ await waitForOwner(owner);activeReplacements.add(owner);
+ try{
+  await recoverStagedUnlocked(owner);await recoverPendingBackupUnlocked(owner);
+  const d=await db();
+  await d.withTransactionAsync(async()=>{
+   const existing=await d.getFirstAsync('SELECT restore_id FROM pending_restore_gate WHERE owner=?',owner);
+   if(existing&&existing.restore_id!==restoreId)throw new Error('Andere Haushaltswiederherstellung hält die Synchronisierung an');
+   if(!existing)await d.runAsync('INSERT INTO pending_restore_gate(owner,restore_id,created_at) VALUES(?,?,?)',owner,restoreId,new Date().toISOString());
+  });
+  return {blocked:true,restoreId};
+ }finally{activeReplacements.delete(owner);notifyOwnerIdle(owner)}
+}
+export async function completePendingRestore(owner,restoreId){
+ if(typeof owner!=='string'||!owner||typeof restoreId!=='string'||!restoreId)throw new Error('Wiederherstellungskennung ungültig');
+ await waitForOwner(owner);activeReplacements.add(owner);
+ try{
+  const d=await db(),gate=await pendingRestoreGateUnlocked(owner);
+  if(!gate)return {released:false};
+  if(gate.restore_id!==restoreId)throw new Error('Andere Haushaltswiederherstellung hält die Synchronisierung an');
+  await d.withTransactionAsync(async()=>{await d.runAsync('DELETE FROM pending_restore_gate WHERE owner=? AND restore_id=?',owner,restoreId)});
+  return {released:true};
+ }finally{activeReplacements.delete(owner);notifyOwnerIdle(owner)}
+}
+export async function hasPendingRestoreGate(owner){return Boolean(await pendingRestoreGateUnlocked(owner))}
 export async function exportPendingBackup(owner){
  if(typeof owner!=='string'||!owner)throw new Error('Kontoinhaber für Offline-Sicherung fehlt');
  await waitForOwner(owner);activeReplacements.add(owner);
  try{
+  if(await pendingRestoreGateUnlocked(owner))throw restoreInProgressError();
   await recoverStagedUnlocked(owner);await recoverPendingBackupUnlocked(owner);
   const pending=await listPendingUnlocked(owner);
   const entries=pending.map(item=>({id:item.id,kind:item.kind,householdId:item.household_id??null,createdAt:item.created_at,payload:validateBackupPayload(item,item.payload)}));
@@ -314,6 +345,7 @@ export async function discardPending(owner,id){
  if(activeSyncs.has(owner)||activeReplacements.has(owner))throw new Error('Synchronisierung oder Bearbeitung läuft. Bitte danach erneut versuchen.');
  activeReplacements.add(owner);
  try{
+  if(await pendingRestoreGateUnlocked(owner))throw restoreInProgressError();
   await recoverStagedUnlocked(owner);await recoverPendingBackupUnlocked(owner);
   const d=await db();
   const existing=await d.getFirstAsync('SELECT id FROM pending WHERE id=? AND owner=?',id,owner);
@@ -328,6 +360,7 @@ export async function syncPending(owner,api){
  const task=(async()=>{
   // Receipt recovery and replay share the same owner lock; neither can race a manual discard.
   try{await reconcileReceiptsUnlocked(owner,api)}catch(error){
+   if(error?.kind==='restore')return {sent:0,remaining:await countPendingUnlocked(owner),conflicts:await listSyncConflictsUnlocked(owner),error:{status:409,message:error.message,kind:'restore',request_id:null}};
    // A failed receipt check means we cannot safely decide which requests to replay.
    // Keep every remaining request intact and return a visible, structured failure.
    const remaining=await countPendingUnlocked(owner);
@@ -379,6 +412,7 @@ export async function reconcilePending(owner,personalEntries,householdEntriesByI
  if(activeSyncs.has(owner)||activeReplacements.has(owner))throw new Error('Synchronisierung oder Bearbeitung läuft. Bitte danach erneut versuchen.');
  activeReplacements.add(owner);
  try{
+ if(await pendingRestoreGateUnlocked(owner))throw restoreInProgressError();
  // Only acknowledge server entries carrying the same request_id.
  // Never infer a match from amount/date/merchant; those can legitimately repeat.
  await recoverStagedUnlocked(owner);await recoverPendingBackupUnlocked(owner);
@@ -394,10 +428,11 @@ export async function reconcilePending(owner,personalEntries,householdEntriesByI
   }
  }
  return acknowledged;
- }finally{activeReplacements.delete(owner)}
+ }finally{activeReplacements.delete(owner);notifyOwnerIdle(owner)}
 }
 
 async function reconcileReceiptsUnlocked(owner,api){
+ if(await pendingRestoreGateUnlocked(owner))throw restoreInProgressError();
  await recoverStagedUnlocked(owner);
  await recoverPendingBackupUnlocked(owner);
  // Recover committed writes whose HTTP response was lost (including PATCH and DELETE).
