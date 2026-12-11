@@ -1991,3 +1991,8 @@ APK v10 bleibt durch die `Restricted`-PowerShell-Ausführungsrichtlinie blockier
 - **Grenze:** Der aktuelle Expo-SQLite-Webstart benötigt im installierten WebKit-OPFS-Worker `createSyncAccessHandle`; dieser Aufruf scheitert im Playwright-WebKit-Port, bevor eine alte Expo-Verbindung ihre Bytes serialisieren kann. Der Migrationsbaustein kann deshalb den echten bestehenden Safari-OPFS-Bestand noch nicht übernehmen. Es wurde kein automatischer Wechsel, keine Bestandsöffnung, keine Datenbankmigration und keine echte iPhone-Safari-Abnahme durchgeführt. Produktiver Safari-Wechsel und iPhone bleiben **OFFEN/NOT_RUN**.
 - **Qualität und Sicherheit:** Gesamtregression **1166/1166 PASS**. Expo-PWA-Build `ff3558ef1202aabb`. `npm audit --json` und `npm audit --omit=dev --json`: jeweils 0 Findings; `npm ls react-native-svg css-select css-what --all`: keine mobile Treffer. Keine Dependency-Overrides.
 - **Promotion:** Der Stand ist lokal geprüft und dokumentiert. Diff-/Secret-Gates sowie regulärer Commit/Push/PR-Merge/Render-Testdeploy sind noch abzuschließen; Produktivdeployment/-migration ist ausgeschlossen.
+
+## Promotion-Nachtrag 11.12.2026
+
+- Commit `e8b48008a68996585305d7baa214771c12c0acfa` wurde gepusht; PR #73 wurde regulär mit Merge-Commit `f510049b2a80626130813b9c0648df91ecc7d9ac` gemergt. Integration steht per Fast-Forward auf demselben Commit.
+- Die automatische Render-Testbereitstellung muss noch verifiziert werden. Render meldet, dass kein Workspace ausgewählt ist; verfügbar ist „My Workspace“ (`tea-da5cvhgu01pc73eqrbe0`). Produktivdeployment/-migration ist ausgeschlossen.

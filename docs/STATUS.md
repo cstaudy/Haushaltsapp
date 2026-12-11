@@ -1148,3 +1148,8 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
 - **Abhängigkeitssicherheit:** Mobile `npm audit --json` und `--omit=dev` jeweils 0 Vulnerabilities; Registryzugriff gelang. `npm ls react-native-svg css-select css-what --all` enthält keine Treffer. Keine Overrides hinzugefügt.
 - **Bewusste Integrationsgrenze:** Der Testadapter ist noch kein produktiver Safari-Wechsel. Der Safari-OPFS-Worker scheitert vor dem Öffnen/Serialisieren der vorhandenen Expo-Datenbank (`createSyncAccessHandle` wird vom WebKit-Testport nicht unterstützt). Der sichere Kopierpfad ist gegen ein separat serialisiertes synthetisches App-Abbild geprüft, aber der reale vorhandene OPFS-Bestand kann in diesem Browser nicht verlustfrei ausgelesen werden. Daher kein automatischer Wechsel und keine echte Safari-/iPhone-Abnahme; iPhone Safari bleibt **NOT_RUN**.
 - **Git/Hosting:** Dieses geprüfte Arbeitspaket ist lokal dokumentiert; Commit, Push, PR-Merge und Aktualisierung der bestehenden Render-Test-PWA stehen für den Abschluss nach Diff-/Secret-Prüfung aus. Kein Produktionspfad, keine Datenlöschung oder Produktionsmigration.
+
+## Promotion-Nachtrag 11.12.2026
+
+- Commit `e8b48008a68996585305d7baa214771c12c0acfa` regulär auf den Integrationsbranch gepusht; PR #73 regulär mit Merge-Commit `f510049b2a80626130813b9c0648df91ecc7d9ac` nach `main` gemergt und Integration per Fast-Forward synchronisiert.
+- Die automatische Render-Testbereitstellung ist noch zu verifizieren. Der Render-Connector meldet kein ausgewähltes Workspace; verfügbar ist „My Workspace“ (`tea-da5cvhgu01pc73eqrbe0`). Kein Produktionspfad, keine Datenlöschung oder Produktionsmigration.
