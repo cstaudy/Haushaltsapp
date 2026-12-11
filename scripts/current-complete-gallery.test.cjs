@@ -54,10 +54,11 @@ test('complete gallery runner enforces viewport and explicit text-clipping check
 });
 
 test('aktuelle Galerie vom 11.12.2026 belegt alle synthetischen Browseransichten', () => {
-  const file = path.join(root, 'docs', 'ui-screenshots', 'current-complete-product-gallery-2026-12-11.json');
+  const file = path.join(root, 'docs', 'ui-screenshots', 'current-complete-product-gallery-2026-12-11-final-review.json');
   const index = fs.readFileSync(path.join(root, 'docs', 'ui-screenshots', 'index.html'), 'utf8');
   const manifest = JSON.parse(fs.readFileSync(file, 'utf8'));
-  assert.match(index, /current-complete-product-gallery-2026-12-11\.html/);
+  assert.match(index, /current-complete-product-gallery-2026-12-11-final-review\.html/);
+  assert.match(index, /quality-review-2026-12-11\.md/);
   assert.equal(manifest.commit, 'working-tree');
   assert.equal(manifest.fixture, 'synthetic-multimonth-household-v1');
   assert.equal(manifest.screenshots.length, 92);

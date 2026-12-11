@@ -1,5 +1,22 @@
 # Abnahmematrix der sieben Entwicklungsphasen
 
+## Aktive Freigabe und Regelvorrang 11.12.2026
+
+- Projektbezogene Commits, normale Pushes auf `integration/complete-haushaltsapp-consolidation`, reguläre PR-Merges nach `main`, automatische Bereitstellungen auf die bestehende Render-Test-PWA `haushaltsapp-expo-pwa-test` sowie signierte Android-Test-APKs sind ausdrücklich freigegeben, sofern die jeweils relevanten Qualitäts- und Sicherheitsgates bestanden sind.
+- Diese Freigabe ersetzt gegenteilige historische „kein Push/Merge/Deployment“-Sätze als aktuelle Handlungsregel. Sie autorisiert weder Produktivdeployment noch produktive Datenbankmigrationen, Force-Push, Datenlöschung, zusätzliche Kosten oder Sicherheitsumgehungen.
+- Historische NOT_RUN-/BLOCKED-Berichte bleiben zeitgebundener Verlauf. Ein späterer PASS benötigt aktuelle, nachvollziehbare Ausführung; Browser-Simulation zählt nicht als native iPhone-/Android-Geräteabnahme.
+- Für den aktuellen OCR-Abnahmelauf müssen mindestens 100 verschiedene synthetische Belegbilder durch die echte Bild-OCR laufen. Händler, Datum und Endbetrag werden getrennt ausgewertet; korrekte, falsche, fehlende und wegen Unsicherheit bewusst leere Vorschläge werden getrennt gezählt.
+
+## Aktueller UX-/OCR-Abschlussnachtrag 11.12.2026
+
+- **OCR 100 Bilder:** Die lokale Expo-PWA-Verarbeitung hat 100 verschiedene synthetisch gezeichnete Belegbilder über Tesseract-WASM verarbeitet. Händler 100/100, Datum 100/100, exakter Endbetrag 97/100. Drei niedrige Endbetrag-Konfidenzen (86–87 %) wurden leer gelassen; 0 falsche Werte vorausgefüllt, 100 bearbeitbare Entwürfe, 0 automatische Buchungen, 0 externe Requests. Bericht: `docs/ui-screenshots/receipt-ocr-image-benchmark-2026-12-11.json`. Kamera bleibt NOT_RUN.
+- **Bestehende App / Kategorien:** Sortier-/Archiv-/Entfernungsaktionen sind im Kategoriebaum pro Kategorie eingeklappt. Browser-E2E für Haupt-/Unterkategorie, Auf-/Zuklappen, Archivieren und Reaktivieren PASS. Die direkt gerenderte App zeigt dadurch auf 360×780 mehr Kategorien im ersten Bildschirm.
+- **Visuelle Abnahme:** 23 App-Routen, Desktop Hell/Dunkel und Smartphone 360×780 Hell/Dunkel, 92/92 Aufnahmen. Dynamischer Layoutguard: kein horizontaler Überlauf, kein sichtbares Element außerhalb des Viewports, kein abgeschnittener Text; 0 Dialoge und Browser-/JavaScript-/HTTP-Fehler. Vorher-/Nachherbelege: `docs/ui-screenshots/quality-review-2026-12-11.md`. Browser-Viewport ist kein nativer Gerätebeweis.
+- **Safari:** Keine DB-Änderung; persistente SQLite-WASM-Initialisierung scheitert im lokalen WebKit an OPFS `createSyncAccessHandle` (`NotSupportedError`). Keine flüchtige Ersatzdatenbank oder ungetestete Migration. iPhone-Safari NOT_RUN.
+- **Sicherheit:** Installierter Baum bleibt `react-native-svg@15.16.0 → css-select@5.2.2 → css-what@6.2.2`. Die drei moderaten Befunde [GHSA-2xp8-p559-r942](https://github.com/advisories/GHSA-2xp8-p559-r942), [GHSA-9j36-46c5-8qff](https://github.com/advisories/GHSA-9j36-46c5-8qff) und [GHSA-4x64-245j-54h4](https://github.com/advisories/GHSA-4x64-245j-54h4) sind upstream in `css-what` 8.1.0 behoben. Der nötige Major-/ESM-Stack ist nicht als kompatibel verifiziert. App nutzt statische SVG-Primitive, keine Nutzereingabe steuert CSS-Selektoren oder SVG-XML; Advisory bleibt offen, kein erzwungenes Override.
+- **Release:** Nach der Änderung an `mobile/App.js` signierte Android-Test-APK v14 erstellt und unabhängig verifiziert: Paket `app.haushalt.planer.test2`, VersionCode 14, RSA-3072/V2, Zertifikat `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`, APK-SHA-256 `D2B6AE25837EA5F792B07564ECCC4E8689917514911426EF4EB5AB5E16B66768`. Artefakt liegt im bestehenden Smartphone-Testordner. Installations-/Datenerhalt auf echtem Smartphone NOT_RUN.
+- **Webexport:** Nach Änderung erfolgreich, PWA-Build-ID `81d91c1df89e2c34`.
+
 ## Arbeitsnachtrag 10.12.2026 – APK v10, Windows-Buildpfad und offene Gates
 
 - **Android-Release:** Geschuetzte signierte APK v10 erstellt. Paket `app.haushalt.planer.test2`, VersionCode 10, Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`, APK-SHA-256 `51C9B8FE9599057F6DDC3B4D7047F649E0FA00C729E96F4CD958F0821C8FB08E`. Artefakt liegt im bestehenden Smartphone-Testordner. Die v2-Signatur, Paketname und Version wurden mit `scripts/verify-android-release-apk.cjs` verifiziert; Android-Update und Erhalt vorhandener Geraetedaten bleiben **NOT_RUN**.
