@@ -38,7 +38,8 @@ test('Android debug configuration does not require protected release credentials
   assert.match(buildGradle, /HAUSHALTSAPP_PHYSICAL_ROOT/);
   assert.match(buildGradle, /release \{\s*if \(releaseTaskRequested\) \{\s*signingConfig signingConfigs\.testRelease/);
   assert.match(buildGradle, /if \(releaseTaskRequested\) \{\s*signingConfig signingConfigs\.testRelease\s*\} else \{[\s\S]*?signingConfig signingConfigs\.debug/);
-  assert.doesNotMatch(buildGradle, /release \{[\s\S]*?signingConfig signingConfigs\.debug\s*def enableShrinkResources/);
+  const releaseBuildType = buildGradle.match(/release \{([\s\S]*?)\r?\n        \}/)?.[1] ?? '';
+  assert.equal((releaseBuildType.match(/signingConfig signingConfigs\.debug/g) ?? []).length, 1, 'release must keep only the non-release debug fallback');
   assert.match(signingPlugin, /module\.exports\.patchAndroidBuildGradle = patchAndroidBuildGradle/);
   assert.match(signingPlugin, /withAppBuildGradle\(config/);
   assert.doesNotMatch(signingPlugin, /withDangerousMod/);
@@ -73,6 +74,9 @@ android {
     buildTypes {
         debug { }
         release {
+            // Expo template fallback must not override the protected branch above.
+            signingConfig signingConfigs.debug
+            def enableShrinkResources = false
         }
     }
 }
@@ -85,6 +89,8 @@ android {
   assert.match(patched, /applicationId configuredApplicationId/);
   assert.match(patched, /signingConfig signingConfigs\.testRelease/);
   assert.match(patched, /if \(releaseTaskRequested\) \{\s*signingConfig signingConfigs\.testRelease\s*\} else \{\s*signingConfig signingConfigs\.debug/);
+  const releaseBuildType = patched.match(/release \{([\s\S]*?)\r?\n        \}/)?.[1] ?? '';
+  assert.equal((releaseBuildType.match(/signingConfig signingConfigs\.debug/g) ?? []).length, 1, 'release must keep only the non-release debug fallback');
   assert.equal(patchAndroidBuildGradle(patched), patched, 'config plugin must be idempotent');
   const partiallyWrittenVersionConfig = patched.replace(
     /def configuredVersionCode[^\r\n]*/,
