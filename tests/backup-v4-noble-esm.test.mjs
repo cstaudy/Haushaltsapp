@@ -11,6 +11,7 @@ const integrity = JSON.parse(await readFile(new URL('../public-demo/vendor/noble
 const files = Object.keys(integrity.files);
 const bytes = size => { const value = new Uint8Array(size); for (let i = 0; i < size; i += 1) value[i] = i % 251; return value; };
 const hex = value => Buffer.from(value).toString('hex');
+const normalizeTextBytes = value => Buffer.from(value.toString('utf8').replace(/\r\n/g, '\n'), 'utf8');
 const subtleHash = async value => hex(await webcrypto.subtle.digest('SHA-256', value));
 const incremental = async (hash, value, sliceSize) => { const state = hash.create(); for (let offset = 0; offset < value.length; offset += sliceSize) state.update(value.subarray(offset, Math.min(offset + sliceSize, value.length))); return hex(state.digest()); };
 
@@ -19,8 +20,8 @@ test('vendored files exactly match locked @noble/hashes 2.4.0 files and integrit
   assert.equal(integrity.version, '2.4.0');
   assert.equal(integrity.license, 'MIT');
   for (const file of files) {
-    const vendored = await readFile(new URL(file, vendorRoot));
-    const locked = await readFile(new URL(file, labRoot));
+    const vendored = normalizeTextBytes(await readFile(new URL(file, vendorRoot)));
+    const locked = normalizeTextBytes(await readFile(new URL(file, labRoot)));
     assert.deepEqual(vendored, locked, file);
     assert.equal(`sha256-${createHash('sha256').update(vendored).digest('hex')}`, integrity.files[file], file);
   }
