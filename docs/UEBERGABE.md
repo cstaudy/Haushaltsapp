@@ -2,10 +2,10 @@
 
 ## Aktuelle Fortsetzung 11.12.2026 – OCR-Händler/Kategorie
 
-- Branch wurde zu Beginn per Fast-Forward mit `main` synchronisiert: `182f72cf15395084373f645bc251619ee14af318`.
+- Commit `3a00a14d33a8fa0ec48560a053b8c908b40d5d7a` wurde mit PR #67 regulär gemergt. Main und Integrationsbranch sind nun auf `8ce7da70ef236a16f121d8f49e0eda195f213143` synchronisiert; Render-Test-PWA ist mit Deploy `dep-dce31kk9v7es73bvo7mg` **live**. Für diesen PR wurden keine GitHub-Actions-Läufe angelegt.
 - `mobile/src/merchantNameMatch.mjs` ergänzt jetzt konservativen OCR-Händlerabgleich: deutsche Umlaute/ß und Trennzeichen werden normalisiert; exakte Schreibweise zuerst; normalisierter Treffer nur dann, wenn er innerhalb des Landes eindeutig ist; kein Fuzzy-Matching. In der echten Buchungsmaske wird die frühere, scope-/owner-gebundene Kategorie weiterhin nur als Vorschlag mit Prüfhinweis übernommen.
 - Gezielter Resolvertest **4/4 PASS**; drei SQLite-Integrationstestdateien **3/3 PASS**; Gesamtregression **1155/1155 PASS**. Praktischer PWA-Test `node scripts/verify-browser-ocr-runtime.cjs chromium` **PASS**: `TEST-MARKT` aus bestätigter Buchung wurde beim zweiten OCR-Text `TESTMARKT` eindeutig wiedergefunden; Kategorie vorgeschlagen; 0 externe Requests/Browserfehler. Bild, Text-PDF, Scan-PDF, lokale Persistenz und Scope-Trennung ebenfalls geprüft.
-- Expo-Webexport/PWA-Aufbereitung **PASS**, Build-ID `71c5068f519d29f6`; Browsernachweis enthält `repeatMerchantCategorySuggestion: true`. Promotion dieses Änderungspakets folgt nach regulärem Push/PR und Render-Deploy.
+- Expo-Webexport/PWA-Aufbereitung **PASS**, Build-ID `71c5068f519d29f6`; Browsernachweis enthält `repeatMerchantCategorySuggestion: true`. Der Build ist nach regulärem Merge auf der bestehenden Render-Test-PWA live.
 - Beim Source-Abgleich gefunden: `pendingSync.js` hält ausstehende sensible Payloads separat in SecureStore und Metadaten in `haushaltsapp_pending_dev.db`; der Cloud-Snapshotadapter nimmt diese Queue derzeit nicht auf und setzt Konflikte beim Snapshot auf `[]`. Für Restore muss dafür ein expliziter sicherer Block-/Reconcile-Vertrag folgen; keine Test- oder Nutzerdaten wurden verändert.
 - Safari-DB bleibt unverändert und der OPFS-Bestand wurde nicht gelesen/exportiert. Kein Android-Schlüssel ersetzt.
 
