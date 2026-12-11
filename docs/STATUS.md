@@ -1,5 +1,14 @@
 # Projektstatus – Haushaltsapp
 
+## Konkrete Fortsetzung 11.12.2026 – OCR-Händlerabgleich und Integrationssynchronisierung
+
+- Integrationsbranch zuerst per Fast-Forward mit `origin/main` abgeglichen (`182f72cf15395084373f645bc251619ee14af318`).
+- **Codeänderung:** OCR-Händler werden jetzt nach deutscher Umlaut-/ß-Schreibweise und ohne Trennzeichen normalisiert mit bereits gespeicherten Händlern abgeglichen. Der Resolver verwendet weiterhin nur Gleichheit, keine unscharfe Ähnlichkeit; ein exakt geschriebener Treffer hat Vorrang, bei mehrdeutigen normalisierten Treffern bleibt der Händler unverknüpft. Der gefundene Händler erhält weiterhin nur die in derselben privaten/gemeinsamen Benutzerdomäne gespeicherte Kategorie und wird als prüfbarer Vorschlag angezeigt.
+- **Praktischer PWA-Nachweis:** `node scripts/verify-browser-ocr-runtime.cjs chromium` **PASS**. Synthetischer erster Beleg speicherte `TEST-MARKT` und dessen bestätigte Kategorie; beim zweiten Foto las OCR `TESTMARKT`, ordnete den eindeutigen bestehenden Händler zu und zeigte den Kategoriehinweis „Bitte prüfen“. Der vollständige Ablauf bestand einschließlich PWA-Neustart, Bild-OCR, Text-PDF/Scan-PDF, Buchung, Archiv und Sichtbarkeitstrennung; 0 externe Requests, 0 Laufzeitfehler. Keine Buchung wurde automatisch gespeichert.
+- **Tests/Build:** Resolver 4/4 PASS; SQLite-Testadapter 3/3 PASS einschließlich `findExistingMerchantByName`; Gesamtregression **1155/1155 PASS**. Expo-Webexport und PWA-Aufbereitung PASS, Build-ID `71c5068f519d29f6`. Browser-End-to-End weist zusätzlich `repeatMerchantCategorySuggestion: true` aus.
+- **Backup-/Sync-Abgleich:** Der mobile Cloud-Snapshot exportiert derzeit `booking_operation_keys` als `outbox`, setzt `conflicts` leer und liest nicht die getrennte `pending`-Datenbank samt SecureStore-Payloads aus `pendingSync.js`. Das ist ein noch offener Sicherungs-/Restore-Vertrag: ungesendete Aufträge dürfen nicht stillschweigend wie synchronisierte Haushaltsdaten behandelt werden. Es wurde weder ein Restore noch eine Datenänderung ausgeführt.
+- **Weiter offen:** Safari-Expo-SQLite-Integration (kein sicherer Export der OPFS-Bestandsdaten belegt), sichere Behandlung nicht synchronisierter Aufträge im Backup/Restore, Live-Registry-Audit und iPhone-/Android-Geräteabnahmen.
+
 ## Fortschrittsnachtrag 11.12.2026 – konkrete Datenbank-, Abhängigkeits- und OCR-Arbeit
 
 - Ausgangspunkt: synchronisierter Commit `151a795340bf25fcc02da31e96680f3e5847df4e`, Integrationsbranch `integration/complete-haushaltsapp-consolidation`; der geschützte APK-Schlüssel wurde nicht ersetzt.

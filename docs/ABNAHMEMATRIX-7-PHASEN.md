@@ -1,5 +1,14 @@
 # Abnahmematrix der sieben Entwicklungsphasen
 
+## Konkrete Fortsetzung 11.12.2026 – OCR-Kategoriezuordnung und Backup-Abgleich
+
+- **Phase 2 / OCR:** `findExistingMerchantByName` gleicht OCR-Namen nach deutscher Umlaut-/ß-Schreibweise und Trennzeichen ab. Exakte Schreibweise hat Vorrang, normalisierte Treffer erfordern eindeutige Händleridentität im Land, Mehrdeutigkeit bleibt ohne Zuordnung. Kein Ähnlichkeits-/Fuzzy-Matching. Bisherige Kategorie wird nur im selben privaten/gemeinsamen Scope und Benutzerkontext als bestätigungspflichtiger Vorschlag angezeigt.
+- **Praxis:** Chromium-PWA-End-to-End **PASS** mit synthetischen Belegen: erste bestätigte Buchung/Händler `TEST-MARKT`, zweite Foto-OCR `TESTMARKT`, gespeicherte Kategorie wurde als „Bitte prüfen“ angezeigt. Zusätzlich PWA-Restart, Bild-OCR, Text-PDF, Scan-PDF, Buchung, Archiv und private/gemeinsame Trennung geprüft; 0 externe Requests und 0 Browserfehler.
+- **Automatisierung:** Resolver 4/4; SQLite-Adaptertests 3/3; gesamte Regression **1155/1155 PASS**; Expo-Webexport/PWA-Aufbereitung PASS (`71c5068f519d29f6`); End-to-End-Nachweis `repeatMerchantCategorySuggestion: true`.
+- **Phase 1 / Backup, Restore und Sync:** Quellabgleich bestätigt, dass die ausstehende Offline-Queue getrennt von der Haushalts-Snapshotdatenbank in SQLite-Metadaten plus SecureStore-Payloads liegt. Snapshot exportiert stattdessen Idempotenzschlüssel, setzt Konflikte leer und enthält die Queue nicht. Kein tatsächlicher Restore geprüft/ausgeführt. Sichere Sperr-/Reconcile-Behandlung vor Restore bleibt offen.
+- **Phase 1 / Safari:** Keine Integration geändert: vorhandene Expo-SQLite-OPFS-Daten sind noch nicht verlustfrei exportiert/übernommen. Kein App-Datenzugriff oder Safari-Migration.
+- **Synchronisierung/Promotion:** Integrationsbranch vor Arbeit per Fast-Forward auf `main` synchronisiert. Dieses neue Paket ist lokal geprüft; Push/PR/Render-Test-Promotion stehen noch aus.
+
 ## Aktueller Integrations-/Hostingnachtrag 11.12.2026
 
 - App-Commit `4cc0dd415aa1c729a809e58680fcf1e46da53d1b` wurde per PR #65 regulär nach `main` gemergt (Merge-Commit `bcab1e65ba75152320e46390570c3d60548bf42e`); lokaler Integrationsbranch ist per Fast-Forward auf `origin/main` synchronisiert. Gesamtregression 1151/1151 PASS, Expo-Webexport und PWA-Aufbereitung PASS.

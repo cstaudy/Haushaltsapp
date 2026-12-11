@@ -1,5 +1,6 @@
 import {checkedBalanceChange} from './moneyRules';
 import {mergeLegacyModuleRows,modulePreferenceScope,normalizeModuleUserKey} from './modulePreferences.mjs';
+import {resolveMerchantNameMatch} from './merchantNameMatch.mjs';
 import * as SQLite from 'expo-sqlite';
 let dbPromise;
 let webConfigured=false;
@@ -199,7 +200,8 @@ export async function getMerchantCategorySuggestion(householdId,merchantId,finan
 export async function findExistingMerchantByName(name,country='AT'){
  if(typeof name!=='string'||name.trim().length<2||name.trim().length>100||typeof country!=='string'||!/^[A-Z]{2}$/.test(country))throw Error('Händlerangabe ungültig');
  const db=await getDb();
- return db.getFirstAsync('SELECT id,name,country FROM merchants WHERE country=? AND lower(trim(name))=lower(trim(?)) ORDER BY id LIMIT 1',country,name.trim());
+ const candidates=await db.getAllAsync('SELECT id,name,country FROM merchants WHERE country=? ORDER BY id',country);
+ return resolveMerchantNameMatch(name,candidates);
 }
 
 const HOUSEHOLD_MODULE_KEYS=['accounts','loans','fixed','budgets','shopping','goals','family','pets','vehicles','subscriptions','documents','journal','analysis'];
