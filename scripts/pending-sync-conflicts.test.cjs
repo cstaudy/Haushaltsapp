@@ -11,16 +11,18 @@ const source=fs.readFileSync(path.join(__dirname,'../mobile/src/pendingSync.js')
  .replace("import * as SecureStore from 'expo-secure-store';",'')
  .replace(/export async function /g,'async function ');
 function harness(){
- const rows=new Map(),secrets=new Map(),conflictRows=new Map(),backupStages=new Map(),calls=[];
+ const rows=new Map(),secrets=new Map(),conflictRows=new Map(),backupStages=new Map(),restoreGates=new Map(),calls=[];
  let blockWrite=null;
  const db={
   execAsync:async()=>{},
   withTransactionAsync:async fn=>fn(),
-  getFirstAsync:async(sql,...args)=>{if(sql.startsWith('SELECT COUNT(*)'))return {total:[...rows.values()].filter(r=>r.owner===args[0]).length};if(sql.includes('FROM pending_conflicts')){const [,id]=args;return conflictRows.get(id)||null}return rows.get(args[0])||null},
+  getFirstAsync:async(sql,...args)=>{if(sql.startsWith('SELECT COUNT(*)'))return {total:[...rows.values()].filter(r=>r.owner===args[0]).length};if(sql.includes('FROM pending_restore_gate'))return restoreGates.get(args[0])||null;if(sql.includes('FROM pending_conflicts')){const [,id]=args;return conflictRows.get(id)||null}return rows.get(args[0])||null},
   getAllAsync:async(sql,owner)=>sql.includes('FROM pending_backup_stage')?[...backupStages.values()].filter(r=>r.owner===owner):sql.includes('FROM pending_conflicts')?[...conflictRows.values()].filter(r=>r.owner===owner):[...rows.values()].filter(r=>r.owner===owner).sort((a,b)=>a.created_at.localeCompare(b.created_at)||a.id.localeCompare(b.id)),
   runAsync:async(sql,...args)=>{
    if(sql.startsWith('INSERT INTO pending_backup_stage')){const [request_id,owner,kind,household_id,created_at,payload_key,conflict_kind]=args;backupStages.set(request_id,{request_id,owner,kind,household_id,created_at,payload_key,conflict_kind});return {changes:1}}
    if(sql.startsWith('DELETE FROM pending_backup_stage')){const [owner,id]=args;if(backupStages.get(id)?.owner===owner){backupStages.delete(id);return {changes:1}}return {changes:0}}
+   if(sql.startsWith('INSERT INTO pending_restore_gate')){const [owner,restore_id,created_at]=args;restoreGates.set(owner,{owner,restore_id,created_at});return {changes:1}}
+   if(sql.startsWith('DELETE FROM pending_restore_gate')){const [owner,restore_id]=args;if(restoreGates.get(owner)?.restore_id===restore_id){restoreGates.delete(owner);return {changes:1}}return {changes:0}}
    if(sql.startsWith('INSERT OR IGNORE INTO pending_conflicts')){const [request_id,owner,kind]=args;conflictRows.set(request_id,{request_id,owner,kind});return {changes:1}}
    if(sql.startsWith('DELETE FROM pending_conflicts')){const [owner,id]=args;const match=conflictRows.get(id);if(match&&match.owner===owner){conflictRows.delete(id);return {changes:1}}return {changes:0}}
    if(sql.startsWith('INSERT INTO pending(')){const [id,owner,kind,household_id,payload,created_at]=args;rows.set(id,{id,owner,kind,household_id,payload,created_at});return {changes:1}}
@@ -30,8 +32,8 @@ function harness(){
  };
  const context={SQLite:{openDatabaseAsync:async()=>db},SecureStore:{getItemAsync:async k=>secrets.get(k)||null,setItemAsync:async(k,v)=>{if(blockWrite)await blockWrite(k);secrets.set(k,v)},deleteItemAsync:async k=>{secrets.delete(k)}},Map,Set,Date,JSON,Error,Promise};
  vm.createContext(context);
- vm.runInContext(source+'\nthis.outbox={enqueuePending,replacePending,discardPending,listPending,countPending,listSyncConflicts,syncPending,reconcilePending,reconcileReceipts,exportPendingBackup,previewPendingBackup,mergePendingBackup};',context);
- return {...context.outbox,syncPending:(owner,api)=>context.outbox.syncPending(owner,{getSyncReceipts:async()=>({acknowledged:[]}),...api}),rows,secrets,conflictRows,backupStages,calls,setBlockWrite:fn=>{blockWrite=fn}};
+ vm.runInContext(source+'\nthis.outbox={enqueuePending,replacePending,discardPending,listPending,countPending,listSyncConflicts,syncPending,reconcilePending,reconcileReceipts,exportPendingBackup,previewPendingBackup,mergePendingBackup,beginPendingRestore,completePendingRestore,hasPendingRestoreGate};',context);
+ return {...context.outbox,syncPending:(owner,api)=>context.outbox.syncPending(owner,{getSyncReceipts:async()=>({acknowledged:[]}),...api}),rows,secrets,conflictRows,backupStages,restoreGates,calls,setBlockWrite:fn=>{blockWrite=fn}};
 }
 const uuid=n=>('00000000-0000-4000-8000-'+String(n).padStart(12,'0'));
 test('409 on one entry does not block unrelated writes but blocks dependent writes',async()=>{
@@ -453,4 +455,36 @@ test('interrupted backup restore resumes from protected staging without duplicat
  assert.equal(destination.backupStages.size,0);
  assert.equal((await destination.mergePendingBackup(owner,bundle)).added,0);
  assert.equal((await destination.listPending(owner)).length,1);
+});
+test('persistent household restore gate blocks every sync acknowledgement and manual queue edit until commit',async()=>{
+ const h=harness(),owner='restore-gated',id=uuid(59),calls=[];
+ await h.enqueuePending(owner,'personal',null,{request_id:id,amount_cents:500});
+ await h.beginPendingRestore(owner,'backup-restore-1');
+ assert.equal(await h.hasPendingRestoreGate(owner),true);
+ const result=await h.syncPending(owner,{getSyncReceipts:async()=>{calls.push('receipt');return {acknowledged:[id]}},addPersonalEntry:async()=>{calls.push('write')}});
+ assert.equal(result.sent,0);assert.equal(result.remaining,1);assert.equal(result.error.kind,'restore');assert.deepEqual(calls,[]);
+	await assert.rejects(h.reconcileReceipts(owner,{getSyncReceipts:async()=>{calls.push('receipt');return {acknowledged:[id]}}}),/Haushaltswiederherstellung angehalten/);
+	await assert.rejects(h.discardPending(owner,id),/Haushaltswiederherstellung angehalten/);
+	await assert.rejects(h.replacePending(owner,id,'personal',null,{request_id:uuid(60),amount_cents:600}),/Haushaltswiederherstellung angehalten/);
+	await assert.rejects(h.beginPendingRestore(owner,'different-backup'),/Andere Haushaltswiederherstellung/);
+ await assert.rejects(h.completePendingRestore(owner,'different-backup'),/Andere Haushaltswiederherstellung/);
+	assert.equal(await h.hasPendingRestoreGate(owner),true,'another restore cannot replace the durable gate');
+ assert.equal((await h.listPending(owner)).length,1);assert.deepEqual(calls,[]);
+ assert.equal(JSON.stringify(await h.completePendingRestore(owner,'backup-restore-1')),JSON.stringify({released:true}));
+ assert.equal(await h.hasPendingRestoreGate(owner),false);
+ const resumed=await h.syncPending(owner,{addPersonalEntry:async()=>calls.push('write')});
+ assert.equal(resumed.sent,1);assert.deepEqual(calls,['write']);
+});
+test('restore gate waits for an in-flight replay before pausing and is durable in queue metadata',async()=>{
+ const h=harness(),owner='restore-waits',id=uuid(61);let finishReplay;
+ await h.enqueuePending(owner,'personal',null,{request_id:id,amount_cents:700});
+ const replay=h.syncPending(owner,{addPersonalEntry:async()=>new Promise(resolve=>{finishReplay=resolve})});
+ while(!finishReplay)await new Promise(resolve=>setImmediate(resolve));
+ let gateStarted=false;
+ const starting=h.beginPendingRestore(owner,'backup-restore-2').then(result=>{gateStarted=true;return result});
+ await new Promise(resolve=>setImmediate(resolve));assert.equal(gateStarted,false);
+ finishReplay();await replay;
+ assert.equal(JSON.stringify(await starting),JSON.stringify({blocked:true,restoreId:'backup-restore-2'}));
+ assert.equal(await h.hasPendingRestoreGate(owner),true);
+ assert.equal(await h.countPending(owner),0);
 });

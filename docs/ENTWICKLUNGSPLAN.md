@@ -1735,3 +1735,10 @@ Zwischenstände bleiben unverändert als Verlauf erhalten.
 - **OFFEN:** Mobile Web ist kein iOS-Gerätetest. iOS/Apple-Hardware,
   manuelle Screenreader-Abnahme und der vollständige sichtbare Zwei-AVD-
   Funktionslauf bleiben **NOT_RUN** bzw. offen.
+## Arbeitspaket 11.12.2026 – keine Queue-Synchronisierung während Restore
+
+- **Ausgang:** Der verschlüsselte Backup-Snapshot enthielt die separate Offline-Sync-Warteschlange bereits additiv. Es fehlte eine dauerhafte Schranke zwischen Queue-Import und Abschluss der Haushaltstabellen.
+- **Implementierung:** Restore-ID wird an die SHA-256-Prüfsumme der bestätigten Sicherung gebunden. `pending_restore_gate` liegt im separaten Offline-Sync-SQLite-Speicher. Sync samt Receipt-Recovery und manuelle Queue-Mutationen prüfen die Sperre; Exporte sind währenddessen angehalten. Ein SQLite-Transaktionsschritt kann die Sperre nur für dieselbe Restore-ID wiederverwenden; ein paralleler anderer Restore wird abgewiesen. Der Adapter setzt sie vor dem Queue-Merge und gibt sie nur nach erfolgreichem Datei- und Haushaltstabellen-Commit frei.
+- **Abbruch/Reparatur:** Ein unterbrochener Haushaltsrestore lässt die Sperre bestehen. Der additive Merge bleibt wiederholbar und über Request-IDs idempotent. Ein Dateifehler rollt den lokalen Dateistand wie bisher zurück; ein SQLite-Fehler entfernt die Sperre nicht.
+- **Prüfungen:** 48 gezielte Tests, Vollregression **1166/1166 PASS**, PWA-Build `4ed52e8aa43913cf`, Chromium-Praxisablauf **PASS**. Kein Netzwerkzugriff im Browserlauf (0 externe Requests); keine echten oder produktiven Daten verwendet.
+- **Risiken/offene Arbeit:** Reale iOS-Safari- und Cloud-Cross-Device-Wiederherstellung bleiben NOT_RUN. Das separate IndexedDB-VFS-Projekt erfordert weiter Restart-, Offline-, Integritäts-, Parallelzugriff- und Migrationsprüfungen, bevor SQLite umgestellt wird. Die Sperre selbst ersetzt diese Plattformabnahme nicht.

@@ -20,7 +20,7 @@ import {searchLocalDocuments} from './src/phase5DocumentSearch.mjs';
 import {createCloudBackupHttpTransport} from './src/cloudBackupHttpTransport.mjs';
 import {createAuthenticatedCloudBackupController} from './src/cloudBackupController.mjs';
 import {createLocalCloudSnapshotAdapter,createLocalCloudRestoreAdapter} from './src/cloudBackupLocalAdapter.mjs';
-import {exportPendingBackup,previewPendingBackup,mergePendingBackup} from './src/pendingSync';
+import {exportPendingBackup,previewPendingBackup,mergePendingBackup,beginPendingRestore,completePendingRestore} from './src/pendingSync';
 import {createSecureCloudFileSystem} from './src/cloudBackupFileSystem.mjs';
 import {assertSha256,sha256File,sha256Blob} from './src/documentHash.mjs';
 import {assertDocumentSignature} from './src/documentSignature.mjs';
@@ -467,7 +467,7 @@ const cloudController=useMemo(()=>{
  const secureName=(suffix)=>`haushaltsapp_cloud_${suffix}_${cloudSession.userId}`;
  const secureStore={get:key=>SecureStore.getItemAsync(secureName(key)),set:(key,value)=>SecureStore.setItemAsync(secureName(key),String(value))};
  const transport=createCloudBackupHttpTransport({requestProvider:()=>({Authorization:`Bearer ${cloudSession.token}`})});
- const pendingSyncStore={export:exportPendingBackup,preview:previewPendingBackup,merge:mergePendingBackup};
+ const pendingSyncStore={export:exportPendingBackup,preview:previewPendingBackup,merge:mergePendingBackup,beginRestore:beginPendingRestore,completeRestore:completePendingRestore};
  const snapshotProvider={create:async({owner})=>createLocalCloudSnapshotAdapter({db:await getDb(),fileSystem,householdId:household,owner,pendingSyncStore}).create()};
  const restoreProvider=createLocalCloudRestoreAdapter({db:getDb(),fileSystem,householdId:household,owner:String(cloudSession.userId),pendingSyncStore});
  return createAuthenticatedCloudBackupController({transport,owner:String(cloudSession.userId),snapshotProvider,restoreProvider,recoveryStore:{get:key=>secureStore.get(`recovery_${key}`),set:(key,value)=>secureStore.set(`recovery_${key}`,value)},metadataStore:{get:key=>secureStore.get(`metadata_${key}`).then(value=>{try{return value?JSON.parse(value):undefined}catch(_){return undefined}}),set:(key,value)=>secureStore.set(`metadata_${key}`,JSON.stringify(value))}});
