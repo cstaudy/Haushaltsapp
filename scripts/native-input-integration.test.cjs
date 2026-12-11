@@ -80,7 +80,8 @@ test('document imports verify file signatures before local copy', () => {
   assert.match(signature, /assertDocumentSignature/);
   assert.match(app, /assertDocumentSignature\(new Uint8Array\(await source\.file\.slice\(0,16\)\.arrayBuffer\(\)\),mime\)/);
   assert.match(app, /assertDocumentSignature\(Uint8Array\.from\(binary/);
-  assert.match(app, /const uri=await putWebDocument\(filename,source\.file\)/);
+  assert.match(app, /const blob=new Blob\(\[await source\.file\.arrayBuffer\(\)\],\{type:mime\|\|source\.file\.type\|\|'application\/octet-stream'\}\)/);
+  assert.match(app, /const uri=await putWebDocument\(filename,blob\)/);
   assert.match(app, /sha256:await sha256Blob\(await getWebDocument\(webFileName\(uri\)\)\)/);
   assert.match(app, /sha256:await sha256File\(FileSystem,destination\)/);
 });

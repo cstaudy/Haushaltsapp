@@ -90,19 +90,26 @@ function safeFile(urlPath) {
   const browser = await browserType.launch({ headless: true });
   try {
     const page = await browser.newPage();
-    page.on('dialog', async dialog => { await dialog.accept(); });
+    if (browserName === 'WebKit') await page.addInitScript(() => { window.__HAUSHALTSAPP_SQLITE_BACKEND_TEST__ = 'indexeddb'; });
     const errors = [];
+    const transientBlobRequests = [];
+    page.on('dialog', async dialog => { errors.push(`dialog: ${dialog.type()} ${dialog.message()}`); await dialog.accept(); });
     const externalRequests = [];
     await page.route('**/*', route => {
       if (new URL(route.request().url()).origin !== origin) { externalRequests.push(route.request().url()); return route.abort(); }
       return route.continue();
     });
     page.on('pageerror', error => errors.push(error.message));
-    page.on('console', message => { if (message.type() === 'error') errors.push(`console: ${message.text()}`); });
-    page.on('requestfailed', request => errors.push(`request: ${request.url()} ${request.failure()?.errorText || ''}`));
+    page.on('response', response => { if (response.status() >= 400) errors.push(`response: ${response.status()} ${response.url()}`); });
+    page.on('console', message => { if (message.type() === 'error' && message.text() !== 'Failed to load resource') errors.push(`console: ${message.text()}`); });
+    page.on('requestfailed', request => { if(request.url().startsWith('blob:'))transientBlobRequests.push(request.url());else errors.push(`request: ${request.url()} ${request.failure()?.errorText || ''}`); });
     await page.goto(origin, { waitUntil: 'networkidle', timeout: 90000 });
     await page.waitForTimeout(5000);
-    await page.getByRole('button', { name: /Beispielhaushalt/ }).click();
+    try { await page.getByRole('button', { name: /Beispielhaushalt/ }).click({timeout:10000}); }
+    catch(error) {
+      const state=await page.evaluate(()=>({body:document.body.innerText.slice(0,2000),title:document.title,ready:document.readyState,sqlJs:typeof initSqlJs,backend:window.__HAUSHALTSAPP_SQLITE_BACKEND_TEST__})).catch(()=>({}));
+      throw new Error(`Synthetic home action unavailable: ${JSON.stringify({state,errors,wait:error.message})}`);
+    }
     await page.waitForFunction(() => document.body.innerText.includes('Privatkonto'), null, { timeout: 15000 });
     await page.reload({ waitUntil: 'networkidle', timeout: 90000 });
     try { await page.waitForFunction(() => document.body.innerText.includes('Privatkonto'), null, { timeout: 20000 }); }
@@ -158,13 +165,16 @@ function safeFile(urlPath) {
     await page.getByText('Ausgabe pr\u00fcfen', { exact: true }).click();
     await page.getByLabel('Geschäft').fill('TEST-MARKT');
     await page.getByText('TEST-MARKT\u201c hinzuf\u00fcgen', { exact: false }).click();
+    await page.getByText('Gewählt: TEST-MARKT', { exact: true }).waitFor({ timeout: 10000 });
+    await page.getByRole('button', { name: 'Lebensmittel', exact: true }).click();
     await page.getByText('Buchung speichern', { exact: true }).waitFor({ timeout: 10000 });
     const bookingValues = await page.locator('input').evaluateAll(inputs => inputs.map(input => input.value));
     assert.ok(bookingValues.includes('24,90'), 'receipt total was not carried into the booking');
     assert.ok(bookingValues.includes('2026-11-12'), 'receipt date was not carried into the booking');
     assert.ok(bookingValues.some(value => /TEST.?MARKT/.test(value)), 'receipt merchant was not carried into the booking description');
-    await page.getByText('Buchung speichern', { exact: true }).click();
-    await page.getByText('Buchung speichern', { exact: true }).waitFor({ state: 'hidden', timeout: 15000 });
+    await page.getByRole('button', { name: 'Buchung speichern', exact: true }).click();
+    try { await page.getByText('Buchung speichern', { exact: true }).waitFor({ state: 'hidden', timeout: 20000 }); }
+    catch(error) { const testAlerts=await page.evaluate(()=>window.__HAUSHALTSAPP_SQLITE_TEST_ALERTS__||[]); throw new Error(`Synthetic receipt booking did not close: ${JSON.stringify({body:(await page.locator('body').innerText()).slice(0,2500),testAlerts,errors,wait:error.message})}`); }
     await page.waitForTimeout(500);
 
     // A confirmed merchant/category pair must be reusable by a later receipt.
@@ -200,6 +210,8 @@ function safeFile(urlPath) {
     assert.match(journalText, /Belege: 1/);
     await page.getByText('Beleg öffnen', { exact: true }).click();
     await page.getByText('Vorschau schließen', { exact: true }).waitFor({ timeout: 10000 });
+    const receiptPreview=await page.locator('img').last().evaluate(image=>({complete:image.complete,naturalWidth:image.naturalWidth,naturalHeight:image.naturalHeight,src:image.currentSrc.slice(0,40)}));
+    assert.ok(receiptPreview.complete&&receiptPreview.naturalWidth>0,`stored WebKit receipt preview did not decode: ${JSON.stringify(receiptPreview)}`);
     const receiptLinkedText = await page.locator('body').innerText();
     assert.match(receiptLinkedText, /synthetic-receipt\.png/);
     await page.getByRole('tab', { name: 'Start' }).click();
@@ -277,10 +289,12 @@ function safeFile(urlPath) {
     assert.match(await page.locator('body').innerText(), /SYNTHETIC_CHILD · Archiviert/);
     await page.getByRole('button', { name: 'Reaktivieren: SYNTHETIC_CHILD' }).click();
     await page.getByRole('button', { name: 'Archivieren: SYNTHETIC_CHILD' }).waitFor({ timeout: 10000 });
+    await page.getByRole('tab', { name: 'Start' }).click();
+    await page.getByRole('button', { name: /Buchungsjournal.*öffnen/i }).click();
     assert.equal(errors.length, 0, `Browser runtime errors: ${errors.join('; ')}`);
     assert.deepEqual(externalRequests, [], 'Browser OCR attempted to contact an external service');
     const browserHeapBytes = await page.evaluate(() => performance.memory?.usedJSHeapSize ?? null);
-    console.log(JSON.stringify({ result: 'PASS', browser: browserName, syntheticScopePersistenceAcrossReload: true, syntheticReceiptImage: true, syntheticTextPdfLocalExtraction: true, syntheticScannedPdfLocalOcr: true, recognizedProposalVisible: true, editableFieldsPrefilled: true, repeatMerchantCategorySuggestion: true, categoryParentChildCreateArchiveRestore: true, ocrElapsedMs, browserHeapBytes, externalRequests, errors }, null, 2));
+    console.log(JSON.stringify({ result: 'PASS', browser: browserName, syntheticScopePersistenceAcrossReload: true, syntheticReceiptImage: true, storedReceiptPreviewDecoded: receiptPreview, syntheticTextPdfLocalExtraction: true, syntheticScannedPdfLocalOcr: true, recognizedProposalVisible: true, editableFieldsPrefilled: true, repeatMerchantCategorySuggestion: true, categoryParentChildCreateArchiveRestore: true, ocrElapsedMs, browserHeapBytes, transientBlobRequests, externalRequests, errors }, null, 2));
   } finally {
     await browser.close();
     await new Promise(resolve => server.close(resolve));

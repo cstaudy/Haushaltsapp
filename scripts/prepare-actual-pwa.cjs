@@ -28,6 +28,11 @@ const pdfWorkerTarget = path.join(dist, 'assets', 'pdf.worker.mjs');
 if (!fs.existsSync(pdfWorkerSource)) throw new Error('Lokaler PDF.js-Worker fehlt.');
 fs.mkdirSync(path.dirname(pdfWorkerTarget), { recursive: true });
 fs.copyFileSync(pdfWorkerSource, pdfWorkerTarget);
+const sqlJsWasmSource = path.join(root, 'mobile', 'node_modules', 'sql.js', 'dist', 'sql-wasm-browser.wasm');
+const sqlJsWasmTarget = path.join(dist, 'assets', 'sqljs', 'sql-wasm-browser.wasm');
+if (!fs.existsSync(sqlJsWasmSource)) throw new Error('Lokales SQLite-Fallback-WASM fehlt.');
+fs.mkdirSync(path.dirname(sqlJsWasmTarget), { recursive: true });
+fs.copyFileSync(sqlJsWasmSource, sqlJsWasmTarget);
 const walk = (directory, prefix = '') => fs.readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
   const relative = path.posix.join(prefix, entry.name);
   return entry.isDirectory() ? walk(path.join(directory, entry.name), relative) : [relative];

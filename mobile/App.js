@@ -74,8 +74,12 @@ const hashStoredLocalFile=async uri=>Platform.OS==='web'?sha256Blob(await getWeb
 const storeLocalFile=async(source,filename)=>{
   if(Platform.OS==='web'){
     const mime=source.mimeType||source.file?.type;
+    if(!(source.file instanceof Blob)||!source.file.size||source.file.size>15*1024*1024)throw Error('Leere, ungültige oder zu große lokale Datei.');
     assertDocumentSignature(new Uint8Array(await source.file.slice(0,16).arrayBuffer()),mime);
-    const uri=await putWebDocument(filename,source.file); return {uri,size:source.file.size,sha256:await sha256Blob(await getWebDocument(webFileName(uri)))};
+    // Safari can expose file-picker File objects that fail IndexedDB structured cloning.
+    // A byte-identical Blob avoids storing picker metadata and remains local to this device.
+    const blob=new Blob([await source.file.arrayBuffer()],{type:mime||source.file.type||'application/octet-stream'});
+    const uri=await putWebDocument(filename,blob); return {uri,size:blob.size,sha256:await sha256Blob(await getWebDocument(webFileName(uri)))};
   }
   const folder=FileSystem.documentDirectory+'receipts/'; const destination=folder+filename;
   await FileSystem.makeDirectoryAsync(folder,{intermediates:true});

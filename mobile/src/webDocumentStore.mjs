@@ -42,16 +42,35 @@ export async function putWebDocument(relativePath, file) {
   if (!(file instanceof Blob) || !file.size || file.size > 15 * 1024 * 1024) throw new Error('Leere, ungültige oder zu große lokale Datei.');
   const db = await openDb();
   try {
+    // WebKit can reject structured cloning of File/Blob values in IndexedDB.
+    // Store bytes instead; old records with a `blob` field remain readable below.
+    const data = await file.arrayBuffer();
     const tx = db.transaction(STORE_NAME, 'readwrite');
-    tx.objectStore(STORE_NAME).put({ relativePath: key, mimeType: file.type || 'application/octet-stream', size: file.size, blob: file });
-    await new Promise((resolve, reject) => { tx.oncomplete = resolve; tx.onerror = () => reject(tx.error || new Error('Lokale Datei konnte nicht gespeichert werden.')); tx.onabort = () => reject(tx.error || new Error('Lokaler Dateitransaktionsabbruch.')); });
+    tx.objectStore(STORE_NAME).put({ relativePath: key, mimeType: file.type || 'application/octet-stream', size: file.size, data });
+    await new Promise((resolve, reject) => {
+      tx.oncomplete = resolve;
+      tx.onerror = event => {
+        const cause = tx.error || event.target?.error;
+        reject(cause || new Error('Lokale Datei konnte nicht gespeichert werden.'));
+      };
+      tx.onabort = event => {
+        const cause = tx.error || event.target?.error;
+        reject(cause || new Error('Lokaler Dateitransaktionsabbruch.'));
+      };
+    });
   } finally { db.close(); }
   return webDocumentUri(key);
 }
 
 export async function getWebDocument(relativePath) {
   const db = await openDb();
-  try { return (await requestResult(db.transaction(STORE_NAME, 'readonly').objectStore(STORE_NAME).get(webKey(relativePath))))?.blob || null; }
+  try {
+    const record = await requestResult(db.transaction(STORE_NAME, 'readonly').objectStore(STORE_NAME).get(webKey(relativePath)));
+    if (!record) return null;
+    if (record.blob instanceof Blob) return record.blob;
+    if (record.data instanceof ArrayBuffer) return new Blob([record.data], { type: record.mimeType || 'application/octet-stream' });
+    return null;
+  }
   finally { db.close(); }
 }
 
