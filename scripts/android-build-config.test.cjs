@@ -23,6 +23,7 @@ const patchAndroidBuildGradle = require('../mobile/plugins/withProtectedAndroidS
 const patchAndroidNativeBuildGradle = require('../mobile/plugins/withReactNativeSvgAndroid').patchAndroidBuildGradle;
 const releaseVerifier = fs.readFileSync(path.join(__dirname, 'verify-android-release-apk.cjs'), 'utf8');
 const shortPathBuild = fs.readFileSync(path.join(__dirname, 'build-android-debug-short-path.ps1'), 'utf8');
+const cmakeGradleHome = fs.readFileSync(path.join(__dirname, 'android-cmake-gradle-home.ps1'), 'utf8');
 const protectedReleaseBuild = fs.readFileSync(path.join(__dirname, 'build-android-protected-release.ps1'), 'utf8');
 const alternativeTestBuild = fs.readFileSync(path.join(__dirname, 'build-android-alternative-test.ps1'), 'utf8');
 
@@ -129,6 +130,14 @@ test('protected Android update path verifies the original public certificate and
   assert.match(shortPathBuild, /-Pandroid\.applicationId=\$ApplicationId/);
   assert.match(shortPathBuild, /-Phaushaltsapp\.testRelease=true/);
   assert.match(shortPathBuild, /if \(\$GradleTask -eq 'app:assembleRelease'\)/);
+});
+
+test('shortpath Gradle settings are written as separate UTF-8 lines and repair the exact prior malformed file', () => {
+  assert.match(cmakeGradleHome, /WriteAllLines\(\$propertiesPath,\s*\[string\[\]\]\$properties,\s*\[Text\.UTF8Encoding\]::new\(\$false\)\)/);
+  assert.match(cmakeGradleHome, /\$properties\.Length -eq 1 -and \$properties\[0\] -ceq 'android\.cmakeVersion=3\.31\.6expo\.android\.cmakeObjectPathMax=2048'/);
+  assert.match(cmakeGradleHome, /'android\.cmakeVersion=3\.31\.6', 'expo\.android\.cmakeObjectPathMax=2048'/);
+  assert.match(cmakeGradleHome, /duplicate setting/);
+  assert.match(cmakeGradleHome, /conflicting \$name setting/);
 });
 
 test('release and alternative Android build wrappers keep secrets process-bound and packages separate', () => {

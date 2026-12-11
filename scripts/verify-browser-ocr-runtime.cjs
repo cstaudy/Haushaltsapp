@@ -115,8 +115,8 @@ function safeFile(urlPath) {
       }));
       throw new Error(`WebKit app did not expose navigation controls: ${JSON.stringify({ state, errors })}`);
     }
-    await page.getByRole('button', { name: 'Haushalt & Dokumente' }).click();
-    await page.getByRole('button', { name: 'Dokumente & Fotos' }).click();
+    await page.getByRole('button', { name: 'Archiv' }).click();
+    await page.getByRole('button', { name: 'Beleg- und Dokumentarchiv' }).click();
     const chooserPromise = page.waitForEvent('filechooser');
     await page.getByText('Bild auswählen', { exact: true }).click();
     const chooser = await chooserPromise;
@@ -145,7 +145,7 @@ function safeFile(urlPath) {
     assert.ok(formValues.some(input => input.value === '24,90'), 'recognized receipt amount was not transferred to editable form');
     assert.ok(formValues.some(input => input.value === '2026-11-12'), 'recognized receipt date was not transferred to editable form');
     assert.ok(formValues.some(input => input.value === 'TESTMARKT'), 'recognized merchant was not transferred to editable form');
-    await page.getByText('Als Ausgabe speichern', { exact: true }).click();
+    await page.getByText('Ausgabe pr\u00fcfen', { exact: true }).click();
     await page.getByText('Buchung speichern', { exact: true }).waitFor({ timeout: 10000 });
     const bookingValues = await page.locator('input').evaluateAll(inputs => inputs.map(input => input.value));
     assert.ok(bookingValues.includes('24,90'), 'receipt total was not carried into the booking');
@@ -168,8 +168,8 @@ function safeFile(urlPath) {
     await page.getByTestId('scope-shared').click();
     await page.getByRole('tab', { name: 'Start' }).click();
     await page.waitForFunction(() => document.body.innerText.includes('Gemeinsamer Haushalt'), null, { timeout: 10000 });
-    await page.getByRole('tab', { name: 'Mehr' }).click();
-    await page.getByTestId('more-group-finanzen-buchungen').click();
+    await page.getByRole('tab', { name: 'Finanzen' }).click();
+    await page.getByTestId('more-group-buchungen-auswertungen').click();
     await page.getByRole('button', { name: 'Buchungsjournal' }).click();
     await page.waitForFunction(() => document.body.innerText.includes('Buchungen durchsuchen'), null, { timeout: 10000 });
     const sharedJournalText = await page.locator('body').innerText();
@@ -177,8 +177,8 @@ function safeFile(urlPath) {
     await page.getByRole('tab', { name: 'Start' }).click();
     await page.getByTestId('scope-private').click();
     await page.getByRole('tab', { name: 'Mehr' }).click();
-    await page.getByRole('button', { name: 'Haushalt & Dokumente' }).click();
-    await page.getByRole('button', { name: 'Dokumente & Fotos' }).click();
+    await page.getByRole('button', { name: 'Archiv' }).click();
+    await page.getByRole('button', { name: 'Beleg- und Dokumentarchiv' }).click();
     const pdfChooserPromise = page.waitForEvent('filechooser');
     await page.getByText('PDF oder Bilddatei auswählen', { exact: true }).click();
     const pdfChooser = await pdfChooserPromise;
@@ -221,16 +221,17 @@ function safeFile(urlPath) {
     assert.match(scannedText, /24,90/);
     assert.match(scannedText, /Gescannte PDF/);
     await page.getByRole('tab', { name: 'Mehr' }).click();
-    await page.getByRole('button', { name: 'App & Personalisierung' }).click();
-    await page.getByRole('button', { name: 'Meine Kategorien' }).click();
-    await page.getByText('Vorhandene Kategorien', { exact: true }).waitFor({ timeout: 10000 });
-    const categoryName = page.getByPlaceholder('z. B. Streaming');
+    await page.getByRole('button', { name: 'Kategorien & Einstellungen' }).click();
+    await page.getByRole('button', { name: 'Kategorien', exact: true }).click();
+    await page.getByRole('heading', { name: 'Kategorien', exact: true }).waitFor({ timeout: 10000 });
+    const categoryName = page.getByLabel('Name der neuen Kategorie');
     await categoryName.fill('SYNTHETIC_PARENT');
-    await page.getByRole('button', { name: '+ Kategorie anlegen' }).click();
-    await page.waitForFunction(() => document.querySelector('input[placeholder="z. B. Streaming"]')?.value === '', null, { timeout: 10000 });
+    await page.getByRole('button', { name: 'Kategorie hinzufügen' }).click();
+    await page.getByRole('button', { name: 'SYNTHETIC_PARENT', exact: true }).waitFor({ timeout: 10000 });
     await page.getByRole('button', { name: 'SYNTHETIC_PARENT', exact: true }).click();
     await categoryName.fill('SYNTHETIC_CHILD');
-    await page.getByRole('button', { name: '+ Kategorie anlegen' }).click();
+    await page.getByRole('button', { name: 'Kategorie hinzufügen' }).click();
+    await page.getByRole('button', { name: 'Aufklappen: SYNTHETIC_PARENT' }).click();
     await page.getByRole('button', { name: 'Archivieren: SYNTHETIC_CHILD' }).waitFor({ timeout: 10000 });
     await page.getByRole('button', { name: 'Archivieren: SYNTHETIC_CHILD' }).click();
     await page.getByRole('button', { name: 'Reaktivieren: SYNTHETIC_CHILD' }).waitFor({ timeout: 10000 });

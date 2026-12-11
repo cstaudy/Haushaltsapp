@@ -8,16 +8,22 @@ function Set-HaushaltsappAndroidGradleProperties {
   New-Item -ItemType Directory -Force -Path $GradleUserHome | Out-Null
 
   $propertiesPath = Join-Path $GradleUserHome 'gradle.properties'
-  $properties = if (Test-Path -LiteralPath $propertiesPath -PathType Leaf) {
-    @(Get-Content -LiteralPath $propertiesPath)
-  } else {
-    @()
+  [string[]]$properties = @()
+  if (Test-Path -LiteralPath $propertiesPath -PathType Leaf) {
+    $properties = @(Get-Content -LiteralPath $propertiesPath)
+  }
+  $changed = $false
+  # Repair the exact malformed two-line write produced by the previous
+  # Set-Content implementation. This file contained only these generated
+  # settings; unrelated Gradle properties are never rewritten as a migration.
+  if ($properties.Length -eq 1 -and $properties[0] -ceq 'android.cmakeVersion=3.31.6expo.android.cmakeObjectPathMax=2048') {
+    $properties = @('android.cmakeVersion=3.31.6', 'expo.android.cmakeObjectPathMax=2048')
+    $changed = $true
   }
   $required = [ordered]@{
     'android.cmakeVersion' = '3.31.6'
     'expo.android.cmakeObjectPathMax' = '2048'
   }
-  $changed = $false
   foreach ($name in $required.Keys) {
     $pattern = '^\s*' + [Regex]::Escape($name) + '\s*=(.*)$'
     $matches = @($properties | Where-Object { $_ -match $pattern })
@@ -35,6 +41,6 @@ function Set-HaushaltsappAndroidGradleProperties {
     }
   }
   if ($changed) {
-    Set-Content -LiteralPath $propertiesPath -Value $properties -Encoding ascii
+    [IO.File]::WriteAllLines($propertiesPath, [string[]]$properties, [Text.UTF8Encoding]::new($false))
   }
 }

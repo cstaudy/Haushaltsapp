@@ -40,6 +40,9 @@ test('Alle Akzentfarben bleiben in Hell- und Dunkelmodus kontrastreich', () => {
       const palette = resolvePalette(mode, mode, accent);
       assert.ok(contrast(palette.onPrimary, palette.primary) >= 4.5, `${accent}/${mode}: Primärfläche`);
       assert.ok(contrast(palette.text, palette.background) >= 4.5, `${accent}/${mode}: Haupttext`);
+      assert.ok(contrast(palette.link, palette.background) >= 4.5, `${accent}/${mode}: Links`);
+      assert.ok(contrast(palette.link, palette.surface) >= 4.5, `${accent}/${mode}: Links auf Karten`);
+      assert.ok(contrast(palette.link, palette.tint) >= 4.5, `${accent}/${mode}: Links auf getoenten Flaechen`);
       assert.ok(contrast(palette.primaryStrong, palette.soft) >= 4.5, `${accent}/${mode}: Auswahltext`);
       assert.ok(contrast(palette.text, palette.tint) >= 4.5, `${accent}/${mode}: getönte Oberfläche`);
     }
@@ -50,6 +53,7 @@ test('aktive Chips verwenden den kontrastreichen On-Primary-Textstil', () => {
   const source = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'ThemeProvider.js'), 'utf8');
   assert.match(source, /chipText: \{ fontSize: 13 \}, activeText: \{\}/);
   assert.match(source, /activeText: \{ color: p\.onPrimary \}/);
+  assert.match(source, /link: \{ color: p\.link \}/);
   for (const accent of ACCENT_OPTIONS.map(item => item.id)) {
     for (const mode of ['light', 'dark']) {
       const palette = resolvePalette(mode, mode, accent);

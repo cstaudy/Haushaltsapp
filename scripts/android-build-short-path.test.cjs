@@ -27,7 +27,9 @@ test('Android short-path build helper is fail-safe and non-destructive', () => {
   assert.match(toolchain, /'expo\.android\.cmakeObjectPathMax' = '2048'/);
   assert.match(toolchain, /conflicting \$name setting; refusing to override it/);
   assert.match(toolchain, /duplicate setting \$name/);
-  assert.match(toolchain, /Set-Content -LiteralPath \$propertiesPath/);
+  assert.match(toolchain, /\[IO\.File\]::WriteAllLines\(\$propertiesPath, \[string\[\]\]\$properties/);
+  assert.match(toolchain, /exact malformed two-line write produced by the previous/);
+  assert.match(toolchain, /properties\.Length -eq 1/);
   assert.match(script, /Move-Item -LiteralPath \$cmakeCache/);
   assert.doesNotMatch(script, /Remove-Item\s+-Recurse|rd\s+\/s|rmdir\s+\/s/i);
 });
