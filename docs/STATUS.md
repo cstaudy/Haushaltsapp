@@ -1,5 +1,14 @@
 # Projektstatus – Haushaltsapp
 
+## Fortsetzung 11.12.2026 – verschlüsselte Sicherung der Offline-Queue
+
+- Ausgangspunkt `dc0c3d802e6faeef7ef8df6d257550769167b583`; App-Code ergänzt eine optionale, kontogebundene `pendingSync`-Sektion im bestehenden AES-GCM-verschlüsselten Cloud-Snapshot. Die vorhandene `outbox` für serverseitige `booking_operation_keys` bleibt rückwärtskompatibel unverändert.
+- Export umfasst private und gemeinsame Pending-Erstellungen, Änderungen, Löschungen und Konfliktkennungen. Restore akzeptiert nur den aktuell authentifizierten Owner, validiert Auftrags-/Konfliktreferenzen und erlaubte Payload-Felder; credentialartige Felder werden abgewiesen. Es werden keine Sitzungs- oder Zugangsdaten gesichert.
+- Queue-Wiederherstellung ist additiv, behält Request-IDs und ursprüngliche Reihenfolge und erkennt identische Wiederholungen. Abweichende Inhalte mit gleicher ID blockieren vor jeder Queueänderung. Geschützte SecureStore-Payloads plus metadata-only SQLite-Staging ermöglichen Wiederaufnahme nach Prozessabbruch; der Queue-Merge geschieht vor dem Ersetzen der lokalen Haushaltstabellen und kann sicher erneut ausgeführt werden.
+- **Nachweise:** 49 gezielte Tests PASS (Queue, Konflikte, zwei Geräte, doppelte Übertragung, Kontotrennung, Credential-Ablehnung, simulierte SecureStore-Unterbrechung, abgebrochener Haushalt-restore mit idempotentem Retry, AES-GCM-Export/Restore); komplette Regression **1164/1164 PASS**; Expo-Web/PWA-Build PASS (`db00c098b5bc7460`). Der echte Chromium-PWA-OCR-/Kategorienablauf bleibt ebenfalls PASS. Es wurden nur synthetische Daten und Testadapter benutzt.
+- **Grenzen:** kein Restore am echten iPhone/Android-Gerät, keine Größen-/Quota-Abnahme der SecureStore-Warteschlange und keine Übertragung echter Nutzdaten ausgeführt. Die Cloud-Funktion bleibt standardmäßig deaktiviert. Ein Fehler im späteren Haushaltsrestore kann bereits additiv übernommene Queue-Einträge zurücklassen; erneuter Restore ist idempotent und die ursprüngliche Queue wird nie gelöscht.
+- **Weiter offen:** iPhone-Safari/Expo-SQLite-Migrationspfad, reale SecureStore-/Offline-Geräteabnahme, vollständige Household-Gerätewechselprüfung, OCR/UI-Generalauftrag.
+
 ## Konkrete Fortsetzung 11.12.2026 – OCR-Händlerabgleich und Integrationssynchronisierung
 
 - Integrationsbranch zuerst per Fast-Forward mit `origin/main` abgeglichen (`182f72cf15395084373f645bc251619ee14af318`).

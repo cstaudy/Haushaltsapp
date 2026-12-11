@@ -1,5 +1,14 @@
 # Abnahmematrix der sieben Entwicklungsphasen
 
+## Fortsetzung 11.12.2026 – Pending-Queue im verschlüsselten Backup
+
+- **Phase 1 / Backup und Restore:** Die mobile Snapshotintegration enthält jetzt `pendingSync` als separaten Abschnitt; serverseitige `booking_operation_keys` bleiben in der bisherigen `outbox` und Daten aus v1-Backups ohne `pendingSync` lassen eine vorhandene lokale Queue unberührt. AES-GCM verschlüsselt die gesamte Snapshotstruktur vor Upload.
+- **Geräte-/Kontowechsel:** Export/Restore bindet Queueaufträge an die aktuell authentifizierte Owner-ID. Nur sichere Feldlisten für create/update/delete werden akzeptiert; Credential-/Tokenfelder werden verworfen. Request-ID und Haushaltsbindung bleiben erhalten. Konflikte werden als Blockiermarker mitgeführt.
+- **Duplikat-/Fehlerbehandlung:** Restore führt zusammen, löscht oder ersetzt keine lokale Queue. Gleiche ID und gleicher Inhalt sind idempotent; gleicher ID-Wert mit abweichendem Inhalt oder fremdem Owner führt zum Abbruch. SecureStore-Payloads werden über SQLite-Metadaten-Staging wiederaufgenommen; Prüfung deckt Unterbrechung beim SecureStore-Schreiben ab. Merge vor Haushaltsrestore schützt offene Buchungen auch dann, wenn der spätere Tabellenrestore fehlschlägt.
+- **Qualitätsnachweis:** 49 fokussierte Backup-/Queue-/Verschlüsselungstests PASS, einschließlich unterbrochenem Household-Restore und idempotentem Retry; Gesamtregression **1164/1164 PASS**; Expo-Webexport/PWA-Aufbereitung PASS, Build-ID `db00c098b5bc7460`.
+- **Nicht als Geräteabnahme gewertet:** Kein echtes iPhone-/Android-SecureStore, kein Offline-Gerätewechsel mit Nutzerdaten, keine Quota-/Großwarteschlangenmessung; Cloud-Backup bleibt deaktiviert. Kein tatsächlicher Restore wurde ausgelöst.
+- **Phase 1 / Safari:** unverändert offen; der geprüfte IndexedDB-Prototyp ist keine Expo-SQLite-Produktivmigration.
+
 ## Konkrete Fortsetzung 11.12.2026 – OCR-Kategoriezuordnung und Backup-Abgleich
 
 - **Phase 2 / OCR:** `findExistingMerchantByName` gleicht OCR-Namen nach deutscher Umlaut-/ß-Schreibweise und Trennzeichen ab. Exakte Schreibweise hat Vorrang, normalisierte Treffer erfordern eindeutige Händleridentität im Land, Mehrdeutigkeit bleibt ohne Zuordnung. Kein Ähnlichkeits-/Fuzzy-Matching. Bisherige Kategorie wird nur im selben privaten/gemeinsamen Scope und Benutzerkontext als bestätigungspflichtiger Vorschlag angezeigt.
