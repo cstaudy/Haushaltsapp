@@ -5,7 +5,7 @@
 - `pendingSync` wird jetzt separat von den serverseitigen `booking_operation_keys` im bestehenden verschlüsselten Snapshot übertragen. Der Backupinhalt enthält nur angemeldeten Owner, erlaubte Warteschlangenpayloads, request IDs und Konfliktmarker; credentialartige Felder werden abgewiesen.
 - Restore prüft Owner und Integrität und führt die Queue additiv zusammen. Gleiche request ID plus gleicher Inhalt ist idempotent; abweichender Inhalt blockiert. SecureStore-Payloads werden über metadata-only SQLite-Staging wiederaufgenommen, wenn der Prozess während Restore abbricht. Die Household-Daten werden erst danach ersetzt.
 - 49 gezielte Backup-/Queue-/Crypto-Tests PASS, darunter ein abgebrochener Haushaltrestore mit anschließendem idempotentem Retry; Gesamtregression **1164/1164 PASS**, Expo-Web/PWA-Build `db00c098b5bc7460` PASS. Es gab keinen Restore mit Echtdaten und keine Geräteabnahme; Cloud-Backup bleibt standardmäßig deaktiviert. Ein Scheitern nach dem Queue-Merge kann restaurierte Queue-Einträge stehen lassen; erneuter Merge ist gefahrlos wiederholbar.
-- Basis dieses Pakets: bestätigter Commit `dc0c3d802e6faeef7ef8df6d257550769167b583`. Safari-/OPFS-Integration bleibt separat offen.
+- App-Commit `d511b9fa5590955853bb84766fe3668385ed4169` wurde mit PR #69 regulär gemergt. Main und beide Integrationsrefs stehen synchron auf `a1bb328e87ba520c030538bba8fbde1fe2e1f4e6`; Render-Test-PWA Deploy `dep-dce3hso32pbs739f1fhg` **live**. Keine Actions-Läufe für den PR. Ausgangsbasis war `dc0c3d802e6faeef7ef8df6d257550769167b583`; Safari-/OPFS-Integration bleibt separat offen.
 
 ## Aktuelle Fortsetzung 11.12.2026 – OCR-Händler/Kategorie
 

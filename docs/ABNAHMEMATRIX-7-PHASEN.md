@@ -7,6 +7,7 @@
 - **Duplikat-/Fehlerbehandlung:** Restore führt zusammen, löscht oder ersetzt keine lokale Queue. Gleiche ID und gleicher Inhalt sind idempotent; gleicher ID-Wert mit abweichendem Inhalt oder fremdem Owner führt zum Abbruch. SecureStore-Payloads werden über SQLite-Metadaten-Staging wiederaufgenommen; Prüfung deckt Unterbrechung beim SecureStore-Schreiben ab. Merge vor Haushaltsrestore schützt offene Buchungen auch dann, wenn der spätere Tabellenrestore fehlschlägt.
 - **Qualitätsnachweis:** 49 fokussierte Backup-/Queue-/Verschlüsselungstests PASS, einschließlich unterbrochenem Household-Restore und idempotentem Retry; Gesamtregression **1164/1164 PASS**; Expo-Webexport/PWA-Aufbereitung PASS, Build-ID `db00c098b5bc7460`.
 - **Nicht als Geräteabnahme gewertet:** Kein echtes iPhone-/Android-SecureStore, kein Offline-Gerätewechsel mit Nutzerdaten, keine Quota-/Großwarteschlangenmessung; Cloud-Backup bleibt deaktiviert. Kein tatsächlicher Restore wurde ausgelöst.
+- **Integration/Deployment:** App-Commit `d511b9fa5590955853bb84766fe3668385ed4169` wurde mit PR #69 regulär gemergt; beide Branches synchron auf `a1bb328e87ba520c030538bba8fbde1fe2e1f4e6`; bestehende Render-Test-PWA Deploy `dep-dce3hso32pbs739f1fhg` **live**. GitHub Actions erzeugte keine PR-Läufe.
 - **Phase 1 / Safari:** unverändert offen; der geprüfte IndexedDB-Prototyp ist keine Expo-SQLite-Produktivmigration.
 
 ## Konkrete Fortsetzung 11.12.2026 – OCR-Kategoriezuordnung und Backup-Abgleich
