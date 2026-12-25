@@ -2003,3 +2003,9 @@ APK v10 bleibt durch die `Restricted`-PowerShell-Ausführungsrichtlinie blockier
 - Dabei wurde ein echter iOS-Exportfehler behoben: Die Safari-Testbrücke importierte `sql.js` auch im nativen Bundle, wodurch `node:fs` nicht auflösbar war. Die Implementierung liegt jetzt in `.web.js`, Native erhält nur einen Test-Stub; beide Appmodule verwenden Metro-Plattformauflösung. Zwei Guard-Tests sichern das ab.
 - Expo- und abhängige Pakete auf SDK-Patchstände aktualisiert: Expo 58.1.5, expo-file-system 58.0.18, expo-sharing 58.0.25, expo-sqlite 58.0.20. `expo install --check` PASS, Produktions-Audit 0 Befunde. PWA-, iOS- und Android-JavaScript-Exporte PASS. Regression nach Plattformguard **1168/1168 PASS**.
 - PWA-Build-ID nach der Plattformtrennung `da43c20c801c898d`. Der Browserablauf läuft mit isoliertem synthetischem IndexedDB-Testbackend. Das ist keine echte iPhone-Safari-Geräteabnahme und keine Migration der bestehenden OPFS-Datenbank. Echter iPhone-Test/Bestandsdatenmigration bleibt NOT_RUN; kein automatischer Backendwechsel aktiviert.
+
+## Android-Abschluss 12.12.2026 – Release v16
+
+- Android-Release aus dem geprüften Quellstand `be97fd6` mit dem bestehenden geschützten Testsignaturschlüssel erfolgreich erstellt. Paket `app.haushalt.planer.test2`, VersionCode 16, VersionName `0.1.0-newtest.16`; Zertifikatsfingerabdruck `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`.
+- APK-SHA-256 `489B3CE77D35BF41BDB8B5B36921418134B316B309E64E91BBCF6D5482265B0A`; Datei `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\Haushaltsapp-neuer-test-v16.apk`. Paket, Version und Signatur durch das vorhandene Release-Prüfskript verifiziert.
+- Der Build war im langen temporären Worktree wegen Ninja-Pfadlänge fehlgeschlagen; gleicher autorisierter Build auf `C:\HA16` lief erfolgreich. Nur erwartete Gradle-/CMake-Deprecation-Warnungen. Installation auf realem Gerät und Datenerhalt im Upgrade bleiben NOT_RUN.
