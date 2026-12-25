@@ -1,5 +1,12 @@
 # Projektstatus – Haushaltsapp
 
+## Fortsetzung 25.12.2026 – Safari-OPFS-Export sicher eingegrenzt
+
+- **Neue WebKit-Diagnose:** In einem persistenten Playwright-WebKit-Kontext funktionieren OPFS-Verzeichniszugriff und `getFile()`. Der von Expo SQLite benötigte `createSyncAccessHandle()` scheitert im Worker mit `NotSupportedError: Backend does not support this operation`; `createWritable()` scheitert ebenfalls mit `UnknownError`. Das belegt nur diesen Playwright-WebKit-Port, nicht reales iPhone-Safari.
+- **Sicherer Baustein:** `mobile/src/expoSqliteOpfsReader.mjs` liest die Expo-VFS-Dateien schreibfrei aus, prüft den 4096-Byte-VFS-Header, dessen Digest, den exakten DB-Pfad und die SQLite-Signatur. Export wird bei fehlender/mehrdeutiger Hauptdatei, beschädigtem Header, falschem SQLite-Dateityp oder vorhandenem Journal/WAL fail-closed verweigert. Es wird nichts am OPFS-Quellbestand verändert.
+- **Tests:** Gezielte Reader-Tests **4/4 PASS**; vollständige Regression **1172/1172 PASS** (Root CJS 702, Root ESM 12, Mobile CJS 37, Mobile ESM 335, Backend 86). Ausgeführt mit vorhandenem Node v24.19.0; Node-22-Gleichwertigkeit wurde in diesem Lauf nicht nachgewiesen.
+- **Grenze/Weiterarbeit:** `sourceClosed` ist eine Aufrufer-Zusicherung, kein OPFS-Lock. Es gab keinen echten, bereits befüllten Expo-OPFS-Bestand, den dieser Browserport sicher exportieren konnte; daher sind tatsächliche Bestandsmigration, Startreihenfolge und Datenvergleich weiterhin **NOT_RUN**. Der Reader ist nicht an den App-Start angeschlossen und der IndexedDB-Testadapter bleibt test-only. Kein Safari-Fix und kein iPhone-PASS.
+
 ## Fortsetzung 11.12.2026 – verschlüsselte Sicherung der Offline-Queue
 
 - Ausgangspunkt `dc0c3d802e6faeef7ef8df6d257550769167b583`; App-Code ergänzt eine optionale, kontogebundene `pendingSync`-Sektion im bestehenden AES-GCM-verschlüsselten Cloud-Snapshot. Die vorhandene `outbox` für serverseitige `booking_operation_keys` bleibt rückwärtskompatibel unverändert.

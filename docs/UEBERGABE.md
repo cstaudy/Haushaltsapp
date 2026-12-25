@@ -1,5 +1,12 @@
 # Projektübergabe – immer aktuell halten
 
+## Arbeitsnachtrag 25.12.2026 – Expo-OPFS-Reader als Migrationsbaustein
+
+- Neuer read-only Baustein `mobile/src/expoSqliteOpfsReader.mjs`: enumeriert Expo-SQLite-OPFS-Dateien, prüft den dokumentierten 4096-Byte-VFS-Header inklusive Digest, exakten Datenbankpfad, Main-DB-Flag und SQLite-Signatur. Er verweigert fehlende/mehrdeutige, beschädigte oder falsche Dateien und jeden Export mit Journal-/WAL-Sidecar. Die Quelle wird nicht geschrieben oder gelöscht.
+- **Nachweise:** 4/4 gezielte Tests; Regression 1172/1172 PASS. Laufzeit Node v24.19.0; kein Node-22-Nachweis in dieser Runde.
+- **Ursachenabgrenzung:** Persistentes Playwright-WebKit kann OPFS-Verzeichnisse und `getFile()` verwenden. Expo-Worker-`createSyncAccessHandle()` ist dort nicht unterstützt; selbst ein `createWritable()`-Probeversuch scheitert mit `UnknownError`. Keine Aussage über iPhone-Safari.
+- **Offen:** `sourceClosed` ist eine Aufrufer-Zusicherung und kein OPFS-Lock. Kein befüllter Expo-OPFS-Bestand zum Ende-zu-Ende-Export, keine Prüfung der echten App-Start-/Migrationsreihenfolge, kein Vergleich synthetischer App-Schemadaten in einem Gerät. Reader bleibt unverbunden, IndexedDB-Switch bleibt test-only, echtes iPhone **NOT_RUN**.
+
 ## Fortsetzung 11.12.2026 – verschlüsselte Offline-Queue-Sicherung
 
 - `pendingSync` wird jetzt separat von den serverseitigen `booking_operation_keys` im bestehenden verschlüsselten Snapshot übertragen. Der Backupinhalt enthält nur angemeldeten Owner, erlaubte Warteschlangenpayloads, request IDs und Konfliktmarker; credentialartige Felder werden abgewiesen.
