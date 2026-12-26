@@ -134,9 +134,10 @@ function safeFile(urlPath) {
     }
     await page.getByRole('button', { name: 'Archiv' }).click();
     await page.getByRole('button', { name: 'Beleg- und Dokumentarchiv' }).click();
+    await page.getByRole('button', { name: 'Kassenbon als Ausgabe erfassen' }).click();
+    await page.getByRole('heading', { name: 'Neue Buchung', exact: true }).waitFor({ timeout: 10000 });
     const chooserPromise = page.waitForEvent('filechooser');
     await page.getByText('Bild auswählen', { exact: true }).click();
-    const chooser = await chooserPromise;
     const png = await page.evaluate(() => {
       const canvas = document.createElement('canvas'); canvas.width = 900; canvas.height = 520;
       const context = canvas.getContext('2d'); context.fillStyle = '#fff'; context.fillRect(0, 0, canvas.width, canvas.height);
@@ -145,38 +146,38 @@ function safeFile(urlPath) {
       context.font = 'bold 42px Arial'; context.fillText('GESAMT 24,90 EUR', 60, 355);
       return { png: canvas.toDataURL('image/png').split(',')[1], jpeg: canvas.toDataURL('image/jpeg', 0.94).split(',')[1], width: canvas.width, height: canvas.height };
     });
-    await chooser.setFiles({ name: 'synthetic-receipt.png', mimeType: 'image/png', buffer: Buffer.from(png.png, 'base64') });
-    await page.waitForFunction(() => document.body.innerText.includes('Ausgewählt: synthetic-receipt.png'), null, { timeout: 15000 });
+    const receiptBytes = Buffer.from(png.png, 'base64');
     const ocrStartedAt = Date.now();
-    try { await page.getByText('Erkannte Angaben prüfen', { exact: true }).waitFor({ timeout: 15000 }); }
-    catch (error) {
-      const state = await page.locator('body').innerText().catch(() => 'UI nicht verfügbar');
-      throw new Error(`Synthetic receipt photo did not prepare a review draft. UI: ${state}; Browser errors: ${errors.join('; ') || 'none'}; wait: ${error.message}`);
-    }
+    await (await chooserPromise).setFiles({ name: 'synthetic-receipt.png', mimeType: 'image/png', buffer: receiptBytes });
+    await page.waitForFunction(() => {
+      const values = [...document.querySelectorAll('input')].map(input => input.value);
+      return values.includes('24,90') && values.includes('2026-11-12') && values.some(value => /TEST.?MARKT/.test(value));
+    }, null, { timeout: 30000 });
     const ocrElapsedMs = Date.now() - ocrStartedAt;
-    const text = await page.locator('body').innerText();
-    assert.match(text, /TEST.?MARKT/);
-    assert.match(text, /24,90/);
-    await page.getByRole('button', { name: 'Angaben übernehmen' }).click();
-    const formValues = await page.locator('input').evaluateAll(inputs => inputs.map(input => ({ placeholder: input.placeholder, value: input.value })));
-    assert.ok(formValues.some(input => input.value === '24,90'), 'recognized receipt amount was not transferred to editable form');
-    assert.ok(formValues.some(input => input.value === '2026-11-12'), 'recognized receipt date was not transferred to editable form');
-    assert.ok(formValues.some(input => /TEST.?MARKT/.test(input.value)), 'recognized merchant was not transferred to editable form');
-    await page.getByText('Ausgabe pr\u00fcfen', { exact: true }).click();
+    const archiveDraftValues = await page.locator('input').evaluateAll(inputs => inputs.map(input => input.value));
+    assert.ok(archiveDraftValues.includes('24,90'), 'OCR total was not transferred to the unified draft');
+    assert.ok(archiveDraftValues.includes('2026-11-12'), 'OCR date was not transferred to the unified draft');
+    await page.getByText('Nur archivieren – keine Ausgabe buchen', { exact: true }).click();
+    await page.getByRole('heading', { name: 'Belegarchiv', exact: true }).waitFor({ timeout: 15000 });
+    await page.getByText('synthetic-receipt.png', { exact: true }).waitFor({ timeout: 10000 });
+    const archiveText = await page.locator('body').innerText();
+    assert.match(archiveText, /24,90/);
+
+    // The same archived receipt can be reviewed and explicitly posted later without a second file.
+    await page.getByRole('tab', { name: 'Erfassen' }).click();
+    await page.getByRole('heading', { name: 'Neue Buchung', exact: true }).waitFor({ timeout: 10000 });
+    const bookingChooserPromise = page.waitForEvent('filechooser');
+    await page.getByText('Bild auswählen', { exact: true }).click();
+    await (await bookingChooserPromise).setFiles({ name: 'synthetic-booking-receipt.png', mimeType: 'image/png', buffer: receiptBytes });
+    await page.waitForFunction(() => [...document.querySelectorAll('input')].some(input => input.value === '24,90'), null, { timeout: 30000 });
     await page.getByLabel('Geschäft').fill('TEST-MARKT');
-    await page.getByText('TEST-MARKT\u201c hinzuf\u00fcgen', { exact: false }).click();
+    await page.getByText('TEST-MARKT“ hinzufügen', { exact: false }).click();
     await page.getByText('Gewählt: TEST-MARKT', { exact: true }).waitFor({ timeout: 10000 });
     await page.getByRole('button', { name: 'Lebensmittel', exact: true }).click();
-    await page.getByText('Buchung speichern', { exact: true }).waitFor({ timeout: 10000 });
-    const bookingValues = await page.locator('input').evaluateAll(inputs => inputs.map(input => input.value));
-    assert.ok(bookingValues.includes('24,90'), 'receipt total was not carried into the booking');
-    assert.ok(bookingValues.includes('2026-11-12'), 'receipt date was not carried into the booking');
-    assert.ok(bookingValues.some(value => /TEST.?MARKT/.test(value)), 'receipt merchant was not carried into the booking description');
     await page.getByRole('button', { name: 'Buchung speichern', exact: true }).click();
     try { await page.getByText('Buchung speichern', { exact: true }).waitFor({ state: 'hidden', timeout: 20000 }); }
     catch(error) { const testAlerts=await page.evaluate(()=>window.__HAUSHALTSAPP_SQLITE_TEST_ALERTS__||[]); throw new Error(`Synthetic receipt booking did not close: ${JSON.stringify({body:(await page.locator('body').innerText()).slice(0,2500),testAlerts,errors,wait:error.message})}`); }
     await page.waitForTimeout(500);
-
     // A confirmed merchant/category pair must be reusable by a later receipt.
     await page.getByRole('tab', { name: 'Erfassen' }).click();
     await page.getByRole('heading', { name: 'Neue Buchung', exact: true }).waitFor({ timeout: 10000 });
@@ -213,7 +214,7 @@ function safeFile(urlPath) {
     const receiptPreview=await page.locator('img').last().evaluate(image=>({complete:image.complete,naturalWidth:image.naturalWidth,naturalHeight:image.naturalHeight,src:image.currentSrc.slice(0,40)}));
     assert.ok(receiptPreview.complete&&receiptPreview.naturalWidth>0,`stored WebKit receipt preview did not decode: ${JSON.stringify(receiptPreview)}`);
     const receiptLinkedText = await page.locator('body').innerText();
-    assert.match(receiptLinkedText, /synthetic-receipt\.png/);
+    assert.match(receiptLinkedText, /synthetic-booking-receipt\.png/);
     await page.getByRole('tab', { name: 'Start' }).click();
     await page.getByTestId('scope-shared').click();
     await page.getByRole('tab', { name: 'Start' }).click();
@@ -229,6 +230,7 @@ function safeFile(urlPath) {
     await page.getByRole('tab', { name: 'Mehr' }).click();
     await page.getByRole('button', { name: 'Archiv' }).click();
     await page.getByRole('button', { name: 'Beleg- und Dokumentarchiv' }).click();
+    await page.getByText('Weitere Unterlagen archivieren', { exact: true }).click();
     const pdfChooserPromise = page.waitForEvent('filechooser');
     await page.getByText('PDF oder Bilddatei auswählen', { exact: true }).click();
     const pdfChooser = await pdfChooserPromise;

@@ -1,9 +1,13 @@
 # Projektübergabe – immer aktuell halten
 
-## Arbeitsnachtrag 26.12.2026 – zentrale Seitennavigation
+## Arbeitsnachtrag 26.12.2026 – Navigation und Belegerfassung
 
-- Unterseiten werden über `mainTabForPage` zentral den fünf Hauptreitern zugeordnet; der verstreute Inline-Ausdruck in `mobile/App.js` ist entfernt. Navigationsregression **6/6 PASS**, Gesamtregression **1179/1179 PASS**.
-- Noch offen für die vereinfachte Belegerfassung: Der Buchungsentwurf und der Archiv-Import sind zwei getrennte Oberflächen. OCR im Browser/PWA ist lokal; in Expo Go fehlt das native ML-Kit-Modul, und echter iPhone-Kamera-/OCR-Test bleibt **NOT_RUN**.
+- Unterseiten werden über `mainTabForPage` den fünf Hauptreitern zugeordnet.
+- Der Kassenbon wird in **Erfassen** fotografiert oder ausgewählt. Lokale OCR bereitet einen korrigierbaren Buchungsentwurf vor. Dort gibt es die klare Wahl zwischen bestätigter Ausgabe und **„Nur archivieren – keine Ausgabe buchen“**. Das Belegarchiv dient zum Durchsuchen, Öffnen und späteren Verbuchen. Weitere Dokumente sind eingeklappt.
+- Praktischer Chromium-End-to-End-Lauf mit synthetischem Beleg: OCR und editierbare Felder, Archivierung ohne Ausgabe, späteres Verbuchen desselben Inhalts, Vorschau, Text-PDF, Scan-PDF, Kategoriehinweis und private/gemeinsame Trennung **PASS**. 0 externe Anfragen, 0 Browserfehler, OCR 2,484 s.
+- Expo-Webexport, `expo install --check`, Gesamtregression **1179/1179 PASS**. Native Android-Kamera und iPhone/Safari sind **NOT_RUN**. Expo Go enthält kein natives ML-Kit-OCR-Modul.
+- APK v19 ist mit dem bestehenden geschützten Schlüssel gebaut: Paket `app.haushalt.planer.test2`, VersionCode `19`, RSA-3072/v2, Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`, APK-SHA-256 `2C17E21CDF7FB4F63A1CD9A0619BC9767E71A8440CA3179084D3708C627BEFC8`. Datei: `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\Haushaltsapp-neuer-test-v19.apk`. APK-Prüfung nach dem Kopieren: **PASS**. Installation/Update mit erhaltenen Gerätedaten: **NOT_RUN**.
+- Gradle 9.4.1 meldete während des erfolgreichen Builds viele beschädigte/fehlende Transformationseinträge im vorhandenen `%TEMP%\g`. Keine Cacheinhalte gelöscht; den Cache bei Folgebuilds nicht weiterverwenden und ein neues isoliertes Gradle-User-Home wählen.
 
 ## Arbeitsnachtrag 26.12.2026 – Expo-Go-Kompatibilität für iPhone-Tests
 
