@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { resolveNavigation } from './navigationState.mjs';
+import { mainTabForPage, resolveNavigation } from './navigationState.mjs';
 
 test('returning to overview keeps the selected shared finance scope', () => {
   assert.deepEqual(resolveNavigation('overview', 'shared'), { page: 'overview', financeScope: 'shared' });
@@ -23,4 +23,19 @@ test('Finanzen opens its own hub without changing the selected scope', () => {
 
 test('switching explicitly to private finances clears the shared context', () => {
   assert.deepEqual(resolveNavigation('private', 'shared'), { page: 'overview', financeScope: 'private' });
+});
+
+test('every page uses one central top-level navigation mapping', () => {
+  const groups = {
+    overview: ['overview'],
+    finances: ['finances', 'shared', 'accounts', 'analysis', 'fixed', 'journal', 'budgets', 'loans', 'savings', 'setup'],
+    capture: ['entry', 'documents'],
+    planning: ['planning', 'pets', 'shopping', 'vehicles', 'family', 'jointplan'],
+  };
+  for (const [tab, pages] of Object.entries(groups)) {
+    for (const page of pages) assert.equal(mainTabForPage(page), tab, `${page} should remain under ${tab}`);
+  }
+  for (const page of ['more', 'categories', 'modules', 'modules2', 'settings', 'unknown']) {
+    assert.equal(mainTabForPage(page), 'more', `${page} should remain under Mehr`);
+  }
 });

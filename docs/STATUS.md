@@ -1,5 +1,11 @@
 # Projektstatus – Haushaltsapp
 
+## Fortsetzung 26.12.2026 – zentrale Navigation
+
+- Die Zuordnung von Unterseiten zu den fünf Hauptreitern steht jetzt zentral in `mobile/src/navigationState.mjs`; `mobile/App.js` nutzt dieselbe Zuordnung für alle Zurück-/Aktivzustände. Eine Regression deckt Finanz-, Erfassungs-, Planungs- und Mehr-Unterseiten sowie unbekannte Seiten ab.
+- Navigationsmodul **6/6 PASS**, vollständige Regression **1179/1179 PASS**, `git diff --check` PASS.
+- **OCR-Grenze bleibt:** Browser/PWA hat lokale OCR; das native ML-Kit-Modul ist in Expo Go nicht enthalten. Die vorhandene Erfassungsseite und das Belegarchiv haben weiter getrennte Eingabeoberflächen. Ein echter iPhone-Kamera-/OCR-Lauf ist **NOT_RUN**.
+
 ## Fortsetzung 26.12.2026 – kostenloser iPhone-App-Test mit Expo Go
 
 - Die bestehende Expo-App lädt projektspezifische native Module für Kassenbon-OCR (ML Kit) und lokale Spracheingabe. Diese beiden Module sind nicht Bestandteil von Expo Go. Sie werden jetzt erst bei Bedarf geladen; in Expo Go erscheint eine kurze Erklärung und der restliche native App-Test kann weiterlaufen. SQLite und SecureStore bleiben im nativen App-Pfad.

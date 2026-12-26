@@ -30,7 +30,7 @@ import {ThemeProvider,ThemeText as AppText,useStyles,useTheme} from './src/Theme
 import {describeDatabaseStartupError} from './src/databaseStartupError.mjs';
 import HomeModuleSettings from './src/HomeModuleSettings';
 import HomeOverview from './src/HomeOverview';
-import { resolveNavigation } from './src/navigationState.mjs';
+import { mainTabForPage, resolveNavigation } from './src/navigationState.mjs';
 import {defaultHomeModuleOrder,moveHomeModule,moveHomeModuleBefore,normalizeHomeModuleOrder} from './src/homeModuleLayout.mjs';
 import {buildFinanceSummary} from './src/financeContext.mjs';
 import {forecastLoanRepayment} from './src/phase4Planning.mjs';
@@ -436,7 +436,7 @@ useEffect(()=>{
  })().catch(()=>{});
  return()=>{active=false};
 },[household,storedDocumentsAll]);
-const currentTab=page==='entry'||page==='documents'?'capture':page==='planning'||['pets','shopping','vehicles','family','jointplan'].includes(page)?'planning':page==='overview'?'overview':(['finances','shared','accounts','analysis','fixed','journal','budgets','loans','savings','setup'].includes(page)?'finances':'more');
+const currentTab=mainTabForPage(page);
 function beginEditSavingsGoal(goal){setEditingSavingsGoal(goal.id);setSavingsName(goal.name);setSavingsTarget(goal.target_cents?String((goal.target_cents/100).toFixed(2)).replace('.',','):'');setSavingsOpening(goal.opening_cents?String((goal.opening_cents/100).toFixed(2)).replace('.',','):'');setSavingsMonthly(goal.monthly_plan_cents?String((goal.monthly_plan_cents/100).toFixed(2)).replace('.',','):'');setSavingsTargetDate(goal.target_date||'')}
 function cancelEditSavingsGoal(){setEditingSavingsGoal(null);setSavingsName('');setSavingsTarget('');setSavingsOpening('');setSavingsMonthly('');setSavingsTargetDate('')}
 async function saveSavingsGoal(){const parseOptional=s=>s.trim()?parseCents(s):0;if(!savingsName.trim())return Alert.alert('Sparziel','Bitte einen Namen eingeben.');if([savingsTarget,savingsOpening,savingsMonthly].some(s=>s.trim()&&!parseCents(s)))return Alert.alert('Sparziel','Bitte gültige positive Eurobeträge verwenden.');if(savingsTargetDate.trim()&&!validIsoDate(savingsTargetDate.trim()))return Alert.alert('Zieltermin','Bitte ein gültiges Datum im Format JJJJ-MM-TT eingeben.');try{const targetCents=parseOptional(savingsTarget),openingCents=parseOptional(savingsOpening),monthlyPlanCents=parseOptional(savingsMonthly),targetDate=savingsTargetDate.trim()||null;if(editingSavingsGoal)await updateSavingsGoal(household,editingSavingsGoal,savingsName,targetCents,openingCents,monthlyPlanCents,targetDate,financeScope,financeOwnerKey);else await createSavingsGoalWithTargetDate(household,savingsName,targetCents,openingCents,monthlyPlanCents,targetDate,financeScope,financeOwnerKey);cancelEditSavingsGoal();await refresh()}catch(e){Alert.alert('Sparziel',e.message)}}

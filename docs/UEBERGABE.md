@@ -1,5 +1,10 @@
 # Projektübergabe – immer aktuell halten
 
+## Arbeitsnachtrag 26.12.2026 – zentrale Seitennavigation
+
+- Unterseiten werden über `mainTabForPage` zentral den fünf Hauptreitern zugeordnet; der verstreute Inline-Ausdruck in `mobile/App.js` ist entfernt. Navigationsregression **6/6 PASS**, Gesamtregression **1179/1179 PASS**.
+- Noch offen für die vereinfachte Belegerfassung: Der Buchungsentwurf und der Archiv-Import sind zwei getrennte Oberflächen. OCR im Browser/PWA ist lokal; in Expo Go fehlt das native ML-Kit-Modul, und echter iPhone-Kamera-/OCR-Test bleibt **NOT_RUN**.
+
 ## Arbeitsnachtrag 26.12.2026 – Expo-Go-Kompatibilität für iPhone-Tests
 
 - Native OCR und Spracheingabe laden ihre kundenspezifischen nativen Pakete nun verzögert. `appOwnership === 'expo'` hält diese Aufrufe in Expo Go aus und zeigt deren Einschränkung klar an; die übrigen Funktionen bleiben testbar. Native Builds behalten lokale ML-Kit-OCR und Spracheingabe.
