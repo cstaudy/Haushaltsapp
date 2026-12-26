@@ -26,6 +26,8 @@
       "expo-secure-store",
       "expo-sharing",
       "expo-sqlite",
+      "expo-local-authentication",
+      "expo-notifications",
       "expo-status-bar",
       "./plugins/withAndroidBuildCompatibility",
       "./plugins/withProtectedAndroidSigning",

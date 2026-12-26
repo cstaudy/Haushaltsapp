@@ -9,6 +9,14 @@
 - APK v19 ist mit dem bestehenden geschützten Schlüssel gebaut: Paket `app.haushalt.planer.test2`, VersionCode `19`, RSA-3072/v2, Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`, APK-SHA-256 `2C17E21CDF7FB4F63A1CD9A0619BC9767E71A8440CA3179084D3708C627BEFC8`. Datei: `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\Haushaltsapp-neuer-test-v19.apk`. APK-Prüfung nach dem Kopieren: **PASS**. Installation/Update mit erhaltenen Gerätedaten: **NOT_RUN**.
 - Gradle 9.4.1 meldete während des erfolgreichen Builds viele beschädigte/fehlende Transformationseinträge im vorhandenen `%TEMP%\g`. Keine Cacheinhalte gelöscht; den Cache bei Folgebuilds nicht weiterverwenden und ein neues isoliertes Gradle-User-Home wählen.
 
+## Arbeitsnachtrag 26.12.2026 – LohnCheck in Haushaltsapp integriert
+
+- LohnCheck ist als eingebetteter Bereich unter **Mehr → Lohnprüfung** in die mobile Haushaltsapp aufgenommen. Die bestehende LohnCheck-Oberfläche, Prüf-/OCR-Logik und das lokale Android-Scanner-Modul sind übernommen; Zurück führt wieder in die Haushaltsapp.
+- Private LohnCheck-Daten liegen getrennt vom Haushaltsbestand in `lohncheck_private_vault`, AES-GCM-verschlüsselt mit PBKDF2-abgeleitetem Schlüssel und optimistischer Revisionsprüfung. Die Cloud-Snapshot-Allowlist nimmt diesen Vault nicht auf. Es gibt keine automatische Übernahme von Gehaltsbeträgen in gemeinsame Haushaltsbuchungen.
+- **Nachweise:** gezielte Vault-Tests 4/4 PASS; vollständige Regression 1183/1183 PASS; Expo-Abhängigkeiten aktuell; Android `assembleDebug` PASS (alle vier ABI). Debug-Artefakt lokal `mobile/android/app/build/outputs/apk/debug/app-debug.apk` (203 MB, nicht ins Git aufnehmen); Webexport/PWA wurde ebenfalls erfolgreich gebaut.
+- **Noch offen vor Freigabe als installierbares Haushaltsapp-Update:** echter Android-Gerätetest von Navigation, Verschlüsselung, Dokumentimport/OCR und Neustart; echter Browserlauf mit verschlüsseltem Vault und abschließende Screenshot-/UI-Abnahme. iOS-Geräteprüfung unter Windows bleibt NOT_RUN. Arbeitspaket liegt auf dem autorisierten Integrationsbranch; die Geräteabnahme bleibt vor einer Releasefreigabe offen.
+
+
 ## Arbeitsnachtrag 26.12.2026 – Expo-Go-Kompatibilität für iPhone-Tests
 
 - Native OCR und Spracheingabe laden ihre kundenspezifischen nativen Pakete nun verzögert. `appOwnership === 'expo'` hält diese Aufrufe in Expo Go aus und zeigt deren Einschränkung klar an; die übrigen Funktionen bleiben testbar. Native Builds behalten lokale ML-Kit-OCR und Spracheingabe.

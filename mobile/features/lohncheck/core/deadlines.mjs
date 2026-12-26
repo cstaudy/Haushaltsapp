@@ -1,0 +1,11 @@
+import {validDate} from './worklog.mjs';
+import {validMonth} from './calendar.mjs';
+const dateOk=d=>validDate(d)&&validMonth(d.slice(0,7));
+function exact(x,keys){if(!x||typeof x!=='object'||Array.isArray(x)||Object.keys(x).length!==keys.length||keys.some(k=>!Object.hasOwn(x,k)))throw Error('Ungültiges Fristenformat');}
+function text(v,max){if(typeof v!=='string'||v.length>max||!v.trim()||/[\u0000-\u001f\u007f]/.test(v))throw Error('Ungültige Fristbeschreibung');return v.trim();}
+export function validateDeadline(r){exact(r,['id','month','due','title','basis','status']);if(typeof r.id!=='string'||!/^[a-zA-Z0-9_-]{1,80}$/.test(r.id)||!validMonth(r.month)||!dateOk(r.due)||!['open','done'].includes(r.status))throw Error('Ungültiger Fristeintrag');return {id:r.id,month:r.month,due:r.due,title:text(r.title,120),basis:text(r.basis,300),status:r.status};}
+export function validateDeadlines(rows){if(!Array.isArray(rows)||rows.length>600)throw Error('Ungültige Fristenliste');const a=rows.map(validateDeadline);if(new Set(a.map(r=>r.id)).size!==a.length)throw Error('Doppelte Frist-ID');return a.sort((a,b)=>a.due.localeCompare(b.due)||a.id.localeCompare(b.id));}
+export function addDeadline(rows,record,confirmed){if(confirmed!==true)throw Error('Persönliches Fristdatum ausdrücklich bestätigen');const a=validateDeadlines(rows),r=validateDeadline(record);if(r.status!=='open'||a.some(x=>x.id===r.id))throw Error('Neue Frist ungültig oder bereits vorhanden');return validateDeadlines([...a,r]);}
+export function setDeadlineStatus(rows,id,status){const a=validateDeadlines(rows);if(!a.some(x=>x.id===id)||!['open','done'].includes(status))throw Error('Frist nicht gefunden oder Status ungültig');return validateDeadlines(a.map(r=>r.id===id?{...r,status}:r));}
+export function removeDeadline(rows,id){const a=validateDeadlines(rows);if(!a.some(r=>r.id===id))throw Error('Frist nicht gefunden');return a.filter(r=>r.id!==id);}
+export function deadlineOverview(rows,asOf){if(!dateOk(asOf))throw Error('Ungültiges Bezugsdatum');return validateDeadlines(rows).map(r=>{const days=(Date.parse(r.due+'T00:00:00Z')-Date.parse(asOf+'T00:00:00Z'))/86400000;return {...r,days,indicator:r.status==='done'?'done':days<0?'past':days===0?'today':days<=14?'soon':'future'};});}

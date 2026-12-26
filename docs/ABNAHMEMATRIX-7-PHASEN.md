@@ -1,5 +1,12 @@
 # Abnahmematrix der sieben Entwicklungsphasen
 
+## Arbeitsnachtrag 26.12.2026 – LohnCheck-Einbettung
+
+- **Einbindung:** Die mobile App öffnet den übernommenen LohnCheck-Bereich aus „Mehr → Lohnprüfung“ und kann zur Haushaltsapp zurückkehren. Lokales Scanner-Modul wird durch Expo autolinking erkannt.
+- **Datenschutzgrenze:** LohnCheck-Inhalt liegt verschlüsselt in einem getrennten lokalen Vault pro `financeOwnerKey`; die bestehende Haushaltsdatenbank bleibt unverschlüsselt und unverändert. Cloud-Snapshot-Allowlist schließt den Vault aus. Kein automatischer Gehaltstransfer in gemeinsame Finanzen.
+- **Qualitätsnachweis:** Vault 4/4 und vollständige Regression 1183/1183 PASS; Expo-Abhängigkeitsprüfung PASS; nativer Android-Debug-APK-Build für alle vier ABI PASS.
+- **Abnahme offen:** echte Android-Geräteprüfung und echter Browserlauf des Vaults sowie Screenshots/UI-Abnahme fehlen. iOS unter Windows NOT_RUN. APK ist nur ein lokales Debug-Artefakt; kein Commit/Push und keine Release- oder Produktionsbereitstellung.
+
 ## Fortsetzung 11.12.2026 – Pending-Queue im verschlüsselten Backup
 
 - **Phase 1 / Backup und Restore:** Die mobile Snapshotintegration enthält jetzt `pendingSync` als separaten Abschnitt; serverseitige `booking_operation_keys` bleiben in der bisherigen `outbox` und Daten aus v1-Backups ohne `pendingSync` lassen eine vorhandene lokale Queue unberührt. AES-GCM verschlüsselt die gesamte Snapshotstruktur vor Upload.

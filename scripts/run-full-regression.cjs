@@ -47,6 +47,7 @@ const suites=[
   ['mobile-cjs',root,['--test',...files(path.join(root,'mobile','tests'),'.test.cjs')]],
   ['desktop-cjs',root,['--test',...files(path.join(root,'desktop'),'.test.cjs',true)]],
   ['mobile-esm',root,['--test',...files(path.join(root,'mobile','src'),'.test.mjs')]],
+  ['lohncheck-integration',root,['--test',...files(path.join(root,'mobile','features','lohncheck'),'.test.mjs')]],
   ['backend',path.join(root,'backend'),['--test',...(fs.existsSync(path.join(root,'backend','test.js'))?['test.js']:[]),...files(path.join(root,'backend'),'.test.js').map(file=>path.relative(path.join(root,'backend'),path.join(root,file))),...files(path.join(root,'backend','cloud-storage'),'.test.cjs').map(file=>path.relative(path.join(root,'backend'),path.join(root,file)))]],
 ];
 const results=suites.map(([label,cwd,args])=>run(label,cwd,args));
