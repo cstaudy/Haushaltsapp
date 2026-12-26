@@ -287,10 +287,11 @@ test('mobile shared planning panel exposes versioned shared contributions and bu
   assert.match(apiSource, /saveSharedPlan/);
 });
 
-test('More page contains archive, organization and settings destinations only', () => {
-  assert.equal((app.match(/<MoreMenuGroup title=/g) || []).length, 5);
+test('More page contains payroll, archive, organization and settings destinations', () => {
+  assert.equal((app.match(/<MoreMenuGroup title=/g) || []).length, 6);
   assert.match(app, /accessibilityState=\{\{expanded:open\}\}/);
   assert.match(app, /title="Archiv"/);
+  assert.match(app, /title="Lohnprüfung"/);
   assert.match(app, /title="Kategorien & Einstellungen"/);
   assert.match(app, /title="Buchungen & Auswertungen"/);
   assert.match(app, /title="Weitere Planungen"/);

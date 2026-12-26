@@ -5,6 +5,14 @@
 - Unterseiten werden über `mainTabForPage` zentral den fünf Hauptreitern zugeordnet; der verstreute Inline-Ausdruck in `mobile/App.js` ist entfernt. Navigationsregression **6/6 PASS**, Gesamtregression **1179/1179 PASS**.
 - Noch offen für die vereinfachte Belegerfassung: Der Buchungsentwurf und der Archiv-Import sind zwei getrennte Oberflächen. OCR im Browser/PWA ist lokal; in Expo Go fehlt das native ML-Kit-Modul, und echter iPhone-Kamera-/OCR-Test bleibt **NOT_RUN**.
 
+## Arbeitsnachtrag 26.12.2026 – LohnCheck in Haushaltsapp integriert
+
+- LohnCheck ist als eingebetteter Bereich unter **Mehr → Lohnprüfung** in die mobile Haushaltsapp aufgenommen. Die bestehende LohnCheck-Oberfläche, Prüf-/OCR-Logik und das lokale Android-Scanner-Modul sind übernommen; Zurück führt wieder in die Haushaltsapp.
+- Private LohnCheck-Daten liegen getrennt vom Haushaltsbestand in `lohncheck_private_vault`, AES-GCM-verschlüsselt mit PBKDF2-abgeleitetem Schlüssel und optimistischer Revisionsprüfung. Die Cloud-Snapshot-Allowlist nimmt diesen Vault nicht auf. Es gibt keine automatische Übernahme von Gehaltsbeträgen in gemeinsame Haushaltsbuchungen.
+- **Nachweise:** gezielte Vault-Tests 4/4 PASS; vollständige Regression 1182/1182 PASS; Expo-Abhängigkeiten aktuell; Android `assembleDebug` PASS (alle vier ABI). Debug-Artefakt lokal `mobile/android/app/build/outputs/apk/debug/app-debug.apk` (203 MB, nicht ins Git aufnehmen); Webexport/PWA wurde ebenfalls erfolgreich gebaut.
+- **Noch offen vor Freigabe als installierbares Haushaltsapp-Update:** echter Android-Gerätetest von Navigation, Verschlüsselung, Dokumentimport/OCR und Neustart; echter Browserlauf mit verschlüsseltem Vault; UI-/Abnahmematrix ergänzen. iOS-Geräteprüfung unter Windows bleibt NOT_RUN. Arbeitspaket liegt auf dem autorisierten Integrationsbranch; die Geräteabnahme bleibt vor einer Releasefreigabe offen.
+
+
 ## Arbeitsnachtrag 26.12.2026 – Expo-Go-Kompatibilität für iPhone-Tests
 
 - Native OCR und Spracheingabe laden ihre kundenspezifischen nativen Pakete nun verzögert. `appOwnership === 'expo'` hält diese Aufrufe in Expo Go aus und zeigt deren Einschränkung klar an; die übrigen Funktionen bleiben testbar. Native Builds behalten lokale ML-Kit-OCR und Spracheingabe.
