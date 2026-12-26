@@ -1,6 +1,6 @@
 {
   "name": "haushaltsapp-desktop-test",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Lokale Electron-Desktopausgabe der Haushaltsapp",
   "main": "main.cjs",

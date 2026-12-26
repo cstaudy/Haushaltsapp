@@ -2,9 +2,9 @@
 
 ## Arbeitsnachtrag 26.12.2026 – vorhandene Expo-App als Electron-Desktop
 
-- `desktop/electron` ergänzt eine Windows-Portable-Hülle um denselben Expo-Webexport. Sie bindet lokal und portstabil `127.0.0.1:41739`, setzt COOP/COEP/CORP sowie CSP, aktiviert keinen Node-Zugriff im Renderer und verweigert externe Requests, Fenster und Navigation. Die lokale Testausgabe enthält Web-OCR, SQLite-WASM und PWA-Dokumentressourcen.
-- `npm run package:win --prefix desktop/electron` baut ohne bezahlten Dienst und ohne Electron-Appstart. Installations-/Datenmigration ist nicht enthalten; Desktopdaten liegen im separaten Electron-Profil. Der statische Testpaketordner wurde lokal erstellt, aber nicht gestartet.
-- Electron-Server-/Paketlayouttests **4/4 PASS**, vollständige Regression **1176/1176 PASS**, Electron-Runtime `npm audit`: **0 vulnerabilities**. Ein zunächst geprüftes `electron-builder` wurde wegen 8 Auditbefunden (1 high) verworfen.
+- `desktop/electron` ergänzt eine Windows-Portable-Hülle um denselben Expo-Webexport. Sie bindet lokal an `127.0.0.1:41739` und verwendet den festen Origin `http://localhost:41739`, damit der PWA-Service-Worker aktiviert wird. COOP/COEP/CORP und CSP sind aktiv, Node-Zugriff im Renderer ist aus und externe Requests, Fenster sowie Navigation sind gesperrt.
+- **Desktoppaket v0.1.1** liegt unter `C:\Users\cstau\Desktop\Haushaltsplaner-Test-0.1.1-win-x64`. Die App wurde nicht gestartet. Headless Chromium gegen die echten Paketdateien besteht Start, SQLite-WASM, Service-Worker, synthetische Buchung, Reload, Offline-Neustart; 0 externe Requests, 0 Seitenfehler. Desktopdaten liegen separat im Electron-Profil; keine Datenmigration.
+- Electron-Server-/Paketlayouttests **4/4 PASS**, vollständige Regression **1176/1176 PASS**, Electron-Runtime `npm audit`: **0 vulnerabilities**. Ein zunächst geprüfter `electron-builder` wurde wegen 8 Auditbefunden (1 high) verworfen.
 - Expo-Abhängigkeitsprüfung und Web-/iOS-/Android-JS-Exporte **PASS**; native iOS-/Android-Ausführung bleibt davon getrennt. iOS unter Windows, echtes Android-Gerät und Electron-Laufzeittest bleiben **NOT_RUN**.
 
 ## Arbeitsnachtrag 25.12.2026 – Expo-OPFS-Reader als Migrationsbaustein

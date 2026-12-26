@@ -14,6 +14,7 @@ test('serves the local Expo renderer with SQLite isolation headers and no write 
   const port = 42000 + Math.floor(Math.random() * 10000);
   const local = await startStaticServer({ root, port });
   t.after(async () => { await local.close(); fs.rmSync(root, { recursive: true, force: true }); });
+  assert.match(local.origin, /^http:\/\/localhost:/);
 
   const page = await fetch(local.origin);
   assert.equal(page.status, 200);

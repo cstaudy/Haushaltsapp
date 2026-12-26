@@ -4,7 +4,7 @@ const path = require('node:path');
 const { app, BrowserWindow, dialog, session } = require('electron');
 const { startStaticServer } = require('./local-server.cjs');
 
-const APP_ORIGIN = 'http://127.0.0.1:41739';
+const APP_ORIGIN = 'http://localhost:41739';
 let localServer;
 let mainWindow;
 
@@ -56,7 +56,7 @@ async function createWindow() {
 app.whenReady().then(async () => {
   try {
     const rendererRoot = app.isPackaged ? path.join(app.getAppPath(), 'renderer') : path.join(__dirname, 'renderer');
-    localServer = await startStaticServer({ root: rendererRoot });
+    localServer = await startStaticServer({ root: rendererRoot, originHost: 'localhost' });
     if (localServer.origin !== APP_ORIGIN) throw new Error('Desktop localhost origin does not match the persistent storage origin');
     await createWindow();
   } catch (error) {

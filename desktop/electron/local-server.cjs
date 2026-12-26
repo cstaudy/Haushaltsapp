@@ -47,7 +47,7 @@ function resolveStaticFile(root, pathname) {
   return null;
 }
 
-function startStaticServer({ root, host = '127.0.0.1', port = 41739 } = {}) {
+function startStaticServer({ root, host = '127.0.0.1', originHost = host === '127.0.0.1' ? 'localhost' : host, port = 41739 } = {}) {
   if (typeof root !== 'string' || !root) throw new TypeError('Renderer root is required');
   const resolvedRoot = fs.realpathSync(root);
   if (!fs.statSync(resolvedRoot).isDirectory()) throw new TypeError('Renderer root must be a directory');
@@ -81,7 +81,8 @@ function startStaticServer({ root, host = '127.0.0.1', port = 41739 } = {}) {
     server.once('error', reject);
     server.listen(port, host, () => {
       server.removeListener('error', reject);
-      resolve(Object.freeze({ server, origin: `http://${host}:${port}`, close: () => new Promise((done, fail) => server.close(error => error ? fail(error) : done())) }));
+      const actualPort = server.address().port;
+      resolve(Object.freeze({ server, origin: `http://${originHost}:${actualPort}`, close: () => new Promise((done, fail) => server.close(error => error ? fail(error) : done())) }));
     });
   });
 }
