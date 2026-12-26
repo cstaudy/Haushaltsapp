@@ -1,5 +1,15 @@
 # Projektstatus – Haushaltsapp
 
+## Fortsetzung 26.12.2026 – kostenloser iPhone-App-Test mit Expo Go
+
+- Die bestehende Expo-App lädt projektspezifische native Module für Kassenbon-OCR (ML Kit) und lokale Spracheingabe. Diese beiden Module sind nicht Bestandteil von Expo Go. Sie werden jetzt erst bei Bedarf geladen; in Expo Go erscheint eine kurze Erklärung und der restliche native App-Test kann weiterlaufen. SQLite und SecureStore bleiben im nativen App-Pfad.
+- Die iOS- und Android-Hermes-Exporte nach dieser Änderung bestehen; `npx expo install --check` meldet kompatible Abhängigkeiten. Gesamtregression: **1178/1178 PASS**. Der Test deckt die Runtime-Erkennung und die getrennten nativen Adapter ab, ersetzt aber keinen iPhone-Lauf.
+- **So kann der kostenlose Test praktisch versucht werden:** Expo Go aus dem App Store auf dem iPhone installieren; auf Windows im Ordner `mobile` `npx expo start --lan` starten und den angezeigten QR-Code mit Expo Go öffnen. PC und iPhone müssen währenddessen im selben erreichbaren Netz sein und der PC muss eingeschaltet bleiben. Die Expo-Go-App wird nicht zu einer eigenständig installierten Haushaltsapp; OCR und Spracheingabe fehlen darin.
+- **NOT_RUN:** Es gibt keinen iPhone-/Expo-Go-Gerätetest. Ob Expo Go im App Store und auf dem konkreten iPhone mit dem aktuellen SDK verfügbar ist und ob Router/SQLite auf dem Gerät starten, muss am Gerät bestätigt werden. Für eine eigenständige native iPhone-App ist weiterhin ein iOS-Build erforderlich; dieses Ergebnis schafft weder IPA noch TestFlight-Installation.
+- **Android Release v17:** Signierter Release-Build PASS nach frischer Expo-Prebuild-Generierung und CMake-Clean unter dem isolierten Kurzpfad `C:\HA17`. Paket `app.haushalt.planer.test2`, VersionCode `17`, VersionName `0.1.0-newtest.17`, RSA-3072/V2, Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`; APK-SHA-256 `AF0D6FFD0290274BDF0CAA0EAACDC65A8689F9BA19047B17627440E757B14C29`. Datei `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\Haushaltsapp-neuer-test-v17.apk`. Der vorhandene Schlüssel wurde verwendet; Installations-/Datenübernahme auf echtem Android bleibt **NOT_RUN**.
+- Der Android-Shortpath-Config-Pluginpatch ermittelt jetzt zusätzlich den tatsächlich in Expo-Autolinking ausgegebenen `node_modules`-Stamm und schreibt Autolinking-JSON/CMake-Pfade in den kurz gemappten Node-Modules-Pfad um. Gezielte Android-Buildkonfigurationstests **7/7 PASS**.
+- **Web-Praxis:** Chromium-PWA-Ablauf PASS nach dem Expo-Go-Adapter: lokale Bild-/Scan-PDF-OCR, editierbarer Entwurf, Kategorien, Reload-Persistenz, 0 externe Requests und 0 Laufzeitfehler.
+
 ## Fortsetzung 26.12.2026 – Electron-Desktop-Testpaket
 
 - **Gemeinsamer App-Code:** Expo-Abhängigkeitsprüfung PASS. iOS-JavaScript-Export und Android-JavaScript-Export bestehen jeweils mit einem 2,8-MB-Hermes-Bundle. Web-/PWA-Export ist ebenfalls PASS (`da43c20c801c898d`). Die Bundle-Prüfung wurde auf Quellstand `be97fd6` mit den seither unveränderten App-Modulen ausgeführt; sie ist kein nativer iOS-/Android-Build.

@@ -117,6 +117,11 @@ test('Android build compatibility stays independent of the removed SVG dependenc
   assert.match(patched, /generateAutolinkingNewArchitectureFiles/);
   assert.match(patched, /outputs\.upToDateWhen \{ false \}/);
   assert.match(patched, /replaceAll\('\/\+\$'/);
+  assert.match(patched, /generated\/autolinking\/autolinking\.json/);
+  assert.match(patched, /new groovy\.json\.JsonSlurper\(\)\.parse\(autolinkingJson\)/);
+  assert.match(patched, /discoveredNodeModules/);
+  assert.match(patched, /rewrittenJson = jsonContents\.replace\(discoveredNodeModules, normalizedShortNodeModules\)/);
+  assert.match(patched, /escapedDiscoveredNodeModules = discoveredNodeModules\.replace\('\/', '\\\\\\\\'\)/);
   assert.equal(patchAndroidNativeBuildGradle(patched), patched, 'native build plugin must be idempotent');
 });
 

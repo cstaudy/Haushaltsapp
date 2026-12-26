@@ -16,7 +16,7 @@ const labelSources = [
   'mobile/src/ShoppingPanel.js',
   'mobile/src/VehiclePlanningPanel.js',
   'mobile/src/FamilyPlanningPanel.js',
-  'mobile/src/VoiceBookingPanel.js',
+  'mobile/src/VoiceBookingPanelNative.js',
 ].map(relative => fs.readFileSync(path.join(__dirname, '..', relative), 'utf8'));
 
 const homeOverview = fs.readFileSync(path.join(__dirname, '../mobile/src/HomeOverview.js'), 'utf8');

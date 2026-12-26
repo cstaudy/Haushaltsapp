@@ -155,7 +155,7 @@ test('mobile source exposes deterministic accessibility IDs for the scenarios', 
   const accounts = read('mobile/src/SharedAccountsPanel.js');
   const finance = read('mobile/src/SharedFinancePanel.js');
   const cloud = read('mobile/src/CloudBackupPanel.js');
-  const voice = read('mobile/src/VoiceBookingPanel.js');
+  const voice = read('mobile/src/VoiceBookingPanelNative.js');
   assert.match(app, /app-action-\$\{stableId/);
   assert.match(shared, /shared-action-\$\{stableId/);
   assert.match(accounts, /shared-account-(create|visibility)/);

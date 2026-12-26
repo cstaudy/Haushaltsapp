@@ -1,5 +1,14 @@
 # Projektübergabe – immer aktuell halten
 
+## Arbeitsnachtrag 26.12.2026 – Expo-Go-Kompatibilität für iPhone-Tests
+
+- Native OCR und Spracheingabe laden ihre kundenspezifischen nativen Pakete nun verzögert. `appOwnership === 'expo'` hält diese Aufrufe in Expo Go aus und zeigt deren Einschränkung klar an; die übrigen Funktionen bleiben testbar. Native Builds behalten lokale ML-Kit-OCR und Spracheingabe.
+- `expo-constants` ist als direkte, SDK-kompatible Abhängigkeit eingetragen. Runtime-Capability-Tests **2/2 PASS**, native Integrationsprüfungen **12/12 PASS**, Expo SDK-Abhängigkeitsprüfung PASS, iOS-/Android-JS-Exporte PASS und Gesamtregression **1178/1178 PASS**.
+- Kein iPhone angeschlossen und Expo Go nicht auf einem Gerät ausgeführt: iOS-Geräteverhalten **NOT_RUN**. Expo Go ist nur eine Testhülle, benötigt während der Sitzung einen laufenden Metro-Server auf dem Windows-PC und enthält nicht die lokale OCR-/Spracheingabe. Daraus entsteht keine unabhängig installierbare iPhone-App.
+- **Android v17 PASS:** Der Build lief nach Expo-Prebuild und sauberem CMake-Zustand im isolierten Kurzpfad `C:\HA17`; alle vier ABI-CMake-Schritte, Release und Signaturprüfung bestanden. Paket `app.haushalt.planer.test2`, Code `17`, Name `0.1.0-newtest.17`, RSA-3072/V2, Zertifikat `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`, APK-SHA-256 `AF0D6FFD0290274BDF0CAA0EAACDC65A8689F9BA19047B17627440E757B14C29`; Artefakt `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\Haushaltsapp-neuer-test-v17.apk`. Physischer Android-Update-/Datenerhaltstest **NOT_RUN**.
+- Der ursprüngliche Buildfehler kam von absoluten React-Native-Autolinking-Quellpfaden. Das Kurzpfad-Plugin wurde erweitert, um den realen Autolinking-Node-Modul-Stamm in JSON und CMake zu normalisieren; gezielte Android-Buildkonfiguration **7/7 PASS**.
+- Chromium-PWA-Praxislauf nach der Änderung: PASS, OCR 1887 ms, ca. 27,6 MB JS-Heap, keine externen Requests oder Laufzeitfehler.
+
 ## Arbeitsnachtrag 26.12.2026 – vorhandene Expo-App als Electron-Desktop
 
 - `desktop/electron` ergänzt eine Windows-Portable-Hülle um denselben Expo-Webexport. Sie bindet lokal an `127.0.0.1:41739` und verwendet den festen Origin `http://localhost:41739`, damit der PWA-Service-Worker aktiviert wird. COOP/COEP/CORP und CSP sind aktiv, Node-Zugriff im Renderer ist aus und externe Requests, Fenster sowie Navigation sind gesperrt.

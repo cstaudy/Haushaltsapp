@@ -7,6 +7,20 @@ produktionsreif.** Die aktuelle Abnahme ist in
 
 ## Aktueller Stand 08.12.2026
 
+### Kostenloser iPhone-Funktionstest ohne Mac
+
+Für einen unverbindlichen iPhone-Test kann Expo Go als Testhülle verwendet
+werden. Installiere Expo Go aus dem App Store. Starte unter Windows im Ordner
+`mobile` `npx expo start --lan` und öffne den QR-Code mit Expo Go. iPhone und
+PC müssen dasselbe erreichbare WLAN verwenden; Metro läuft auf dem PC, solange
+die Sitzung aktiv ist.
+
+Expo Go enthält weder das lokale ML-Kit-Kassenbon-OCR-Modul noch das Modul für
+lokale Spracheingabe. Die App kennzeichnet beide Funktionen und lädt diese
+Pakete dort nicht. Finanzbuchungen, SQLite, Navigation und weitere verfügbare
+App-Bereiche können so geprüft werden. Der Test ersetzt keine eigenständige
+iPhone-Installation und wurde mangels iPhone hier noch nicht ausgeführt.
+
 - Die echte Expo-/React-Native-App verwendet die fünf Bereiche `Start`,
   `Finanzen`, `Erfassen`, `Planung` und `Mehr`. Die fachlichen Daten bleiben
   lokal bzw. im ausdrücklich gekennzeichneten synthetischen Testhaushalt;
