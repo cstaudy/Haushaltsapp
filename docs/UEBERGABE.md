@@ -1,9 +1,21 @@
 # Projektübergabe – immer aktuell halten
 
-## Arbeitsnachtrag 26.12.2026 – zentrale Seitennavigation
+## Arbeitsnachtrag 27.12.2026 – geprüfter Gesamtstand und Android v20
 
-- Unterseiten werden über `mainTabForPage` zentral den fünf Hauptreitern zugeordnet; der verstreute Inline-Ausdruck in `mobile/App.js` ist entfernt. Navigationsregression **6/6 PASS**, Gesamtregression **1179/1179 PASS**.
-- Noch offen für die vereinfachte Belegerfassung: Der Buchungsentwurf und der Archiv-Import sind zwei getrennte Oberflächen. OCR im Browser/PWA ist lokal; in Expo Go fehlt das native ML-Kit-Modul, und echter iPhone-Kamera-/OCR-Test bleibt **NOT_RUN**.
+- Belegerfassung aus **Erfassen**: ein vorausgefüllter, bearbeitbarer Entwurf mit ausdrücklicher Wahl zwischen bestätigter Ausgabe und **„Nur archivieren – keine Ausgabe buchen“**; das Archiv dient zum Suchen, Öffnen und späteren Verbuchen. Weitere Dokumente bleiben eingeklappt.
+- LohnCheck wurde aus dem aktuellen Integrationsbranch mit aufgenommen. Seine privaten Daten bleiben im AES-GCM-verschlüsselten separaten Vault; keine automatische Übertragung in gemeinsame Haushaltsbuchungen.
+- Gegen den zusammengeführten Stand: vollständige Regression **1183/1183 PASS**, Expo-Abhängigkeitsprüfung PASS, Webexport/PWA-Aufbereitung PASS, Chromium-OCR-End-to-End PASS (0 externe Requests, 0 Browserfehler, 1,426 s), `npm ci` **0 Schwachstellen**, `git diff --check` PASS.
+- APK v20: `app.haushalt.planer.test2`, VersionCode `20`, VersionName `0.1.0-newtest.20`, RSA-3072/V2; Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`, APK-SHA-256 `50619C898BA927396337C64140A8DEB59871407C7CA5E10C05E2DFFF2E631712`. Pfad `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\Haushaltsapp-neuer-test-v20.apk`. Der Release-Build bestand nach Erhöhung des Metaspace-Limits nur für den Buildlauf; die eingecheckte Gradle-Einstellung blieb unverändert. Android-Geräteupdate und Datenerhalt **NOT_RUN**.
+- Quellcode ist in PR #76; lokale Gates bestanden. Echter iPhone-/Safari-Test, vollständige native Geräteabnahme, APK-Update mit Bestandsdaten und Render-Deployment dieses PR-Stands bleiben offen.
+
+## Arbeitsnachtrag 26.12.2026 – Navigation und Belegerfassung
+
+- Unterseiten werden über `mainTabForPage` den fünf Hauptreitern zugeordnet.
+- Der Kassenbon wird in **Erfassen** fotografiert oder ausgewählt. Lokale OCR bereitet einen korrigierbaren Buchungsentwurf vor. Dort gibt es die klare Wahl zwischen bestätigter Ausgabe und **„Nur archivieren – keine Ausgabe buchen“**. Das Belegarchiv dient zum Durchsuchen, Öffnen und späteren Verbuchen. Weitere Dokumente sind eingeklappt.
+- Praktischer Chromium-End-to-End-Lauf mit synthetischem Beleg: OCR und editierbare Felder, Archivierung ohne Ausgabe, späteres Verbuchen desselben Inhalts, Vorschau, Text-PDF, Scan-PDF, Kategoriehinweis und private/gemeinsame Trennung **PASS**. 0 externe Anfragen, 0 Browserfehler, OCR 2,484 s.
+- Expo-Webexport, `expo install --check`, Gesamtregression **1179/1179 PASS**. Native Android-Kamera und iPhone/Safari sind **NOT_RUN**. Expo Go enthält kein natives ML-Kit-OCR-Modul.
+- APK v19 ist mit dem bestehenden geschützten Schlüssel gebaut: Paket `app.haushalt.planer.test2`, VersionCode `19`, RSA-3072/v2, Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`, APK-SHA-256 `2C17E21CDF7FB4F63A1CD9A0619BC9767E71A8440CA3179084D3708C627BEFC8`. Datei: `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\Haushaltsapp-neuer-test-v19.apk`. APK-Prüfung nach dem Kopieren: **PASS**. Installation/Update mit erhaltenen Gerätedaten: **NOT_RUN**.
+- Gradle 9.4.1 meldete während des erfolgreichen Builds viele beschädigte/fehlende Transformationseinträge im vorhandenen `%TEMP%\g`. Keine Cacheinhalte gelöscht; den Cache bei Folgebuilds nicht weiterverwenden und ein neues isoliertes Gradle-User-Home wählen.
 
 ## Arbeitsnachtrag 26.12.2026 – LohnCheck in Haushaltsapp integriert
 
