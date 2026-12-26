@@ -1,5 +1,13 @@
 # Projektübergabe – immer aktuell halten
 
+## Arbeitsnachtrag 27.12.2026 – geprüfter Gesamtstand und Android v20
+
+- Belegerfassung aus **Erfassen**: ein vorausgefüllter, bearbeitbarer Entwurf mit ausdrücklicher Wahl zwischen bestätigter Ausgabe und **„Nur archivieren – keine Ausgabe buchen“**; das Archiv dient zum Suchen, Öffnen und späteren Verbuchen. Weitere Dokumente bleiben eingeklappt.
+- LohnCheck wurde aus dem aktuellen Integrationsbranch mit aufgenommen. Seine privaten Daten bleiben im AES-GCM-verschlüsselten separaten Vault; keine automatische Übertragung in gemeinsame Haushaltsbuchungen.
+- Gegen den zusammengeführten Stand: vollständige Regression **1183/1183 PASS**, Expo-Abhängigkeitsprüfung PASS, Webexport/PWA-Aufbereitung PASS, Chromium-OCR-End-to-End PASS (0 externe Requests, 0 Browserfehler, 1,426 s), `npm ci` **0 Schwachstellen**, `git diff --check` PASS.
+- APK v20: `app.haushalt.planer.test2`, VersionCode `20`, VersionName `0.1.0-newtest.20`, RSA-3072/V2; Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`, APK-SHA-256 `50619C898BA927396337C64140A8DEB59871407C7CA5E10C05E2DFFF2E631712`. Pfad `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\Haushaltsapp-neuer-test-v20.apk`. Der Release-Build bestand nach Erhöhung des Metaspace-Limits nur für den Buildlauf; die eingecheckte Gradle-Einstellung blieb unverändert. Android-Geräteupdate und Datenerhalt **NOT_RUN**.
+- Quellcode ist in PR #76; lokale Gates bestanden. Echter iPhone-/Safari-Test, vollständige native Geräteabnahme, APK-Update mit Bestandsdaten und Render-Deployment dieses PR-Stands bleiben offen.
+
 ## Arbeitsnachtrag 26.12.2026 – Navigation und Belegerfassung
 
 - Unterseiten werden über `mainTabForPage` den fünf Hauptreitern zugeordnet.

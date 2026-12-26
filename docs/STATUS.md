@@ -1,5 +1,14 @@
 # Projektstatus – Haushaltsapp
 
+## Fortsetzung 27.12.2026 – Belegerfassung, LohnCheck und Release v20
+
+- Der Belegablauf im Hauptbereich **Erfassen** bietet einen bearbeitbaren Buchungsentwurf mit zwei klaren Abschlüssen: Ausgabe nach Bestätigung speichern oder **„Nur archivieren – keine Ausgabe buchen“**. Das Archiv ist auf Suche, Öffnen und späteres Verbuchen ausgerichtet; weitere Dokumenttypen bleiben eingeklappt.
+- Die Integration von LohnCheck wurde mit dem aktualisierten Integrationsbranch zusammengeführt. Private LohnCheck-Daten bleiben im verschlüsselten, vom Haushaltsbestand getrennten Vault; die Lohnprüfung führt als Unterbereich zurück in die Haushaltsapp.
+- Nach dem Abgleich mit den zwei neuen Integrationscommits besteht die Gesamtregression **1183/1183 PASS** (Root CJS 702, Root ESM 12, Mobile CJS 39, Desktop CJS 4, Mobile ESM 336, LohnCheck 4, Backend 86). `npm ci` meldete **0 Schwachstellen**; `npx expo install --check`, Expo-Webexport und PWA-Vorbereitung sind PASS.
+- Chromium-End-to-End mit synthetischem Beleg: OCR, bearbeitbare Angaben, Archivierung ohne Ausgabe, späteres Verbuchen derselben Datei, Belegvorschau, Text-PDF, Scan-PDF, Kategoriehinweis sowie private/gemeinsame Trennung **PASS**; 0 externe Anfragen, 0 Laufzeitfehler, OCR 1,426 s. Das ist kein Safari-/iPhone-Nachweis.
+- Signierte Release-APK v20 **PASS**: Paket `app.haushalt.planer.test2`, VersionCode `20`, VersionName `0.1.0-newtest.20`, RSA-3072/V2, Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`, APK-SHA-256 `50619C898BA927396337C64140A8DEB59871407C7CA5E10C05E2DFFF2E631712`. Datei: `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\Haushaltsapp-neuer-test-v20.apk`. Der erste Buildlauf erreichte das Kotlin-Metaspace-Limit bei 512 MB; ein zweiter Lauf mit vorübergehend 1024 MB bestand. `mobile/android/gradle.properties` wurde bytegenau zurückgesetzt. Geräteinstallation und Datenerhalt bleiben **NOT_RUN**.
+- PR #76 enthält den geprüften Belegablauf und den zusammengeführten Integrationsstand. Lokale Android-, Browser-, Webexport- und Regressionstests sind bestanden; iPhone/Safari, reale Geräte und Update-Datenerhalt bleiben **NOT_RUN**. Noch kein Merge oder Render-Deploy dieses PR-Stands.
+
 ## Fortsetzung 26.12.2026 – Navigation und ein Belegfluss
 
 - Die Zuordnung der Unterseiten zu fünf Hauptreitern bleibt zentral in `mobile/src/navigationState.mjs`.
