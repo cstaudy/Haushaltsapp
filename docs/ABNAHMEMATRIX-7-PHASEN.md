@@ -4,8 +4,8 @@
 
 - **Einbindung:** Die mobile App öffnet den übernommenen LohnCheck-Bereich aus „Mehr → Lohnprüfung“ und kann zur Haushaltsapp zurückkehren. Lokales Scanner-Modul wird durch Expo autolinking erkannt.
 - **Datenschutzgrenze:** LohnCheck-Inhalt liegt verschlüsselt in einem getrennten lokalen Vault pro `financeOwnerKey`; die bestehende Haushaltsdatenbank bleibt unverschlüsselt und unverändert. Cloud-Snapshot-Allowlist schließt den Vault aus. Kein automatischer Gehaltstransfer in gemeinsame Finanzen.
-- **Qualitätsnachweis:** Vault 4/4 und vollständige Regression 1183/1183 PASS; Expo-Abhängigkeitsprüfung PASS; nativer Android-Debug-APK-Build für alle vier ABI PASS.
-- **Abnahme offen:** echte Android-Geräteprüfung und echter Browserlauf des Vaults sowie Screenshots/UI-Abnahme fehlen. iOS unter Windows NOT_RUN. APK ist nur ein lokales Debug-Artefakt; kein Commit/Push und keine Release- oder Produktionsbereitstellung.
+- **Qualitätsnachweis:** Vault 4/4 und vollständige Regression 1183/1183 PASS; Expo-Abhängigkeitsprüfung PASS; nativer Android-Debug-APK-Build für alle vier ABI PASS. Chromium-PWA-E2E speichert eine synthetische Schicht im Vault, sperrt und öffnet ihn erneut, liest die Schicht erfolgreich zurück; 0 externe Requests und 0 Browserfehler.
+- **Abnahme offen:** Der Android-Emulator bootete, aber `Pixel Launcher meldete „App antwortet nicht“`; `MainActivity`-Start blieb ohne Antwort. Kein physisches Android-Gerät angeschlossen. Screenshot-/UI-Abnahme fehlt; iOS unter Windows NOT_RUN. APK ist ein lokales Debug-Artefakt; keine Release- oder Produktionsbereitstellung.
 
 ## Fortsetzung 11.12.2026 – Pending-Queue im verschlüsselten Backup
 

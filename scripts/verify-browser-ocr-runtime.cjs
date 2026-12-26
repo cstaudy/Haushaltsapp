@@ -132,6 +132,26 @@ function safeFile(urlPath) {
       }));
       throw new Error(`WebKit app did not expose navigation controls: ${JSON.stringify({ state, errors })}`);
     }
+    await page.getByRole('button', { name: 'Lohnprüfung' }).click();
+    await page.getByRole('button', { name: 'LohnCheck' }).click();
+    await page.getByText('Dein lokaler Tresor', { exact: true }).waitFor({ timeout: 10000 });
+    const syntheticLohnPassphrase = 'browser-synthetic-lohncheck-passphrase';
+    await page.getByLabel('Passphrase (mindestens 12 Zeichen)').fill(syntheticLohnPassphrase);
+    await page.getByRole('button', { name: 'Tresor öffnen / erstellen' }).click();
+    await page.getByRole('tab', { name: 'Übersicht' }).waitFor({ timeout: 30000 });
+    await page.getByRole('tab', { name: 'Arbeitszeit' }).click();
+    await page.getByRole('button', { name: 'Schicht speichern' }).click();
+    await page.getByText(/06:00–14:00 · 30 min Pause/).waitFor({ timeout: 10000 });
+    await page.getByRole('button', { name: 'Sperren' }).click();
+    await page.getByText('Dein lokaler Tresor', { exact: true }).waitFor({ timeout: 10000 });
+    await page.getByLabel('Passphrase (mindestens 12 Zeichen)').fill(syntheticLohnPassphrase);
+    await page.getByRole('button', { name: 'Tresor öffnen / erstellen' }).click();
+    await page.getByRole('tab', { name: 'Übersicht' }).waitFor({ timeout: 30000 });
+    await page.getByRole('tab', { name: 'Arbeitszeit' }).click();
+    await page.getByText(/06:00–14:00 · 30 min Pause/).waitFor({ timeout: 10000 });
+    await page.getByRole('button', { name: '‹ Zurück' }).click();
+    await page.getByRole('tab', { name: 'Mehr' }).waitFor({ timeout: 10000 });
+    console.log('PASS integrated-lohncheck-browser: navigation, WebCrypto vault create, encrypted write, lock, reopen and readback');
     await page.getByRole('button', { name: 'Archiv' }).click();
     await page.getByRole('button', { name: 'Beleg- und Dokumentarchiv' }).click();
     const chooserPromise = page.waitForEvent('filechooser');
