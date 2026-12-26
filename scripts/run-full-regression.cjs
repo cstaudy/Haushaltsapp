@@ -45,6 +45,7 @@ const suites=[
   ['root-cjs',root,['--test',...files(path.join(root,'tests'),'.test.cjs'),...files(path.join(root,'scripts'),'.test.cjs')]],
   ['root-esm',root,['--test',...files(path.join(root,'tests'),'.test.mjs',true)]],
   ['mobile-cjs',root,['--test',...files(path.join(root,'mobile','tests'),'.test.cjs')]],
+  ['desktop-cjs',root,['--test',...files(path.join(root,'desktop'),'.test.cjs',true)]],
   ['mobile-esm',root,['--test',...files(path.join(root,'mobile','src'),'.test.mjs')]],
   ['backend',path.join(root,'backend'),['--test',...(fs.existsSync(path.join(root,'backend','test.js'))?['test.js']:[]),...files(path.join(root,'backend'),'.test.js').map(file=>path.relative(path.join(root,'backend'),path.join(root,file))),...files(path.join(root,'backend','cloud-storage'),'.test.cjs').map(file=>path.relative(path.join(root,'backend'),path.join(root,file)))]],
 ];

@@ -17,3 +17,6 @@ build/
 *.db-shm
 .DS_Store
 coverage/
+desktop/electron/node_modules/
+desktop/electron/renderer/
+desktop/electron/dist/

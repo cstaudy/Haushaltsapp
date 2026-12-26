@@ -1,5 +1,13 @@
 # Projektstatus – Haushaltsapp
 
+## Fortsetzung 26.12.2026 – Electron-Desktop-Testpaket
+
+- **Gemeinsamer App-Code:** Expo-Abhängigkeitsprüfung PASS. iOS-JavaScript-Export und Android-JavaScript-Export bestehen jeweils mit einem 2,8-MB-Hermes-Bundle. Web-/PWA-Export ist ebenfalls PASS (`da43c20c801c898d`). Die Bundle-Prüfung wurde auf Quellstand `be97fd6` mit den seither unveränderten App-Modulen ausgeführt; sie ist kein nativer iOS-/Android-Build.
+- **Electron:** `desktop/electron` kapselt den bestehenden Expo-Webexport als Windows-Portable-Testversion. Lokaler Server nutzt stabil `127.0.0.1:41739`, COOP/COEP/CORP, WASM-MIME, Content Security Policy und blockiert externe Requests sowie Navigation. Persistenz bleibt auf demselben lokalen Origin; bestehende PWA-/Mobile-Daten werden nicht migriert.
+- **Sicherheit/Build:** `electron-builder` wurde wegen Auditbefunden (8 Schwachstellen, darunter 1 hoch) nicht übernommen. Die kleinere fest versionierte Electron-Runtime-Abhängigkeit besteht `npm audit` mit **0 vulnerabilities**. Eigener Windows-Paketierer überschreibt vorhandene Ziele nicht und startet die App nicht.
+- **Nachweise:** Electron-Server-/Paketlayouttests **4/4 PASS**; in die zentrale Regression aufgenommen, Gesamtstand **1176/1176 PASS**. Windows-Portable-Verzeichnis wurde erstellt, der Electron-Prozess aber nicht gestartet. Cloud-Synchronisierung ist im Desktop-Testpaket wegen externer Request-Sperre nicht verfügbar.
+- **Grenzen:** echtes Electron-Laufzeit-/Kamera-/Datenpersistenz-Smoke **NOT_RUN** (entsprechend Nutzeranweisung keine App gestartet); native iPhone-Ausführung und Android-Geräteprüfung weiterhin **NOT_RUN**. Desktop-Testpaket ist nicht signiert und enthält keinen Installer oder Updater.
+
 ## Fortsetzung 25.12.2026 – Safari-OPFS-Export sicher eingegrenzt
 
 - **Neue WebKit-Diagnose:** In einem persistenten Playwright-WebKit-Kontext funktionieren OPFS-Verzeichniszugriff und `getFile()`. Der von Expo SQLite benötigte `createSyncAccessHandle()` scheitert im Worker mit `NotSupportedError: Backend does not support this operation`; `createWritable()` scheitert ebenfalls mit `UnknownError`. Das belegt nur diesen Playwright-WebKit-Port, nicht reales iPhone-Safari.
