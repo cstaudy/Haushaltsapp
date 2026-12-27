@@ -83,7 +83,15 @@ async function waitForApp(page) {
 }
 
 async function clickTab(page, label) {
-  await page.getByRole('tab', {name: label}).click();
+  const tab = page.getByRole('tab', {name: label});
+  try {
+    await tab.waitFor({state: 'visible', timeout: 2000});
+    await tab.click();
+  } catch {
+    const visibleLabel = page.getByText(label, {exact: true}).last();
+    await visibleLabel.waitFor({state: 'visible', timeout: 5000});
+    await visibleLabel.click();
+  }
   await page.waitForTimeout(300);
 }
 
