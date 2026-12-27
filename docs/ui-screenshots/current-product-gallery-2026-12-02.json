@@ -1,9 +1,9 @@
 {
   "schema": "haushaltsapp.current-product-gallery.v1",
-  "generatedAt": "2026-12-27T11:53:56.098Z",
+  "generatedAt": "2026-12-27T12:19:20.505Z",
   "source": "mobile/dist actual Expo PWA",
   "fixture": "synthetic-multimonth-household-v1",
-  "commit": "59f5b4ac",
+  "commit": "3ad3a877",
   "browser": "Microsoft Edge",
   "ios": "NOT_RUN: Xcode/Apple device unavailable on Windows",
   "screenshots": [
@@ -16,7 +16,7 @@
       "viewport": "1440x1100",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "59f5b4ac",
+      "commit": "3ad3a877",
       "status": "current-actual-app",
       "sha256": "9E0F1AA6F13184E6F9D6DA511CAF55BDFDB92866E3E3CC3721CE8F27AB5202B2"
     },
@@ -29,7 +29,7 @@
       "viewport": "1440x1100",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "59f5b4ac",
+      "commit": "3ad3a877",
       "status": "current-actual-app",
       "sha256": "3E6C5013CC6862A1B9B4B7277ABE233898326306E0687CCF3C2EE1BCA7AF1BDE"
     },
@@ -42,9 +42,9 @@
       "viewport": "1440x1100",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "59f5b4ac",
+      "commit": "3ad3a877",
       "status": "current-actual-app",
-      "sha256": "5DA5D6AD3347F32775BEF1BB257BC673CEF4E26F6C95C9DF0F4F76EBA50BA3B7"
+      "sha256": "61C12E0EE214E3218575A1480FBF5AFEA7B1A7C3A0B1422ED008E70CED6A9DCE"
     },
     {
       "name": "product-app-current-2026-12-02-planning-desktop-light",
@@ -55,7 +55,7 @@
       "viewport": "1440x1100",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "59f5b4ac",
+      "commit": "3ad3a877",
       "status": "current-actual-app",
       "sha256": "C4246234C96BAF5FF3C76353446A8E5CDE3BE035EDCC3D44D6A5F47496AE806C"
     },
@@ -68,7 +68,7 @@
       "viewport": "1440x1100",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "59f5b4ac",
+      "commit": "3ad3a877",
       "status": "current-actual-app",
       "sha256": "7D889DCA29A1BDD6E41217485E93FECDE67D8FC3CB06F4121A75EC0B6EC9D7DB"
     },
@@ -81,9 +81,9 @@
       "viewport": "1440x1100",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "dark",
-      "commit": "59f5b4ac",
+      "commit": "3ad3a877",
       "status": "current-actual-app",
-      "sha256": "A994B991538E576EEDDBAF9AEDEB7F870C344FA22EDE70C3E2E9F282B34F8DB0"
+      "sha256": "9CD05D90AD84F2804265D1578244BCB0934EB83C6C77BACC256CDCE8A5DDEC60"
     },
     {
       "name": "product-app-current-2026-12-02-overview-desktop-dark",
@@ -94,7 +94,7 @@
       "viewport": "1440x1100",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "dark",
-      "commit": "59f5b4ac",
+      "commit": "3ad3a877",
       "status": "current-actual-app",
       "sha256": "5B6E3C64AD4D0FCDA9C28E2D2FB5A4C27130C6A6C9BC256C73F7E2C73F9BB105"
     },
@@ -107,7 +107,7 @@
       "viewport": "390x844",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "dark",
-      "commit": "59f5b4ac",
+      "commit": "3ad3a877",
       "status": "current-actual-app",
       "sha256": "9D9A8A4F93C054B67EC1B9DB2DD682015174FD792313B041D5731B315DD131EF"
     },
@@ -120,9 +120,22 @@
       "viewport": "390x844",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "59f5b4ac",
+      "commit": "3ad3a877",
       "status": "current-actual-app",
       "sha256": "1FDDF5EF185659B4ABF7FA0657829A0FBF72305571F11D34B7DAF90A163810F9"
+    },
+    {
+      "name": "product-app-current-2026-12-02-capture-mobile-light",
+      "label": "Aktuelle echte Expo-PWA · Smartphone · Erfassung",
+      "file": "docs/ui-screenshots/product-app-current-2026-12-02-capture-mobile-light.png",
+      "platform": "browser",
+      "browser": "Microsoft Edge",
+      "viewport": "390x844",
+      "fixture": "synthetic-multimonth-household-v1",
+      "mode": "light",
+      "commit": "3ad3a877",
+      "status": "current-actual-app",
+      "sha256": "F545BDCD943A4B33572A90C7D2EFB143106CE740D66D2D2D000B012D1E5C0B3A"
     },
     {
       "name": "product-app-current-2026-12-02-planning-mobile-light",
@@ -133,7 +146,7 @@
       "viewport": "390x844",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "59f5b4ac",
+      "commit": "3ad3a877",
       "status": "current-actual-app",
       "sha256": "7D37D7F24CEE83F803766E33A29C9429AFB2B0BD2F16888040AE6A46213B3821"
     }
