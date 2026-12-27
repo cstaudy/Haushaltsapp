@@ -88,12 +88,16 @@ async function clickTab(page, label) {
 }
 
 async function clickText(page, label) {
-  await page.getByText(label, {exact: true}).first().click();
+  const target = page.getByText(label, {exact: true}).first();
+  if (label === 'Darstellung' && !(await target.isVisible())) {
+    await page.getByRole('button', {name: 'Kategorien & Einstellungen', exact: true}).click();
+  }
+  await target.click();
   await page.waitForTimeout(400);
 }
 
 async function seedSyntheticFixture(page) {
-  await clickTab(page, 'Mehr');
+  await clickTab(page, 'Start');
   await clickText(page, 'Beispielhaushalt öffnen');
   await page.waitForTimeout(900);
   await clickTab(page, 'Start');
@@ -165,11 +169,14 @@ async function main() {
     await page.setViewportSize(smartphone);
     await page.waitForTimeout(300);
     screenshots.push(await capture(page, 'product-app-current-2026-12-02-overview-mobile-dark', 'Aktuelle echte Expo-PWA · Smartphone · Startseite dunkel', smartphone, 'dark', commit, fixture));
+    await page.setViewportSize(desktop);
+    await page.waitForTimeout(300);
     await clickTab(page, 'Mehr');
     await clickText(page, 'Darstellung');
     await page.getByRole('button', {name: 'Hell', exact: true}).click();
     await page.waitForTimeout(500);
     await clickTab(page, 'Start');
+    await page.setViewportSize(smartphone);
     screenshots.push(await capture(page, 'product-app-current-2026-12-02-overview-mobile-light', 'Aktuelle echte Expo-PWA · Smartphone · Startseite', smartphone, 'light', commit, fixture));
     await clickTab(page, 'Planung');
     screenshots.push(await capture(page, 'product-app-current-2026-12-02-planning-mobile-light', 'Aktuelle echte Expo-PWA · Smartphone · Planung', smartphone, 'light', commit, fixture));

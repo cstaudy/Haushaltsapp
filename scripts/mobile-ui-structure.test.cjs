@@ -57,11 +57,18 @@ test('mobile pressable fallbacks expose nested dynamic text as accessibility lab
 test('mobile raw pressables expose labels and selected state', () => {
   assert.match(homeOverview, /accessibilityLabel="Fixkosten ansehen"/);
   assert.match(homeOverview, /accessibilityLabel=\{label\}/);
-  assert.match(homeOverview, /accessibilityLabel=\{detailsOpen \? 'Berechnung ausblenden' : 'Wie wird das berechnet\?'\}/);
+  assert.match(homeOverview, /accessibilityLabel=\{detailsOpen \? 'Berechnung ausblenden' : 'Berechnung anzeigen'\}/);
   assert.match(profilePanel, /accessibilityLabel=\{label\}/);
   assert.match(profilePanel, /accessibilityLabel="Profil speichern"/);
   assert.match(sharedHouseholds, /accessibilityLabel=\{`\$\{h\.name\}, \$\{h\.role\}`\}/);
   assert.match(sharedHouseholds, /accessibilityState=\{\{selected:selected===h\.id\}\}/);
+});
+
+test('home keeps core cards visible and groups saved optional modules behind one disclosure', () => {
+  assert.match(homeOverview, /primaryVisible = visible\.filter/);
+  assert.match(homeOverview, /optionalVisible = visible\.filter/);
+  assert.match(homeOverview, /Weitere Startseitenbereiche anzeigen/);
+  assert.match(homeOverview, /optionalOpen && optionalVisible\.map\(render\)/);
 });
 
 test('recurring income forecasts flow into the real home finance summary', () => {
@@ -125,6 +132,7 @@ test('selection controls keep active and inactive states readable across themes'
   assert.match(themeProvider, /activeText: \{ color: p\.onPrimary \}/);
   assert.match(themeProvider, /scopeSelected: \{ backgroundColor: p\.tint, borderColor: p\.primary \}/);
   assert.match(themeProvider, /selectedText: \{ color: palette\.onPrimary \}/);
+  assert.match(themeProvider, /heroLinkText: \{ color: p\.link/);
   assert.match(app, /testID="scope-private"/);
   assert.match(app, /testID="scope-shared"/);
 });

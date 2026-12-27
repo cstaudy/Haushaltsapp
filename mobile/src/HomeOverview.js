@@ -19,7 +19,11 @@ export default function HomeOverview({ order, enabled, accounts, costs, loans, s
     ? { ...styles.summaryAmount, fontSize: 15, letterSpacing: -0.2 }
     : styles.summaryAmount;
   const [detailsOpen, setDetailsOpen] = useState(false);
+  const [summaryOpen, setSummaryOpen] = useState(false);
+  const [optionalOpen, setOptionalOpen] = useState(false);
   const visible = order.filter(key => moduleEnabled(enabled, key));
+  const primaryVisible = visible.filter(key => ['accounts', 'fixed', 'journal'].includes(key));
+  const optionalVisible = visible.filter(key => !['accounts', 'fixed', 'journal'].includes(key));
   const savingsTotal = savingsGoals.reduce((sum, goal) => sum + goal.opening_cents + goal.deposited_cents, 0);
   const currentMonth = new Date().toISOString().slice(0, 7);
   const monthlySavings = savingsHistory.filter(item => item.booked_on.slice(0, 7) === currentMonth).reduce((sum, item) => sum + item.amount_cents, 0);
@@ -112,22 +116,23 @@ export default function HomeOverview({ order, enabled, accounts, costs, loans, s
     <View style={styles.hero}>
       <ThemeText style={styles.heroEyebrow}>Verfügbar nach Zahlungen & Rücklagen</ThemeText>
       <ThemeText style={styles.heroAmount}>{euro(summary.availableAfterReservesCents)}</ThemeText>
-      <ThemeText style={styles.heroNote}>Der wichtigste Orientierungswert für diesen Finanzbereich.</ThemeText>
-      <Pressable accessibilityRole="button" accessibilityLabel={detailsOpen ? 'Berechnung ausblenden' : 'Wie wird das berechnet?'} accessibilityState={{ expanded: detailsOpen }} onPress={() => setDetailsOpen(value => !value)} style={styles.heroLink}><ThemeText style={styles.heroLinkText}>{detailsOpen ? 'Berechnung ausblenden' : 'Wie wird das berechnet?'} ›</ThemeText></Pressable>
+      <Pressable accessibilityRole="button" accessibilityLabel={detailsOpen ? 'Berechnung ausblenden' : 'Berechnung anzeigen'} accessibilityState={{ expanded: detailsOpen }} onPress={() => setDetailsOpen(value => !value)} style={styles.heroLink}><ThemeText style={styles.heroLinkText}>{detailsOpen ? 'Berechnung ausblenden' : 'Berechnung anzeigen'} ›</ThemeText></Pressable>
       {detailsOpen && <View style={styles.infoCard}><ThemeText style={styles.note}>Verfügbares Kontogeld: {euro(summary.availableAccountCents)} nach offenen Zahlungen. Davon bleiben {euro(summary.plannedOnlyReserveCents)} für noch nicht fällige Rücklagen reserviert; verfügbar nach Zahlungen und Rücklagen: {euro(summary.availableAfterReservesCents)}. Bereits bezahlte Verpflichtungen reduzieren diese Rücklagen nicht.</ThemeText></View>}
     </View>
-    <View style={styles.summaryRow}>
+    <Pressable accessibilityRole="button" accessibilityLabel={summaryOpen ? 'Weitere Kennzahlen ausblenden' : 'Weitere Kennzahlen anzeigen'} accessibilityState={{ expanded: summaryOpen }} onPress={() => setSummaryOpen(value => !value)} style={styles.heroLink}><ThemeText style={styles.heroLinkText}>{summaryOpen ? 'Weniger Kennzahlen' : 'Weitere Kennzahlen'} {summaryOpen ? '⌃' : '⌄'}</ThemeText></Pressable>
+    {summaryOpen && <View style={styles.summaryRow}>
       <View style={styles.summaryTile}><ThemeText style={styles.tileLabel}>Kontostand</ThemeText><ThemeText numberOfLines={1} adjustsFontSizeToFit style={summaryMetricAmount}>{euro(summary.currentAccountBalanceCents)}</ThemeText></View>
       <View style={styles.summaryTile}><ThemeText style={styles.tileLabel}>Offene Zahlungen</ThemeText><ThemeText numberOfLines={1} adjustsFontSizeToFit style={summaryMetricAmount}>{euro(summary.openFixedCostsCents)}</ThemeText></View>
       <View style={styles.summaryTile}><ThemeText style={styles.tileLabel}>Reserviert</ThemeText><ThemeText numberOfLines={1} adjustsFontSizeToFit style={summaryMetricAmount}>{euro(summary.reservedMoneyCents)}</ThemeText></View>
+    </View>}
+    <View style={{ flexDirection: 'row', gap: 8 }}>
+      <Pressable accessibilityRole="button" accessibilityLabel="Buchung erfassen" style={[styles.button, { flex: 1, minWidth: 150, flexDirection: 'row', gap: 8 }]} onPress={() => onNavigate('entry')}><UiIcon name="plus" size={18} color={styles.buttonText.color} /><ThemeText style={styles.buttonText}>Erfassen</ThemeText></Pressable>
     </View>
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-      <Pressable accessibilityRole="button" accessibilityLabel="Neue Buchung erfassen" style={[styles.button, { flex: 1, minWidth: 150, flexDirection: 'row', gap: 8 }]} onPress={() => onNavigate('entry')}><UiIcon name="plus" size={18} color={styles.buttonText.color} /><ThemeText style={styles.buttonText}>Buchung</ThemeText></Pressable>
-      <Pressable accessibilityRole="button" accessibilityLabel="Beleg öffnen" style={[styles.scopeChoice, { flex: 1, minWidth: 100, flexDirection: 'row', gap: 7, justifyContent: 'center' }]} onPress={() => onNavigate('documents')}><UiIcon name="receipt" size={18} /><ThemeText style={styles.scopeChoiceText}>Beleg</ThemeText></Pressable>
-      <Pressable accessibilityRole="button" accessibilityLabel="Spracheingabe öffnen" style={[styles.scopeChoice, { flex: 1, minWidth: 100, flexDirection: 'row', gap: 7, justifyContent: 'center' }]} onPress={() => onNavigate('entry')}><UiIcon name="microphone" size={18} /><ThemeText style={styles.scopeChoiceText}>Sprache</ThemeText></Pressable>
-    </View>
-    <Pressable accessibilityRole="button" accessibilityLabel="Startseite anpassen" onPress={() => onNavigate('modules')} style={styles.scopeChoice}><ThemeText style={styles.scopeChoiceText}>Startseite anpassen</ThemeText></Pressable>
-    {visible.map(render)}
+    {primaryVisible.map(render)}
+    {optionalVisible.length > 0 && <>
+      <Pressable accessibilityRole="button" accessibilityLabel={optionalOpen ? 'Weitere Startseitenbereiche ausblenden' : `Weitere Startseitenbereiche anzeigen, ${optionalVisible.length}`} accessibilityState={{ expanded: optionalOpen }} onPress={() => setOptionalOpen(value => !value)} style={styles.heroLink}><ThemeText style={styles.heroLinkText}>{optionalOpen ? 'Weitere Bereiche ausblenden' : `Weitere Bereiche (${optionalVisible.length})`} {optionalOpen ? '⌃' : '⌄'}</ThemeText></Pressable>
+      {optionalOpen && optionalVisible.map(render)}
+    </>}
     <View style={styles.card}><ThemeText style={styles.heading}>Zeitraum</ThemeText><View style={styles.row}>{periods.map(([id, label]) => <Pressable key={id} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: period === id }} onPress={() => onPeriodChange(id)} style={[styles.chip, period === id && styles.active]}><ThemeText style={[styles.chipText, period === id && styles.activeText]}>{label}</ThemeText></Pressable>)}</View></View>
   </View>;
 }
