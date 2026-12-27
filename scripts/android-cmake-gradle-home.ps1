@@ -23,6 +23,11 @@ function Set-HaushaltsappAndroidGradleProperties {
   $required = [ordered]@{
     'android.cmakeVersion' = '3.31.6'
     'expo.android.cmakeObjectPathMax' = '2048'
+    # SDK 58's first cold Windows release build exhausted the default 512 MiB
+    # metaspace while Gradle compiled several native modules in parallel.
+    # Keep heap bounded and serialize project tasks in this isolated Gradle home.
+    'org.gradle.jvmargs' = '-Xmx2048m -XX:MaxMetaspaceSize=1024m'
+    'org.gradle.parallel' = 'false'
   }
   foreach ($name in $required.Keys) {
     $pattern = '^\s*' + [Regex]::Escape($name) + '\s*=(.*)$'
