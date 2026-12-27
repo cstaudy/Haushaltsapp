@@ -1,5 +1,20 @@
 # Projektstatus – Haushaltsapp
 
+## Fortsetzung 27.12.2026 – OCR-Abschluss und Android-Testbuild v25
+
+- Die zusätzliche lokale OCR-Wiederholung wird nur bei fehlendem Betragsentwurf ausgeführt. Zwei adaptive Bildvarianten müssen denselben Betrag jeweils mit mindestens 90 % Konfidenz liefern; vorherige widersprüchliche Lesungen verhindern die Übernahme. Unsichere Werte bleiben leer.
+- Voller Lauf mit 100 unterschiedlichen synthetischen Belegbildern über den echten Expo-PWA-Bildimport: Händler **100/100**, Datum **100/100**, Endbetrag **95/100**, falsche Vorschläge **0**, bearbeitbare Entwürfe **100/100**, externe Requests **0**, automatische Buchungen **0**, Browserfehler **0**. Die fünf nicht erkannten Beträge bleiben manuell zu ergänzen. Nachweis: `docs/ui-screenshots/receipt-ocr-image-benchmark-adaptive-2026-12-27.json`.
+- Gesamtregression **1187/1187 PASS** unter Node 24.19.0; gezielte OCR-Tests **16/16 PASS**, Syntax- und Diff-Prüfung PASS. Node 22 ist nicht installiert (**NOT_RUN**); ein vollständiger Secret-Scanner war nicht verfügbar, daher nur manueller Secret-Pattern-Scan ohne Treffer.
+- Signierte Android-Test-APK v25 erstellt und gegen geschützte Signaturmetadaten verifiziert: Paket `app.haushalt.planer.test2`, VersionCode `25`, VersionName `0.1.0-newtest.25`, RSA-3072/V2, Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`, APK-SHA-256 `EF1BAD13BC416C30A4F6DA000797553C8E80B1481C1C20540D570512C05A1067`. Datei: `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v25.apk`. Release-Build mit frischem isoliertem Gradle-Home `C:\g25` erfolgreich; bekannte NDK/CMake/AGP-Deprecation-Warnungen bleiben.
+- ADB meldet kein angeschlossenes Gerät; Installation, Update und Datenerhalt **NOT_RUN**. Chromium/Edge-Bildimport ist kein Nachweis für native Kamera oder iPhone/Safari. Die Änderungen sind lokal und noch nicht veröffentlicht.
+
+## Fortsetzung 27.12.2026 – OCR-Bildprüfung
+
+- Die gemeinsame Händlerauswertung korrigiert die konkrete OCR-Verwechslung `Lid!` zu `Lidl`. Wenn die Web-OCR keinen Endbetrag parsen kann, prüft sie zwei adaptive lokale Bildvarianten und übernimmt einen Betrag nur bei identischem Wert und mindestens 90 % Konfidenz in beiden Varianten; widersprüchliche Ergebnisse bleiben leer.
+- Der vollständige synthetische Bildtest über den echten Expo-PWA-Upload und lokales Tesseract-WASM besteht: Händler **100/100**, Datum **100/100**, Endbetrag **95/100**, **0 falsche Vorausfüllungen**, **100 bearbeitbare Entwürfe**, **0 automatische Buchungen**, **0 externe Requests**, **0 Browserfehler**. Fünf Endbeträge blieben zur manuellen Eingabe leer. 13 synthetische Bildzustände, sechs österreichische Händler.
+- Bericht: `docs/ui-screenshots/receipt-ocr-image-benchmark-adaptive-2026-12-27.json`. Das ist ein Chromium/Edge-Bildimporttest; native Kamera und echtes iPhone/Safari bleiben **NOT_RUN**.
+- Die Regression besteht mit **1187/1187 PASS**; Expo-Webexport und PWA-Vorbereitung sind PASS. Die vorhandene lokale Node-Version ist 24.19.0; Node 22 ist nicht installiert. Damit ist der projektseitig dokumentierte Node-22-Gate **NOT_RUN**.
+
 ## Fortsetzung 27.12.2026 – Belegerfassung, LohnCheck und Release v20
 
 - Der Belegablauf im Hauptbereich **Erfassen** bietet einen bearbeitbaren Buchungsentwurf mit zwei klaren Abschlüssen: Ausgabe nach Bestätigung speichern oder **„Nur archivieren – keine Ausgabe buchen“**. Das Archiv ist auf Suche, Öffnen und späteres Verbuchen ausgerichtet; weitere Dokumenttypen bleiben eingeklappt.

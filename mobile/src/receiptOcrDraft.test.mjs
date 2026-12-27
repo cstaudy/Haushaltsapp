@@ -12,6 +12,10 @@ test('extracts synthetic merchant, date and final total without booking',()=>{
  assert.equal(draft.readOnly,true);
  assert.ok(Object.isFrozen(draft));
 });
+test('corrects the common Lidl OCR confusion without changing other merchant names',()=>{
+ assert.equal(parse('Lid!\n30.11.2026\nEndbetrag 12,34',opts).merchant,'Lidl');
+ assert.equal(parse('BILLA\n30.11.2026\nEndbetrag 12,34',opts).merchant,'BILLA');
+});
 test('rejects missing or conflicting total but accepts repeated identical totals',()=>{
  for(const t of ['TESTMARKT\n12.11.2026\nBrot 4,90 EUR','TESTMARKT\n12.11.2026\nGesamt 24,90 EUR\nSumme 25,90 EUR'])
   assert.equal(parse(t,opts).reason,'ambiguous_total');

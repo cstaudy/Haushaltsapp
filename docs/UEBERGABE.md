@@ -1,5 +1,18 @@
 # Projektübergabe – immer aktuell halten
 
+## Arbeitsnachtrag 27.12.2026 – OCR-Abschluss und APK v25
+
+- 100 synthetische Belegbilder im echten Expo-PWA-Upload mit lokalem Tesseract-WASM: Händler 100/100, Datum 100/100, Endbetrag 95/100; null falsche Betragsvorschläge, 100 bearbeitbare Entwürfe, null automatische Buchungen und null externe Requests. Fünf unklare Beträge bleiben leer. Bericht: `docs/ui-screenshots/receipt-ocr-image-benchmark-adaptive-2026-12-27.json`.
+- Gesamtregression 1187/1187 PASS und OCR-Tests 16/16 PASS unter Node 24.19.0. Node 22 nicht installiert, vollständiger Secret-Scanner nicht verfügbar; daher Node-22-Gate NOT_RUN und manueller Secret-Pattern-Scan als eingeschränkter Nachweis.
+- APK v25: `app.haushalt.planer.test2`, VersionCode 25, RSA-3072/V2; Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`; APK-SHA-256 `EF1BAD13BC416C30A4F6DA000797553C8E80B1481C1C20540D570512C05A1067`. Ablage `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v25.apk`. Kein ADB-Gerät angeschlossen; Update und Datenerhalt NOT_RUN.
+- Arbeitsstand lokal in `C:\HA21`; Änderungen nicht gepusht oder deployed. Echte iPhone/Safari- und native Kameraabnahme bleiben NOT_RUN.
+
+## Arbeitsnachtrag 27.12.2026 – OCR-Bildprüfung
+
+- `mobile/src/receiptOcrDraft.mjs` korrigiert die nachgewiesene Lidl-Erkennung `Lid!`; `mobile/src/receiptBrowserOcr.mjs` prüft nicht geparste Endbeträge mit zwei adaptiven lokalen Bildvarianten, ohne widersprüchliche Werte zu übernehmen.
+- Der echte Expo-PWA-Upload mit lokalem Tesseract-WASM wurde an 100 synthetischen Bons geprüft: Händler 100/100, Datum 100/100, Endbetrag 95/100, 0 falsche Vorausfüllungen, 100 editierbare Entwürfe und 5 manuell zu ergänzende Beträge. Keine Buchung und kein externer Request. Vollbericht: `docs/ui-screenshots/receipt-ocr-image-benchmark-adaptive-2026-12-27.json`.
+- Regression 1187/1187 PASS; Webexport/PWA-Vorbereitung PASS mit Node 24.19.0. Node 22, Kamera, echtes Android-Gerät und iPhone/Safari bleiben **NOT_RUN**. Noch kein Release-/Deploymentabschluss aus diesem Arbeitspaket.
+
 ## Arbeitsnachtrag 27.12.2026 – geprüfter Gesamtstand und Android v20
 
 - Belegerfassung aus **Erfassen**: ein vorausgefüllter, bearbeitbarer Entwurf mit ausdrücklicher Wahl zwischen bestätigter Ausgabe und **„Nur archivieren – keine Ausgabe buchen“**; das Archiv dient zum Suchen, Öffnen und späteren Verbuchen. Weitere Dokumente bleiben eingeklappt.
