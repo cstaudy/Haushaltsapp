@@ -147,3 +147,12 @@
 - Der zentrale ThemeProvider enthält die kompakte Kennzahlendarstellung ohne Umbruch langer österreichischer Eurobeträge. Die echte Android-App wurde auf beiden vorhandenen AVDs mit synthetischen Daten geprüft; die Galerie liegt in `docs/ui-screenshots/actual-app-gallery-2026-11-30.html`.
 - Die frühere App-SafeArea-Warnung wurde behoben. Verbleibende Android-Gradle-/Expo-Warnungen sind Abhängigkeiten/SDK-Deprecations und werden transparent als offen dokumentiert.
 - Der vollständige sichtbare Zwei-AVD-Nachweis für Konflikt, Offline-Replay, Löschsynchronisierung, Rechteentzug und Haushaltstrennung bleibt **NOT_RUN**; iOS unter Windows bleibt **NOT_RUN**.
+
+## Dauerhafte Regeln für Projektablage und Bereinigung
+
+- Das von Codex für die aktuelle Aufgabe angegebene Haushaltsapp-Repository ist die maßgebliche Arbeitskopie. Keine zusätzlichen vollständigen Klone anlegen.
+- Ein verknüpfter Git-Worktree ist nur für einen klar begrenzten Branch zulässig. Pfad, Branch und Zweck dokumentieren; nach Merge erst entfernen, wenn Status, Commits, ignorierte Dateien und lokale Artefakte geprüft sind.
+- Vor jeder Bereinigung Git-Status einschließlich untracked/ignored, Commit-Abstammung, aktive Prozesse und mögliche lokale Daten/Schlüssel prüfen. Dateiname und Alter allein sind kein Löschgrund.
+- Eindeutig regenerierbare Caches und Build-Zwischendateien dürfen nach Prozessprüfung in den Windows-Papierkorb verschoben werden. Signierte APKs, Keystores, Datenbanken, Nutzerdaten und einzigartige Testnachweise bleiben erhalten.
+- Den Papierkorb niemals automatisch leeren. Speichergewinn erst als freigegeben melden, wenn der freie Laufwerksspeicher danach tatsächlich gestiegen ist.
+- In bereits veränderten Arbeitskopien keine pauschalen Stage-, Reset-, Clean- oder Checkout-Aktionen verwenden. Nur ausdrücklich geprüfte Pfade bearbeiten und veröffentlichen; vor Push Secret-Scan und relevante Qualitätsgates ausführen.
