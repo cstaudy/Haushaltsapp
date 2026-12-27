@@ -22,8 +22,9 @@
 - Das APK-Prüfskript bestätigte das bestehende Testzertifikat mit SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`.
 - APK-Datei: `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v22.apk`.
 - APK-SHA-256: `EB95E28A3C0EFE4D336A3AFA0D62EA070311DA39622AFDAFABD8D4CF6F124ABA`.
+- Render-Test-PWA: Deploy `dep-dcofuqh42hec73d9943g` für `3e8bf145` ist **LIVE**. Die Hauptseite liefert HTTP 200 mit COOP `same-origin`, COEP `require-corp` und CORP `same-origin`.
+- Isolierter Edge-Lauf auf der Live-PWA: `crossOriginIsolated=true`, Service Worker `activated`, Expo-SQLite-Worker und WASM geladen, synthetischer Beispielhaushalt nach Reload weiter ausgewählt, OPFS-Dateien vor/nach Reload gleich, **0 Browserfehler**. Der Test nutzte einen temporären frischen Browserkontext und synthetische Daten.
 
 ## Noch nicht nachgewiesen
 
 - Physisches iPhone/Safari und nativer Android-Update-Erhalt wurden in diesem Arbeitspaket nicht ausgeführt.
-- Render-Liveprüfung erfolgt nach dem Push auf den freigegebenen Integrationsbranch.
