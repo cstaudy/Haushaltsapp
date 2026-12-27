@@ -23,13 +23,14 @@ test('aktuelle echte Produktgalerie deckt synthetische Zustände und Viewports a
   assert.equal(manifest.browser, 'Microsoft Edge');
   assert.match(manifest.commit, /^[0-9a-f]{7,40}$/);
   assert.match(manifest.ios, /^NOT_RUN:/);
-  assert.equal(manifest.screenshots.length, 11);
+  assert.equal(manifest.screenshots.length, 14);
   const names = new Set(manifest.screenshots.map(item => item.name));
   for (const required of [
     'overview-desktop-light', 'finances-desktop-light', 'capture-desktop-light',
     'planning-desktop-light', 'more-desktop-light', 'settings-desktop-dark',
     'overview-desktop-dark', 'overview-mobile-dark', 'overview-mobile-light',
-    'planning-mobile-light', 'capture-mobile-light'
+    'planning-mobile-light', 'capture-mobile-light', 'capture-mobile-dark',
+    'planning-mobile-dark', 'planning-details-open-mobile-light'
   ]) assert.ok([...names].some(name => name.endsWith(required)), required);
   assert.ok(manifest.screenshots.some(item => item.viewport === '390x844'));
   assert.ok(manifest.screenshots.some(item => item.viewport === '1440x1100'));

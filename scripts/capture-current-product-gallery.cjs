@@ -182,6 +182,10 @@ async function main() {
     await page.setViewportSize(smartphone);
     await page.waitForTimeout(300);
     screenshots.push(await capture(page, 'product-app-current-2026-12-02-overview-mobile-dark', 'Aktuelle echte Expo-PWA · Smartphone · Startseite dunkel', smartphone, 'dark', commit, fixture));
+    await clickTab(page, 'Erfassen');
+    screenshots.push(await capture(page, 'product-app-current-2026-12-02-capture-mobile-dark', 'Aktuelle echte Expo-PWA · Smartphone · Erfassung dunkel', smartphone, 'dark', commit, fixture));
+    await clickTab(page, 'Planung');
+    screenshots.push(await capture(page, 'product-app-current-2026-12-02-planning-mobile-dark', 'Aktuelle echte Expo-PWA · Smartphone · Planung dunkel', smartphone, 'dark', commit, fixture));
     await page.setViewportSize(desktop);
     await page.waitForTimeout(300);
     await clickTab(page, 'Mehr');
@@ -195,6 +199,9 @@ async function main() {
     screenshots.push(await capture(page, 'product-app-current-2026-12-02-capture-mobile-light', 'Aktuelle echte Expo-PWA · Smartphone · Erfassung', smartphone, 'light', commit, fixture));
     await clickTab(page, 'Planung');
     screenshots.push(await capture(page, 'product-app-current-2026-12-02-planning-mobile-light', 'Aktuelle echte Expo-PWA · Smartphone · Planung', smartphone, 'light', commit, fixture));
+    await page.getByRole('button', {name: 'Planungsdetails anzeigen', exact: true}).click();
+    await page.getByRole('button', {name: 'Planungsdetails ausblenden', exact: true}).waitFor({state: 'visible'});
+    screenshots.push(await capture(page, 'product-app-current-2026-12-02-planning-details-open-mobile-light', 'Aktuelle echte Expo-PWA · Smartphone · Planungsdetails geöffnet', smartphone, 'light', commit, fixture));
 
     assert.deepEqual(errors, [], `Browserfehler: ${errors.join(' | ')}`);
     const manifest = {schema: 'haushaltsapp.current-product-gallery.v1', generatedAt: new Date().toISOString(), source: 'mobile/dist actual Expo PWA', fixture, commit, browser: 'Microsoft Edge', ios: 'NOT_RUN: Xcode/Apple device unavailable on Windows', screenshots};
