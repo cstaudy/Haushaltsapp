@@ -1,5 +1,12 @@
 # Abnahmematrix der sieben Entwicklungsphasen
 
+## Aktueller UX-Nachtrag 27.12.2026 – Kurzanleitung
+
+- **Navigation:** Die kompakte Kurzanleitung ist unter Mehr erreichbar und verlinkt direkt in die fünf Hauptbereiche. Menütexte unter Mehr und Planung wurden gekürzt. Die bestehende Navigation und Finanzbereichstrennung bleiben unverändert.
+- **Verifikation:** Gesamtregression 1187/1187 PASS. Expo-Webexport/PWA-Vorbereitung PASS (`7f6108c8cf1b733a`). Chromium-PWA-Ablauf PASS einschließlich Hilfe, LohnCheck-Vault-Neustart, synthetischem Belegbild, Text-/Scan-PDF und hierarchischer Kategoriepflege; null externe Requests und null Browserfehler. Visuelle Abnahme am echten Gerät bleibt offen.
+- **Android:** Signierte APK v26, Paket `app.haushalt.planer.test2`, VersionCode 26, RSA-3072/V2; Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`, APK-SHA-256 `F67619D45AD0A3DD49CA69AEC39F7BFDE02FEECF210F79A20CDB66EC1F711ACC`; Datei `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v26.apk`. Kein angeschlossenes Gerät; Installation und Datenerhalt **NOT_RUN**.
+- **iOS:** Expo-JavaScript-Export **PASS**; kein IPA-/iPhone-Nachweis. **Offen:** Node-22-Gate und vollständiger Secret-Scanner **NOT_RUN**. Daher kein Push/Deployment dieses Pakets. Verwendete Laufzeit Node 24.19.0; gezielter manueller Secret-Pattern-Scan ohne Treffer.
+
 ## Arbeitsnachtrag 27.12.2026 – OCR-Bildtest und Konfidenzschutz
 
 - **Bildverarbeitung:** Wenn kein Endbetrag geparst wird, erzeugt die Web-OCR zwei lokale adaptive Schwellenwertvarianten. Ein Wert wird nur übernommen, wenn beide dieselbe Summe mit mindestens 90 % Zeilenkonfidenz liefern und kein vorhandener OCR-Wert widerspricht. `Lid!` wird als konkrete Lidl-OCR-Verwechslung normalisiert.

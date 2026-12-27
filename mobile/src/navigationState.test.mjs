@@ -35,7 +35,7 @@ test('every page uses one central top-level navigation mapping', () => {
   for (const [tab, pages] of Object.entries(groups)) {
     for (const page of pages) assert.equal(mainTabForPage(page), tab, `${page} should remain under ${tab}`);
   }
-  for (const page of ['more', 'categories', 'modules', 'modules2', 'settings', 'unknown']) {
+  for (const page of ['more', 'guide', 'categories', 'modules', 'modules2', 'settings', 'unknown']) {
     assert.equal(mainTabForPage(page), 'more', `${page} should remain under Mehr`);
   }
 });

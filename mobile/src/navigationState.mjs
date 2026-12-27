@@ -18,6 +18,7 @@ const TAB_BY_PAGE = Object.freeze({
   vehicles: 'planning',
   family: 'planning',
   jointplan: 'planning',
+  guide: 'more',
 });
 
 export function mainTabForPage(page) {

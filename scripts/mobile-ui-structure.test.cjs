@@ -299,14 +299,14 @@ test('mobile shared planning panel exposes versioned shared contributions and bu
   assert.match(apiSource, /saveSharedPlan/);
 });
 
-test('More page contains payroll, archive, organization and settings destinations', () => {
-  assert.equal((app.match(/<MoreMenuGroup title=/g) || []).length, 6);
+test('More page contains a short guide, payroll, archive and settings destinations', () => {
+  assert.equal((app.match(/<MoreMenuGroup title=/g) || []).length, 5);
   assert.match(app, /accessibilityState=\{\{expanded:open\}\}/);
-  assert.match(app, /title="Archiv"/);
-  assert.match(app, /title="Lohnprüfung"/);
-  assert.match(app, /title="Kategorien & Einstellungen"/);
+  assert.match(app, /accessibilityLabel="Kurzanleitung öffnen"/);
+  assert.match(app, /title="Organisation"/);
+  assert.match(app, /title="Kategorien & Ansicht"/);
   assert.match(app, /title="Buchungen & Auswertungen"/);
-  assert.match(app, /title="Weitere Planungen"/);
+  assert.match(app, /title="Planungen"/);
   assert.doesNotMatch(app, /title="Haushalt & Dokumente"|title="Finanzen & Buchungen"|title="App & Personalisierung"/);
   assert.match(app, /if\(page==='finances'\)/);
   assert.match(app, /\{page==='planning'&&/);
@@ -315,7 +315,7 @@ test('More page contains payroll, archive, organization and settings destination
 
 test('local and synchronized planning entries remain visibly distinct', () => {
   const app = fs.readFileSync(path.join(__dirname, '../mobile/App.js'), 'utf8');
-  assert.match(app, /Gemeinsamer Planungsentwurf/);
+  assert.match(app, /'jointplan','wallet','Gemeinsamer Plan'/);
   assert.match(app, /<Heading>Lokaler Planungsentwurf<\/Heading>/);
   const sharedPlanning = fs.readFileSync(path.join(__dirname, '../mobile/src/SharedPlanningPanel.js'), 'utf8');
   assert.match(sharedPlanning, /Gemeinsame Planung/);
@@ -367,7 +367,7 @@ test('vehicle planning exposes scoped cost reserves and explicit deletion', () =
   const rules = fs.readFileSync(path.join(__dirname, '../mobile/src/vehicleRules.mjs'), 'utf8');
   const database = fs.readFileSync(path.join(__dirname, '../mobile/src/database.js'), 'utf8');
   assert.match(app, /VehiclePlanningPanel/);
-  assert.match(app, /'vehicles','calendar','Fahrzeugplanung'/);
+  assert.match(app, /'vehicles','calendar','Fahrzeuge'/);
   assert.match(vehicle, /listVehiclePlans/);
   assert.match(vehicle, /summarizeVehiclePlans/);
   assert.match(vehicle, /Alert\.alert\('Fahrzeugplan entfernen'/);
@@ -385,7 +385,7 @@ test('family planning exposes scoped cost reserves and explicit deletion', () =>
   const rules = fs.readFileSync(path.join(__dirname, '../mobile/src/familyRules.mjs'), 'utf8');
   const database = fs.readFileSync(path.join(__dirname, '../mobile/src/database.js'), 'utf8');
   assert.match(app, /FamilyPlanningPanel/);
-  assert.match(app, /'family','home','Familienkostenplanung'/);
+  assert.match(app, /'family','home','Familie','Kosten und Aktivitäten'/);
   assert.match(family, /listFamilyPlans/);
   assert.match(family, /summarizeFamilyPlans/);
   assert.match(family, /Alert\.alert\('Familienplan entfernen'/);

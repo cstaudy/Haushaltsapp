@@ -132,7 +132,13 @@ function safeFile(urlPath) {
       }));
       throw new Error(`WebKit app did not expose navigation controls: ${JSON.stringify({ state, errors })}`);
     }
-    await page.getByRole('button', { name: 'Lohnprüfung' }).click();
+    await page.getByRole('button', { name: 'Kurzanleitung öffnen' }).click();
+    await page.getByRole('heading', { name: 'So funktioniert die App' }).waitFor({ timeout: 10000 });
+    const guideText = await page.locator('body').innerText();
+    assert.match(guideText, /Beleg aufnehmen → Angaben prüfen → Ausgabe speichern/);
+    assert.match(guideText, /LohnCheck bleibt privat/);
+    await page.getByRole('button', { name: 'Zurück zu Mehr' }).click();
+    await page.getByRole('button', { name: 'Organisation' }).click();
     await page.getByRole('button', { name: 'LohnCheck' }).click();
     await page.getByText('Dein lokaler Tresor', { exact: true }).waitFor({ timeout: 10000 });
     const syntheticLohnPassphrase = 'browser-synthetic-lohncheck-passphrase';
@@ -152,8 +158,8 @@ function safeFile(urlPath) {
     await page.getByRole('button', { name: '‹ Zurück' }).click();
     await page.getByRole('tab', { name: 'Mehr' }).waitFor({ timeout: 10000 });
     console.log('PASS integrated-lohncheck-browser: navigation, WebCrypto vault create, encrypted write, lock, reopen and readback');
-    await page.getByRole('button', { name: 'Archiv' }).click();
-    await page.getByRole('button', { name: 'Beleg- und Dokumentarchiv' }).click();
+    await page.getByRole('button', { name: 'Organisation' }).click();
+    await page.getByRole('button', { name: 'Belegarchiv' }).click();
     await page.getByRole('button', { name: 'Kassenbon als Ausgabe erfassen' }).click();
     await page.getByRole('heading', { name: 'Neue Buchung', exact: true }).waitFor({ timeout: 10000 });
     const chooserPromise = page.waitForEvent('filechooser');
@@ -248,8 +254,9 @@ function safeFile(urlPath) {
     await page.getByRole('tab', { name: 'Start' }).click();
     await page.getByTestId('scope-private').click();
     await page.getByRole('tab', { name: 'Mehr' }).click();
-    await page.getByRole('button', { name: 'Archiv' }).click();
-    await page.getByRole('button', { name: 'Beleg- und Dokumentarchiv' }).click();
+    await page.getByRole('tab', { name: 'Mehr' }).click();
+    await page.getByRole('button', { name: 'Organisation' }).click();
+    await page.getByRole('button', { name: 'Belegarchiv' }).click();
     await page.getByText('Weitere Unterlagen archivieren', { exact: true }).click();
     const pdfChooserPromise = page.waitForEvent('filechooser');
     await page.getByText('PDF oder Bilddatei auswählen', { exact: true }).click();
@@ -293,7 +300,7 @@ function safeFile(urlPath) {
     assert.match(scannedText, /24,90/);
     assert.match(scannedText, /Gescannte PDF/);
     await page.getByRole('tab', { name: 'Mehr' }).click();
-    await page.getByRole('button', { name: 'Kategorien & Einstellungen' }).click();
+    await page.getByRole('button', { name: 'Kategorien & Ansicht' }).click();
     await page.getByRole('button', { name: 'Kategorien', exact: true }).click();
     await page.getByRole('heading', { name: 'Kategorien', exact: true }).waitFor({ timeout: 10000 });
     const categoryName = page.getByLabel('Name der neuen Kategorie');

@@ -20,3 +20,4 @@ coverage/
 desktop/electron/node_modules/
 desktop/electron/renderer/
 desktop/electron/dist/
+mobile/dist-ios/

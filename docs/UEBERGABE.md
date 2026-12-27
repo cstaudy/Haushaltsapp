@@ -1,5 +1,13 @@
 # Projektübergabe – immer aktuell halten
 
+## Arbeitsnachtrag 27.12.2026 – Navigation und Kurzanleitung
+
+- **Mehr → Kurzanleitung** führt durch die fünf Hauptbereiche und erklärt den Ablauf Beleg aufnehmen → Vorschläge prüfen → Buchung bestätigen. Privat/Gemeinsam, „Nur archivieren“ und die private LohnCheck-Ablage werden kurz erklärt.
+- Die Menütitel und Kurzbeschreibungen unter **Mehr** und **Planung** sind gekürzt. Funktionsziele und bestehende Bereiche bleiben erhalten.
+- Regression **1187/1187 PASS**, Expo-Webexport/PWA-Vorbereitung **PASS**, Chromium-PWA-Ablauf mit Anleitung, LohnCheck, Belegimport und Kategoriepflege **PASS**; keine externen Requests oder Browserfehler.
+- APK v26: Paket `app.haushalt.planer.test2`, VersionCode `26`, RSA-3072/V2, Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`, APK-SHA-256 `F67619D45AD0A3DD49CA69AEC39F7BFDE02FEECF210F79A20CDB66EC1F711ACC`. Datei `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v26.apk`. ADB ohne Geräte; native Update-/Datenerhaltstest **NOT_RUN**.
+- iOS-JavaScript-Export **PASS**; keine IPA oder Geräteabnahme. Node 22 und vollständiger Secret-Scanner fehlen; Node 24.19.0 und gezielter manueller Secret-Pattern-Scan ohne Treffer sind eingeschränkte Nachweise. Noch kein Push oder Deployment.
+
 ## Arbeitsnachtrag 27.12.2026 – OCR-Abschluss und APK v25
 
 - 100 synthetische Belegbilder im echten Expo-PWA-Upload mit lokalem Tesseract-WASM: Händler 100/100, Datum 100/100, Endbetrag 95/100; null falsche Betragsvorschläge, 100 bearbeitbare Entwürfe, null automatische Buchungen und null externe Requests. Fünf unklare Beträge bleiben leer. Bericht: `docs/ui-screenshots/receipt-ocr-image-benchmark-adaptive-2026-12-27.json`.

@@ -1,5 +1,13 @@
 # Projektstatus – Haushaltsapp
 
+## Fortsetzung 27.12.2026 – kompakte Navigation und Kurzanleitung
+
+- Unter **Mehr** gibt es jetzt eine kurze In-App-Anleitung mit direkten Links zu Start, Erfassen, Finanzen, Planung und Mehr. Sie erklärt knapp den Belegablauf, die Privat-/Gemeinsam-Auswahl und dass LohnCheck privat bleibt.
+- Die zusätzlichen Menüpunkte unter **Mehr** und **Planung** wurden sprachlich gekürzt; die fünf Hauptbereiche und vorhandenen Funktionen bleiben bestehen.
+- **Nachweise:** Gesamtregression **1187/1187 PASS**; Expo-Webexport/PWA-Vorbereitung **PASS** (`7f6108c8cf1b733a`); tatsächlicher Chromium-PWA-Ablauf mit Kurzanleitung, LohnCheck-Tresor, Belegbild, Text-/Scan-PDF und Kategoriepflege **PASS**, keine Browserfehler oder externen Requests. `git diff --check` PASS.
+- Signierte Test-APK v26 **PASS**: `app.haushalt.planer.test2`, VersionCode `26`, VersionName `0.1.0-newtest.26`, RSA-3072/V2, Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`, APK-SHA-256 `F67619D45AD0A3DD49CA69AEC39F7BFDE02FEECF210F79A20CDB66EC1F711ACC`. Datei: `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v26.apk`.
+- iOS-JavaScript-Export **PASS** (`mobile/dist-ios`); dies ist kein IPA und kein iPhone-Gerätenachweis. ADB meldet kein angeschlossenes Gerät; native Android-Installation/Update und Datenerhalt **NOT_RUN**. Node 24.19.0 verwendet; Node 22 nicht installiert. Kein vollständiger Secret-Scanner gefunden; gezielter manueller Secret-Pattern-Scan ohne Treffer. Noch kein Push oder Deployment.
+
 ## Fortsetzung 27.12.2026 – OCR-Abschluss und Android-Testbuild v25
 
 - Die zusätzliche lokale OCR-Wiederholung wird nur bei fehlendem Betragsentwurf ausgeführt. Zwei adaptive Bildvarianten müssen denselben Betrag jeweils mit mindestens 90 % Konfidenz liefern; vorherige widersprüchliche Lesungen verhindern die Übernahme. Unsichere Werte bleiben leer.
