@@ -417,6 +417,9 @@ test('planning scenarios and entries enforce finance scope', () => {
   const database = fs.readFileSync(path.join(__dirname, '../mobile/src/database.js'), 'utf8');
   assert.match(planning, /<Text style=\{styles\.note\}>Vorschau, keine Buchung\.<\/Text>/);
   assert.doesNotMatch(planning, /Übersichten zuerst: gespeicherte Pläne und Auswertungen bleiben sichtbar/);
+  assert.match(planning, /Verfügbar nach Planungen:/);
+  assert.match(planning, /accessibilityLabel=\{planningDetailsOpen \? 'Planungsdetails ausblenden' : 'Planungsdetails anzeigen'\}/);
+  assert.match(planning, /planningDetailsOpen && <>[\s\S]*Noch nicht gebuchte Monatsrücklagen:/);
   assert.match(planning, /listFutureScenarios\(householdId, financeScope, ownerUserKey\)/);
   assert.match(planning, /listPlanningEntries\(householdId, financeScope, ownerUserKey\)/);
   assert.match(planning, /financeScope, ownerUserKey \}\)/);
