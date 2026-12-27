@@ -71,6 +71,10 @@ test('home keeps core cards visible and groups saved optional modules behind one
   assert.match(homeOverview, /optionalOpen && optionalVisible\.map\(render\)/);
 });
 
+test('capture subpages use a compact visible back link and keep its destination accessible', () => {
+  assert.match(app, /accessibilityLabel=\{'Zurück zu '\+\(mainTabs\.find\(\(\[id\]\)=>id===currentTab\)\?\.\[1\]\|\|'Mehr'\)\} onPress=\{\(\)=>navigate\(currentTab\)\}><Text style=\{styles\.link\}>‹ Zurück<\/Text>/);
+});
+
 test('recurring income forecasts flow into the real home finance summary', () => {
   assert.match(app, /listRecurringIncomePlans/);
   assert.match(app, /setRecurringIncomePlans\(await listRecurringIncomePlans\(household,financeScope,financeOwnerKey\)\)/);

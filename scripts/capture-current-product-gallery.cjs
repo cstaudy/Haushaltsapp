@@ -191,6 +191,8 @@ async function main() {
     await clickTab(page, 'Start');
     await page.setViewportSize(smartphone);
     screenshots.push(await capture(page, 'product-app-current-2026-12-02-overview-mobile-light', 'Aktuelle echte Expo-PWA · Smartphone · Startseite', smartphone, 'light', commit, fixture));
+    await clickTab(page, 'Erfassen');
+    screenshots.push(await capture(page, 'product-app-current-2026-12-02-capture-mobile-light', 'Aktuelle echte Expo-PWA · Smartphone · Erfassung', smartphone, 'light', commit, fixture));
     await clickTab(page, 'Planung');
     screenshots.push(await capture(page, 'product-app-current-2026-12-02-planning-mobile-light', 'Aktuelle echte Expo-PWA · Smartphone · Planung', smartphone, 'light', commit, fixture));
 
