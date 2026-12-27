@@ -132,7 +132,7 @@ test('selection controls keep active and inactive states readable across themes'
   assert.match(themeProvider, /activeText: \{ color: p\.onPrimary \}/);
   assert.match(themeProvider, /scopeSelected: \{ backgroundColor: p\.tint, borderColor: p\.primary \}/);
   assert.match(themeProvider, /selectedText: \{ color: palette\.onPrimary \}/);
-  assert.match(themeProvider, /heroLinkText: \{ color: p\.link/);
+  assert.match(themeProvider, /disclosureLinkText: \{ color: p\.link/);
   assert.match(app, /testID="scope-private"/);
   assert.match(app, /testID="scope-shared"/);
 });

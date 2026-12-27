@@ -78,8 +78,13 @@ async function clearBrowserState(page) {
   });
 }
 
-async function waitForApp(page) {
-  await page.getByRole('tab', {name: 'Mehr'}).waitFor({state: 'visible', timeout: 30000});
+async function waitForApp(page, errors = []) {
+  try {
+    await page.getByRole('tab', {name: 'Mehr'}).waitFor({state: 'visible', timeout: 15000});
+  } catch (error) {
+    const state = await page.evaluate(() => ({title: document.title, body: document.body.innerText.slice(0, 1800), tabs: [...document.querySelectorAll('[role="tab"]')].map(tab => tab.innerText || tab.getAttribute('aria-label'))})).catch(() => ({}));
+    throw new Error(`Expo-PWA-Navigation nicht geladen: ${JSON.stringify({state, errors})}`, {cause: error});
+  }
 }
 
 async function clickTab(page, label) {
@@ -154,7 +159,7 @@ async function main() {
     await page.goto(base, {waitUntil: 'domcontentloaded'});
     await clearBrowserState(page);
     await page.reload({waitUntil: 'domcontentloaded'});
-    await waitForApp(page);
+    await waitForApp(page, errors);
     await seedSyntheticFixture(page);
 
     const desktop = {width: 1440, height: 1100};
