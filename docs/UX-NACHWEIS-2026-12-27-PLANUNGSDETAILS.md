@@ -12,7 +12,7 @@
 - [Nachher: kompakte Planung, Hellmodus](ui-screenshots/product-app-current-2026-12-02-planning-mobile-light.png).
 - [Aufgeklappte Planungsdetails](ui-screenshots/product-app-current-2026-12-02-planning-details-open-mobile-light.png).
 - [Planung am Smartphone, Dunkelmodus](ui-screenshots/product-app-current-2026-12-02-planning-mobile-dark.png).
-- Die Galerie umfasst **14 tatsächliche App-Ansichten**, ohne Dialoge und Browserfehler: [Galerie](ui-screenshots/current-product-gallery-2026-12-02.html), [JSON-Nachweis](ui-screenshots/current-product-gallery-2026-12-02.json).
+- Die Galerie umfasst **18 tatsächliche App-Ansichten**, einschließlich aller fünf Hauptbereiche auf einem kleinen Smartphone in Hell- und Dunkelmodus, ohne Dialoge und Browserfehler: [Galerie](ui-screenshots/current-product-gallery-2026-12-02.html), [JSON-Nachweis](ui-screenshots/current-product-gallery-2026-12-02.json).
 
 ## Prüfungen
 
@@ -21,6 +21,12 @@
 - Expo-Abhängigkeitsprüfung: **PASS**.
 - Webexport und PWA-Vorbereitung: **PASS**.
 - Screenshots verwenden ausschließlich den synthetischen Mehrmonats-Haushalt. Physisches iPhone/Safari und nativer Gerätestart bleiben **NOT_RUN**.
+
+## Live-Test-PWA
+
+- Render-Deployment `dep-dcogute1egvs73bj0jjg` für Commit `fd7f1c39` ist **LIVE**.
+- Root, `manifest.webmanifest` und `/service-worker.js` liefern HTTP 200; COOP `same-origin`, COEP `require-corp`, CORP `same-origin`.
+- Die Live-App öffnete den Planungsbereich und den zugänglich beschrifteten Detail-Schalter bei 390×844 mit synthetischen Daten; keine Browserfehler.
 
 ## Android-Testbuild
 

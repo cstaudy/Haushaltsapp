@@ -186,6 +186,10 @@ async function main() {
     screenshots.push(await capture(page, 'product-app-current-2026-12-02-capture-mobile-dark', 'Aktuelle echte Expo-PWA · Smartphone · Erfassung dunkel', smartphone, 'dark', commit, fixture));
     await clickTab(page, 'Planung');
     screenshots.push(await capture(page, 'product-app-current-2026-12-02-planning-mobile-dark', 'Aktuelle echte Expo-PWA · Smartphone · Planung dunkel', smartphone, 'dark', commit, fixture));
+    await clickTab(page, 'Finanzen');
+    screenshots.push(await capture(page, 'product-app-current-2026-12-02-finances-mobile-dark', 'Aktuelle echte Expo-PWA · Smartphone · Finanzen dunkel', smartphone, 'dark', commit, fixture));
+    await clickTab(page, 'Mehr');
+    screenshots.push(await capture(page, 'product-app-current-2026-12-02-more-mobile-dark', 'Aktuelle echte Expo-PWA · Smartphone · Mehr dunkel', smartphone, 'dark', commit, fixture));
     await page.setViewportSize(desktop);
     await page.waitForTimeout(300);
     await clickTab(page, 'Mehr');
@@ -195,10 +199,15 @@ async function main() {
     await clickTab(page, 'Start');
     await page.setViewportSize(smartphone);
     screenshots.push(await capture(page, 'product-app-current-2026-12-02-overview-mobile-light', 'Aktuelle echte Expo-PWA · Smartphone · Startseite', smartphone, 'light', commit, fixture));
+    await clickTab(page, 'Finanzen');
+    screenshots.push(await capture(page, 'product-app-current-2026-12-02-finances-mobile-light', 'Aktuelle echte Expo-PWA · Smartphone · Finanzen', smartphone, 'light', commit, fixture));
     await clickTab(page, 'Erfassen');
     screenshots.push(await capture(page, 'product-app-current-2026-12-02-capture-mobile-light', 'Aktuelle echte Expo-PWA · Smartphone · Erfassung', smartphone, 'light', commit, fixture));
     await clickTab(page, 'Planung');
     screenshots.push(await capture(page, 'product-app-current-2026-12-02-planning-mobile-light', 'Aktuelle echte Expo-PWA · Smartphone · Planung', smartphone, 'light', commit, fixture));
+    await clickTab(page, 'Mehr');
+    screenshots.push(await capture(page, 'product-app-current-2026-12-02-more-mobile-light', 'Aktuelle echte Expo-PWA · Smartphone · Mehr', smartphone, 'light', commit, fixture));
+    await clickTab(page, 'Planung');
     await page.getByRole('button', {name: 'Planungsdetails anzeigen', exact: true}).click();
     await page.getByRole('button', {name: 'Planungsdetails ausblenden', exact: true}).waitFor({state: 'visible'});
     screenshots.push(await capture(page, 'product-app-current-2026-12-02-planning-details-open-mobile-light', 'Aktuelle echte Expo-PWA · Smartphone · Planungsdetails geöffnet', smartphone, 'light', commit, fixture));
