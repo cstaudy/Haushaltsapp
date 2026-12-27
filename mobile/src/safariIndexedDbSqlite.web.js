@@ -1,6 +1,6 @@
 import initSqlJs from 'sql.js';
 import { createIndexedDbSqliteAdapter } from './indexedDbSqliteAdapter.mjs';
-import { migrateExpoSqliteToIndexedDb, openIndexedDbExpoSqlite } from './indexedDbExpoSqlite.mjs';
+import { migrateExpoSqliteOpfsToIndexedDb, migrateExpoSqliteToIndexedDb, openIndexedDbExpoSqlite } from './indexedDbExpoSqlite.mjs';
 
 let enginePromise;
 
@@ -26,4 +26,10 @@ export async function preserveExpoSqliteInSafariIndexedDb(sourceDatabase, databa
   const SQL = await getEngine();
   const adapter = createIndexedDbSqliteAdapter({ name: databasePath, SQL, storagePrefix: 'haushaltsapp-safari-v1-' });
   return migrateExpoSqliteToIndexedDb(sourceDatabase, adapter, options);
+}
+
+export async function preserveExpoSqliteOpfsInSafariIndexedDb(directoryHandle, databasePath, { sourceClosed = false, ...options } = {}) {
+  const SQL = await getEngine();
+  const adapter = createIndexedDbSqliteAdapter({ name: databasePath, SQL, storagePrefix: 'haushaltsapp-safari-v1-' });
+  return migrateExpoSqliteOpfsToIndexedDb(directoryHandle, databasePath, adapter, { ...options, sourceClosed, SQL });
 }

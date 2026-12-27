@@ -2,3 +2,4 @@ const unavailable = () => Promise.reject(new Error('The IndexedDB SQLite adapter
 
 export const openSafariIndexedDbSqlite = unavailable;
 export const preserveExpoSqliteInSafariIndexedDb = unavailable;
+export const preserveExpoSqliteOpfsInSafariIndexedDb = unavailable;
