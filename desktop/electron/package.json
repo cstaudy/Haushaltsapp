@@ -1,0 +1,16 @@
+{
+  "name": "haushaltsapp-desktop-test",
+  "version": "0.1.1",
+  "private": true,
+  "description": "Lokale Electron-Desktopausgabe der Haushaltsapp",
+  "main": "main.cjs",
+  "scripts": {
+    "prepare:renderer": "node scripts/prepare-renderer.cjs",
+    "start": "npm run prepare:renderer && electron .",
+    "package:win": "npm run prepare:renderer && node node_modules/electron/install.js && node scripts/package-win.cjs",
+    "test": "node --test local-server.test.cjs package-win.test.cjs"
+  },
+  "devDependencies": {
+    "electron": "45.8.2"
+  }
+}

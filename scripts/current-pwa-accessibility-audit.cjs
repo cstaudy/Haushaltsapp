@@ -76,7 +76,7 @@ async function clearBrowserState(page) {
 }
 
 async function seedSyntheticFixture(page) {
-  await page.getByRole('tab', { name: 'Mehr' }).click();
+  await page.getByRole('tab', { name: 'Start' }).click();
   await page.getByText('Beispielhaushalt öffnen', { exact: true }).click();
   await page.waitForTimeout(900);
   await page.getByRole('tab', { name: 'Start' }).click();

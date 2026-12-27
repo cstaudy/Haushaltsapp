@@ -71,6 +71,50 @@ async function prepareContrastRetry(image) {
   return canvas;
 }
 
+function prepareAdaptiveThresholdRetry(image, windowSize, sensitivity = 0.9) {
+  if (typeof OffscreenCanvas !== 'function' || !(image instanceof OffscreenCanvas)) return null;
+  const width = image.width;
+  const height = image.height;
+  const canvas = new OffscreenCanvas(width, height);
+  const context = canvas.getContext('2d', { willReadFrequently: true });
+  if (!context) return null;
+  context.drawImage(image, 0, 0);
+  const frame = context.getImageData(0, 0, width, height);
+  const stride = width + 1;
+  const integral = new Uint32Array(stride * (height + 1));
+  for (let y = 0; y < height; y += 1) {
+    let rowSum = 0;
+    for (let x = 0; x < width; x += 1) {
+      const pixel = (y * width + x) * 4;
+      const luminance = Math.round(frame.data[pixel] * 0.2126 + frame.data[pixel + 1] * 0.7152 + frame.data[pixel + 2] * 0.0722);
+      frame.data[pixel] = luminance;
+      frame.data[pixel + 1] = luminance;
+      frame.data[pixel + 2] = luminance;
+      rowSum += luminance;
+      integral[(y + 1) * stride + x + 1] = integral[y * stride + x + 1] + rowSum;
+    }
+  }
+  const radius = Math.max(3, Math.floor(windowSize / 2));
+  for (let y = 0; y < height; y += 1) {
+    const top = Math.max(0, y - radius);
+    const bottom = Math.min(height - 1, y + radius);
+    for (let x = 0; x < width; x += 1) {
+      const left = Math.max(0, x - radius);
+      const right = Math.min(width - 1, x + radius);
+      const area = (right - left + 1) * (bottom - top + 1);
+      const sum = integral[(bottom + 1) * stride + right + 1] - integral[top * stride + right + 1] - integral[(bottom + 1) * stride + left] + integral[top * stride + left];
+      const pixel = (y * width + x) * 4;
+      const value = frame.data[pixel] < (sum / area) * sensitivity ? 0 : 255;
+      frame.data[pixel] = value;
+      frame.data[pixel + 1] = value;
+      frame.data[pixel + 2] = value;
+      frame.data[pixel + 3] = 255;
+    }
+  }
+  context.putImageData(frame, 0, 0);
+  return canvas;
+}
+
 function totalLineConfidence(result) {
   const lines = (Array.isArray(result?.data?.blocks) ? result.data.blocks : [])
     .flatMap(block => Array.isArray(block?.paragraphs) ? block.paragraphs : [])
@@ -91,6 +135,7 @@ async function recognizeImageSource(image, { householdId, onProgress = () => {},
       }
       let draft = prepareReceiptOcrDraft(text, { householdId, source });
       let ocrTotalConfidence = totalLineConfidence(result);
+      const observedAmounts = [{ amountCents: draft.amountCents, confidence: ocrTotalConfidence }];
       // Retry only when the printed total is uncertain; this avoids adding latency to clean images.
       if (ocrTotalConfidence !== null && ocrTotalConfidence < 98) {
         const retryImage = await prepareContrastRetry(image);
@@ -99,6 +144,7 @@ async function recognizeImageSource(image, { householdId, onProgress = () => {},
           const retryConfidence = totalLineConfidence(retry);
           const retryDraft = prepareReceiptOcrDraft(retry?.data?.text || '', { householdId, source });
           if (retryConfidence !== null) {
+            observedAmounts.push({ amountCents: retryDraft.amountCents, confidence: retryConfidence });
             const amountAgrees = draft.amountCents === retryDraft.amountCents;
             if (!amountAgrees) {
               result = retry;
@@ -112,6 +158,28 @@ async function recognizeImageSource(image, { householdId, onProgress = () => {},
               // A retry may corroborate but may not raise total confidence.
               ocrTotalConfidence = Math.min(ocrTotalConfidence, retryConfidence);
             }
+          }
+        }
+      }
+      if (draft.amountCents === null && typeof OffscreenCanvas === 'function' && image instanceof OffscreenCanvas) {
+        const existingAmounts = [...new Set(observedAmounts.map(candidate => candidate.amountCents).filter(Number.isSafeInteger))];
+        if (existingAmounts.length <= 1) {
+          const adaptiveCandidates = [];
+          for (const windowSize of [31, 61]) {
+            const adaptiveImage = prepareAdaptiveThresholdRetry(image, windowSize);
+            if (!adaptiveImage) break;
+            const adaptiveResult = await worker.recognize(adaptiveImage, { rotateAuto: true }, { blocks: true });
+            const adaptiveConfidence = totalLineConfidence(adaptiveResult);
+            const adaptiveDraft = prepareReceiptOcrDraft(adaptiveResult?.data?.text || '', { householdId, source });
+            adaptiveCandidates.push({ result: adaptiveResult, draft: adaptiveDraft, confidence: adaptiveConfidence });
+          }
+          const [first, second] = adaptiveCandidates;
+          if (first?.draft.amountCents !== null && first?.draft.amountCents === second?.draft.amountCents && Number.isFinite(first.confidence) && first.confidence >= 90 && Number.isFinite(second.confidence) && second.confidence >= 90 && (existingAmounts.length === 0 || existingAmounts[0] === first.draft.amountCents)) {
+            const missingFields = (draft.missingFields || []).filter(field => field !== 'amount');
+            const warnings = (draft.warnings || []).filter(warning => !/endbetrag|betrag/i.test(warning));
+            draft = Object.freeze({ ...draft, amountCents: first.draft.amountCents, reason: draft.reason === 'ambiguous_total' || draft.reason === 'low_confidence_total' ? null : draft.reason, missingFields: Object.freeze(missingFields), warnings: Object.freeze([...warnings, 'Betrag durch zwei zusätzliche Bildprüfungen bestätigt. Bitte vor dem Speichern prüfen.']) });
+            result = first.result;
+            ocrTotalConfidence = Math.min(first.confidence, second.confidence);
           }
         }
       }

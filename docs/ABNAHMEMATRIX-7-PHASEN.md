@@ -1,5 +1,25 @@
 # Abnahmematrix der sieben Entwicklungsphasen
 
+## Aktueller UX-Nachtrag 27.12.2026 – Kurzanleitung
+
+- **Navigation:** Die kompakte Kurzanleitung ist unter Mehr erreichbar und verlinkt direkt in die fünf Hauptbereiche. Menütexte unter Mehr und Planung wurden gekürzt. Die bestehende Navigation und Finanzbereichstrennung bleiben unverändert.
+- **Verifikation:** Gesamtregression 1187/1187 PASS. Expo-Webexport/PWA-Vorbereitung PASS (`7f6108c8cf1b733a`). Chromium-PWA-Ablauf PASS einschließlich Hilfe, LohnCheck-Vault-Neustart, synthetischem Belegbild, Text-/Scan-PDF und hierarchischer Kategoriepflege; null externe Requests und null Browserfehler. Visuelle Abnahme am echten Gerät bleibt offen.
+- **Android:** Signierte APK v26, Paket `app.haushalt.planer.test2`, VersionCode 26, RSA-3072/V2; Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`, APK-SHA-256 `F67619D45AD0A3DD49CA69AEC39F7BFDE02FEECF210F79A20CDB66EC1F711ACC`; Datei `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v26.apk`. Kein angeschlossenes Gerät; Installation und Datenerhalt **NOT_RUN**.
+- **iOS:** Expo-JavaScript-Export **PASS**; kein IPA-/iPhone-Nachweis. **Offen:** Node-22-Gate und vollständiger Secret-Scanner **NOT_RUN**. Daher kein Push/Deployment dieses Pakets. Verwendete Laufzeit Node 24.19.0; gezielter manueller Secret-Pattern-Scan ohne Treffer.
+
+## Arbeitsnachtrag 27.12.2026 – OCR-Bildtest und Konfidenzschutz
+
+- **Bildverarbeitung:** Wenn kein Endbetrag geparst wird, erzeugt die Web-OCR zwei lokale adaptive Schwellenwertvarianten. Ein Wert wird nur übernommen, wenn beide dieselbe Summe mit mindestens 90 % Zeilenkonfidenz liefern und kein vorhandener OCR-Wert widerspricht. `Lid!` wird als konkrete Lidl-OCR-Verwechslung normalisiert.
+- **100 synthetische PNG-Kassenbons:** Echter Expo-PWA-Bildimport, lokales Tesseract-WASM, sechs österreichische Händler und 13 Zustände. Händler **100/100**, Datum **100/100**, Endbetrag **95/100**, falsche Vorausfüllungen **0**, bearbeitbare Entwürfe **100/100**, automatische Buchungen **0**, externe Requests **0**, Browserfehler **0**. Fünf Endbeträge bleiben manuell zu ergänzen. Bericht `docs/ui-screenshots/receipt-ocr-image-benchmark-adaptive-2026-12-27.json`.
+- **Gate:** Vollständige Regression **1187/1187 PASS** und PWA-Webexport PASS unter Node 24.19.0. Node 22 ist lokal nicht installiert; der dokumentierte Node-22-Lauf bleibt **NOT_RUN**. Native Kamera, echte Geräte und iPhone/Safari bleiben ebenfalls **NOT_RUN**.
+
+## Arbeitsnachtrag 26.12.2026 – LohnCheck-Einbettung
+
+- **Einbindung:** Die mobile App öffnet den übernommenen LohnCheck-Bereich aus „Mehr → Lohnprüfung“ und kann zur Haushaltsapp zurückkehren. Lokales Scanner-Modul wird durch Expo autolinking erkannt.
+- **Datenschutzgrenze:** LohnCheck-Inhalt liegt verschlüsselt in einem getrennten lokalen Vault pro `financeOwnerKey`; die bestehende Haushaltsdatenbank bleibt unverschlüsselt und unverändert. Cloud-Snapshot-Allowlist schließt den Vault aus. Kein automatischer Gehaltstransfer in gemeinsame Finanzen.
+- **Qualitätsnachweis:** Vault 4/4 und vollständige Regression 1183/1183 PASS; Expo-Abhängigkeitsprüfung PASS; nativer Android-Debug-APK-Build für alle vier ABI PASS. Chromium-PWA-E2E speichert eine synthetische Schicht im Vault, sperrt und öffnet ihn erneut, liest die Schicht erfolgreich zurück; 0 externe Requests und 0 Browserfehler.
+- **Abnahme offen:** Der Android-Emulator bootete, aber `Pixel Launcher meldete „App antwortet nicht“`; `MainActivity`-Start blieb ohne Antwort. Kein physisches Android-Gerät angeschlossen. Screenshot-/UI-Abnahme fehlt; iOS unter Windows NOT_RUN. APK ist ein lokales Debug-Artefakt; keine Release- oder Produktionsbereitstellung.
+
 ## Fortsetzung 11.12.2026 – Pending-Queue im verschlüsselten Backup
 
 - **Phase 1 / Backup und Restore:** Die mobile Snapshotintegration enthält jetzt `pendingSync` als separaten Abschnitt; serverseitige `booking_operation_keys` bleiben in der bisherigen `outbox` und Daten aus v1-Backups ohne `pendingSync` lassen eine vorhandene lokale Queue unberührt. AES-GCM verschlüsselt die gesamte Snapshotstruktur vor Upload.
@@ -3037,3 +3057,9 @@ Aufteilungs- und Transferempfehlungen.
 
 - Diff- und Secret-Gates bestanden. Commit `e8b48008a68996585305d7baa214771c12c0acfa` wurde regulär gepusht; PR #73 ist regulär nach `main` gemergt (Merge-Commit `f510049b2a80626130813b9c0648df91ecc7d9ac`), Integration ist per Fast-Forward synchron.
 - Render-Testbereitstellung noch zu verifizieren; der Render-Connector erfordert zunächst die Auswahl des Workspaces „My Workspace“ (`tea-da5cvhgu01pc73eqrbe0`).
+# Aktueller Abgleich 27.12.2026 – OCR-Bildbenchmark und Android v25
+
+- **Phase 1 / Belegerfassung:** 100 unterschiedliche synthetische Belegbilder über den Expo-PWA-Upload und lokale Tesseract-WASM-OCR verarbeitet. Händler 100/100, Datum 100/100, Endbetrag 95/100; falsche Vorschläge 0, unerkannte Beträge 5, editierbare Entwürfe 100/100, automatische Buchungen 0, externe Requests 0, Browserfehler 0. Unsichere Endbeträge bleiben leer. Vollständiger Nachweis: `docs/ui-screenshots/receipt-ocr-image-benchmark-adaptive-2026-12-27.json`. Das ist Chromium/Edge-Bildimport, keine Geräte-/Kamera- oder Safari-Abnahme.
+- **Programmierung und Tests:** Lidl-OCR-Korrektur und konservativer Retry über zwei adaptive lokale Bildvarianten; gleiche erkannte Summe und jeweils mindestens 90 % Zeilenkonfidenz erforderlich. Gesamtregression 1187/1187 PASS, OCR-Tests 16/16 PASS, Expo-Webexport PASS, `git diff --check` PASS, manueller Secret-Pattern-Scan ohne Treffer. Ausgeführt unter Node 24.19.0. Node 22 nicht installiert (**NOT_RUN**); vollständiger Secret-Scanner nicht verfügbar.
+- **Android:** Signierte Test-APK VersionCode 25 erstellt: Paket `app.haushalt.planer.test2`, VersionName `0.1.0-newtest.25`, RSA-3072/V2; Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`; APK-SHA-256 `EF1BAD13BC416C30A4F6DA000797553C8E80B1481C1C20540D570512C05A1067`. Datei `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v25.apk`. ADB meldet keine Geräte; Installation/Update und Datenerhalt **NOT_RUN**.
+- **Veröffentlichung:** Stand ist lokal in `C:\HA21`; Commit, Push, PR, Merge und Render-Deployment dieses Pakets **NOT_RUN**. Echte iPhone/Safari- sowie native Android-Kameraabnahme **NOT_RUN**.

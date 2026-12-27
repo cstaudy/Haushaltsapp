@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { defaultHomeModuleOrder, moveHomeModule, moveHomeModuleBefore, normalizeHomeModuleOrder } from './homeModuleLayout.mjs';
+import { DEFAULT_HOME_MODULE_ENABLED, defaultHomeModuleOrder, isHomeModuleEnabledByDefault, moveHomeModule, moveHomeModuleBefore, normalizeHomeModuleOrder } from './homeModuleLayout.mjs';
+
+test('default home is compact and leaves optional modules available', () => {
+  assert.deepEqual(Object.entries(DEFAULT_HOME_MODULE_ENABLED).filter(([, enabled]) => enabled).map(([key]) => key), ['accounts', 'fixed', 'journal']);
+  assert.equal(isHomeModuleEnabledByDefault('loans'), false);
+  assert.equal(isHomeModuleEnabledByDefault('budgets'), false);
+  assert.equal(isHomeModuleEnabledByDefault('pets'), false);
+});
 
 test('home module order is normalized without duplicates or unknown modules', () => {
   assert.deepEqual(normalizeHomeModuleOrder(['goals', 'unknown', 'goals', 'accounts']), ['goals', 'accounts', 'loans', 'fixed', 'budgets', 'journal', 'analysis', 'pets']);

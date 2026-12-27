@@ -17,17 +17,22 @@ test('native document and speech adapters are declared for the supported Expo bu
 });
 
 test('speech input is local-only and confirmation-gated', () => {
-  const source = read('mobile/src/VoiceBookingPanel.js');
+  const source = read('mobile/src/VoiceBookingPanelNative.js');
+  const wrapper = read('mobile/src/VoiceBookingPanel.js');
   assert.match(source, /requiresOnDeviceRecognition:\s*true/);
   assert.match(source, /prepareConfirmedVoiceBooking/);
   assert.match(source, /Vorschlag prüfen und übernehmen/);
   assert.match(source, /Alert\.alert\('Buchungsvorschlag übernehmen\?/);
+  assert.match(wrapper, /isExpoGoRuntime\(Constants\.appOwnership\)/);
+  assert.match(wrapper, /import\('\.\/VoiceBookingPanelNative'\)/);
+  assert.match(wrapper, /Expo Go enthält das benötigte Spracherkennungsmodul nicht/);
 });
 
 test('receipt OCR is native, local-only, and confirmation-gated by the app flow', () => {
   const adapter = read('mobile/src/receiptNativeOcr.mjs');
   const app = read('mobile/App.js');
   assert.match(adapter, /@react-native-ml-kit\/text-recognition/);
+  assert.match(adapter, /isExpoGoRuntime\(Constants\.appOwnership\)/);
   assert.match(adapter, /prepareReceiptOcrDraft/);
   assert.doesNotMatch(adapter, /fetch\s*\(/);
   assert.match(app, /applyReceiptOcr/);

@@ -7,6 +7,30 @@ produktionsreif.** Die aktuelle Abnahme ist in
 
 ## Aktueller Stand 08.12.2026
 
+### Kostenloser iPhone-Funktionstest ohne Mac
+
+Für einen iPhone-Test ohne Safari und ohne Mac installiere **Expo Go** aus dem
+App Store. Unter Windows im Ordner `mobile` startest du `npm run start:iphone`.
+Scanne den angezeigten QR-Code mit der Kamera oder Expo Go. iPhone und PC müssen
+im selben erreichbaren WLAN sein. Die App läuft, solange der Entwicklungsserver
+auf dem PC aktiv ist; das ist keine eigenständig installierte Haushaltsapp.
+
+Expo Go enthält weder das lokale ML-Kit-Kassenbon-OCR-Modul noch das Modul für
+lokale Spracheingabe. Die App kennzeichnet beide Funktionen und lädt diese
+Pakete dort nicht. Finanzbuchungen, SQLite, Navigation und weitere verfügbare
+App-Bereiche können so geprüft werden. Der Test ersetzt keine eigenständige
+iPhone-Installation. Ein tatsächlicher iPhone-Lauf ist mangels Gerät weiterhin
+`NOT_RUN`.
+
+Eine dauerhaft installierte native iPhone-App ohne Safari benötigt Apple-seitig
+eine signierte Verteilung. Expo Go umgeht das nur für Entwicklungstests. Für
+TestFlight und reguläre Geräteverteilung verlangt Apple eine Mitgliedschaft im
+Apple Developer Program; die EU-Webverteilung verlangt ebenfalls Apple-
+Autorisierung und weitere Voraussetzungen. Ohne Mac kann Expo den iOS-Build
+remote erstellen, aber Signierung und Verteilung benötigen weiterhin die
+Apple-Berechtigungen. Aktuelle Grenzen: `https://developer.apple.com/help/account/membership/programs-overview/`
+und `https://developer.apple.com/support/web-distribution-eu/`.
+
 - Die echte Expo-/React-Native-App verwendet die fünf Bereiche `Start`,
   `Finanzen`, `Erfassen`, `Planung` und `Mehr`. Die fachlichen Daten bleiben
   lokal bzw. im ausdrücklich gekennzeichneten synthetischen Testhaushalt;
