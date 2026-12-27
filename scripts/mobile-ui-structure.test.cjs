@@ -411,6 +411,8 @@ test('pet planning enforces scope, supports editing and confirms deletion', () =
 test('planning scenarios and entries enforce finance scope', () => {
   const planning = fs.readFileSync(path.join(__dirname, '../mobile/src/PlanningPanel.js'), 'utf8');
   const database = fs.readFileSync(path.join(__dirname, '../mobile/src/database.js'), 'utf8');
+  assert.match(planning, /<Text style=\{styles\.note\}>Vorschau, keine Buchung\.<\/Text>/);
+  assert.doesNotMatch(planning, /Übersichten zuerst: gespeicherte Pläne und Auswertungen bleiben sichtbar/);
   assert.match(planning, /listFutureScenarios\(householdId, financeScope, ownerUserKey\)/);
   assert.match(planning, /listPlanningEntries\(householdId, financeScope, ownerUserKey\)/);
   assert.match(planning, /financeScope, ownerUserKey \}\)/);
