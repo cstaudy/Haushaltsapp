@@ -40,14 +40,14 @@ const routes = [
   {id: 'loans', kind: 'finance-menu', label: 'Kredite', title: 'Kredite'},
   {id: 'setup', kind: 'finance-menu', label: 'Finanzen einrichten', title: 'Finanzen einrichten'},
   {id: 'shopping', kind: 'planning-menu', label: 'Einkaufsliste', title: 'Einkaufsliste'},
-  {id: 'jointplan', kind: 'planning-menu', label: 'Gemeinsamer Planungsentwurf', title: 'Gemeinsame Planung'},
-  {id: 'vehicles', kind: 'planning-menu', label: 'Fahrzeugplanung', title: 'Fahrzeugplanung'},
-  {id: 'family', kind: 'planning-menu', label: 'Familienkostenplanung', title: 'Familienkostenplanung'},
+  {id: 'jointplan', kind: 'planning-menu', label: 'Gemeinsamer Plan', title: 'Gemeinsame Planung'},
+  {id: 'vehicles', kind: 'planning-menu', label: 'Fahrzeuge', title: 'Fahrzeugplanung'},
+  {id: 'family', kind: 'planning-menu', label: 'Familie', title: 'Familienkostenplanung'},
   {id: 'categories', kind: 'org-menu', label: 'Kategorien', title: 'Kategorien'},
-  {id: 'documents', kind: 'org-menu', label: 'Beleg- und Dokumentarchiv', title: 'Beleg- und Dokumentarchiv'},
-  {id: 'modules', kind: 'org-menu', label: 'Startseite anpassen', title: 'Startseite anpassen'},
+  {id: 'documents', kind: 'org-menu', label: 'Belegarchiv', title: 'Belegarchiv'},
+  {id: 'modules', kind: 'org-menu', label: 'Startseite', title: 'Startseite anpassen'},
   {id: 'settings', kind: 'org-menu', label: 'Darstellung', title: 'Darstellung'},
-  {id: 'home-modules', kind: 'home-modules', label: 'Startseite anpassen', title: 'Startseite anpassen'},
+  {id: 'home-modules', kind: 'org-menu', label: 'Startseite', title: 'Startseite anpassen'},
 ];;
 
 function safeFile(relative) {
@@ -131,8 +131,8 @@ async function clickMenu(page, label) {
   const groupByLabel = {
     'Buchungsjournal': 'Buchungen & Auswertungen', 'Ausgabenanalyse': 'Buchungen & Auswertungen', 'Budgets': 'Buchungen & Auswertungen',
     'Konten': 'Konten & regelmäßige Zahlungen', 'Fixkosten & Abos': 'Konten & regelmäßige Zahlungen', 'Sparziele': 'Konten & regelmäßige Zahlungen', 'Kredite': 'Konten & regelmäßige Zahlungen', 'Finanzen einrichten': 'Konten & regelmäßige Zahlungen',
-    'Einkaufsliste': 'Weitere Planungen', 'Gemeinsamer Planungsentwurf': 'Weitere Planungen', 'Fahrzeugplanung': 'Weitere Planungen', 'Familienkostenplanung': 'Weitere Planungen',
-    'Beleg- und Dokumentarchiv': 'Archiv', 'Kategorien': 'Kategorien & Einstellungen', 'Startseite anpassen': 'Kategorien & Einstellungen', 'Darstellung': 'Kategorien & Einstellungen',
+    'Einkaufsliste': 'Planungen', 'Gemeinsamer Plan': 'Planungen', 'Fahrzeuge': 'Planungen', 'Familie': 'Planungen',
+    'Belegarchiv': 'Organisation', 'Kategorien': 'Kategorien & Ansicht', 'Startseite': 'Kategorien & Ansicht', 'Darstellung': 'Kategorien & Ansicht',
   }[label];
   if (!(await target.isVisible()) && groupByLabel) await page.getByRole('button', {name: groupByLabel, exact: true}).click();
   await target.click(); await page.waitForTimeout(500);
@@ -143,7 +143,7 @@ async function seedSyntheticFixture(page) {
   await clickMenu(page, 'Beispielhaushalt öffnen');
   await page.waitForTimeout(900);
   await clickTab(page, 'Start');
-  await page.getByText('Synthetik · Mehrmonats-Haushalt', {exact: true}).waitFor({state: 'visible', timeout: 30000});
+  await page.getByText('€ 1.200,00', {exact: true}).first().waitFor({state: 'visible', timeout: 30000});
 }
 
 async function setAppearance(page, mode) {
@@ -154,7 +154,7 @@ async function setAppearance(page, mode) {
 }
 
 async function openRoute(page, route) {
-  await clickTab(page, 'Start');
+  await clickTab(page, 'Finanzen');
   await page.getByTestId('scope-private').click();
   if (route.kind === 'tab') return clickTab(page, route.label);
   if (route.kind === 'finance-button') { await clickTab(page, 'Finanzen'); await page.getByTestId('scope-shared').click(); return; }

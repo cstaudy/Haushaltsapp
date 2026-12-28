@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mainTabForPage, resolveNavigation } from './navigationState.mjs';
+import { mainTabForPage, resolveNavigation, resolveScopeSelection } from './navigationState.mjs';
 
 test('returning to overview keeps the selected shared finance scope', () => {
   assert.deepEqual(resolveNavigation('overview', 'shared'), { page: 'overview', financeScope: 'shared' });
@@ -23,6 +23,13 @@ test('Finanzen opens its own hub without changing the selected scope', () => {
 
 test('switching explicitly to private finances clears the shared context', () => {
   assert.deepEqual(resolveNavigation('private', 'shared'), { page: 'overview', financeScope: 'private' });
+});
+
+test('changing the finance scope preserves the current page', () => {
+  assert.deepEqual(resolveScopeSelection('finances', 'shared'), { page: 'finances', financeScope: 'shared' });
+  assert.deepEqual(resolveScopeSelection('overview', 'private'), { page: 'overview', financeScope: 'private' });
+  assert.deepEqual(resolveScopeSelection('journal', 'private'), { page: 'journal', financeScope: 'private' });
+  assert.throws(() => resolveScopeSelection('finances', 'unknown'), /Unbekannter Finanzbereich/);
 });
 
 test('every page uses one central top-level navigation mapping', () => {

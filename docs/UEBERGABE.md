@@ -2089,3 +2089,19 @@ APK v10 bleibt durch die `Restricted`-PowerShell-Ausführungsrichtlinie blockier
 - Es fehlt weiterhin der Nachweis, dass eine echte Safari-App die alte Expo-OPFS-Datenbank sicher exklusiv schließen und auslesen kann. `sourceClosed` allein ist kein Browserlock. Keine iPhone-Prüfung, Nutzerbestandsmigration oder Aktivierung; diese bleiben **NOT_RUN**. Für die praktische Geräteabnahme werden ein echtes iPhone, Safari und synthetische Testdaten mit Reload-/Offline-/Updateablauf benötigt.
 - **Promotion und Audit:** PR #80 wurde regulär gemergt (`53d6d3b31503f682432d9e119676c115b05bb7ef`); `main` und der Integrationsbranch sind synchron. Render-Deploy `dep-dcol0aom7kps739jkr10` ist live; HTTP-HEAD 200 und COOP/COEP/CORP stimmen. Aktueller `npm audit` für Mobile und Backend: jeweils 0 Findings; `npm ls react-native-svg css-select css-what --all` zeigt keinen installierten Mobile-Pfad. Ältere Advisory-Berichte sind historisch, nicht der aktuelle Lockfile-Status.
 - **Android v27:** Release-APK für `app.haushalt.planer.test2`, VersionCode 27, `0.1.0-newtest.27`, mit bestehendem RSA-3072-Testzertifikat/V2 erstellt. Zertifikat `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`; APK-SHA-256 `2E4A6B3E3514C80C4EF8ABB9627E9970ABC03C29C7A9FA9C4CC13F95A2172FD2`; Ablage `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v27.apk`. Signatur, Paket und Version unabhängig verifiziert; Geräteinstallation und Datenerhalt bleiben **NOT_RUN**.
+
+## Übergabe 27.12.2026 – Startseite und Finanzbereich
+
+- Start erklärt kurz App-Zweck und Buchungsablauf und bietet direkte Aktionen zu Erfassen und Finanzen.
+- Privat/Gemeinsam wechselt innerhalb der aktuellen Ansicht. Die Haushaltsverwaltung öffnet weiterhin nur über ihren eigenen Menüpunkt.
+- Nachweis: `node scripts/run-full-regression.cjs` 1191/1191 PASS; `npm.cmd --prefix mobile run pwa:build` PASS; echte Expo-PWA-Galerie 52 Screenshots, 0 Browserfehler.
+- Offene Produktanforderung: QR-Einladung. Der Pilot unterstützt nur persönlich kontogebundene Einladungen; Code-Tokens sind deaktiviert. Keine Freigabe über QR implementiert.
+- iPhone/Safari-OCR- und native iOS-Abnahme bleiben NOT_RUN.
+- Android v28 wurde signiert und geprüft: `app.haushalt.planer.test2`, VersionCode 28. APK im Desktop-Testordner, SHA-256 `71888ED138A06334C0FE0E257ADA494753D861E6DA806D0E183ADAF0FD1EDF1C`. Installations- und Datenerhaltstest auf einem Gerät: NOT_RUN.
+
+## Übergabe 28.12.2026 – kompakter Finanzbereich
+
+- Start zeigt den aktiven Privat-/Gemeinsam-Überblick an. Die Auswahl ist nur noch zentral unter Finanzen; Haushaltsverwaltung ist separat beschriftet.
+- Nachweise: Regression 1191/1191 PASS, Expo-Webexport PASS (Build-ID `46281b04d61a80fb`), echte PWA-Galerie 52 Screenshots / 0 Fehler.
+- Signierte APK v29: `app.haushalt.planer.test2`, VersionCode 29. SHA-256 `9163DE1FCF15D568A7389F334AAF9885FE0DA937870667AC50310D649180F458`. Installations- und Update-Datenerhalt auf Gerät NOT_RUN.
+- QR-Einladung und echte iPhone/Safari/OCR-Abnahme sind weiterhin offen; lokaler Stand ist noch nicht auf Render veröffentlicht.

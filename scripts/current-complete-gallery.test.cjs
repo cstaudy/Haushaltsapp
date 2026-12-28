@@ -49,7 +49,8 @@ test('complete gallery runner enforces viewport and explicit text-clipping check
   assert.match(runner, /clippedText/);
   assert.match(runner, /await assertViewportLayout\(page, route, mode, viewport\)/);
   assert.match(runner, /groupByLabel/);
-  assert.match(runner, /'Kategorien': 'Kategorien & Einstellungen'/);
+  assert.match(runner, /'Kategorien': 'Kategorien & Ansicht'/);
+  assert.match(runner, /await clickTab\(page, 'Finanzen'\);\s+await page\.getByTestId\('scope-private'\)/);
   assert.match(runner, /if \(!\(await target\.isVisible\(\)\) && groupByLabel\)/);
 });
 
