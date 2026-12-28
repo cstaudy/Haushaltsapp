@@ -284,9 +284,18 @@ async function main() {
         screenshots.push(await capture(page, route, mode, process.env.FULL_MOBILE === '1' ? {width: 360, height: 780} : smartphone, commit));
         await returnToMore(page, route);
       }
+      if (mode === 'light') {
+        const planningRoute = {id: 'planning', kind: 'tab', label: 'Planung', title: 'Planung'};
+        await openRoute(page, planningRoute);
+        await page.getByRole('button', {name: 'Planungsfunktionen anzeigen', exact: true}).click();
+        await page.getByRole('button', {name: 'Planungsfunktionen schließen', exact: true}).waitFor({state: 'visible'});
+        await page.evaluate(() => window.scrollTo(0, 0));
+        screenshots.push(await capture(page, {...planningRoute, id: 'planning-details', title: 'Weitere Planungsfunktionen'}, 'light', process.env.FULL_MOBILE === '1' ? {width: 360, height: 780} : smartphone, commit));
+        await returnToMore(page, planningRoute);
+      }
     }
 
-    const expectedScreenshotCount = 46 + mobileRoutes.length * (process.env.FULL_MOBILE === '1' ? 2 : 1);
+    const expectedScreenshotCount = 47 + mobileRoutes.length * (process.env.FULL_MOBILE === '1' ? 2 : 1);
     assert.equal(screenshots.length, expectedScreenshotCount, `Vollständige Galerie muss ${expectedScreenshotCount} Aufnahmen enthalten`);
     assert.deepEqual(errors, [], `Browserfehler: ${errors.join(' | ')}`);
     const manifest = {
@@ -298,7 +307,7 @@ async function main() {
       browser: 'Microsoft Edge',
       coverage: {
         desktop: '23 routes × light/dark',
-        mobileWeb: process.env.FULL_MOBILE === '1' ? `${mobileRoutes.length} routes at 360x780, light and dark` : '6 representative routes at 390x844, light',
+        mobileWeb: process.env.FULL_MOBILE === '1' ? `${mobileRoutes.length} routes at 360x780, light and dark plus expanded planning` : '6 representative routes at 390x844, light plus expanded planning',
         iosNative: 'NOT_RUN: Xcode/Apple device unavailable on Windows',
         nativeAndroid: 'Documented separately in actual-app-gallery-2026-11-30.html and native two-AVD evidence',
       },
@@ -308,7 +317,7 @@ async function main() {
     const htmlFile = path.join(outputDir, `current-complete-product-gallery-${galleryDate}.html`);
     fs.writeFileSync(manifestFile, `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');
     const figures = screenshots.map(item => `<figure><img src="${path.basename(item.file)}" alt="${item.label}"><figcaption>${item.label}</figcaption><small>${item.fixture} · ${item.commit} · ${item.route}</small></figure>`).join('');
-    fs.writeFileSync(htmlFile, `<!doctype html><html lang="de-AT"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Haushaltsapp · vollständige aktuelle Produktgalerie</title><style>body{font:15px system-ui,sans-serif;margin:0;padding:24px;background:#f4f7f7;color:#17343a}main{max-width:1480px;margin:auto}h1{margin-top:0}.note{background:#fff3cf;padding:14px;border-radius:12px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}figure{background:white;padding:12px;border-radius:14px;box-shadow:0 3px 14px #17343a18;margin:0}img{display:block;width:100%;height:auto;border:1px solid #d8e1e2;border-radius:10px}figcaption{padding-top:10px;font-weight:650}small{display:block;color:#647a7d;margin-top:5px;word-break:break-word}</style><main><h1>Haushaltsapp · vollständige aktuelle echte Produktgalerie</h1><p class="note">23 erreichbare App-Routen im Desktop-Hell-/Dunkelmodus plus sechs mobile Webansichten. Nur synthetische Fixture <code>${fixture}</code>. iOS nativ: NOT_RUN.</p><section class="grid">${figures}</section></main></html>`, 'utf8');
+    fs.writeFileSync(htmlFile, `<!doctype html><html lang="de-AT"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Haushaltsapp · vollständige aktuelle Produktgalerie</title><style>body{font:15px system-ui,sans-serif;margin:0;padding:24px;background:#f4f7f7;color:#17343a}main{max-width:1480px;margin:auto}h1{margin-top:0}.note{background:#fff3cf;padding:14px;border-radius:12px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}figure{background:white;padding:12px;border-radius:14px;box-shadow:0 3px 14px #17343a18;margin:0}img{display:block;width:100%;height:auto;border:1px solid #d8e1e2;border-radius:10px}figcaption{padding-top:10px;font-weight:650}small{display:block;color:#647a7d;margin-top:5px;word-break:break-word}</style><main><h1>Haushaltsapp · vollständige aktuelle echte Produktgalerie</h1><p class="note">23 erreichbare App-Routen im Desktop-Hell-/Dunkelmodus plus sechs mobile Webansichten und eine geöffnete Planungsansicht. Nur synthetische Fixture <code>${fixture}</code>. iOS nativ: NOT_RUN.</p><section class="grid">${figures}</section></main></html>`, 'utf8');
     console.log(JSON.stringify({schema: manifest.schema, screenshots: screenshots.length, dialogs: dialogs.length, errors: errors.length, fixture, commit, manifest: path.relative(root, manifestFile)}, null, 2));
   } finally {
     await context.close().catch(() => {});

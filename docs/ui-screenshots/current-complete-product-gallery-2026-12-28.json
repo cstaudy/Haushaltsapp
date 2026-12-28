@@ -1,13 +1,13 @@
 {
   "schema": "haushaltsapp.current-complete-product-gallery.v1",
-  "generatedAt": "2026-12-28T14:31:19.254Z",
+  "generatedAt": "2026-12-28T14:57:51.176Z",
   "source": "mobile/dist actual Expo PWA",
   "fixture": "synthetic-multimonth-household-v1",
   "commit": "working-tree",
   "browser": "Microsoft Edge",
   "coverage": {
     "desktop": "23 routes × light/dark",
-    "mobileWeb": "6 representative routes at 390x844, light",
+    "mobileWeb": "6 representative routes at 390x844, light plus expanded planning",
     "iosNative": "NOT_RUN: Xcode/Apple device unavailable on Windows",
     "nativeAndroid": "Documented separately in actual-app-gallery-2026-11-30.html and native two-AVD evidence"
   },
@@ -74,7 +74,7 @@
       "mode": "light",
       "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "32ACBECC657047A0419415D05377628C3F142021543B3F36586297AADA6B1D84"
+      "sha256": "ED179FFDC4D63213F830ADCF25975E018A5AA863917678D6D3B24FA3EA6F2C3E"
     },
     {
       "name": "product-app-complete-2026-12-28-more-light-1440x1100",
@@ -234,7 +234,7 @@
       "mode": "light",
       "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "E56C2DDD9626B2E36B94FE9C5D2634137CDB5AAF03DD006D8316E8B301B7C8E4"
+      "sha256": "DE2C540887EA7C91E639FC26DE82D507B75BB28B07A8B23B819AE3C71A5E3EA5"
     },
     {
       "name": "product-app-complete-2026-12-28-shopping-light-1440x1100",
@@ -250,7 +250,7 @@
       "mode": "light",
       "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "7BB4255B97DD8A47AE70FFBA68F9BAF981E142BEAB78A2188B07CF7673515CE2"
+      "sha256": "F761E248AEE1576AE667E440F193BBFB743AD13BCD4A9A308F6D2FB8663FC312"
     },
     {
       "name": "product-app-complete-2026-12-28-jointplan-light-1440x1100",
@@ -282,7 +282,7 @@
       "mode": "light",
       "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "D14D01E3AFED3152EA7F689D2B71C8BFDA95DDE53BC6E633106388DF3798A2DA"
+      "sha256": "786CB5C586BAB12FFE9CEBC8AF2FD3AC045DD371E959E9D7A7DBBF7196C746CD"
     },
     {
       "name": "product-app-complete-2026-12-28-family-light-1440x1100",
@@ -330,7 +330,7 @@
       "mode": "light",
       "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "15ED9895E39D294DE8EB1808B5FD1499B3ADA84B5E397698716F029601C50512"
+      "sha256": "49BD1C1891B254554CF35581F203A3C14E64163972A037DEB6AE1407255D59FC"
     },
     {
       "name": "product-app-complete-2026-12-28-modules-light-1440x1100",
@@ -394,7 +394,7 @@
       "mode": "dark",
       "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "9E2A8AED54DD8630BF47AE99AD69619791160A5A8E78C53E00DB49052E8377FB"
+      "sha256": "FD5D30214DF2807B5089DF53E31328FBB3B46B9E432C6D09EE2DC22C803E0A8B"
     },
     {
       "name": "product-app-complete-2026-12-28-finances-dark-1440x1100",
@@ -410,7 +410,7 @@
       "mode": "dark",
       "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "87AFAEBC86B144402188EA2C9447131108CE631F24F88EC34BDE5AF5524F53A1"
+      "sha256": "34E774102343A5C0413E914A755B8EA364BB0BC207D08E2FB236E0BFE0F9BC37"
     },
     {
       "name": "product-app-complete-2026-12-28-entry-dark-1440x1100",
@@ -442,7 +442,7 @@
       "mode": "dark",
       "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "356823FF3F1AC0D4B4CD1A62EF6BC928677BE4404F5F964FBBC9456B9D76E2CA"
+      "sha256": "C1311D6FD4F844CF8DF1A65DE4D2559D3D78DFA03EB6FAB7ECF47B43F49D6DBD"
     },
     {
       "name": "product-app-complete-2026-12-28-more-dark-1440x1100",
@@ -538,7 +538,7 @@
       "mode": "dark",
       "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "5319168DAAAFB2709D3ED30D306EB9516F08F7DCA3F2E1178278D9A2A92E9C92"
+      "sha256": "215FF418D37EFAC13682FD2B95D13FFEF494B2D0659ECFCE022FDDE3E414E72D"
     },
     {
       "name": "product-app-complete-2026-12-28-fixed-dark-1440x1100",
@@ -570,7 +570,7 @@
       "mode": "dark",
       "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "78D803509FC0264F3B26858B78879BD3220DA615E32229ABEDEC35CB96E47550"
+      "sha256": "9FB5EA7D11780ED67F6F4805DAA27619367ACAFE979BCA09A41331392BAE2DEC"
     },
     {
       "name": "product-app-complete-2026-12-28-loans-dark-1440x1100",
@@ -618,7 +618,7 @@
       "mode": "dark",
       "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "F24F7F0CC4F8613B19ADF0377974557D9DA4F16D7C1E3CE207EDD5BD283ADE82"
+      "sha256": "418E13208076C8B25E8A1ABA63D08B7898C3B11F2516580547153BCEB33CE5C1"
     },
     {
       "name": "product-app-complete-2026-12-28-jointplan-dark-1440x1100",
@@ -698,7 +698,7 @@
       "mode": "dark",
       "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "494F323E49D1BCAFF35FAD41D931D06106F91875CEE9FE0AE1A6847E34E291DD"
+      "sha256": "7F772385556936A2F611DDE9F9530E392C967CCA88DD16227A01BEC19F97B698"
     },
     {
       "name": "product-app-complete-2026-12-28-modules-dark-1440x1100",
@@ -794,7 +794,7 @@
       "mode": "light",
       "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "31B2B529B983E7C3C64D283C24C54E0374EE6257A08CF4AA7D189D72FDDD8B3B"
+      "sha256": "981FDB65B763DA47F3B2B906CF52C2E3501C3A8C32AD590839F5D6079DF6631F"
     },
     {
       "name": "product-app-complete-2026-12-28-more-light-390x844",
@@ -843,6 +843,22 @@
       "commit": "working-tree",
       "status": "current-actual-app",
       "sha256": "46184043442C2CB5FC02D29DCE7E99113D67B8E08F7C85373533B31DD77A0E4E"
+    },
+    {
+      "name": "product-app-complete-2026-12-28-planning-details-light-390x844",
+      "route": "planning-details",
+      "title": "Weitere Planungsfunktionen",
+      "label": "Aktuelle echte Expo-PWA · Weitere Planungsfunktionen · light · 390x844",
+      "file": "docs/ui-screenshots/product-app-complete-2026-12-28-planning-details-light-390x844.png",
+      "platform": "browser",
+      "browser": "Microsoft Edge",
+      "viewport": "390x844",
+      "viewportClass": "mobile-web",
+      "fixture": "synthetic-multimonth-household-v1",
+      "mode": "light",
+      "commit": "working-tree",
+      "status": "current-actual-app",
+      "sha256": "C0FE401C65D4D9196780632D26A0C50C8D58A3528123DCE6BA7C97C01C4C8D3C"
     }
   ]
 }
