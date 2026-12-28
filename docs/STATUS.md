@@ -1259,3 +1259,10 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
 - Regression nach der Änderung: **1191/1191 PASS**. Expo-PWA-Export: **PASS**, Build-ID `46281b04d61a80fb`. Tatsächliche Galerie erneut **52 Screenshots**, null Dialoge, null Browserfehler. Galerie-Skripte und ihre Strukturtests wurden auf die aktuelle Navigation angepasst.
 - Aktuelle signierte Android-Test-APK: **v29**, Paket `app.haushalt.planer.test2`, VersionCode **29**, RSA-3072-Testzertifikat geprüft. Datei `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v29.apk`; SHA-256 `9163DE1FCF15D568A7389F334AAF9885FE0DA937870667AC50310D649180F458`. Geräteeinbau/Update-Datenerhalt bleibt NOT_RUN.
 - Noch offen: sichere QR-Einladung, echte iPhone-/Safari-Prüfung sowie tatsächliche iPhone-OCR. Die Änderungen sind lokal und noch nicht auf Render bereitgestellt.
+
+## Bereitstellungsnachtrag 28.12.2026 – PR #83 und Live-PWA
+
+- PR #83 wurde regulär nach `main` gemergt. Merge-Commit: `54766aada3645c222f510f307bd55bb9876889f8`.
+- Render-Testdeployment `dep-dcp6fh29lscs73dp3jlg` für `d286e2cb20488d63063288a10a51f66a0168715d` ist **live**.
+- Live-Expo-PWA-Prüfung: `crossOriginIsolated=true`, SQLite-WASM HTTP 200 / 641254 Bytes, Service Worker aktiv. Synthetische Buchung über Reload erhalten und Offline-Start bestanden; keine Browserfehler. Dieser Chromium-Nachweis bestätigt kein Safari-Verhalten.
+- Die Merge-/Deploy-Information ersetzt die vorherige Notiz „lokal und noch nicht veröffentlicht“ für den Navigationsteil. QR-Einladungen und iPhone/Safari-OCR bleiben offen.

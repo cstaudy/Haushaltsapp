@@ -2105,3 +2105,9 @@ APK v10 bleibt durch die `Restricted`-PowerShell-Ausführungsrichtlinie blockier
 - Nachweise: Regression 1191/1191 PASS, Expo-Webexport PASS (Build-ID `46281b04d61a80fb`), echte PWA-Galerie 52 Screenshots / 0 Fehler.
 - Signierte APK v29: `app.haushalt.planer.test2`, VersionCode 29. SHA-256 `9163DE1FCF15D568A7389F334AAF9885FE0DA937870667AC50310D649180F458`. Installations- und Update-Datenerhalt auf Gerät NOT_RUN.
 - QR-Einladung und echte iPhone/Safari/OCR-Abnahme sind weiterhin offen; lokaler Stand ist noch nicht auf Render veröffentlicht.
+
+## Bereitstellung 28.12.2026
+
+- PR #83 regulär gemergt, Merge-Commit `54766aada3645c222f510f307bd55bb9876889f8`.
+- Render-Testdeployment `dep-dcp6fh29lscs73dp3jlg` ist live. Chromium-Livecheck: COI true, WASM HTTP 200, Service Worker aktiv, synthetische Buchung nach Reload erhalten, Offline-Start PASS, 0 Seitenfehler.
+- Safari, QR-Einladung und iPhone-OCR sind weiterhin offen.
