@@ -1,6 +1,6 @@
 {
   "schema": "haushaltsapp.current-complete-product-gallery.v1",
-  "generatedAt": "2026-12-28T14:09:06.910Z",
+  "generatedAt": "2026-12-28T14:31:19.254Z",
   "source": "mobile/dist actual Expo PWA",
   "fixture": "synthetic-multimonth-household-v1",
   "commit": "working-tree",
@@ -42,7 +42,7 @@
       "mode": "light",
       "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "784185282B727123FF89F4B0FDEED1ED1EB883FE2BB837432CAF28287D3E6F14"
+      "sha256": "86E3165E48F99A70D231752FE3ADD63936C0AF09AC34C0C48C13D486C86CD76B"
     },
     {
       "name": "product-app-complete-2026-12-28-entry-light-1440x1100",
@@ -74,7 +74,7 @@
       "mode": "light",
       "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "DD10DBC3A48C435CEA5B4EF037D3B6B3CE91CF63E5CEBC787E7ED4643B3B7A9C"
+      "sha256": "32ACBECC657047A0419415D05377628C3F142021543B3F36586297AADA6B1D84"
     },
     {
       "name": "product-app-complete-2026-12-28-more-light-1440x1100",
@@ -106,7 +106,7 @@
       "mode": "light",
       "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "C01964974098FF821435A6F9F506EA2797EAE4A3A6C87AC56042C70ECDAE0A23"
+      "sha256": "0787B07D815A73711D38F8D44D6AA985FC7D717EBCBC9221CA960A068A568EE8"
     },
     {
       "name": "product-app-complete-2026-12-28-journal-light-1440x1100",
@@ -154,7 +154,7 @@
       "mode": "light",
       "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "29CFF239A60F67F91C58C02EA4874EF18008570F7EBB43BE410DF62FB5410DED"
+      "sha256": "1A4A2B9190C7DDFAF79936040AD308DDF3A7F507ADC4BB406B25F62E5553B4E0"
     },
     {
       "name": "product-app-complete-2026-12-28-accounts-light-1440x1100",
@@ -186,7 +186,7 @@
       "mode": "light",
       "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "E428D5C1CDE6CDFA83AFAE12B598B71B78FEAC20B27502588BBA3732BEA0674B"
+      "sha256": "C864A74DCE868AF0B3CD3332DEDCAB1FA60D5CC3ACF9819D0FAF5C05F7D6ED74"
     },
     {
       "name": "product-app-complete-2026-12-28-savings-light-1440x1100",
@@ -202,7 +202,7 @@
       "mode": "light",
       "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "2DF0B7F711B203274D85B2F25FDAC14E898B39BC6C1572D6FB0D5123C0561948"
+      "sha256": "E62A7011F2D05CED6CEF7AAE5D911EC29AAEE97DA334C175B6D674597B71FA42"
     },
     {
       "name": "product-app-complete-2026-12-28-loans-light-1440x1100",
@@ -218,7 +218,7 @@
       "mode": "light",
       "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "4F87102CBE1D5ACB97EAD4BD165286A28D76744E937E12F84238714B729D0D5D"
+      "sha256": "8F23B70AC37BFC0EF8AF409D46D5C754559B2F951520D97C5A0BFCA7E9B05C90"
     },
     {
       "name": "product-app-complete-2026-12-28-setup-light-1440x1100",
@@ -250,7 +250,7 @@
       "mode": "light",
       "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "28C6ED189A3C807BDF9FCD498A4A6478E8D4048866C8AAF648AEF97AAD8B82E6"
+      "sha256": "7BB4255B97DD8A47AE70FFBA68F9BAF981E142BEAB78A2188B07CF7673515CE2"
     },
     {
       "name": "product-app-complete-2026-12-28-jointplan-light-1440x1100",
@@ -266,7 +266,7 @@
       "mode": "light",
       "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "3522F93400CC2A238E1B925A7CE27E08B6C989ABEA0CDD2F982B2B1CACD143FB"
+      "sha256": "4CB89214A399A3150D0334D4A0FB79D588FDA410682E377DC21AF0B6B3857F7D"
     },
     {
       "name": "product-app-complete-2026-12-28-vehicles-light-1440x1100",
@@ -282,7 +282,7 @@
       "mode": "light",
       "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "9D2DA450D14958576FCB827CBE6C922AE8130606C888D65351B5B290DB3A1124"
+      "sha256": "D14D01E3AFED3152EA7F689D2B71C8BFDA95DDE53BC6E633106388DF3798A2DA"
     },
     {
       "name": "product-app-complete-2026-12-28-family-light-1440x1100",
@@ -298,7 +298,7 @@
       "mode": "light",
       "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "0380F0A2AA3DF37076DE7376A4E97F035B16D1BEA81006A88F8B3642D4C48218"
+      "sha256": "ADCBEE4B275AA6B0C96170BF908AAFAB979FAA7DB59DBF72C29D90B2FF7DEBA9"
     },
     {
       "name": "product-app-complete-2026-12-28-categories-light-1440x1100",
@@ -330,7 +330,7 @@
       "mode": "light",
       "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "29691C74EB618EFEEABFD7034B341C4987451C423A8661AA68C08B31EDC670FA"
+      "sha256": "15ED9895E39D294DE8EB1808B5FD1499B3ADA84B5E397698716F029601C50512"
     },
     {
       "name": "product-app-complete-2026-12-28-modules-light-1440x1100",
@@ -362,7 +362,7 @@
       "mode": "light",
       "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "1A4C796086A1D0E7B3A798A1F090E34CC109DAF8E3CB03678EC7987D758EFF43"
+      "sha256": "A8425C0DF601ABB64E3A8F3DC0B45EBAFADE71A60E168D4A4790DA075EFD29D0"
     },
     {
       "name": "product-app-complete-2026-12-28-home-modules-light-1440x1100",
@@ -410,7 +410,7 @@
       "mode": "dark",
       "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "BFF1DFDB105489D7416675C72AB6A17097F580F68E981568DFF1B2A41C61902F"
+      "sha256": "87AFAEBC86B144402188EA2C9447131108CE631F24F88EC34BDE5AF5524F53A1"
     },
     {
       "name": "product-app-complete-2026-12-28-entry-dark-1440x1100",
@@ -442,7 +442,7 @@
       "mode": "dark",
       "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "397A20E1314AFF6C28E3A4C792B9A9191FBFC879872B6F8C24302B7976DE413F"
+      "sha256": "356823FF3F1AC0D4B4CD1A62EF6BC928677BE4404F5F964FBBC9456B9D76E2CA"
     },
     {
       "name": "product-app-complete-2026-12-28-more-dark-1440x1100",
@@ -474,7 +474,7 @@
       "mode": "dark",
       "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "DEC917308B35B3A51828A5EA16D9A5F4F0DB18AE1397C698F62EBB8F50C43DF4"
+      "sha256": "846FB25DBCDE9EDC02B851C7CB48796F8A5B2946D90718D7D3952D2492154342"
     },
     {
       "name": "product-app-complete-2026-12-28-journal-dark-1440x1100",
@@ -522,7 +522,7 @@
       "mode": "dark",
       "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "3A3A19C4DFEE058D1D4ACD66B58FD90FA97BB9F476BD2ACD99AE9FCF1747B064"
+      "sha256": "613FEE64746684E5ADB5D984705772E8A457217B06F1AB4BE51A9E4C1E924977"
     },
     {
       "name": "product-app-complete-2026-12-28-accounts-dark-1440x1100",
@@ -554,7 +554,7 @@
       "mode": "dark",
       "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "C3127E22F3C2AAE31E97B38976CB70962632C5D0FA7FEB38B78BE140468984F7"
+      "sha256": "C3ED38BE67B09EDAB50259A3D58A904B132675A4B0FD3C36087D0A26533539B1"
     },
     {
       "name": "product-app-complete-2026-12-28-savings-dark-1440x1100",
@@ -570,7 +570,7 @@
       "mode": "dark",
       "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "11F52C33B420EF8EE28D83E4D4A2E6DE8AA0BF448758A42F1528D8C87F6A8733"
+      "sha256": "78D803509FC0264F3B26858B78879BD3220DA615E32229ABEDEC35CB96E47550"
     },
     {
       "name": "product-app-complete-2026-12-28-loans-dark-1440x1100",
@@ -586,7 +586,7 @@
       "mode": "dark",
       "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "866FD4274F52F7E2647C04794C5F9328F55F2F8AB07E20E8B9BE035554E8D099"
+      "sha256": "968CF34474EFE87135054C04067C489DFD4C7F98CEC5646DBB02CC644B61EE33"
     },
     {
       "name": "product-app-complete-2026-12-28-setup-dark-1440x1100",
@@ -618,7 +618,7 @@
       "mode": "dark",
       "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "72C7BEF58FFA29DB328E91DEF8651E868664B44F6BB0D90252B819E78066C152"
+      "sha256": "F24F7F0CC4F8613B19ADF0377974557D9DA4F16D7C1E3CE207EDD5BD283ADE82"
     },
     {
       "name": "product-app-complete-2026-12-28-jointplan-dark-1440x1100",
@@ -634,7 +634,7 @@
       "mode": "dark",
       "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "8C9E538A477F57C2CF4EEB653700CF897179A31B0FDBC8668D1213916F5AFF62"
+      "sha256": "03A3A5A7F68F88515C876DF1568901EB5DBFF51862F9F1B51AB5C3A5B2AFB2BF"
     },
     {
       "name": "product-app-complete-2026-12-28-vehicles-dark-1440x1100",
@@ -650,7 +650,7 @@
       "mode": "dark",
       "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "47CBCF0281A1CA9060F5E5A35A9A8A85BBFA4E3FAC2EA40DCEBC6DED4C6F1E5B"
+      "sha256": "FAF7C0264DAB7334E304FCBA918F35E5A2E3D5EBD252567C1C434759FD508DE4"
     },
     {
       "name": "product-app-complete-2026-12-28-family-dark-1440x1100",
@@ -666,7 +666,7 @@
       "mode": "dark",
       "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "7B04CCFA2026A3F2DA262A1BB8FA1531C2E69F67A780153127A78A35CA717AB2"
+      "sha256": "B8E550973285525E6CDDFB29062749C9468F6FDAD7FB120B7F910766E3BC69AB"
     },
     {
       "name": "product-app-complete-2026-12-28-categories-dark-1440x1100",
@@ -698,7 +698,7 @@
       "mode": "dark",
       "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "7F772385556936A2F611DDE9F9530E392C967CCA88DD16227A01BEC19F97B698"
+      "sha256": "494F323E49D1BCAFF35FAD41D931D06106F91875CEE9FE0AE1A6847E34E291DD"
     },
     {
       "name": "product-app-complete-2026-12-28-modules-dark-1440x1100",
@@ -794,7 +794,7 @@
       "mode": "light",
       "commit": "working-tree",
       "status": "current-actual-app",
-      "sha256": "AB1E0D2E70DD89DC9C8A37C2BA121AE8C935CDDB6F44C459991294CF8A32A050"
+      "sha256": "31B2B529B983E7C3C64D283C24C54E0374EE6257A08CF4AA7D189D72FDDD8B3B"
     },
     {
       "name": "product-app-complete-2026-12-28-more-light-390x844",
