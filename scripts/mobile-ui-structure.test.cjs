@@ -513,3 +513,12 @@ test('bookings, budgets and documents persist and enforce finance scope', () => 
   assert.match(database, /export async function voidAccountLinkedBooking\(householdId,entryId,financeScope='private',ownerUserKey='local-device'\)/);
   assert.match(database, /finance_scope TEXT NOT NULL DEFAULT 'private'/);
 });
+
+test('start and finance expose one primary place for each function', () => {
+  assert.match(app, /\['capture','Erfassen'/);
+  assert.doesNotMatch(homeOverview, /onNavigate\('entry'\)|accessibilityLabel="Buchung erfassen"/);
+  assert.equal((app.match(/Beispielhaushalt öffnen/g) || []).length, 1);
+  assert.doesNotMatch(app, /\{page==='overview'&&<>/);
+  assert.match(app, /Haushalt verwalten/);
+  assert.doesNotMatch(app, /Gemeinsamer Haushalt<\/Text><Text style=\{styles\.note\}>Gemeinsame Buchungen und Mitglieder/);
+});
