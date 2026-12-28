@@ -2149,4 +2149,11 @@ APK v10 bleibt durch die `Restricted`-PowerShell-Ausführungsrichtlinie blockier
 - **APK:** v35 signiert und geprüft; Paket `app.haushalt.planer.test2`, VersionCode 35, bestehendes RSA-3072-Zertifikat. SHA-256 `A6CF1667B1424B60F34C0FA92935629639DECC9442A9F70E2C858FD7DF4BECAB`, Datei `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v35.apk`. Keine Geräte verbunden; Installation/Update/Datenerhalt NOT_RUN.
 - Sicherheitsprüfung heute: Backend `npm audit --omit=dev --audit-level=moderate` 0 Findings. Mobile 0 moderate/high, 1 low `node-forge@1.4.5` nur transitiv unter Expo CLI; kompatible Version 1.5.0 verfügbar, in diesem Stand nicht geändert.
 
+## Übergabe 28.12.2026 – Node 22 und Expo-CLI-Audit
+
+- Alle lokal verfügbaren Workflow-Gates mit Node 22.24.0 nachgestellt: Gesamtregression **1211/1211**, Mobile **39/39**, Backend **80/80**, Projekt-PWA **167/167**. Expo `install --check` und iOS/Android/Web-Export bestanden; PWA-Build `d3ec32464b9dec69`.
+- Lockfile aktualisiert `node-forge` im Expo-CLI-Zweig auf 1.5.0. Frische `npm ci`, `npm ls` und `npm audit --audit-level=low`: **0 Findings**.
+- PR #93s bisherige GitHub-Jobs stehen auf `failure`; GitHub-API liefert keine Steps oder Log-URL (Logabruf 404). Ursache damit offen. Lokale gleichwertige Gates sind bestanden; kein Workflow-Retry und keine Umgehung.
+- Aktuell gepushter Commit `c6d7d3f7` und sein Render-Testdeploy wurden geprüft. Der Lockfile-Fix muss noch als normaler Folgeschritt auf den Integrationsbranch gelangen; echte Safari-/iPhone- und Geräteprüfungen bleiben NOT_RUN.
+
 - Ergänzung: Offizieller Gitleaks v8.30.1, Archivprüfsumme verifiziert, staged Diff 0 Leaks. Das frühere „Scanner fehlt“ ist ersetzt. Push/PR/Deployment stehen nach dem sicheren Integrationsabgleich noch aus.

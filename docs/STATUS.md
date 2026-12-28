@@ -1305,6 +1305,15 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
 - **Android v35:** Signierte Release-APK für `app.haushalt.planer.test2`, VersionCode 35 / `0.1.0-newtest.35`, RSA-3072/V2. Zertifikat SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`. APK SHA-256 `A6CF1667B1424B60F34C0FA92935629639DECC9442A9F70E2C858FD7DF4BECAB`; Ablage `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v35.apk`. Protected build and independent package/version/certificate verification **PASS**. Device install/update/data-retention test **NOT_RUN** (no ADB device connected).
 - **Abhängigkeiten:** Backend `npm audit --omit=dev --audit-level=moderate`: **0 vulnerabilities**. Mobile: **0 moderate/high**, 1 **low** (`node-forge@1.4.5` transitiv über `expo` → `@expo/cli`), registry zeigt kompatiblen Fix `1.5.0`; Fix wurde in diesem Arbeitspaket nicht eingespielt. Keine Paket-/Lockfileänderung.
 
+## Arbeitsnachtrag 28.12.2026 – Node-22-Gates und Expo-CLI-Audit
+
+- `node scripts/run-full-regression.cjs` unter Node **22.24.0**: **1211/1211 PASS** (Root CJS 705, Root ESM 12, Mobile CJS 39, Desktop CJS 4, Mobile ESM 342, LohnCheck 23, Backend 86).
+- Mobile-Workflow lokal nachgestellt: drei JavaScript-Syntaxprüfungen PASS, `node --test mobile/tests/*.test.cjs` **39/39 PASS**. Expo `install --check` PASS; iOS-, Android- und Web-JavaScript-Export PASS. `npm run pwa:build` PASS, Build-ID `d3ec32464b9dec69`.
+- Backend-Workflow unter Node 22: Syntaxprüfungen PASS, **80/80 PASS**. Project-quality-PWA-Workflow: Render-Verzeichnisse/PWA-Shell PASS, **167/167 PASS**. Keine zusätzlichen GitHub-Retries.
+- Transitives `node-forge` im Expo-CLI-Zweig von 1.4.5 auf semver-kompatibles 1.5.0 im Lockfile aktualisiert; frische `npm ci` bestätigt 1.5.0 und `npm audit --audit-level=low` meldet **0 vulnerabilities**. Keine Laufzeit-API-Änderung an der App. Android-Neubuild für reine CLI-Abhängigkeit nicht erforderlich.
+- PR #93, Revision `c6d7d3f77f9cb0cf1b8fe727a2e16762fae6ae6d`: GitHub meldet vier relevante Jobs `failure`. Für abgeschlossene Jobs liefert die API `steps: null`, `logs_url: null`; der Logabruf gibt 404 zurück und Diagnostik enthält keine Jobannotation. Damit ist der Fehlergrund **nicht feststellbar**; lokaler Node-22-Gleichwertlauf besteht, doch der GitHub-Status ist nicht bestanden und wurde nicht umgangen.
+- Render-Deployment für den bisher gepushten Commit `c6d7d3f7` war live und separat geprüft. Der neue Lockfile-Commit steht noch aus; bis zu Push/Deployment ist er nicht Bestandteil des Live-Standes. Reale iPhone/Safari- und Geräteinstallation bleiben **NOT_RUN**.
+
 ## Ergänzung 28.12.2026 – Secret-Scan-Gate erfüllt
 
 - Gitleaks v8.30.1 aus dem offiziellen GitHub-Release heruntergeladen; veröffentlichte SHA-256-Prüfsumme verifiziert. Scan des gestagten Diffs: 0 Leaks (ca. 93,6 KB). Die früher im selben Nachtrag genannte fehlende Scanner-CLI ist damit erledigt.

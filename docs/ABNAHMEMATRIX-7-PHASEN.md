@@ -2,6 +2,15 @@
 
 ## Arbeitsnachtrag 28.12.2026 – LohnCheck-Vollbackup
 
+## Arbeitsnachtrag 28.12.2026 – Node-22-Gates und Expo-CLI-Audit
+
+- Lokale Gleichwertprüfungen zu den aktiven Workflows mit Node 22.24.0: Gesamt **1211/1211**, Mobile **39/39**, Backend **80/80**, PWA-Suite **167/167**; Expo-Abhängigkeitscheck und iOS/Android/Web-Export PASS.
+- Lockfile setzt transitives Expo-CLI-`node-forge` auf 1.5.0. Frische Installation und `npm audit --audit-level=low`: **0 vulnerabilities**.
+- PR #93 GitHub-Jobs meldeten `failure`, jedoch ohne verfügbare Steps/Logs; Ursache nicht nachweisbar. Kein Check als bestanden gewertet und kein Retry/Schutzregel-Bypass.
+- PWA-Build `d3ec32464b9dec69`; Render-Liveprüfung bezieht sich weiterhin auf vorher gepushten Stand `c6d7d3f7`. Geräte/Safari weiterhin NOT_RUN.
+
+## Arbeitsnachtrag 28.12.2026 – LohnCheck-Vollbackup
+
 - **Navigation:** Die echte LohnCheck-App zeigt fünf Hauptziele (Start, Zeit, Prüfen, Gehalt, Mehr). Planung, KV, Archiv/Fristen und Datenschutz/Backup sind in einer einzigen „Mehr“-Liste gebündelt. Die bestehenden Direktaufrufe der Kernansichten bleiben erhalten.
 - **Vollbackup v2:** Das neue AES-GCM-Backupfile enthält neben dem validierten LohnCheck-Zustand auch verschlüsselte Originale. Es verwendet die bestätigte Backup-Passphrase mit PBKDF2-SHA256/600.000 Iterationen und AES-256-GCM. Alte v1-Textbackups bleiben lesbar.
 - **Wiederherstellung:** Nur in einen leeren LohnCheck-Vault. Originale werden nach Entschlüsselung mit dem lokalen Vault-Schlüssel neu archiviert; Metadaten/Hashes werden neu geprüft. Bis zu 8 MB Gesamtdaten pro Vollbackup. Ein unterbrochener Import kann Originale teilweise archivieren; erneutes Einspielen dedupliziert.
