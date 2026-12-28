@@ -436,7 +436,10 @@ export async function saveAccountLinkedBooking({householdId,accountId,kind,amoun
     const entry=await tx.runAsync("INSERT INTO entries(household_id,kind,merchant_id,amount_cents,booked_on,description,finance_scope,owner_user_key) VALUES(?,?,?,?,?,?,?,?)",householdId,kind,kind==='expense'?(merchantId||null):null,amountCents,date,description||'',financeScope,ownerUserKey);
     entryId=entry.lastInsertRowId;
     if(kind==='expense'&&categoryId!==null)await assertCategoryReferences(tx,[categoryId]);
-    if(kind==='expense')await tx.runAsync('INSERT INTO allocations(entry_id,category_id,amount_cents) VALUES(?,?,?)',entryId,categoryId,amountCents);
+    if(kind==='expense'){
+      await tx.runAsync('INSERT INTO allocations(entry_id,category_id,amount_cents) VALUES(?,?,?)',entryId,categoryId,amountCents);
+      if(merchantId)await rememberMerchantCategory(tx,{householdId,merchantId,categoryId,financeScope,ownerUserKey});
+    }
     if(receipt){if(existingDocument)await tx.runAsync('UPDATE local_documents SET name=?,mime_type=?,document_type=?,relative_path=?,entry_id=?,sha256=?,finance_scope=?,owner_user_key=? WHERE id=?',receipt.name.trim(),receipt.mimeType,'receipt',receipt.relativePath,entryId,receipt.sha256||null,financeScope,ownerUserKey,existingDocument.id);else await tx.runAsync("INSERT INTO local_documents(household_id,name,mime_type,document_type,relative_path,created_on,entry_id,sha256,finance_scope,owner_user_key) VALUES(?,?,?,?,?,date('now'),?,?,?,?)",householdId,receipt.name.trim(),receipt.mimeType,'receipt',receipt.relativePath,entryId,receipt.sha256||null,financeScope,ownerUserKey)}
     await tx.runAsync('INSERT INTO account_booking_links(entry_id,household_id,account_id,delta_cents) VALUES(?,?,?,?)',entryId,householdId,accountId,delta);
     const update=await tx.runAsync("UPDATE financial_accounts SET balance_cents=?,as_of=? WHERE id=? AND household_id=? AND "+filter.sql,next,date,accountId,householdId,...filter.args);

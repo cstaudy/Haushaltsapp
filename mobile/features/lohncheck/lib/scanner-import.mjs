@@ -29,11 +29,12 @@ export async function selectPayrollSource(io,scannerAvailable=false){
  if(result?.canceled===true)return null;
  if(result?.canceled!==false||!Array.isArray(result.assets)||result.assets.length!==1)throw Error('Genau ein Dokument auswählen.');
  const asset=result.assets[0]??{};
- if(typeof asset.name==='string'&&/\.txt$/i.test(asset.name))return Object.freeze({...await selectDocument({pick:async()=>result}),kind:'text'});
+ if(typeof asset.name==='string'&&/\.txt$/i.test(asset.name))return Object.freeze({...await selectDocument({pick:async()=>result}),name:asset.name,mimeType:'text/plain',file:asset.file,kind:'text'});
  const kind=kindFor(asset.name);
  if(!kind||!(scannerAvailable===true&&validUri(asset.uri)||scannerAvailable==='android-pdf'&&kind==='pdf'&&validAndroidUri(asset.uri)))throw Error('Dateityp oder Dateireferenz nicht unterstützt.');
  if(asset.size!==undefined&&(!Number.isSafeInteger(asset.size)||asset.size<1||asset.size>SCAN_BYTE_LIMIT))throw Error('Datei zu groß oder ungültig.');
- return Object.freeze({uri:asset.uri,kind,size:asset.size});
+ const imageMime=/\.png$/i.test(asset.name)?'image/png':/\.heic$/i.test(asset.name)?'image/heic':'image/jpeg';
+ return Object.freeze({uri:asset.uri,name:asset.name,mimeType:asset.mimeType||(kind==='pdf'?'application/pdf':imageMime),file:asset.file,kind,size:asset.size});
 }
 export function validatePageResult(raw,kind,requested){
  if(!raw||typeof raw!=='object'||Array.isArray(raw)||Object.keys(raw).sort().join(',')!=='method,page,pageCount,text')throw Error('Ungültiges Scanner-Ergebnis.');
@@ -51,7 +52,7 @@ export async function readPayrollSource(ref,io,scanner,active=()=>true){
  if(!ref||typeof active!=='function'||active()!==true)return null;
  const {uri,kind,size:expected,page}=ref;
  if(kind==='text'){
-  const text=await readSelectedDocument({uri,size:expected},io,active);
+  const text=await readSelectedDocument({uri,size:expected,file:ref.file},io,active);
   return text===null||active()!==true?null:Object.freeze({text,method:'text',page:1,pageCount:1});
  }
  const android=scanner?.mode==='android-pdf';
@@ -68,7 +69,7 @@ export async function readPayrollSource(ref,io,scanner,active=()=>true){
   if(result.method!=='pdf-text')throw Error('Android unterstützt nur PDF-Textschichten.');
   return result;
  }
- const file=io.open(uri),size=await file.size();
+ const file=io.open(uri,ref.file),size=await file.size();
  if(active()!==true)return null;
  if(!Number.isSafeInteger(size)||size<1||size>SCAN_BYTE_LIMIT||(expected!==undefined&&size!==expected))throw Error('Datei zu groß oder geändert.');
  const raw=await scanner.extractPage(uri,kind,size,requested);
@@ -78,4 +79,21 @@ export async function readPayrollSource(ref,io,scanner,active=()=>true){
  if(active()!==true)return null;
  if(after!==size)throw Error('Dateigröße hat sich beim Lesen geändert.');
  return result;
+}
+
+export async function readPayrollSourceBytes(ref,io,active=()=>true){
+ if(!ref||typeof active!=='function'||active()!==true)return null;
+ const {uri,kind,size:expected}=ref;
+ const limit=kind==='text'?400_000:SCAN_BYTE_LIMIT;
+ if(!['text','pdf','image'].includes(kind)||!validAndroidUri(uri))throw Error('Ungültige lokale Dateireferenz.');
+ const file=io.open(uri,ref.file),size=await file.size();
+ if(active()!==true)return null;
+ if(!Number.isSafeInteger(size)||size<1||size>limit||(expected!==undefined&&size!==expected))throw Error('Datei zu groß oder geändert.');
+ const bytes=await file.readBytes();
+ if(active()!==true)return null;
+ if(!(bytes instanceof Uint8Array)||bytes.length!==size)throw Error('Datei konnte nicht vollständig gelesen werden.');
+ const after=await file.size();
+ if(active()!==true)return null;
+ if(after!==size)throw Error('Datei hat sich beim Lesen geändert.');
+ return bytes;
 }

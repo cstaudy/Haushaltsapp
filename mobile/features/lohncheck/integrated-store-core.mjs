@@ -1,5 +1,6 @@
 import {emptyState, isEmptyState, normalizeState} from './lib/store.mjs';
 import {createVaultWriter} from './lib/vault-writer.mjs';
+import {createPrivateDocumentVault} from './lib/private-document-vault.mjs';
 
 const FORMAT = 'haushaltsapp-lohncheck-private-v1';
 const ITERATIONS = 600_000;
@@ -83,9 +84,9 @@ export async function openIntegratedLohnCheckStoreCore(db, ownerValue, password,
     if (!(key instanceof Uint8Array) || key.length !== 32) throw Error('Schlüsselableitung fehlgeschlagen.');
     const state = await openPayload(ownerKey, row.sealed_hex, key, cryptoProvider);
     const liveKey = key;
+    const documents = await createPrivateDocumentVault({db, ownerKey, key: liveKey, cryptoProvider});
     key = null;
-
-    return createVaultWriter({
+    return Object.assign(createVaultWriter({
       initialState: state,
       initialRevision: row.revision,
       normalize: normalizeState,
@@ -97,7 +98,11 @@ export async function openIntegratedLohnCheckStoreCore(db, ownerValue, password,
           sealedHex, ownerKey, expectedRevision
         );
       },
-      close: async () => { wipe(liveKey); }
+      close: async () => { documents.close(); wipe(liveKey); }
+    }), {
+      archiveDocument: documents.archive,
+      listDocuments: documents.list,
+      readDocument: documents.read
     });
   } catch (error) {
     wipe(key);

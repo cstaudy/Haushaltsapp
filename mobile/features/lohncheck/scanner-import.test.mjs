@@ -1,0 +1,35 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readPayrollSourceBytes,selectPayrollSource} from './lib/scanner-import.mjs';
+
+test('selects one local payroll source with a supported type and file name', async()=>{
+ const selected=await selectPayrollSource({pick:async()=>({canceled:false,assets:[{name:'Lohnzettel.txt',uri:'file:///tmp/lohnzettel.txt',size:4}]})},false);
+ assert.deepEqual({name:selected.name,mimeType:selected.mimeType,kind:selected.kind},{name:'Lohnzettel.txt',mimeType:'text/plain',kind:'text'});
+});
+
+test('accepts browser-local UUID blob files for offline text import',async()=>{
+ const uri='blob:http://127.0.0.1:8081/123e4567-e89b-42d3-a456-426614174000';
+ const selected=await selectPayrollSource({pick:async()=>({canceled:false,assets:[{name:'Payslip.txt',uri,size:4}]})},false);
+ const result=await readPayrollSourceBytes(selected,{open:()=>({size:async()=>4,readBytes:async()=>new Uint8Array([116,101,115,116])})});
+ assert.equal(selected.uri,uri);assert.equal(new TextDecoder().decode(result),'test');
+});
+
+test('passes the exact browser-picked File object through both reads',async()=>{
+ const pickedFile={size:4,arrayBuffer:async()=>new Uint8Array([116,101,115,116]).buffer};
+ const selected=await selectPayrollSource({pick:async()=>({canceled:false,assets:[{name:'Payslip.txt',uri:'blob:http://127.0.0.1:8081/123e4567-e89b-42d3-a456-426614174000',size:4,file:pickedFile}]})},false);
+ let received;
+ const result=await readPayrollSourceBytes(selected,{open:(_uri,file)=>{received=file;return {size:async()=>file.size,readBytes:async()=>new Uint8Array(await file.arrayBuffer())}}});
+ assert.equal(received,pickedFile);assert.equal(new TextDecoder().decode(result),'test');
+});
+
+test('reads exact selected bytes for encrypted archive without retaining a provider buffer',async()=>{
+ const source=new TextEncoder().encode('synthetic');let sizeReads=0;
+ const bytes=await readPayrollSourceBytes({uri:'file:///tmp/payslip.txt',kind:'text',size:source.length},{open:()=>({size:async()=>{sizeReads++;return source.length},readBytes:async()=>source.slice()})});
+ assert.deepEqual(bytes,source);assert.equal(sizeReads,2);
+});
+
+test('rejects source size changes and refuses inactive archive reads',async()=>{
+ const io={open:()=>({size:async()=>4,readBytes:async()=>new Uint8Array([1,2,3,4])})};
+ await assert.rejects(readPayrollSourceBytes({uri:'file:///tmp/source.pdf',kind:'pdf',size:3},io),/zu groß oder geändert/);
+ assert.equal(await readPayrollSourceBytes({uri:'file:///tmp/source.txt',kind:'text',size:4},io,()=>false),null);
+});

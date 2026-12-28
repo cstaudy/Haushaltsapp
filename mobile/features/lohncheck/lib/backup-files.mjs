@@ -1,7 +1,7 @@
-import {BACKUP_LIMIT,parseBackup} from './backup.mjs';
+import {BACKUP_ENVELOPE_LIMIT,parseBackup} from './backup.mjs';
 // Only the encrypted envelope crosses the file boundary. Never send decrypted state
 // or a password to a picker, a cache file, or a share provider.
-function asciiEnvelope(raw){return typeof raw==='string'&&raw.length>0&&raw.length<=BACKUP_LIMIT&&/^[\x09\x0a\x0d\x20-\x7e]+$/.test(raw);}
+function asciiEnvelope(raw){return typeof raw==='string'&&raw.length>0&&raw.length<=BACKUP_ENVELOPE_LIMIT&&/^[\x09\x0a\x0d\x20-\x7e]+$/.test(raw);}
 export async function importBackupFile(io){
  const result=await io.pick();
  if(result?.canceled===true)return null;
@@ -10,8 +10,8 @@ export async function importBackupFile(io){
  const file=io.openCacheCopy(uri); // adapter must reject paths outside its cache
  try{
   const size=await file.size();
-  if(!Number.isSafeInteger(size)||size<1||size>BACKUP_LIMIT)throw Error('Backup-Datei zu groß oder ungültig.');
-  if(expectedSize!==undefined&&(!Number.isSafeInteger(expectedSize)||expectedSize<1||expectedSize>BACKUP_LIMIT||expectedSize!==size))throw Error('Dateigröße stimmt nicht überein.');
+  if(!Number.isSafeInteger(size)||size<1||size>BACKUP_ENVELOPE_LIMIT)throw Error('Backup-Datei zu groß oder ungültig.');
+  if(expectedSize!==undefined&&(!Number.isSafeInteger(expectedSize)||expectedSize<1||expectedSize>BACKUP_ENVELOPE_LIMIT||expectedSize!==size))throw Error('Dateigröße stimmt nicht überein.');
   const raw=await file.read();
   // The format is ASCII JSON with hex payload; byte and character count must agree.
   if(!asciiEnvelope(raw)||raw.length!==size||await file.size()!==size)throw Error('Ungültige oder veränderte Backup-Datei.');

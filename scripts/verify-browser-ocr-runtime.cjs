@@ -5,8 +5,30 @@ const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
 const { chromium, webkit } = require('./browser-tools/node_modules/playwright');
+const initSqlJs = require('../mobile/node_modules/sql.js');
 const browserName = process.argv[2] === 'webkit' ? 'WebKit' : 'Chromium';
 const browserType = browserName === 'WebKit' ? webkit : chromium;
+
+async function enterLohnPassphrase(page, passphrase) {
+  const field = page.getByLabel('Passphrase (mindestens 12 Zeichen)');
+  const unlock = page.getByRole('button', { name: 'Tresor öffnen / erstellen' });
+  await field.fill(passphrase);
+  try {
+    await page.waitForFunction(() => {
+      const input = [...document.querySelectorAll('input')].find(item => item.getAttribute('aria-label') === 'Passphrase (mindestens 12 Zeichen)');
+      const button = [...document.querySelectorAll('button')].find(item => item.innerText.includes('Tresor öffnen / erstellen'));
+      return input?.value.length >= 12 && button && !button.disabled;
+    }, null, { timeout: 3000 });
+  } catch (error) {
+    const state = await page.evaluate(() => {
+      const input = [...document.querySelectorAll('input')].find(item => item.getAttribute('aria-label') === 'Passphrase (mindestens 12 Zeichen)');
+      const button = [...document.querySelectorAll('button')].find(item => item.innerText.includes('Tresor öffnen / erstellen'));
+      return { inputFound: Boolean(input), inputLength: input?.value.length ?? null, buttonDisabled: button?.disabled ?? null };
+    });
+    throw new Error(`${browserName} did not enable LohnCheck unlock after passphrase entry: ${JSON.stringify(state)}; ${error.message}`);
+  }
+  await unlock.click();
+}
 
 const dist = path.resolve(__dirname, '../mobile/dist');
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.wasm': 'application/wasm', '.gz': 'application/gzip', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml' };
@@ -73,7 +95,41 @@ function safeFile(urlPath) {
   return absolute.startsWith(`${dist}${path.sep}`) || absolute === path.join(dist, 'index.html') ? absolute : null;
 }
 
+async function inspectSyntheticWebKitPreferences(page, SQL) {
+  if (browserName !== 'WebKit') return null;
+  const image = await page.evaluate(() => new Promise((resolve, reject) => {
+    const request = indexedDB.open('haushaltsapp-safari-v1-haushaltsplaner.db');
+    request.onerror = () => reject(request.error || new Error('IndexedDB diagnostic open failed'));
+    request.onsuccess = () => {
+      const database = request.result;
+      try {
+        if (!database.objectStoreNames.contains('records')) { database.close(); resolve(null); return; }
+        const transaction = database.transaction('records', 'readonly');
+        const get = transaction.objectStore('records').get('snapshot');
+        get.onerror = () => reject(get.error || new Error('IndexedDB snapshot read failed'));
+        get.onsuccess = () => {
+          const snapshot = get.result;
+          resolve(snapshot?.bytes ? {generation:snapshot.generation, bytes:Array.from(new Uint8Array(snapshot.bytes))} : null);
+        };
+        transaction.oncomplete = () => database.close();
+        transaction.onabort = () => { database.close(); reject(transaction.error || new Error('IndexedDB snapshot read aborted')); };
+      } catch (error) { database.close(); reject(error); }
+    };
+  }));
+  if (!image?.bytes?.length) return {snapshot:false};
+  const database = new SQL.Database(Uint8Array.from(image.bytes));
+  try {
+    const rows = database.exec("SELECT p.finance_scope,COUNT(*) AS count FROM merchant_category_preferences p GROUP BY p.finance_scope ORDER BY p.finance_scope");
+    const merchantRows = database.exec("SELECT COUNT(*) AS count FROM merchant_category_preferences p JOIN merchants m ON m.id=p.merchant_id WHERE m.name='TEST-MARKT' AND m.country='AT'");
+    const savedRows = database.exec("SELECT e.id,e.kind,e.merchant_id,e.finance_scope,e.owner_user_key,COUNT(a.category_id) AS allocation_count FROM entries e JOIN merchants m ON m.id=e.merchant_id LEFT JOIN allocations a ON a.entry_id=e.id WHERE m.name='TEST-MARKT' AND m.country='AT' GROUP BY e.id,e.kind,e.merchant_id,e.finance_scope,e.owner_user_key ORDER BY e.id");
+    const merchants = database.exec("SELECT id,name,country FROM merchants ORDER BY id DESC LIMIT 8");
+    const recentEntries = database.exec("SELECT id,kind,merchant_id,finance_scope,owner_user_key FROM entries ORDER BY id DESC LIMIT 8");
+    return {snapshot:true,generation:image.generation,preferenceCounts:rows[0]?.values||[],syntheticMerchantPreferenceCount:Number(merchantRows[0]?.values?.[0]?.[0]||0),syntheticSavedRows:savedRows[0]?.values||[],recentMerchants:merchants[0]?.values||[],recentEntries:recentEntries[0]?.values||[]};
+  } finally { database.close(); }
+}
+
 (async () => {
+  const SQL = await initSqlJs();
   assert.ok(fs.existsSync(path.join(dist, 'index.html')), 'Run `npm --prefix mobile run pwa:build` first');
   const server = http.createServer((request, response) => {
     response.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
@@ -133,31 +189,76 @@ function safeFile(urlPath) {
       throw new Error(`WebKit app did not expose navigation controls: ${JSON.stringify({ state, errors })}`);
     }
     await page.getByRole('button', { name: 'Kurzanleitung öffnen' }).click();
-    await page.getByRole('heading', { name: 'So funktioniert die App' }).waitFor({ timeout: 10000 });
+    await page.getByRole('heading', { name: 'Kurzanleitung' }).waitFor({ timeout: 10000 });
     const guideText = await page.locator('body').innerText();
-    assert.match(guideText, /Beleg aufnehmen → Angaben prüfen → Ausgabe speichern/);
+    assert.match(guideText, /Beleg fotografieren oder Buchung eingeben/);
+    assert.match(guideText, /Nur archivieren/);
     assert.match(guideText, /LohnCheck bleibt privat/);
-    await page.getByRole('button', { name: 'Zurück zu Mehr' }).click();
+    await page.getByRole('tab', { name: 'Mehr' }).click();
     await page.getByRole('button', { name: 'Organisation' }).click();
     await page.getByRole('button', { name: 'LohnCheck' }).click();
     await page.getByText('Dein lokaler Tresor', { exact: true }).waitFor({ timeout: 10000 });
     const syntheticLohnPassphrase = 'browser-synthetic-lohncheck-passphrase';
-    await page.getByLabel('Passphrase (mindestens 12 Zeichen)').fill(syntheticLohnPassphrase);
-    await page.getByRole('button', { name: 'Tresor öffnen / erstellen' }).click();
-    await page.getByRole('tab', { name: 'Übersicht' }).waitFor({ timeout: 30000 });
-    await page.getByRole('tab', { name: 'Arbeitszeit' }).click();
+    await enterLohnPassphrase(page, syntheticLohnPassphrase);
+    await page.getByRole('tab', { name: 'Start' }).waitFor({ timeout: 30000 });
+    await page.getByRole('tab', { name: 'Zeit' }).click();
     await page.getByRole('button', { name: 'Schicht speichern' }).click();
     await page.getByText(/06:00–14:00 · 30 min Pause/).waitFor({ timeout: 10000 });
     await page.getByRole('button', { name: 'Sperren' }).click();
     await page.getByText('Dein lokaler Tresor', { exact: true }).waitFor({ timeout: 10000 });
+    await enterLohnPassphrase(page, syntheticLohnPassphrase);
+    await page.getByRole('tab', { name: 'Start' }).waitFor({ timeout: 30000 });
+    await page.getByRole('tab', { name: 'Zeit' }).click();
+    await page.getByText(/06:00–14:00 · 30 min Pause/).waitFor({ timeout: 10000 });
+    await page.getByRole('button', { name: 'Sperren' }).click();
+    const payrollChooser = page.waitForEvent('filechooser');
+    await page.getByRole('button', { name: 'TXT-Datei auswählen' }).click();
+    await (await payrollChooser).setFiles({ name: 'synthetic-payslip.txt', mimeType: 'text/plain', buffer: Buffer.from('Synthetische Abrechnung\nMonat 2026-12\nNetto 1.500,00 EUR', 'utf8') });
+    await enterLohnPassphrase(page, syntheticLohnPassphrase);
+    await page.getByRole('tab', { name: 'Prüfen' }).waitFor({ timeout: 30000 });
+    const payrollImportText = await page.locator('body').innerText();
+    if (!payrollImportText.includes('Original verschlüsselt im privaten LohnCheck-Archiv gespeichert')) throw new Error('LohnCheck archive status missing: ' + JSON.stringify(payrollImportText.slice(-1200)));
+    await page.getByRole('tab', { name: 'Mehr' }).click();
+    await page.getByRole('button', { name: 'Archiv & Fristen' }).click();
+    await page.getByText('synthetic-payslip.txt', { exact: true }).waitFor({ timeout: 10000 });
+    await page.getByText(/verschlüsselt/).waitFor({ timeout: 10000 });
+    await page.getByRole('tab', { name: 'Prüfen' }).click();
+    await page.getByLabel('Soll (EUR)').nth(9).fill('1500');
+    const netInputs = page.getByLabel('Ist (EUR)');
+    await netInputs.nth(9).fill('1500');
+    await page.getByRole('button', { name: /Gleichartige Monatsbeträge bestätigt/ }).click();
+    await page.getByRole('button', { name: 'Vergleichen' }).click();
+    await page.getByRole('button', { name: 'Netto als private Einnahme vorbereiten' }).click();
+    await page.getByRole('heading', { name: 'Neue Buchung', exact: true }).waitFor({ timeout: 10000 });
+    assert.equal(await page.getByLabel('Betrag in Euro').inputValue(), '1500,00');
+    assert.match(await page.getByLabel('Beschreibung').inputValue(), /Netto aus LohnCheck/);
+    assert.match(await page.locator('body').innerText(), /Buchung wird erst nach deiner Bestätigung gespeichert/);
+    await page.getByRole('tab', { name: 'Mehr' }).click();
+    await page.getByRole('button', { name: 'Organisation' }).click();
+    await page.getByRole('button', { name: 'LohnCheck' }).click();
+    await page.getByText('Dein lokaler Tresor', { exact: true }).waitFor({ timeout: 10000 });
     await page.getByLabel('Passphrase (mindestens 12 Zeichen)').fill(syntheticLohnPassphrase);
     await page.getByRole('button', { name: 'Tresor öffnen / erstellen' }).click();
-    await page.getByRole('tab', { name: 'Übersicht' }).waitFor({ timeout: 30000 });
-    await page.getByRole('tab', { name: 'Arbeitszeit' }).click();
-    await page.getByText(/06:00–14:00 · 30 min Pause/).waitFor({ timeout: 10000 });
+    await page.getByRole('tab', { name: 'Start' }).waitFor({ timeout: 30000 });
+    await page.getByRole('tab', { name: 'Mehr' }).click();
+    await page.getByRole('button', { name: 'Datenschutz & Backup' }).click();
+    const syntheticBackupPassphrase = 'browser-synthetic-backup-passphrase-2026';
+    await page.getByLabel('Backup-Passphrase (mindestens 16 Zeichen)').fill(syntheticBackupPassphrase);
+    await page.getByLabel('Passphrase bestätigen (für Export)').fill(syntheticBackupPassphrase);
+    const backupDownloadPromise = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Vollbackup mit Originalen erstellen' }).click();
+    const backupDownload = await backupDownloadPromise;
+    const backupBytes = fs.readFileSync(await backupDownload.path());
+    const encryptedBackup = JSON.parse(backupBytes.toString('utf8'));
+    assert.equal(encryptedBackup.format, 'lohncheck-native-backup-v2');
+    assert.equal(encryptedBackup.iterations, 600000);
+    assert.match(encryptedBackup.sealed, /^[0-9a-f]+$/i);
+    assert.doesNotMatch(backupBytes.toString('utf8'), /synthetic-payslip\.txt|Lohnzetteltext/);
+    await page.getByText(/Verschlüsseltes Vollbackup mit 1 Originalen erstellt\./).waitFor({ timeout: 10000 });
     await page.getByRole('button', { name: '‹ Zurück' }).click();
+    await page.getByRole('tab', { name: 'Mehr' }).click();
     await page.getByRole('tab', { name: 'Mehr' }).waitFor({ timeout: 10000 });
-    console.log('PASS integrated-lohncheck-browser: navigation, WebCrypto vault create, encrypted write, lock, reopen and readback');
+    console.log('PASS integrated-lohncheck-browser: encrypted payslip archive, private net income draft and confirmation-only booking');
     await page.getByRole('button', { name: 'Organisation' }).click();
     await page.getByRole('button', { name: 'Belegarchiv' }).click();
     await page.getByRole('button', { name: 'Kassenbon als Ausgabe erfassen' }).click();
@@ -222,7 +323,8 @@ function safeFile(urlPath) {
     try { await page.getByText(/Kategorie vorgeschlagen anhand früher bestätigter Buchungen:/).waitFor({ timeout: 30000 }); }
     catch (error) {
       const state = await page.locator('body').innerText().catch(() => 'UI nicht verfügbar');
-      throw new Error(`Repeat merchant OCR did not prepare a review draft. UI: ${state}; Browser errors: ${errors.join('; ') || 'none'}; wait: ${error.message}`);
+      const sqlite = await inspectSyntheticWebKitPreferences(page, SQL).catch(diagnosticError => ({diagnosticError:diagnosticError.message}));
+      throw new Error(`Repeat merchant OCR did not prepare a review draft. UI: ${state}; SQLite diagnostic: ${JSON.stringify(sqlite)}; Browser errors: ${errors.join('; ') || 'none'}; wait: ${error.message}`);
     }
     const learnedCategoryText = await page.locator('body').innerText();
     assert.match(learnedCategoryText, /Kategorie vorgeschlagen anhand früher bestätigter Buchungen: .*Bitte prüfen\./);
@@ -241,18 +343,19 @@ function safeFile(urlPath) {
     assert.ok(receiptPreview.complete&&receiptPreview.naturalWidth>0,`stored WebKit receipt preview did not decode: ${JSON.stringify(receiptPreview)}`);
     const receiptLinkedText = await page.locator('body').innerText();
     assert.match(receiptLinkedText, /synthetic-booking-receipt\.png/);
-    await page.getByRole('tab', { name: 'Start' }).click();
+    await page.getByRole('tab', { name: 'Finanzen' }).click();
     await page.getByTestId('scope-shared').click();
     await page.getByRole('tab', { name: 'Start' }).click();
-    await page.waitForFunction(() => document.body.innerText.includes('Gemeinsamer Haushalt'), null, { timeout: 10000 });
+    await page.waitForFunction(() => document.body.innerText.includes('Aktueller Überblick: Gemeinsam'), null, { timeout: 10000 });
     await page.getByRole('tab', { name: 'Finanzen' }).click();
     await page.getByTestId('more-group-buchungen-auswertungen').click();
     await page.getByRole('button', { name: 'Buchungsjournal' }).click();
     await page.waitForFunction(() => document.body.innerText.includes('Buchungen durchsuchen'), null, { timeout: 10000 });
     const sharedJournalText = await page.locator('body').innerText();
     assert.doesNotMatch(sharedJournalText, /TEST.?MARKT|synthetic-receipt\.png|Belege: 1/, 'private receipt leaked into the shared finance journal');
-    await page.getByRole('tab', { name: 'Start' }).click();
+    await page.getByRole('tab', { name: 'Finanzen' }).click();
     await page.getByTestId('scope-private').click();
+    await page.getByRole('tab', { name: 'Start' }).click();
     await page.getByRole('tab', { name: 'Mehr' }).click();
     await page.getByRole('tab', { name: 'Mehr' }).click();
     await page.getByRole('button', { name: 'Organisation' }).click();

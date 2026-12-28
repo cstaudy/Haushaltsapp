@@ -1,5 +1,23 @@
 # Projektstatus – Haushaltsapp
 
+## Arbeitsnachtrag 28.12.2026 – LohnCheck-Vollbackup und Integration
+
+- Die LohnCheck-Hauptnavigation ist auf **Start, Zeit, Prüfen, Gehalt, Mehr** reduziert. Planung, Kollektivvertrag, Archiv/Fristen und Datenschutz/Backup sind über eine einzelne „Mehr“-Liste erreichbar; keine Funktion wurde entfernt.
+- Unter **Sicherheit** gibt es jetzt ein getrenntes AES-GCM-Vollbackup, das Zustand und private Originalbelege gemeinsam sichert. Alte Textbackups bleiben kompatibel, beinhalten weiterhin keine Dateien. Vollbackup-Anhang maximal 8 MB; große Archivbestände brechen mit Hinweis ab, statt still zu kürzen.
+- Wiederherstellung ist nur in einen leeren Vault erlaubt. Originale werden im privaten Besitzer-Vault neu verschlüsselt. Teilweise Wiederherstellung ist idempotent: erneutes Einspielen erkennt vorhandene Byteinhalte.
+- Gesamtregression **1208/1208 PASS**; LohnCheck **20/20 PASS**. Expo-PWA `7785b2ef5c77adcc` gebaut. Chromium-PWA-Ablauf einschließlich LohnCheck-Vault/Archiv und bestätigungspflichtiger privater Einnahme **PASS**; synthetische Bon-OCR 1.046 ms, Browserheap 29,4 MB, 0 externe Requests/Browserfehler. WebKit hat LohnCheck-Tresor/Archiv/Einnahmenablauf erreicht, scheitert später im Haushaltsapp-Belegablauf bei der erwarteten wiederverwendeten Händler-/Kategoriesuggestion (**FAIL**). Echtes iPhone bleibt **NOT_RUN**.
+- Signierte APK v34 wurde erstellt und geprüft: `app.haushalt.planer.test2`, VersionCode 34, RSA-3072/V2, Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`, APK-SHA-256 `8272370D10277ED3E9CC808AD8FA5F896DCD80B21F9035C503E573FC3B74B5E2`; Datei `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v34.apk`. Native Update-/Datenerhaltstest bleibt **NOT_RUN**.
+- Der Release-Build brauchte 9m37s und gab viele Gradle-Cacheintegritätswarnungen aus, wurde aber erfolgreich signiert und verifiziert. Belegte Laufwerkszuordnungen X:/Q: blieben unverändert; für diesen Lauf wurden M:/N: nur temporär verwendet und anschließend entfernt.
+- Native Sicherungs-/Wiederherstellungsdialoge, echtes Android, iPhone/Safari, realer Bankauszugabgleich und vollständige KV-Datenprüfung bleiben offen.
+
+## Arbeitsnachtrag 28.12.2026 – LohnCheck-Belege und Einnahmen
+
+- Originale Lohnzettel/TXT, PDFs und Bilder werden nach lokalem Import im privaten LohnCheck-Vault mit AES-GCM archiviert. Metadaten und Inhalt sind zusammen verschlüsselt; SHA-256 verhindert byte-identische Duplikate pro Besitzer. Der Archivbereich kann die Datei nach einer ausdrücklichen Nutzeraktion öffnen.
+- Ein bestätigter positiver Netto-Istbetrag kann als private Haushaltseinnahme in der normalen Buchungsmaske vorbereitet werden. Auszahlungstag/Konto kontrollieren und anschließend selbst speichern. Kein Autoimport und keine gemeinsame Buchung.
+- Verifikation: lokale Regression **1202/1202 PASS**, LohnCheck-Tests **14/14 PASS**, Chromium-PWA-Ablauf **PASS** (keine externen Requests/Browserfehler), Expo-Webexport/PWA **PASS** (`e660deb194adbe12`), `git diff --check` PASS.
+- Android: signierte APK v33 für `app.haushalt.planer.test2` erstellt und im Smartphone-Testordner abgelegt. Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`; APK-SHA-256 `3BF964881E54FE20C55D031F88E2A215BA48D667B83A328DE12E00DC82148389`. `adb install -r` über v32 sowie App-Start bestanden; Installationszeitpunkt erhalten.
+- Einschränkungen: Dokumentoriginale sind noch nicht im LohnCheck-Textbackup enthalten; die UI weist darauf hin. iOS/Safari und nativer Dateiauswahldialog sind **NOT_RUN**; tatsächliche gespeicherte Finanzdatensätze wurden beim Update nicht inhaltlich verglichen. Push/PR/Deployment **NOT_RUN**.
+
 ## Fortsetzung 27.12.2026 – kompakte Navigation und Kurzanleitung
 
 - Unter **Mehr** gibt es jetzt eine kurze In-App-Anleitung mit direkten Links zu Start, Erfassen, Finanzen, Planung und Mehr. Sie erklärt knapp den Belegablauf, die Privat-/Gemeinsam-Auswahl und dass LohnCheck privat bleibt.
@@ -1275,3 +1293,19 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
 - Regression **1192/1192 PASS**; Expo-Webexport **PASS**, Build-ID `837e72d6a66c07a3`; echte PWA-Galerie **52/52 Screenshots**, null Dialoge, null Browserfehler. Start-Screenshot bei 390×844: `docs/ui-screenshots/product-app-complete-2026-12-28-overview-light-390x844.png`.
 - Signierte Android-Test-APK v30: Paket `app.haushalt.planer.test2`, VersionCode 30, RSA-3072-Testzertifikat geprüft. Datei `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v30.apk`; SHA-256 `5BD47B57097A35DBA6C986DD5403E29CB983039AF606CD1DC3DDB716478B1E28`. Update-/Datenerhaltstest auf Gerät bleibt NOT_RUN.
 - QR-Einladung und echte iPhone/Safari-Prüfung bleiben offen.
+
+## Aktueller Arbeitsnachtrag 28.12.2026 – WebKit-Händlerfluss und KV-Quellenumfang
+
+- WebKit fand, dass eine sichtbar ausgewählte Händlerbezeichnung beim bestätigten Speichern nicht in `entries.merchant_id` landete. `saveEntry` löst jetzt vor dem Commit den passenden lokalen Händler aus dem bestätigten Eingabefeld auf. Kontogebundene Ausgaben speichern die bestätigte Händler-/Kategorieempfehlung zusätzlich transaktional und getrennt nach owner und Finanzbereich.
+- `node scripts/run-full-regression.cjs`: **1211/1211 PASS**. Vollständiger synthetischer Ablauf in Playwright WebKit und Chromium **PASS**: persistente SQLite-Daten nach Reload, Bild/Text-PDF/Scan-PDF, lokale OCR, bearbeitbarer Entwurf, wiederverwendeter Händlervorschlag, Kategorienhierarchie, LohnCheck-Vollbackup und bestätigungspflichtiger privater Nettoentwurf. WebKit OCR 792 ms; Chromium 1042 ms / ca. 37,3 MB gemeldeter Browserheap. Beide: 0 externe Requests, 0 Browserfehler.
+- Expo-PWA neu exportiert: Build-ID `de7633229e29f1af`. Der Browserexport ist geprüft; dieser lokale Stand wurde noch nicht live bereitgestellt.
+- WKO-Metallgewerbe-Arbeiter:innen 2027: Mindestlöhne T/1–7 und die enthaltenen Nacht-/Schichtwerte gegen die offizielle [WKO-Tabelle](https://www.wko.at/kollektivvertrag/lohnordnung-metallgewerbe-arbeiter-2027) geprüft. Das ist keine Prüfung einer individuellen Einstufung. Der Katalog deckt weiterhin nur drei Metall-Arbeiter:innen-Familien und deren hinterlegte Zeiträume ab; Metall-Angestellte, Handel und weitere KVs fehlen. Fachabnahme aller Referenzen bleibt offen.
+- **NOT_RUN:** physischer Android-Installations-/Upgrade-/Datenerhaltstest (ADB meldet keine Geräte), iPhone/Safari-Gerätetest und sichere Migration eines echten Safari-OPFS-Bestands.
+- Änderungen sind lokal auf `work/ocr-resilience-browser-persistence-2026-12-27`. Kein Commit, Push, Merge oder Render-Deploy; ein vorgeschriebener Secret-Scanner ist in dieser Umgebung nicht verfügbar.
+- **Android v35:** Signierte Release-APK für `app.haushalt.planer.test2`, VersionCode 35 / `0.1.0-newtest.35`, RSA-3072/V2. Zertifikat SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`. APK SHA-256 `A6CF1667B1424B60F34C0FA92935629639DECC9442A9F70E2C858FD7DF4BECAB`; Ablage `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v35.apk`. Protected build and independent package/version/certificate verification **PASS**. Device install/update/data-retention test **NOT_RUN** (no ADB device connected).
+- **Abhängigkeiten:** Backend `npm audit --omit=dev --audit-level=moderate`: **0 vulnerabilities**. Mobile: **0 moderate/high**, 1 **low** (`node-forge@1.4.5` transitiv über `expo` → `@expo/cli`), registry zeigt kompatiblen Fix `1.5.0`; Fix wurde in diesem Arbeitspaket nicht eingespielt. Keine Paket-/Lockfileänderung.
+
+## Ergänzung 28.12.2026 – Secret-Scan-Gate erfüllt
+
+- Gitleaks v8.30.1 aus dem offiziellen GitHub-Release heruntergeladen; veröffentlichte SHA-256-Prüfsumme verifiziert. Scan des gestagten Diffs: 0 Leaks (ca. 93,6 KB). Die früher im selben Nachtrag genannte fehlende Scanner-CLI ist damit erledigt.
+- Veröffentlichung bleibt bis zur sicheren Synchronisierung mit dem Integrationsbranch und regulärer PR-Prüfung offen. Es wurde kein Force-Push ausgeführt.

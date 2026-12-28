@@ -228,6 +228,13 @@ test('SQLite: posting validation, rollback, journal void and account guard',asyn
   const scopedAccount=await db.addFinancialAccount(householdId,'Privates Nutzerkonto',25000,date,'Testbank','private','user-a');
   assert.equal((await db.listFinancialAccounts(householdId,'private','user-a')).some(row=>row.id===scopedAccount.lastInsertRowId),true);
   assert.equal((await db.listFinancialAccounts(householdId,'private','user-b')).some(row=>row.id===scopedAccount.lastInsertRowId),false);
+  const linkedExpenseCategory=await db.addCategory('Test-Kontobuchungskategorie');
+  const linkedExpense=await db.saveAccountLinkedBooking({householdId,accountId:scopedAccount.lastInsertRowId,kind:'expense',amountCents:1250,date,merchantId:merchant.lastInsertRowId,categoryId:linkedExpenseCategory.lastInsertRowId,financeScope:'private',ownerUserKey:'user-a'});
+  assert.ok(linkedExpense>0);
+  assert.equal((await db.getMerchantCategorySuggestion(householdId,merchant.lastInsertRowId,'private','user-a')).category_id,linkedExpenseCategory.lastInsertRowId,'confirmed account-linked expense should teach the same scoped merchant suggestion');
+  assert.equal(await db.getMerchantCategorySuggestion(householdId,merchant.lastInsertRowId,'private','user-b'),null,'account-linked private suggestion must not cross users');
+  assert.equal(await db.getMerchantCategorySuggestion(householdId,merchant.lastInsertRowId,'shared','user-a'),null,'account-linked private suggestion must not cross finance scopes');
+  await db.voidAccountLinkedBooking(householdId,linkedExpense,'private','user-a');
   await db.updateFinancialAccount(householdId,scopedAccount.lastInsertRowId,'Privates Nutzerkonto neu',26000,date,'Testbank','private','user-a');
   await assert.rejects(db.updateFinancialAccount(householdId,scopedAccount.lastInsertRowId,'Fremder Versuch',27000,date,'Testbank','private','user-b'),/Konto nicht gefunden/);
   await assert.rejects(db.saveAccountLinkedBooking({householdId,accountId:scopedAccount.lastInsertRowId,kind:'income',amountCents:100,date,categoryId,financeScope:'private',ownerUserKey:'user-b'}),/Konto nicht gefunden/);
