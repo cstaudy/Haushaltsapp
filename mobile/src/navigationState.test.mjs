@@ -35,9 +35,9 @@ test('changing the finance scope preserves the current page', () => {
 test('every page uses one central top-level navigation mapping', () => {
   const groups = {
     overview: ['overview'],
-    finances: ['finances', 'shared', 'accounts', 'analysis', 'fixed', 'journal', 'budgets', 'loans', 'savings', 'setup'],
+    finances: ['finances', 'shared', 'accounts', 'analysis', 'journal', 'setup'],
     capture: ['entry', 'documents'],
-    planning: ['planning', 'pets', 'shopping', 'vehicles', 'family', 'jointplan'],
+    planning: ['planning', 'fixed', 'budgets', 'loans', 'savings', 'pets', 'shopping', 'vehicles', 'family', 'jointplan'],
   };
   for (const [tab, pages] of Object.entries(groups)) {
     for (const page of pages) assert.equal(mainTabForPage(page), tab, `${page} should remain under ${tab}`);

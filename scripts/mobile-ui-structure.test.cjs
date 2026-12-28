@@ -300,17 +300,25 @@ test('mobile shared planning panel exposes versioned shared contributions and bu
 });
 
 test('More page contains a short guide, payroll, archive and settings destinations', () => {
-  assert.equal((app.match(/<MoreMenuGroup title=/g) || []).length, 5);
+  assert.equal((app.match(/<MoreMenuGroup title=/g) || []).length, 6);
   assert.match(app, /accessibilityState=\{\{expanded:open\}\}/);
   assert.match(app, /accessibilityLabel="Kurzanleitung öffnen"/);
   assert.match(app, /title="Organisation"/);
   assert.match(app, /title="Kategorien & Ansicht"/);
   assert.match(app, /title="Buchungen & Auswertungen"/);
-  assert.match(app, /title="Planungen"/);
+  assert.match(app, /title="Budget & Rücklagen"/);
+  assert.match(app, /title="Alltag planen"/);
   assert.doesNotMatch(app, /title="Haushalt & Dokumente"|title="Finanzen & Buchungen"|title="App & Personalisierung"/);
   assert.match(app, /if\(page==='finances'\)/);
   assert.match(app, /\{page==='planning'&&/);
-  assert.match(app, /const showFinanceContext=!\['more','settings','entry','categories','documents','modules','modules2'\]\.includes\(page\)/);
+  const financesHub = app.slice(app.indexOf("if(page==='finances')"), app.indexOf("if(page==='overview')"));
+  const planningHub = app.slice(app.indexOf("{page==='planning'&&"), app.indexOf("{page==='shopping'&&"));
+  for (const id of ['budgets', 'fixed', 'loans', 'savings']) {
+    assert.doesNotMatch(financesHub, new RegExp(`'${id}'`), `${id} must not be listed in Finanzen`);
+    assert.match(planningHub, new RegExp(`'${id}'`), `${id} must be listed under Planung`);
+  }
+  assert.match(app, /const showFinanceContext=currentTab!=='planning'/);
+  assert.match(app, /currentTab==='planning'&&<View[^>]*>.*?Bereich:/);
 });
 
 test('local and synchronized planning entries remain visibly distinct', () => {

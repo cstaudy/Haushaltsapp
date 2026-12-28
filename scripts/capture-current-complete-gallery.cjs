@@ -33,11 +33,11 @@ const routes = [
   {id: 'shared', kind: 'finance-button', label: 'Gemeinsamer Haushalt', title: 'Gemeinsamer Haushalt'},
   {id: 'journal', kind: 'finance-menu', label: 'Buchungsjournal', title: 'Buchungsjournal'},
   {id: 'analysis', kind: 'finance-menu', label: 'Ausgabenanalyse', title: 'Ausgabenanalyse'},
-  {id: 'budgets', kind: 'finance-menu', label: 'Budgets', title: 'Budgets'},
+  {id: 'budgets', kind: 'planning-menu', label: 'Budgets', title: 'Budgets'},
   {id: 'accounts', kind: 'finance-menu', label: 'Konten', title: 'Konten'},
-  {id: 'fixed', kind: 'finance-menu', label: 'Fixkosten & Abos', title: 'Fixkosten & Abos'},
-  {id: 'savings', kind: 'finance-menu', label: 'Sparziele', title: 'Sparziele'},
-  {id: 'loans', kind: 'finance-menu', label: 'Kredite', title: 'Kredite'},
+  {id: 'fixed', kind: 'planning-menu', label: 'Fixkosten & Abos', title: 'Fixkosten & Abos'},
+  {id: 'savings', kind: 'planning-menu', label: 'Sparziele', title: 'Sparziele'},
+  {id: 'loans', kind: 'planning-menu', label: 'Kredite', title: 'Kredite'},
   {id: 'setup', kind: 'finance-menu', label: 'Finanzen einrichten', title: 'Finanzen einrichten'},
   {id: 'shopping', kind: 'planning-menu', label: 'Einkaufsliste', title: 'Einkaufsliste'},
   {id: 'jointplan', kind: 'planning-menu', label: 'Gemeinsamer Plan', title: 'Gemeinsame Planung'},
@@ -129,9 +129,10 @@ async function clickTab(page, label) {
 async function clickMenu(page, label) {
   const target = page.getByRole('button', {name: label, exact: true}).first();
   const groupByLabel = {
-    'Buchungsjournal': 'Buchungen & Auswertungen', 'Ausgabenanalyse': 'Buchungen & Auswertungen', 'Budgets': 'Buchungen & Auswertungen',
-    'Konten': 'Konten & regelmäßige Zahlungen', 'Fixkosten & Abos': 'Konten & regelmäßige Zahlungen', 'Sparziele': 'Konten & regelmäßige Zahlungen', 'Kredite': 'Konten & regelmäßige Zahlungen', 'Finanzen einrichten': 'Konten & regelmäßige Zahlungen',
-    'Einkaufsliste': 'Planungen', 'Gemeinsamer Plan': 'Planungen', 'Fahrzeuge': 'Planungen', 'Familie': 'Planungen',
+    'Buchungsjournal': 'Buchungen & Auswertungen', 'Ausgabenanalyse': 'Buchungen & Auswertungen',
+    'Konten': 'Konten verwalten', 'Finanzen einrichten': 'Konten verwalten',
+    'Budgets': 'Budget & Rücklagen', 'Fixkosten & Abos': 'Budget & Rücklagen', 'Sparziele': 'Budget & Rücklagen', 'Kredite': 'Budget & Rücklagen',
+    'Einkaufsliste': 'Alltag planen', 'Gemeinsamer Plan': 'Alltag planen', 'Fahrzeuge': 'Alltag planen', 'Familie': 'Alltag planen',
     'Belegarchiv': 'Organisation', 'Kategorien': 'Kategorien & Ansicht', 'Startseite': 'Kategorien & Ansicht', 'Darstellung': 'Kategorien & Ansicht',
   }[label];
   if (!(await target.isVisible()) && groupByLabel) await page.getByRole('button', {name: groupByLabel, exact: true}).click();
