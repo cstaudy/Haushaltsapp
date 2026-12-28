@@ -36,3 +36,10 @@ export function resolveNavigation(next, financeScope) {
   if (next === 'subscriptions') return { page: 'fixed', financeScope };
   return { page: next, financeScope };
 }
+
+export function resolveScopeSelection(page, nextScope) {
+  if (nextScope !== 'private' && nextScope !== 'shared') {
+    throw new TypeError('Unbekannter Finanzbereich');
+  }
+  return { page, financeScope: nextScope };
+}
