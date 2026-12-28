@@ -1266,3 +1266,12 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
 - Render-Testdeployment `dep-dcp6fh29lscs73dp3jlg` für `d286e2cb20488d63063288a10a51f66a0168715d` ist **live**.
 - Live-Expo-PWA-Prüfung: `crossOriginIsolated=true`, SQLite-WASM HTTP 200 / 641254 Bytes, Service Worker aktiv. Synthetische Buchung über Reload erhalten und Offline-Start bestanden; keine Browserfehler. Dieser Chromium-Nachweis bestätigt kein Safari-Verhalten.
 - Die Merge-/Deploy-Information ersetzt die vorherige Notiz „lokal und noch nicht veröffentlicht“ für den Navigationsteil. QR-Einladungen und iPhone/Safari-OCR bleiben offen.
+
+## Arbeitsnachtrag 28.12.2026 – Duplikate entfernt
+
+- Start führt nicht mehr mit eigenen „Buchung erfassen“-/„Finanzen ansehen“-Knöpfen zu Funktionen, die bereits in der Hauptnavigation stehen. Die zusätzliche „Erfassen“-Taste aus dem Start-Dashboard wurde entfernt; Erfassen ist dort einmal über die Hauptnavigation erreichbar.
+- Doppelte Demo-Aktion entfernt. Ein veralteter, nach dem neuen Start ohnehin unerreichbarer Monatsübersichtsblock wurde aus `App.js` entfernt.
+- Die Kurzanleitung ist auf drei Schritte gekürzt: Erfassen, Prüfen, Bestätigen. Sie enthält keine doppelten Navigationslinks mehr.
+- Regression **1192/1192 PASS**; Expo-Webexport **PASS**, Build-ID `837e72d6a66c07a3`; echte PWA-Galerie **52/52 Screenshots**, null Dialoge, null Browserfehler. Start-Screenshot bei 390×844: `docs/ui-screenshots/product-app-complete-2026-12-28-overview-light-390x844.png`.
+- Signierte Android-Test-APK v30: Paket `app.haushalt.planer.test2`, VersionCode 30, RSA-3072-Testzertifikat geprüft. Datei `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v30.apk`; SHA-256 `5BD47B57097A35DBA6C986DD5403E29CB983039AF606CD1DC3DDB716478B1E28`. Update-/Datenerhaltstest auf Gerät bleibt NOT_RUN.
+- QR-Einladung und echte iPhone/Safari-Prüfung bleiben offen.

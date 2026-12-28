@@ -125,9 +125,6 @@ export default function HomeOverview({ order, enabled, accounts, costs, loans, s
       <View style={styles.summaryTile}><ThemeText style={styles.tileLabel}>Offene Zahlungen</ThemeText><ThemeText numberOfLines={1} adjustsFontSizeToFit style={summaryMetricAmount}>{euro(summary.openFixedCostsCents)}</ThemeText></View>
       <View style={styles.summaryTile}><ThemeText style={styles.tileLabel}>Reserviert</ThemeText><ThemeText numberOfLines={1} adjustsFontSizeToFit style={summaryMetricAmount}>{euro(summary.reservedMoneyCents)}</ThemeText></View>
     </View>}
-    <View style={{ flexDirection: 'row', gap: 8 }}>
-      <Pressable accessibilityRole="button" accessibilityLabel="Buchung erfassen" style={[styles.button, { flex: 1, minWidth: 150, flexDirection: 'row', gap: 8 }]} onPress={() => onNavigate('entry')}><UiIcon name="plus" size={18} color={styles.buttonText.color} /><ThemeText style={styles.buttonText}>Erfassen</ThemeText></Pressable>
-    </View>
     {primaryVisible.map(render)}
     {optionalVisible.length > 0 && <>
       <Pressable accessibilityRole="button" accessibilityLabel={optionalOpen ? 'Weitere Startseitenbereiche ausblenden' : `Weitere Startseitenbereiche anzeigen, ${optionalVisible.length}`} accessibilityState={{ expanded: optionalOpen }} onPress={() => setOptionalOpen(value => !value)} style={styles.heroLink}><ThemeText style={styles.disclosureLinkText}>{optionalOpen ? 'Weitere Bereiche ausblenden' : `Weitere Bereiche (${optionalVisible.length})`} {optionalOpen ? '⌃' : '⌄'}</ThemeText></Pressable>

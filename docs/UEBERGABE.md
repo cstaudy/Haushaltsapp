@@ -2111,3 +2111,11 @@ APK v10 bleibt durch die `Restricted`-PowerShell-Ausführungsrichtlinie blockier
 - PR #83 regulär gemergt, Merge-Commit `54766aada3645c222f510f307bd55bb9876889f8`.
 - Render-Testdeployment `dep-dcp6fh29lscs73dp3jlg` ist live. Chromium-Livecheck: COI true, WASM HTTP 200, Service Worker aktiv, synthetische Buchung nach Reload erhalten, Offline-Start PASS, 0 Seitenfehler.
 - Safari, QR-Einladung und iPhone-OCR sind weiterhin offen.
+
+## Übergabe 28.12.2026 – Duplikate entfernt
+
+- Start enthält keine doppelten Aktionen zu den Haupttabs. Die separate Erfassen-Taste aus dem Dashboard, doppelte Demo-Aktion und unerreichbarer Alt-Übersichtsblock sind entfernt.
+- Anleitung auf Erfassen → Prüfen → Bestätigen gekürzt; keine zusätzlichen Navigationslinks.
+- Prüfnachweis: Regression 1192/1192 PASS, Expo-Webexport PASS (837e72d6a66c07a3), tatsächliche Expo-PWA-Galerie 52 Screenshots / 0 Fehler.
+- APK v30 signiert und geprüft, `app.haushalt.planer.test2`, VersionCode 30. SHA-256 `5BD47B57097A35DBA6C986DD5403E29CB983039AF606CD1DC3DDB716478B1E28`. Installation/Update auf Gerät NOT_RUN.
+- QR-Einladung und Safari/iPhone bleiben offene technische Arbeit.
