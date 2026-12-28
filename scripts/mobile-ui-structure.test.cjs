@@ -426,6 +426,9 @@ test('planning scenarios and entries enforce finance scope', () => {
   assert.match(planning, /<Text style=\{styles\.note\}>Vorschau, keine Buchung\.<\/Text>/);
   assert.doesNotMatch(planning, /Übersichten zuerst: gespeicherte Pläne und Auswertungen bleiben sichtbar/);
   assert.match(planning, /Verfügbar nach Planungen:/);
+  assert.match(planning, /const \[planningToolsOpen, setPlanningToolsOpen\] = useState\(false\)/);
+  assert.match(planning, /accessibilityLabel=\{planningToolsOpen \? 'Planungsfunktionen schließen' : 'Planungsfunktionen anzeigen'\}/);
+  assert.match(planning, /planningToolsOpen && <>[\s\S]*Wiederkehrende Einnahmen/);
   assert.match(planning, /accessibilityLabel=\{planningDetailsOpen \? 'Planungsdetails ausblenden' : 'Planungsdetails anzeigen'\}/);
   assert.match(planning, /planningDetailsOpen && <>[\s\S]*Noch nicht gebuchte Monatsrücklagen:/);
   assert.match(planning, /listFutureScenarios\(householdId, financeScope, ownerUserKey\)/);
