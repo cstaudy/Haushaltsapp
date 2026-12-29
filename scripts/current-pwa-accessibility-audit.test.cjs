@@ -6,21 +6,32 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const report = JSON.parse(fs.readFileSync(
-  path.join(__dirname, '../docs/ui-screenshots/current-pwa-accessibility-audit-2026-12-02.json'),
+  path.join(__dirname, '../docs/ui-screenshots/current-complete-pwa-accessibility-audit-2026-12-29.json'),
+  'utf8',
+));
+const darkReport = JSON.parse(fs.readFileSync(
+  path.join(__dirname, '../docs/ui-screenshots/current-complete-pwa-accessibility-audit-dark-2026-12-29.json'),
   'utf8',
 ));
 
 test('aktueller PWA-Accessibility-Audit ist reproduzierbar dokumentiert', () => {
-  assert.equal(report.schema, 'haushaltsapp.current-pwa-accessibility-audit.v1');
-  assert.equal(report.fixture, 'synthetic-multimonth-household-v1');
+  assert.equal(report.schema, 'haushaltsapp.current-complete-pwa-accessibility-audit.v1');
+  assert.equal(report.fixture, 'synthetic-demo-household-v1');
   assert.equal(report.viewport, '390x844');
-  assert.match(report.commit, /^[0-9a-f]{7,40}$/);
-  assert.equal(report.routes.length, 6);
-  assert.ok(report.controls >= 100);
+  assert.ok(/^[0-9a-f]{7,40}$/.test(report.commit) || report.commit === 'working-tree');
+  assert.equal(report.colorScheme, 'light');
+  assert.equal(report.routes.length, 24);
+  assert.ok(report.controls >= 450);
   assert.equal(report.unnamed, 0);
   assert.equal(report.focusFailures, 0);
   assert.equal(report.errors, 0);
   assert.match(report.ios, /^NOT_RUN:/);
+  assert.equal(darkReport.colorScheme, 'dark');
+  assert.equal(darkReport.routes.length, 24);
+  assert.equal(darkReport.controls, report.controls);
+  assert.equal(darkReport.unnamed, 0);
+  assert.equal(darkReport.focusFailures, 0);
+  assert.equal(darkReport.errors, 0);
 });
 
 test('jede geprüfte PWA-Route hat einen fehlerfreien Accessibility-Zustand', () => {

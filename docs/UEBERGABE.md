@@ -1,5 +1,12 @@
 # Projektübergabe – immer aktuell halten
 
+## Arbeitsnachtrag 29.12.2026 – 24 Ansichten Hell/Dunkel und APK v43
+
+- Playwright-Accessibility-Audit auf **24 real erreichbaren Routen** in Hell- und Dunkelmodus bei 390×844 px. Je Lauf 469 Controls, keine unbenannten Namen, Fokusfehler oder Browserfehler. Die JSON-Berichte liegen bei `docs/ui-screenshots/current-complete-pwa-accessibility-audit[-dark]-2026-12-29.json`.
+- Alle **15** Expanded-Schalter in App, Startseite, Planung, Kategorien und LohnCheck geben ihren Webzustand explizit aus. Chromium- und WebKit-E2E PASS: OCR aus Foto/Scan-PDF, Buchungspersistenz, Händler-/Kategorie-Wiederverwendung und LohnCheck; keine externen Requests. Regression **1215/1215 PASS**, PWA-Build `79501032e6fd22f8`.
+- Signierte [Android-APK v43](<C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v43.apk>) verifiziert; Paket `app.haushalt.planer.test2`, VersionCode 43, RSA-3072/V2, APK-SHA-256 `9C56ACEF317E5FEC2F905B51921B0BD851364BBC033F2A530C5ECD1F50EC915E`.
+- Kein ADB-Gerät: nativer Screenreader-/Update-Datenerhalt-Test **NOT_RUN**; WebKit-Prüfung ist kein echter Safari-Gerätetest.
+
 ## Arbeitsnachtrag 29.12.2026 – alle erweiterten Schalter und APK v42
 
 - Sämtliche Expanded-Steuerelemente in App, Kategorienverwaltung und LohnCheck veröffentlichen `aria-expanded` und behalten native Accessibility-Zustände. Die Browserprüfung zählt/prüft alle 10 Deklarationen und bedient Menügruppe, Kategorie und Aktionsgruppe.

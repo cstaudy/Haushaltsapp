@@ -34,18 +34,23 @@ const dist = path.resolve(__dirname, '../mobile/dist');
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.wasm': 'application/wasm', '.gz': 'application/gzip', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml' };
 const browserOcrSource = fs.readFileSync(path.resolve(__dirname, '../mobile/src/receiptBrowserOcr.mjs'), 'utf8');
 function verifyExpandedWebAccessibilitySource() {
-  const files = ['../mobile/App.js', '../mobile/features/lohncheck/App.jsx'];
+  const files = [
+    '../mobile/App.js',
+    '../mobile/features/lohncheck/App.jsx',
+    '../mobile/src/HomeOverview.js',
+    '../mobile/src/PlanningPanel.js',
+  ];
   let count = 0;
   for (const relative of files) {
     const source = fs.readFileSync(path.resolve(__dirname, relative), 'utf8');
-    const toggles = source.match(/<Pressable\b[^>]*accessibilityState=\{\{expanded[^}]*\}\}[^>]*>/g) || [];
+    const toggles = source.match(/<Pressable\b[^>]*accessibilityState=\{\{\s*expanded[^}]*\}\}[^>]*>/g) || [];
     assert.ok(toggles.length > 0, `No expanded controls found in ${relative}`);
     for (const toggle of toggles) {
       count += 1;
       assert.match(toggle, /aria-expanded=/, `Expanded control does not expose aria-expanded in ${relative}: ${toggle}`);
     }
   }
-  assert.ok(count >= 10, `Expected all app and LohnCheck disclosure controls, found ${count}`);
+  assert.equal(count, 15, `Expected every expanded control in the actual app, found ${count}`);
   return count;
 }
 assert.doesNotMatch(browserOcrSource, /https?:\/\//, 'Browser OCR adapter must not use a remote worker, model or service');
@@ -189,6 +194,21 @@ async function inspectSyntheticWebKitPreferences(page, SQL) {
       const state = await page.evaluate(() => ({ body: document.body.innerText.slice(0, 1800), buttons: [...document.querySelectorAll('button,[role="tab"]')].map(button => button.innerText || button.getAttribute('aria-label')).filter(Boolean) }));
       throw new Error(`Synthetic private account missing after reload: ${JSON.stringify(state)}`);
     }
+    const homeSummaryToggle = page.getByRole('button', { name: 'Weitere Kennzahlen anzeigen' });
+    assert.equal(await homeSummaryToggle.getAttribute('aria-expanded'), 'false', 'home summary should start collapsed');
+    await homeSummaryToggle.click();
+    assert.equal(await page.getByRole('button', { name: 'Weitere Kennzahlen ausblenden' }).getAttribute('aria-expanded'), 'true', 'home summary should announce expanded state');
+    await page.getByRole('button', { name: 'Weitere Kennzahlen ausblenden' }).click();
+    await page.getByRole('tab', { name: 'Planung' }).click();
+    const planningToolsToggle = page.getByTestId('planning-tools-toggle');
+    assert.equal(await planningToolsToggle.getAttribute('aria-expanded'), 'false', 'planning tools should start collapsed');
+    await planningToolsToggle.click();
+    assert.equal(await planningToolsToggle.getAttribute('aria-expanded'), 'true', 'planning tools should announce expanded state');
+    const planningDetailsToggle = page.getByRole('button', { name: 'Planungsdetails anzeigen' });
+    assert.equal(await planningDetailsToggle.getAttribute('aria-expanded'), 'false', 'planning details should start collapsed');
+    await planningDetailsToggle.click();
+    assert.equal(await page.getByRole('button', { name: 'Planungsdetails ausblenden' }).getAttribute('aria-expanded'), 'true', 'planning details should announce expanded state');
+    await page.getByRole('tab', { name: 'Start' }).click();
     const persistedSyntheticHome = await page.locator('body').innerText();
     assert.match(persistedSyntheticHome, /1\.200,00/, 'synthetic private account did not survive a local database restart');
     try { await page.getByRole('tab', { name: 'Mehr' }).click({ timeout: 10000 }); }
@@ -476,7 +496,7 @@ async function inspectSyntheticWebKitPreferences(page, SQL) {
     assert.equal(errors.length, 0, `Browser runtime errors: ${errors.join('; ')}`);
     assert.deepEqual(externalRequests, [], 'Browser OCR attempted to contact an external service');
     const browserHeapBytes = await page.evaluate(() => performance.memory?.usedJSHeapSize ?? null);
-    console.log(JSON.stringify({ result: 'PASS', browser: browserName, expandedAccessibilityControls, syntheticScopePersistenceAcrossReload: true, syntheticReceiptImage: true, storedReceiptPreviewDecoded: receiptPreview, syntheticTextPdfLocalExtraction: true, syntheticScannedPdfLocalOcr: true, recognizedProposalVisible: true, editableFieldsPrefilled: true, repeatMerchantCategorySuggestion: true, categoryParentChildCreateArchiveRestore: true, ocrElapsedMs, browserHeapBytes, transientBlobRequests, externalRequests, errors }, null, 2));
+    console.log(JSON.stringify({ result: 'PASS', browser: browserName, expandedAccessibilityControls, homeAndPlanningDisclosureStates: true, syntheticScopePersistenceAcrossReload: true, syntheticReceiptImage: true, storedReceiptPreviewDecoded: receiptPreview, syntheticTextPdfLocalExtraction: true, syntheticScannedPdfLocalOcr: true, recognizedProposalVisible: true, editableFieldsPrefilled: true, repeatMerchantCategorySuggestion: true, categoryParentChildCreateArchiveRestore: true, ocrElapsedMs, browserHeapBytes, transientBlobRequests, externalRequests, errors }, null, 2));
   } finally {
     await browser.close();
     await new Promise(resolve => server.close(resolve));

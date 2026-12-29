@@ -78,9 +78,7 @@ async function clearBrowserState(page) {
 async function seedSyntheticFixture(page) {
   await page.getByRole('tab', { name: 'Start' }).click();
   await page.getByText('Beispielhaushalt öffnen', { exact: true }).click();
-  await page.waitForTimeout(900);
-  await page.getByRole('tab', { name: 'Start' }).click();
-  await page.getByText('Synthetik · Mehrmonats-Haushalt', { exact: true }).waitFor({ state: 'visible', timeout: 30000 });
+  await page.getByText('Anna · Privatkonto', { exact: true }).waitFor({ state: 'visible', timeout: 30000 });
 }
 
 const completeRoutes = [
@@ -89,24 +87,25 @@ const completeRoutes = [
   {id: 'capture', kind: 'tab', label: 'Erfassen'},
   {id: 'planning', kind: 'tab', label: 'Planung'},
   {id: 'more', kind: 'tab', label: 'Mehr'},
-  {id: 'shared', kind: 'menu', label: 'Gemeinsamer Haushalt'},
-  {id: 'journal', kind: 'menu', label: 'Buchungsjournal'},
-  {id: 'entry', kind: 'menu', label: 'Buchung erfassen'},
-  {id: 'budgets', kind: 'menu', label: 'Budgets verwalten'},
-  {id: 'savings', kind: 'menu', label: 'Sparen & Rücklagen'},
-  {id: 'shopping', kind: 'menu', label: 'Einkaufsliste'},
-  {id: 'pets', kind: 'menu', label: 'Haustierplanung'},
-  {id: 'subscriptions', kind: 'menu', label: 'Abonnements'},
-  {id: 'jointplan', kind: 'menu', label: 'Lokaler Planungsentwurf'},
-  {id: 'modules', kind: 'menu', label: 'Meine Finanzbereiche'},
-  {id: 'categories', kind: 'menu', label: 'Meine Kategorien'},
-  {id: 'documents', kind: 'menu', label: 'Dokumente & Fotos'},
-  {id: 'loans', kind: 'menu', label: 'Kredite'},
-  {id: 'setup', kind: 'menu', label: 'Einrichtung'},
-  {id: 'settings', kind: 'menu', label: 'Darstellung'},
-  {id: 'vehicles', kind: 'extra', label: 'Fahrzeugplanung öffnen'},
-  {id: 'family', kind: 'extra', label: 'Familienkostenplanung öffnen'},
-  {id: 'home-modules', kind: 'home-modules', label: 'Startseite anpassen'},
+  {id: 'shared', kind: 'direct', parentTab: 'Finanzen', label: 'Haushalt verwalten'},
+  {id: 'journal', kind: 'group', parentTab: 'Finanzen', group: 'Buchungen & Auswertungen', label: 'Buchungsjournal'},
+  {id: 'analysis', kind: 'group', parentTab: 'Finanzen', group: 'Buchungen & Auswertungen', label: 'Ausgabenanalyse'},
+  {id: 'accounts', kind: 'group', parentTab: 'Finanzen', group: 'Konten verwalten', label: 'Konten'},
+  {id: 'setup', kind: 'group', parentTab: 'Finanzen', group: 'Konten verwalten', label: 'Finanzen einrichten'},
+  {id: 'guide', kind: 'direct', parentTab: 'Mehr', label: 'Kurzanleitung öffnen'},
+  {id: 'lohncheck', kind: 'group', parentTab: 'Mehr', group: 'Organisation', label: 'LohnCheck'},
+  {id: 'documents', kind: 'group', parentTab: 'Mehr', group: 'Organisation', label: 'Belegarchiv'},
+  {id: 'categories', kind: 'group', parentTab: 'Mehr', group: 'Kategorien & Ansicht', label: 'Kategorien'},
+  {id: 'modules', kind: 'group', parentTab: 'Mehr', group: 'Kategorien & Ansicht', label: 'Startseite'},
+  {id: 'settings', kind: 'group', parentTab: 'Mehr', group: 'Kategorien & Ansicht', label: 'Darstellung'},
+  {id: 'budgets', kind: 'group', parentTab: 'Planung', group: 'Budget & Rücklagen', label: 'Budgets'},
+  {id: 'fixed', kind: 'group', parentTab: 'Planung', group: 'Budget & Rücklagen', label: 'Fixkosten & Abos'},
+  {id: 'loans', kind: 'group', parentTab: 'Planung', group: 'Budget & Rücklagen', label: 'Kredite'},
+  {id: 'savings', kind: 'group', parentTab: 'Planung', group: 'Budget & Rücklagen', label: 'Sparziele'},
+  {id: 'shopping', kind: 'group', parentTab: 'Planung', group: 'Alltag planen', label: 'Einkaufsliste'},
+  {id: 'jointplan', kind: 'group', parentTab: 'Planung', group: 'Alltag planen', label: 'Gemeinsamer Plan'},
+  {id: 'vehicles', kind: 'group', parentTab: 'Planung', group: 'Alltag planen', label: 'Fahrzeuge'},
+  {id: 'family', kind: 'group', parentTab: 'Planung', group: 'Alltag planen', label: 'Familie'},
 ];
 
 async function clickTab(page, label) {
@@ -121,24 +120,24 @@ async function clickMenu(page, label) {
 
 async function openCompleteRoute(page, route) {
   if (route.kind === 'tab') return clickTab(page, route.label);
-  if (route.kind === 'menu' || route.kind === 'extra') {
-    await clickTab(page, 'Mehr');
-    return clickMenu(page, route.label);
+  if (route.kind === 'direct') {
+    await clickTab(page, route.parentTab);
+    await page.getByRole('button', {name: route.label}).first().click();
+    await page.waitForTimeout(500);
+    return;
   }
-  if (route.kind === 'home-modules') {
-    await clickTab(page, 'Start');
+  if (route.kind === 'group') {
+    await clickTab(page, route.parentTab);
+    await clickMenu(page, route.group);
     return clickMenu(page, route.label);
   }
   throw new Error(`Unbekannter Accessibility-Routenweg: ${route.kind}`);
 }
 
 async function returnToMore(page, route) {
-  if (route.kind === 'tab' || !['modules', 'home-modules'].includes(route.id)) {
-    await clickTab(page, 'Mehr');
-    return;
-  }
-  await page.getByRole('button', {name: '‹ Zurück zu Mehr', exact: true}).click();
-  await page.waitForTimeout(300);
+  if (route.kind === 'tab') return;
+  await page.reload({waitUntil: 'domcontentloaded'});
+  await page.getByRole('tab', {name: 'Mehr'}).waitFor({state: 'visible', timeout: 30000});
 }
 
 async function auditRoute(page, label, openSettings = false) {
@@ -202,12 +201,13 @@ async function main() {
     executablePath: edge,
     headless: true,
     locale: 'de-DE',
-    colorScheme: 'light',
+    colorScheme: process.env.PWA_A11Y_COLOR_SCHEME === 'dark' ? 'dark' : 'light',
     viewport: { width: 390, height: 844 },
     serviceWorkers: 'block',
   });
   const page = await context.newPage();
   const errors = [];
+  page.on('dialog', dialog => dialog.accept());
   page.on('pageerror', error => errors.push(String(error.message || error)));
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
   try {
@@ -246,7 +246,8 @@ async function main() {
       schema: complete ? 'haushaltsapp.current-complete-pwa-accessibility-audit.v1' : 'haushaltsapp.current-pwa-accessibility-audit.v1',
       generatedAt: new Date().toISOString(),
       commit: process.env.GIT_COMMIT || 'working-tree',
-      fixture: 'synthetic-multimonth-household-v1',
+      fixture: 'synthetic-demo-household-v1',
+      colorScheme: process.env.PWA_A11Y_COLOR_SCHEME === 'dark' ? 'dark' : 'light',
       viewport: '390x844',
       routes: results,
       controls: results.reduce((sum, result) => sum + result.controls, 0),
@@ -255,10 +256,12 @@ async function main() {
       focusFailures: focusFailures.length,
       errors: errors.length,
       ios: 'NOT_RUN: Xcode/Apple device unavailable on Windows',
-      coverage: complete ? '23 reachable routes from current product gallery' : 'six primary routes',
+      coverage: complete ? `${results.length} reachable routes from current product gallery` : 'six primary routes',
     };
     const reportDate = process.env.PWA_A11Y_REPORT_DATE || (complete ? '2026-12-03' : '2026-12-02');
-    const reportName = complete ? `current-complete-pwa-accessibility-audit-${reportDate}.json` : `current-pwa-accessibility-audit-${reportDate}.json`;
+    const reportName = complete
+      ? `current-complete-pwa-accessibility-audit${report.colorScheme === 'dark' ? '-dark' : ''}-${reportDate}.json`
+      : `current-pwa-accessibility-audit-${reportDate}.json`;
     const reportPath = path.join(root, 'docs', 'ui-screenshots', reportName);
     fs.writeFileSync(reportPath, `${JSON.stringify(report, null, 2)}\n`, 'utf8');
     console.log(JSON.stringify(report, null, 2));

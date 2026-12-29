@@ -116,7 +116,7 @@ export default function PlanningPanel({ householdId, financeScope = 'private', o
     <View style={styles.info}>
       <Text style={styles.headingSmall}>Monatsplanung</Text>
       <Text style={styles.strong}>Nach Planungen verfügbar: {euro(planActual.availableCents)}</Text>
-      <Pressable testID="planning-tools-toggle" accessibilityLabel={planningToolsOpen ? 'Planungsfunktionen schließen' : 'Planungsfunktionen anzeigen'} accessibilityState={{ expanded: planningToolsOpen }} style={styles.secondary} onPress={() => setPlanningToolsOpen(value => !value)}>
+      <Pressable testID="planning-tools-toggle" accessibilityLabel={planningToolsOpen ? 'Planungsfunktionen schließen' : 'Planungsfunktionen anzeigen'} accessibilityState={{ expanded: planningToolsOpen }} aria-expanded={planningToolsOpen} style={styles.secondary} onPress={() => setPlanningToolsOpen(value => !value)}>
         <Text>{planningToolsOpen ? 'Planungsfunktionen schließen' : 'Weitere Planungsfunktionen anzeigen'}</Text>
       </Pressable>
     </View>
@@ -126,7 +126,7 @@ export default function PlanningPanel({ householdId, financeScope = 'private', o
     <View style={styles.info}>
       <Text style={styles.headingSmall}>Ist und Plan getrennt</Text>
       <Text style={styles.strong}>Verfügbar nach Planungen: {euro(planActual.availableCents)}</Text>
-      <Pressable accessibilityLabel={planningDetailsOpen ? 'Planungsdetails ausblenden' : 'Planungsdetails anzeigen'} accessibilityState={{ expanded: planningDetailsOpen }} style={styles.secondary} onPress={() => setPlanningDetailsOpen(value => !value)}>
+      <Pressable accessibilityLabel={planningDetailsOpen ? 'Planungsdetails ausblenden' : 'Planungsdetails anzeigen'} accessibilityState={{ expanded: planningDetailsOpen }} aria-expanded={planningDetailsOpen} style={styles.secondary} onPress={() => setPlanningDetailsOpen(value => !value)}>
         <Text>{planningDetailsOpen ? 'Details ausblenden' : 'Details anzeigen'}</Text>
       </Pressable>
       {planningDetailsOpen && <>

@@ -1,5 +1,12 @@
 # Abnahmematrix der sieben Entwicklungsphasen
 
+## Arbeitsnachtrag 29.12.2026 – vollständige UI-Accessibility und v43
+
+- UX/Web: 24 aktuelle Routen je im Hell- und Dunkelmodus bei 390×844 px geprüft. Je Modus 469 sichtbare Controls; 0 unbenannte, 0 Fokusfehler, 0 Browserfehler. Vollberichte `current-complete-pwa-accessibility-audit-2026-12-29.json` und `current-complete-pwa-accessibility-audit-dark-2026-12-29.json`.
+- 15 Disclosure-Steuerelemente setzen `aria-expanded`; WebKit und Chromium bestehen vollständige synthetische Haushalts-/LohnCheck-E2E einschließlich Bild-/Scan-PDF-OCR, Persistenz, Händler-/Kategorievorschlag. **1215/1215 PASS**, Webexport `79501032e6fd22f8`.
+- APK v43 (VersionCode 43, Paket `app.haushalt.planer.test2`, RSA-3072/V2) signaturverifiziert. SHA-256 `9C56ACEF317E5FEC2F905B51921B0BD851364BBC033F2A530C5ECD1F50EC915E`.
+- Reale Android-/TalkBack-, Update-Datenerhalt- und iPhone-Safari-Abnahme weiterhin **NOT_RUN**.
+
 ## Arbeitsnachtrag 29.12.2026 – Expanded-Accessibility und APK v42
 
 - Programm/UX: App- und LohnCheck-Aufklappschalter liefern `aria-expanded`; statischer Browserguard prüft alle 10 Deklarationen. WebKit und Chromium bestehen den vollständigen synthetischen Haushalts-/LohnCheck-Ablauf inklusive Bild-/PDF-OCR und Kategorien; 759/981 ms OCR, null externe Requests/Fehler.

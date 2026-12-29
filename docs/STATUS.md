@@ -1,5 +1,12 @@
 # Projektstatus – Haushaltsapp
 
+## Arbeitsnachtrag 29.12.2026 – komplette Ansichtenprüfung und Release v43
+
+- Das vollständige PWA-Accessibility-Audit wurde auf **24 tatsächlich erreichbaren Ansichten**, jeweils bei 390×844 px im Hell- und Dunkelmodus, durchgeführt. Beide Läufe prüften **469 sichtbare Bedienelemente**: 0 unbenannte Elemente, 0 Fokusfehler, 0 Browserfehler. Reports: `docs/ui-screenshots/current-complete-pwa-accessibility-audit-2026-12-29.json` und `current-complete-pwa-accessibility-audit-dark-2026-12-29.json`.
+- **15** Aufklapp-Steuerelemente in Hauptnavigation, Startseite, Planung, Kategorien und LohnCheck setzen `aria-expanded` explizit und behalten native Accessibility-Zustände. Vollständige Browser-E2E in WebKit und Chromium bestehen; Belegbild-/Scan-PDF-OCR, Wiederverwendung des Händler-/Kategoriesuggestions, Kategorien, Planung und LohnCheck ohne externe Anfragen oder Browserfehler. OCR 760 ms WebKit / 996 ms Chromium.
+- Gesamtregression **1215/1215 PASS** unter Node 24.19.0; Expo-PWA-Export PASS (`79501032e6fd22f8`). Signierte APK v43 verifiziert: Paket `app.haushalt.planer.test2`, VersionCode `43`, VersionName `0.1.0-newtest.43`, RSA-3072/V2; Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`; APK-SHA-256 `9C56ACEF317E5FEC2F905B51921B0BD851364BBC033F2A530C5ECD1F50EC915E`. Datei `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v43.apk`.
+- Kein Android-Gerät angeschlossen; native Screenreader- und Upgrade-/Datenerhalt-Abnahme bleibt **NOT_RUN**. Die beiden Browsermodi ersetzen keine echte iPhone-Safari-Prüfung.
+
 ## Arbeitsnachtrag 29.12.2026 – Aufklappzustände in Web und Release v42
 
 - Alle gefundenen Aufklappschalter in Hauptapp, Kategorienverwaltung und LohnCheck spiegeln den offenen Zustand jetzt zusätzlich explizit mit `aria-expanded`; native `accessibilityState`-Angaben bleiben erhalten.
