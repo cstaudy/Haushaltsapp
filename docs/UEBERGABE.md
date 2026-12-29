@@ -5,7 +5,7 @@
 - Gehalt und KV sind direkt in der echten LohnCheck-App progressiv gruppiert; gespeicherte Prognosevergleiche erscheinen nur im Archiv. Barrierefreier Disclosure-Zustand wird über `accessibilityState.expanded` ausgegeben.
 - Zieltests 2/2, Gesamtregression 1215/1215, Expo-Abhängigkeitsprüfung und Webexport bestanden. Webexport Build-ID `a8ec68c686dd8282`.
 - Signierte APK v40 liegt unter `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v40.apk`; Paket `app.haushalt.planer.test2`; RSA-3072/V2; SHA-256 `24AC14AB0F31FEE284010B0E55248512DFB52F1AAEFC163CF3F46E01526BD60E`.
-- Repo-weiter Gitleaks-Scan 8.30.1 **PASS**, keine Treffer. Reale Android-/iPhone-Geräteansicht, TalkBack, 100-Bild-OCR-Qualitätsmessung, Update-Datenerhalt und Live-Renderprüfung dieses neuen Commits sind **NOT_RUN**. PR #93 darf wegen zuletzt fehlerhafter GitHub-Actions-Gates nicht als gemergt oder veröffentlicht gelten.
+- Repo-weiter Gitleaks-Scan 8.30.1 **PASS**, keine Treffer; vollständiges npm audit **PASS**, 0 Schwachstellen. Der bestehende 100-Bild-PWA-OCR-Bericht bleibt gültig: Händler 100/100, Datum 100/100, Endbetrag 95/100, fünf unsichere Beträge leer, null falsche Vorausfüllungen. Native Android-/iPhone-Kamera, TalkBack, APK-Update-Datenerhalt bleiben **NOT_RUN**. Render für c8690cb2 ist live und der Smoke-Test besteht. PR #93 ist wegen fehlgeschlagener, nicht diagnostizierbarer GitHub-Actions-Gates nicht gemergt.
 
 ## Arbeitsnachtrag 28.12.2026 – LohnCheck vollständig sichern
 
