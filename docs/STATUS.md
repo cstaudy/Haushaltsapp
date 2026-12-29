@@ -1,5 +1,13 @@
 # Projektstatus – Haushaltsapp
 
+## Arbeitsnachtrag 29.12.2026 – LohnCheck-Disclosure und APK v41
+
+- Ein echter Web-Accessibility-Fehler wurde im Chromium-Lauf gefunden: React Native Web veröffentlichte `accessibilityState.expanded` nicht als `aria-expanded`. `Disclosure` setzt diesen Webzustand jetzt explizit und gibt einen passenden dynamischen accessibility hint aus.
+- Die praktische Chromium-Prüfung bediente Gehalt und Kollektivvertrag bei 320×640 px im Dunkelmodus. Gruppen beginnen geschlossen, werden korrekt als geöffnet angekündigt und zeigen ihren Inhalt erst nach Auswahl; bei 320 px tritt kein horizontaler Überlauf auf. Der Netto-Modellbereich bleibt standardmäßig geschlossen. Danach lief der vorhandene OCR-/PDF-/Persistenz-E2E weiter erfolgreich: lokale Scan-PDF-OCR 1.114 ms, keine externen Requests oder Browserfehler.
+- Gesamtregression **1215/1215 PASS** unter Node 24.19.0; Expo-Abhängigkeitsprüfung PASS; Expo-Webexport PASS (Build-ID `d0a1b238acc4dea4`). Vollständiges npm audit: **0 vulnerabilities**. Repo-weiter Gitleaks-8.30.1-Scan zuletzt **PASS**, keine Treffer.
+- Signierte Android-Test-APK v41 verifiziert: Paket `app.haushalt.planer.test2`, VersionCode `41`, VersionName `0.1.0-newtest.41`, RSA-3072/V2; Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`; APK-SHA-256 `2B0922F77B992F5277EF7A022CFA61D219E542BAF0C47A88E40F00A51BDE081B`. Datei `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v41.apk`.
+- Der 100-Beleg-Bildbenchmark bleibt gültig: Händler 100/100, Datum 100/100, Endbetrag 95/100, fünf unsichere Beträge leer und keine falschen Vorausfüllungen. Native Android-/TalkBack-, echtes iPhone-/Safari-, Kamera- und APK-Update-Datenerhalt bleiben **NOT_RUN**. GitHub-Actions-Gates sind nicht bestanden/nicht diagnostizierbar; kein Merge daraus abgeleitet.
+
 ## Arbeitsnachtrag 29.12.2026 – LohnCheck-Navigation kompakt
 
 - Gehaltsprofile bleiben direkt sichtbar; Gehaltsprognosen/-verlauf sowie das unverbindliche Netto-Modell sind in zugänglichen einklappbaren Gruppen. Der gespeicherte Prognosevergleich wird nur noch im Archiv verwaltet.

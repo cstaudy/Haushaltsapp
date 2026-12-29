@@ -1,5 +1,12 @@
 # Projektübergabe – immer aktuell halten
 
+## Arbeitsnachtrag 29.12.2026 – Disclosure-Zustand und APK v41
+
+- Der LohnCheck-Disclosure-Button veröffentlicht `aria-expanded` im Web jetzt ausdrücklich und nennt den aktuellen Öffnen-/Schließen-Zweck dynamisch. Praktisch geprüft bei 320×640 px im Dunkelmodus: Gehaltsprognosen und Zusatzprüfungen sind zunächst geschlossen, öffnen korrekt und verursachen keinen horizontalen Überlauf.
+- Gesamtregression **1215/1215 PASS**, Expo-Abhängigkeitsprüfung und Webexport PASS (Build-ID `d0a1b238acc4dea4`). Browser-E2E für Beleg-/Scan-PDF-OCR, Persistenz und Offlinepfad PASS; lokale Scan-PDF-OCR 1.114 ms; keine externen Requests oder Browserfehler. Vollständiges npm audit: 0 Schwachstellen.
+- Signierte APK v41 liegt unter `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v41.apk`. Paket `app.haushalt.planer.test2`, VersionCode 41, RSA-3072/V2; APK-SHA-256 `2B0922F77B992F5277EF7A022CFA61D219E542BAF0C47A88E40F00A51BDE081B`, Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`.
+- Native Android/TalkBack, iPhone/Safari/Kamera sowie APK-Update mit Inhaltsvergleich sind **NOT_RUN**. Der gültige 100-Bild-OCR-Bericht bleibt 100/100 Händler, 100/100 Datum, 95/100 exakter Betrag, fünf sichere Leerwerte, null falsche Vorschläge. GitHub-Actions-Gates bleiben offen; kein Merge behauptet.
+
 ## Arbeitsnachtrag 29.12.2026 – LohnCheck-Navigation kompakt
 
 - Gehalt und KV sind direkt in der echten LohnCheck-App progressiv gruppiert; gespeicherte Prognosevergleiche erscheinen nur im Archiv. Barrierefreier Disclosure-Zustand wird über `accessibilityState.expanded` ausgegeben.
