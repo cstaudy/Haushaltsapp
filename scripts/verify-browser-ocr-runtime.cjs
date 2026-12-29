@@ -33,6 +33,21 @@ async function enterLohnPassphrase(page, passphrase) {
 const dist = path.resolve(__dirname, '../mobile/dist');
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.wasm': 'application/wasm', '.gz': 'application/gzip', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml' };
 const browserOcrSource = fs.readFileSync(path.resolve(__dirname, '../mobile/src/receiptBrowserOcr.mjs'), 'utf8');
+function verifyExpandedWebAccessibilitySource() {
+  const files = ['../mobile/App.js', '../mobile/features/lohncheck/App.jsx'];
+  let count = 0;
+  for (const relative of files) {
+    const source = fs.readFileSync(path.resolve(__dirname, relative), 'utf8');
+    const toggles = source.match(/<Pressable\b[^>]*accessibilityState=\{\{expanded[^}]*\}\}[^>]*>/g) || [];
+    assert.ok(toggles.length > 0, `No expanded controls found in ${relative}`);
+    for (const toggle of toggles) {
+      count += 1;
+      assert.match(toggle, /aria-expanded=/, `Expanded control does not expose aria-expanded in ${relative}: ${toggle}`);
+    }
+  }
+  assert.ok(count >= 10, `Expected all app and LohnCheck disclosure controls, found ${count}`);
+  return count;
+}
 assert.doesNotMatch(browserOcrSource, /https?:\/\//, 'Browser OCR adapter must not use a remote worker, model or service');
 
 function syntheticPdf(text = '') {
@@ -129,6 +144,7 @@ async function inspectSyntheticWebKitPreferences(page, SQL) {
 }
 
 (async () => {
+  const expandedAccessibilityControls = verifyExpandedWebAccessibilitySource();
   const SQL = await initSqlJs();
   assert.ok(fs.existsSync(path.join(dist, 'index.html')), 'Run `npm --prefix mobile run pwa:build` first');
   const server = http.createServer((request, response) => {
@@ -427,7 +443,10 @@ async function inspectSyntheticWebKitPreferences(page, SQL) {
     assert.match(scannedText, /24,90/);
     assert.match(scannedText, /Gescannte PDF/);
     await page.getByRole('tab', { name: 'Mehr' }).click();
-    await page.getByRole('button', { name: 'Kategorien & Ansicht' }).click();
+    const categoriesMenuGroup = page.getByRole('button', { name: 'Kategorien & Ansicht' });
+    assert.equal(await categoriesMenuGroup.getAttribute('aria-expanded'), 'false');
+    await categoriesMenuGroup.click();
+    assert.equal(await categoriesMenuGroup.getAttribute('aria-expanded'), 'true');
     await page.getByRole('button', { name: 'Kategorien', exact: true }).click();
     await page.getByRole('heading', { name: 'Kategorien', exact: true }).waitFor({ timeout: 10000 });
     const categoryName = page.getByLabel('Name der neuen Kategorie');
@@ -437,8 +456,15 @@ async function inspectSyntheticWebKitPreferences(page, SQL) {
     await page.getByRole('button', { name: 'SYNTHETIC_PARENT', exact: true }).click();
     await categoryName.fill('SYNTHETIC_CHILD');
     await page.getByRole('button', { name: 'Kategorie hinzufügen' }).click();
-    await page.getByRole('button', { name: 'Aufklappen: SYNTHETIC_PARENT' }).click();
-    await page.getByRole('button', { name: 'Aktionen: SYNTHETIC_CHILD' }).click();
+    const parentToggle = page.getByRole('button', { name: 'Aufklappen: SYNTHETIC_PARENT' });
+    assert.equal(await parentToggle.getAttribute('aria-expanded'), 'false');
+    await parentToggle.click();
+    const expandedParentToggle = page.getByRole('button', { name: 'Zuklappen: SYNTHETIC_PARENT' });
+    assert.equal(await expandedParentToggle.getAttribute('aria-expanded'), 'true');
+    const childActionsToggle = page.getByRole('button', { name: 'Aktionen: SYNTHETIC_CHILD' });
+    assert.equal(await childActionsToggle.getAttribute('aria-expanded'), 'false');
+    await childActionsToggle.click();
+    assert.equal(await childActionsToggle.getAttribute('aria-expanded'), 'true');
     await page.getByRole('button', { name: 'Archivieren: SYNTHETIC_CHILD' }).waitFor({ timeout: 10000 });
     await page.getByRole('button', { name: 'Archivieren: SYNTHETIC_CHILD' }).click();
     await page.getByRole('button', { name: 'Reaktivieren: SYNTHETIC_CHILD' }).waitFor({ timeout: 10000 });
@@ -450,7 +476,7 @@ async function inspectSyntheticWebKitPreferences(page, SQL) {
     assert.equal(errors.length, 0, `Browser runtime errors: ${errors.join('; ')}`);
     assert.deepEqual(externalRequests, [], 'Browser OCR attempted to contact an external service');
     const browserHeapBytes = await page.evaluate(() => performance.memory?.usedJSHeapSize ?? null);
-    console.log(JSON.stringify({ result: 'PASS', browser: browserName, syntheticScopePersistenceAcrossReload: true, syntheticReceiptImage: true, storedReceiptPreviewDecoded: receiptPreview, syntheticTextPdfLocalExtraction: true, syntheticScannedPdfLocalOcr: true, recognizedProposalVisible: true, editableFieldsPrefilled: true, repeatMerchantCategorySuggestion: true, categoryParentChildCreateArchiveRestore: true, ocrElapsedMs, browserHeapBytes, transientBlobRequests, externalRequests, errors }, null, 2));
+    console.log(JSON.stringify({ result: 'PASS', browser: browserName, expandedAccessibilityControls, syntheticScopePersistenceAcrossReload: true, syntheticReceiptImage: true, storedReceiptPreviewDecoded: receiptPreview, syntheticTextPdfLocalExtraction: true, syntheticScannedPdfLocalOcr: true, recognizedProposalVisible: true, editableFieldsPrefilled: true, repeatMerchantCategorySuggestion: true, categoryParentChildCreateArchiveRestore: true, ocrElapsedMs, browserHeapBytes, transientBlobRequests, externalRequests, errors }, null, 2));
   } finally {
     await browser.close();
     await new Promise(resolve => server.close(resolve));

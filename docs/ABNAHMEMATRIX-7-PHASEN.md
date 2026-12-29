@@ -1,5 +1,11 @@
 # Abnahmematrix der sieben Entwicklungsphasen
 
+## Arbeitsnachtrag 29.12.2026 – Expanded-Accessibility und APK v42
+
+- Programm/UX: App- und LohnCheck-Aufklappschalter liefern `aria-expanded`; statischer Browserguard prüft alle 10 Deklarationen. WebKit und Chromium bestehen den vollständigen synthetischen Haushalts-/LohnCheck-Ablauf inklusive Bild-/PDF-OCR und Kategorien; 759/981 ms OCR, null externe Requests/Fehler.
+- Qualität: **1215/1215 PASS**, PWA-Export `573345414b210825` PASS. Android-Testrelease v42 (Paket `app.haushalt.planer.test2`, VersionCode 42, RSA-3072/V2) signaturverifiziert; APK SHA-256 `365E2EE70C503EA875220FCDDC5B9F5B4012AC03E3B3DD8F886E9726F9DD61E9`.
+- Android-Gerät fehlt; reale native Accessibility- und Update-/Datenerhalt-Abnahme bleibt **NOT_RUN**. Browser-WebKit ersetzt keine physische Safari-Prüfung.
+
 ## Arbeitsnachtrag 29.12.2026 – LohnCheck-Zustandsansage und Release v41
 
 - UX/Web: Disclosure-Buttons setzen explizit `aria-expanded` und erhalten einen dynamischen Hinweis. Chromium-Prüfung bei 320×640 px/Dunkelmodus bestätigte geschlossen/geöffnet-Zustand in Gehalt und KV, verzögertes Anzeigen der erweiterten Inhalte sowie keinen horizontalen Überlauf.
