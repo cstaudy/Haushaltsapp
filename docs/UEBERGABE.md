@@ -6,6 +6,7 @@
 - Gesamtregression **1215/1215 PASS**; vollständige WebKit- und Chromium-PWA-Abläufe PASS, einschließlich OCR von synthetischem Belegbild und gescannter PDF, Kategorien, LohnCheck, Persistenz und ohne externe Requests/Browserfehler. OCR 759 ms WebKit / 981 ms Chromium. PWA-Build `573345414b210825`.
 - Signierte [Android-APK v42](<C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v42.apk>) unabhängig verifiziert: `app.haushalt.planer.test2`, VersionCode 42, RSA-3072/V2, APK-SHA-256 `365E2EE70C503EA875220FCDDC5B9F5B4012AC03E3B3DD8F886E9726F9DD61E9`; Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`.
 - Kein Android-Gerät angeschlossen; native Screenreader- und APK-Update-/Datenerhalt **NOT_RUN**. WebKit ist kein echtes iPhone-Safari-Gerät.
+- Commit `80ff45ae` ist regulär gepusht und Render-Deploy `dep-dcq08f6c6qcc73epjfhg` live; Live-Smoke-Test für Worker, WASM, persistente synthetische Buchung und Offline-Start PASS. Neue GitHub-Läufe `52592359740` und `52592359707` sind FAIL; Jobs liefern keine Schritte und keine Logs. Merge bleibt aus.
 
 ## Arbeitsnachtrag 29.12.2026 – Disclosure-Zustand und APK v41
 

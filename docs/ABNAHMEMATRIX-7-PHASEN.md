@@ -5,6 +5,7 @@
 - Programm/UX: App- und LohnCheck-Aufklappschalter liefern `aria-expanded`; statischer Browserguard prüft alle 10 Deklarationen. WebKit und Chromium bestehen den vollständigen synthetischen Haushalts-/LohnCheck-Ablauf inklusive Bild-/PDF-OCR und Kategorien; 759/981 ms OCR, null externe Requests/Fehler.
 - Qualität: **1215/1215 PASS**, PWA-Export `573345414b210825` PASS. Android-Testrelease v42 (Paket `app.haushalt.planer.test2`, VersionCode 42, RSA-3072/V2) signaturverifiziert; APK SHA-256 `365E2EE70C503EA875220FCDDC5B9F5B4012AC03E3B3DD8F886E9726F9DD61E9`.
 - Android-Gerät fehlt; reale native Accessibility- und Update-/Datenerhalt-Abnahme bleibt **NOT_RUN**. Browser-WebKit ersetzt keine physische Safari-Prüfung.
+- Push-Commit `80ff45ae` und Render-Deploy `dep-dcq08f6c6qcc73epjfhg`: live; Live-Smoke-Test PASS. GitHub-Läufe `52592359740` und `52592359707` FAIL ohne verfügbare Jobschritte/-logs; kein Merge.
 
 ## Arbeitsnachtrag 29.12.2026 – LohnCheck-Zustandsansage und Release v41
 

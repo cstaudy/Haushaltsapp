@@ -6,6 +6,7 @@
 - Vollständige Browserabläufe auf dem aktuellen Expo-Export bestehen in Playwright WebKit und Chromium. Der Test prüft statisch alle **10** Expanded-Steuerelemente und praktisch Mehr-Menügruppe, Kategorie-Hierarchie und Aktionen; Belegbild-/Scan-PDF-OCR, persistente Buchung, Kategorien und LohnCheck bleiben PASS. OCR: WebKit **759 ms**, Chromium **981 ms**; keine externen Requests oder Browserfehler. Das ist keine echte Safari- oder Android-Geräteabnahme.
 - Gesamtregression **1215/1215 PASS** unter Node 24.19.0; Expo-Webexport PASS (PWA-Build `573345414b210825`). Signierte Android-APK v42 unabhängig verifiziert: Paket `app.haushalt.planer.test2`, VersionCode `42`, VersionName `0.1.0-newtest.42`, RSA-3072/V2; Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`; APK-SHA-256 `365E2EE70C503EA875220FCDDC5B9F5B4012AC03E3B3DD8F886E9726F9DD61E9`. Datei `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v42.apk`.
 - `adb devices` meldet kein angeschlossenes Gerät; native Screenreader- und Update-/Datenerhalt-Abnahme bleibt **NOT_RUN**.
+- Commit `80ff45ae` ist gepusht; Render-Deployment `dep-dcq08f6c6qcc73epjfhg` ist live. Live-Smoke-Test: Service Worker aktiviert, WASM 200, Buchung persistent, Offline-Start und keine Seitenfehler. GitHub-Läufe `52592359740`/`52592359707` sind FAIL; Jobs liefern keine Schritt-/Logdetails. Kein Merge behauptet.
 
 ## Arbeitsnachtrag 29.12.2026 – LohnCheck-Disclosure und APK v41
 
