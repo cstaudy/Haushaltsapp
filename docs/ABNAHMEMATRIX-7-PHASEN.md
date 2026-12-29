@@ -1,5 +1,13 @@
 # Abnahmematrix der sieben Entwicklungsphasen
 
+## Arbeitsnachtrag 29.12.2026 – Liveprüfung und Abschluss des Accessibility-Pakets
+
+- Commit `bcc2d2b24d9283436dd2c8e7c6190c066b985b70` ist auf `integration/complete-haushaltsapp-consolidation`; Render-Deploy `dep-dcq0oes9v7es73cujff0` steht auf `live`.
+- Live-Smoke-Test der Render-PWA: HTTP/WASM 200, Service Worker aktiviert, synthetische Buchung nach Reload vorhanden, Offline-Start bestanden, keine Browserfehler. Es wurden keine echten Finanzdaten verwendet.
+- Im Commit sind zusätzlich die zuvor fehlenden `aria-expanded`-Zustände für Startseiten- und Planungsdetails enthalten. Zusammen mit App.js und LohnCheck sind alle 15 Disclosure-Steuerungen statisch abgedeckt; Chromium und Playwright WebKit bestehen die praktischen Zustandsprüfungen.
+- Signierte APK v43 liegt unter `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v43.apk`; SHA-256 `9C56ACEF317E5FEC2F905B51921B0BD851364BBC033F2A530C5ECD1F50EC915E`. Paket/Version/Zertifikat sind im vorherigen Nachtrag dokumentiert. Native Installation und Update-Datenerhalt bleiben **NOT_RUN** (kein angeschlossenes Gerät).
+- GitHub Actions Push-Lauf `52598430040` ist fehlgeschlagen: Jobs `pwa` und `backend` beendeten sich ohne Steps oder abrufbare Logs (`steps: null`, `logs_url: null`). Der lokale Gate-Lauf **1215/1215 PASS** ersetzt diesen nicht; es wurde kein Merge vorgenommen.
+
 ## Arbeitsnachtrag 29.12.2026 – vollständige UI-Accessibility und v43
 
 - UX/Web: 24 aktuelle Routen je im Hell- und Dunkelmodus bei 390×844 px geprüft. Je Modus 469 sichtbare Controls; 0 unbenannte, 0 Fokusfehler, 0 Browserfehler. Vollberichte `current-complete-pwa-accessibility-audit-2026-12-29.json` und `current-complete-pwa-accessibility-audit-dark-2026-12-29.json`.
