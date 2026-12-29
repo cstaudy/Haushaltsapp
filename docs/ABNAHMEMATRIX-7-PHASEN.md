@@ -5,7 +5,8 @@
 - UX/Web: Disclosure-Buttons setzen explizit `aria-expanded` und erhalten einen dynamischen Hinweis. Chromium-Prüfung bei 320×640 px/Dunkelmodus bestätigte geschlossen/geöffnet-Zustand in Gehalt und KV, verzögertes Anzeigen der erweiterten Inhalte sowie keinen horizontalen Überlauf.
 - Code/Regression: **1215/1215 PASS**; Expo dependency check, Webexport `d0a1b238acc4dea4`, OCR-/PDF-/Persistenz-Browserablauf und vollständiges npm audit (0 vulnerabilities) PASS. Lokale Scan-PDF-OCR 1.114 ms; keine externen Requests/Browserfehler. Gitleaks 8.30.1 repo-weit PASS.
 - Android-Artefakt: signierte APK v41 unabhängig auf Paket `app.haushalt.planer.test2`, VersionCode 41, RSA-3072/V2 und bestehendes Zertifikat geprüft. APK SHA-256 `2B0922F77B992F5277EF7A022CFA61D219E542BAF0C47A88E40F00A51BDE081B`.
-- Weiter offen: echte Android/TalkBack- und iPhone/Safari/Kamera-Abnahme, APK-Update samt gespeicherten Inhaltsdaten, nicht verfügbare GitHub-Actions-Logs. Nicht ausgeführte Geräte-/CI-Prüfungen werden nicht als PASS gewertet.
+- Render-Deployment `dep-dcpvsbjncjis738ivgv0` für `9337d5e6` live; Live-Smoke-Test bestätigt aktiven Service Worker, WASM 200, persistente synthetische Buchung, Offline-Start und null Browserfehler.
+- GitHub-Lauf `52587759688` ist FAIL; Job-Schritte fehlen und Logs ergeben `BlobNotFound`. Weiter offen: echte Android/TalkBack- und iPhone/Safari/Kamera-Abnahme sowie APK-Update samt gespeicherten Inhaltsdaten. Nicht ausgeführte oder nicht abrufbare Prüfungen werden nicht als PASS gewertet.
 
 ## Arbeitsnachtrag 29.12.2026 – LohnCheck-Navigation kompakt
 
