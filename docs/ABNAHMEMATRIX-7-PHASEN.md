@@ -5,6 +5,7 @@
 - Programm-/Strukturprüfung: doppelte Prognoseverwaltung entfernt; häufige Funktionen direkt, seltene KV-Prüfungen einklappbar; 2/2 gezielte Strukturtests und Gesamtregression 1215/1215 PASS.
 - Expo-Abhängigkeiten aktuell; lokaler PWA-Export PASS; repo-weiter Gitleaks-Scan 8.30.1 PASS. Signierte Test-APK v40 (VersionCode 40, Paket `app.haushalt.planer.test2`, RSA-3072/V2) unabhängig verifiziert.
 - Der dokumentierte 100-Bild-PWA-OCR-Lauf besteht: Händler 100/100, Datum 100/100, Betrag 95/100, fünf unsichere Beträge leer und null falsche Vorausfüllungen. Native Kamera-/Safari-Abnahme, Android-TalkBack, APK-Update-Datenerhalt bleiben **NOT_RUN**. Vollständiges npm audit: 0 Schwachstellen. Render-Smoke-Test für c8690cb2 **PASS**. Dies ist keine vollständige Plattform- oder Release-Abnahme.
+- Zusätzliche Threshold- und Belichtungsvarianten auf den fünf bekannten schwierigen Belegen verbesserten die Endbeträge nicht; alle blieben sicher leer. Keine zusätzliche Vorverarbeitung bleibt aktiv. Zwei 5-Fall-Diagnostiken sind unter `docs/ui-screenshots/receipt-ocr-image-diagnostic-*-2026-12-29.json` dokumentiert.
 
 ## Arbeitsnachtrag 28.12.2026 – LohnCheck-Vollbackup
 
