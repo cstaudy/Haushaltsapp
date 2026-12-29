@@ -1333,3 +1333,10 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
 - Geschützte Android-Test-APK v37 gebaut und unabhängig verifiziert: Paket `app.haushalt.planer.test2`, VersionCode 37, Version `0.1.0-newtest.37`, RSA-3072, Signatur v2, Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`. APK-SHA-256 `B1703AFC2799921660C9A3CEE9ECE275EA0EA66DB23835200FDC5AE3FDC771F7`; Ablage `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v37.apk`.
 - Expo-PWA neu exportiert: Build-ID `225defa9e3af0eda`, SQLite-WASM im Webbundle enthalten. Kein neuer Live-Deploy in diesem Arbeitspaket.
 - Echte Android-Kamera-/Dateiauswahl und OCR-Laufzeit, APK-Update samt Datenerhalt, iPhone/Safari und nativer gerätebezogener OCR bleiben **NOT_RUN**; kein Gerät angeschlossen.
+
+## Arbeitsnachtrag 29.12.2026 – Live- und OCR-Vertragsprüfung
+
+- Render-Testdienst `srv-dccmt3vlot8c73df00kg`: Deployment `dep-dcptuei9lscs73eusl9g` für Commit `2bc0ff5a` steht auf **live**. `node scripts/verify-live-expo-pwa.cjs` besteht: crossOriginIsolated, aktiver Service Worker, SQLite-WASM HTTP 200 (641254 Byte), synthetische Buchung nach Reload und Offline-Start erhalten, keine Browserfehler.
+- Scanner-Vertragstest ergänzt: falsche Dokumentmethode, Seitenzuordnung, unsicherer Text und überhöhte Seitenzahl werden abgelehnt. Zieltests **7/7 PASS**, Gesamtregression **1213/1213 PASS**.
+- PR #93 für `2bc0ff5a`: vier GitHub-Actions-Jobs `backend`, `pwa`, `unit`, `expo-bundle` stehen auf `failure`; Diagnostik hat keine Logs/Annotationen. Ein gezielter Logdetailabruf lieferte HTTP 502. Lokale Gates sind bestanden; verbindliche Remote-Prüfungen werden nicht umgangen und der Merge bleibt offen.
+- `emulator-5554` ist nicht verbunden; native Foto-/Scan-OCR und Installations-/Datenerhalt bleiben **NOT_RUN**. iPhone/Safari-Gerätetest ebenfalls **NOT_RUN**. APK v37 ist der aktuelle signierte Testbuild; der reine Testcode-Nachtrag ändert keine Android-Binärdatei.

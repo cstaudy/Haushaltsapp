@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readPayrollSourceBytes,selectPayrollSource,readPayrollSource,scannerMode,payrollPickerTypes} from './lib/scanner-import.mjs';
+import {readPayrollSourceBytes,selectPayrollSource,readPayrollSource,scannerMode,payrollPickerTypes,validatePageResult} from './lib/scanner-import.mjs';
 
 test('selects one local payroll source with a supported type and file name', async()=>{
  const selected=await selectPayrollSource({pick:async()=>({canceled:false,assets:[{name:'Lohnzettel.txt',uri:'file:///tmp/lohnzettel.txt',size:4}]})},false);
@@ -45,4 +45,14 @@ test('Android contract 3 enables local image and scanned-PDF OCR only on support
  const image=await selectPayrollSource({pick:async()=>({canceled:false,assets:[{name:'synthetic.png',uri:'content://provider/document/2',size:4}]})},mode);
  assert.equal((await readPayrollSource(image,io,{mode,extractPage:async()=>({text:'Netto: 1.234,56',page:1,pageCount:1,method:'image-ocr'})})).method,'image-ocr');
  assert.equal(scannerMode('android',34,{androidPdfContract:3,extractPage(){}}),false);
+});
+
+test('rejects OCR responses with a mismatched document method, page or unsafe text',()=>{
+ const valid={text:'Netto 1.234,56',page:2,pageCount:3,method:'pdf-ocr'};
+ assert.deepEqual(validatePageResult(valid,'pdf',2),Object.freeze({...valid}));
+ assert.throws(()=>validatePageResult({...valid,method:'image-ocr'},'pdf',2),/PDF-Seite/);
+ assert.throws(()=>validatePageResult({...valid,page:1},'pdf',2),/PDF-Seite/);
+ assert.throws(()=>validatePageResult({...valid,method:'pdf-text'},'image',0),/Bildergebnis/);
+ assert.throws(()=>validatePageResult({...valid,text:'Netto\u0000 1.234,56'},'pdf',2),/Kein eindeutiger Text/);
+ assert.throws(()=>validatePageResult({...valid,pageCount:11},'pdf',2),/Seitenangabe/);
 });
