@@ -1,5 +1,12 @@
 # Projektübergabe – immer aktuell halten
 
+## Arbeitsnachtrag 29.12.2026 – LohnCheck-Navigation kompakt
+
+- Gehalt und KV sind direkt in der echten LohnCheck-App progressiv gruppiert; gespeicherte Prognosevergleiche erscheinen nur im Archiv. Barrierefreier Disclosure-Zustand wird über `accessibilityState.expanded` ausgegeben.
+- Zieltests 2/2, Gesamtregression 1215/1215, Expo-Abhängigkeitsprüfung und Webexport bestanden. Webexport Build-ID `a8ec68c686dd8282`.
+- Signierte APK v40 liegt unter `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v40.apk`; Paket `app.haushalt.planer.test2`; RSA-3072/V2; SHA-256 `24AC14AB0F31FEE284010B0E55248512DFB52F1AAEFC163CF3F46E01526BD60E`.
+- Repo-weiter Gitleaks-Scan 8.30.1 **PASS**, keine Treffer. Reale Android-/iPhone-Geräteansicht, TalkBack, 100-Bild-OCR-Qualitätsmessung, Update-Datenerhalt und Live-Renderprüfung dieses neuen Commits sind **NOT_RUN**. PR #93 darf wegen zuletzt fehlerhafter GitHub-Actions-Gates nicht als gemergt oder veröffentlicht gelten.
+
 ## Arbeitsnachtrag 28.12.2026 – LohnCheck vollständig sichern
 
 - Navigation im LohnCheck auf Start, Zeit, Prüfen, Gehalt und Mehr reduziert. Die Liste unter Mehr führt zu Planung, KV-Prüfung, Archiv/Fristen und Datenschutz/Backup. Schnellzugriffe in den Kernseiten bleiben möglich.

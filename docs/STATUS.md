@@ -1,5 +1,13 @@
 # Projektstatus – Haushaltsapp
 
+## Arbeitsnachtrag 29.12.2026 – LohnCheck-Navigation kompakt
+
+- Gehaltsprofile bleiben direkt sichtbar; Gehaltsprognosen/-verlauf sowie das unverbindliche Netto-Modell sind in zugänglichen einklappbaren Gruppen. Der gespeicherte Prognosevergleich wird nur noch im Archiv verwaltet.
+- Im KV-Bereich bleiben Profile und Hauptprüfung direkt erreichbar; seltenere Zulagen- und Lohnprüfungen liegen in einer einklappbaren Gruppe. Inhalte bleiben beim Einklappen im Komponentenbaum erhalten.
+- Gezielte Strukturtests **2/2 PASS**, Gesamtregression **1215/1215 PASS** unter Node 24.19.0, Expo-Abhängigkeitsprüfung **PASS**, Expo-Webexport **PASS** (Build-ID `a8ec68c686dd8282`).
+- APK v40 **PASS**: `app.haushalt.planer.test2`, VersionCode 40, RSA-3072/V2; Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`; APK-SHA-256 `24AC14AB0F31FEE284010B0E55248512DFB52F1AAEFC163CF3F46E01526BD60E`; Datei `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v40.apk`.
+- Vollständige native Geräte-/TalkBack-Abnahme, iPhone/Safari, OCR-Genauigkeitsmessung mit 100 synthetischen Belegbildern sowie APK-Update samt Datenerhalt bleiben **NOT_RUN**. Node 22 ist nicht installiert. Das offizielle Gitleaks 8.30.1 wurde temporär ausgeführt; Repo-weiter Scan **PASS**, keine Treffer. GitHub-Actions-Prüfungen bleiben zuletzt fehlgeschlagen ohne abrufbare Diagnostik; kein Merge daraus abgeleitet.
+
 ## Arbeitsnachtrag 28.12.2026 – LohnCheck-Vollbackup und Integration
 
 - Die LohnCheck-Hauptnavigation ist auf **Start, Zeit, Prüfen, Gehalt, Mehr** reduziert. Planung, Kollektivvertrag, Archiv/Fristen und Datenschutz/Backup sind über eine einzelne „Mehr“-Liste erreichbar; keine Funktion wurde entfernt.
