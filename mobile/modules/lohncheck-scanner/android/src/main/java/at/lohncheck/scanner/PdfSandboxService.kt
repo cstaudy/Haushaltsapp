@@ -6,6 +6,7 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Matrix
 import android.graphics.pdf.PdfRenderer
 import android.os.Build
 import android.os.Bundle
@@ -20,6 +21,7 @@ import android.os.Process
 import android.system.Os
 import android.system.OsConstants
 import android.system.OsConstants.SEEK_SET
+import androidx.exifinterface.media.ExifInterface
 import com.google.android.gms.tasks.Tasks
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
@@ -102,6 +104,11 @@ class PdfSandboxService : Service() {
         require(bounds.outWidth > 0 && bounds.outHeight > 0 && bounds.outWidth.toLong() * bounds.outHeight <= 40_000_000L)
         var sample = 1
         while (maxOf(bounds.outWidth, bounds.outHeight) / sample > 3000) sample *= 2
+        val orientation = try {
+          ExifInterface(descriptor.fileDescriptor).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)
+        } catch (_: Exception) {
+          ExifInterface.ORIENTATION_NORMAL
+        }
         Os.lseek(descriptor.fileDescriptor, 0, SEEK_SET)
         val decoded = android.graphics.BitmapFactory.decodeFileDescriptor(
           descriptor.fileDescriptor,
@@ -109,7 +116,12 @@ class PdfSandboxService : Service() {
           android.graphics.BitmapFactory.Options().apply { inSampleSize = sample }
         ) ?: error("Bild nicht lesbar.")
         bitmap = decoded
-        val output = recognize(decoded, 1, 1, 0, "image-ocr")
+        val upright = orient(decoded, orientation)
+        if (upright !== decoded) {
+          decoded.recycle()
+          bitmap = upright
+        }
+        val output = recognize(upright, 1, 1, 0, "image-ocr")
         require(Os.fstat(descriptor.fileDescriptor).st_size == initial)
         return output
       } finally {
@@ -132,6 +144,21 @@ class PdfSandboxService : Service() {
       require(Os.fstat(descriptor.fileDescriptor).st_size == initial)
       return output
     }
+  }
+
+  private fun orient(bitmap: Bitmap, orientation: Int): Bitmap {
+    val matrix = Matrix()
+    when (orientation) {
+      ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> matrix.setScale(-1f, 1f)
+      ExifInterface.ORIENTATION_ROTATE_180 -> matrix.setRotate(180f)
+      ExifInterface.ORIENTATION_FLIP_VERTICAL -> matrix.setScale(1f, -1f)
+      ExifInterface.ORIENTATION_TRANSPOSE -> { matrix.setRotate(90f); matrix.postScale(-1f, 1f) }
+      ExifInterface.ORIENTATION_ROTATE_90 -> matrix.setRotate(90f)
+      ExifInterface.ORIENTATION_TRANSVERSE -> { matrix.setRotate(270f); matrix.postScale(-1f, 1f) }
+      ExifInterface.ORIENTATION_ROTATE_270 -> matrix.setRotate(270f)
+      else -> return bitmap
+    }
+    return Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
   }
 
   private fun recognize(bitmap: Bitmap, page: Int, count: Int, requested: Int, method: String): Map<String, Any> {

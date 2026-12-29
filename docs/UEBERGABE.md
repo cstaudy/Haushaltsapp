@@ -2179,3 +2179,10 @@ APK v10 bleibt durch die `Restricted`-PowerShell-Ausführungsrichtlinie blockier
 - Scanner-Vertragstest ergänzt: falsche Dokumentmethode, Seitenzuordnung, unsicherer Text und überhöhte Seitenzahl werden abgelehnt. Zieltests **7/7 PASS**, Gesamtregression **1213/1213 PASS**.
 - PR #93 für `2bc0ff5a`: vier GitHub-Actions-Jobs `backend`, `pwa`, `unit`, `expo-bundle` stehen auf `failure`; Diagnostik hat keine Logs/Annotationen. Ein gezielter Logdetailabruf lieferte HTTP 502. Lokale Gates sind bestanden; verbindliche Remote-Prüfungen werden nicht umgangen und der Merge bleibt offen.
 - `emulator-5554` ist nicht verbunden; native Foto-/Scan-OCR und Installations-/Datenerhalt bleiben **NOT_RUN**. iPhone/Safari-Gerätetest ebenfalls **NOT_RUN**. APK v37 ist der aktuelle signierte Testbuild; der reine Testcode-Nachtrag ändert keine Android-Binärdatei.
+
+## Arbeitsnachtrag 29.12.2026 – EXIF-Ausrichtung für Android-Belegbilder
+
+- Android-Bild-OCR liest nun die lokale EXIF-Orientierung und richtet gedrehte oder gespiegelte Fotos vor ML Kit aus. Fehlerhafte/fehlende EXIF-Daten verwenden die normale Orientierung. Die Verarbeitung bleibt im isolierten Prozess und vollständig lokal.
+- `:app:compileDebugKotlin` **PASS**; Gesamtregression **1213/1213 PASS**.
+- Signierte Test-APK v38 unabhängig verifiziert: Paket `app.haushalt.planer.test2`, VersionCode 38 / `0.1.0-newtest.38`, RSA-3072/V2; Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`. APK-SHA-256 `C2FCB7EECDC7395B5DC54E959CA76EAD0CD2A72B05ED3164B1F99651FC7F4324`; Datei `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v38.apk`.
+- Die Orientierungskorrektur ist kompiliert, aber ohne Android-Gerät nicht bildbasiert praktisch bestätigt (**NOT_RUN**). Das ist kein OCR-Genauigkeitsnachweis.
