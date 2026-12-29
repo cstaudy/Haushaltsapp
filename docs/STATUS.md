@@ -1347,3 +1347,11 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
 - `:app:compileDebugKotlin` **PASS**; Gesamtregression **1213/1213 PASS**.
 - Signierte Test-APK v38 unabhängig verifiziert: Paket `app.haushalt.planer.test2`, VersionCode 38 / `0.1.0-newtest.38`, RSA-3072/V2; Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`. APK-SHA-256 `C2FCB7EECDC7395B5DC54E959CA76EAD0CD2A72B05ED3164B1F99651FC7F4324`; Datei `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v38.apk`.
 - Die Orientierungskorrektur ist kompiliert, aber ohne Android-Gerät nicht bildbasiert praktisch bestätigt (**NOT_RUN**). Das ist kein OCR-Genauigkeitsnachweis.
+
+## Arbeitsnachtrag 29.12.2026 – sichtbarer LohnCheck-Importstatus
+
+- Beim Öffnen des privaten LohnCheck-Tresors werden jetzt verständliche, für Android-Live-Regionen markierte Schritte angezeigt: Tresor öffnen, Dokument lokal lesen/OCR ausführen und Original verschlüsselt archivieren. Der Buchungs-/Prüfentwurf bleibt weiterhin bestätigungspflichtig.
+- Gesamtregression **1213/1213 PASS** unter lokal vorhandenem Node **24.19.0**. Der dokumentierte Node-22-Lauf ist in dieser Umgebung **NOT_RUN**, da Node 22 nicht installiert ist. Android-Debug-Kompilierung **PASS**.
+- Expo-PWA neu exportiert: Build-ID `437c84b0680ee7fa`; SQLite-WASM enthalten.
+- Signierte APK v39 unabhängig geprüft: Paket `app.haushalt.planer.test2`, VersionCode 39 / `0.1.0-newtest.39`, RSA-3072/V2; Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`. APK-SHA-256 `21FE11D57DB737A29909B4F94CF4D5C6D91F3CA3DC201CE7D7BED35861D48296`; Datei `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v39.apk`.
+- Echte Android-Geräte-/Screenreaderprüfung, Foto-OCR und Update-Datenerhalt bleiben mangels Gerät **NOT_RUN**. Der PWA-Export wurde gebaut; Render-Liveprüfung für diesen noch lokalen Stand **NOT_RUN**.
