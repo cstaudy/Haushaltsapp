@@ -3,6 +3,9 @@ package at.lohncheck.scanner
 import android.annotation.TargetApi
 import android.app.Service
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.pdf.PdfRenderer
 import android.os.Build
 import android.os.Bundle
@@ -16,6 +19,11 @@ import android.os.ParcelFileDescriptor
 import android.os.Process
 import android.system.Os
 import android.system.OsConstants
+import android.system.OsConstants.SEEK_SET
+import com.google.android.gms.tasks.Tasks
+import com.google.mlkit.vision.common.InputImage
+import com.google.mlkit.vision.text.TextRecognition
+import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 
 // Only this isolated process may instantiate PdfRenderer. No app data or provider URI passed.
 class PdfSandboxService : Service() {
@@ -43,19 +51,22 @@ class PdfSandboxService : Service() {
       require(Process.isIsolated() && !used && message.what == PdfSandboxProtocol.REQUEST && reply != null)
       used = true
       watchdog.postDelayed(terminate, PdfSandboxProtocol.WORKER_LIMIT_MS)
-      require(data.keySet() == setOf("descriptor", "expected", "requested"))
+      require(data.keySet() == setOf("descriptor", "expected", "requested", "kind"))
       val expected = data.getInt("expected", -1)
       val requested = data.getInt("requested", -1)
+      val kind = data.getString("kind") ?: error("Kein Dokumenttyp.")
+      require(kind == "pdf" || kind == "image")
       PdfSandboxProtocol.checkRequest(expected, requested)
       val input = fd ?: error("Keine Datei.")
       // extract closes the descriptor even on constructor failure.
       fd = null
-      val output = extract(input, expected, requested)
+      val output = extract(input, kind, expected, requested)
       reply.send(Message.obtain(null, PdfSandboxProtocol.SUCCESS).apply {
         this.data = Bundle().apply {
           putString("text", output["text"] as String)
           putInt("page", output["page"] as Int)
           putInt("pageCount", output["pageCount"] as Int)
+          putString("method", output["method"] as String)
         }
       })
     } catch (_: Exception) {
@@ -67,8 +78,8 @@ class PdfSandboxService : Service() {
   }
 
   @TargetApi(35)
-  private fun extract(descriptor: ParcelFileDescriptor, expected: Int, requested: Int): Map<String, Any> {
-    val renderer: PdfRenderer
+  private fun extract(descriptor: ParcelFileDescriptor, kind: String, expected: Int, requested: Int): Map<String, Any> {
+    var renderer: PdfRenderer? = null
     val initial: Long
     try {
       val stat = Os.fstat(descriptor.fileDescriptor)
@@ -77,19 +88,58 @@ class PdfSandboxService : Service() {
       initial = stat.st_size
       PdfPolicy.checkSize(initial, expected)
       val header = ByteArray(5)
-      require(Os.pread(descriptor.fileDescriptor, header, 0, header.size, 0L) == header.size && header.contentEquals("%PDF-".toByteArray(Charsets.US_ASCII)))
-      renderer = PdfRenderer(descriptor)
+      if (kind == "pdf") require(Os.pread(descriptor.fileDescriptor, header, 0, header.size, 0L) == header.size && header.contentEquals("%PDF-".toByteArray(Charsets.US_ASCII)))
+      if (kind == "pdf") renderer = PdfRenderer(descriptor)
     } catch (e: Exception) {
       try { descriptor.close() } catch (_: Exception) {}
       throw e
     }
-    renderer.use { pdf ->
+    if (kind == "image") {
+      var bitmap: Bitmap? = null
+      try {
+        val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        android.graphics.BitmapFactory.decodeFileDescriptor(descriptor.fileDescriptor, null, bounds)
+        require(bounds.outWidth > 0 && bounds.outHeight > 0 && bounds.outWidth.toLong() * bounds.outHeight <= 40_000_000L)
+        var sample = 1
+        while (maxOf(bounds.outWidth, bounds.outHeight) / sample > 3000) sample *= 2
+        Os.lseek(descriptor.fileDescriptor, 0, SEEK_SET)
+        val decoded = android.graphics.BitmapFactory.decodeFileDescriptor(
+          descriptor.fileDescriptor,
+          null,
+          android.graphics.BitmapFactory.Options().apply { inSampleSize = sample }
+        ) ?: error("Bild nicht lesbar.")
+        bitmap = decoded
+        val output = recognize(decoded, 1, 1, 0, "image-ocr")
+        require(Os.fstat(descriptor.fileDescriptor).st_size == initial)
+        return output
+      } finally {
+        bitmap?.recycle()
+        descriptor.close()
+      }
+    }
+    renderer!!.use { pdf ->
       val count = pdf.pageCount
       val index = PdfPolicy.pageIndex(count, requested)
-      val text = pdf.openPage(index).use { page -> PdfPolicy.text(page.textContents.asSequence().map { it.text }) }
+      val page = pdf.openPage(index)
+      val output = try {
+        val direct = try { PdfPolicy.text(page.textContents.asSequence().map { it.text }) } catch (_: Exception) { "" }
+        if (direct.isNotBlank()) mapOf("text" to direct, "page" to index + 1, "pageCount" to count, "method" to "pdf-text") else {
+          val scale = minOf(2f, 2600f / maxOf(page.width, page.height).coerceAtLeast(1))
+          val bitmap = Bitmap.createBitmap((page.width * scale).toInt().coerceAtLeast(1), (page.height * scale).toInt().coerceAtLeast(1), Bitmap.Config.ARGB_8888)
+          try { Canvas(bitmap).drawColor(Color.WHITE); page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY); recognize(bitmap, index + 1, count, requested, "pdf-ocr") } finally { bitmap.recycle() }
+        }
+      } finally { page.close() }
       require(Os.fstat(descriptor.fileDescriptor).st_size == initial)
-      return PdfSandboxProtocol.response(text, index + 1, count, requested)
+      return output
     }
+  }
+
+  private fun recognize(bitmap: Bitmap, page: Int, count: Int, requested: Int, method: String): Map<String, Any> {
+    val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
+    try {
+      val text = Tasks.await(recognizer.process(InputImage.fromBitmap(bitmap, 0)), 10, java.util.concurrent.TimeUnit.SECONDS).text
+      return PdfSandboxProtocol.response(text, page, count, requested, method)
+    } finally { recognizer.close() }
   }
 
   override fun onDestroy() {

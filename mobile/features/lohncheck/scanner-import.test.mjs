@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readPayrollSourceBytes,selectPayrollSource} from './lib/scanner-import.mjs';
+import {readPayrollSourceBytes,selectPayrollSource,readPayrollSource,scannerMode,payrollPickerTypes} from './lib/scanner-import.mjs';
 
 test('selects one local payroll source with a supported type and file name', async()=>{
  const selected=await selectPayrollSource({pick:async()=>({canceled:false,assets:[{name:'Lohnzettel.txt',uri:'file:///tmp/lohnzettel.txt',size:4}]})},false);
@@ -32,4 +32,17 @@ test('rejects source size changes and refuses inactive archive reads',async()=>{
  const io={open:()=>({size:async()=>4,readBytes:async()=>new Uint8Array([1,2,3,4])})};
  await assert.rejects(readPayrollSourceBytes({uri:'file:///tmp/source.pdf',kind:'pdf',size:3},io),/zu groß oder geändert/);
  assert.equal(await readPayrollSourceBytes({uri:'file:///tmp/source.txt',kind:'text',size:4},io,()=>false),null);
+});
+
+test('Android contract 3 enables local image and scanned-PDF OCR only on supported builds',async()=>{
+ const mode=scannerMode('android',35,{androidPdfContract:3,extractPage(){}});
+ assert.equal(mode,'android-pdf-ocr');
+ assert.deepEqual(payrollPickerTypes(mode),['text/plain','application/pdf','image/jpeg','image/png','image/heic']);
+ const io={pick:async()=>({canceled:false,assets:[{name:'synthetic-scan.pdf',uri:'content://provider/document/1',size:4}]}),open:()=>({size:async()=>4})};
+ const selected=await selectPayrollSource(io,mode);
+ const result=await readPayrollSource(selected,io,{mode,extractPage:async(_uri,kind)=>({text:'Netto: 1.234,56',page:1,pageCount:1,method:kind==='pdf'?'pdf-ocr':'image-ocr'})});
+ assert.equal(result.method,'pdf-ocr');
+ const image=await selectPayrollSource({pick:async()=>({canceled:false,assets:[{name:'synthetic.png',uri:'content://provider/document/2',size:4}]})},mode);
+ assert.equal((await readPayrollSource(image,io,{mode,extractPage:async()=>({text:'Netto: 1.234,56',page:1,pageCount:1,method:'image-ocr'})})).method,'image-ocr');
+ assert.equal(scannerMode('android',34,{androidPdfContract:3,extractPage(){}}),false);
 });

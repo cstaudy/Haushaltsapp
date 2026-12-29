@@ -3142,3 +3142,18 @@ Aufteilungs- und Transferempfehlungen.
 - Signierte Android-APK v35 erstellt; Paket `app.haushalt.planer.test2`, VersionCode 35, Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`, APK-SHA-256 `A6CF1667B1424B60F34C0FA92935629639DECC9442A9F70E2C858FD7DF4BECAB`. Geräteinstallation und Update-/Datenerhalt bleiben NOT_RUN.
 
 - **Secret-Scan-Korrektur:** Gitleaks v8.30.1 verifiziert und staged Diff 0 Leaks. Kein Push oder PR, bevor der Branchabstand zum Integrationsziel geklärt und die reguläre Mergebasis hergestellt ist.
+
+## Arbeitsnachtrag 28.12.2026 – Android-LohnCheck OCR
+
+- Android-LohnCheck Contract 3 erlaubt ab Android 15 lokale Bilddateien sowie Text-/Scan-PDFs. ML Kit Text Recognition ist als gebündelte Bibliothek im Android-Modul eingebunden; Scan-PDF-Seiten werden im bestehenden isolierten Prozess auf höchstens 2600 px gerendert, Bilder auf höchstens 3000 px / 40 MP begrenzt. Es gibt keinen Netzwerk- oder Dateischreibpfad im Scanner.
+- Importvertragstests: **6/6 PASS**; Gesamtregression unter Node 22: **1212/1212 PASS**; `:app:compileDebugKotlin` PASS; geschützter Release-Build PASS.
+- APK v36: `app.haushalt.planer.test2`, VersionCode 36 / `0.1.0-newtest.36`, RSA-3072/V2, Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`, APK-SHA-256 `C236053E6AFA0FF46C2198108E7744257C9E12F52038E2065423513BBCABE55B`; `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v36.apk`.
+- Expo-PWA neu gebaut: `0237557d4aaa0d55`. Android-Debug- und Release-Kompilierung sind PASS; echte Android-Dateiauswahl, On-device ML Kit OCR und iPhone-Prüfung bleiben **NOT_RUN** mangels verbundenem Gerät. Keine neue Render-Liveprüfung in diesem Arbeitspaket.
+
+## Arbeitsnachtrag 29.12.2026 – OCR-Ressourcensicherheit und APK v37
+
+- Android-Bild-OCR schließt jetzt den übergebenen Read-only-Dateideskriptor auch bei Decoderfehlern zuverlässig. Nach der lokalen ML-Kit-Erkennung wird die Dateigröße erneut verglichen; Änderungen am Quelldokument schlagen fehlgeschlossen fehl.
+- `:app:compileDebugKotlin` **PASS**; LohnCheck-Importtests **6/6 PASS**; Gesamtregression **1212/1212 PASS**.
+- Geschützte Android-Test-APK v37 gebaut und unabhängig verifiziert: Paket `app.haushalt.planer.test2`, VersionCode 37, Version `0.1.0-newtest.37`, RSA-3072, Signatur v2, Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`. APK-SHA-256 `B1703AFC2799921660C9A3CEE9ECE275EA0EA66DB23835200FDC5AE3FDC771F7`; Ablage `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v37.apk`.
+- Expo-PWA neu exportiert: Build-ID `225defa9e3af0eda`, SQLite-WASM im Webbundle enthalten. Kein neuer Live-Deploy in diesem Arbeitspaket.
+- Echte Android-Kamera-/Dateiauswahl und OCR-Laufzeit, APK-Update samt Datenerhalt, iPhone/Safari und nativer gerätebezogener OCR bleiben **NOT_RUN**; kein Gerät angeschlossen.
