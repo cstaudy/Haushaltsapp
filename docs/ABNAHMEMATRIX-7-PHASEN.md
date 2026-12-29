@@ -6,6 +6,7 @@
 - Code/Regression: **1215/1215 PASS**; Expo dependency check, Webexport `d0a1b238acc4dea4`, OCR-/PDF-/Persistenz-Browserablauf und vollständiges npm audit (0 vulnerabilities) PASS. Lokale Scan-PDF-OCR 1.114 ms; keine externen Requests/Browserfehler. Gitleaks 8.30.1 repo-weit PASS.
 - Android-Artefakt: signierte APK v41 unabhängig auf Paket `app.haushalt.planer.test2`, VersionCode 41, RSA-3072/V2 und bestehendes Zertifikat geprüft. APK SHA-256 `2B0922F77B992F5277EF7A022CFA61D219E542BAF0C47A88E40F00A51BDE081B`.
 - Render-Deployment `dep-dcpvsbjncjis738ivgv0` für `9337d5e6` live; Live-Smoke-Test bestätigt aktiven Service Worker, WASM 200, persistente synthetische Buchung, Offline-Start und null Browserfehler.
+- Playwright WebKit besteht den vollständigen synthetischen Haushalts- und LohnCheck-Ablauf: Buchungspersistenz/Reload, Belegbild, Scan-PDF-OCR, wiederverwendete Händler-/Kategoriesuggestion, hierarchische Kategoriepflege, privates LohnCheck-Archiv und bestätigungspflichtiger Einnahmenentwurf; 773 ms OCR, null externe Requests/Fehler. Reale iPhone-Safari-Abnahme bleibt NOT_RUN.
 - GitHub-Lauf `52587759688` ist FAIL; Job-Schritte fehlen und Logs ergeben `BlobNotFound`. Weiter offen: echte Android/TalkBack- und iPhone/Safari/Kamera-Abnahme sowie APK-Update samt gespeicherten Inhaltsdaten. Nicht ausgeführte oder nicht abrufbare Prüfungen werden nicht als PASS gewertet.
 
 ## Arbeitsnachtrag 29.12.2026 – LohnCheck-Navigation kompakt
