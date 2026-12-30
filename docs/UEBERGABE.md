@@ -1,4 +1,11 @@
 # Projektübergabe – immer aktuell halten
+## Arbeitsnachtrag 30.12.2026 – gemischte Text-/Scan-PDFs und Release v48
+
+- Browser-PDF-OCR prüft nun jede Seite einzeln. Suchbarer PDF-Text bleibt erhalten; nur Seiten ohne nutzbaren Text werden lokal gerendert und per deutschem OCR gelesen. Die Ergebnisse werden in Seitenreihenfolge zusammengeführt. Jede gerenderte Seite wird danach freigegeben; maximal 10 Seiten/20 MB und die bestehende Textlängenbegrenzung bleiben bestehen.
+- Synthetische Zwei-Seiten-Misch-PDF (eine Textseite, eine Scan-Seite): vollständiger Chromium- und WebKit-Ablauf **PASS**; Text, Händler/Datum und OCR-Endbetrag bleiben gemeinsam im editierbaren Entwurf. Keine externen Anfragen. Browser-OCR 1269 ms Chromium / 1099 ms WebKit. Der vollständige Buchungs-/LohnCheck-E2E besteht in beiden Engines.
+- Zieltests `receiptPdfScan` **6/6 PASS**; vollständige Regression **1218/1218 PASS**. PWA-Build `815331f051781b8b` PASS.
+- Signierte Android-Test-APK v48 geprüft: `app.haushalt.planer.test2`, VersionCode 48, VersionName `0.1.0-newtest.48`, RSA-3072/V2; Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`; APK-SHA-256 `D9D48C3ED1D966F2EE384DA8D6C9712717D3E0F062CB6F67CA58D9BC4CDCD2BF`. Datei `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v48.apk`. Physisches Android-Update bleibt **NOT_RUN**.
+- Safari-WebKit-Browsertests sind keine reale iPhone-Safari-Abnahme. Native iPhone-Kamera/Installations- und Android-Geräteprüfungen bleiben **NOT_RUN**.
 ## Arbeitsnachtrag 30.12.2026 – Startseiten-Doppler entfernt, Release v47
 
 - Die Monatsbilanz auf „Start“ enthält nur noch den Aufklappschalter für Berechnung/Prognose. Der zweite Link in derselben Karte wurde entfernt; der Zugang zur Auswertung bleibt im Kategorienmodul und in „Finanzen“ erhalten. Browser-E2E erzwingt genau einen Button in der Startseitenbilanz.

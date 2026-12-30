@@ -109,6 +109,35 @@ function syntheticScannedPdf(images) {
   return Buffer.concat(chunks);
 }
 
+function syntheticHybridPdf(text, image) {
+  const content = Buffer.from(text.split(/\r?\n/).map((line, index) => `BT /F1 18 Tf 48 ${760 - index * 24} Td (${line.replace(/[()\\]/g, '\\$&')}) Tj ET`).join('\n'));
+  const imageContent = Buffer.from('q\n500 0 0 700 56 46 cm\n/Im0 Do\nQ\n');
+  const objects = [
+    Buffer.from('<< /Type /Catalog /Pages 2 0 R >>'),
+    Buffer.from('<< /Type /Pages /Kids [3 0 R 6 0 R] /Count 2 >>'),
+    Buffer.from('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>'),
+    Buffer.concat([Buffer.from(`<< /Length ${content.length} >>\nstream\n`), content, Buffer.from('\nendstream')]),
+    Buffer.from('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'),
+    Buffer.from('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /XObject << /Im0 8 0 R >> >> /Contents 7 0 R >>'),
+    Buffer.concat([Buffer.from(`<< /Length ${imageContent.length} >>\nstream\n`), imageContent, Buffer.from('endstream')]),
+    Buffer.concat([Buffer.from(`<< /Type /XObject /Subtype /Image /Width ${image.width} /Height ${image.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${image.jpeg.length} >>\nstream\n`), image.jpeg, Buffer.from('\nendstream')]),
+  ];
+  const chunks = [Buffer.from('%PDF-1.4\n')];
+  const offsets = [0];
+  let length = chunks[0].length;
+  for (let index = 0; index < objects.length; index += 1) {
+    offsets.push(length);
+    const object = Buffer.concat([Buffer.from(`${index + 1} 0 obj\n`), objects[index], Buffer.from('\nendobj\n')]);
+    chunks.push(object);
+    length += object.length;
+  }
+  const xrefOffset = length;
+  let xref = `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+  for (const offset of offsets.slice(1)) xref += `${String(offset).padStart(10, '0')} 00000 n \n`;
+  chunks.push(Buffer.from(`${xref}trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`));
+  return Buffer.concat(chunks);
+}
+
 function safeFile(urlPath) {
   const decoded = decodeURIComponent(new URL(urlPath, 'http://localhost').pathname);
   if (decoded === '/') return path.join(dist, 'index.html');
@@ -194,6 +223,30 @@ async function inspectSyntheticWebKitPreferences(page, SQL) {
     catch (error) {
       const state = await page.evaluate(() => ({ body: document.body.innerText.slice(0, 1800), buttons: [...document.querySelectorAll('button,[role="tab"]')].map(button => button.innerText || button.getAttribute('aria-label')).filter(Boolean) }));
       throw new Error(`Synthetic private account missing after reload: ${JSON.stringify(state)}`);
+    }
+    if (process.argv[3] === 'hybrid-only') {
+      await page.getByRole('tab', { name: 'Mehr' }).click();
+      await page.getByRole('button', { name: 'Organisation' }).click();
+      await page.getByRole('button', { name: 'Belegarchiv' }).click();
+      await page.getByText('Weitere Unterlagen archivieren', { exact: true }).click();
+      const chooserPromise = page.waitForEvent('filechooser');
+      await page.getByText('PDF oder Bilddatei auswählen', { exact: true }).click();
+      const image = await page.evaluate(() => {
+        const canvas = document.createElement('canvas'); canvas.width = 900; canvas.height = 520;
+        const context = canvas.getContext('2d'); context.fillStyle = '#fff'; context.fillRect(0, 0, canvas.width, canvas.height);
+        context.fillStyle = '#111'; context.font = 'bold 42px Arial'; context.fillText('GESAMT 24,90 EUR', 60, 350);
+        return { jpeg: canvas.toDataURL('image/jpeg', 0.94).split(',')[1], width: canvas.width, height: canvas.height };
+      });
+      await (await chooserPromise).setFiles({ name: 'synthetic-hybrid-only.pdf', mimeType: 'application/pdf', buffer: syntheticHybridPdf('TESTMARKT\n12.11.2026\nBrot 4,90 EUR', { ...image, jpeg: Buffer.from(image.jpeg, 'base64') }) });
+      await page.waitForFunction(() => document.body.innerText.includes('PDF: Textseiten und 1 gescannte Seite'), null, { timeout: 60000 });
+      const body = await page.locator('body').innerText();
+      assert.match(body, /TESTMARKT/);
+      assert.match(body, /24,90/);
+      assert.equal(errors.length, 0, JSON.stringify(errors));
+      console.log(JSON.stringify({ result: 'PASS', browser: browserName, hybridPdf: true, searchablePagePreserved: true, scannedPageRecognizedLocally: true, externalRequests, errors }, null, 2));
+      await browser.close();
+      await new Promise(resolve => server.close(resolve));
+      return;
     }
     const homeMonthlySummary = page.getByTestId('monthly-finance-summary');
     await homeMonthlySummary.waitFor({ timeout: 10000 });
@@ -399,10 +452,13 @@ async function inspectSyntheticWebKitPreferences(page, SQL) {
     // The same archived receipt can be reviewed and explicitly posted later without a second file.
     await page.getByRole('tab', { name: 'Erfassen' }).click();
     await page.getByRole('heading', { name: 'Neue Buchung', exact: true }).waitFor({ timeout: 10000 });
+    await page.getByLabel('Betrag in Euro').fill('');
+    await page.getByLabel('Geschäft').fill('');
     const bookingChooserPromise = page.waitForEvent('filechooser');
     await page.getByText('Bild auswählen', { exact: true }).click();
     await (await bookingChooserPromise).setFiles({ name: 'synthetic-booking-receipt.png', mimeType: 'image/png', buffer: receiptBytes });
     await page.waitForFunction(() => [...document.querySelectorAll('input')].some(input => input.value === '24,90'), null, { timeout: 30000 });
+    await page.waitForFunction(() => /Geschäft erkannt\. Bitte Kategorie auswählen\.|Kategorie vorgeschlagen anhand früher bestätigter Buchungen:|Kein gespeicherter Händlervorschlag\./.test(document.body.innerText), null, { timeout: 30000 });
     await page.getByLabel('Geschäft').fill('TEST-MARKT');
     await page.getByText('TEST-MARKT“ hinzufügen', { exact: false }).click();
     await page.getByText('Gewählt: TEST-MARKT', { exact: true }).waitFor({ timeout: 10000 });
@@ -411,9 +467,12 @@ async function inspectSyntheticWebKitPreferences(page, SQL) {
     await receiptCategoryButton.evaluate(element => element.addEventListener('click', () => { window.__receiptCategoryClicks += 1; }));
     await receiptCategoryButton.click();
     await page.getByText('Geschäft erkannt. Bitte Kategorie auswählen.', { exact: true }).waitFor({ state: 'hidden', timeout: 5000 });
-    await page.getByRole('button', { name: 'Buchung speichern', exact: true }).click();
+    await page.evaluate(() => { window.__receiptSaveClicks = 0; });
+    const receiptSaveButton = page.getByRole('button', { name: 'Buchung speichern', exact: true });
+    await receiptSaveButton.evaluate(element => element.addEventListener('click', () => { window.__receiptSaveClicks += 1; }));
+    await receiptSaveButton.click();
     try { await page.getByText('Buchung speichern', { exact: true }).waitFor({ state: 'hidden', timeout: 20000 }); }
-    catch(error) { const testAlerts=await page.evaluate(()=>window.__HAUSHALTSAPP_SQLITE_TEST_ALERTS__||[]); const categoryState=await page.getByRole('button',{name:'Lebensmittel',exact:true}).evaluate(element=>({pressed:element.getAttribute('aria-pressed'),checked:element.getAttribute('aria-checked'),selected:element.getAttribute('aria-selected'),className:element.className,background:getComputedStyle(element).backgroundColor,text:element.textContent})).catch(()=>null); const clickCount=await page.evaluate(()=>window.__receiptCategoryClicks); const sqlite=await inspectSyntheticWebKitPreferences(page,SQL).catch(diagnosticError=>({diagnosticError:diagnosticError.message})); throw new Error(`Synthetic receipt booking did not close: ${JSON.stringify({body:(await page.locator('body').innerText()).slice(0,2500),categoryState,clickCount,sqlite,testAlerts,errors,wait:error.message})}`); }
+    catch(error) { const testAlerts=await page.evaluate(()=>window.__HAUSHALTSAPP_SQLITE_TEST_ALERTS__||[]); const categoryState=await page.getByRole('button',{name:'Lebensmittel',exact:true}).evaluate(element=>({pressed:element.getAttribute('aria-pressed'),checked:element.getAttribute('aria-checked'),selected:element.getAttribute('aria-selected'),className:element.className,background:getComputedStyle(element).backgroundColor,text:element.textContent})).catch(()=>null); const clickCount=await page.evaluate(()=>window.__receiptCategoryClicks); const saveClickCount=await page.evaluate(()=>window.__receiptSaveClicks); const sqlite=await inspectSyntheticWebKitPreferences(page,SQL).catch(diagnosticError=>({diagnosticError:diagnosticError.message})); throw new Error(`Synthetic receipt booking did not close: ${JSON.stringify({body:(await page.locator('body').innerText()).slice(0,2500),categoryState,clickCount,saveClickCount,sqlite,testAlerts,errors,wait:error.message})}`); }
     await page.waitForTimeout(500);
     // A confirmed merchant/category pair must be reusable by a later receipt.
     await page.getByRole('tab', { name: 'Erfassen' }).click();
@@ -511,7 +570,23 @@ async function inspectSyntheticWebKitPreferences(page, SQL) {
     const scannedText = await page.locator('body').innerText();
     assert.match(scannedText, /TESTMARKT/);
     assert.match(scannedText, /24,90/);
-    assert.match(scannedText, /Gescannte PDF/);
+    assert.match(scannedText, /PDF: Textseiten und 2 gescannte Seite/);
+
+    const hybridChooserPromise = page.waitForEvent('filechooser');
+    await page.getByText('PDF oder Bilddatei auswählen', { exact: true }).click();
+    const hybridChooser = await hybridChooserPromise;
+    const totalScan = scanPages[1];
+    await hybridChooser.setFiles({ name: 'synthetic-hybrid-receipt.pdf', mimeType: 'application/pdf', buffer: syntheticHybridPdf('TESTMARKT\n12.11.2026\nBrot 4,90 EUR', { jpeg: Buffer.from(totalScan.jpeg, 'base64'), width: totalScan.width, height: totalScan.height }) });
+    await page.getByText('Ausgewählt: synthetic-hybrid-receipt.pdf', { exact: true }).waitFor({ timeout: 10000 });
+    try { await page.waitForFunction(() => document.body.innerText.includes('PDF: Textseiten und 1 gescannte Seite'), null, { timeout: 60000 }); }
+    catch (error) {
+      const state = await page.locator('body').innerText().catch(() => 'UI nicht verfügbar');
+      throw new Error(`Hybrid text/scanned PDF did not prepare a review draft. UI: ${state}; Browser errors: ${errors.join('; ') || 'none'}; wait: ${error.message}`);
+    }
+    const hybridText = await page.locator('body').innerText();
+    assert.match(hybridText, /TESTMARKT/, 'searchable PDF page text was dropped');
+    assert.match(hybridText, /24,90/, 'OCR from the scanned PDF page was dropped');
+    assert.match(hybridText, /Textseiten und 1 gescannte Seite/, 'hybrid PDF processing was not described accurately');
     await page.getByRole('tab', { name: 'Mehr' }).click();
     const categoriesMenuGroup = page.getByRole('button', { name: 'Kategorien & Ansicht' });
     assert.equal(await categoriesMenuGroup.getAttribute('aria-expanded'), 'false');

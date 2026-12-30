@@ -19,6 +19,34 @@ test('recognizes all scanned pages sequentially and releases each image', async 
   ]);
 });
 
+test('recognizes only selected scanned pages while retaining their original page numbers', async () => {
+  const rendered = [];
+  const result = await recognizeScannedReceiptPages({
+    pageCount: 4,
+    pageNumbers: [2, 4],
+    renderPage: async pageNumber => { rendered.push(pageNumber); return { pageNumber }; },
+    recognizePage: async image => ({ text: `Scanseite ${image.pageNumber}`, confidence: 90 }),
+    releasePage: async () => {},
+  });
+  assert.deepEqual(rendered, [2, 4]);
+  assert.deepEqual(result.pageTexts, [
+    { pageNumber: 2, text: 'Scanseite 2' },
+    { pageNumber: 4, text: 'Scanseite 4' },
+  ]);
+  assert.equal(result.pagesRecognized, 2);
+});
+
+test('rejects duplicate or unordered selected PDF pages before rendering', async () => {
+  let rendered = 0;
+  await assert.rejects(() => recognizeScannedReceiptPages({
+    pageCount: 3,
+    pageNumbers: [2, 2],
+    renderPage: async () => { rendered += 1; },
+    recognizePage: async () => ({ text: 'unreachable' }),
+  }), /Ungültige Seitenauswahl/);
+  assert.equal(rendered, 0);
+});
+
 test('releases the current page when recognition fails and does not continue', async () => {
   const released = [];
   await assert.rejects(() => recognizeScannedReceiptPages({
