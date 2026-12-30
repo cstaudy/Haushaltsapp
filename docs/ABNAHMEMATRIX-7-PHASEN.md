@@ -1,4 +1,13 @@
 # Abnahmematrix der sieben Entwicklungsphasen
+## Arbeitsnachtrag 30.12.2026 – privater Bankbeleg-/LohnCheck-Abgleich und Android v54
+
+- **PASS – Implementierung:** LohnCheck kann private Bankbelege importieren, vorhandene Dokumentauswahl lokal auswerten und eindeutig extrahierte Kontoauszugszeilen mit einem gespeicherten Lohnzettel-Netto vergleichen. Original bleibt verschlüsselt archiviert; Vergleich erzeugt keine Finanzbuchung.
+- **PASS – Qualität:** Parserfälle **5/5**, LohnCheck-Tests **32/32**, Gesamtregression **1228/1228**. Chromium-E2E mit synthetischer TXT-Kontoauszugsdatei deckt Tresor, lokale Zeilenerkennung, Archiv, Auswahl von Gehaltseingang und Lohnzettelmonat, explizite Bestätigung und exakten Vergleich ab.
+- **PASS – Exporte:** Expo Android-JS, iOS-JS und PWA; PWA-Build `3800d44cbae7934c`.
+- **PASS – Android-Artefakt:** signierte APK v54, `app.haushalt.planer.test2`, VersionCode 54 / `0.1.0-newtest.54`, vorhandenes RSA-3072/V2-Zertifikat; APK-SHA-256 `F7A9D0051FBCECB23588806BD7D5BB56C2CFA43EB24CDE905FAC1D55A1A013D2`.
+- **NOT_RUN:** physischer Android-Import von PDF/Foto, ML-Kit-Erkennungsqualität, APK-Update samt Datenerhalt und iPhone-Safari. `adb devices` zeigt kein verbundenes Gerät. PWA-LohnCheck-Import ist auf TXT begrenzt; automatische OCR von Kontoauszugsfotos in iPhone-Safari ist nicht belegt.
+- **Ausstehend:** Änderungen noch nicht gepusht; Render-Bereitstellung und Live-Smoke stehen aus.
+
 ## Arbeitsnachtrag 30.12.2026 – serialisierter Datenbankstart und APK v53
 
 - **PASS:** Datenbankstart und Schema-Migration laufen gemeinsam single-flight. Timeouts starten keine parallele zweite Initialisierung; der Retry wartet auf den bestehenden Vorgang und ist selbst zeitbegrenzt. Gezielte Tests **5/5**, Gesamtregression **1221/1221**. Chromium-Produkt-E2E mit Expo SQLite, OCR-/PDF-/Buchungsfluss **PASS**.

@@ -1,4 +1,15 @@
 # Projektstatus – Haushaltsapp
+## Ergänzung 30.12.2026 – Kontoauszug in LohnCheck prüfen, Android v54
+
+- LohnCheck bietet jetzt getrennte Aktionen für „Lohnzettel prüfen“ und „Bankbeleg / Kontoauszug prüfen“. Die ausgewählte Quelldatei wird nach dem Entsperren lokal gelesen; das Original bleibt im privaten, verschlüsselten LohnCheck-Archiv. Es gibt keinen Bankzugriff und keine Übertragung an einen OCR-Dienst.
+- Neue lokale Auswertung erkennt nur eindeutig datierte Zeilen mit genau einem österreichisch formatierten Betrag. Zahlungsrichtung wird aus explizitem Vorzeichen oder eindeutigen Buchungstexten abgeleitet; unklare Zeilen, mehrere Beträge und mögliche Duplikate bleiben sichtbar. Kein Wert wird ergänzt oder geraten.
+- Ein ausgewählter Zahlungseingang kann nach ausdrücklicher Bestätigung mit einem bereits archivierten Lohnzettel-Netto verglichen werden. Eine Abweichung ist kein automatisches Fehlerurteil. Der Ablauf erstellt keine Finanzbuchung; eine spätere Buchung muss weiterhin separat vorbereitet und bestätigt werden.
+- LohnCheck-Tests **32/32 PASS** einschließlich fünf neuer Parser-/Vergleichstests; zentrale Regression **1228/1228 PASS**. Chromium-E2E mit synthetischem Kontoauszug bestätigt lokalen Import, verschlüsseltes Archiv, Auswahl eines Lohnzettelmonats und exakten Nettoabgleich; keine Finanzbuchung.
+- Expo-Android- und iOS-JavaScript-Exports **PASS**; aktuelle Expo-PWA **PASS**, Build-ID `3800d44cbae7934c`. Die vollständige Web-E2E besteht mit 0 externen Requests und 0 Browserfehlern.
+- Signierte Android-Test-APK v54: Paket `app.haushalt.planer.test2`, VersionCode 54 / `0.1.0-newtest.54`, vorhandenes RSA-3072/V2-Testzertifikat `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`. APK-SHA-256 `F7A9D0051FBCECB23588806BD7D5BB56C2CFA43EB24CDE905FAC1D55A1A013D2`, Größe 121703005 Byte; Datei `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v54.apk`.
+- Grenzen: Die PWA nimmt für diesen LohnCheck-Ablauf UTF-8-TXT an. PDF-Text und lokale Foto-/Scan-OCR sind für den Android-Testbuild vorgesehen; reales Gerät, Kamera/OCR-Qualität, APK-Update und Datenerhalt sind **NOT_RUN**, da `adb devices` kein verbundenes Gerät meldet. Kein iPhone/Safari-Gerätenachweis.
+- Änderungen sind lokal und noch nicht gepusht; Render-Live-Smoke für diesen Stand ist **NOT_RUN**.
+
 ## Ergänzung 30.12.2026 – vollständiger WebKit-App-Ablauf
 
 - Die echte Expo-PWA bestand den synthetischen WebKit-Ablauf mit persistentem IndexedDB-Testadapter: Bildbeleg, durchsuchbares PDF, gescanntes PDF, sichtbarer und editierbarer Buchungsentwurf, wiederkehrender Händlervorschlag, Kategorie-Unterkategorie anlegen/archivieren/wiederherstellen, Scope-Persistenz und 14 Disclosure-Steuerelemente.
