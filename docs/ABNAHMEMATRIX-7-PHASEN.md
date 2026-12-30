@@ -3291,4 +3291,4 @@ Aufteilungs- und Transferempfehlungen.
 
 - Ein bereits migrierter IndexedDB-Snapshot trägt das Übergabe-SHA-256 über normale Schreibvorgänge weiter. App-Neustart überspringt OPFS nur, wenn der aktuelle Datenbank-Snapshot und das exakte Quellbackup beide erfolgreich verifiziert sind.
 - Unit **2/2 PASS**, Gesamtregression **1223/1223 PASS**, synthetischer Adapterlauf in WebKit und Chromium PASS. Expo-PWA-Build `6ee790b4dcba42f4` PASS.
-- Reale iPhone-Safari-Ausführung **NOT_RUN**; Browserautomation ist kein physischer Safari-Nachweis. Noch kein Push/Deployment.
+- Commit `649d4cd6` auf Integrationsbranch, Render-Deploy `dep-dcqkmbff3r2c73ckr6d0` live; Live-Smoke PASS für WASM, Service Worker, synthetische Persistenz/Reload und Offline-Start. Reale iPhone-Safari-Ausführung **NOT_RUN**; Browserautomation ist kein physischer Safari-Nachweis.

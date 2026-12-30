@@ -3,7 +3,7 @@
 
 - Safari-WebKit-Fallback prüft beim Wiederstart eine vorhandene IndexedDB-Migration anhand des aktuellen SQLite-Snapshot-Digests und des exakten, unveränderlichen OPFS-Quellbackups. Nur ein vollständiger Treffer überspringt den OPFS-Zugriff; frische oder nicht verifizierbare Datenbanken bleiben fail-closed.
 - Die Migrationseigenschaft bleibt nach regulären SQLite-Schreibvorgängen erhalten. Gezielt **2/2**, WebKit-/Chromium-Adaptertests und Gesamtregression **1223/1223 PASS**; PWA-Export `6ee790b4dcba42f4` PASS.
-- Reale iPhone-Safari-Prüfung weiterhin **NOT_RUN**. Noch lokal, kein Push oder Render-Deploy.
+- Commit `649d4cd6` auf den Integrationsbranch gepusht; Render-Deploy `dep-dcqkmbff3r2c73ckr6d0` **live**. Live-Smoke **PASS** für SQLite-WASM, Service Worker, synthetische Persistenz nach Reload und Offline-Start; keine Browserfehler. Reale iPhone-Safari-Prüfung weiterhin **NOT_RUN**.
 
 ## Übergabeergänzung 30.12.2026 – Start-Timeout-Race und APK v53
 
