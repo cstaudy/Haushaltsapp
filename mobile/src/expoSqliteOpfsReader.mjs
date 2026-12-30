@@ -43,8 +43,9 @@ function parseHeader(bytes, name) {
  * source file without changing the source.
  * This intentionally rejects active rollback/WAL sidecars; callers must never
  * migrate a main file while SQLite recovery data could still contain commits.
- * sourceLockHeld is true only after a dedicated worker acquired read-only sync
- * access handles for every file in the Expo SQLite directory.
+ * sourceLockHeld is true only after a dedicated worker acquired exclusive sync
+ * access handles for every file in the Expo SQLite directory. The caller only
+ * reads through those handles and performs no OPFS write operation.
  */
 export async function readExpoSqliteOpfsDatabase(directoryHandle, databasePath, { sourceLockHeld = false } = {}) {
   if (!directoryHandle || typeof directoryHandle.values !== 'function') throw new TypeError('An Expo SQLite OPFS directory handle is required');

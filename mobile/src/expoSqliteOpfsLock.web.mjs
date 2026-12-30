@@ -19,7 +19,9 @@ onmessage = async event => {
     }
     for await (const entry of directory.values()) {
       if (entry.kind !== 'file') continue;
-      const access = await entry.createSyncAccessHandle({ mode: 'read-only' });
+      // The default read-write mode is exclusive across workers/tabs. We only
+      // call read/getSize here and make no write or truncate call.
+      const access = await entry.createSyncAccessHandle();
       acquired.push({ name: entry.name, access });
     }
     const files = acquired.map(({ name, access }) => {
