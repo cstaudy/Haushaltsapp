@@ -6,6 +6,7 @@
 - PWA-Build `d56866b492141a54`, Regression **1215/1215 PASS**, Accessibility-Berichtstest 2/2 PASS. Chromium- und WebKit-Ablauf prüfen synthetische Buchungen, Foto-/Scan-PDF-OCR, Kategorien und LohnCheck; keine externen Requests. Physisches iPhone/Safari bleibt NOT_RUN.
 - Signierte [Android-APK v44](<C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v44.apk>) unabhängig geprüft: Paket `app.haushalt.planer.test2`, VersionCode 44, RSA-3072/V2; APK-SHA-256 `BD2D2084D183B96ED1A8D7EF5EA6AF341D464E37BCC3A1E88AAB59255B86C337`, Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`.
 - Native Android-Installation, TalkBack und Erhalt vorhandener Gerätedaten beim Update bleiben mangels angeschlossenem Gerät **NOT_RUN**.
+- Quellcodecommit `3d1cd9a0` ist auf dem freigegebenen Integrationsbranch; Render-Deploy `dep-dcqagccs728c73a241a0` und Live-Smoke-Test PASS. GitHub-Läufe `52697028710` und `52697028949` FAIL ohne Jobschritte oder Logs; dadurch kein Merge. Lokaler Diff-Check und Changed-file-Secret-Pattern-Scan (9 Dateien, 0 Treffer) PASS.
 
 ## Arbeitsnachtrag 29.12.2026 – 24 Ansichten Hell/Dunkel und APK v43
 

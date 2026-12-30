@@ -6,6 +6,8 @@
 - Gemeinsame Bedienelemente, Menügruppen und Kategorie-Aufklapper haben nun ausreichend große Touch-Flächen. Expo-PWA-Build `d56866b492141a54` PASS; gezielte Auditregression 2/2 PASS; vollständige Regression **1215/1215 PASS**. Chromium und Playwright WebKit bestehen Beleg-/Scan-PDF-OCR, Vorschlagskorrektur, persistente synthetische Buchung, Kategorien und LohnCheck ohne externe Anfragen oder Browserfehler. Reale iPhone-Safari bleibt NOT_RUN.
 - Signierte APK v44: `app.haushalt.planer.test2`, VersionCode 44, VersionName `0.1.0-newtest.44`, RSA-3072/V2; Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`; APK-SHA-256 `BD2D2084D183B96ED1A8D7EF5EA6AF341D464E37BCC3A1E88AAB59255B86C337`. Datei `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v44.apk`.
 - Kein Android-Gerät angeschlossen; native Installation, TalkBack und Update-Datenerhalt bleiben **NOT_RUN**. Bestehende Gradle-/CMake-Deprecation-Warnungen bleiben dokumentiert.
+- Commit `3d1cd9a0c96e197595bf3309216b5cb5184e14dd` wurde regulär auf den Integrationsbranch gepusht. Render-Deploy `dep-dcqagccs728c73a241a0` ist live; Live-Smoke-Test bestätigt WASM 200, aktiven Service Worker, persistente synthetische Buchung, Offline-Start und keine Browserfehler.
+- GitHub-Läufe `52697028710` und `52697028949` meldeten **FAIL**. Der Unit-Job sowie PWA-/Backend-Jobs haben `steps: null` und `logs_url: null`; ihre Ausführung ist nicht nachweisbar. Kein Merge wurde vorgenommen. `git diff --check` und der lokale Changed-file-Secret-Pattern-Scan für 9 geprüfte Dateien (0 Treffer) bestanden.
 
 ## Arbeitsnachtrag 29.12.2026 – komplette Ansichtenprüfung und Release v43
 
