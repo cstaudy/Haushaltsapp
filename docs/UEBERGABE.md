@@ -1,5 +1,12 @@
 # Projektübergabe – immer aktuell halten
 
+## Arbeitsnachtrag 30.12.2026 – Touch-Flächen und APK v44
+
+- Die vollständige PWA wurde auf 24 erreichbaren Ansichten in Hell und Dunkel bei 390×844 px geprüft. Je Lauf 469 Controls; 0 Ziele unter 44×44 px, abgeschnittene Controls, Seitenüberläufe, unbenannte Elemente, Fokus- oder Browserfehler. Die Berichte stehen in `docs/ui-screenshots/current-complete-pwa-accessibility-audit-2026-12-30.json` und `current-complete-pwa-accessibility-audit-dark-2026-12-30.json`.
+- PWA-Build `d56866b492141a54`, Regression **1215/1215 PASS**, Accessibility-Berichtstest 2/2 PASS. Chromium- und WebKit-Ablauf prüfen synthetische Buchungen, Foto-/Scan-PDF-OCR, Kategorien und LohnCheck; keine externen Requests. Physisches iPhone/Safari bleibt NOT_RUN.
+- Signierte [Android-APK v44](<C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v44.apk>) unabhängig geprüft: Paket `app.haushalt.planer.test2`, VersionCode 44, RSA-3072/V2; APK-SHA-256 `BD2D2084D183B96ED1A8D7EF5EA6AF341D464E37BCC3A1E88AAB59255B86C337`, Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`.
+- Native Android-Installation, TalkBack und Erhalt vorhandener Gerätedaten beim Update bleiben mangels angeschlossenem Gerät **NOT_RUN**.
+
 ## Arbeitsnachtrag 29.12.2026 – 24 Ansichten Hell/Dunkel und APK v43
 
 - Playwright-Accessibility-Audit auf **24 real erreichbaren Routen** in Hell- und Dunkelmodus bei 390×844 px. Je Lauf 469 Controls, keine unbenannten Namen, Fokusfehler oder Browserfehler. Die JSON-Berichte liegen bei `docs/ui-screenshots/current-complete-pwa-accessibility-audit[-dark]-2026-12-29.json`.

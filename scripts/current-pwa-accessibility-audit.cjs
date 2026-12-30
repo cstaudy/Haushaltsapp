@@ -170,6 +170,7 @@ async function auditRoute(page, label, openSettings = false) {
         disabled: element.matches(':disabled') || element.getAttribute('aria-disabled') === 'true',
         width: Math.round(box.width),
         height: Math.round(box.height),
+        clipped: (element.scrollWidth > element.clientWidth + 1 && ['hidden', 'clip'].includes(getComputedStyle(element).overflowX)) || (element.scrollHeight > element.clientHeight + 1 && ['hidden', 'clip'].includes(getComputedStyle(element).overflowY)),
       };
     });
   });
@@ -186,7 +187,15 @@ async function auditRoute(page, label, openSettings = false) {
     });
     if (!focused.active || !focused.visible) focusFailures.push({ ...control, focused });
   }
-  return { label, controls: controls.length, disabled: controls.filter(control => control.disabled).length, unnamed, focusFailures };
+  const smallTargets = controls.filter(control => !control.disabled && (control.width < 44 || control.height < 44));
+  const clippedControls = controls.filter(control => control.clipped);
+  const horizontalOverflow = await page.evaluate(() => ({
+    viewport: window.innerWidth,
+    document: document.documentElement.scrollWidth,
+    body: document.body.scrollWidth,
+  }));
+  horizontalOverflow.overflow = Math.max(horizontalOverflow.document, horizontalOverflow.body) > horizontalOverflow.viewport + 1;
+  return { label, controls: controls.length, disabled: controls.filter(control => control.disabled).length, unnamed, focusFailures, smallTargets, clippedControls, horizontalOverflow };
 }
 
 async function main() {
@@ -242,6 +251,10 @@ async function main() {
     const focusFailures = results.flatMap(result => result.focusFailures.map(item => ({ route: result.label, ...item })));
     assert.deepEqual(unnamed, [], `Unbenannte sichtbare Bedienelemente: ${JSON.stringify(unnamed)}`);
     assert.deepEqual(focusFailures, [], `Tastaturfokus fehlgeschlagen: ${JSON.stringify(focusFailures)}`);
+    const horizontalOverflows = results.filter(result => result.horizontalOverflow.overflow);
+    assert.deepEqual(horizontalOverflows, [], `Horizontaler Seitenüberlauf: ${JSON.stringify(horizontalOverflows)}`);
+    const clippedControls = results.flatMap(result => result.clippedControls.map(item => ({ route: result.label, ...item })));
+    assert.deepEqual(clippedControls, [], `Abgeschnittene Bedienelemente: ${JSON.stringify(clippedControls)}`);
     const report = {
       schema: complete ? 'haushaltsapp.current-complete-pwa-accessibility-audit.v1' : 'haushaltsapp.current-pwa-accessibility-audit.v1',
       generatedAt: new Date().toISOString(),
@@ -254,6 +267,9 @@ async function main() {
       disabledControls: results.reduce((sum, result) => sum + result.disabled, 0),
       unnamed: unnamed.length,
       focusFailures: focusFailures.length,
+      horizontalOverflows: horizontalOverflows.length,
+      clippedControls: clippedControls.length,
+      smallTargets: results.flatMap(result => result.smallTargets.map(item => ({ route: result.label, ...item }))),
       errors: errors.length,
       ios: 'NOT_RUN: Xcode/Apple device unavailable on Windows',
       coverage: complete ? `${results.length} reachable routes from current product gallery` : 'six primary routes',

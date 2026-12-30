@@ -6,11 +6,11 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const report = JSON.parse(fs.readFileSync(
-  path.join(__dirname, '../docs/ui-screenshots/current-complete-pwa-accessibility-audit-2026-12-29.json'),
+  path.join(__dirname, '../docs/ui-screenshots/current-complete-pwa-accessibility-audit-2026-12-30.json'),
   'utf8',
 ));
 const darkReport = JSON.parse(fs.readFileSync(
-  path.join(__dirname, '../docs/ui-screenshots/current-complete-pwa-accessibility-audit-dark-2026-12-29.json'),
+  path.join(__dirname, '../docs/ui-screenshots/current-complete-pwa-accessibility-audit-dark-2026-12-30.json'),
   'utf8',
 ));
 
@@ -25,6 +25,9 @@ test('aktueller PWA-Accessibility-Audit ist reproduzierbar dokumentiert', () => 
   assert.equal(report.unnamed, 0);
   assert.equal(report.focusFailures, 0);
   assert.equal(report.errors, 0);
+  assert.equal(report.horizontalOverflows, 0);
+  assert.equal(report.clippedControls, 0);
+  assert.equal(report.smallTargets.length, 0);
   assert.match(report.ios, /^NOT_RUN:/);
   assert.equal(darkReport.colorScheme, 'dark');
   assert.equal(darkReport.routes.length, 24);
@@ -32,6 +35,9 @@ test('aktueller PWA-Accessibility-Audit ist reproduzierbar dokumentiert', () => 
   assert.equal(darkReport.unnamed, 0);
   assert.equal(darkReport.focusFailures, 0);
   assert.equal(darkReport.errors, 0);
+  assert.equal(darkReport.horizontalOverflows, 0);
+  assert.equal(darkReport.clippedControls, 0);
+  assert.equal(darkReport.smallTargets.length, 0);
 });
 
 test('jede geprüfte PWA-Route hat einen fehlerfreien Accessibility-Zustand', () => {
@@ -39,5 +45,8 @@ test('jede geprüfte PWA-Route hat einen fehlerfreien Accessibility-Zustand', ()
     assert.ok(route.controls > 0, `${route.label}: keine Controls geprüft`);
     assert.deepEqual(route.unnamed, [], `${route.label}: unbenannte Controls`);
     assert.deepEqual(route.focusFailures, [], `${route.label}: Fokusfehler`);
+    assert.deepEqual(route.clippedControls, [], `${route.label}: abgeschnittene Controls`);
+    assert.equal(route.horizontalOverflow.overflow, false, `${route.label}: horizontaler Überlauf`);
+    assert.deepEqual(route.smallTargets, [], `${route.label}: Touch-Ziel unter 44×44 px`);
   }
 });

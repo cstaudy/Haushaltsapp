@@ -1,5 +1,12 @@
 # Abnahmematrix der sieben Entwicklungsphasen
 
+## Arbeitsnachtrag 30.12.2026 – Touchflächen, PWA und Release v44
+
+- **UX/Web:** Die reale Expo-PWA prüft 24 Ansichten bei 390×844 px in Hell- und Dunkelmodus. Je Ansichtssatz 469 Controls; 0 Ziele unter 44×44 px, 0 abgeschnittene Controls, 0 horizontaler Überlauf, 0 unbenannte Controls, 0 Fokusfehler und 0 Browserfehler. Hell-/Dunkelberichte `current-complete-pwa-accessibility-audit-2026-12-30.json` und `current-complete-pwa-accessibility-audit-dark-2026-12-30.json`.
+- **Code/Qualität:** Gemeinsame Links, Chips, Auswahlfelder, Menügruppen, Kategorie-Aufklapper und Sortierpfeile nutzen größere Touch-Flächen. PWA-Build `d56866b492141a54`; gezielte Auditregression 2/2 und Gesamtregression **1215/1215 PASS**. Chromium und Playwright WebKit bestehen vollständige synthetische OCR-/Beleg-/Buchungs-/Kategorien-/LohnCheck-Flows; null externe Requests/Browserfehler. Keine tatsächliche iPhone-Safari-Abnahme.
+- **Android:** APK v44 für `app.haushalt.planer.test2`, VersionCode 44, `0.1.0-newtest.44`, RSA-3072/V2. Zertifikat `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`; APK-SHA-256 `BD2D2084D183B96ED1A8D7EF5EA6AF341D464E37BCC3A1E88AAB59255B86C337`. Native Installation, TalkBack und Update-Datenerhalt bleiben mangels Gerät **NOT_RUN**.
+- **Offen:** Die Änderungen aus diesem Paket sind lokal geprüft. Vor Push sind Secret-Scan und Diff-Check auszuführen; GitHub Actions der vorherigen Quelländerung meldeten weiterhin Fehler ohne Steps/Logs und werden nicht als bestanden gewertet.
+
 ## Arbeitsnachtrag 29.12.2026 – Liveprüfung und Abschluss des Accessibility-Pakets
 
 - Commit `bcc2d2b24d9283436dd2c8e7c6190c066b985b70` ist auf `integration/complete-haushaltsapp-consolidation`; Render-Deploy `dep-dcq0oes9v7es73cujff0` steht auf `live`.

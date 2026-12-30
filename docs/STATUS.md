@@ -1,5 +1,12 @@
 # Projektstatus – Haushaltsapp
 
+## Arbeitsnachtrag 30.12.2026 – Touch-Flächen und Release v44
+
+- Die reale PWA wurde auf 24 Ansichten bei 390×844 px jeweils in Hell und Dunkel erneut geprüft. Je Modus: 469 sichtbare Controls, **0 Touch-Ziele unter 44×44 px**, 0 abgeschnittene Controls, 0 horizontaler Überlauf, 0 unbenannte Controls, 0 Fokusfehler und 0 Browserfehler. Berichte: `docs/ui-screenshots/current-complete-pwa-accessibility-audit-2026-12-30.json` und `current-complete-pwa-accessibility-audit-dark-2026-12-30.json`.
+- Gemeinsame Bedienelemente, Menügruppen und Kategorie-Aufklapper haben nun ausreichend große Touch-Flächen. Expo-PWA-Build `d56866b492141a54` PASS; gezielte Auditregression 2/2 PASS; vollständige Regression **1215/1215 PASS**. Chromium und Playwright WebKit bestehen Beleg-/Scan-PDF-OCR, Vorschlagskorrektur, persistente synthetische Buchung, Kategorien und LohnCheck ohne externe Anfragen oder Browserfehler. Reale iPhone-Safari bleibt NOT_RUN.
+- Signierte APK v44: `app.haushalt.planer.test2`, VersionCode 44, VersionName `0.1.0-newtest.44`, RSA-3072/V2; Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`; APK-SHA-256 `BD2D2084D183B96ED1A8D7EF5EA6AF341D464E37BCC3A1E88AAB59255B86C337`. Datei `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v44.apk`.
+- Kein Android-Gerät angeschlossen; native Installation, TalkBack und Update-Datenerhalt bleiben **NOT_RUN**. Bestehende Gradle-/CMake-Deprecation-Warnungen bleiben dokumentiert.
+
 ## Arbeitsnachtrag 29.12.2026 – komplette Ansichtenprüfung und Release v43
 
 - Das vollständige PWA-Accessibility-Audit wurde auf **24 tatsächlich erreichbaren Ansichten**, jeweils bei 390×844 px im Hell- und Dunkelmodus, durchgeführt. Beide Läufe prüften **469 sichtbare Bedienelemente**: 0 unbenannte Elemente, 0 Fokusfehler, 0 Browserfehler. Reports: `docs/ui-screenshots/current-complete-pwa-accessibility-audit-2026-12-29.json` und `current-complete-pwa-accessibility-audit-dark-2026-12-29.json`.
