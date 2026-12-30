@@ -3233,7 +3233,8 @@ Aufteilungs- und Transferempfehlungen.
 
 - Moderate npm-Prüfung: **0 vulnerabilities** nach kompatiblen Overrides (`minimatch` 11.0.31, `ua-parser-js` 1.0.42). Expo SDK-Abhängigkeitsprüfung PASS.
 - iOS- und Android-JavaScript-Export PASS; Expo-Web-/PWA-Export PASS (`d56866b492141a54`); vollständige Regression **1216/1216 PASS**.
-- Chromium- und WebKit-OCR-/Buchungs-/LohnCheck-E2E PASS (zuletzt 1953 ms / 897 ms), keine externen Requests oder Browserfehler. Der automatisierte Ablauf wartet vor der Kategorieauswahl auf den Abschluss der OCR-Händleraktualisierung.
+- Chromium- und WebKit-OCR-/Buchungs-/LohnCheck-E2E PASS (zuletzt 1038 ms / 752 ms), keine externen Requests oder Browserfehler. Der automatisierte Ablauf wartet vor der Kategorieauswahl auf den Abschluss der OCR-Händleraktualisierung.
+- „Mehr“-Navigation praktisch in Chromium und WebKit geprüft: alle sechs Ziele öffnen; Startseitenmodul aus-/einschalten und Rückkehrnavigation bestehen. OCR im letzten Lauf 1038/752 ms, null externe Requests/Browserfehler.
 - APK v45 wurde erfolgreich signiert und anhand von Paket, VersionCode, RSA-3072-Zertifikat und SHA-256 verifiziert. Physischer Android-Update-/Datenerhalt-Test und echte iPhone-Safari-Abnahme **NOT_RUN**.
 - Push-Commit `0d57a709` und Render-Deploy `dep-dcqb44uc6qcc73f8vca0` live; Live-Smoke-Test für COI, WASM, Service Worker, lokale Persistenz und Offline-Start PASS. GitHub-Lauf `52702929749` mit fehlenden Job-Steps/Logs bleibt failure; kein Merge daraus abgeleitet.
 
