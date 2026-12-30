@@ -1,4 +1,10 @@
 # Projektstatus – Haushaltsapp
+## Ergänzung 30.12.2026 – vollständiger WebKit-App-Ablauf
+
+- Die echte Expo-PWA bestand den synthetischen WebKit-Ablauf mit persistentem IndexedDB-Testadapter: Bildbeleg, durchsuchbares PDF, gescanntes PDF, sichtbarer und editierbarer Buchungsentwurf, wiederkehrender Händlervorschlag, Kategorie-Unterkategorie anlegen/archivieren/wiederherstellen, Scope-Persistenz und 14 Disclosure-Steuerelemente.
+- OCR-Laufzeit **937 ms**, externe Requests **0**, Browserfehler **0**. Der Testadapter ist kein Nachweis für das native Expo-SQLite-Backend in iPhone-Safari. Physisches iPhone/Safari bleibt **NOT_RUN**.
+- Dies ist Browser-E2E-Nachweis für den vorhandenen Quellstand; kein zusätzlicher OCR-100er-Lauf und keine native Geräteabnahme.
+
 ## Ergänzung 30.12.2026 – Safari-Migrationsnachweis bleibt nach Schreibvorgängen gültig
 
 - IndexedDB-Snapshots behalten jetzt den SHA-256-Nachweis der einmaligen OPFS-Übergabe. Beim Start darf OPFS nur übersprungen werden, wenn sowohl die aktuelle SQLite-Datei als auch das unveränderliche Quellbackup exakt zu ihren gespeicherten SHA-256-Werten passen. Frische, unvollständige oder beschädigte Übergaben fallen nicht in diesen Pfad zurück.

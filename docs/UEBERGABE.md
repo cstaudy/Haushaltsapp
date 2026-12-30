@@ -1,4 +1,9 @@
 # Projektübergabe – immer aktuell halten
+## Übergabeergänzung 30.12.2026 – WebKit-End-to-End
+
+- Gesamter Expo-PWA-Ablauf in WebKit mit dem persistenten IndexedDB-Testadapter **PASS**: Belegbild-OCR, Text-/Scan-PDF, bearbeitbarer Entwurf, gespeicherter Beleg, Wiedererkennung eines Händlers, Kategorien mit Unterkategorie und Disclosure-/Scope-Zustände.
+- OCR **937 ms**, **0** externe Requests und **0** Browserfehler. Dies bestätigt die WebKit-Browserstrecke, nicht iPhone-Safari oder Expo-SQLite auf Apple-Hardware; diese bleibt **NOT_RUN**.
+
 ## Übergabeergänzung 30.12.2026 – Safari-Migrationsbeweis nach App-Schreibvorgängen
 
 - Safari-WebKit-Fallback prüft beim Wiederstart eine vorhandene IndexedDB-Migration anhand des aktuellen SQLite-Snapshot-Digests und des exakten, unveränderlichen OPFS-Quellbackups. Nur ein vollständiger Treffer überspringt den OPFS-Zugriff; frische oder nicht verifizierbare Datenbanken bleiben fail-closed.

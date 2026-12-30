@@ -3280,6 +3280,11 @@ Aufteilungs- und Transferempfehlungen.
 - Echte Android-Geräte-/Screenreaderprüfung, Foto-OCR und Update-Datenerhalt bleiben mangels Gerät **NOT_RUN**. Der PWA-Export wurde gebaut; Render-Liveprüfung für diesen noch lokalen Stand **NOT_RUN**.
 # Aktueller Nachtrag 30.12.2026 – Abhängigkeiten und lokale Plattformartefakte
 
+## Nachtrag 30.12.2026 – vollständiger WebKit-App-E2E
+
+- Synthetischer Expo-PWA-Ablauf in WebKit, IndexedDB-Testadapter: Belegbild, Text-/Scan-PDF, editierbarer Buchungsentwurf, Händler-Kategorievorschlag, Kategoriehierarchie, Scope-Persistenz und Disclosure-Steuerelemente **PASS**.
+- OCR 937 ms, externe Requests 0, Browserfehler 0. Das ist kein physischer Safari-/iOS-Nachweis; iPhone bleibt **NOT_RUN**.
+
 - Moderate npm-Prüfung: **0 vulnerabilities** nach kompatiblen Overrides (`minimatch` 11.0.31, `ua-parser-js` 1.0.42). Expo SDK-Abhängigkeitsprüfung PASS.
 - iOS- und Android-JavaScript-Export PASS; Expo-Web-/PWA-Export PASS (`d56866b492141a54`); vollständige Regression **1216/1216 PASS**.
 - Chromium- und WebKit-OCR-/Buchungs-/LohnCheck-E2E PASS (zuletzt 1038 ms / 752 ms), keine externen Requests oder Browserfehler. Der automatisierte Ablauf wartet vor der Kategorieauswahl auf den Abschluss der OCR-Händleraktualisierung.
