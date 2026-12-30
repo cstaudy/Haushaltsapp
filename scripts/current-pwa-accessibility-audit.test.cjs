@@ -13,6 +13,14 @@ const darkReport = JSON.parse(fs.readFileSync(
   path.join(__dirname, '../docs/ui-screenshots/current-complete-pwa-accessibility-audit-dark-2026-12-30.json'),
   'utf8',
 ));
+const narrowReport = JSON.parse(fs.readFileSync(
+  path.join(__dirname, '../docs/ui-screenshots/current-complete-pwa-accessibility-audit-320x640-2026-12-30.json'),
+  'utf8',
+));
+const narrowDarkReport = JSON.parse(fs.readFileSync(
+  path.join(__dirname, '../docs/ui-screenshots/current-complete-pwa-accessibility-audit-320x640-dark-2026-12-30.json'),
+  'utf8',
+));
 
 test('aktueller PWA-Accessibility-Audit ist reproduzierbar dokumentiert', () => {
   assert.equal(report.schema, 'haushaltsapp.current-complete-pwa-accessibility-audit.v1');
@@ -38,6 +46,22 @@ test('aktueller PWA-Accessibility-Audit ist reproduzierbar dokumentiert', () => 
   assert.equal(darkReport.horizontalOverflows, 0);
   assert.equal(darkReport.clippedControls, 0);
   assert.equal(darkReport.smallTargets.length, 0);
+});
+
+test('schmales Smartphone-Layout ist in Hell und Dunkel fehlerfrei', () => {
+  for (const [mode, current] of [['light', narrowReport], ['dark', narrowDarkReport]]) {
+    assert.equal(current.viewport, '320x640');
+    assert.equal(current.colorScheme, mode);
+    assert.equal(current.routes.length, 24);
+    assert.ok(current.controls >= 450);
+    assert.equal(current.unnamed, 0);
+    assert.equal(current.focusFailures, 0);
+    assert.equal(current.horizontalOverflows, 0);
+    assert.equal(current.clippedControls, 0);
+    assert.deepEqual(current.smallTargets, []);
+    assert.equal(current.errors, 0);
+    assert.match(current.ios, /^NOT_RUN:/);
+  }
 });
 
 test('jede geprüfte PWA-Route hat einen fehlerfreien Accessibility-Zustand', () => {

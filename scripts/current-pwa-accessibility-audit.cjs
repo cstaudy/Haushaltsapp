@@ -11,6 +11,10 @@ const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
 const dist = path.join(root, 'mobile', 'dist');
+const viewportLabel = process.env.PWA_A11Y_VIEWPORT || '390x844';
+const viewportMatch = viewportLabel.match(/^(\d{3,4})x(\d{3,4})$/);
+if (!viewportMatch) throw new Error('PWA_A11Y_VIEWPORT muss das Format 390x844 haben');
+const viewport = { width: Number(viewportMatch[1]), height: Number(viewportMatch[2]) };
 const edge = [
   process.env.HAUSHALTSAPP_EDGE_PATH,
   'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
@@ -211,7 +215,7 @@ async function main() {
     headless: true,
     locale: 'de-DE',
     colorScheme: process.env.PWA_A11Y_COLOR_SCHEME === 'dark' ? 'dark' : 'light',
-    viewport: { width: 390, height: 844 },
+    viewport,
     serviceWorkers: 'block',
   });
   const page = await context.newPage();
@@ -261,7 +265,7 @@ async function main() {
       commit: process.env.GIT_COMMIT || 'working-tree',
       fixture: 'synthetic-demo-household-v1',
       colorScheme: process.env.PWA_A11Y_COLOR_SCHEME === 'dark' ? 'dark' : 'light',
-      viewport: '390x844',
+      viewport: viewportLabel,
       routes: results,
       controls: results.reduce((sum, result) => sum + result.controls, 0),
       disabledControls: results.reduce((sum, result) => sum + result.disabled, 0),
@@ -275,9 +279,10 @@ async function main() {
       coverage: complete ? `${results.length} reachable routes from current product gallery` : 'six primary routes',
     };
     const reportDate = process.env.PWA_A11Y_REPORT_DATE || (complete ? '2026-12-03' : '2026-12-02');
+    const viewportSuffix = viewportLabel === '390x844' ? '' : `-${viewportLabel}`;
     const reportName = complete
-      ? `current-complete-pwa-accessibility-audit${report.colorScheme === 'dark' ? '-dark' : ''}-${reportDate}.json`
-      : `current-pwa-accessibility-audit-${reportDate}.json`;
+      ? `current-complete-pwa-accessibility-audit${viewportSuffix}${report.colorScheme === 'dark' ? '-dark' : ''}-${reportDate}.json`
+      : `current-pwa-accessibility-audit${viewportSuffix}-${reportDate}.json`;
     const reportPath = path.join(root, 'docs', 'ui-screenshots', reportName);
     fs.writeFileSync(reportPath, `${JSON.stringify(report, null, 2)}\n`, 'utf8');
     console.log(JSON.stringify(report, null, 2));

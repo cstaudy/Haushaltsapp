@@ -1,5 +1,11 @@
 # Projektstatus – Haushaltsapp
 
+## Arbeitsnachtrag 30.12.2026 – schmaler Smartphone-Viewport
+
+- Der vollständige PWA-Audit ist jetzt auch bei **320×640 px** auf 24 Ansichten in Hell und Dunkel gelaufen. Je Modus: **469 Controls**, 0 Touch-Ziele unter 44×44 px, 0 abgeschnittene Controls, 0 Seitenüberläufe, 0 unbenannte Controls, 0 Fokusfehler und 0 Browserfehler. Berichte: `docs/ui-screenshots/current-complete-pwa-accessibility-audit-320x640-2026-12-30.json` und `current-complete-pwa-accessibility-audit-320x640-dark-2026-12-30.json`.
+- Der Audit ist über `PWA_A11Y_VIEWPORT` konfigurierbar; die Regression umfasst jetzt beide Viewports und beide Farbschemata (**3/3 PASS**). Gesamtregression **1216/1216 PASS**. Dies war eine Prüf- und Dokumentationserweiterung; App-Code blieb unverändert und APK v44 bleibt das aktuelle Testartefakt.
+- Echte iPhone-Safari- und native Android-/TalkBack-Prüfungen bleiben **NOT_RUN**.
+
 ## Arbeitsnachtrag 30.12.2026 – Touch-Flächen und Release v44
 
 - Die reale PWA wurde auf 24 Ansichten bei 390×844 px jeweils in Hell und Dunkel erneut geprüft. Je Modus: 469 sichtbare Controls, **0 Touch-Ziele unter 44×44 px**, 0 abgeschnittene Controls, 0 horizontaler Überlauf, 0 unbenannte Controls, 0 Fokusfehler und 0 Browserfehler. Berichte: `docs/ui-screenshots/current-complete-pwa-accessibility-audit-2026-12-30.json` und `current-complete-pwa-accessibility-audit-dark-2026-12-30.json`.

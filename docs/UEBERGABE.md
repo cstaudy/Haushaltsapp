@@ -1,5 +1,10 @@
 # Projektübergabe – immer aktuell halten
 
+## Arbeitsnachtrag 30.12.2026 – 320×640 px ergänzt
+
+- Alle 24 PWA-Routen wurden zusätzlich bei **320×640 px** in Hell- und Dunkelmodus geprüft. Je Lauf 469 Controls, 0 kleine Touch-Ziele, abgeschnittene Controls, Seitenüberläufe, unbenannte Controls, Fokusfehler und Browserfehler. Reports: `docs/ui-screenshots/current-complete-pwa-accessibility-audit-320x640-2026-12-30.json` und `current-complete-pwa-accessibility-audit-320x640-dark-2026-12-30.json`.
+- Der konfigurierbare Viewport-Audit und seine Reportprüfung bestehen **3/3**; vollständige Regression **1216/1216 PASS**. Es änderte sich kein App-Code; APK v44 bleibt aktuell. iPhone-Safari und native Android/TalkBack bleiben **NOT_RUN**.
+
 ## Arbeitsnachtrag 30.12.2026 – Touch-Flächen und APK v44
 
 - Die vollständige PWA wurde auf 24 erreichbaren Ansichten in Hell und Dunkel bei 390×844 px geprüft. Je Lauf 469 Controls; 0 Ziele unter 44×44 px, abgeschnittene Controls, Seitenüberläufe, unbenannte Elemente, Fokus- oder Browserfehler. Die Berichte stehen in `docs/ui-screenshots/current-complete-pwa-accessibility-audit-2026-12-30.json` und `current-complete-pwa-accessibility-audit-dark-2026-12-30.json`.

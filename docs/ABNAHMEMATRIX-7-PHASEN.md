@@ -1,5 +1,10 @@
 # Abnahmematrix der sieben Entwicklungsphasen
 
+## Arbeitsnachtrag 30.12.2026 – 320×640-Smartphoneprüfung
+
+- **UX/Web:** Die 24 erreichbaren Ansichten wurden zusätzlich auf 320×640 px in Hell- und Dunkelmodus geprüft. Je Modus 469 Controls, 0 Touch-Ziele unter 44×44 px, abgeschnittene Controls, horizontaler Überlauf, unbenannte Elemente, Fokus- oder Browserfehler. Neue Reports: `current-complete-pwa-accessibility-audit-320x640-2026-12-30.json` und `current-complete-pwa-accessibility-audit-320x640-dark-2026-12-30.json`.
+- **Qualität:** Viewportparametrisierung und Regressionstest **3/3 PASS**; vollständige Regression **1216/1216 PASS**. Keine App-Codeänderung in diesem Paket; APK v44 bleibt aktuell. Echtes iPhone-Safari/native Android bleiben **NOT_RUN**.
+
 ## Arbeitsnachtrag 30.12.2026 – Touchflächen, PWA und Release v44
 
 - **UX/Web:** Die reale Expo-PWA prüft 24 Ansichten bei 390×844 px in Hell- und Dunkelmodus. Je Ansichtssatz 469 Controls; 0 Ziele unter 44×44 px, 0 abgeschnittene Controls, 0 horizontaler Überlauf, 0 unbenannte Controls, 0 Fokusfehler und 0 Browserfehler. Hell-/Dunkelberichte `current-complete-pwa-accessibility-audit-2026-12-30.json` und `current-complete-pwa-accessibility-audit-dark-2026-12-30.json`.
