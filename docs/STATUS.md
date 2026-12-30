@@ -1,4 +1,12 @@
 # Projektstatus – Haushaltsapp
+## Ergänzung 30.12.2026 – Start-Timeout-Race behoben, APK v53
+
+- Datenbankstart, Schema-Migration und LohnCheck-Schema laufen jetzt als ein gemeinsamer, einzelner Startvorgang. Ein Timeout beendet die UI-Wartezeit, setzt eine noch laufende Verbindung aber nicht zurück. „Erneut versuchen“ wartet auf denselben Vorgang; auch der Retry hat ein Zeitlimit. Fehler nach abgeschlossenem Start invalidieren Verbindung und Koordinator gemeinsam.
+- Koordinator-/Meldungstests **5/5 PASS**; vollständige Regression **1221/1221 PASS**. Chromium-Produkt-E2E mit Expo SQLite **PASS**: Buchung, OCR/PDF, Kategorien und LohnCheck, 0 externe Requests, 0 Browserfehler. Echte iPhone-Safari bleibt davon getrennt.
+- Expo-PWA-Build `bca1ce9a0cc5ba23` **PASS**.
+- Signierte Android-APK v53: Paket `app.haushalt.planer.test2`, VersionCode 53, VersionName `0.1.0-newtest.53`, RSA-3072/V2; Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`; APK-SHA-256 `933E6678F71CA3D3C84AA5162FB2B194A47713BEB09FF6AACCCC54A0A5A9666D`. Datei `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v53.apk`. Geräteinstallation und Datenerhalt **NOT_RUN**.
+- Commit `845f642d` gepusht; Render-Deploy `dep-dcqkgerncjis739igi6g` live. Live-Smoke **PASS**: SQLite-WASM HTTP 200, Service Worker aktiv, Buchung nach Reload erhalten, Offline-Start, keine Browserfehler.
+
 ## Ergänzung 30.12.2026 – verständliche Speicher-Fehlermeldung und APK v51
 
 - Startfehler bei nicht erreichbarem dauerhaftem SQLite-Speicher und beim 12-Sekunden-Timeout verwenden nun dieselbe kurze, plattformneutrale Meldung. Sie erklärt den sicheren Abbruch, rät bei Safari zum normalen Modus und vermeidet den technischen Hinweis „SQLite-Web-Header“.

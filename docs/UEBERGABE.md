@@ -1,4 +1,11 @@
 # Projektübergabe – immer aktuell halten
+## Übergabeergänzung 30.12.2026 – Start-Timeout-Race und APK v53
+
+- SQLite-Start und Schema-Migration sind single-flight. Nach einem Timeout startet ein Retry keine zweite Initialisierung neben dem noch laufenden Vorgang; jeder Retry hat erneut 12 Sekunden bis zur verständlichen Meldung. Ein späterer Fehler setzt den Verbindungs- und Koordinatorstatus zurück.
+- Tests **5/5**, Gesamtregression **1221/1221 PASS**. Chromium-Produkt-E2E mit Expo SQLite besteht; lokale OCR/PDF und Buchungsfluss ohne externe Requests oder Browserfehler.
+- Expo-PWA-Build `bca1ce9a0cc5ba23` **PASS**. Signierte APK v53: `app.haushalt.planer.test2`, VersionCode 53 / `0.1.0-newtest.53`, RSA-3072/V2; SHA-256 `933E6678F71CA3D3C84AA5162FB2B194A47713BEB09FF6AACCCC54A0A5A9666D`. Datei `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v53.apk`. Geräte-Update und Datenerhalt **NOT_RUN**.
+- Commit `845f642d` und Render-Deploy `dep-dcqkgerncjis739igi6g` live; Live-Smoke für WASM, Service Worker, Reload-Persistenz und Offline-Start **PASS**.
+
 ## Übergabeergänzung 30.12.2026 – Startfehler und Android v51
 
 - Die Datenbank-Startmeldung fängt jetzt auch den lokalen SQLite-Timeout ab und bietet verständliche Hinweise zu dauerhaftem Website-Speicher sowie Safari im normalen statt privaten Modus. Der technische Begriff „SQLite-Web-Header“ wird nicht mehr angezeigt.

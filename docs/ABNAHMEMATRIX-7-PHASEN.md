@@ -1,4 +1,11 @@
 # Abnahmematrix der sieben Entwicklungsphasen
+## Arbeitsnachtrag 30.12.2026 – serialisierter Datenbankstart und APK v53
+
+- **PASS:** Datenbankstart und Schema-Migration laufen gemeinsam single-flight. Timeouts starten keine parallele zweite Initialisierung; der Retry wartet auf den bestehenden Vorgang und ist selbst zeitbegrenzt. Gezielte Tests **5/5**, Gesamtregression **1221/1221**. Chromium-Produkt-E2E mit Expo SQLite, OCR-/PDF-/Buchungsfluss **PASS**.
+- **Android-Artefakt:** signierte APK v53 für `app.haushalt.planer.test2`, VersionCode 53 / `0.1.0-newtest.53`, RSA-3072/V2. Zertifikat `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`; APK-SHA-256 `933E6678F71CA3D3C84AA5162FB2B194A47713BEB09FF6AACCCC54A0A5A9666D`. Native Installation/Update und Datenerhalt **NOT_RUN**.
+- **Bereitstellung:** PWA-Build `bca1ce9a0cc5ba23`; Commit `845f642d`, Render-Deploy `dep-dcqkgerncjis739igi6g` live; Live-Smoke für WASM, Worker, Reload-Persistenz und Offline-Start **PASS**.
+- **NOT_RUN:** echte iPhone-Safari-OPFS-Altbestandsmigration und physischer Android-Update-/Datenerhalt. Browser- und WebKit-Testadapter sind kein Gerätebeweis.
+
 ## Arbeitsnachtrag 30.12.2026 – Speicherfehler verständlich erklärt, APK v51
 
 - **PASS:** Speicherinitialisierungsfehler und Timeout zeigen eine verständliche, plattformneutrale Meldung mit Hinweis auf dauerhaften Website-Speicher und Safari im normalen Modus. Zieltest **2/2**, Regression **1218/1218**, Expo-PWA-Build `ad615c3627ee036d`.
