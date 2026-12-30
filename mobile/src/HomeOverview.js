@@ -109,7 +109,8 @@ export default function HomeOverview({ order, enabled, accounts, costs, loans, s
       financeSummary={summary}
       euro={euro}
       showAvailability
-      onOpenAnalysis={() => onNavigate('analysis')}
+
+
     />
     {primaryVisible.map(render)}
     {optionalVisible.length > 0 && <>

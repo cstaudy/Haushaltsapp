@@ -200,6 +200,7 @@ async function inspectSyntheticWebKitPreferences(page, SQL) {
     assert.match(await homeMonthlySummary.innerText(), /Einnahmen gebucht/);
     assert.match(await homeMonthlySummary.innerText(), /Ausgaben gebucht/);
     assert.match(await homeMonthlySummary.innerText(), /Differenz aus Buchungen/);
+    assert.equal(await homeMonthlySummary.getByRole('button').count(), 1, 'home finance summary should expose only its details disclosure, not a duplicate analysis link');
     assert.equal(await page.getByRole('button', { name: 'Prognose und Berechnung anzeigen' }).getAttribute('aria-expanded'), 'false', 'forecast details should start collapsed');
     await page.getByRole('button', { name: 'Prognose und Berechnung anzeigen' }).click();
     assert.equal(await page.getByRole('button', { name: 'Prognose und Berechnung ausblenden' }).getAttribute('aria-expanded'), 'true', 'forecast disclosure should announce its expanded state');
