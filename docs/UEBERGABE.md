@@ -1,4 +1,10 @@
 # Projektübergabe – immer aktuell halten
+## Übergabeergänzung 30.12.2026 – OPFS-Testvertrag
+
+- Der synthetische OPFS-Migrationslauf in `scripts/verify-indexeddb-sqlite-adapter.cjs` verwendete noch das entfernte `sourceClosed`-Kennzeichen. Er verwendet nun `sourceLockHeld` und prüft explizit, dass ungesperrtes Lesen fehlschlägt.
+- Playwright WebKit und Chromium bestehen den vollständigen IndexedDB/SQLite-Adapterlauf samt Migration, Backup, Quellbyte-Erhalt, Offline- und Neustartpersistenz. Der separate Chromium-Test der realen OPFS-Access-Handle-Sperre besteht ebenfalls.
+- Diese Browserläufe sind kein echter iPhone-Safari- oder Android-Gerätenachweis. Aktuell ist kein Android-Gerät/Emulator verbunden; native Update-/Datenerhalt- und iPhone-Prüfungen bleiben **NOT_RUN**.
+
 ## Arbeitsnachtrag 30.12.2026 – WebKit-OPFS-Diagnose und Testrelease v50
 
 - **Safari/SQLite:** `database.js` fragt die OPFS-Sync-Handle-Funktion im Worker ab, passend zur Expo-SQLite-VFS. Der lokale Playwright-WebKit-Runner meldet die API im Worker, verweigert jedoch `navigator.storage.getDirectory()` im Fenster und Worker mit `UnknownError`. Das belegt keine iPhone-Safari-Fähigkeit. Die Migration erwirbt im Dedicated Worker exklusive Access-Handles für sämtliche OPFS-Dateien und hält sie bis zum Abschluss der IndexedDB-Transaktion. Sie liest, schreibt aber nicht an der OPFS-Quelle. Der Chromium-OPFS-Test weist nach, dass vorhandene und konkurrierende Writer blockiert werden und der Quellinhalt bytegenau gelesen wird. Safari-Gerätetest, iPhone-Upgrade/Neustart bleiben offen. WebKit nennt OPFS ab iOS 15.2, aber nicht in Private Browsing ([WebKit](https://webkit.org/blog/12257/the-file-system-access-api-with-origin-private-file-system/)).

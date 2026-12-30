@@ -1,4 +1,9 @@
 # Abnahmematrix der sieben Entwicklungsphasen
+## Arbeitsnachtrag 30.12.2026 – OPFS-Migrationstest wiederhergestellt
+
+- **PASS:** Der synthetische Migrationstest nutzt `sourceLockHeld` statt des veralteten `sourceClosed`-Flags und enthält eine explizite Ablehnung ungesperrten Lesens. `scripts/verify-indexeddb-sqlite-adapter.cjs` besteht in Playwright WebKit und Chromium; der separate Chromium-OPFS-Workerlocktest besteht ebenfalls. Persistenz über Offline/Neustart und atomare Migration sind damit für Browseradapter-Fixtures belegt.
+- **NOT_RUN:** Echtes iPhone-Safari, Safari-OPFS-Altbestandsmigration und natives Android-Update/Datenerhalt. Der aktuelle WebKit-UI-Lauf verwendet den IndexedDB-Testadapter; er ersetzt keine reale Safari-Abnahme. Kein Android-Gerät/Emulator ist verbunden.
+
 ## Arbeitsnachtrag 30.12.2026 – WebKit-OPFS-Prüfung und v50
 
 - **PASS:** Regression 1218/1218; PWA-Build `a7491b1557f81a8a`; Expo-Abhängigkeitsprüfung; Android-Release-Build und iOS-JavaScript-Export. Chromium prüft den synthetischen Beleg-/OCR-/PDF-/Buchungs-/Kategorienablauf mit Expo SQLite. Separater Chromium-OPFS-Locktest weist bytegenauen Snapshot, Erkennung eines aktiven Writers, Sperre eines parallelen Writers und Freigabe nach Import nach. WebKit prüft UI-Abläufe separat mit dem ausdrücklich benannten IndexedDB-Testadapter.
@@ -3268,5 +3273,3 @@ Aufteilungs- und Transferempfehlungen.
 - „Mehr“-Navigation praktisch in Chromium und WebKit geprüft: alle sechs Ziele öffnen; Startseitenmodul aus-/einschalten und Rückkehrnavigation bestehen. OCR im letzten Lauf 1038/752 ms, null externe Requests/Browserfehler.
 - APK v45 wurde erfolgreich signiert und anhand von Paket, VersionCode, RSA-3072-Zertifikat und SHA-256 verifiziert. Physischer Android-Update-/Datenerhalt-Test und echte iPhone-Safari-Abnahme **NOT_RUN**.
 - Push-Commit `0d57a709` und Render-Deploy `dep-dcqb44uc6qcc73f8vca0` live; Live-Smoke-Test für COI, WASM, Service Worker, lokale Persistenz und Offline-Start PASS. GitHub-Lauf `52702929749` mit fehlenden Job-Steps/Logs bleibt failure; kein Merge daraus abgeleitet.
-
-\r\n

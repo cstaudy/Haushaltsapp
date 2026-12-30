@@ -184,12 +184,16 @@ async function main() {
         const adapter=m.createIndexedDbSqliteAdapter({name:'synthetic-opfs-raw-bytes',SQL});
         const migrate=d=>d.run('ALTER TABLE legacy_receipt ADD COLUMN review_state TEXT NOT NULL DEFAULT \'checked\'');
         const validate=d=>{if(d.exec('SELECT label,review_state FROM legacy_receipt')[0].values[0].join('|')!=='synthetic OPFS source|checked')throw Error('raw OPFS migration data check failed')};
-        const first=await migrateExpoSqliteOpfsToIndexedDb(directory,'haushaltsplaner.db',adapter,{SQL,sourceClosed:true,targetUserVersion:2,migrate,validate});
-        const retry=await migrateExpoSqliteOpfsToIndexedDb(directory,'haushaltsplaner.db',adapter,{SQL,sourceClosed:true,targetUserVersion:2});
+        // This in-memory directory is a synthetic parser/migration fixture. The
+        // separate browser OPFS lock test verifies the real exclusive-handle
+        // acquisition; this fixture explicitly tells the reader that its bytes
+        // are stable so the migration contract can be tested independently.
+        const first=await migrateExpoSqliteOpfsToIndexedDb(directory,'haushaltsplaner.db',adapter,{SQL,sourceLockHeld:true,targetUserVersion:2,migrate,validate});
+        const retry=await migrateExpoSqliteOpfsToIndexedDb(directory,'haushaltsplaner.db',adapter,{SQL,sourceLockHeld:true,targetUserVersion:2});
         const backup=await adapter.getMigrationBackup(); const record=await adapter.inspect();
         const db=SQL.Database ? new SQL.Database(await adapter.exportDatabaseBytes()) : null;
         let row=null; try{row=db.exec('SELECT label,review_state FROM legacy_receipt')[0].values[0]}finally{db?.close()}
-        let openSourceRejected=false; try{await migrateExpoSqliteOpfsToIndexedDb(directory,'haushaltsplaner.db',m.createIndexedDbSqliteAdapter({name:'synthetic-opfs-open-refused',SQL}),{SQL,sourceClosed:false,targetUserVersion:2})}catch(error){openSourceRejected=/source database may be open/.test(error.message)}
+        let openSourceRejected=false; try{await migrateExpoSqliteOpfsToIndexedDb(directory,'haushaltsplaner.db',m.createIndexedDbSqliteAdapter({name:'synthetic-opfs-open-refused',SQL}),{SQL,sourceLockHeld:false,targetUserVersion:2})}catch(error){openSourceRejected=/without read locks on the source files/.test(error.message)}
         return {firstImported:first.alreadyImported===false,retryImported:retry.alreadyImported===true,sourceUnchanged:original.every((byte,index)=>byte===sourceCopy[index]),backupMatches:backup?.sourceDigest===first.sourceDigest&&backup.bytes.length===original.length&&backup.bytes.every((byte,index)=>byte===original[index]),version:record?.userVersion,row,openSourceRejected};
       });
       report(`${engineName} Expo OPFS wrapper migrates atomically with exact backup, idempotent retry, and open-source refusal`,rawBytesMigration.firstImported&&rawBytesMigration.retryImported&&rawBytesMigration.sourceUnchanged&&rawBytesMigration.backupMatches&&rawBytesMigration.version===2&&JSON.stringify(rawBytesMigration.row)==='["synthetic OPFS source","checked"]'&&rawBytesMigration.openSourceRejected,JSON.stringify(rawBytesMigration));

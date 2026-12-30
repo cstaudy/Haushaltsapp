@@ -1,4 +1,10 @@
 # Projektstatus – Haushaltsapp
+## Ergänzung 30.12.2026 – OPFS-Migrationstest wiederhergestellt
+
+- `scripts/verify-indexeddb-sqlite-adapter.cjs` wurde an den aktuellen Sicherheitsvertrag angepasst: synthetische OPFS-Migrationsfixtures setzen jetzt ausdrücklich `sourceLockHeld`; ein gesonderter Fall bestätigt, dass ein ungesperrter Leseversuch abgewiesen wird. Der echte exklusive Worker-Lock wird separat im Chromium-OPFS-Locktest geprüft.
+- Adapterprüfung in Playwright WebKit und Chromium: sämtliche Prüfungen **PASS**, einschließlich atomarer Migration, unveränderter OPFS-Quellbytes, exaktem Backup, idempotentem Wiederholungsversuch, Rollback, Offline-Nutzung und Persistenz über Browserneustart. Der anfängliche Fehlversuch war ein veralteter Testaufruf und hat keine App-Daten verändert.
+- Gezielter Worker-Locktest: **PASS**; native Android-Geräte/Emulatoren sind derzeit nicht verbunden. Echtes iPhone-Safari bleibt **NOT_RUN**.
+
 ## Arbeitsnachtrag 30.12.2026 – WebKit-OPFS-Diagnose und Testrelease v50
 
 - Safari-Webdatenbank: Der echte App-Pfad prüft die `createSyncAccessHandle`-Fähigkeit im Worker, da Expo SQLite seine OPFS-VFS dort ausführt. Playwright WebKit meldet die Worker-API als vorhanden, aber `navigator.storage.getDirectory()` schlägt sowohl im Fenster als auch im Worker mit `UnknownError` fehl. Das ist eine Grenze des lokalen WebKit-Runners, kein Safari-Gerätenachweis. Die App startet dort deshalb sicherheitshalber nicht mit leerem Ersatzspeicher; vorhandene OPFS-Daten werden nicht überschrieben.
