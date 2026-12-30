@@ -505,10 +505,13 @@ async function inspectSyntheticWebKitPreferences(page, SQL) {
     await page.getByRole('button', { name: 'Sperren' }).click();
     const bankChooser = page.waitForEvent('filechooser');
     await page.getByRole('button', { name: 'Bankbeleg / Kontoauszug prüfen' }).click();
-    await (await bankChooser).setFiles({ name: 'synthetic-bank-statement.txt', mimeType: 'text/plain', buffer: Buffer.from('15.12.2026 Gehalt Beispiel GmbH +1.500,00 EUR\n16.12.2026 Kartenzahlung Supermarkt -48,90 EUR', 'utf8') });
+    await (await bankChooser).setFiles({ name: 'synthetic-bank-statement.pdf', mimeType: 'application/pdf', buffer: syntheticPdf('15.12.2026 Gehalt Beispiel GmbH +1.500,00 EUR\n16.12.2026 Kartenzahlung Supermarkt -48,90 EUR') });
+    try { await page.getByText(/Bankbeleg ausgewählt/).waitFor({ timeout: 10000 }); }
+    catch (error) { throw new Error(`LohnCheck bank PDF selection failed. UI: ${await page.locator('body').innerText()}; browser errors: ${errors.join('; ') || 'none'}; wait: ${error.message}`); }
     await page.getByLabel('Passphrase (mindestens 12 Zeichen)').fill(syntheticLohnPassphrase);
     await page.getByRole('button', { name: 'Tresor öffnen / erstellen' }).click();
-    await page.getByText('Bankzahlung prüfen · privat', { exact: true }).waitFor({ timeout: 15000 });
+    try { await page.getByText('Bankzahlung prüfen · privat', { exact: true }).waitFor({ timeout: 15000 }); }
+    catch (error) { throw new Error(`LohnCheck bank PDF import did not reach review. UI: ${await page.locator('body').innerText()}; browser errors: ${errors.join('; ') || 'none'}; wait: ${error.message}`); }
     await page.getByRole('button', { name: 'Bankumsätze lokal erkennen' }).click();
     await page.getByRole('button', { name: /2026-12 · Netto/ }).click();
     await page.getByRole('button', { name: /Gehalt Beispiel GmbH/ }).click();
@@ -518,10 +521,51 @@ async function inspectSyntheticWebKitPreferences(page, SQL) {
     const bankCheckText = await page.locator('body').innerText();
     assert.match(bankCheckText, /keine Finanzbuchung erstellt/i);
     assert.match(bankCheckText, /Original verschlüsselt im privaten LohnCheck-Archiv gespeichert/);
+    await page.getByRole('button', { name: 'Sperren' }).click();
+    const bankImageChooser = page.waitForEvent('filechooser');
+    await page.getByRole('button', { name: 'Bankbeleg / Kontoauszug prüfen' }).click();
+    const bankImage = await page.evaluate(() => {
+      const canvas = document.createElement('canvas'); canvas.width = 1200; canvas.height = 1680;
+      const context = canvas.getContext('2d'); context.fillStyle = '#fff'; context.fillRect(0, 0, canvas.width, canvas.height);
+      context.fillStyle = '#111'; context.font = 'bold 40px Arial'; context.fillText('15.12.2026 Gehalt Beispiel GmbH +1.500,00 EUR', 48, 900);
+      return { png: canvas.toDataURL('image/png').split(',')[1], jpeg: canvas.toDataURL('image/jpeg', 0.96).split(',')[1], width: canvas.width, height: canvas.height };
+    });
+    await (await bankImageChooser).setFiles({ name: 'synthetic-bank-statement.png', mimeType: 'image/png', buffer: Buffer.from(bankImage.png, 'base64') });
+    await page.getByText(/Bankbeleg ausgewählt/).waitFor({ timeout: 10000 });
+    await page.getByLabel('Passphrase (mindestens 12 Zeichen)').fill(syntheticLohnPassphrase);
+    await page.getByRole('button', { name: 'Tresor öffnen / erstellen' }).click();
+    await page.getByText('Bankzahlung prüfen · privat', { exact: true }).waitFor({ timeout: 15000 });
+    const bankImageSourceText = await page.getByLabel('Auszugstext (synthetische Testdaten)').inputValue();
+    assert.match(bankImageSourceText, /15\.12\.2026/);
+    await page.getByRole('button', { name: 'Bankumsätze lokal erkennen' }).click();
+    await page.getByRole('button', { name: /2026-12 · Netto/ }).click();
+    const imageIncome = page.getByRole('button', { name: /Gehalt Beispiel GmbH/ });
+    await imageIncome.waitFor({ timeout: 10000 });
+    await imageIncome.click();
+    await page.getByRole('button', { name: /Zahlung, Richtung und Abrechnungsmonat geprüft/ }).click();
+    await page.getByRole('button', { name: 'Zahlung mit Lohnzettel vergleichen' }).click();
+    await page.getByText('Betrag stimmt genau überein.', { exact: true }).waitFor({ timeout: 10000 });
+    await page.getByRole('button', { name: 'Sperren' }).click();
+    const scannedBankChooser = page.waitForEvent('filechooser');
+    await page.getByRole('button', { name: 'Bankbeleg / Kontoauszug prüfen' }).click();
+    await (await scannedBankChooser).setFiles({ name: 'synthetic-scanned-bank.pdf', mimeType: 'application/pdf', buffer: syntheticScannedPdf([{ ...bankImage, jpeg: Buffer.from(bankImage.jpeg, 'base64') }]) });
+    await page.getByText(/Bankbeleg ausgewählt/).waitFor({ timeout: 10000 });
+    await page.getByLabel('Passphrase (mindestens 12 Zeichen)').fill(syntheticLohnPassphrase);
+    await page.getByRole('button', { name: 'Tresor öffnen / erstellen' }).click();
+    await page.getByText('Bankzahlung prüfen · privat', { exact: true }).waitFor({ timeout: 15000 });
+    const scannedBankSourceText = await page.getByLabel('Auszugstext (synthetische Testdaten)').inputValue();
+    assert.match(scannedBankSourceText, /15\.12\.2026/);
+    assert.match(await page.locator('body').innerText(), /Texterkennung \(OCR\)/);
+    await page.getByRole('button', { name: 'Bankumsätze lokal erkennen' }).click();
+    await page.getByRole('button', { name: /2026-12 · Netto/ }).click();
+    await page.getByRole('button', { name: /Gehalt Beispiel GmbH/ }).click();
+    await page.getByRole('button', { name: /Zahlung, Richtung und Abrechnungsmonat geprüft/ }).click();
+    await page.getByRole('button', { name: 'Zahlung mit Lohnzettel vergleichen' }).click();
+    await page.getByText('Betrag stimmt genau überein.', { exact: true }).waitFor({ timeout: 10000 });
     await page.getByRole('button', { name: '‹ Zurück' }).click();
     await page.getByRole('tab', { name: 'Mehr' }).click();
     await page.getByRole('tab', { name: 'Mehr' }).waitFor({ timeout: 10000 });
-    console.log('PASS integrated-lohncheck-browser: encrypted payslip archive, private net income draft and confirmation-only booking');
+    console.log('PASS integrated-lohncheck-browser: encrypted payslip archive, bank PDF text, bank photo OCR, scanned bank PDF OCR, exact payout comparison and confirmation-only booking');
     await page.getByRole('button', { name: 'Organisation' }).click();
     await page.getByRole('button', { name: 'Belegarchiv' }).click();
     await page.getByRole('button', { name: 'Kassenbon als Ausgabe erfassen' }).click();

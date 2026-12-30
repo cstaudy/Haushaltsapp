@@ -1,4 +1,12 @@
 # Projektübergabe – immer aktuell halten
+## Übergabeergänzung 30.12.2026 – lokale PWA-OCR für LohnCheck und APK v55
+
+- Die LohnCheck-PWA akzeptiert jetzt lokale Kontoauszugs- und Lohnzetteldateien als TXT, PDF, JPG oder PNG. Bei PDF wird eine Seite ausgewählt; vorhandener PDF-Text wird extrahiert, eine Scan-Seite oder ein Bild wird lokal mit dem deutschen OCR-Worker gelesen. Dokumente bleiben nach dem Entsperren im privaten verschlüsselten Archiv.
+- Synthetischer End-to-End-Test in Chromium (Expo-SQLite) und WebKit (IndexedDB-Testadapter): PDF-Text, Bankbild-OCR, Scan-PDF-OCR, editierbarer Text, bestätigter Gehaltsabgleich und keine Finanzbuchung. Je 0 externe Requests und 0 Browserfehler. Keine echte iPhone-Safari-Abnahme.
+- Regression **1229/1229 PASS**, LohnCheck **33/33 PASS**; Android-/iOS-JS-Export und PWA-Build `1ca773e9b9e81168` **PASS**.
+- APK v55: `app.haushalt.planer.test2`, VersionCode 55 / `0.1.0-newtest.55`, bestehendes RSA-3072/V2-Testzertifikat. SHA-256 `17A2AD6E1A3E61C0B0DD6B140F089E62F971C83BEB35E5ECDF2C3987E4971FB9`, Datei `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v55.apk`.
+- Native APK-Installation/Update samt Datenerhalt, Android-Foto-OCR am Gerät und echtes iPhone-Safari bleiben **NOT_RUN**. Noch kein Push oder Render-Deploy für diesen Arbeitsstand.
+
 ## Übergabeergänzung 30.12.2026 – LohnCheck-Kontoauszug und APK v54
 
 - Neuer privater Bankbeleg-Ablauf: Dokument auswählen, privaten Tresor öffnen, lokal Text auswerten, Buchungszeilen kontrollieren und einen eindeutig erkannten Eingang mit einem archivierten Lohnzettel-Netto vergleichen. Das Dokument wird im bestehenden verschlüsselten Archiv gesichert. Kein Open-Banking, kein externer OCR-Dienst und keine automatische Finanzbuchung.

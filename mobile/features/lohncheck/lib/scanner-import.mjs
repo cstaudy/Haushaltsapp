@@ -12,7 +12,7 @@ export function scannerMode(platform,version,module){
  return false;
 }
 export function payrollPickerTypes(mode){
- return mode===true||mode==='android-pdf-ocr'?['text/plain','application/pdf','image/jpeg','image/png','image/heic']:mode==='android-pdf'?['text/plain','application/pdf']:'text/plain';
+ return mode==='browser-local'?['text/plain','application/pdf','image/jpeg','image/png']:mode===true||mode==='android-pdf-ocr'?['text/plain','application/pdf','image/jpeg','image/png','image/heic']:mode==='android-pdf'?['text/plain','application/pdf']:'text/plain';
 }
 export function requestedPdfPage(value){
  if(typeof value!=='string')throw Error('Ungültige Seitennummer.');
@@ -31,7 +31,8 @@ export async function selectPayrollSource(io,scannerAvailable=false){
  const asset=result.assets[0]??{};
  if(typeof asset.name==='string'&&/\.txt$/i.test(asset.name))return Object.freeze({...await selectDocument({pick:async()=>result}),name:asset.name,mimeType:'text/plain',file:asset.file,kind:'text'});
  const kind=kindFor(asset.name);
- if(!kind||!(scannerAvailable===true&&validUri(asset.uri)||scannerAvailable==='android-pdf'&&kind==='pdf'&&validAndroidUri(asset.uri)||scannerAvailable==='android-pdf-ocr'&&validAndroidUri(asset.uri)))throw Error('Dateityp oder Dateireferenz nicht unterstützt.');
+ const browserSupported=scannerAvailable==='browser-local'&&(kind==='pdf'||kind==='image'&&/\.(?:jpe?g|png)$/i.test(asset.name));
+ if(!kind||!(scannerAvailable===true&&validUri(asset.uri)||browserSupported&&validUri(asset.uri)||scannerAvailable==='android-pdf'&&kind==='pdf'&&validAndroidUri(asset.uri)||scannerAvailable==='android-pdf-ocr'&&validAndroidUri(asset.uri)))throw Error('Dateityp oder Dateireferenz nicht unterstützt.');
  if(asset.size!==undefined&&(!Number.isSafeInteger(asset.size)||asset.size<1||asset.size>SCAN_BYTE_LIMIT))throw Error('Datei zu groß oder ungültig.');
  const imageMime=/\.png$/i.test(asset.name)?'image/png':/\.heic$/i.test(asset.name)?'image/heic':'image/jpeg';
  return Object.freeze({uri:asset.uri,name:asset.name,mimeType:asset.mimeType||(kind==='pdf'?'application/pdf':imageMime),file:asset.file,kind,size:asset.size});
@@ -72,7 +73,7 @@ export async function readPayrollSource(ref,io,scanner,active=()=>true){
  const file=io.open(uri,ref.file),size=await file.size();
  if(active()!==true)return null;
  if(!Number.isSafeInteger(size)||size<1||size>SCAN_BYTE_LIMIT||(expected!==undefined&&size!==expected))throw Error('Datei zu groß oder geändert.');
- const raw=await scanner.extractPage(uri,kind,size,requested);
+ const raw=await scanner.extractPage(uri,kind,size,requested,scanner?.mode==='browser-local'?ref.file:undefined);
  if(active()!==true)return null;
  const result=validatePageResult(raw,kind,requested);
  const after=await file.size();

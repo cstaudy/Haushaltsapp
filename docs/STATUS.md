@@ -1,4 +1,13 @@
 # Projektstatus – Haushaltsapp
+## Ergänzung 30.12.2026 – LohnCheck-Bankdokumente in der PWA und Android v55
+
+- LohnCheck kann in der PWA neben TXT jetzt auch lokale PDF-, JPG- und PNG-Dateien prüfen. Bei durchsuchbaren PDFs wird der Text der gewählten Seite extrahiert; Scan-PDFs und Bilder verwenden den vorhandenen deutschen OCR-Worker im Browser. Kontoauszug und Lohnzettel bleiben privat im verschlüsselten Tresor. Es gibt keinen externen OCR-Aufruf.
+- Die Auswahl führt unmittelbar in die Bankprüfung. Erkannten Text kann man vor dem Parsen bearbeiten; unklare Zeilen, Mehrfachbeträge und mögliche Duplikate bleiben markiert. Erst nach manueller Auswahl und Bestätigung wird mit einem archivierten Lohnzettel-Netto verglichen. Es wird keine Finanzbuchung erstellt.
+- Zentrale Regression **1229/1229 PASS**, LohnCheck **33/33 PASS**. Chromium-E2E mit Expo-SQLite-Testlauf und WebKit-E2E mit IndexedDB-Testadapter bestehen jeweils für synthetischen Bank-PDF-Text, Bild-OCR, Scan-PDF-OCR und den bestätigten Nettovergleich. In beiden Läufen **0 externe Requests, 0 Browserfehler**. WebKit ist kein echtes iPhone-Safari-Gerät.
+- Expo-Android-/iOS-JavaScript-Exports **PASS**; PWA-Build `1ca773e9b9e81168` **PASS**. Android-Release-APK v55 wurde mit dem geschützten Testschlüssel signiert und verifiziert: Paket `app.haushalt.planer.test2`, VersionCode 55 / `0.1.0-newtest.55`, RSA-3072/V2-Zertifikat `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`. APK-SHA-256 `17A2AD6E1A3E61C0B0DD6B140F089E62F971C83BEB35E5ECDF2C3987E4971FB9`, Größe 121703813 Byte; Datei `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v55.apk`.
+- **NOT_RUN:** physischer iPhone-Safari-Test, native Android-Installation/Update und Datenerhalt. `adb devices` zeigte kein verbundenes Gerät. OCR-Nachweis nutzt synthetische, scharfe Browser-Fixtures; er belegt keine Erkennungsquote für echte Bankdokumente oder native Kameraaufnahmen.
+- Push und Render-Verifikation dieses Arbeitsstands folgen nach Commit.
+
 ## Ergänzung 30.12.2026 – Kontoauszug in LohnCheck prüfen, Android v54
 
 - LohnCheck bietet jetzt getrennte Aktionen für „Lohnzettel prüfen“ und „Bankbeleg / Kontoauszug prüfen“. Die ausgewählte Quelldatei wird nach dem Entsperren lokal gelesen; das Original bleibt im privaten, verschlüsselten LohnCheck-Archiv. Es gibt keinen Bankzugriff und keine Übertragung an einen OCR-Dienst.

@@ -47,6 +47,19 @@ test('Android contract 3 enables local image and scanned-PDF OCR only on support
  assert.equal(scannerMode('android',34,{androidPdfContract:3,extractPage(){}}),false);
 });
 
+test('browser-local mode enables only local TXT, PDF, JPG and PNG imports',async()=>{
+ assert.deepEqual(payrollPickerTypes('browser-local'),['text/plain','application/pdf','image/jpeg','image/png']);
+ const file={size:4,arrayBuffer:async()=>new Uint8Array([1,2,3,4]).buffer};
+ const uri='blob:http://127.0.0.1:8081/123e4567-e89b-42d3-a456-426614174000';
+ const selected=await selectPayrollSource({pick:async()=>({canceled:false,assets:[{name:'synthetic-bank.pdf',mimeType:'application/pdf',uri,size:4,file}]})},'browser-local');
+ let receivedFile;
+ const result=await readPayrollSource(selected,{open:(_uri,picked)=>({size:async()=>picked.size})},{mode:'browser-local',extractPage:async(_uri,kind,size,page,picked)=>{receivedFile=picked;return {text:'15.12.2026 Gehalt 1.500,00 EUR',page:1,pageCount:1,method:'pdf-text'}}});
+ assert.equal(receivedFile,file);
+ assert.equal(result.method,'pdf-text');
+ assert.equal(result.text,'15.12.2026 Gehalt 1.500,00 EUR');
+ await assert.rejects(selectPayrollSource({pick:async()=>({canceled:false,assets:[{name:'statement.heic',uri,size:4,file}]})},'browser-local'),/nicht unterstützt/);
+});
+
 test('rejects OCR responses with a mismatched document method, page or unsafe text',()=>{
  const valid={text:'Netto 1.234,56',page:2,pageCount:3,method:'pdf-ocr'};
  assert.deepEqual(validatePageResult(valid,'pdf',2),Object.freeze({...valid}));

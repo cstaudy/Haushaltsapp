@@ -1,4 +1,13 @@
 # Abnahmematrix der sieben Entwicklungsphasen
+## Arbeitsnachtrag 30.12.2026 – PWA-Bankdokumente lokal lesen und Android v55
+
+- **PASS – Implementierung:** LohnCheck in der PWA akzeptiert private TXT/PDF/JPG/PNG-Belege. PDF-Text wird lokal extrahiert; Bild und Scan-PDF verwenden lokale deutsche OCR. Extrahierter Text ist bearbeitbar. Der bestätigte Abgleich gegen ein archiviertes Lohnzettel-Netto bucht nichts.
+- **PASS – Ablauf:** Synthetischer Chromium- und WebKit-End-to-End-Test umfasst Bank-PDF-Text, Bankbild-OCR, gescanntes Bank-PDF, Tresorarchiv und Nettovergleich. Chromium verwendet Expo-SQLite; WebKit ausdrücklich den IndexedDB-Testadapter. Beide: 0 externe Requests, 0 Browserfehler.
+- **PASS – Gates:** LohnCheck **33/33**, Gesamtregression **1229/1229**, Android-/iOS-JavaScript-Export und PWA-Build `1ca773e9b9e81168`.
+- **PASS – Android-Artefakt:** signierte APK v55, Paket `app.haushalt.planer.test2`, VersionCode 55, RSA-3072/V2-Testzertifikat; SHA-256 `17A2AD6E1A3E61C0B0DD6B140F089E62F971C83BEB35E5ECDF2C3987E4971FB9`.
+- **NOT_RUN:** echte Safari-/iPhone-Nutzung, Android-Dateiauswahl/Foto-OCR auf Gerät und APK-Update mit echtem Datenerhalt. Browser-Fixtures beweisen keine OCR-Quote für echte Kontoauszugsbilder.
+- **Ausstehend:** Commit, Push und Render-Live-Smoke für diesen Stand.
+
 ## Arbeitsnachtrag 30.12.2026 – privater Bankbeleg-/LohnCheck-Abgleich und Android v54
 
 - **PASS – Implementierung:** LohnCheck kann private Bankbelege importieren, vorhandene Dokumentauswahl lokal auswerten und eindeutig extrahierte Kontoauszugszeilen mit einem gespeicherten Lohnzettel-Netto vergleichen. Original bleibt verschlüsselt archiviert; Vergleich erzeugt keine Finanzbuchung.

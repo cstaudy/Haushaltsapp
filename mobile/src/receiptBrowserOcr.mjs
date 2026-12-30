@@ -246,6 +246,27 @@ export async function recognizeBrowserReceiptImageSource(image, options = {}) {
   return recognizeImageSource(image, { ...options, source: options.source || 'file' });
 }
 
+export async function recognizeBrowserTextImage(image, { onProgress = () => {} } = {}) {
+  if (!image || typeof image !== 'object') throw new Error('Das Dokumentbild kann nicht vorbereitet werden.');
+  const task = imageRecognitionQueue.then(async () => {
+    try {
+      const preparedImage = await prepareImage(image);
+      const worker = await getSharedImageWorker(onProgress);
+      const result = await worker.recognize(preparedImage, { rotateAuto: true });
+      const text = typeof result?.data?.text === 'string' ? result.data.text.trim() : '';
+      if (!text || (Number.isFinite(result?.data?.confidence) && result.data.confidence < 15)) {
+        throw new Error('Das Dokumentbild ist zu undeutlich. Bitte ein schärferes Bild auswählen oder den Text einfügen.');
+      }
+      return Object.freeze({ text, confidence: Number.isFinite(result?.data?.confidence) ? Math.round(result.data.confidence) : null });
+    } catch (error) {
+      if (error instanceof Error && /undeutlich/.test(error.message)) throw error;
+      throw new Error('Lokale Texterkennung konnte nicht abgeschlossen werden. Bitte erneut versuchen oder den Text einfügen.');
+    }
+  });
+  imageRecognitionQueue = task.catch(() => {});
+  return task;
+}
+
 export async function recognizeBrowserReceipt(file, { householdId, onProgress = () => {} } = {}) {
   if (!file || typeof file !== 'object' || typeof file.type !== 'string' || !['image/jpeg', 'image/png'].includes(file.type)) {
     throw new Error('Bitte ein JPG- oder PNG-Foto des Kassenbons auswählen.');
