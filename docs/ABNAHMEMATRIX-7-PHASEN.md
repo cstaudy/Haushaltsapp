@@ -1,4 +1,11 @@
 # Abnahmematrix der sieben Entwicklungsphasen
+## Arbeitsnachtrag 30.12.2026 – WebKit-OPFS-Prüfung und v50
+
+- **PASS:** lokale Gesamtregression 1218/1218; PWA-Build `c955c8657ac42953`; Expo-Abhängigkeitsprüfung; Android-Release-Build und iOS-JavaScript-Export. Chromium prüft den vollständigen synthetischen Beleg-/OCR-/PDF-/Buchungs-/Kategorienablauf mit Expo SQLite. WebKit prüft dieselben UI-Abläufe separat mit dem ausdrücklich als Testadapter ausgewiesenen persistenten IndexedDB-Backend.
+- **NOT_RUN:** dauerhafte SQLite-Initialisierung, Altbestandsmigration, Neustart-/Offline-Datenerhalt unter echtem iPhone-Safari sowie nativer APK-Update-Datenerhalt. Playwright WebKit meldet `createSyncAccessHandle` im Worker, aber `navigator.storage.getDirectory()` liefert im Fenster und Worker `UnknownError`. Dieser Runner kann die Produktions-OPFS-Frage daher nicht entscheiden.
+- **Sicherheitsbedingung:** Der Produktionspfad importiert keine Daten, wenn Expo-OPFS nicht sicher geöffnet und gelesen werden kann. Bestehende Quelldaten bleiben erhalten; ein leerer Ersatzspeicher wird nicht gestartet. Die aktuelle Annahme „Quelle geschlossen“ ist keine Betriebssystem-Dateisperre und Mehrtab-Migration bleibt ungeprüft. Daraus folgt kein Safari-PASS und vorerst kein automatisches Render-Deployment dieses Stands.
+- **Android-Artefakt:** signierte APK v50 (`app.haushalt.planer.test2`, VersionCode 50, RSA-3072/V2) liegt im Smartphone-Testordner. Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`; APK-SHA-256 `F37E040C46DF38A9A8BD7C26E3AFE942DD39BDC8F0F88C183753F416B97A7660`. Geräteinstallation und Datenerhalt bleiben NOT_RUN.
+
 ## Arbeitsnachtrag 30.12.2026 – gemischte Text-/Scan-PDFs und Release v48
 
 - Browser-PDF-OCR prüft nun jede Seite einzeln. Suchbarer PDF-Text bleibt erhalten; nur Seiten ohne nutzbaren Text werden lokal gerendert und per deutschem OCR gelesen. Die Ergebnisse werden in Seitenreihenfolge zusammengeführt. Jede gerenderte Seite wird danach freigegeben; maximal 10 Seiten/20 MB und die bestehende Textlängenbegrenzung bleiben bestehen.

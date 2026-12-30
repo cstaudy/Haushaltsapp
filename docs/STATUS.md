@@ -1,4 +1,13 @@
 # Projektstatus – Haushaltsapp
+## Arbeitsnachtrag 30.12.2026 – WebKit-OPFS-Diagnose und Testrelease v50
+
+- Safari-Webdatenbank: Der echte App-Pfad prüft die `createSyncAccessHandle`-Fähigkeit im Worker, da Expo SQLite seine OPFS-VFS dort ausführt. Playwright WebKit meldet die Worker-API als vorhanden, aber `navigator.storage.getDirectory()` schlägt sowohl im Fenster als auch im Worker mit `UnknownError` fehl. Das ist eine Grenze des lokalen WebKit-Runners, kein Safari-Gerätenachweis. Die App startet dort deshalb sicherheitshalber nicht mit leerem Ersatzspeicher; vorhandene OPFS-Daten werden nicht überschrieben.
+- Die einmalige OPFS→IndexedDB-Übernahme validiert SQLite-Integrität/Fremdschlüssel und bewahrt den exakten Quelldatenbank-Snapshot. Der aktuelle `sourceClosed`-Nachweis ist jedoch eine Aufruferannahme und keine OS-Dateisperre; konkurrierende App-Tabs und der echte Upgrade-/Neustart-/Offline-Fall sind nicht praktisch belegt. Echtes iPhone-Safari bleibt **NOT_RUN**; deshalb kein Push oder Render-Deploy dieses Fallback-Änderungsstands.
+- Browser-E2E: Chromium mit Expo SQLite **PASS**; WebKit mit explizitem `indexeddb-test-adapter` **PASS**. Beide prüfen den synthetischen Beleg-/OCR-/PDF-/Buchungs-/Kategorienablauf, keine externen Requests, keine Browserfehler. WebKit-UI-PASS ist ausdrücklich kein Produktions-SQLite- oder iPhone-Safari-PASS. Vollregression **1218/1218 PASS**.
+- Expo-Android/iOS/Web-Export und Expo-Abhängigkeitsprüfung **PASS**; PWA-Build `c955c8657ac42953` **PASS**. `npm audit --omit=dev --audit-level=moderate`: **0 Findings**.
+- Signierte Test-APK v50: `app.haushalt.planer.test2`, VersionCode 50, RSA-3072/V2; Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`; APK-SHA-256 `F37E040C46DF38A9A8BD7C26E3AFE942DD39BDC8F0F88C183753F416B97A7660`. Datei `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v50.apk`. Native Update-/Datenerhalt bleibt **NOT_RUN**.
+- Der aktuelle lokale Arbeitsbranch ist `work/ocr-resilience-browser-persistence-2026-12-27`; Änderungen bleiben lokal. Keine automatische Render-Aktualisierung ausgelöst, da der Safari-Persistenzpfad noch Geräteprüfung benötigt.
+
 ## Arbeitsnachtrag 30.12.2026 – gemischte Text-/Scan-PDFs und Release v48
 
 - Browser-PDF-OCR prüft nun jede Seite einzeln. Suchbarer PDF-Text bleibt erhalten; nur Seiten ohne nutzbaren Text werden lokal gerendert und per deutschem OCR gelesen. Die Ergebnisse werden in Seitenreihenfolge zusammengeführt. Jede gerenderte Seite wird danach freigegeben; maximal 10 Seiten/20 MB und die bestehende Textlängenbegrenzung bleiben bestehen.

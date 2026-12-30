@@ -197,7 +197,8 @@ async function inspectSyntheticWebKitPreferences(page, SQL) {
   const browser = await browserType.launch({ headless: true });
   try {
     const page = await browser.newPage();
-    if (browserName === 'WebKit') await page.addInitScript(() => { window.__HAUSHALTSAPP_SQLITE_BACKEND_TEST__ = 'indexeddb'; });
+    const sqliteTestBackend = browserName === 'WebKit' && process.argv[3] !== 'expo-sqlite-probe' ? 'indexeddb-test-adapter' : 'expo-sqlite';
+    if (sqliteTestBackend === 'indexeddb-test-adapter') await page.addInitScript(() => { window.__HAUSHALTSAPP_SQLITE_BACKEND_TEST__ = 'indexeddb'; });
     const errors = [];
     const transientBlobRequests = [];
     page.on('dialog', async dialog => { errors.push(`dialog: ${dialog.type()} ${dialog.message()}`); await dialog.accept(); });
@@ -212,6 +213,41 @@ async function inspectSyntheticWebKitPreferences(page, SQL) {
     page.on('requestfailed', request => { if(request.url().startsWith('blob:'))transientBlobRequests.push(request.url());else errors.push(`request: ${request.url()} ${request.failure()?.errorText || ''}`); });
     await page.goto(origin, { waitUntil: 'networkidle', timeout: 90000 });
     await page.waitForTimeout(5000);
+    if (browserName === 'WebKit' && process.argv[3] === 'expo-sqlite-probe') {
+      await page.waitForFunction(() => /Beispielhaushalt öffnen|Dein Haushaltsplaner|Die lokale Datenbank antwortet|Datenbank.*nicht verfügbar/i.test(document.body.innerText), null, { timeout: 20000 }).catch(() => {});
+      const state = await page.evaluate(() => ({
+        title: document.title,
+        crossOriginIsolated,
+        sharedArrayBuffer: typeof SharedArrayBuffer === 'function',
+        opfs: typeof navigator.storage?.getDirectory === 'function',
+        syncAccessHandle: typeof globalThis.FileSystemFileHandle?.prototype?.createSyncAccessHandle === 'function',
+        appReady: document.body.innerText.includes('Beispielhaushalt öffnen') || document.body.innerText.includes('Dein Haushaltsplaner'),
+        startupError: document.body.innerText.slice(0, 900),
+      }));
+      const opfsProbe = await page.evaluate(async () => {
+        const workerProbe = await new Promise(resolve => {
+          try {
+            const worker = new Worker(URL.createObjectURL(new Blob([`onmessage=async()=>{try{const root=await navigator.storage.getDirectory();postMessage({root:'ok',syncHandle:typeof FileSystemFileHandle?.prototype?.createSyncAccessHandle})}catch(e){postMessage({rootError:{name:e.name,message:e.message},syncHandle:typeof FileSystemFileHandle?.prototype?.createSyncAccessHandle})}}`], { type: 'text/javascript' })));
+            worker.onmessage = event => { resolve(event.data); worker.terminate(); };
+            worker.onerror = event => { resolve({ workerError: event.message }); worker.terminate(); };
+            worker.postMessage(null);
+          } catch (error) { resolve({ workerError: error?.message }); }
+        });
+        try {
+          const root = await navigator.storage.getDirectory();
+          try {
+            const directory = await root.getDirectoryHandle('expo-sqlite');
+            const entries = [];
+            for await (const entry of directory.values()) entries.push({ kind: entry.kind, name: entry.name });
+            return { root: 'ok', directory: 'ok', entries };
+          } catch (error) { return { root: 'ok', directoryError: { name: error?.name, message: error?.message }, workerProbe }; }
+        } catch (error) { return { rootError: { name: error?.name, message: error?.message }, workerProbe }; }
+      });
+      console.log(JSON.stringify({ result: 'DIAGNOSTIC', browser: browserName, productionExpoSqlitePath: true, ...state, opfsProbe, errors }, null, 2));
+      await browser.close();
+      await new Promise(resolve => server.close(resolve));
+      return;
+    }
     try { await page.getByRole('button', { name: /Beispielhaushalt/ }).click({timeout:10000}); }
     catch(error) {
       const state=await page.evaluate(()=>({body:document.body.innerText.slice(0,2000),title:document.title,ready:document.readyState,sqlJs:typeof initSqlJs,backend:window.__HAUSHALTSAPP_SQLITE_BACKEND_TEST__})).catch(()=>({}));
@@ -243,7 +279,7 @@ async function inspectSyntheticWebKitPreferences(page, SQL) {
       assert.match(body, /TESTMARKT/);
       assert.match(body, /24,90/);
       assert.equal(errors.length, 0, JSON.stringify(errors));
-      console.log(JSON.stringify({ result: 'PASS', browser: browserName, hybridPdf: true, searchablePagePreserved: true, scannedPageRecognizedLocally: true, externalRequests, errors }, null, 2));
+      console.log(JSON.stringify({ result: 'PASS', browser: browserName, sqliteTestBackend, hybridPdf: true, searchablePagePreserved: true, scannedPageRecognizedLocally: true, externalRequests, errors }, null, 2));
       await browser.close();
       await new Promise(resolve => server.close(resolve));
       return;
@@ -431,10 +467,15 @@ async function inspectSyntheticWebKitPreferences(page, SQL) {
     const receiptBytes = Buffer.from(png.png, 'base64');
     const ocrStartedAt = Date.now();
     await (await chooserPromise).setFiles({ name: 'synthetic-receipt.png', mimeType: 'image/png', buffer: receiptBytes });
-    await page.waitForFunction(() => {
-      const values = [...document.querySelectorAll('input')].map(input => input.value);
-      return values.includes('24,90') && values.includes('2026-11-12') && values.some(value => /TEST.?MARKT/.test(value));
-    }, null, { timeout: 30000 });
+    try {
+      await page.waitForFunction(() => {
+        const values = [...document.querySelectorAll('input')].map(input => input.value);
+        return values.includes('24,90') && values.includes('2026-11-12') && values.some(value => /TEST.?MARKT/.test(value));
+      }, null, { timeout: 30000 });
+    } catch (error) {
+      const state = await page.evaluate(() => ({ body: document.body.innerText.slice(-1400), inputs: [...document.querySelectorAll('input')].map(input => ({ label: input.getAttribute('aria-label'), value: input.value })) }));
+      throw new Error(`Synthetic receipt OCR did not populate the unified draft: ${JSON.stringify(state)}; browserErrors=${JSON.stringify(errors)}; ${error.message}`);
+    }
     // Amount/date fields are populated before the async local merchant/category
     // lookup settles in WebKit. Wait for its visible progress indicator before
     // editing the merchant or choosing a category so the user action wins.
@@ -621,7 +662,7 @@ async function inspectSyntheticWebKitPreferences(page, SQL) {
     assert.equal(errors.length, 0, `Browser runtime errors: ${errors.join('; ')}`);
     assert.deepEqual(externalRequests, [], 'Browser OCR attempted to contact an external service');
     const browserHeapBytes = await page.evaluate(() => performance.memory?.usedJSHeapSize ?? null);
-    console.log(JSON.stringify({ result: 'PASS', browser: browserName, expandedAccessibilityControls, homeAndPlanningDisclosureStates: true, syntheticScopePersistenceAcrossReload: true, syntheticReceiptImage: true, storedReceiptPreviewDecoded: receiptPreview, syntheticTextPdfLocalExtraction: true, syntheticScannedPdfLocalOcr: true, recognizedProposalVisible: true, editableFieldsPrefilled: true, repeatMerchantCategorySuggestion: true, categoryParentChildCreateArchiveRestore: true, ocrElapsedMs, browserHeapBytes, transientBlobRequests, externalRequests, errors }, null, 2));
+    console.log(JSON.stringify({ result: 'PASS', browser: browserName, sqliteTestBackend, expandedAccessibilityControls, homeAndPlanningDisclosureStates: true, syntheticScopePersistenceAcrossReload: true, syntheticReceiptImage: true, storedReceiptPreviewDecoded: receiptPreview, syntheticTextPdfLocalExtraction: true, syntheticScannedPdfLocalOcr: true, recognizedProposalVisible: true, editableFieldsPrefilled: true, repeatMerchantCategorySuggestion: true, categoryParentChildCreateArchiveRestore: true, ocrElapsedMs, browserHeapBytes, transientBlobRequests, externalRequests, errors }, null, 2));
   } finally {
     await browser.close();
     await new Promise(resolve => server.close(resolve));

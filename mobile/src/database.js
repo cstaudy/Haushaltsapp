@@ -5,7 +5,7 @@ import * as SQLite from 'expo-sqlite';
 let dbPromise;
 let webConfigured=false;
 export const resetDbConnection=()=>{dbPromise=undefined};
-export const getDb=()=>dbPromise||(dbPromise=(async()=>{if(typeof window!=='undefined'&&window.__HAUSHALTSAPP_SQLITE_BACKEND_TEST__==='indexeddb'){const {openSafariIndexedDbSqlite}=await import('./safariIndexedDbSqlite');return openSafariIndexedDbSqlite('haushaltsplaner.db')}if(typeof window!=='undefined'&&!webConfigured&&typeof SQLite.configureWeb==='function'){const wasmURL=window.__HAUSHALTSAPP_SQLITE_WASM_URL__;SQLite.configureWeb(wasmURL?{wasmURL}:{});webConfigured=true}return SQLite.openDatabaseAsync('haushaltsplaner.db')})());
+export const getDb=()=>dbPromise||(dbPromise=(async()=>{if(typeof window!=='undefined'){const safari=await import('./safariIndexedDbSqlite');const testOnly=window.__HAUSHALTSAPP_SQLITE_BACKEND_TEST__==='indexeddb';if(testOnly||await safari.shouldUseSafariIndexedDbSqlite())return safari.openSafariIndexedDbSqlite('haushaltsplaner.db',{testOnly})}if(typeof window!=='undefined'&&!webConfigured&&typeof SQLite.configureWeb==='function'){const wasmURL=window.__HAUSHALTSAPP_SQLITE_WASM_URL__;SQLite.configureWeb(wasmURL?{wasmURL}:{});webConfigured=true}return SQLite.openDatabaseAsync('haushaltsplaner.db')})());
 async function withLocalTransaction(db,work){if(typeof window!=='undefined'&&typeof db.withTransactionAsync==='function')return db.withTransactionAsync(()=>work(db));if(typeof db.withExclusiveTransactionAsync==='function')return db.withExclusiveTransactionAsync(work);return work(db)}
 const today=()=>new Date().toISOString().slice(0,10);
 const iso=d=>d.toISOString().slice(0,10);
