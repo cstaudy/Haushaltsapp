@@ -340,6 +340,10 @@ async function inspectSyntheticWebKitPreferences(page, SQL) {
       const values = [...document.querySelectorAll('input')].map(input => input.value);
       return values.includes('24,90') && values.includes('2026-11-12') && values.some(value => /TEST.?MARKT/.test(value));
     }, null, { timeout: 30000 });
+    // Amount/date fields are populated before the async local merchant/category
+    // lookup settles in WebKit. Wait for its visible progress indicator before
+    // editing the merchant or choosing a category so the user action wins.
+    await page.waitForFunction(() => document.querySelectorAll('[role="progressbar"]').length === 0, null, { timeout: 30000 });
     const ocrElapsedMs = Date.now() - ocrStartedAt;
     const archiveDraftValues = await page.locator('input').evaluateAll(inputs => inputs.map(input => input.value));
     assert.ok(archiveDraftValues.includes('24,90'), 'OCR total was not transferred to the unified draft');
@@ -360,10 +364,14 @@ async function inspectSyntheticWebKitPreferences(page, SQL) {
     await page.getByLabel('Geschäft').fill('TEST-MARKT');
     await page.getByText('TEST-MARKT“ hinzufügen', { exact: false }).click();
     await page.getByText('Gewählt: TEST-MARKT', { exact: true }).waitFor({ timeout: 10000 });
-    await page.getByRole('button', { name: 'Lebensmittel', exact: true }).click();
+    await page.evaluate(() => { window.__receiptCategoryClicks = 0; });
+    const receiptCategoryButton = page.getByRole('button', { name: 'Lebensmittel', exact: true });
+    await receiptCategoryButton.evaluate(element => element.addEventListener('click', () => { window.__receiptCategoryClicks += 1; }));
+    await receiptCategoryButton.click();
+    await page.getByText('Geschäft erkannt. Bitte Kategorie auswählen.', { exact: true }).waitFor({ state: 'hidden', timeout: 5000 });
     await page.getByRole('button', { name: 'Buchung speichern', exact: true }).click();
     try { await page.getByText('Buchung speichern', { exact: true }).waitFor({ state: 'hidden', timeout: 20000 }); }
-    catch(error) { const testAlerts=await page.evaluate(()=>window.__HAUSHALTSAPP_SQLITE_TEST_ALERTS__||[]); throw new Error(`Synthetic receipt booking did not close: ${JSON.stringify({body:(await page.locator('body').innerText()).slice(0,2500),testAlerts,errors,wait:error.message})}`); }
+    catch(error) { const testAlerts=await page.evaluate(()=>window.__HAUSHALTSAPP_SQLITE_TEST_ALERTS__||[]); const categoryState=await page.getByRole('button',{name:'Lebensmittel',exact:true}).evaluate(element=>({pressed:element.getAttribute('aria-pressed'),checked:element.getAttribute('aria-checked'),selected:element.getAttribute('aria-selected'),className:element.className,background:getComputedStyle(element).backgroundColor,text:element.textContent})).catch(()=>null); const clickCount=await page.evaluate(()=>window.__receiptCategoryClicks); const sqlite=await inspectSyntheticWebKitPreferences(page,SQL).catch(diagnosticError=>({diagnosticError:diagnosticError.message})); throw new Error(`Synthetic receipt booking did not close: ${JSON.stringify({body:(await page.locator('body').innerText()).slice(0,2500),categoryState,clickCount,sqlite,testAlerts,errors,wait:error.message})}`); }
     await page.waitForTimeout(500);
     // A confirmed merchant/category pair must be reusable by a later receipt.
     await page.getByRole('tab', { name: 'Erfassen' }).click();

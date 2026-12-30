@@ -1,5 +1,13 @@
 # Projektstatus – Haushaltsapp
 
+## Arbeitsnachtrag 30.12.2026 – Sicherheitsupdates, Plattformexporte und APK v45
+
+- `mobile/package.json` und Lockfile aktualisieren die vorhandenen Overrides auf `minimatch` **11.0.31** und `ua-parser-js` **1.0.42**. Beides bleibt in den bisherigen Hauptversionen; `npm audit --audit-level=moderate` meldet **0 vulnerabilities**. `npx expo install --check` meldet „Dependencies are up to date“.
+- Lokale Expo-JavaScript-Exporte für **iOS und Android** wurden in temporäre Ausgabeverzeichnisse erstellt. Der Expo-Webexport mit SQLite-WASM/Worker und PWA-Vorbereitung besteht; Build-ID **d56866b492141a54**.
+- Vollständige lokale Regression: **1216/1216 PASS**. Chromium- und Playwright-WebKit-PWA-E2E PASS: synthetisches Belegbild, lokale Scan-PDF-OCR, korrigierbarer Vorschlag, Kategorien, persistente Buchung und LohnCheck; 1953 ms Chromium-OCR / zuletzt 897 ms WebKit-OCR, 0 externe Requests und 0 Browserfehler. Der Ablauf wartet nun auf das Ende der sichtbaren Händler-/Kategorie-Aktualisierung, bevor die Kategorie bestätigt wird.
+- Signierte Android-Test-APK v45 wurde erfolgreich gebaut und unabhängig verifiziert: Paket `app.haushalt.planer.test2`, VersionCode 45, VersionName `0.1.0-newtest.45`, RSA-3072/V2; Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`; APK-SHA-256 `78666F4B8B9524FBD8E9DB3C194659ACBB84F9DD5D9AB58425D9DA4481B5A808`. Datei `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v45.apk`.
+- Physisches Android-Update samt Datenerhalt und echte iPhone-Safari-Abnahme sind mangels Gerät/Apple-Umgebung weiterhin **NOT_RUN**. WebKit ist kein Ersatz für reale Safari-Hardware. Bestehende Gradle-/CMake-Deprecation-Warnungen bleiben offen.
+
 ## Arbeitsnachtrag 30.12.2026 – schmaler Smartphone-Viewport
 
 - Der vollständige PWA-Audit ist jetzt auch bei **320×640 px** auf 24 Ansichten in Hell und Dunkel gelaufen. Je Modus: **469 Controls**, 0 Touch-Ziele unter 44×44 px, 0 abgeschnittene Controls, 0 Seitenüberläufe, 0 unbenannte Controls, 0 Fokusfehler und 0 Browserfehler. Berichte: `docs/ui-screenshots/current-complete-pwa-accessibility-audit-320x640-2026-12-30.json` und `current-complete-pwa-accessibility-audit-320x640-dark-2026-12-30.json`.

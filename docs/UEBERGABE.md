@@ -1,5 +1,12 @@
 # Projektübergabe – immer aktuell halten
 
+## Arbeitsnachtrag 30.12.2026 – Auditkorrektur und Release v45
+
+- Sichere transitive Overrides: `minimatch` 11.0.31 und `ua-parser-js` 1.0.42; vollständiges `npm audit --audit-level=moderate` **0 vulnerabilities**. Expo-Abhängigkeiten aktuell; iOS-/Android-JS-Exporte und Web-PWA-Export lokal erfolgreich.
+- PWA-Build `d56866b492141a54`; Regression **1216/1216 PASS**. Chromium und WebKit bestehen synthetische OCR-/Beleg-/Buchungs-/LohnCheck-E2E; zuletzt 1953 ms Chromium-OCR / 897 ms WebKit-OCR, keine externen Requests oder Browserfehler. Der WebKit-Test wartet vor der Kategorieauswahl auf die abgeschlossene UI-Aktualisierung.
+- Signierte [Android-APK v45](<C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v45.apk>) verifiziert: Paket `app.haushalt.planer.test2`, VersionCode 45, RSA-3072/V2, APK-SHA-256 `78666F4B8B9524FBD8E9DB3C194659ACBB84F9DD5D9AB58425D9DA4481B5A808`; bestehendes Zertifikat beibehalten.
+- Echte iPhone-Safari-, physische Android-Update-/Datenerhalt-Prüfung bleiben **NOT_RUN**. Native CMake-/Gradle-Deprecations sind sichtbar; sie verhinderten den erfolgreichen Build nicht.
+
 ## Arbeitsnachtrag 30.12.2026 – 320×640 px ergänzt
 
 - Alle 24 PWA-Routen wurden zusätzlich bei **320×640 px** in Hell- und Dunkelmodus geprüft. Je Lauf 469 Controls, 0 kleine Touch-Ziele, abgeschnittene Controls, Seitenüberläufe, unbenannte Controls, Fokusfehler und Browserfehler. Reports: `docs/ui-screenshots/current-complete-pwa-accessibility-audit-320x640-2026-12-30.json` und `current-complete-pwa-accessibility-audit-320x640-dark-2026-12-30.json`.

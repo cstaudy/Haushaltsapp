@@ -3229,3 +3229,11 @@ Aufteilungs- und Transferempfehlungen.
 - Expo-PWA neu exportiert: Build-ID `437c84b0680ee7fa`; SQLite-WASM enthalten.
 - Signierte APK v39 unabhängig geprüft: Paket `app.haushalt.planer.test2`, VersionCode 39 / `0.1.0-newtest.39`, RSA-3072/V2; Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`. APK-SHA-256 `21FE11D57DB737A29909B4F94CF4D5C6D91F3CA3DC201CE7D7BED35861D48296`; Datei `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v39.apk`.
 - Echte Android-Geräte-/Screenreaderprüfung, Foto-OCR und Update-Datenerhalt bleiben mangels Gerät **NOT_RUN**. Der PWA-Export wurde gebaut; Render-Liveprüfung für diesen noch lokalen Stand **NOT_RUN**.
+# Aktueller Nachtrag 30.12.2026 – Abhängigkeiten und lokale Plattformartefakte
+
+- Moderate npm-Prüfung: **0 vulnerabilities** nach kompatiblen Overrides (`minimatch` 11.0.31, `ua-parser-js` 1.0.42). Expo SDK-Abhängigkeitsprüfung PASS.
+- iOS- und Android-JavaScript-Export PASS; Expo-Web-/PWA-Export PASS (`d56866b492141a54`); vollständige Regression **1216/1216 PASS**.
+- Chromium- und WebKit-OCR-/Buchungs-/LohnCheck-E2E PASS (zuletzt 1953 ms / 897 ms), keine externen Requests oder Browserfehler. Der automatisierte Ablauf wartet vor der Kategorieauswahl auf den Abschluss der OCR-Händleraktualisierung.
+- APK v45 wurde erfolgreich signiert und anhand von Paket, VersionCode, RSA-3072-Zertifikat und SHA-256 verifiziert. Physischer Android-Update-/Datenerhalt-Test und echte iPhone-Safari-Abnahme **NOT_RUN**.
+
+\r\n
