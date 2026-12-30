@@ -3315,3 +3315,11 @@ Aufteilungs- und Transferempfehlungen.
 - Ein bereits migrierter IndexedDB-Snapshot trägt das Übergabe-SHA-256 über normale Schreibvorgänge weiter. App-Neustart überspringt OPFS nur, wenn der aktuelle Datenbank-Snapshot und das exakte Quellbackup beide erfolgreich verifiziert sind.
 - Unit **2/2 PASS**, Gesamtregression **1223/1223 PASS**, synthetischer Adapterlauf in WebKit und Chromium PASS. Expo-PWA-Build `6ee790b4dcba42f4` PASS.
 - Commit `649d4cd6` auf Integrationsbranch, Render-Deploy `dep-dcqkmbff3r2c73ckr6d0` live; Live-Smoke PASS für WASM, Service Worker, synthetische Persistenz/Reload und Offline-Start. Reale iPhone-Safari-Ausführung **NOT_RUN**; Browserautomation ist kein physischer Safari-Nachweis.
+
+## Nachtrag 30.12.2026 – lokaler LohnCheck-Bankdokumentimport
+
+- Web-LohnCheck: PDF-Textauslesung sowie lokale Bild-/Scan-PDF-OCR implementiert. Erlaubte Eingaben PDF/JPG/PNG, begrenzte Dateigröße/Seitenanzahl, editierbarer Entwurf und expliziter Vergleich; keine automatische Buchung und keine externen OCR-Requests.
+- Scanner-Vertragstests **8/8 PASS**, Gesamtregression **1229/1229 PASS**. Chromium und WebKit synthetische End-to-End-Szenarien **PASS**; native iOS-/Android-Scannerpfade wurden dadurch nicht abgenommen.
+- Expo PWA-Export samt lokalem OCR-Chunk, Android-JS-Export und iOS-JS-Export **PASS**. Signierte APK v55 unabhängig geprüft; Paket `app.haushalt.planer.test2`, VersionCode 55, RSA-3072/V2, APK-SHA-256 `17A2AD6E1A3E61C0B0DD6B140F089E62F971C83BEB35E5ECDF2C3987E4971FB9`.
+- Commit `0c94d576b1a6ec8fa836c1cd3d816557d6272cc7` gepusht; Render-Deploy `dep-dcqmv8s9v7es73e1ck10` **live**. Live-Smoke: crossOriginIsolated, WASM, Service Worker, synthetische persistente Buchung, Offline-Start **PASS**; Browserfehler 0.
+- Physisches iPhone/Safari, Android-Dateiauswahl/Kamera und Update-Datenerhalt **NOT_RUN**. Keine reale Dokumentenerkennungsquote erhoben; synthetische Belege erlauben keine Aussage zur Genauigkeit echter Bankunterlagen.

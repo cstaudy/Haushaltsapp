@@ -2323,3 +2323,11 @@ APK v10 bleibt durch die `Restricted`-PowerShell-Ausführungsrichtlinie blockier
 - Expo-PWA neu exportiert: Build-ID `437c84b0680ee7fa`; SQLite-WASM enthalten.
 - Signierte APK v39 unabhängig geprüft: Paket `app.haushalt.planer.test2`, VersionCode 39 / `0.1.0-newtest.39`, RSA-3072/V2; Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`. APK-SHA-256 `21FE11D57DB737A29909B4F94CF4D5C6D91F3CA3DC201CE7D7BED35861D48296`; Datei `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v39.apk`.
 - Echte Android-Geräte-/Screenreaderprüfung, Foto-OCR und Update-Datenerhalt bleiben mangels Gerät **NOT_RUN**. Der PWA-Export wurde gebaut; Render-Liveprüfung für diesen noch lokalen Stand **NOT_RUN**.
+
+## Arbeitsnachtrag 30.12.2026 – Bankdokumente in LohnCheck
+
+- LohnCheck unterstützt im Web lokale PDF-Textauslesung und lokale OCR für Bilder sowie gescannte PDFs; keine Dokumentbilder werden an externe Dienste gesendet. Händler-/Betrags-/Datumswerte bleiben im Vergleichsentwurf korrigierbar, und der Vergleich wird ausdrücklich ausgelöst.
+- Commit `0c94d576b1a6ec8fa836c1cd3d816557d6272cc7` ist auf dem Integrationsbranch; Render-Deployment `dep-dcqmv8s9v7es73e1ck10` live. Live-Smoke für Isolation, SQLite-WASM, Service Worker, synthetische Persistenz/Reload und Offline-Start **PASS**.
+- Gesamtregression **1229/1229 PASS**, lokale Scanner-Tests **8/8 PASS**, Chromium-/WebKit-Szenarien **PASS**, externe Requests **0**. iOS-/Android-JS-Exports und PWA-Export **PASS**.
+- APK v55 ist signiert und geprüft; Paket `app.haushalt.planer.test2`, VersionCode 55, SHA-256 `17A2AD6E1A3E61C0B0DD6B140F089E62F971C83BEB35E5ECDF2C3987E4971FB9`, abgelegt im Smartphone-Testordner.
+- Physisches iPhone/Safari, physisches Android, reale Dokumentenerkennungsquote und Update-Datenerhalt bleiben **NOT_RUN**. Die APK ist kein iPhone-Paket; iPhone-Nutzung erfolgt über die installierbare HTTPS-PWA.

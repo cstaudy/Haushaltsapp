@@ -1503,3 +1503,12 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
 - Expo-PWA neu exportiert: Build-ID `437c84b0680ee7fa`; SQLite-WASM enthalten.
 - Signierte APK v39 unabhängig geprüft: Paket `app.haushalt.planer.test2`, VersionCode 39 / `0.1.0-newtest.39`, RSA-3072/V2; Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`. APK-SHA-256 `21FE11D57DB737A29909B4F94CF4D5C6D91F3CA3DC201CE7D7BED35861D48296`; Datei `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v39.apk`.
 - Echte Android-Geräte-/Screenreaderprüfung, Foto-OCR und Update-Datenerhalt bleiben mangels Gerät **NOT_RUN**. Der PWA-Export wurde gebaut; Render-Liveprüfung für diesen noch lokalen Stand **NOT_RUN**.
+
+## Arbeitsnachtrag 30.12.2026 – lokale Bankdokument-OCR und Livebereitstellung
+
+- Commit `0c94d576b1a6ec8fa836c1cd3d816557d6272cc7` wurde auf `integration/complete-haushaltsapp-consolidation` gepusht. Render-Testdeployment `dep-dcqmv8s9v7es73e1ck10` ist **live**.
+- Live-Smoke `node scripts/verify-live-expo-pwa.cjs`: HTTP/WASM **PASS**, cross-origin isolation **PASS**, Service Worker aktiviert, synthetische Buchung nach Reload erhalten, Offline-Start **PASS**, keine Browserfehler.
+- LohnCheck-Webimport akzeptiert PDF/JPG/PNG. Text-PDF wird lokal gelesen; Bild- und Scan-PDF-OCR nutzen die lokal gebündelte deutsche Tesseract-WASM-Engine. Browser-E2E in Chromium und WebKit bestanden; externe Requests **0**. Der Entwurf bleibt editierbar und muss vor dem Vergleich bestätigt werden; es wird keine Finanzbuchung erzeugt.
+- Gesamtregression **1229/1229 PASS**, Zieltests **8/8 PASS**, PWA-Export und iOS-/Android-JavaScript-Exports **PASS**, Gitleaks und `git diff --check` **PASS**.
+- Signierte Android-Test-APK v55: Paket `app.haushalt.planer.test2`, VersionCode 55, RSA-3072/V2; Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`; APK-SHA-256 `17A2AD6E1A3E61C0B0DD6B140F089E62F971C83BEB35E5ECDF2C3987E4971FB9`; [haushaltsapp-test-v55.apk](C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v55.apk).
+- Echte iPhone-Safari- und physische Android-Installation/Update-/Datenerhaltstests bleiben **NOT_RUN**. Die synthetische OCR-Prüfung ist kein Genauigkeitswert für echte Bankdokumente.
