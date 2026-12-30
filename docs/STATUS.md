@@ -7,8 +7,8 @@
 - Expo-Android/iOS/Web-Export und Expo-Abhängigkeitsprüfung **PASS**; PWA-Build `c955c8657ac42953` **PASS**. `npm audit --omit=dev --audit-level=moderate`: **0 Findings**.
 - Nach der Lock-Änderung: gezielter OPFS-Locktest **PASS**, Regression **1218/1218 PASS**, PWA-Build `0a01f11a7469544a` **PASS**. Chromium-End-to-End **PASS** (OCR 1016 ms); WebKit-UI-E2E **PASS** nur mit IndexedDB-Testadapter (OCR 760 ms), nicht Produktions-SQLite.
 - Signierte Test-APK v50: `app.haushalt.planer.test2`, VersionCode 50, RSA-3072/V2; Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`; APK-SHA-256 `F37E040C46DF38A9A8BD7C26E3AFE942DD39BDC8F0F88C183753F416B97A7660`. Datei `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v50.apk`. Native Update-/Datenerhalt bleibt **NOT_RUN**.
-- Commit `4faf272e` wurde normal auf `integration/complete-haushaltsapp-consolidation` gepusht. Render-Testdeploy `dep-dcqjdoe1egvs73cacnvg` ist live. `node scripts/verify-live-expo-pwa.cjs` PASS: HTTPS-App, WASM 200, Worker aktiviert, synthetische Buchung nach Reload erhalten, Offline-Start und keine Seitenfehler. Der nachfolgende OPFS-Lock-Arbeitsstand wird separat gepusht und erhält seinen eigenen Deploynachweis.
-- GitHub Actions nach dem Push: Project quality checks `52796189589` und Mobile money and receipt unit tests `52796189566` **FAIL**. Die Jobs `backend`, `pwa` und `unit` liefern weiterhin `steps: null` und `logs_url: null`; kein CI-PASS. Kein Merge nach `main`.
+- OPFS-Lockänderung ist Commit `f83f2e29`, normal auf `integration/complete-haushaltsapp-consolidation` gepusht. Render-Testdeploy `dep-dcqjlkcs728c73agk9gg` ist live. `node scripts/verify-live-expo-pwa.cjs` PASS: HTTPS-App, WASM 200, Worker aktiviert, synthetische Buchung nach Reload erhalten, Offline-Start und keine Seitenfehler.
+- GitHub Actions: Project quality checks `52799241115` **FAIL**; Jobs `backend` und `pwa` liefern `steps: null` und `logs_url: null`. Frühere Runs `52796189589`/`52796189566` zeigen denselben Zustand. Kein CI-PASS und kein Merge nach `main`.
 
 ## Arbeitsnachtrag 30.12.2026 – gemischte Text-/Scan-PDFs und Release v48
 
