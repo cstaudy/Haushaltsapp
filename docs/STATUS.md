@@ -6,7 +6,8 @@
 - Browser-E2E: Chromium mit Expo SQLite **PASS**; WebKit mit explizitem `indexeddb-test-adapter` **PASS**. Beide prüfen den synthetischen Beleg-/OCR-/PDF-/Buchungs-/Kategorienablauf, keine externen Requests, keine Browserfehler. WebKit-UI-PASS ist ausdrücklich kein Produktions-SQLite- oder iPhone-Safari-PASS. Vollregression **1218/1218 PASS**.
 - Expo-Android/iOS/Web-Export und Expo-Abhängigkeitsprüfung **PASS**; PWA-Build `c955c8657ac42953` **PASS**. `npm audit --omit=dev --audit-level=moderate`: **0 Findings**.
 - Signierte Test-APK v50: `app.haushalt.planer.test2`, VersionCode 50, RSA-3072/V2; Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`; APK-SHA-256 `F37E040C46DF38A9A8BD7C26E3AFE942DD39BDC8F0F88C183753F416B97A7660`. Datei `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v50.apk`. Native Update-/Datenerhalt bleibt **NOT_RUN**.
-- Der aktuelle lokale Arbeitsbranch ist `work/ocr-resilience-browser-persistence-2026-12-27`; Änderungen bleiben lokal. Keine automatische Render-Aktualisierung ausgelöst, da der Safari-Persistenzpfad noch Geräteprüfung benötigt.
+- Commit `4faf272e` wurde normal auf `integration/complete-haushaltsapp-consolidation` gepusht. Render-Testdeploy `dep-dcqjdoe1egvs73cacnvg` ist live. `node scripts/verify-live-expo-pwa.cjs` PASS: HTTPS-App, WASM 200, Worker aktiviert, synthetische Buchung nach Reload erhalten, Offline-Start und keine Seitenfehler.
+- GitHub Actions nach dem Push: Project quality checks `52796189589` und Mobile money and receipt unit tests `52796189566` **FAIL**. Die Jobs `backend`, `pwa` und `unit` liefern weiterhin `steps: null` und `logs_url: null`; kein CI-PASS. Kein Merge nach `main`.
 
 ## Arbeitsnachtrag 30.12.2026 – gemischte Text-/Scan-PDFs und Release v48
 
