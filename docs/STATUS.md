@@ -1,4 +1,11 @@
 # Projektstatus – Haushaltsapp
+## Ergänzung 30.12.2026 – Safari-Migrationsnachweis bleibt nach Schreibvorgängen gültig
+
+- IndexedDB-Snapshots behalten jetzt den SHA-256-Nachweis der einmaligen OPFS-Übergabe. Beim Start darf OPFS nur übersprungen werden, wenn sowohl die aktuelle SQLite-Datei als auch das unveränderliche Quellbackup exakt zu ihren gespeicherten SHA-256-Werten passen. Frische, unvollständige oder beschädigte Übergaben fallen nicht in diesen Pfad zurück.
+- Neue Unit-Tests **2/2 PASS**; gesamte Regression **1223/1223 PASS**. Adapterpraxis in WebKit und Chromium bestätigt Migration, exaktes Backup, Beibehaltung des Nachweises nach normalem Schreiben, Persistenz nach Browserneustart und Offlinezugriff.
+- Expo-PWA neu exportiert: Build-ID `6ee790b4dcba42f4`, SQLite-WASM enthalten. Diese Browserläufe sind keine reale iPhone-Safari-Abnahme; iPhone bleibt **NOT_RUN**.
+- Noch nicht gepusht/deployt. Die beiden schon vorhandenen untracked Verzeichnisse `mobile/dist-ci-all/` und `mobile/dist-ci/` sind nicht Teil der Änderung.
+
 ## Ergänzung 30.12.2026 – Start-Timeout-Race behoben, APK v53
 
 - Datenbankstart, Schema-Migration und LohnCheck-Schema laufen jetzt als ein gemeinsamer, einzelner Startvorgang. Ein Timeout beendet die UI-Wartezeit, setzt eine noch laufende Verbindung aber nicht zurück. „Erneut versuchen“ wartet auf denselben Vorgang; auch der Retry hat ein Zeitlimit. Fehler nach abgeschlossenem Start invalidieren Verbindung und Koordinator gemeinsam.

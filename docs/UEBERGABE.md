@@ -1,4 +1,10 @@
 # Projektübergabe – immer aktuell halten
+## Übergabeergänzung 30.12.2026 – Safari-Migrationsbeweis nach App-Schreibvorgängen
+
+- Safari-WebKit-Fallback prüft beim Wiederstart eine vorhandene IndexedDB-Migration anhand des aktuellen SQLite-Snapshot-Digests und des exakten, unveränderlichen OPFS-Quellbackups. Nur ein vollständiger Treffer überspringt den OPFS-Zugriff; frische oder nicht verifizierbare Datenbanken bleiben fail-closed.
+- Die Migrationseigenschaft bleibt nach regulären SQLite-Schreibvorgängen erhalten. Gezielt **2/2**, WebKit-/Chromium-Adaptertests und Gesamtregression **1223/1223 PASS**; PWA-Export `6ee790b4dcba42f4` PASS.
+- Reale iPhone-Safari-Prüfung weiterhin **NOT_RUN**. Noch lokal, kein Push oder Render-Deploy.
+
 ## Übergabeergänzung 30.12.2026 – Start-Timeout-Race und APK v53
 
 - SQLite-Start und Schema-Migration sind single-flight. Nach einem Timeout startet ein Retry keine zweite Initialisierung neben dem noch laufenden Vorgang; jeder Retry hat erneut 12 Sekunden bis zur verständlichen Meldung. Ein späterer Fehler setzt den Verbindungs- und Koordinatorstatus zurück.
