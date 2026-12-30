@@ -1,4 +1,9 @@
 # Abnahmematrix der sieben Entwicklungsphasen
+## Arbeitsnachtrag 30.12.2026 – Speicherfehler verständlich erklärt, APK v51
+
+- **PASS:** Speicherinitialisierungsfehler und Timeout zeigen eine verständliche, plattformneutrale Meldung mit Hinweis auf dauerhaften Website-Speicher und Safari im normalen Modus. Zieltest **2/2**, Regression **1218/1218**, Expo-PWA-Build `ad615c3627ee036d`.
+- **Android-Artefakt:** signierte APK v51 für `app.haushalt.planer.test2`, VersionCode 51 / `0.1.0-newtest.51`, RSA-3072/V2. Zertifikat `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`; APK-SHA-256 `CFB45461A4B9D76719FD768E951E083402D50641AC5DD2ABB7458480A1EA0B40`. Native Installation/Update und Datenerhalt **NOT_RUN**.
+
 ## Arbeitsnachtrag 30.12.2026 – OPFS-Migrationstest wiederhergestellt
 
 - **PASS:** Der synthetische Migrationstest nutzt `sourceLockHeld` statt des veralteten `sourceClosed`-Flags und enthält eine explizite Ablehnung ungesperrten Lesens. `scripts/verify-indexeddb-sqlite-adapter.cjs` besteht in Playwright WebKit und Chromium; der separate Chromium-OPFS-Workerlocktest besteht ebenfalls. Persistenz über Offline/Neustart und atomare Migration sind damit für Browseradapter-Fixtures belegt.

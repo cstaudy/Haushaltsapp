@@ -1,4 +1,11 @@
 # Projektstatus – Haushaltsapp
+## Ergänzung 30.12.2026 – verständliche Speicher-Fehlermeldung und APK v51
+
+- Startfehler bei nicht erreichbarem dauerhaftem SQLite-Speicher und beim 12-Sekunden-Timeout verwenden nun dieselbe kurze, plattformneutrale Meldung. Sie erklärt den sicheren Abbruch, rät bei Safari zum normalen Modus und vermeidet den technischen Hinweis „SQLite-Web-Header“.
+- Zieltest **2/2 PASS**; vollständige Regression **1218/1218 PASS**. Expo-PWA-Build `ad615c3627ee036d` **PASS**.
+- Signierte Android-APK v51: Paket `app.haushalt.planer.test2`, VersionCode 51, VersionName `0.1.0-newtest.51`, RSA-3072/V2; Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`; APK-SHA-256 `CFB45461A4B9D76719FD768E951E083402D50641AC5DD2ABB7458480A1EA0B40`. Datei `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v51.apk`. Geräteinstallation und Datenerhalt **NOT_RUN**.
+- Der nächste Schritt ist Push des geprüften Stands und Smoke-Test des automatisch bereitgestellten Render-Testdeploys. Keine produktive Aktivierung oder Datenmigration.
+
 ## Ergänzung 30.12.2026 – OPFS-Migrationstest wiederhergestellt
 
 - `scripts/verify-indexeddb-sqlite-adapter.cjs` wurde an den aktuellen Sicherheitsvertrag angepasst: synthetische OPFS-Migrationsfixtures setzen jetzt ausdrücklich `sourceLockHeld`; ein gesonderter Fall bestätigt, dass ein ungesperrter Leseversuch abgewiesen wird. Der echte exklusive Worker-Lock wird separat im Chromium-OPFS-Locktest geprüft.

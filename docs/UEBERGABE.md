@@ -1,4 +1,10 @@
 # Projektübergabe – immer aktuell halten
+## Übergabeergänzung 30.12.2026 – Startfehler und Android v51
+
+- Die Datenbank-Startmeldung fängt jetzt auch den lokalen SQLite-Timeout ab und bietet verständliche Hinweise zu dauerhaftem Website-Speicher sowie Safari im normalen statt privaten Modus. Der technische Begriff „SQLite-Web-Header“ wird nicht mehr angezeigt.
+- Zieltest **2/2 PASS**, Gesamtregression **1218/1218 PASS**, Expo-PWA-Build `ad615c3627ee036d` **PASS**.
+- APK v51 wurde mit dem geschützten Testsignaturschlüssel gebaut und unabhängig geprüft: Paket `app.haushalt.planer.test2`, VersionCode 51, Version `0.1.0-newtest.51`, RSA-3072/V2. SHA-256 `CFB45461A4B9D76719FD768E951E083402D50641AC5DD2ABB7458480A1EA0B40`, Datei `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v51.apk`. Geräteupdate und Datenerhalt bleiben **NOT_RUN**.
+
 ## Übergabeergänzung 30.12.2026 – OPFS-Testvertrag
 
 - Der synthetische OPFS-Migrationslauf in `scripts/verify-indexeddb-sqlite-adapter.cjs` verwendete noch das entfernte `sourceClosed`-Kennzeichen. Er verwendet nun `sourceLockHeld` und prüft explizit, dass ungesperrtes Lesen fehlschlägt.
