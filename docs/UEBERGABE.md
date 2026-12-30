@@ -1,4 +1,11 @@
 # Projektübergabe – immer aktuell halten
+## Arbeitsnachtrag 30.12.2026 – gemeinsame Finanzübersicht
+
+- Die bestehende Start- und Finanzansicht verwenden jetzt dieselbe kompakte Kennzahlenkomponente. Sie trennt erfasste Einnahmen, Ausgaben und deren Differenz; verfügbare Mittel werden nur ausgewiesen, wenn ein Kontostand vorhanden ist. Fälligkeits- und Rücklagenwerte stehen unter einer einklappbaren Detailzeile. Die Startseite zeigt keine zweite abweichende Finanzübersicht mehr.
+- Browser-E2E prüft die Betragsrechnung, aufklappbare Planungsdetails, alle sechs Ziele unter „Mehr“, Startseitenmodule und den synthetischen Belegfluss. Chromium und Playwright WebKit: PASS; OCR jeweils lokal, keine externen Requests oder Browserfehler.
+- Der PWA-Audit umfasst 24 Ansichten bei 320×640 px in Hell- und Dunkelmodus, jeweils 471 Controls. Reports sind die beiden `current-complete-pwa-accessibility-audit-320x640-2026-12-30*.json`. Regression nach Änderungen: **1216/1216 PASS**; iOS-/Android-JavaScript-Exporte und Webexport PASS.
+- Signierte Android-Test-APK v46 geprüft: `app.haushalt.planer.test2`, VersionCode 46, VersionName `0.1.0-newtest.46`, RSA-3072/V2; Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`; APK-SHA-256 `25C1FE899E9AEBDE686AE6B9EFE9976F19F6428C646DCC3DE0C265781F592F64`. Datei `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v46.apk`. Physisches Installations-/Update-Erhalt bleibt NOT_RUN.
+- Echte iPhone-Safari und physisches Android bleiben **NOT_RUN**. GitHub Actions mit fehlenden Runner-Schritten/Logs ist kein PASS und blockiert die reguläre Veröffentlichung nach den geltenden Regeln.
 
 ## Arbeitsnachtrag 30.12.2026 – Auditkorrektur und Release v45
 

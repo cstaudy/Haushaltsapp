@@ -147,6 +147,7 @@ async function returnToMore(page, route) {
 async function auditRoute(page, label, openSettings = false) {
   if (openSettings) {
     await page.getByRole('tab', { name: 'Mehr' }).click();
+    await page.getByRole('button', { name: 'Kategorien & Ansicht' }).click();
     await page.getByText('Darstellung', { exact: true }).click();
   }
   const controls = await page.locator('button, a[href], input, textarea, select, [role="button"], [role="tab"], [role="link"], [tabindex]:not([tabindex="-1"])').evaluateAll(elements => {

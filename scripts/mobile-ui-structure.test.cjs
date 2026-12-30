@@ -20,6 +20,7 @@ const labelSources = [
 ].map(relative => fs.readFileSync(path.join(__dirname, '..', relative), 'utf8'));
 
 const homeOverview = fs.readFileSync(path.join(__dirname, '../mobile/src/HomeOverview.js'), 'utf8');
+const monthlyFinanceSummary = fs.readFileSync(path.join(__dirname, '../mobile/src/MonthlyFinanceSummary.js'), 'utf8');
 const databaseSource = fs.readFileSync(path.join(__dirname, '../mobile/src/database.js'), 'utf8');
 const themeProvider = fs.readFileSync(path.join(__dirname, '../mobile/src/ThemeProvider.js'), 'utf8');
 const profilePanel = fs.readFileSync(path.join(__dirname, '../mobile/src/ProfilePanel.js'), 'utf8');
@@ -57,7 +58,7 @@ test('mobile pressable fallbacks expose nested dynamic text as accessibility lab
 test('mobile raw pressables expose labels and selected state', () => {
   assert.match(homeOverview, /accessibilityLabel="Fixkosten ansehen"/);
   assert.match(homeOverview, /accessibilityLabel=\{label\}/);
-  assert.match(homeOverview, /accessibilityLabel=\{detailsOpen \? 'Berechnung ausblenden' : 'Berechnung anzeigen'\}/);
+  assert.match(monthlyFinanceSummary, /accessibilityLabel=\{detailsOpen \? 'Prognose und Berechnung ausblenden' : 'Prognose und Berechnung anzeigen'\}/);
   assert.match(profilePanel, /accessibilityLabel=\{label\}/);
   assert.match(profilePanel, /accessibilityLabel="Profil speichern"/);
   assert.match(sharedHouseholds, /accessibilityLabel=\{`\$\{h\.name\}, \$\{h\.role\}`\}/);
@@ -75,13 +76,14 @@ test('capture subpages use a compact visible back link and keep its destination 
   assert.match(app, /accessibilityLabel=\{'Zurück zu '\+\(mainTabs\.find\(\(\[id\]\)=>id===currentTab\)\?\.\[1\]\|\|'Mehr'\)\} onPress=\{\(\)=>navigate\(currentTab\)\}><Text style=\{styles\.link\}>‹ Zurück<\/Text>/);
 });
 
-test('recurring income forecasts flow into the real home finance summary', () => {
+test('recurring income forecasts flow into the shared real finance summary', () => {
   assert.match(app, /listRecurringIncomePlans/);
   assert.match(app, /setRecurringIncomePlans\(await listRecurringIncomePlans\(household,financeScope,financeOwnerKey\)\)/);
   assert.match(app, /recurringIncomes:recurringIncomePlansRaw/);
-  assert.match(homeOverview, /Geplante Einnahmen \(Forecast\)/);
-  assert.match(homeOverview, /projectedWithPlannedIncomeCents/);
-  assert.match(homeOverview, /keine automatische Buchung/);
+  assert.match(homeOverview, /MonthlyFinanceSummary/);
+  assert.match(app, /<MonthlyFinanceSummary periodLabel/);
+  assert.match(monthlyFinanceSummary, /projectedWithPlannedIncomeCents/);
+  assert.match(monthlyFinanceSummary, /werden nicht automatisch gebucht/);
 });
 
 test('synthetic multi-month fixture includes deterministic recurring income forecasts', () => {
@@ -232,10 +234,10 @@ test('pending deletions stay visible until receipt and use scoped projections', 
 });
 
 test('mobile overview keeps long euro metrics visible on narrow screens', () => {
-  assert.match(homeOverview, /useWindowDimensions/);
-  assert.match(homeOverview, /windowWidth <= 420/);
-  assert.match(homeOverview, /fontSize: 15, letterSpacing: -0\.2/);
-  assert.equal((homeOverview.match(/style=\{summaryMetricAmount\}/g) || []).length, 3);
+  assert.match(monthlyFinanceSummary, /useWindowDimensions/);
+  assert.match(monthlyFinanceSummary, /width <= 360/);
+  assert.match(monthlyFinanceSummary, /numberOfLines=\{1\} adjustsFontSizeToFit/);
+  assert.match(monthlyFinanceSummary, /visibleAccounts/);
 });
 
 test('mobile loan detail page exposes the same fail-closed repayment forecast as the home module', () => {

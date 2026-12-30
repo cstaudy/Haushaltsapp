@@ -1,6 +1,6 @@
 {
   "schema": "haushaltsapp.current-complete-pwa-accessibility-audit.v1",
-  "generatedAt": "2026-12-30T06:56:36.912Z",
+  "generatedAt": "2026-12-30T08:08:55.498Z",
   "commit": "working-tree",
   "fixture": "synthetic-demo-household-v1",
   "colorScheme": "light",
@@ -23,7 +23,7 @@
     },
     {
       "label": "finances",
-      "controls": 12,
+      "controls": 14,
       "disabled": 0,
       "unnamed": [],
       "focusFailures": [],
@@ -367,7 +367,7 @@
       }
     }
   ],
-  "controls": 469,
+  "controls": 471,
   "disabledControls": 14,
   "unnamed": 0,
   "focusFailures": 0,

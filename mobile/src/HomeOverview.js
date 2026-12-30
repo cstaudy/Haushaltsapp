@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { Pressable, View, useWindowDimensions } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { ThemeText, useStyles } from './ThemeProvider';
 import { HOME_MODULES } from './homeModuleLayout.mjs';
 import { forecastLoanRepayment } from './phase4Planning.mjs';
 import UiIcon from './UiIcon';
+import MonthlyFinanceSummary from './MonthlyFinanceSummary';
 
 const moduleEnabled = (enabled, key) => enabled[key] ?? HOME_MODULES.find(module => module.key === key)?.defaultEnabled ?? false;
 const ratio = (spent, total) => total > 0 ? Math.min(1, Math.max(0, spent / total)) : 0;
@@ -14,12 +15,6 @@ const dateAt = value => {
 
 export default function HomeOverview({ order, enabled, accounts, costs, loans, savingsGoals, savingsHistory, bookingJournal, report, financeSummary, period, periods, onPeriodChange, euro, onNavigate }) {
   const styles = useStyles();
-  const { width: windowWidth } = useWindowDimensions();
-  const summaryMetricAmount = windowWidth <= 420
-    ? { ...styles.summaryAmount, fontSize: 15, letterSpacing: -0.2 }
-    : styles.summaryAmount;
-  const [detailsOpen, setDetailsOpen] = useState(false);
-  const [summaryOpen, setSummaryOpen] = useState(false);
   const [optionalOpen, setOptionalOpen] = useState(false);
   const visible = order.filter(key => moduleEnabled(enabled, key));
   const primaryVisible = visible.filter(key => ['accounts', 'fixed', 'journal'].includes(key));
@@ -98,33 +93,24 @@ export default function HomeOverview({ order, enabled, accounts, costs, loans, s
       <Pressable accessibilityRole="button" accessibilityLabel="Buchungsjournal öffnen" onPress={() => onNavigate('journal')}><ThemeText style={styles.link}>Buchungsjournal öffnen ›</ThemeText></Pressable>
     </View>;
     if (key === 'analysis') return <View key={key} style={styles.card}>
-      <ThemeText style={styles.heading}>Finanzverlauf</ThemeText>
-      <View style={styles.line}><ThemeText>Gebuchte Einnahmen</ThemeText><ThemeText style={styles.strong}>{euro(summary.actualIncomeCents)}</ThemeText></View>
-      <View style={styles.line}><ThemeText>Geplante Einnahmen (Forecast)</ThemeText><ThemeText style={styles.strong}>{euro(summary.plannedIncomeCents)}</ThemeText></View>
-      <View style={styles.line}><ThemeText>Gebuchte Ausgaben</ThemeText><ThemeText style={styles.strong}>{euro(summary.actualExpenseCents)}</ThemeText></View>
-      <View style={styles.line}><ThemeText>Monatlicher Ist-Überschuss</ThemeText><ThemeText style={styles.strong}>{euro(summary.monthlySurplusCents)}</ThemeText></View>
-      <View style={styles.line}><ThemeText>Prognostizierter Überschuss</ThemeText><ThemeText style={styles.strong}>{euro(summary.projectedMonthlySurplusCents)}</ThemeText></View>
-      <View style={styles.line}><ThemeText>Prognose inkl. Einnahmenplänen</ThemeText><ThemeText style={styles.strong}>{euro(summary.projectedWithPlannedIncomeCents)}</ThemeText></View>
-      <ThemeText style={styles.note}>Gebuchte Werte stammen aus Buchungen. Einnahmenpläne sind nur Forecasts und erzeugen keine automatische Buchung.</ThemeText>
+      <ThemeText style={styles.heading}>Ausgaben nach Kategorie</ThemeText>
       {report?.categories?.slice(0, 3).map(item => <View style={styles.line} key={item.id}><ThemeText style={styles.lineName}>{item.name}</ThemeText><ThemeText style={styles.strong}>{euro(item.cents)}</ThemeText></View>)}
-      <Pressable accessibilityRole="button" accessibilityLabel="Alle Ausgaben analysieren" onPress={() => onNavigate('analysis')}><ThemeText style={styles.link}>Alle Ausgaben analysieren ›</ThemeText></Pressable>
+      {!report?.categories?.length && <ThemeText style={styles.note}>Noch keine Ausgaben im gewählten Zeitraum.</ThemeText>}
+      <Pressable accessibilityRole="button" accessibilityLabel="Buchungen und Kategorien ansehen" onPress={() => onNavigate('analysis')}><ThemeText style={styles.link}>Alle Ausgaben ansehen ›</ThemeText></Pressable>
     </View>;
     if (key === 'pets') return <View key={key} style={styles.card}><ThemeText style={styles.heading}>Haustierplanung</ThemeText><ThemeText style={styles.note}>Monatliche Rücklagen und Tierkosten werden in Planung & Rechner geführt.</ThemeText><Pressable accessibilityRole="button" accessibilityLabel="Haustierplanung öffnen" onPress={() => onNavigate('planning')}><ThemeText style={styles.link}>Haustierplanung öffnen ›</ThemeText></Pressable></View>;
     return null;
   };
   return <View style={{ gap: 13 }}>
-    <View style={styles.hero}>
-      <ThemeText style={styles.heroEyebrow}>Verfügbar nach Zahlungen & Rücklagen</ThemeText>
-      <ThemeText style={styles.heroAmount}>{euro(summary.availableAfterReservesCents)}</ThemeText>
-      <Pressable accessibilityRole="button" accessibilityLabel={detailsOpen ? 'Berechnung ausblenden' : 'Berechnung anzeigen'} accessibilityState={{ expanded: detailsOpen }} aria-expanded={detailsOpen} onPress={() => setDetailsOpen(value => !value)} style={styles.heroLink}><ThemeText style={styles.heroLinkText}>{detailsOpen ? 'Berechnung ausblenden' : 'Berechnung anzeigen'} ›</ThemeText></Pressable>
-      {detailsOpen && <View style={styles.infoCard}><ThemeText style={styles.note}>Verfügbares Kontogeld: {euro(summary.availableAccountCents)} nach offenen Zahlungen. Davon bleiben {euro(summary.plannedOnlyReserveCents)} für noch nicht fällige Rücklagen reserviert; verfügbar nach Zahlungen und Rücklagen: {euro(summary.availableAfterReservesCents)}. Bereits bezahlte Verpflichtungen reduzieren diese Rücklagen nicht.</ThemeText></View>}
-    </View>
-    <Pressable accessibilityRole="button" accessibilityLabel={summaryOpen ? 'Weitere Kennzahlen ausblenden' : 'Weitere Kennzahlen anzeigen'} accessibilityState={{ expanded: summaryOpen }} aria-expanded={summaryOpen} onPress={() => setSummaryOpen(value => !value)} style={styles.heroLink}><ThemeText style={styles.disclosureLinkText}>{summaryOpen ? 'Weniger Kennzahlen' : 'Weitere Kennzahlen'} {summaryOpen ? '⌃' : '⌄'}</ThemeText></Pressable>
-    {summaryOpen && <View style={styles.summaryRow}>
-      <View style={styles.summaryTile}><ThemeText style={styles.tileLabel}>Kontostand</ThemeText><ThemeText numberOfLines={1} adjustsFontSizeToFit style={summaryMetricAmount}>{euro(summary.currentAccountBalanceCents)}</ThemeText></View>
-      <View style={styles.summaryTile}><ThemeText style={styles.tileLabel}>Offene Zahlungen</ThemeText><ThemeText numberOfLines={1} adjustsFontSizeToFit style={summaryMetricAmount}>{euro(summary.openFixedCostsCents)}</ThemeText></View>
-      <View style={styles.summaryTile}><ThemeText style={styles.tileLabel}>Reserviert</ThemeText><ThemeText numberOfLines={1} adjustsFontSizeToFit style={summaryMetricAmount}>{euro(summary.reservedMoneyCents)}</ThemeText></View>
-    </View>}
+    <MonthlyFinanceSummary
+      periodLabel={periods.find(([id]) => id === period)?.[1] || 'Zeitraum'}
+      incomeCents={report?.totals?.find(item => item.kind === 'income')?.cents || 0}
+      expenseCents={report?.totals?.find(item => item.kind === 'expense')?.cents || 0}
+      financeSummary={summary}
+      euro={euro}
+      showAvailability
+      onOpenAnalysis={() => onNavigate('analysis')}
+    />
     {primaryVisible.map(render)}
     {optionalVisible.length > 0 && <>
       <Pressable accessibilityRole="button" accessibilityLabel={optionalOpen ? 'Weitere Startseitenbereiche ausblenden' : `Weitere Startseitenbereiche anzeigen, ${optionalVisible.length}`} accessibilityState={{ expanded: optionalOpen }} aria-expanded={optionalOpen} onPress={() => setOptionalOpen(value => !value)} style={styles.heroLink}><ThemeText style={styles.disclosureLinkText}>{optionalOpen ? 'Weitere Bereiche ausblenden' : `Weitere Bereiche (${optionalVisible.length})`} {optionalOpen ? '⌃' : '⌄'}</ThemeText></Pressable>

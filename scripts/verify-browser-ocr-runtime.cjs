@@ -38,6 +38,7 @@ function verifyExpandedWebAccessibilitySource() {
     '../mobile/App.js',
     '../mobile/features/lohncheck/App.jsx',
     '../mobile/src/HomeOverview.js',
+    '../mobile/src/MonthlyFinanceSummary.js',
     '../mobile/src/PlanningPanel.js',
   ];
   let count = 0;
@@ -50,7 +51,7 @@ function verifyExpandedWebAccessibilitySource() {
       assert.match(toggle, /aria-expanded=/, `Expanded control does not expose aria-expanded in ${relative}: ${toggle}`);
     }
   }
-  assert.equal(count, 15, `Expected every expanded control in the actual app, found ${count}`);
+  assert.equal(count, 14, `Expected every expanded control in the actual app, found ${count}`);
   return count;
 }
 assert.doesNotMatch(browserOcrSource, /https?:\/\//, 'Browser OCR adapter must not use a remote worker, model or service');
@@ -194,11 +195,15 @@ async function inspectSyntheticWebKitPreferences(page, SQL) {
       const state = await page.evaluate(() => ({ body: document.body.innerText.slice(0, 1800), buttons: [...document.querySelectorAll('button,[role="tab"]')].map(button => button.innerText || button.getAttribute('aria-label')).filter(Boolean) }));
       throw new Error(`Synthetic private account missing after reload: ${JSON.stringify(state)}`);
     }
-    const homeSummaryToggle = page.getByRole('button', { name: 'Weitere Kennzahlen anzeigen' });
-    assert.equal(await homeSummaryToggle.getAttribute('aria-expanded'), 'false', 'home summary should start collapsed');
-    await homeSummaryToggle.click();
-    assert.equal(await page.getByRole('button', { name: 'Weitere Kennzahlen ausblenden' }).getAttribute('aria-expanded'), 'true', 'home summary should announce expanded state');
-    await page.getByRole('button', { name: 'Weitere Kennzahlen ausblenden' }).click();
+    const homeMonthlySummary = page.getByTestId('monthly-finance-summary');
+    await homeMonthlySummary.waitFor({ timeout: 10000 });
+    assert.match(await homeMonthlySummary.innerText(), /Einnahmen gebucht/);
+    assert.match(await homeMonthlySummary.innerText(), /Ausgaben gebucht/);
+    assert.match(await homeMonthlySummary.innerText(), /Differenz aus Buchungen/);
+    assert.equal(await page.getByRole('button', { name: 'Prognose und Berechnung anzeigen' }).getAttribute('aria-expanded'), 'false', 'forecast details should start collapsed');
+    await page.getByRole('button', { name: 'Prognose und Berechnung anzeigen' }).click();
+    assert.equal(await page.getByRole('button', { name: 'Prognose und Berechnung ausblenden' }).getAttribute('aria-expanded'), 'true', 'forecast disclosure should announce its expanded state');
+    await page.getByRole('button', { name: 'Prognose und Berechnung ausblenden' }).click();
     await page.getByRole('tab', { name: 'Planung' }).click();
     const planningToolsToggle = page.getByTestId('planning-tools-toggle');
     assert.equal(await planningToolsToggle.getAttribute('aria-expanded'), 'false', 'planning tools should start collapsed');
@@ -211,6 +216,24 @@ async function inspectSyntheticWebKitPreferences(page, SQL) {
     await page.getByRole('tab', { name: 'Start' }).click();
     const persistedSyntheticHome = await page.locator('body').innerText();
     assert.match(persistedSyntheticHome, /1\.200,00/, 'synthetic private account did not survive a local database restart');
+    await page.getByRole('tab', { name: 'Finanzen' }).click();
+    const monthlyFinanceSummary = page.getByTestId('monthly-finance-summary');
+    await monthlyFinanceSummary.waitFor({ timeout: 10000 });
+    const euroCentsFromRow = async testId => {
+      const value = await page.getByTestId(testId).innerText();
+      const match = value.match(/(-?)€\s*([\d.]+),([\d]{2})/);
+      assert.ok(match, `could not read formatted euro value from ${testId}: ${value}`);
+      return (match[1] ? -1 : 1) * (Number(match[2].replace(/\./g, '')) * 100 + Number(match[3]));
+    };
+    const bookedIncome = await euroCentsFromRow('monthly-flow-income');
+    const bookedExpenses = await euroCentsFromRow('monthly-flow-expense');
+    const bookedDifference = await euroCentsFromRow('monthly-flow-difference');
+    assert.equal(bookedDifference, bookedIncome - bookedExpenses, 'monthly difference must equal booked income minus booked expenses');
+    await page.getByRole('button', { name: 'Prognose und Berechnung anzeigen' }).click();
+    await monthlyFinanceSummary.getByText('Geplante Einnahmen', { exact: true }).waitFor({ timeout: 5000 });
+    assert.match(await monthlyFinanceSummary.innerText(), /Offene Zahlungen/);
+    assert.match(await monthlyFinanceSummary.innerText(), /Noch nicht fällige Rücklagen/);
+    await page.getByRole('button', { name: 'Prognose und Berechnung ausblenden' }).click();
     try { await page.getByRole('tab', { name: 'Mehr' }).click({ timeout: 10000 }); }
     catch (error) {
       if (browserName !== 'WebKit') throw error;
