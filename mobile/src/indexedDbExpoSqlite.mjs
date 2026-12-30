@@ -171,9 +171,9 @@ export async function migrateSqliteBytesToIndexedDb(sourceValue, destinationAdap
   return Object.freeze({ ...result, sourceDigest, alreadyImported: false });
 }
 
-export async function migrateExpoSqliteOpfsToIndexedDb(directoryHandle, databasePath, destinationAdapter, { SQL, sourceClosed = false, targetUserVersion, migrate, validate } = {}) {
+export async function migrateExpoSqliteOpfsToIndexedDb(directoryHandle, databasePath, destinationAdapter, { SQL, sourceLockHeld = false, targetUserVersion, migrate, validate } = {}) {
   if (typeof SQL?.Database !== 'function') throw new TypeError('An initialized SQLite engine is required to verify the OPFS source version');
-  const sourceBytes = await readExpoSqliteOpfsDatabase(directoryHandle, databasePath, { sourceClosed });
+  const sourceBytes = await readExpoSqliteOpfsDatabase(directoryHandle, databasePath, { sourceLockHeld });
   const source = new SQL.Database(sourceBytes);
   let sourceUserVersion;
   try { sourceUserVersion = Number(source.exec('PRAGMA user_version')[0]?.values?.[0]?.[0] ?? 0); }

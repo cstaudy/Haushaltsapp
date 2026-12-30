@@ -186,6 +186,11 @@ async function inspectSyntheticWebKitPreferences(page, SQL) {
     response.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
     response.setHeader('Cross-Origin-Embedder-Policy', 'require-corp');
     response.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
+    if (new URL(request.url, 'http://127.0.0.1').pathname === '/__test__/expoSqliteOpfsLock.web.mjs') {
+      response.setHeader('Content-Type', 'text/javascript; charset=utf-8');
+      fs.createReadStream(path.resolve(__dirname, '../mobile/src/expoSqliteOpfsLock.web.mjs')).pipe(response);
+      return;
+    }
     const file = safeFile(request.url);
     if (!file || !fs.existsSync(file) || !fs.statSync(file).isFile()) { response.writeHead(404).end(); return; }
     response.setHeader('Content-Type', mime[path.extname(file)] || 'application/octet-stream');
@@ -213,6 +218,48 @@ async function inspectSyntheticWebKitPreferences(page, SQL) {
     page.on('requestfailed', request => { if(request.url().startsWith('blob:'))transientBlobRequests.push(request.url());else errors.push(`request: ${request.url()} ${request.failure()?.errorText || ''}`); });
     await page.goto(origin, { waitUntil: 'networkidle', timeout: 90000 });
     await page.waitForTimeout(5000);
+    if (process.argv[3] === 'opfs-lock-test') {
+      const lockResult = await page.evaluate(async () => {
+        const directoryName = `haushaltsapp-opfs-lock-test-${crypto.randomUUID()}`;
+        const source = `let access; onmessage=async e=>{try{if(e.data==='open'){const root=await navigator.storage.getDirectory();const dir=await root.getDirectoryHandle(${JSON.stringify(directoryName)},{create:true});const file=await dir.getFileHandle('fixture',{create:true});access=await file.createSyncAccessHandle();const bytes=new Uint8Array([19,37,55,73]);access.write(bytes,{at:0});postMessage({ok:true})}else if(e.data==='close'){access?.close();access=null;postMessage({closed:true})}}catch(error){postMessage({ok:false,name:error.name,message:error.message})}}`;
+        const startWriter = () => {
+          const worker = new Worker(URL.createObjectURL(new Blob([source], { type: 'text/javascript' })));
+          const result = new Promise(resolve => { worker.onmessage = event => resolve(event.data); });
+          worker.postMessage('open');
+          return { worker, result };
+        };
+        const writer = startWriter();
+        const writerOpened = await writer.result;
+        if (!writerOpened.ok) throw new Error(`writer setup failed: ${JSON.stringify(writerOpened)}`);
+        const module = await import('/__test__/expoSqliteOpfsLock.web.mjs');
+        let blockedByWriter = false;
+        try { await module.openLockedExpoSqliteOpfsSnapshot({ directoryName }); }
+        catch (error) { blockedByWriter = /NoModificationAllowedError/.test(error.message); }
+        const writerClosed = new Promise(resolve => { writer.worker.onmessage = event => resolve(event.data); });
+        writer.worker.postMessage('close');
+        await writerClosed;
+        writer.worker.terminate();
+        if (!blockedByWriter) throw new Error('OPFS snapshot did not refuse a directory held by an active writer');
+        const snapshot = await module.openLockedExpoSqliteOpfsSnapshot({ directoryName });
+        const sourceBytes = [...snapshot.files.find(file => file.name === 'fixture').bytes];
+        const competingWriter = startWriter();
+        const competingResult = await competingWriter.result;
+        competingWriter.worker.terminate();
+        if (competingResult.ok || competingResult.name !== 'NoModificationAllowedError') throw new Error(`OPFS snapshot did not block a concurrent writer: ${JSON.stringify(competingResult)}`);
+        await snapshot.release();
+        const reopenedWriter = startWriter();
+        const reopenedResult = await reopenedWriter.result;
+        reopenedWriter.worker.terminate();
+        if (!reopenedResult.ok) throw new Error('OPFS writer did not resume after snapshot release');
+        return { blockedExistingWriter: blockedByWriter, snapshotBytesVerified: JSON.stringify(sourceBytes) === JSON.stringify([19,37,55,73]), blockedConcurrentWriter: !competingResult.ok, writerResumedAfterRelease: reopenedResult.ok };
+      });
+      assert.deepEqual(lockResult, { blockedExistingWriter: true, snapshotBytesVerified: true, blockedConcurrentWriter: true, writerResumedAfterRelease: true });
+      assert.equal(errors.length, 0, JSON.stringify(errors));
+      console.log(JSON.stringify({ result: 'PASS', browser: browserName, opfsExclusiveReadLock: lockResult, externalRequests, errors }, null, 2));
+      await browser.close();
+      await new Promise(resolve => server.close(resolve));
+      return;
+    }
     if (browserName === 'WebKit' && process.argv[3] === 'expo-sqlite-probe') {
       await page.waitForFunction(() => /Beispielhaushalt öffnen|Dein Haushaltsplaner|Die lokale Datenbank antwortet|Datenbank.*nicht verfügbar/i.test(document.body.innerText), null, { timeout: 20000 }).catch(() => {});
       const state = await page.evaluate(() => ({

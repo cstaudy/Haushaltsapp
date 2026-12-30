@@ -27,27 +27,27 @@ function directory(items) {
 
 test('reads the verified SQLite payload without changing a closed OPFS source', async () => {
   const source = opfsFile('haushaltsplaner.db', 0x100);
-  const result = await readExpoSqliteOpfsDatabase(directory([['main', source]]), 'haushaltsplaner.db', { sourceClosed: true });
+  const result = await readExpoSqliteOpfsDatabase(directory([['main', source]]), 'haushaltsplaner.db', { sourceLockHeld: true });
   assert.deepEqual([...result], [...source.subarray(4096)]);
   assert.equal(new TextDecoder().decode(source.subarray(4096, 4125)), 'SQLite format 3\0\u0001\u0002');
 });
 
 test('fails closed for missing, duplicate, corrupt and wrong-type files', async () => {
-  await assert.rejects(readExpoSqliteOpfsDatabase(directory([]), 'haushaltsplaner.db', { sourceClosed: true }), /found 0/);
+  await assert.rejects(readExpoSqliteOpfsDatabase(directory([]), 'haushaltsplaner.db', { sourceLockHeld: true }), /found 0/);
   const good = opfsFile('haushaltsplaner.db', 0x100);
-  await assert.rejects(readExpoSqliteOpfsDatabase(directory([['a', good], ['b', good]]), 'haushaltsplaner.db', { sourceClosed: true }), /found 2/);
+  await assert.rejects(readExpoSqliteOpfsDatabase(directory([['a', good], ['b', good]]), 'haushaltsplaner.db', { sourceLockHeld: true }), /found 2/);
   const corrupt = good.slice(); corrupt[517] ^= 0x01;
-  await assert.rejects(readExpoSqliteOpfsDatabase(directory([['a', corrupt]]), 'haushaltsplaner.db', { sourceClosed: true }), /checksum mismatch/);
-  await assert.rejects(readExpoSqliteOpfsDatabase(directory([['a', opfsFile('haushaltsplaner.db', 0x800)]]), 'haushaltsplaner.db', { sourceClosed: true }), /not marked as a main database/);
+  await assert.rejects(readExpoSqliteOpfsDatabase(directory([['a', corrupt]]), 'haushaltsplaner.db', { sourceLockHeld: true }), /checksum mismatch/);
+  await assert.rejects(readExpoSqliteOpfsDatabase(directory([['a', opfsFile('haushaltsplaner.db', 0x800)]]), 'haushaltsplaner.db', { sourceLockHeld: true }), /not marked as a main database/);
 });
 
 test('refuses active SQLite journal and WAL sidecars', async () => {
   const main = opfsFile('haushaltsplaner.db', 0x100);
   for (const [path, flag] of [['haushaltsplaner.db-journal', 0x800], ['haushaltsplaner.db-wal', 0x80000]]) {
-    await assert.rejects(readExpoSqliteOpfsDatabase(directory([['main', main], ['sidecar', opfsFile(path, flag)]]), 'haushaltsplaner.db', { sourceClosed: true }), /journal or WAL sidecar/);
+    await assert.rejects(readExpoSqliteOpfsDatabase(directory([['main', main], ['sidecar', opfsFile(path, flag)]]), 'haushaltsplaner.db', { sourceLockHeld: true }), /journal or WAL sidecar/);
   }
 });
 
-test('requires explicit proof that SQLite has been closed before reading files', async () => {
-  await assert.rejects(readExpoSqliteOpfsDatabase(directory([]), 'haushaltsplaner.db'), /source database may be open/);
+test('requires a file lock before reading the OPFS source', async () => {
+  await assert.rejects(readExpoSqliteOpfsDatabase(directory([]), 'haushaltsplaner.db'), /without read locks on the source files/);
 });
