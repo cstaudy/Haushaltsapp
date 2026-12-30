@@ -5,7 +5,7 @@
 - Parser-Sicherheitsregeln: höchstens 200 KB/2000 Zeilen; echtes Datum am Zeilenanfang; genau ein Komma-Dezimalbetrag pro Zeile. Mehrfachbeträge, widersprüchliche/unbekannte Richtungen und mögliche Duplikate werden markiert, nicht stillschweigend entfernt. Importierte Ergebnisse sind Prüfhilfe, keine rechtliche oder arbeitsrechtliche Feststellung.
 - Zentrale Regression **1228/1228 PASS**, LohnCheck-Untertests **32/32 PASS**; Chromium-Produkt-E2E mit synthetischem Beleg: lokaler Import, Tresorarchiv, exakter Vergleich, kein Buchungseintrag. Keine externen Requests oder Browserfehler.
 - Android-/iOS-JS-Export und PWA-Export **PASS** (PWA-Build `3800d44cbae7934c`). Signierte APK v54 ist gebaut und geprüft: Paket `app.haushalt.planer.test2`, VersionCode 54, bestehendes RSA-3072/V2-Zertifikat; SHA-256 `F7A9D0051FBCECB23588806BD7D5BB56C2CFA43EB24CDE905FAC1D55A1A013D2`, Ablage `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v54.apk`.
-- PWA-LohnCheck-Import unterstützt aktuell TXT. PDF und lokale Foto-OCR sind auf dem Android-Testpfad vorgesehen; ohne angeschlossenes Gerät nicht praktisch geprüft. Android-Update/Datenerhalt und echte iPhone-Safari bleiben **NOT_RUN**. Noch kein Push oder Render-Deploy für diesen Arbeitsstand.
+- PWA-LohnCheck-Import unterstützt aktuell TXT. PDF und lokale Foto-OCR sind auf dem Android-Testpfad vorgesehen; ohne angeschlossenes Gerät nicht praktisch geprüft. Android-Update/Datenerhalt und echte iPhone-Safari bleiben **NOT_RUN**. App-Commit `49bc63e1` wurde gepusht; Render-Deploy `dep-dcqm3s6k1f9s7395j7lg` ist live. Live-Smoke **PASS** (HTTPS, WASM, Service Worker, Reload-Persistenz, Offline-Start, keine Browserfehler).
 
 ## Übergabeergänzung 30.12.2026 – WebKit-End-to-End
 

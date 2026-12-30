@@ -6,7 +6,7 @@
 - **PASS – Exporte:** Expo Android-JS, iOS-JS und PWA; PWA-Build `3800d44cbae7934c`.
 - **PASS – Android-Artefakt:** signierte APK v54, `app.haushalt.planer.test2`, VersionCode 54 / `0.1.0-newtest.54`, vorhandenes RSA-3072/V2-Zertifikat; APK-SHA-256 `F7A9D0051FBCECB23588806BD7D5BB56C2CFA43EB24CDE905FAC1D55A1A013D2`.
 - **NOT_RUN:** physischer Android-Import von PDF/Foto, ML-Kit-Erkennungsqualität, APK-Update samt Datenerhalt und iPhone-Safari. `adb devices` zeigt kein verbundenes Gerät. PWA-LohnCheck-Import ist auf TXT begrenzt; automatische OCR von Kontoauszugsfotos in iPhone-Safari ist nicht belegt.
-- **Ausstehend:** Änderungen noch nicht gepusht; Render-Bereitstellung und Live-Smoke stehen aus.
+- **PASS – Bereitstellung:** App-Commit `49bc63e1` auf dem Integrationsbranch; Render-Deploy `dep-dcqm3s6k1f9s7395j7lg` live. Live-Smoke nach Deploy bestätigt HTTPS, SQLite-WASM 200, aktiven Service Worker, synthetische Persistenz nach Reload und Offline-Start; keine Browserfehler.
 
 ## Arbeitsnachtrag 30.12.2026 – serialisierter Datenbankstart und APK v53
 
