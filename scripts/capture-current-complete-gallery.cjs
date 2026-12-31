@@ -33,21 +33,21 @@ const routes = [
   {id: 'shared', kind: 'finance-button', label: 'Gemeinsamer Haushalt', title: 'Gemeinsamer Haushalt'},
   {id: 'journal', kind: 'finance-menu', label: 'Buchungsjournal', title: 'Buchungsjournal'},
   {id: 'analysis', kind: 'finance-menu', label: 'Ausgabenanalyse', title: 'Ausgabenanalyse'},
-  {id: 'budgets', kind: 'finance-menu', label: 'Budgets', title: 'Budgets'},
+  {id: 'budgets', kind: 'planning-menu', label: 'Budgets', title: 'Budgets'},
   {id: 'accounts', kind: 'finance-menu', label: 'Konten', title: 'Konten'},
-  {id: 'fixed', kind: 'finance-menu', label: 'Fixkosten & Abos', title: 'Fixkosten & Abos'},
-  {id: 'savings', kind: 'finance-menu', label: 'Sparziele', title: 'Sparziele'},
-  {id: 'loans', kind: 'finance-menu', label: 'Kredite', title: 'Kredite'},
+  {id: 'fixed', kind: 'planning-menu', label: 'Fixkosten & Abos', title: 'Fixkosten & Abos'},
+  {id: 'savings', kind: 'planning-menu', label: 'Sparziele', title: 'Sparziele'},
+  {id: 'loans', kind: 'planning-menu', label: 'Kredite', title: 'Kredite'},
   {id: 'setup', kind: 'finance-menu', label: 'Finanzen einrichten', title: 'Finanzen einrichten'},
   {id: 'shopping', kind: 'planning-menu', label: 'Einkaufsliste', title: 'Einkaufsliste'},
-  {id: 'jointplan', kind: 'planning-menu', label: 'Gemeinsamer Planungsentwurf', title: 'Gemeinsame Planung'},
-  {id: 'vehicles', kind: 'planning-menu', label: 'Fahrzeugplanung', title: 'Fahrzeugplanung'},
-  {id: 'family', kind: 'planning-menu', label: 'Familienkostenplanung', title: 'Familienkostenplanung'},
+  {id: 'jointplan', kind: 'planning-menu', label: 'Gemeinsamer Plan', title: 'Gemeinsame Planung'},
+  {id: 'vehicles', kind: 'planning-menu', label: 'Fahrzeuge', title: 'Fahrzeugplanung'},
+  {id: 'family', kind: 'planning-menu', label: 'Familie', title: 'Familienkostenplanung'},
   {id: 'categories', kind: 'org-menu', label: 'Kategorien', title: 'Kategorien'},
-  {id: 'documents', kind: 'org-menu', label: 'Beleg- und Dokumentarchiv', title: 'Beleg- und Dokumentarchiv'},
-  {id: 'modules', kind: 'org-menu', label: 'Startseite anpassen', title: 'Startseite anpassen'},
+  {id: 'documents', kind: 'org-menu', label: 'Belegarchiv', title: 'Belegarchiv'},
+  {id: 'modules', kind: 'org-menu', label: 'Startseite', title: 'Startseite anpassen'},
   {id: 'settings', kind: 'org-menu', label: 'Darstellung', title: 'Darstellung'},
-  {id: 'home-modules', kind: 'home-modules', label: 'Startseite anpassen', title: 'Startseite anpassen'},
+  {id: 'home-modules', kind: 'org-menu', label: 'Startseite', title: 'Startseite anpassen'},
 ];;
 
 function safeFile(relative) {
@@ -129,10 +129,11 @@ async function clickTab(page, label) {
 async function clickMenu(page, label) {
   const target = page.getByRole('button', {name: label, exact: true}).first();
   const groupByLabel = {
-    'Buchungsjournal': 'Buchungen & Auswertungen', 'Ausgabenanalyse': 'Buchungen & Auswertungen', 'Budgets': 'Buchungen & Auswertungen',
-    'Konten': 'Konten & regelmäßige Zahlungen', 'Fixkosten & Abos': 'Konten & regelmäßige Zahlungen', 'Sparziele': 'Konten & regelmäßige Zahlungen', 'Kredite': 'Konten & regelmäßige Zahlungen', 'Finanzen einrichten': 'Konten & regelmäßige Zahlungen',
-    'Einkaufsliste': 'Weitere Planungen', 'Gemeinsamer Planungsentwurf': 'Weitere Planungen', 'Fahrzeugplanung': 'Weitere Planungen', 'Familienkostenplanung': 'Weitere Planungen',
-    'Beleg- und Dokumentarchiv': 'Archiv', 'Kategorien': 'Kategorien & Einstellungen', 'Startseite anpassen': 'Kategorien & Einstellungen', 'Darstellung': 'Kategorien & Einstellungen',
+    'Buchungsjournal': 'Buchungen & Auswertungen', 'Ausgabenanalyse': 'Buchungen & Auswertungen',
+    'Konten': 'Konten verwalten', 'Finanzen einrichten': 'Konten verwalten',
+    'Budgets': 'Budget & Rücklagen', 'Fixkosten & Abos': 'Budget & Rücklagen', 'Sparziele': 'Budget & Rücklagen', 'Kredite': 'Budget & Rücklagen',
+    'Einkaufsliste': 'Alltag planen', 'Gemeinsamer Plan': 'Alltag planen', 'Fahrzeuge': 'Alltag planen', 'Familie': 'Alltag planen',
+    'Belegarchiv': 'Organisation', 'Kategorien': 'Kategorien & Ansicht', 'Startseite': 'Kategorien & Ansicht', 'Darstellung': 'Kategorien & Ansicht',
   }[label];
   if (!(await target.isVisible()) && groupByLabel) await page.getByRole('button', {name: groupByLabel, exact: true}).click();
   await target.click(); await page.waitForTimeout(500);
@@ -143,7 +144,7 @@ async function seedSyntheticFixture(page) {
   await clickMenu(page, 'Beispielhaushalt öffnen');
   await page.waitForTimeout(900);
   await clickTab(page, 'Start');
-  await page.getByText('Synthetik · Mehrmonats-Haushalt', {exact: true}).waitFor({state: 'visible', timeout: 30000});
+  await page.getByText('€ 1.200,00', {exact: true}).first().waitFor({state: 'visible', timeout: 30000});
 }
 
 async function setAppearance(page, mode) {
@@ -154,7 +155,7 @@ async function setAppearance(page, mode) {
 }
 
 async function openRoute(page, route) {
-  await clickTab(page, 'Start');
+  await clickTab(page, 'Finanzen');
   await page.getByTestId('scope-private').click();
   if (route.kind === 'tab') return clickTab(page, route.label);
   if (route.kind === 'finance-button') { await clickTab(page, 'Finanzen'); await page.getByTestId('scope-shared').click(); return; }
@@ -283,9 +284,18 @@ async function main() {
         screenshots.push(await capture(page, route, mode, process.env.FULL_MOBILE === '1' ? {width: 360, height: 780} : smartphone, commit));
         await returnToMore(page, route);
       }
+      if (mode === 'light') {
+        const planningRoute = {id: 'planning', kind: 'tab', label: 'Planung', title: 'Planung'};
+        await openRoute(page, planningRoute);
+        await page.getByRole('button', {name: 'Planungsfunktionen anzeigen', exact: true}).click();
+        await page.getByRole('button', {name: 'Planungsfunktionen schließen', exact: true}).waitFor({state: 'visible'});
+        await page.evaluate(() => window.scrollTo(0, 0));
+        screenshots.push(await capture(page, {...planningRoute, id: 'planning-details', title: 'Weitere Planungsfunktionen'}, 'light', process.env.FULL_MOBILE === '1' ? {width: 360, height: 780} : smartphone, commit));
+        await returnToMore(page, planningRoute);
+      }
     }
 
-    const expectedScreenshotCount = 46 + mobileRoutes.length * (process.env.FULL_MOBILE === '1' ? 2 : 1);
+    const expectedScreenshotCount = 47 + mobileRoutes.length * (process.env.FULL_MOBILE === '1' ? 2 : 1);
     assert.equal(screenshots.length, expectedScreenshotCount, `Vollständige Galerie muss ${expectedScreenshotCount} Aufnahmen enthalten`);
     assert.deepEqual(errors, [], `Browserfehler: ${errors.join(' | ')}`);
     const manifest = {
@@ -297,7 +307,7 @@ async function main() {
       browser: 'Microsoft Edge',
       coverage: {
         desktop: '23 routes × light/dark',
-        mobileWeb: process.env.FULL_MOBILE === '1' ? `${mobileRoutes.length} routes at 360x780, light and dark` : '6 representative routes at 390x844, light',
+        mobileWeb: process.env.FULL_MOBILE === '1' ? `${mobileRoutes.length} routes at 360x780, light and dark plus expanded planning` : '6 representative routes at 390x844, light plus expanded planning',
         iosNative: 'NOT_RUN: Xcode/Apple device unavailable on Windows',
         nativeAndroid: 'Documented separately in actual-app-gallery-2026-11-30.html and native two-AVD evidence',
       },
@@ -307,7 +317,7 @@ async function main() {
     const htmlFile = path.join(outputDir, `current-complete-product-gallery-${galleryDate}.html`);
     fs.writeFileSync(manifestFile, `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');
     const figures = screenshots.map(item => `<figure><img src="${path.basename(item.file)}" alt="${item.label}"><figcaption>${item.label}</figcaption><small>${item.fixture} · ${item.commit} · ${item.route}</small></figure>`).join('');
-    fs.writeFileSync(htmlFile, `<!doctype html><html lang="de-AT"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Haushaltsapp · vollständige aktuelle Produktgalerie</title><style>body{font:15px system-ui,sans-serif;margin:0;padding:24px;background:#f4f7f7;color:#17343a}main{max-width:1480px;margin:auto}h1{margin-top:0}.note{background:#fff3cf;padding:14px;border-radius:12px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}figure{background:white;padding:12px;border-radius:14px;box-shadow:0 3px 14px #17343a18;margin:0}img{display:block;width:100%;height:auto;border:1px solid #d8e1e2;border-radius:10px}figcaption{padding-top:10px;font-weight:650}small{display:block;color:#647a7d;margin-top:5px;word-break:break-word}</style><main><h1>Haushaltsapp · vollständige aktuelle echte Produktgalerie</h1><p class="note">23 erreichbare App-Routen im Desktop-Hell-/Dunkelmodus plus sechs mobile Webansichten. Nur synthetische Fixture <code>${fixture}</code>. iOS nativ: NOT_RUN.</p><section class="grid">${figures}</section></main></html>`, 'utf8');
+    fs.writeFileSync(htmlFile, `<!doctype html><html lang="de-AT"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Haushaltsapp · vollständige aktuelle Produktgalerie</title><style>body{font:15px system-ui,sans-serif;margin:0;padding:24px;background:#f4f7f7;color:#17343a}main{max-width:1480px;margin:auto}h1{margin-top:0}.note{background:#fff3cf;padding:14px;border-radius:12px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}figure{background:white;padding:12px;border-radius:14px;box-shadow:0 3px 14px #17343a18;margin:0}img{display:block;width:100%;height:auto;border:1px solid #d8e1e2;border-radius:10px}figcaption{padding-top:10px;font-weight:650}small{display:block;color:#647a7d;margin-top:5px;word-break:break-word}</style><main><h1>Haushaltsapp · vollständige aktuelle echte Produktgalerie</h1><p class="note">23 erreichbare App-Routen im Desktop-Hell-/Dunkelmodus plus sechs mobile Webansichten und eine geöffnete Planungsansicht. Nur synthetische Fixture <code>${fixture}</code>. iOS nativ: NOT_RUN.</p><section class="grid">${figures}</section></main></html>`, 'utf8');
     console.log(JSON.stringify({schema: manifest.schema, screenshots: screenshots.length, dialogs: dialogs.length, errors: errors.length, fixture, commit, manifest: path.relative(root, manifestFile)}, null, 2));
   } finally {
     await context.close().catch(() => {});

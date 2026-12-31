@@ -86,7 +86,6 @@ export async function openIntegratedLohnCheckStoreCore(db, ownerValue, password,
     const liveKey = key;
     const documents = await createPrivateDocumentVault({db, ownerKey, key: liveKey, cryptoProvider});
     key = null;
-
     return Object.assign(createVaultWriter({
       initialState: state,
       initialRevision: row.revision,
@@ -99,7 +98,7 @@ export async function openIntegratedLohnCheckStoreCore(db, ownerValue, password,
           sealedHex, ownerKey, expectedRevision
         );
       },
-      close: async () => { try { await documents.close(); } finally { wipe(liveKey); } }
+      close: async () => { documents.close(); wipe(liveKey); }
     }), {
       archiveDocument: documents.archive,
       listDocuments: documents.list,

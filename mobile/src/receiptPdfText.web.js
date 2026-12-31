@@ -48,10 +48,18 @@ export async function extractBrowserReceiptPdf(file, { householdId, onProgress =
       pdfPages.push(page);
       pages.push(pageText((await page.getTextContent()).items));
     }
-    const text = pages.join('\n').trim();
-    if (text.length < 8) {
+    const scannedPageNumbers = pages.map((text, index) => text.trim().length < 8 ? index + 1 : null).filter(Number.isSafeInteger);
+    if (scannedPageNumbers.length) {
+      for (let pageNumber = 1; pageNumber <= document.numPages; pageNumber += 1) {
+        if (!scannedPageNumbers.includes(pageNumber)) {
+          pdfPages[pageNumber - 1]?.cleanup();
+          pdfPages[pageNumber - 1] = null;
+        }
+      }
       return await recognizeBrowserReceiptImagePages({
         pageCount: document.numPages,
+        pageNumbers: scannedPageNumbers,
+        existingPageTexts: pages,
         renderPage: async pageNumber => {
           const page = pdfPages[pageNumber - 1];
           if (!page) throw new Error('PDF page proxy is unavailable.');
@@ -76,11 +84,11 @@ export async function extractBrowserReceiptPdf(file, { householdId, onProgress =
         householdId,
         onProgress,
         extraWarnings: [document.numPages > 1
-          ? `Gescannte PDF: Alle ${document.numPages} Seiten wurden lokal ausgewertet. Erkannte Angaben bleiben ein Vorschlag und müssen geprüft werden.`
+          ? `PDF: Textseiten und ${scannedPageNumbers.length} gescannte Seite(n) wurden lokal ausgewertet. Erkannte Angaben bleiben ein Vorschlag und müssen geprüft werden.`
           : 'Gescannte PDF: Angaben aus Seite 1 sind ein lokaler Vorschlag und müssen geprüft werden.'],
       });
     }
-    return prepareReceiptOcrDraft(text, { householdId, source: 'file' });
+    return prepareReceiptOcrDraft(pages.join('\n').trim(), { householdId, source: 'file' });
   } finally {
     for (const page of pdfPages) {
       try { page?.cleanup(); } catch { /* PDF.js may already have released this page. */ }

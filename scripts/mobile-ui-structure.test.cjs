@@ -16,10 +16,11 @@ const labelSources = [
   'mobile/src/ShoppingPanel.js',
   'mobile/src/VehiclePlanningPanel.js',
   'mobile/src/FamilyPlanningPanel.js',
-  'mobile/src/VoiceBookingPanel.js',
+  'mobile/src/VoiceBookingPanelNative.js',
 ].map(relative => fs.readFileSync(path.join(__dirname, '..', relative), 'utf8'));
 
 const homeOverview = fs.readFileSync(path.join(__dirname, '../mobile/src/HomeOverview.js'), 'utf8');
+const monthlyFinanceSummary = fs.readFileSync(path.join(__dirname, '../mobile/src/MonthlyFinanceSummary.js'), 'utf8');
 const databaseSource = fs.readFileSync(path.join(__dirname, '../mobile/src/database.js'), 'utf8');
 const themeProvider = fs.readFileSync(path.join(__dirname, '../mobile/src/ThemeProvider.js'), 'utf8');
 const profilePanel = fs.readFileSync(path.join(__dirname, '../mobile/src/ProfilePanel.js'), 'utf8');
@@ -57,20 +58,32 @@ test('mobile pressable fallbacks expose nested dynamic text as accessibility lab
 test('mobile raw pressables expose labels and selected state', () => {
   assert.match(homeOverview, /accessibilityLabel="Fixkosten ansehen"/);
   assert.match(homeOverview, /accessibilityLabel=\{label\}/);
-  assert.match(homeOverview, /accessibilityLabel=\{detailsOpen \? 'Berechnung ausblenden' : 'Wie wird das berechnet\?'\}/);
+  assert.match(monthlyFinanceSummary, /accessibilityLabel=\{detailsOpen \? 'Prognose und Berechnung ausblenden' : 'Prognose und Berechnung anzeigen'\}/);
   assert.match(profilePanel, /accessibilityLabel=\{label\}/);
   assert.match(profilePanel, /accessibilityLabel="Profil speichern"/);
   assert.match(sharedHouseholds, /accessibilityLabel=\{`\$\{h\.name\}, \$\{h\.role\}`\}/);
   assert.match(sharedHouseholds, /accessibilityState=\{\{selected:selected===h\.id\}\}/);
 });
 
-test('recurring income forecasts flow into the real home finance summary', () => {
+test('home keeps core cards visible and groups saved optional modules behind one disclosure', () => {
+  assert.match(homeOverview, /primaryVisible = visible\.filter/);
+  assert.match(homeOverview, /optionalVisible = visible\.filter/);
+  assert.match(homeOverview, /Weitere Startseitenbereiche anzeigen/);
+  assert.match(homeOverview, /optionalOpen && optionalVisible\.map\(render\)/);
+});
+
+test('capture subpages use a compact visible back link and keep its destination accessible', () => {
+  assert.match(app, /accessibilityLabel=\{'Zurück zu '\+\(mainTabs\.find\(\(\[id\]\)=>id===currentTab\)\?\.\[1\]\|\|'Mehr'\)\} onPress=\{\(\)=>navigate\(currentTab\)\}><Text style=\{styles\.link\}>‹ Zurück<\/Text>/);
+});
+
+test('recurring income forecasts flow into the shared real finance summary', () => {
   assert.match(app, /listRecurringIncomePlans/);
   assert.match(app, /setRecurringIncomePlans\(await listRecurringIncomePlans\(household,financeScope,financeOwnerKey\)\)/);
   assert.match(app, /recurringIncomes:recurringIncomePlansRaw/);
-  assert.match(homeOverview, /Geplante Einnahmen \(Forecast\)/);
-  assert.match(homeOverview, /projectedWithPlannedIncomeCents/);
-  assert.match(homeOverview, /keine automatische Buchung/);
+  assert.match(homeOverview, /MonthlyFinanceSummary/);
+  assert.match(app, /<MonthlyFinanceSummary periodLabel/);
+  assert.match(monthlyFinanceSummary, /projectedWithPlannedIncomeCents/);
+  assert.match(monthlyFinanceSummary, /werden nicht automatisch gebucht/);
 });
 
 test('synthetic multi-month fixture includes deterministic recurring income forecasts', () => {
@@ -125,6 +138,7 @@ test('selection controls keep active and inactive states readable across themes'
   assert.match(themeProvider, /activeText: \{ color: p\.onPrimary \}/);
   assert.match(themeProvider, /scopeSelected: \{ backgroundColor: p\.tint, borderColor: p\.primary \}/);
   assert.match(themeProvider, /selectedText: \{ color: palette\.onPrimary \}/);
+  assert.match(themeProvider, /disclosureLinkText: \{ color: p\.link/);
   assert.match(app, /testID="scope-private"/);
   assert.match(app, /testID="scope-shared"/);
 });
@@ -220,10 +234,10 @@ test('pending deletions stay visible until receipt and use scoped projections', 
 });
 
 test('mobile overview keeps long euro metrics visible on narrow screens', () => {
-  assert.match(homeOverview, /useWindowDimensions/);
-  assert.match(homeOverview, /windowWidth <= 420/);
-  assert.match(homeOverview, /fontSize: 15, letterSpacing: -0\.2/);
-  assert.equal((homeOverview.match(/style=\{summaryMetricAmount\}/g) || []).length, 3);
+  assert.match(monthlyFinanceSummary, /useWindowDimensions/);
+  assert.match(monthlyFinanceSummary, /width <= 360/);
+  assert.match(monthlyFinanceSummary, /numberOfLines=\{1\} adjustsFontSizeToFit/);
+  assert.match(monthlyFinanceSummary, /visibleAccounts/);
 });
 
 test('mobile loan detail page exposes the same fail-closed repayment forecast as the home module', () => {
@@ -287,26 +301,32 @@ test('mobile shared planning panel exposes versioned shared contributions and bu
   assert.match(apiSource, /saveSharedPlan/);
 });
 
-test('More page keeps LohnCheck, archive, settings and test feedback in compact groups', () => {
-  const morePage = app.slice(app.indexOf("{page==='more'&&"), app.indexOf("{page==='planning'&&"));
-  assert.equal((morePage.match(/<MoreMenuGroup title=/g) || []).length, 4);
-  assert.match(morePage, /title="Lohnprüfung"/);
+test('More page contains a short guide, payroll, archive and settings destinations', () => {
+  assert.equal((app.match(/<MoreMenuGroup title=/g) || []).length, 7);
   assert.match(app, /accessibilityState=\{\{expanded:open\}\}/);
-  assert.match(app, /title="Archiv"/);
-  assert.match(app, /title="Kategorien & Einstellungen"/);
-  assert.match(morePage, /title="Testen & Feedback"/);
-  assert.match(app, /items=\{\[\["Problem","Problem"\],\["Verbesserung","Verbesserung"\],\["Frage","Frage"\]\]\}/);
+  assert.match(app, /accessibilityLabel="Kurzanleitung öffnen"/);
+  assert.match(app, /title="Organisation"/);
+  assert.match(app, /title="Kategorien & Ansicht"/);
   assert.match(app, /title="Buchungen & Auswertungen"/);
-  assert.match(app, /title="Weitere Planungen"/);
+  assert.match(app, /title="Budget & Rücklagen"/);
+  assert.match(app, /title="Alltag planen"/);
+  assert.match(app, /title="Testen & Feedback"/);
   assert.doesNotMatch(app, /title="Haushalt & Dokumente"|title="Finanzen & Buchungen"|title="App & Personalisierung"/);
   assert.match(app, /if\(page==='finances'\)/);
   assert.match(app, /\{page==='planning'&&/);
-  assert.match(app, /const showFinanceContext=!\['more','settings','entry','categories','documents','modules','modules2'\]\.includes\(page\)/);
+  const financesHub = app.slice(app.indexOf("if(page==='finances')"), app.indexOf("if(page==='overview')"));
+  const planningHub = app.slice(app.indexOf("{page==='planning'&&"), app.indexOf("{page==='shopping'&&"));
+  for (const id of ['budgets', 'fixed', 'loans', 'savings']) {
+    assert.doesNotMatch(financesHub, new RegExp(`'${id}'`), `${id} must not be listed in Finanzen`);
+    assert.match(planningHub, new RegExp(`'${id}'`), `${id} must be listed under Planung`);
+  }
+  assert.match(app, /const showFinanceContext=currentTab!=='planning'/);
+  assert.match(app, /currentTab==='planning'&&<View[^>]*>.*?Bereich:/);
 });
 
 test('local and synchronized planning entries remain visibly distinct', () => {
   const app = fs.readFileSync(path.join(__dirname, '../mobile/App.js'), 'utf8');
-  assert.match(app, /Gemeinsamer Planungsentwurf/);
+  assert.match(app, /'jointplan','wallet','Gemeinsamer Plan'/);
   assert.match(app, /<Heading>Lokaler Planungsentwurf<\/Heading>/);
   const sharedPlanning = fs.readFileSync(path.join(__dirname, '../mobile/src/SharedPlanningPanel.js'), 'utf8');
   assert.match(sharedPlanning, /Gemeinsame Planung/);
@@ -358,7 +378,7 @@ test('vehicle planning exposes scoped cost reserves and explicit deletion', () =
   const rules = fs.readFileSync(path.join(__dirname, '../mobile/src/vehicleRules.mjs'), 'utf8');
   const database = fs.readFileSync(path.join(__dirname, '../mobile/src/database.js'), 'utf8');
   assert.match(app, /VehiclePlanningPanel/);
-  assert.match(app, /'vehicles','calendar','Fahrzeugplanung'/);
+  assert.match(app, /'vehicles','calendar','Fahrzeuge'/);
   assert.match(vehicle, /listVehiclePlans/);
   assert.match(vehicle, /summarizeVehiclePlans/);
   assert.match(vehicle, /Alert\.alert\('Fahrzeugplan entfernen'/);
@@ -376,7 +396,7 @@ test('family planning exposes scoped cost reserves and explicit deletion', () =>
   const rules = fs.readFileSync(path.join(__dirname, '../mobile/src/familyRules.mjs'), 'utf8');
   const database = fs.readFileSync(path.join(__dirname, '../mobile/src/database.js'), 'utf8');
   assert.match(app, /FamilyPlanningPanel/);
-  assert.match(app, /'family','home','Familienkostenplanung'/);
+  assert.match(app, /'family','home','Familie','Kosten und Aktivitäten'/);
   assert.match(family, /listFamilyPlans/);
   assert.match(family, /summarizeFamilyPlans/);
   assert.match(family, /Alert\.alert\('Familienplan entfernen'/);
@@ -406,6 +426,14 @@ test('pet planning enforces scope, supports editing and confirms deletion', () =
 test('planning scenarios and entries enforce finance scope', () => {
   const planning = fs.readFileSync(path.join(__dirname, '../mobile/src/PlanningPanel.js'), 'utf8');
   const database = fs.readFileSync(path.join(__dirname, '../mobile/src/database.js'), 'utf8');
+  assert.match(planning, /<Text style=\{styles\.note\}>Vorschau, keine Buchung\.<\/Text>/);
+  assert.doesNotMatch(planning, /Übersichten zuerst: gespeicherte Pläne und Auswertungen bleiben sichtbar/);
+  assert.match(planning, /Verfügbar nach Planungen:/);
+  assert.match(planning, /const \[planningToolsOpen, setPlanningToolsOpen\] = useState\(false\)/);
+  assert.match(planning, /accessibilityLabel=\{planningToolsOpen \? 'Planungsfunktionen schließen' : 'Planungsfunktionen anzeigen'\}/);
+  assert.match(planning, /planningToolsOpen && <>[\s\S]*Wiederkehrende Einnahmen/);
+  assert.match(planning, /accessibilityLabel=\{planningDetailsOpen \? 'Planungsdetails ausblenden' : 'Planungsdetails anzeigen'\}/);
+  assert.match(planning, /planningDetailsOpen && <>[\s\S]*Noch nicht gebuchte Monatsrücklagen:/);
   assert.match(planning, /listFutureScenarios\(householdId, financeScope, ownerUserKey\)/);
   assert.match(planning, /listPlanningEntries\(householdId, financeScope, ownerUserKey\)/);
   assert.match(planning, /financeScope, ownerUserKey \}\)/);
@@ -498,4 +526,13 @@ test('bookings, budgets and documents persist and enforce finance scope', () => 
   assert.match(database, /INSERT INTO entries\(household_id,kind,merchant_id,amount_cents,booked_on,description,finance_scope,owner_user_key\)/);
   assert.match(database, /export async function voidAccountLinkedBooking\(householdId,entryId,financeScope='private',ownerUserKey='local-device'\)/);
   assert.match(database, /finance_scope TEXT NOT NULL DEFAULT 'private'/);
+});
+
+test('start and finance expose one primary place for each function', () => {
+  assert.match(app, /\['capture','Erfassen'/);
+  assert.doesNotMatch(homeOverview, /onNavigate\('entry'\)|accessibilityLabel="Buchung erfassen"/);
+  assert.equal((app.match(/Beispielhaushalt öffnen/g) || []).length, 1);
+  assert.doesNotMatch(app, /\{page==='overview'&&<>/);
+  assert.match(app, /Haushalt verwalten/);
+  assert.doesNotMatch(app, /Gemeinsamer Haushalt<\/Text><Text style=\{styles\.note\}>Gemeinsame Buchungen und Mitglieder/);
 });

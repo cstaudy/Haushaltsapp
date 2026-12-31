@@ -1,15 +1,28 @@
-const MAIN_TABS = Object.freeze({
+const TAB_BY_PAGE = Object.freeze({
   overview: 'overview',
   finances: 'finances',
   shared: 'finances',
+  accounts: 'finances',
+  analysis: 'finances',
+  journal: 'finances',
+  setup: 'finances',
   entry: 'capture',
+  documents: 'capture',
   planning: 'planning',
+  fixed: 'planning',
+  budgets: 'planning',
+  loans: 'planning',
+  savings: 'planning',
   pets: 'planning',
+  shopping: 'planning',
+  vehicles: 'planning',
+  family: 'planning',
+  jointplan: 'planning',
+  guide: 'more',
 });
 
 export function mainTabForPage(page) {
-  if (typeof page !== 'string' || !page) return 'overview';
-  return MAIN_TABS[page] ?? 'more';
+  return TAB_BY_PAGE[page] || 'more';
 }
 
 export function resolveNavigation(next, financeScope) {
@@ -22,4 +35,11 @@ export function resolveNavigation(next, financeScope) {
   if (next === 'planning' || next === 'pets') return { page: 'planning', financeScope };
   if (next === 'subscriptions') return { page: 'fixed', financeScope };
   return { page: next, financeScope };
+}
+
+export function resolveScopeSelection(page, nextScope) {
+  if (nextScope !== 'private' && nextScope !== 'shared') {
+    throw new TypeError('Unbekannter Finanzbereich');
+  }
+  return { page, financeScope: nextScope };
 }

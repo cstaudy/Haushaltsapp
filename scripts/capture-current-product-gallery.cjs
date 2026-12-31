@@ -78,22 +78,39 @@ async function clearBrowserState(page) {
   });
 }
 
-async function waitForApp(page) {
-  await page.getByRole('tab', {name: 'Mehr'}).waitFor({state: 'visible', timeout: 30000});
+async function waitForApp(page, errors = []) {
+  try {
+    await page.getByRole('tab', {name: 'Mehr'}).waitFor({state: 'visible', timeout: 15000});
+  } catch (error) {
+    const state = await page.evaluate(() => ({title: document.title, body: document.body.innerText.slice(0, 1800), tabs: [...document.querySelectorAll('[role="tab"]')].map(tab => tab.innerText || tab.getAttribute('aria-label'))})).catch(() => ({}));
+    throw new Error(`Expo-PWA-Navigation nicht geladen: ${JSON.stringify({state, errors})}`, {cause: error});
+  }
 }
 
 async function clickTab(page, label) {
-  await page.getByRole('tab', {name: label}).click();
+  const tab = page.getByRole('tab', {name: label});
+  try {
+    await tab.waitFor({state: 'visible', timeout: 2000});
+    await tab.click();
+  } catch {
+    const visibleLabel = page.getByText(label, {exact: true}).last();
+    await visibleLabel.waitFor({state: 'visible', timeout: 5000});
+    await visibleLabel.click();
+  }
   await page.waitForTimeout(300);
 }
 
 async function clickText(page, label) {
-  await page.getByText(label, {exact: true}).first().click();
+  const target = page.getByText(label, {exact: true}).first();
+  if (label === 'Darstellung' && !(await target.isVisible())) {
+    await page.getByRole('button', {name: 'Kategorien & Einstellungen', exact: true}).click();
+  }
+  await target.click();
   await page.waitForTimeout(400);
 }
 
 async function seedSyntheticFixture(page) {
-  await clickTab(page, 'Mehr');
+  await clickTab(page, 'Start');
   await clickText(page, 'Beispielhaushalt öffnen');
   await page.waitForTimeout(900);
   await clickTab(page, 'Start');
@@ -142,7 +159,7 @@ async function main() {
     await page.goto(base, {waitUntil: 'domcontentloaded'});
     await clearBrowserState(page);
     await page.reload({waitUntil: 'domcontentloaded'});
-    await waitForApp(page);
+    await waitForApp(page, errors);
     await seedSyntheticFixture(page);
 
     const desktop = {width: 1440, height: 1100};
@@ -165,14 +182,35 @@ async function main() {
     await page.setViewportSize(smartphone);
     await page.waitForTimeout(300);
     screenshots.push(await capture(page, 'product-app-current-2026-12-02-overview-mobile-dark', 'Aktuelle echte Expo-PWA · Smartphone · Startseite dunkel', smartphone, 'dark', commit, fixture));
+    await clickTab(page, 'Erfassen');
+    screenshots.push(await capture(page, 'product-app-current-2026-12-02-capture-mobile-dark', 'Aktuelle echte Expo-PWA · Smartphone · Erfassung dunkel', smartphone, 'dark', commit, fixture));
+    await clickTab(page, 'Planung');
+    screenshots.push(await capture(page, 'product-app-current-2026-12-02-planning-mobile-dark', 'Aktuelle echte Expo-PWA · Smartphone · Planung dunkel', smartphone, 'dark', commit, fixture));
+    await clickTab(page, 'Finanzen');
+    screenshots.push(await capture(page, 'product-app-current-2026-12-02-finances-mobile-dark', 'Aktuelle echte Expo-PWA · Smartphone · Finanzen dunkel', smartphone, 'dark', commit, fixture));
+    await clickTab(page, 'Mehr');
+    screenshots.push(await capture(page, 'product-app-current-2026-12-02-more-mobile-dark', 'Aktuelle echte Expo-PWA · Smartphone · Mehr dunkel', smartphone, 'dark', commit, fixture));
+    await page.setViewportSize(desktop);
+    await page.waitForTimeout(300);
     await clickTab(page, 'Mehr');
     await clickText(page, 'Darstellung');
     await page.getByRole('button', {name: 'Hell', exact: true}).click();
     await page.waitForTimeout(500);
     await clickTab(page, 'Start');
+    await page.setViewportSize(smartphone);
     screenshots.push(await capture(page, 'product-app-current-2026-12-02-overview-mobile-light', 'Aktuelle echte Expo-PWA · Smartphone · Startseite', smartphone, 'light', commit, fixture));
+    await clickTab(page, 'Finanzen');
+    screenshots.push(await capture(page, 'product-app-current-2026-12-02-finances-mobile-light', 'Aktuelle echte Expo-PWA · Smartphone · Finanzen', smartphone, 'light', commit, fixture));
+    await clickTab(page, 'Erfassen');
+    screenshots.push(await capture(page, 'product-app-current-2026-12-02-capture-mobile-light', 'Aktuelle echte Expo-PWA · Smartphone · Erfassung', smartphone, 'light', commit, fixture));
     await clickTab(page, 'Planung');
     screenshots.push(await capture(page, 'product-app-current-2026-12-02-planning-mobile-light', 'Aktuelle echte Expo-PWA · Smartphone · Planung', smartphone, 'light', commit, fixture));
+    await clickTab(page, 'Mehr');
+    screenshots.push(await capture(page, 'product-app-current-2026-12-02-more-mobile-light', 'Aktuelle echte Expo-PWA · Smartphone · Mehr', smartphone, 'light', commit, fixture));
+    await clickTab(page, 'Planung');
+    await page.getByRole('button', {name: 'Planungsdetails anzeigen', exact: true}).click();
+    await page.getByRole('button', {name: 'Planungsdetails ausblenden', exact: true}).waitFor({state: 'visible'});
+    screenshots.push(await capture(page, 'product-app-current-2026-12-02-planning-details-open-mobile-light', 'Aktuelle echte Expo-PWA · Smartphone · Planungsdetails geöffnet', smartphone, 'light', commit, fixture));
 
     assert.deepEqual(errors, [], `Browserfehler: ${errors.join(' | ')}`);
     const manifest = {schema: 'haushaltsapp.current-product-gallery.v1', generatedAt: new Date().toISOString(), source: 'mobile/dist actual Expo PWA', fixture, commit, browser: 'Microsoft Edge', ios: 'NOT_RUN: Xcode/Apple device unavailable on Windows', screenshots};

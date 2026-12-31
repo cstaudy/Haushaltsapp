@@ -1,10 +1,11 @@
 import {checkedBalanceChange} from './moneyRules';
 import {mergeLegacyModuleRows,modulePreferenceScope,normalizeModuleUserKey} from './modulePreferences.mjs';
+import {resolveMerchantNameMatch} from './merchantNameMatch.mjs';
 import * as SQLite from 'expo-sqlite';
 let dbPromise;
 let webConfigured=false;
 export const resetDbConnection=()=>{dbPromise=undefined};
-export const getDb=()=>dbPromise||(dbPromise=(async()=>{if(typeof window!=='undefined'&&window.__HAUSHALTSAPP_SQLITE_INDEXEDDB_TEST__===true){const {openSafariIndexedDbSqlite}=await import('./safariIndexedDbSqlite');return openSafariIndexedDbSqlite('haushaltsplaner.db')}if(typeof window!=='undefined'&&!webConfigured&&typeof SQLite.configureWeb==='function'){const wasmURL=window.__HAUSHALTSAPP_SQLITE_WASM_URL__;SQLite.configureWeb(wasmURL?{wasmURL}:{});webConfigured=true}return SQLite.openDatabaseAsync('haushaltsplaner.db')})());
+export const getDb=()=>dbPromise||(dbPromise=(async()=>{if(typeof window!=='undefined'){const safari=await import('./safariIndexedDbSqlite');const testOnly=window.__HAUSHALTSAPP_SQLITE_BACKEND_TEST__==='indexeddb';if(testOnly||await safari.shouldUseSafariIndexedDbSqlite())return safari.openSafariIndexedDbSqlite('haushaltsplaner.db',{testOnly})}if(typeof window!=='undefined'&&!webConfigured&&typeof SQLite.configureWeb==='function'){const wasmURL=window.__HAUSHALTSAPP_SQLITE_WASM_URL__;SQLite.configureWeb(wasmURL?{wasmURL}:{});webConfigured=true}return SQLite.openDatabaseAsync('haushaltsplaner.db')})());
 async function withLocalTransaction(db,work){if(typeof window!=='undefined'&&typeof db.withTransactionAsync==='function')return db.withTransactionAsync(()=>work(db));if(typeof db.withExclusiveTransactionAsync==='function')return db.withExclusiveTransactionAsync(work);return work(db)}
 const today=()=>new Date().toISOString().slice(0,10);
 const iso=d=>d.toISOString().slice(0,10);
@@ -153,8 +154,18 @@ async function getPeriodReportForScopeSecure(householdId,period,customStart=null
  const totals=await db.getAllAsync(`SELECT kind,SUM(amount_cents) cents,COUNT(*) count FROM entries e WHERE e.household_id=? AND e.booked_on>=? AND e.booked_on<?${entryFilter.sql} GROUP BY kind`,householdId,start,end,...entryFilter.params);
   const categories=await db.getAllAsync(`SELECT c.id,CASE WHEN c.parent_id IS NULL THEN c.name ELSE parent.name||' / '||c.name END name,SUM(a.amount_cents) cents FROM entries e JOIN allocations a ON a.entry_id=e.id JOIN categories c ON c.id=a.category_id LEFT JOIN categories parent ON parent.id=c.parent_id WHERE e.household_id=? AND e.booked_on>=? AND e.booked_on<? AND e.kind='expense'${entryFilter.sql} GROUP BY c.id,c.name,c.parent_id,parent.name ORDER BY cents DESC`,householdId,start,end,...entryFilter.params);
  const merchants=await db.getAllAsync(`SELECT COALESCE(m.name,'Ohne '||char(71,101,115,99,104,228,102,116)) name,SUM(e.amount_cents) cents FROM entries e LEFT JOIN merchants m ON m.id=e.merchant_id WHERE e.household_id=? AND e.booked_on>=? AND e.booked_on<? AND e.kind='expense'${entryFilter.sql} GROUP BY m.id ORDER BY cents DESC`,householdId,start,end,...entryFilter.params);
+ await ensureDocumentsTable();
+ const documentFilter=scopedDocumentWhere(scope,ownerUserKey,'d');
+ const diagnostics=await db.getFirstAsync(`SELECT COUNT(*) expense_count,
+   COALESCE(SUM(CASE WHEN COALESCE((SELECT SUM(a.amount_cents) FROM allocations a WHERE a.entry_id=e.id),0)=e.amount_cents THEN 1 ELSE 0 END),0) fully_allocated_count,
+   COALESCE(SUM(CASE WHEN COALESCE((SELECT SUM(a.amount_cents) FROM allocations a WHERE a.entry_id=e.id),0)=0 THEN 1 ELSE 0 END),0) unallocated_count,
+   COALESCE(SUM(CASE WHEN COALESCE((SELECT SUM(a.amount_cents) FROM allocations a WHERE a.entry_id=e.id),0) NOT IN (0,e.amount_cents) THEN 1 ELSE 0 END),0) allocation_mismatch_count,
+   COALESCE(SUM(CASE WHEN EXISTS(SELECT 1 FROM local_documents d WHERE d.entry_id=e.id AND d.household_id=e.household_id AND d.document_type='receipt' AND ${documentFilter.sql}) THEN 1 ELSE 0 END),0) receipt_linked_count
+   FROM entries e WHERE e.household_id=? AND e.kind='expense' AND e.booked_on>=? AND e.booked_on<?${entryFilter.sql}`,
+   ...documentFilter.args,householdId,start,end,...entryFilter.params);
+ const unlinkedReceipts=await db.getFirstAsync(`SELECT COUNT(*) count FROM local_documents d WHERE d.household_id=? AND d.document_type='receipt' AND d.entry_id IS NULL AND ${documentFilter.sql}`,householdId,...documentFilter.args);
  const budgets=await db.getAllAsync(`SELECT b.id,b.amount_cents,CASE WHEN c.parent_id IS NULL THEN c.name ELSE parent.name||' / '||c.name END category_name,COALESCE((SELECT SUM(a.amount_cents) FROM allocations a JOIN entries e ON e.id=a.entry_id LEFT JOIN categories allocated ON allocated.id=a.category_id WHERE e.household_id=b.household_id AND e.kind='expense' AND (a.category_id=b.category_id OR allocated.parent_id=b.category_id) AND e.booked_on>=? AND e.booked_on<?${budgetEntryFilter.sql}),0) spent_cents FROM budgets b JOIN categories c ON c.id=b.category_id LEFT JOIN categories parent ON parent.id=c.parent_id WHERE b.household_id=? AND b.period=?${budgetFilter.sql} ORDER BY category_name`,start,end,...budgetEntryFilter.params,householdId,period,...budgetFilter.params);
- return {start,end,totals,categories,merchants,budgets,scope,ownerUserKey};
+ return {start,end,totals,categories,merchants,budgets,diagnostics:{...diagnostics,unlinked_receipt_count:unlinkedReceipts?.count||0},scope,ownerUserKey};
 }
 export async function getExpenseComparisonForScope(householdId,start,end,comparisonMode='equal',scope='private',ownerUserKey='local-device'){
  if(!validReportDate(start)||!validReportDate(end)||start>end)throw Error('Ungültiger Vergleichszeitraum');
@@ -199,11 +210,12 @@ export async function getMerchantCategorySuggestion(householdId,merchantId,finan
 export async function findExistingMerchantByName(name,country='AT'){
  if(typeof name!=='string'||name.trim().length<2||name.trim().length>100||typeof country!=='string'||!/^[A-Z]{2}$/.test(country))throw Error('Händlerangabe ungültig');
  const db=await getDb();
- return db.getFirstAsync('SELECT id,name,country FROM merchants WHERE country=? AND lower(trim(name))=lower(trim(?)) ORDER BY id LIMIT 1',country,name.trim());
+ const candidates=await db.getAllAsync('SELECT id,name,country FROM merchants WHERE country=? ORDER BY id',country);
+ return resolveMerchantNameMatch(name,candidates);
 }
 
 const HOUSEHOLD_MODULE_KEYS=['accounts','loans','fixed','budgets','shopping','goals','family','pets','vehicles','subscriptions','documents','journal','analysis'];
-const DEFAULT_HOME_MODULE_ENABLED={accounts:1,fixed:1,budgets:1,goals:1,journal:1,analysis:1,pets:0};
+const DEFAULT_HOME_MODULE_ENABLED={accounts:1,loans:0,fixed:1,budgets:0,goals:0,journal:1,analysis:0,pets:0};
 async function ensureHouseholdModulesTable(db){await db.execAsync('CREATE TABLE IF NOT EXISTS household_modules (household_id INTEGER NOT NULL, module_key TEXT NOT NULL, enabled INTEGER NOT NULL CHECK(enabled IN (0,1)), position INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(household_id,module_key));CREATE TABLE IF NOT EXISTS household_module_preferences (household_id INTEGER NOT NULL, user_key TEXT NOT NULL, module_key TEXT NOT NULL, enabled INTEGER NOT NULL CHECK(enabled IN (0,1)), position INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(household_id,user_key,module_key))');const columns=await db.getAllAsync('PRAGMA table_info(household_modules)');if(!columns.some(column=>column.name==='position')){await db.execAsync('ALTER TABLE household_modules ADD COLUMN position INTEGER NOT NULL DEFAULT 0');const rows=await db.getAllAsync('SELECT household_id,module_key FROM household_modules ORDER BY household_id,module_key');for(const row of rows){const position=Math.max(0,HOUSEHOLD_MODULE_KEYS.indexOf(row.module_key));await db.runAsync('UPDATE household_modules SET position=? WHERE household_id=? AND module_key=?',position,row.household_id,row.module_key)}}}
 async function prepareModuleScope(db,householdId,userKey){await assertHouseholdExists(db,householdId);const scope=modulePreferenceScope(householdId,userKey);await ensureHouseholdModulesTable(db);if(scope.userKey==='local-device'){const count=await db.getFirstAsync('SELECT COUNT(*) count FROM household_module_preferences WHERE household_id=? AND user_key=?',scope.householdId,scope.userKey);if(Number(count?.count||0)===0){const legacy=await db.getAllAsync('SELECT module_key,enabled,position FROM household_modules WHERE household_id=? ORDER BY position,module_key',scope.householdId);for(const row of mergeLegacyModuleRows([],legacy,scope.userKey))await db.runAsync('INSERT OR IGNORE INTO household_module_preferences(household_id,user_key,module_key,enabled,position) VALUES(?,?,?,?,?)',scope.householdId,scope.userKey,row.module_key,row.enabled,row.position);if(legacy.length)await db.runAsync('DELETE FROM household_modules WHERE household_id=?',scope.householdId)}}return scope}
 export async function listEnabledModules(householdId,userKey='local-device'){const db=await getDb();const scope=await prepareModuleScope(db,householdId,userKey);return db.getAllAsync('SELECT module_key,enabled,position FROM household_module_preferences WHERE household_id=? AND user_key=? ORDER BY position,module_key',scope.householdId,scope.userKey)}
@@ -434,7 +446,10 @@ export async function saveAccountLinkedBooking({householdId,accountId,kind,amoun
     const entry=await tx.runAsync("INSERT INTO entries(household_id,kind,merchant_id,amount_cents,booked_on,description,finance_scope,owner_user_key) VALUES(?,?,?,?,?,?,?,?)",householdId,kind,kind==='expense'?(merchantId||null):null,amountCents,date,description||'',financeScope,ownerUserKey);
     entryId=entry.lastInsertRowId;
     if(kind==='expense'&&categoryId!==null)await assertCategoryReferences(tx,[categoryId]);
-    if(kind==='expense')await tx.runAsync('INSERT INTO allocations(entry_id,category_id,amount_cents) VALUES(?,?,?)',entryId,categoryId,amountCents);
+    if(kind==='expense'){
+      await tx.runAsync('INSERT INTO allocations(entry_id,category_id,amount_cents) VALUES(?,?,?)',entryId,categoryId,amountCents);
+      if(merchantId)await rememberMerchantCategory(tx,{householdId,merchantId,categoryId,financeScope,ownerUserKey});
+    }
     if(receipt){if(existingDocument)await tx.runAsync('UPDATE local_documents SET name=?,mime_type=?,document_type=?,relative_path=?,entry_id=?,sha256=?,finance_scope=?,owner_user_key=? WHERE id=?',receipt.name.trim(),receipt.mimeType,'receipt',receipt.relativePath,entryId,receipt.sha256||null,financeScope,ownerUserKey,existingDocument.id);else await tx.runAsync("INSERT INTO local_documents(household_id,name,mime_type,document_type,relative_path,created_on,entry_id,sha256,finance_scope,owner_user_key) VALUES(?,?,?,?,?,date('now'),?,?,?,?)",householdId,receipt.name.trim(),receipt.mimeType,'receipt',receipt.relativePath,entryId,receipt.sha256||null,financeScope,ownerUserKey)}
     await tx.runAsync('INSERT INTO account_booking_links(entry_id,household_id,account_id,delta_cents) VALUES(?,?,?,?)',entryId,householdId,accountId,delta);
     const update=await tx.runAsync("UPDATE financial_accounts SET balance_cents=?,as_of=? WHERE id=? AND household_id=? AND "+filter.sql,next,date,accountId,householdId,...filter.args);

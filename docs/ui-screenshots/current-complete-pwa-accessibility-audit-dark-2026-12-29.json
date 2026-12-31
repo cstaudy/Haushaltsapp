@@ -1,0 +1,185 @@
+{
+  "schema": "haushaltsapp.current-complete-pwa-accessibility-audit.v1",
+  "generatedAt": "2026-12-29T19:30:59.055Z",
+  "commit": "working-tree",
+  "fixture": "synthetic-demo-household-v1",
+  "colorScheme": "dark",
+  "viewport": "390x844",
+  "routes": [
+    {
+      "label": "overview",
+      "controls": 17,
+      "disabled": 0,
+      "unnamed": [],
+      "focusFailures": []
+    },
+    {
+      "label": "finances",
+      "controls": 12,
+      "disabled": 0,
+      "unnamed": [],
+      "focusFailures": []
+    },
+    {
+      "label": "capture",
+      "controls": 39,
+      "disabled": 0,
+      "unnamed": [],
+      "focusFailures": []
+    },
+    {
+      "label": "planning",
+      "controls": 9,
+      "disabled": 0,
+      "unnamed": [],
+      "focusFailures": []
+    },
+    {
+      "label": "more",
+      "controls": 8,
+      "disabled": 0,
+      "unnamed": [],
+      "focusFailures": []
+    },
+    {
+      "label": "shared",
+      "controls": 15,
+      "disabled": 0,
+      "unnamed": [],
+      "focusFailures": []
+    },
+    {
+      "label": "journal",
+      "controls": 15,
+      "disabled": 0,
+      "unnamed": [],
+      "focusFailures": []
+    },
+    {
+      "label": "analysis",
+      "controls": 17,
+      "disabled": 0,
+      "unnamed": [],
+      "focusFailures": []
+    },
+    {
+      "label": "accounts",
+      "controls": 20,
+      "disabled": 0,
+      "unnamed": [],
+      "focusFailures": []
+    },
+    {
+      "label": "setup",
+      "controls": 13,
+      "disabled": 0,
+      "unnamed": [],
+      "focusFailures": []
+    },
+    {
+      "label": "guide",
+      "controls": 10,
+      "disabled": 0,
+      "unnamed": [],
+      "focusFailures": []
+    },
+    {
+      "label": "lohncheck",
+      "controls": 8,
+      "disabled": 1,
+      "unnamed": [],
+      "focusFailures": []
+    },
+    {
+      "label": "documents",
+      "controls": 15,
+      "disabled": 0,
+      "unnamed": [],
+      "focusFailures": []
+    },
+    {
+      "label": "categories",
+      "controls": 73,
+      "disabled": 0,
+      "unnamed": [],
+      "focusFailures": []
+    },
+    {
+      "label": "modules",
+      "controls": 26,
+      "disabled": 2,
+      "unnamed": [],
+      "focusFailures": []
+    },
+    {
+      "label": "settings",
+      "controls": 28,
+      "disabled": 11,
+      "unnamed": [],
+      "focusFailures": []
+    },
+    {
+      "label": "budgets",
+      "controls": 31,
+      "disabled": 0,
+      "unnamed": [],
+      "focusFailures": []
+    },
+    {
+      "label": "fixed",
+      "controls": 26,
+      "disabled": 0,
+      "unnamed": [],
+      "focusFailures": []
+    },
+    {
+      "label": "loans",
+      "controls": 16,
+      "disabled": 0,
+      "unnamed": [],
+      "focusFailures": []
+    },
+    {
+      "label": "savings",
+      "controls": 12,
+      "disabled": 0,
+      "unnamed": [],
+      "focusFailures": []
+    },
+    {
+      "label": "shopping",
+      "controls": 11,
+      "disabled": 0,
+      "unnamed": [],
+      "focusFailures": []
+    },
+    {
+      "label": "jointplan",
+      "controls": 13,
+      "disabled": 0,
+      "unnamed": [],
+      "focusFailures": []
+    },
+    {
+      "label": "vehicles",
+      "controls": 18,
+      "disabled": 0,
+      "unnamed": [],
+      "focusFailures": []
+    },
+    {
+      "label": "family",
+      "controls": 17,
+      "disabled": 0,
+      "unnamed": [],
+      "focusFailures": []
+    }
+  ],
+  "controls": 469,
+  "disabledControls": 14,
+  "unnamed": 0,
+  "focusFailures": 0,
+  "errors": 0,
+  "ios": "NOT_RUN: Xcode/Apple device unavailable on Windows",
+  "coverage": "24 reachable routes from current product gallery"
+}

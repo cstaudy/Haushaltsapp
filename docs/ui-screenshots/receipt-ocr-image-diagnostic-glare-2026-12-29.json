@@ -1,0 +1,178 @@
+{
+  "schema": "haushaltsapp.synthetic-receipt-ocr-image-benchmark.v1",
+  "result": "DIAGNOSTIC",
+  "generatedAt": "2026-12-29T17:59:25.850Z",
+  "sourceCommit": "ocr-threshold-experiment",
+  "testMaterial": {
+    "count": 5,
+    "source": "synthetically drawn PNG receipt images",
+    "merchants": [
+      "SPAR",
+      "BILLA",
+      "dm-drogerie markt",
+      "HOFER",
+      "PENNY"
+    ],
+    "distortionClasses": [
+      "glare",
+      "low-light"
+    ],
+    "noRealReceiptImages": true
+  },
+  "method": "Actual Expo PWA image upload -> local Tesseract.js WebAssembly OCR -> shared receipt parser -> editable app booking form; synthetic images only; camera capture NOT_RUN",
+  "fieldAccuracy": {
+    "merchantCorrect": {
+      "correct": 5,
+      "total": 5,
+      "ratePercent": 100
+    },
+    "dateCorrect": {
+      "correct": 5,
+      "total": 5,
+      "ratePercent": 100
+    },
+    "amountCorrect": {
+      "correct": 0,
+      "total": 5,
+      "ratePercent": 0
+    }
+  },
+  "accuracyByDistortion": {
+    "glare": {
+      "merchantCorrect": {
+        "correct": 4,
+        "total": 4
+      },
+      "dateCorrect": {
+        "correct": 4,
+        "total": 4
+      },
+      "amountCorrect": {
+        "correct": 0,
+        "total": 4
+      }
+    },
+    "low-light": {
+      "merchantCorrect": {
+        "correct": 1,
+        "total": 1
+      },
+      "dateCorrect": {
+        "correct": 1,
+        "total": 1
+      },
+      "amountCorrect": {
+        "correct": 0,
+        "total": 1
+      }
+    }
+  },
+  "draftsEditable": 5,
+  "amountIncorrectPrefills": 0,
+  "amountsMarkedUncertain": 5,
+  "automaticBookingCount": 0,
+  "externalRequests": [],
+  "browserErrors": [],
+  "cases": [
+    {
+      "index": 37,
+      "merchant": "SPAR",
+      "foundMerchant": "SPAR",
+      "distortion": "glare",
+      "status": "PROCESSED",
+      "recognitionError": null,
+      "expectedDate": "2025-01-10",
+      "foundDate": "2025-01-10",
+      "expectedAmount": "85,77",
+      "foundAmount": "",
+      "totalLineConfidence": 46,
+      "merchantCorrect": true,
+      "dateCorrect": true,
+      "amountCorrect": false,
+      "amountPrefilled": false,
+      "amountIncorrectPrefill": false,
+      "amountMarkedUncertain": true,
+      "hasEditableDraft": true
+    },
+    {
+      "index": 50,
+      "merchant": "BILLA",
+      "foundMerchant": "BILLA",
+      "distortion": "glare",
+      "status": "PROCESSED",
+      "recognitionError": null,
+      "expectedDate": "2026-06-23",
+      "foundDate": "2026-06-23",
+      "expectedAmount": "33,56",
+      "foundAmount": "",
+      "totalLineConfidence": 68,
+      "merchantCorrect": true,
+      "dateCorrect": true,
+      "amountCorrect": false,
+      "amountPrefilled": false,
+      "amountIncorrectPrefill": false,
+      "amountMarkedUncertain": true,
+      "hasEditableDraft": true
+    },
+    {
+      "index": 60,
+      "merchant": "dm-drogerie markt",
+      "foundMerchant": "dm-drogerie markt",
+      "distortion": "low-light",
+      "status": "PROCESSED",
+      "recognitionError": null,
+      "expectedDate": "2026-08-06",
+      "foundDate": "2026-08-06",
+      "expectedAmount": "73,01",
+      "foundAmount": "",
+      "totalLineConfidence": 84,
+      "merchantCorrect": true,
+      "dateCorrect": true,
+      "amountCorrect": false,
+      "amountPrefilled": false,
+      "amountIncorrectPrefill": false,
+      "amountMarkedUncertain": true,
+      "hasEditableDraft": true
+    },
+    {
+      "index": 63,
+      "merchant": "HOFER",
+      "foundMerchant": "HOFER",
+      "distortion": "glare",
+      "status": "PROCESSED",
+      "recognitionError": null,
+      "expectedDate": "2025-11-09",
+      "foundDate": "2025-11-09",
+      "expectedAmount": "129,20",
+      "foundAmount": "",
+      "totalLineConfidence": 84,
+      "merchantCorrect": true,
+      "dateCorrect": true,
+      "amountCorrect": false,
+      "amountPrefilled": false,
+      "amountIncorrectPrefill": false,
+      "amountMarkedUncertain": true,
+      "hasEditableDraft": true
+    },
+    {
+      "index": 89,
+      "merchant": "PENNY",
+      "foundMerchant": "PENNY",
+      "distortion": "glare",
+      "status": "PROCESSED",
+      "recognitionError": null,
+      "expectedDate": "2025-09-08",
+      "foundDate": "2025-09-08",
+      "expectedAmount": "24,78",
+      "foundAmount": "",
+      "totalLineConfidence": 84,
+      "merchantCorrect": true,
+      "dateCorrect": true,
+      "amountCorrect": false,
+      "amountPrefilled": false,
+      "amountIncorrectPrefill": false,
+      "amountMarkedUncertain": true,
+      "hasEditableDraft": true
+    }
+  ]
+}

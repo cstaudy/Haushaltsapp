@@ -1,9 +1,9 @@
 {
   "schema": "haushaltsapp.current-product-gallery.v1",
-  "generatedAt": "2026-12-27T12:42:01.447Z",
+  "generatedAt": "2026-12-27T13:19:58.126Z",
   "source": "mobile/dist actual Expo PWA",
   "fixture": "synthetic-multimonth-household-v1",
-  "commit": "f15244f0",
+  "commit": "fd7f1c39",
   "browser": "Microsoft Edge",
   "ios": "NOT_RUN: Xcode/Apple device unavailable on Windows",
   "screenshots": [
@@ -16,7 +16,7 @@
       "viewport": "1440x1100",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "f15244f0",
+      "commit": "fd7f1c39",
       "status": "current-actual-app",
       "sha256": "9E0F1AA6F13184E6F9D6DA511CAF55BDFDB92866E3E3CC3721CE8F27AB5202B2"
     },
@@ -29,7 +29,7 @@
       "viewport": "1440x1100",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "f15244f0",
+      "commit": "fd7f1c39",
       "status": "current-actual-app",
       "sha256": "3E6C5013CC6862A1B9B4B7277ABE233898326306E0687CCF3C2EE1BCA7AF1BDE"
     },
@@ -42,7 +42,7 @@
       "viewport": "1440x1100",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "f15244f0",
+      "commit": "fd7f1c39",
       "status": "current-actual-app",
       "sha256": "61C12E0EE214E3218575A1480FBF5AFEA7B1A7C3A0B1422ED008E70CED6A9DCE"
     },
@@ -55,7 +55,7 @@
       "viewport": "1440x1100",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "f15244f0",
+      "commit": "fd7f1c39",
       "status": "current-actual-app",
       "sha256": "6C7F2AD957D7F56477AEAE6B7B1F16A1CAE4CFAA7C89FE9E021B9AD358CA1425"
     },
@@ -68,7 +68,7 @@
       "viewport": "1440x1100",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "f15244f0",
+      "commit": "fd7f1c39",
       "status": "current-actual-app",
       "sha256": "7D889DCA29A1BDD6E41217485E93FECDE67D8FC3CB06F4121A75EC0B6EC9D7DB"
     },
@@ -81,7 +81,7 @@
       "viewport": "1440x1100",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "dark",
-      "commit": "f15244f0",
+      "commit": "fd7f1c39",
       "status": "current-actual-app",
       "sha256": "9CD05D90AD84F2804265D1578244BCB0934EB83C6C77BACC256CDCE8A5DDEC60"
     },
@@ -94,7 +94,7 @@
       "viewport": "1440x1100",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "dark",
-      "commit": "f15244f0",
+      "commit": "fd7f1c39",
       "status": "current-actual-app",
       "sha256": "5B6E3C64AD4D0FCDA9C28E2D2FB5A4C27130C6A6C9BC256C73F7E2C73F9BB105"
     },
@@ -107,7 +107,7 @@
       "viewport": "390x844",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "dark",
-      "commit": "f15244f0",
+      "commit": "fd7f1c39",
       "status": "current-actual-app",
       "sha256": "9D9A8A4F93C054B67EC1B9DB2DD682015174FD792313B041D5731B315DD131EF"
     },
@@ -120,7 +120,7 @@
       "viewport": "390x844",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "dark",
-      "commit": "f15244f0",
+      "commit": "fd7f1c39",
       "status": "current-actual-app",
       "sha256": "8AF1A00F8C75C447A3CE136FCBD1F7DEB8DE26E1328E56465C8605E29F0F3CD7"
     },
@@ -133,9 +133,35 @@
       "viewport": "390x844",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "dark",
-      "commit": "f15244f0",
+      "commit": "fd7f1c39",
       "status": "current-actual-app",
       "sha256": "BE51103317804214F240E245A48723586A39D867A15188FC8ADA76B0F8F98C9D"
+    },
+    {
+      "name": "product-app-current-2026-12-02-finances-mobile-dark",
+      "label": "Aktuelle echte Expo-PWA · Smartphone · Finanzen dunkel",
+      "file": "docs/ui-screenshots/product-app-current-2026-12-02-finances-mobile-dark.png",
+      "platform": "browser",
+      "browser": "Microsoft Edge",
+      "viewport": "390x844",
+      "fixture": "synthetic-multimonth-household-v1",
+      "mode": "dark",
+      "commit": "fd7f1c39",
+      "status": "current-actual-app",
+      "sha256": "7C9F18DBF017A15F59E370C6A254AB51C9875FEAB20E6D478E160178CAA41ECC"
+    },
+    {
+      "name": "product-app-current-2026-12-02-more-mobile-dark",
+      "label": "Aktuelle echte Expo-PWA · Smartphone · Mehr dunkel",
+      "file": "docs/ui-screenshots/product-app-current-2026-12-02-more-mobile-dark.png",
+      "platform": "browser",
+      "browser": "Microsoft Edge",
+      "viewport": "390x844",
+      "fixture": "synthetic-multimonth-household-v1",
+      "mode": "dark",
+      "commit": "fd7f1c39",
+      "status": "current-actual-app",
+      "sha256": "749162CD62E7E9D64FE450CDB12DF4A2DF7C76E90DA70231AC62C2C3C1168558"
     },
     {
       "name": "product-app-current-2026-12-02-overview-mobile-light",
@@ -146,9 +172,22 @@
       "viewport": "390x844",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "f15244f0",
+      "commit": "fd7f1c39",
       "status": "current-actual-app",
       "sha256": "1FDDF5EF185659B4ABF7FA0657829A0FBF72305571F11D34B7DAF90A163810F9"
+    },
+    {
+      "name": "product-app-current-2026-12-02-finances-mobile-light",
+      "label": "Aktuelle echte Expo-PWA · Smartphone · Finanzen",
+      "file": "docs/ui-screenshots/product-app-current-2026-12-02-finances-mobile-light.png",
+      "platform": "browser",
+      "browser": "Microsoft Edge",
+      "viewport": "390x844",
+      "fixture": "synthetic-multimonth-household-v1",
+      "mode": "light",
+      "commit": "fd7f1c39",
+      "status": "current-actual-app",
+      "sha256": "6AB6445AA07B9ADB038316407184DA59B06859E442D1F87251C69792759EFBE5"
     },
     {
       "name": "product-app-current-2026-12-02-capture-mobile-light",
@@ -159,7 +198,7 @@
       "viewport": "390x844",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "f15244f0",
+      "commit": "fd7f1c39",
       "status": "current-actual-app",
       "sha256": "F545BDCD943A4B33572A90C7D2EFB143106CE740D66D2D2D000B012D1E5C0B3A"
     },
@@ -172,9 +211,22 @@
       "viewport": "390x844",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "f15244f0",
+      "commit": "fd7f1c39",
       "status": "current-actual-app",
       "sha256": "B43D97C7CAADDE56F589EC4FE5DC6A7CE6F4B99AC4F48DFD502B039DEEB1B0A2"
+    },
+    {
+      "name": "product-app-current-2026-12-02-more-mobile-light",
+      "label": "Aktuelle echte Expo-PWA · Smartphone · Mehr",
+      "file": "docs/ui-screenshots/product-app-current-2026-12-02-more-mobile-light.png",
+      "platform": "browser",
+      "browser": "Microsoft Edge",
+      "viewport": "390x844",
+      "fixture": "synthetic-multimonth-household-v1",
+      "mode": "light",
+      "commit": "fd7f1c39",
+      "status": "current-actual-app",
+      "sha256": "627B74BAB93E9E58D8F4A9864670F63A1B685B0A1B75141AB9F1359BB0CA7D39"
     },
     {
       "name": "product-app-current-2026-12-02-planning-details-open-mobile-light",
@@ -185,7 +237,7 @@
       "viewport": "390x844",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "f15244f0",
+      "commit": "fd7f1c39",
       "status": "current-actual-app",
       "sha256": "42F9C919546EDA3F0F369050975FE2A1E837AF21AC960D83F7A9EDF3FFE97E95"
     }

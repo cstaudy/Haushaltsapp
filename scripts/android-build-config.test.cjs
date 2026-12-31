@@ -112,6 +112,10 @@ test('Android short-path build plugin embeds debug JS and supports the short CMa
   assert.match(patched, /generateAutolinkingNewArchitectureFiles/);
   assert.match(patched, /outputs\.upToDateWhen \{ false \}/);
   assert.match(patched, /replaceAll\('\/\+\$'/);
+  assert.match(patched, /generated\/autolinking\/src\/main\/jni\/Android-autolinking\.cmake/);
+  assert.match(patched, /normalizedLongRoot/);
+  assert.match(patched, /contents\.replace\(normalizedNodeModules, normalizedShortNodeModules\)/);
+  assert.match(patched, /autolinkingCmake\.write\(rewritten, 'UTF-8'\)/);
   assert.equal(patchAndroidNativeBuildGradle(patched), patched, 'native build plugin must be idempotent');
 });
 
@@ -136,6 +140,8 @@ test('shortpath Gradle settings are written as separate UTF-8 lines and repair t
   assert.match(cmakeGradleHome, /WriteAllLines\(\$propertiesPath,\s*\[string\[\]\]\$properties,\s*\[Text\.UTF8Encoding\]::new\(\$false\)\)/);
   assert.match(cmakeGradleHome, /\$properties\.Length -eq 1 -and \$properties\[0\] -ceq 'android\.cmakeVersion=3\.31\.6expo\.android\.cmakeObjectPathMax=2048'/);
   assert.match(cmakeGradleHome, /'android\.cmakeVersion=3\.31\.6', 'expo\.android\.cmakeObjectPathMax=2048'/);
+  assert.match(cmakeGradleHome, /'org\.gradle\.jvmargs' = '-Xmx2048m -XX:MaxMetaspaceSize=1024m'/);
+  assert.match(cmakeGradleHome, /'org\.gradle\.parallel' = 'false'/);
   assert.match(cmakeGradleHome, /duplicate setting/);
   assert.match(cmakeGradleHome, /conflicting \$name setting/);
 });

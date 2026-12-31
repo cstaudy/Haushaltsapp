@@ -5,6 +5,9 @@ export const DOCUMENT_CHAR_LIMIT=200000;
 // Content paths remain opaque to us; encoded slashes in provider IDs are legitimate.
 export function validDocumentUri(uri,allowContent=true){
  if(typeof uri!=='string'||uri.length>4096||/[\s\u0000-\u001f\u007f\\?#]/.test(uri))return false;
+ // Expo DocumentPicker exposes browser-local selections as same-origin blob URLs.
+ // Only the canonical UUID form is accepted; no data:, file path or remote URL is allowed here.
+ if(/^blob:https?:\/\/[A-Za-z0-9.\[\]:-]+\/[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(uri))return true;
  const file=/^file:\/\/(?:localhost)?(\/[^?#]+)$/.exec(uri);
  const content=allowContent&&/^content:\/\/[A-Za-z0-9._-]+(\/[^?#]+)$/.exec(uri);
  const path=(file||content)?.[1];if(!path)return false;
@@ -42,7 +45,7 @@ export async function readSelectedDocument(ref,io,active=()=>true){
  const {uri,size:expected}=ref;
  if(!validDocumentUri(uri))throw Error('Ungültige Dateireferenz.');
  if(expected!==undefined&&(!Number.isSafeInteger(expected)||expected<1||expected>DOCUMENT_BYTE_LIMIT))throw Error('Ungültige Dateigröße (max. 400 KB).');
- const file=io.open(uri);const size=await file.size();
+ const file=io.open(uri,ref.file);const size=await file.size();
  if(active()!==true)return null;
  if(!Number.isSafeInteger(size)||size<1||size>DOCUMENT_BYTE_LIMIT||(expected!==undefined&&expected!==size))throw Error('Dateigröße stimmt nicht überein oder ist zu groß.');
  const bytes=await file.readBytes();

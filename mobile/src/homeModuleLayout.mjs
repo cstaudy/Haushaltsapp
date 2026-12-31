@@ -1,19 +1,25 @@
 export const HOME_MODULES = Object.freeze([
   Object.freeze({ key: 'accounts', label: 'Kontostände', description: 'Erfasste Konten und verfügbares Kontogeld', defaultEnabled: true }),
-  Object.freeze({ key: 'loans', label: 'Kreditentwicklung', description: 'Restschuld, Tilgung und voraussichtliche Zinskosten', defaultEnabled: true }),
+  Object.freeze({ key: 'loans', label: 'Kreditentwicklung', description: 'Restschuld, Tilgung und voraussichtliche Zinskosten', defaultEnabled: false }),
   Object.freeze({ key: 'fixed', label: 'Fällige Zahlungen', description: 'Offene Fixkosten und regelmäßige Abbuchungen', defaultEnabled: true }),
-  Object.freeze({ key: 'budgets', label: 'Budgets', description: 'Verbleibende Budgets im gewählten Zeitraum', defaultEnabled: true }),
-  Object.freeze({ key: 'goals', label: 'Sparziele und Rücklagen', description: 'Tatsächliche Einzahlungen, getrennt von Ausgaben', defaultEnabled: true }),
+  Object.freeze({ key: 'budgets', label: 'Budgets', description: 'Verbleibende Budgets im gewählten Zeitraum', defaultEnabled: false }),
+  Object.freeze({ key: 'goals', label: 'Sparziele und Rücklagen', description: 'Tatsächliche Einzahlungen, getrennt von Ausgaben', defaultEnabled: false }),
   Object.freeze({ key: 'journal', label: 'Letzte Buchungen', description: 'Die zuletzt erfassten Einnahmen und Ausgaben', defaultEnabled: true }),
-  Object.freeze({ key: 'analysis', label: 'Finanzverlauf', description: 'Einnahmen, Ausgaben und Kategorien im Zeitraum', defaultEnabled: true }),
+  Object.freeze({ key: 'analysis', label: 'Finanzverlauf', description: 'Einnahmen, Ausgaben und Kategorien im Zeitraum', defaultEnabled: false }),
   Object.freeze({ key: 'pets', label: 'Haustierplanung', description: 'Monatliche Rücklage aus der Planung', defaultEnabled: false }),
 ]);
+
+export const DEFAULT_HOME_MODULE_ENABLED = Object.freeze(Object.fromEntries(HOME_MODULES.map(module => [module.key, Number(module.defaultEnabled)])));
 
 const KEYS = HOME_MODULES.map(module => module.key);
 const DEFAULT_ORDER = Object.freeze(KEYS.slice());
 
 export function defaultHomeModuleOrder() {
   return DEFAULT_ORDER.slice();
+}
+
+export function isHomeModuleEnabledByDefault(key) {
+  return Boolean(DEFAULT_HOME_MODULE_ENABLED[key]);
 }
 
 export function normalizeHomeModuleOrder(value) {

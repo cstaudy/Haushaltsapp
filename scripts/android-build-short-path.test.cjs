@@ -25,6 +25,8 @@ test('Android short-path build helper is fail-safe and non-destructive', () => {
   assert.match(script, /Set-HaushaltsappAndroidGradleProperties -GradleUserHome \$GradleUserHome/);
   assert.match(toolchain, /'android\.cmakeVersion' = '3\.31\.6'/);
   assert.match(toolchain, /'expo\.android\.cmakeObjectPathMax' = '2048'/);
+  assert.match(toolchain, /'org\.gradle\.jvmargs' = '-Xmx2048m -XX:MaxMetaspaceSize=1024m'/);
+  assert.match(toolchain, /'org\.gradle\.parallel' = 'false'/);
   assert.match(toolchain, /conflicting \$name setting; refusing to override it/);
   assert.match(toolchain, /duplicate setting \$name/);
   assert.match(toolchain, /\[IO\.File\]::WriteAllLines\(\$propertiesPath, \[string\[\]\]\$properties/);

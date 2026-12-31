@@ -17,17 +17,22 @@ test('native document and speech adapters are declared for the supported Expo bu
 });
 
 test('speech input is local-only and confirmation-gated', () => {
-  const source = read('mobile/src/VoiceBookingPanel.js');
+  const source = read('mobile/src/VoiceBookingPanelNative.js');
+  const wrapper = read('mobile/src/VoiceBookingPanel.js');
   assert.match(source, /requiresOnDeviceRecognition:\s*true/);
   assert.match(source, /prepareConfirmedVoiceBooking/);
   assert.match(source, /Vorschlag prüfen und übernehmen/);
   assert.match(source, /Alert\.alert\('Buchungsvorschlag übernehmen\?/);
+  assert.match(wrapper, /isExpoGoRuntime\(Constants\.appOwnership\)/);
+  assert.match(wrapper, /import\('\.\/VoiceBookingPanelNative'\)/);
+  assert.match(wrapper, /Expo Go enthält das benötigte Spracherkennungsmodul nicht/);
 });
 
 test('receipt OCR is native, local-only, and confirmation-gated by the app flow', () => {
   const adapter = read('mobile/src/receiptNativeOcr.mjs');
   const app = read('mobile/App.js');
   assert.match(adapter, /@react-native-ml-kit\/text-recognition/);
+  assert.match(adapter, /isExpoGoRuntime\(Constants\.appOwnership\)/);
   assert.match(adapter, /prepareReceiptOcrDraft/);
   assert.doesNotMatch(adapter, /fetch\s*\(/);
   assert.match(app, /applyReceiptOcr/);
@@ -49,7 +54,8 @@ test('receipt OCR is native, local-only, and confirmation-gated by the app flow'
   assert.match(app, /ocrSuggestionRequestRef/);
   const database = read('mobile/src/database.js');
   assert.match(database, /export async function findExistingMerchantByName/);
-  assert.match(database, /lower\(trim\(name\)\)=lower\(trim\(\?\)\)/);
+  assert.match(database, /SELECT id,name,country FROM merchants WHERE country=\? ORDER BY id/);
+  assert.match(database, /resolveMerchantNameMatch\(name,candidates\)/);
   const browserAdapter = read('mobile/src/receiptBrowserOcr.mjs');
   assert.match(browserAdapter, /workerPath: new URL\('worker\.min\.js'/);
   assert.match(browserAdapter, /corePath: new URL\('core\/tesseract-core-lstm\.wasm\.js'/);
@@ -79,7 +85,8 @@ test('document imports verify file signatures before local copy', () => {
   assert.match(signature, /assertDocumentSignature/);
   assert.match(app, /assertDocumentSignature\(new Uint8Array\(await source\.file\.slice\(0,16\)\.arrayBuffer\(\)\),mime\)/);
   assert.match(app, /assertDocumentSignature\(Uint8Array\.from\(binary/);
-  assert.match(app, /const uri=await putWebDocument\(filename,source\.file\)/);
+  assert.match(app, /const blob=new Blob\(\[await source\.file\.arrayBuffer\(\)\],\{type:mime\|\|source\.file\.type\|\|'application\/octet-stream'\}\)/);
+  assert.match(app, /const uri=await putWebDocument\(filename,blob\)/);
   assert.match(app, /sha256:await sha256Blob\(await getWebDocument\(webFileName\(uri\)\)\)/);
   assert.match(app, /sha256:await sha256File\(FileSystem,destination\)/);
 });

@@ -24,6 +24,10 @@ function patchAndroidBuildGradle(source) {
     ].join(newline);
     patched = patched.replace(new RegExp(`${newline}\\s*/\\* Folders \\*/`), `${nodeResolution}${newline}    /* Folders */`);
   }
+  const legacyShortPathBlock = patched.lastIndexOf("\ndef haushaltsappLongRoot = System.getenv('HAUSHALTSAPP_LONG_ROOT')");
+  if (legacyShortPathBlock >= 0 && !patched.includes('discoveredNodeModules')) {
+    patched = patched.slice(0, legacyShortPathBlock).trimEnd();
+  }
   if (!patched.includes('HAUSHALTSAPP_SHORT_NODE_MODULES_ROOT')) {
     const shortPathBlock = [
       '', "def haushaltsappLongRoot = System.getenv('HAUSHALTSAPP_LONG_ROOT')", "def haushaltsappShortNodeModulesRoot = System.getenv('HAUSHALTSAPP_SHORT_NODE_MODULES_ROOT')",
@@ -31,7 +35,16 @@ function patchAndroidBuildGradle(source) {
       '            def autolinkingCmake = file("${buildDir}/generated/autolinking/src/main/jni/Android-autolinking.cmake")', '            if (autolinkingCmake.isFile()) {',
       "                def normalizedLongRoot = haushaltsappLongRoot.replace('\\\\', '/')", '                def normalizedNodeModules = "${normalizedLongRoot}/node_modules"',
       "                def normalizedShortNodeModules = haushaltsappShortNodeModulesRoot.replace('\\\\', '/').replaceAll('/+$', '')", "                def contents = autolinkingCmake.getText('UTF-8')",
-      '                def rewritten = contents.replace(normalizedNodeModules, normalizedShortNodeModules)', "                if (rewritten != contents) autolinkingCmake.write(rewritten, 'UTF-8')", '            }', '        }', '    }', '}',
+      '                def autolinkingJson = new File(rootDir.parentFile, "build/generated/autolinking/autolinking.json")',
+      '                def discoveredNodeModules = null', '                if (autolinkingJson.isFile()) {',
+      "                    def autolinking = new groovy.json.JsonSlurper().parse(autolinkingJson)",
+      '                    if (autolinking.reactNativePath) discoveredNodeModules = new File(autolinking.reactNativePath.toString()).parentFile.absolutePath.replace("\\\\", "/")',
+      '                }', '                def rewritten = contents.replace(normalizedNodeModules, normalizedShortNodeModules)',
+      '                if (discoveredNodeModules) rewritten = rewritten.replace(discoveredNodeModules, normalizedShortNodeModules)',
+      "                if (rewritten != contents) autolinkingCmake.write(rewritten, 'UTF-8')",
+      '                if (autolinkingJson.isFile() && discoveredNodeModules) {', "                    def jsonContents = autolinkingJson.getText('UTF-8')", String.raw`                    def escapedDiscoveredNodeModules = discoveredNodeModules.replace('/', '\\\\')`,
+      '                    def rewrittenJson = jsonContents.replace(discoveredNodeModules, normalizedShortNodeModules).replace(escapedDiscoveredNodeModules, normalizedShortNodeModules)',
+      "                    if (rewrittenJson != jsonContents) autolinkingJson.write(rewrittenJson, 'UTF-8')", '                }', '            }', '        }', '    }', '}',
     ].join(newline);
     patched += `${newline}${shortPathBlock}${newline}`;
   }

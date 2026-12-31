@@ -10,7 +10,8 @@ const root = path.resolve(__dirname, '..');
 const dist = path.join(root, 'mobile', 'dist');
 const edge = [process.env.HAUSHALTSAPP_EDGE_PATH, 'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe', 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe'].find(file => file && fs.existsSync(file));
 const merchants = ['SPAR', 'BILLA', 'HOFER', 'Lidl', 'PENNY', 'dm-drogerie markt'];
-const distortions = ['clean', 'small-print', 'rotation', 'shadow', 'blur', 'faded', 'crease', 'low-light', 'combined', 'skew-and-crease'];
+const distortions = ['clean', 'small-print', 'rotation', 'shadow', 'blur', 'faded', 'crease', 'low-light', 'combined', 'skew-and-crease', 'glare', 'uneven-light', 'low-resolution'];
+const baselineDistortions = distortions.slice(0, 10);
 
 function safeFile(requestPath) {
   const decoded = decodeURIComponent(new URL(requestPath, 'http://localhost').pathname);
@@ -84,11 +85,15 @@ async function makeReceiptPng(page, receipt) {
     if (['blur', 'combined'].includes(distortion)) o.filter = `blur(${distortion === 'combined' ? 1.15 : 0.75}px)`;
     if (distortion === 'low-light') { o.globalAlpha = 0.72; o.filter = 'brightness(.78) contrast(.82)'; }
     if (distortion === 'shadow') o.filter = 'contrast(.92)';
+    if (distortion === 'uneven-light') o.filter = 'brightness(.9) contrast(.88)';
     o.drawImage(paper, -width / 2, -height / 2); o.filter = 'none'; o.globalAlpha = 1;
     if (['shadow', 'combined'].includes(distortion)) { const shade = o.createLinearGradient(-width / 2, 0, width / 2, 0); shade.addColorStop(0, 'rgba(0,0,0,.03)'); shade.addColorStop(.55, 'rgba(0,0,0,0)'); shade.addColorStop(1, 'rgba(0,0,0,.27)'); o.fillStyle = shade; o.fillRect(-width / 2, -height / 2, width, height); }
+    if (distortion === 'uneven-light') { const shade = o.createLinearGradient(-width / 2, -height / 2, width / 2, height / 2); shade.addColorStop(0, 'rgba(255,255,255,.06)'); shade.addColorStop(.55, 'rgba(0,0,0,.02)'); shade.addColorStop(1, 'rgba(0,0,0,.22)'); o.fillStyle = shade; o.fillRect(-width / 2, -height / 2, width, height); }
+    if (distortion === 'glare') { const glare = o.createRadialGradient(90, 260, 16, 110, 270, 230); glare.addColorStop(0, 'rgba(255,255,255,.72)'); glare.addColorStop(1, 'rgba(255,255,255,0)'); o.fillStyle = glare; o.fillRect(-width / 2, -height / 2, width, height); }
     if (['crease', 'skew-and-crease', 'combined'].includes(distortion)) { o.strokeStyle = 'rgba(80,75,60,.13)'; o.lineWidth = 3; o.beginPath(); o.moveTo(-width / 2 + 60, -height / 2 + 490); o.lineTo(width / 2 - 60, -height / 2 + 498); o.stroke(); o.strokeStyle = 'rgba(255,255,255,.32)'; o.lineWidth = 5; o.beginPath(); o.moveTo(-width / 2 + 80, -height / 2 + 498); o.lineTo(width / 2 - 80, -height / 2 + 506); o.stroke(); }
     o.setTransform(1, 0, 0, 1, 0, 0);
     if (distortion === 'low-light') { const shade = o.createRadialGradient(width * .32, height * .32, 30, width * .5, height * .5, width); shade.addColorStop(0, 'rgba(255,255,255,0)'); shade.addColorStop(1, 'rgba(0,0,0,.23)'); o.fillStyle = shade; o.fillRect(0, 0, width, height); }
+    if (distortion === 'low-resolution') { const reduced = document.createElement('canvas'); reduced.width = 300; reduced.height = 525; const reducedContext = reduced.getContext('2d'); reducedContext.drawImage(output, 0, 0, reduced.width, reduced.height); const scaled = document.createElement('canvas'); scaled.width = width; scaled.height = height; scaled.getContext('2d').drawImage(reduced, 0, 0, width, height); return scaled.toDataURL('image/png').split(',')[1]; }
     return output.toDataURL('image/png').split(',')[1];
   }, receipt);
   return Buffer.from(base64, 'base64');
@@ -114,18 +119,20 @@ async function main() {
   try {
     await page.goto(origin, { waitUntil: 'networkidle', timeout: 90000 });
     await page.getByRole('tab', { name: 'Erfassen' }).waitFor({ state: 'visible', timeout: 30000 });
+    if (process.env.UI_CAPTURE) await page.screenshot({ path: path.resolve(root, process.env.UI_CAPTURE), fullPage: true });
     await page.getByRole('tab', { name: 'Erfassen' }).click();
     const results = [];
+    const activeDistortions = process.env.OCR_DISTORTION_SET === 'baseline' ? baselineDistortions : distortions;
     const requested = process.env.OCR_CASES ? process.env.OCR_CASES.split(',').map(value => Number(value) - 1) : null;
+    const targetedDistortions = new Map((process.env.OCR_DISTORTIONS || '').split(',').filter(Boolean).map(item => { const [index, distortion] = item.split(':'); return [Number(index), distortion]; }));
     const caseIndexes = requested || Array.from({length: 100}, (_, index) => index);
     assert.ok(caseIndexes.length > 0 && caseIndexes.every(index => Number.isInteger(index) && index >= 0 && index < 100), 'OCR_CASES muss Indizes von 1 bis 100 enthalten');
     for (const index of caseIndexes) {
       const merchant = merchants[index % merchants.length];
       const total = money(index);
       const date = receiptDate(index);
-      const distortion = distortions[index % distortions.length];
+      const distortion = targetedDistortions.get(index + 1) || process.env.OCR_DISTORTION || activeDistortions[index % activeDistortions.length];
       const image = await makeReceiptPng(page, { merchant, printedDate: date.printed, total: total.printed, index, distortion });
-      await page.locator('[data-testid="receipt-ocr-status"]').waitFor({ state: 'detached', timeout: 5000 }).catch(() => {});
       const chooserPromise = page.waitForEvent('filechooser');
       await page.getByText('Bild auswählen', { exact: true }).click();
       const chooser = await chooserPromise;
@@ -147,11 +154,12 @@ async function main() {
       const parsedAmount = Number(String(foundAmount).trim().replace(/\./g, '').replace(',', '.'));
       const amountCorrect = Number.isFinite(parsedAmount) && Math.round(parsedAmount * 100) === total.cents;
       const amountPrefilled = foundAmount.trim().length > 0;
-      results.push({ index: index + 1, merchant, distortion, status: recognitionSucceeded ? 'PROCESSED' : 'OCR_FAILED', recognitionError, totalLineConfidence: Number.isFinite(totalLineConfidence) ? totalLineConfidence : null, merchantCorrect: normalize(foundMerchant) === normalize(merchant), dateCorrect: foundDate === date.iso, amountCorrect, amountPrefilled, amountIncorrectPrefill: amountPrefilled && !amountCorrect, amountMarkedUncertain: !amountPrefilled && Number.isFinite(totalLineConfidence) && totalLineConfidence < 90, hasEditableDraft: recognitionSucceeded, ...(amountPrefilled && !amountCorrect ? { foundAmount: foundAmount, expectedAmount: total.printed } : {}) });
+      results.push({ index: index + 1, merchant, foundMerchant, distortion, status: recognitionSucceeded ? 'PROCESSED' : 'OCR_FAILED', recognitionError, expectedDate: date.iso, foundDate, expectedAmount: total.printed, foundAmount, totalLineConfidence: Number.isFinite(totalLineConfidence) ? totalLineConfidence : null, merchantCorrect: normalize(foundMerchant) === normalize(merchant), dateCorrect: foundDate === date.iso, amountCorrect, amountPrefilled, amountIncorrectPrefill: amountPrefilled && !amountCorrect, amountMarkedUncertain: !amountPrefilled && Number.isFinite(totalLineConfidence) && totalLineConfidence < 90, hasEditableDraft: recognitionSucceeded });
+      if (results.length % 10 === 0) console.log(`OCR progress: ${results.length}/${caseIndexes.length} synthetic receipts`);
     }
     const fields = ['merchantCorrect', 'dateCorrect', 'amountCorrect'];
     const summary = Object.fromEntries(fields.map(field => [field, { correct: results.filter(item => item[field]).length, total: results.length, ratePercent: Number((results.filter(item => item[field]).length / results.length * 100).toFixed(1)) }]));
-    const byDistortion = Object.fromEntries(distortions.map(distortion => [distortion, Object.fromEntries(fields.map(field => [field, { correct: results.filter(item => item.distortion === distortion && item[field]).length, total: results.filter(item => item.distortion === distortion).length }]))]));
+    const byDistortion = Object.fromEntries([...new Set(results.map(item => item.distortion))].map(distortion => [distortion, Object.fromEntries(fields.map(field => [field, { correct: results.filter(item => item.distortion === distortion && item[field]).length, total: results.filter(item => item.distortion === distortion).length }]))]));
     assert.equal(results.length, caseIndexes.length);
     const fullBenchmark = results.length === 100;
     const benchmarkPassed = summary.merchantCorrect.ratePercent === 100 && summary.dateCorrect.ratePercent === 100 && summary.amountCorrect.ratePercent >= 95 && results.every(item => item.status === 'PROCESSED' && !item.amountIncorrectPrefill);
@@ -175,7 +183,10 @@ async function main() {
       cases: results,
     };
     const day = new Date().toISOString().slice(0, 10);
-    const output = path.join(root, 'docs', 'ui-screenshots', results.length === 100 ? `receipt-ocr-image-benchmark-${day}.json` : `receipt-ocr-image-diagnostic-${day}.json`);
+    const defaultOutputName = results.length === 100 ? `receipt-ocr-image-benchmark-${day}.json` : `receipt-ocr-image-diagnostic-${day}.json`;
+    const outputName = process.env.OCR_OUTPUT_NAME || defaultOutputName;
+    assert.match(outputName, /^receipt-ocr-image-[a-z0-9-]+-\d{4}-\d{2}-\d{2}\.json$/, 'OCR_OUTPUT_NAME must be a report filename inside docs/ui-screenshots');
+    const output = path.join(root, 'docs', 'ui-screenshots', outputName);
     fs.writeFileSync(output, `${JSON.stringify(report, null, 2)}\n`, 'utf8');
     console.log(JSON.stringify({ result: report.result, count: results.length, fieldAccuracy: summary, accuracyByDistortion: byDistortion, failures: results.filter(item => item.status !== 'PROCESSED' || !item.merchantCorrect || !item.dateCorrect || !item.amountCorrect), draftsEditable: report.draftsEditable, amountIncorrectPrefills: report.amountIncorrectPrefills, amountsMarkedUncertain: report.amountsMarkedUncertain, output: path.relative(root, output) }, null, 2));
     if (fullBenchmark && !benchmarkPassed) process.exitCode = 1;

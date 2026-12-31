@@ -24,9 +24,10 @@ import java.util.concurrent.atomic.AtomicBoolean
 @TargetApi(35)
 internal object PdfSandboxClient {
   private val busy = AtomicBoolean(false)
-  fun extract(context: Context, uri: Uri, expected: Int, requested: Int): Map<String, Any> {
+  fun extract(context: Context, uri: Uri, kind: String, expected: Int, requested: Int): Map<String, Any> {
     check(Looper.myLooper() != Looper.getMainLooper()) // Never block the UI thread.
     PdfSandboxProtocol.checkRequest(expected, requested)
+    require(kind == "pdf" || kind == "image")
     check(busy.compareAndSet(false, true))
     try {
       val ctx = context.applicationContext
@@ -59,9 +60,9 @@ internal object PdfSandboxClient {
             try {
               require(msg.what == PdfSandboxProtocol.SUCCESS)
               val data = msg.data
-              require(data.keySet() == setOf("text", "page", "pageCount"))
+              require(data.keySet() == setOf("text", "page", "pageCount", "method"))
               val text = data.getString("text") ?: error("Kein Text.")
-              result.complete(PdfSandboxProtocol.response(text, data.getInt("page", -1), data.getInt("pageCount", -1), requested))
+              result.complete(PdfSandboxProtocol.response(text, data.getInt("page", -1), data.getInt("pageCount", -1), requested, data.getString("method") ?: error("Methode fehlt.")))
             } catch (_: Exception) { fail() }
             true
           })
@@ -77,6 +78,7 @@ internal object PdfSandboxClient {
               putParcelable("descriptor", fd)
               putInt("expected", expected)
               putInt("requested", requested)
+              putString("kind", kind)
             }
           }
           remote.send(request)

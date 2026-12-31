@@ -9,6 +9,7 @@ const { chromium, webkit } = require('./playwright-loader.cjs');
 const root = path.resolve(__dirname, '..');
 const adapterPath = path.join(root, 'mobile', 'src', 'indexedDbSqliteAdapter.mjs');
 const facadePath = path.join(root, 'mobile', 'src', 'indexedDbExpoSqlite.mjs');
+const opfsReaderPath = path.join(root, 'mobile', 'src', 'expoSqliteOpfsReader.mjs');
 const documentStorePath = path.join(root, 'mobile', 'src', 'webDocumentStore.mjs');
 const sqlDir = path.join(__dirname, 'browser-tools', 'node_modules', 'sql.js', 'dist');
 const requests = [];
@@ -32,6 +33,7 @@ function server() {
       if (req.url === '/') { res.setHeader('Content-Type', 'text/html'); return res.end(html()); }
       if (req.url === '/adapter.mjs') { res.setHeader('Content-Type', 'text/javascript'); return fs.createReadStream(adapterPath).pipe(res); }
       if (req.url === '/expo-sqlite-facade.mjs') { res.setHeader('Content-Type', 'text/javascript'); return fs.createReadStream(facadePath).pipe(res); }
+      if (req.url === '/expoSqliteOpfsReader.mjs') { res.setHeader('Content-Type', 'text/javascript'); return fs.createReadStream(opfsReaderPath).pipe(res); }
       if (req.url === '/web-document-store.mjs') { res.setHeader('Content-Type', 'text/javascript'); return fs.createReadStream(documentStorePath).pipe(res); }
       if (req.url === '/sql-wasm.js' || req.url === '/sql-wasm.wasm') {
         res.setHeader('Content-Type', req.url.endsWith('.wasm') ? 'application/wasm' : 'text/javascript');
@@ -168,6 +170,36 @@ async function main() {
         } catch(error) { return {error:String(error),stage}; }
       });
       report(`${engineName} Expo async facade migrates a synthetic app dataset without changing the source`, appFacade?.joined?.household==='Synthetischer Haushalt' && appFacade.joined.category==='Bäckerei' && appFacade.joined.parent==='Lebensmittel' && appFacade.joined.account==='Testkonto' && appFacade.joined.amount===-425 && appFacade.joined.document==='synthetic-receipt.bin' && JSON.stringify(appFacade.joined.bytes)==='[0,1,2,255]' && appFacade.rolledBack && appFacade.foreignKeyRejected && !appFacade.transactionState && appFacade.migrationResult?.alreadyImported===false && appFacade.migrationRetry?.alreadyImported===true && appFacade.migrationBackupMatches && appFacade.migratedHousehold?.household==='Synthetischer Haushalt' && appFacade.migratedHousehold?.category==='Bäckerei' && appFacade.migratedHousehold?.balance===12345 && appFacade.migratedHousehold?.amount===-425, JSON.stringify(appFacade));
+      const rawBytesMigration=await page.evaluate(async()=>{
+        const {m,SQL}=await window.adapterPromise;
+        const {migrateExpoSqliteOpfsToIndexedDb,hasVerifiedIndexedDbMigration}=await window.facadePromise;
+        const source=new SQL.Database(); source.run('PRAGMA user_version=1'); source.run('CREATE TABLE legacy_receipt(id INTEGER PRIMARY KEY,label TEXT NOT NULL)'); source.run("INSERT INTO legacy_receipt(label) VALUES('synthetic OPFS source')");
+        const original=source.export(); source.close(); const sourceCopy=original.slice();
+        const wrapped=new Uint8Array(4096+original.length); const pathBytes=new TextEncoder().encode('haushaltsplaner.db'); wrapped.set(pathBytes,0);
+        const view=new DataView(wrapped.buffer); view.setUint32(512,0x100);
+        let h1=0xdeadbeef,h2=0x41c6ce57; for(const value of wrapped.subarray(0,516)){h1=Math.imul(h1^value,2654435761);h2=Math.imul(h2^value,1597334677)}
+        h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909); h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+        view.setUint32(516,h1>>>0,true); view.setUint32(520,h2>>>0,true); wrapped.set(original,4096);
+        const directory={async *values(){yield {kind:'file',name:'main',async getFile(){return {async arrayBuffer(){return wrapped.slice().buffer}}}}}};
+        const adapter=m.createIndexedDbSqliteAdapter({name:'synthetic-opfs-raw-bytes',SQL});
+        const migrate=d=>d.run('ALTER TABLE legacy_receipt ADD COLUMN review_state TEXT NOT NULL DEFAULT \'checked\'');
+        const validate=d=>{if(d.exec('SELECT label,review_state FROM legacy_receipt')[0].values[0].join('|')!=='synthetic OPFS source|checked')throw Error('raw OPFS migration data check failed')};
+        // This in-memory directory is a synthetic parser/migration fixture. The
+        // separate browser OPFS lock test verifies the real exclusive-handle
+        // acquisition; this fixture explicitly tells the reader that its bytes
+        // are stable so the migration contract can be tested independently.
+        const first=await migrateExpoSqliteOpfsToIndexedDb(directory,'haushaltsplaner.db',adapter,{SQL,sourceLockHeld:true,targetUserVersion:2,migrate,validate});
+        const retry=await migrateExpoSqliteOpfsToIndexedDb(directory,'haushaltsplaner.db',adapter,{SQL,sourceLockHeld:true,targetUserVersion:2});
+        const proofBeforeWrite=await hasVerifiedIndexedDbMigration(adapter);
+        await adapter.transaction(database=>database.run("INSERT INTO legacy_receipt(label,review_state) VALUES('synthetic later write','checked')"));
+        const proofAfterWrite=await hasVerifiedIndexedDbMigration(adapter);
+        const backup=await adapter.getMigrationBackup(); const record=await adapter.inspect();
+        const db=SQL.Database ? new SQL.Database(await adapter.exportDatabaseBytes()) : null;
+        let row=null; try{row=db.exec('SELECT label,review_state FROM legacy_receipt')[0].values[0]}finally{db?.close()}
+        let openSourceRejected=false; try{await migrateExpoSqliteOpfsToIndexedDb(directory,'haushaltsplaner.db',m.createIndexedDbSqliteAdapter({name:'synthetic-opfs-open-refused',SQL}),{SQL,sourceLockHeld:false,targetUserVersion:2})}catch(error){openSourceRejected=/without read locks on the source files/.test(error.message)}
+        return {firstImported:first.alreadyImported===false,retryImported:retry.alreadyImported===true,proofBeforeWrite,proofAfterWrite,sourceUnchanged:original.every((byte,index)=>byte===sourceCopy[index]),backupMatches:backup?.sourceDigest===first.sourceDigest&&backup.bytes.length===original.length&&backup.bytes.every((byte,index)=>byte===original[index]),version:record?.userVersion,row,openSourceRejected};
+      });
+      report(`${engineName} Expo OPFS wrapper preserves verifiable migration proof after normal writes`,rawBytesMigration.firstImported&&rawBytesMigration.retryImported&&rawBytesMigration.proofBeforeWrite&&rawBytesMigration.proofAfterWrite&&rawBytesMigration.sourceUnchanged&&rawBytesMigration.backupMatches&&rawBytesMigration.version===2&&JSON.stringify(rawBytesMigration.row)==='["synthetic OPFS source","checked"]'&&rawBytesMigration.openSourceRejected,JSON.stringify(rawBytesMigration));
       const documentBlob=await page.evaluate(async()=>{const store=await window.documentStorePromise;const key='1765430000000_1_synthetic.png';const bytes=new Uint8Array([137,80,78,71,13,10,26,10,1,2,3]);await store.putWebDocument(key,new Blob([bytes],{type:'image/png'}));const info=await store.getWebDocumentInfo(key);const data=new Uint8Array(await (await store.getWebDocument(key)).arrayBuffer());const db=await new Promise((resolve,reject)=>{const request=indexedDB.open('haushaltsapp-web-documents-v1');request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error)});const record=await new Promise((resolve,reject)=>{const request=db.transaction('documents').objectStore('documents').get(key);request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error)});db.close();return {size:info.size,mime:info.mimeType,bytes:[...data],arrayBuffer:record.data instanceof ArrayBuffer,legacyBlob:'blob' in record};});
       report(`${engineName} local document bytes survive IndexedDB commit without Safari Blob cloning`,documentBlob.size===11&&documentBlob.mime==='image/png'&&JSON.stringify(documentBlob.bytes)==='[137,80,78,71,13,10,26,10,1,2,3]'&&documentBlob.arrayBuffer&&!documentBlob.legacyBlob,JSON.stringify(documentBlob));
       await context.setOffline(false);
@@ -183,7 +215,7 @@ async function main() {
       report(`${engineName} Expo async app data survives offline browser restart`, facadeReload?.household==='Synthetischer Haushalt'&&facadeReload?.category==='Bäckerei'&&facadeReload?.balance===12345&&facadeReload?.amount===-425&&facadeReload?.document==='synthetic-receipt.bin',JSON.stringify(facadeReload));
       await restarted.close();
     }
-    const allowedRequests=new Set(['/', '/adapter.mjs', '/expo-sqlite-facade.mjs', '/web-document-store.mjs', '/sql-wasm.js', '/sql-wasm.wasm']);
+    const allowedRequests=new Set(['/', '/adapter.mjs', '/expo-sqlite-facade.mjs', '/expoSqliteOpfsReader.mjs', '/web-document-store.mjs', '/sql-wasm.js', '/sql-wasm.wasm']);
     report('isolated runner made no external requests', requests.every(url => allowedRequests.has(url)));
   } finally {
     await Promise.all(contexts.map(context => context.close().catch(() => {})));

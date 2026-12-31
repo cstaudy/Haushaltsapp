@@ -17,7 +17,7 @@ function amountsIn(line){return [...withoutDateTokens(line).matchAll(amountPatte
 function wholeAmountsIn(line){return [...withoutDateTokens(line).matchAll(wholeAmountPattern)].map(match=>({value:centsOf(match[0]),text:match[0]})).filter(item=>item.value!==null)}
 function normalizedLines(text){return text.split(/\r?\n/).map(line=>line.replace(/\s+/g,' ').trim()).filter(Boolean)}
 function findDates(text,lines){const matches=[...String(text).matchAll(datePattern)];return matches.map(match=>{const line=lines.find(item=>item.includes(match[0]))||'';return {date:parseDateMatch(match),line,label:/\b(?:datum|date|kaufdatum|belegdatum)\b/i.test(line)}})}
-function merchantOf(lines){return lines.find(line=>line.length>=2&&line.length<=100&&/[\p{L}]/u.test(line)&&!genericMerchant.test(line)&&!dateInLine.test(line)&&amountsIn(line).length===0&&!/^(?:artikel|pos|nr|menge|preis|summe|gesamt|total|zwischensumme|mehrwertsteuer|mwst|ust|rabatt|pfand|zahlung|gegeben|r[üu]ckgeld|wechselgeld)\b/i.test(line))||null}
+function merchantOf(lines){const candidate=lines.find(line=>line.length>=2&&line.length<=100&&/[\p{L}]/u.test(line)&&!genericMerchant.test(line)&&!dateInLine.test(line)&&amountsIn(line).length===0&&!/^(?:artikel|pos|nr|menge|preis|summe|gesamt|total|zwischensumme|mehrwertsteuer|mwst|ust|rabatt|pfand|zahlung|gegeben|r[üu]ckgeld|wechselgeld)\b/i.test(line));if(!candidate)return null;return /^lid[!|1i]$/i.test(candidate.trim())?'Lidl':candidate}
 function frozenReject(reason,extra={}){return Object.freeze({ok:false,reason,requiresConfirmation:true,...extra})}
 export function prepareReceiptOcrDraft(text,{householdId,source='photo'}={}){
  const reject=(reason,extra)=>frozenReject(reason,extra);

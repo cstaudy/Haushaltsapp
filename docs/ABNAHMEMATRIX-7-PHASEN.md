@@ -1,4 +1,168 @@
 # Abnahmematrix der sieben Entwicklungsphasen
+## Arbeitsnachtrag 30.12.2026 – PWA-Bankdokumente lokal lesen und Android v55
+
+- **PASS – Implementierung:** LohnCheck in der PWA akzeptiert private TXT/PDF/JPG/PNG-Belege. PDF-Text wird lokal extrahiert; Bild und Scan-PDF verwenden lokale deutsche OCR. Extrahierter Text ist bearbeitbar. Der bestätigte Abgleich gegen ein archiviertes Lohnzettel-Netto bucht nichts.
+- **PASS – Ablauf:** Synthetischer Chromium- und WebKit-End-to-End-Test umfasst Bank-PDF-Text, Bankbild-OCR, gescanntes Bank-PDF, Tresorarchiv und Nettovergleich. Chromium verwendet Expo-SQLite; WebKit ausdrücklich den IndexedDB-Testadapter. Beide: 0 externe Requests, 0 Browserfehler.
+- **PASS – Gates:** LohnCheck **33/33**, Gesamtregression **1229/1229**, Android-/iOS-JavaScript-Export und PWA-Build `1ca773e9b9e81168`.
+- **PASS – Android-Artefakt:** signierte APK v55, Paket `app.haushalt.planer.test2`, VersionCode 55, RSA-3072/V2-Testzertifikat; SHA-256 `17A2AD6E1A3E61C0B0DD6B140F089E62F971C83BEB35E5ECDF2C3987E4971FB9`.
+- **NOT_RUN:** echte Safari-/iPhone-Nutzung, Android-Dateiauswahl/Foto-OCR auf Gerät und APK-Update mit echtem Datenerhalt. Browser-Fixtures beweisen keine OCR-Quote für echte Kontoauszugsbilder.
+- **Ausstehend:** Commit, Push und Render-Live-Smoke für diesen Stand.
+
+## Arbeitsnachtrag 30.12.2026 – privater Bankbeleg-/LohnCheck-Abgleich und Android v54
+
+- **PASS – Implementierung:** LohnCheck kann private Bankbelege importieren, vorhandene Dokumentauswahl lokal auswerten und eindeutig extrahierte Kontoauszugszeilen mit einem gespeicherten Lohnzettel-Netto vergleichen. Original bleibt verschlüsselt archiviert; Vergleich erzeugt keine Finanzbuchung.
+- **PASS – Qualität:** Parserfälle **5/5**, LohnCheck-Tests **32/32**, Gesamtregression **1228/1228**. Chromium-E2E mit synthetischer TXT-Kontoauszugsdatei deckt Tresor, lokale Zeilenerkennung, Archiv, Auswahl von Gehaltseingang und Lohnzettelmonat, explizite Bestätigung und exakten Vergleich ab.
+- **PASS – Exporte:** Expo Android-JS, iOS-JS und PWA; PWA-Build `3800d44cbae7934c`.
+- **PASS – Android-Artefakt:** signierte APK v54, `app.haushalt.planer.test2`, VersionCode 54 / `0.1.0-newtest.54`, vorhandenes RSA-3072/V2-Zertifikat; APK-SHA-256 `F7A9D0051FBCECB23588806BD7D5BB56C2CFA43EB24CDE905FAC1D55A1A013D2`.
+- **NOT_RUN:** physischer Android-Import von PDF/Foto, ML-Kit-Erkennungsqualität, APK-Update samt Datenerhalt und iPhone-Safari. `adb devices` zeigt kein verbundenes Gerät. PWA-LohnCheck-Import ist auf TXT begrenzt; automatische OCR von Kontoauszugsfotos in iPhone-Safari ist nicht belegt.
+- **PASS – Bereitstellung:** App-Commit `49bc63e1` auf dem Integrationsbranch; Render-Deploy `dep-dcqm3s6k1f9s7395j7lg` live. Live-Smoke nach Deploy bestätigt HTTPS, SQLite-WASM 200, aktiven Service Worker, synthetische Persistenz nach Reload und Offline-Start; keine Browserfehler.
+
+## Arbeitsnachtrag 30.12.2026 – serialisierter Datenbankstart und APK v53
+
+- **PASS:** Datenbankstart und Schema-Migration laufen gemeinsam single-flight. Timeouts starten keine parallele zweite Initialisierung; der Retry wartet auf den bestehenden Vorgang und ist selbst zeitbegrenzt. Gezielte Tests **5/5**, Gesamtregression **1221/1221**. Chromium-Produkt-E2E mit Expo SQLite, OCR-/PDF-/Buchungsfluss **PASS**.
+- **Android-Artefakt:** signierte APK v53 für `app.haushalt.planer.test2`, VersionCode 53 / `0.1.0-newtest.53`, RSA-3072/V2. Zertifikat `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`; APK-SHA-256 `933E6678F71CA3D3C84AA5162FB2B194A47713BEB09FF6AACCCC54A0A5A9666D`. Native Installation/Update und Datenerhalt **NOT_RUN**.
+- **Bereitstellung:** PWA-Build `bca1ce9a0cc5ba23`; Commit `845f642d`, Render-Deploy `dep-dcqkgerncjis739igi6g` live; Live-Smoke für WASM, Worker, Reload-Persistenz und Offline-Start **PASS**.
+- **NOT_RUN:** echte iPhone-Safari-OPFS-Altbestandsmigration und physischer Android-Update-/Datenerhalt. Browser- und WebKit-Testadapter sind kein Gerätebeweis.
+
+## Arbeitsnachtrag 30.12.2026 – Speicherfehler verständlich erklärt, APK v51
+
+- **PASS:** Speicherinitialisierungsfehler und Timeout zeigen eine verständliche, plattformneutrale Meldung mit Hinweis auf dauerhaften Website-Speicher und Safari im normalen Modus. Zieltest **2/2**, Regression **1218/1218**, Expo-PWA-Build `ad615c3627ee036d`.
+- **Android-Artefakt:** signierte APK v51 für `app.haushalt.planer.test2`, VersionCode 51 / `0.1.0-newtest.51`, RSA-3072/V2. Zertifikat `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`; APK-SHA-256 `CFB45461A4B9D76719FD768E951E083402D50641AC5DD2ABB7458480A1EA0B40`. Native Installation/Update und Datenerhalt **NOT_RUN**.
+- **Bereitstellung:** Commit `bd2b396a`, Render-Deploy `dep-dcqk4v3ncjis739hqm8g` live; Live-Smoke für SQLite-WASM, Service Worker, Reload-Persistenz, Offline-Start und Fehlerfreiheit **PASS**.
+
+## Arbeitsnachtrag 30.12.2026 – OPFS-Migrationstest wiederhergestellt
+
+- **PASS:** Der synthetische Migrationstest nutzt `sourceLockHeld` statt des veralteten `sourceClosed`-Flags und enthält eine explizite Ablehnung ungesperrten Lesens. `scripts/verify-indexeddb-sqlite-adapter.cjs` besteht in Playwright WebKit und Chromium; der separate Chromium-OPFS-Workerlocktest besteht ebenfalls. Persistenz über Offline/Neustart und atomare Migration sind damit für Browseradapter-Fixtures belegt.
+- **NOT_RUN:** Echtes iPhone-Safari, Safari-OPFS-Altbestandsmigration und natives Android-Update/Datenerhalt. Der aktuelle WebKit-UI-Lauf verwendet den IndexedDB-Testadapter; er ersetzt keine reale Safari-Abnahme. Kein Android-Gerät/Emulator ist verbunden.
+
+## Arbeitsnachtrag 30.12.2026 – WebKit-OPFS-Prüfung und v50
+
+- **PASS:** Regression 1218/1218; PWA-Build `a7491b1557f81a8a`; Expo-Abhängigkeitsprüfung; Android-Release-Build und iOS-JavaScript-Export. Chromium prüft den synthetischen Beleg-/OCR-/PDF-/Buchungs-/Kategorienablauf mit Expo SQLite. Separater Chromium-OPFS-Locktest weist bytegenauen Snapshot, Erkennung eines aktiven Writers, Sperre eines parallelen Writers und Freigabe nach Import nach. WebKit prüft UI-Abläufe separat mit dem ausdrücklich benannten IndexedDB-Testadapter.
+- **NOT_RUN:** Safari-OPFS-Zugriff, echte iPhone-SQLite-Initialisierung, Altbestandsmigration auf iOS, Neustart-/Offline-Datenerhalt unter echtem iPhone-Safari und nativer APK-Update-Datenerhalt. Playwright WebKit liefert bei `navigator.storage.getDirectory()` `UnknownError`; dieser Runner kann die Produktions-OPFS-Frage nicht entscheiden.
+- **Sicherheitsbedingung:** Der Produktionspfad hält während des Imports exklusive OPFS-Sperren auf allen Quelldateien, führt nur Leseaufrufe aus und importiert nur eine vollständige, integritätsgeprüfte Quelle. Bei nicht erreichbarer oder gesperrter Quelle bleibt die App geschlossen; sie startet keinen leeren Ersatzspeicher. Die Sperrsemantik wurde unter Chromium, noch nicht unter Safari belegt. Der Render-Dienst bleibt eine Test-PWA und ist keine Produktionsfreigabe.
+- **Integrationsstatus:** OPFS-Lock-Commit `bdff37d5` wurde gepusht; Render-Deploy `dep-dcqjomgm7kps739jrirg` live und Smoke-Test PASS. GitHub-Workflow `52799241115` war FAIL mit fehlenden Jobschritten/-Logs; für bdff37d5 ist noch kein Run abrufbar. Kein Merge nach `main`.
+- **GitHub:** Push-Workflows `52796189589` und `52796189566` endeten FAIL; Jobs liefern `steps: null`/`logs_url: null`. Prüfungen sind nicht als bestanden gewertet; kein Merge nach `main`.
+- **Android-Artefakt:** signierte APK v50 (`app.haushalt.planer.test2`, VersionCode 50, RSA-3072/V2) liegt im Smartphone-Testordner. Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`; APK-SHA-256 `F37E040C46DF38A9A8BD7C26E3AFE942DD39BDC8F0F88C183753F416B97A7660`. Geräteinstallation und Datenerhalt bleiben NOT_RUN.
+
+## Arbeitsnachtrag 30.12.2026 – gemischte Text-/Scan-PDFs und Release v48
+
+- Browser-PDF-OCR prüft nun jede Seite einzeln. Suchbarer PDF-Text bleibt erhalten; nur Seiten ohne nutzbaren Text werden lokal gerendert und per deutschem OCR gelesen. Die Ergebnisse werden in Seitenreihenfolge zusammengeführt. Jede gerenderte Seite wird danach freigegeben; maximal 10 Seiten/20 MB und die bestehende Textlängenbegrenzung bleiben bestehen.
+- Synthetische Zwei-Seiten-Misch-PDF (eine Textseite, eine Scan-Seite): vollständiger Chromium- und WebKit-Ablauf **PASS**; Text, Händler/Datum und OCR-Endbetrag bleiben gemeinsam im editierbaren Entwurf. Keine externen Anfragen. Browser-OCR 1269 ms Chromium / 1099 ms WebKit. Der vollständige Buchungs-/LohnCheck-E2E besteht in beiden Engines.
+- Zieltests `receiptPdfScan` **6/6 PASS**; vollständige Regression **1218/1218 PASS**. PWA-Build `815331f051781b8b` PASS.
+- Signierte Android-Test-APK v48 geprüft: `app.haushalt.planer.test2`, VersionCode 48, VersionName `0.1.0-newtest.48`, RSA-3072/V2; Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`; APK-SHA-256 `D9D48C3ED1D966F2EE384DA8D6C9712717D3E0F062CB6F67CA58D9BC4CDCD2BF`. Datei `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v48.apk`. Physisches Android-Update bleibt **NOT_RUN**.
+- Render-Deploy `dep-dcqidm3ncjis739efgmg` ist live; `node scripts/verify-live-expo-pwa.cjs` PASS (WASM 200, Service Worker aktiv, synthetische Buchung nach Reload vorhanden, Offline-Start, keine Seitenfehler). GitHub Actions-Lauf `52783802375` ist `failure`; `pwa` und `backend` melden beide `steps: null`/`logs_url: null`. Kein CI-PASS und kein Merge nach `main` behauptet.
+- Safari-WebKit-Browsertests sind keine reale iPhone-Safari-Abnahme. Native iPhone-Kamera/Installations- und Android-Geräteprüfungen bleiben **NOT_RUN**.
+## Arbeitsnachtrag 30.12.2026 – Startseiten-Doppler entfernt, Release v47
+
+- Die Monatsbilanz auf „Start“ enthält nur noch den Aufklappschalter für Berechnung/Prognose. Der zweite Link in derselben Karte wurde entfernt; der Zugang zur Auswertung bleibt im Kategorienmodul und in „Finanzen“ erhalten. Browser-E2E erzwingt genau einen Button in der Startseitenbilanz.
+- Expo-PWA-Build `832b672b758b267e` PASS. Vollständige Browserabläufe Chromium und WebKit PASS: lokal erkannte Belege und Scan-PDF, editierbarer Entwurf, bestätigte Buchung, Kategorien, gemeinsamer Scope ohne private Belegdaten, LohnCheck. OCR 1118 ms Chromium / 840 ms WebKit; keine externen Requests oder Browserfehler. Vollregression **1216/1216 PASS**.
+- Signierte Android-Test-APK v47 geprüft: Paket `app.haushalt.planer.test2`, VersionCode 47, VersionName `0.1.0-newtest.47`, RSA-3072/V2; Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`; APK-SHA-256 `756DA94F73D20B8F582BA8C01A610DF2F9DA0A77449F14183B5EBDA0D270D8F6`. Datei `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v47.apk`. Physischer Update-/Datenerhalt bleibt NOT_RUN.
+- Echte iPhone-Safari bleibt NOT_RUN. Keine Geräteprüfung wird aus WebKit abgeleitet.
+## Arbeitsnachtrag 30.12.2026 – gemeinsame Finanzübersicht
+
+- Die bestehende Start- und Finanzansicht verwenden jetzt dieselbe kompakte Kennzahlenkomponente. Sie trennt erfasste Einnahmen, Ausgaben und deren Differenz; verfügbare Mittel werden nur ausgewiesen, wenn ein Kontostand vorhanden ist. Fälligkeits- und Rücklagenwerte stehen unter einer einklappbaren Detailzeile. Die Startseite zeigt keine zweite abweichende Finanzübersicht mehr.
+- Browser-E2E prüft die Betragsrechnung, aufklappbare Planungsdetails, alle sechs Ziele unter „Mehr“, Startseitenmodule und den synthetischen Belegfluss. Chromium und Playwright WebKit: PASS; OCR jeweils lokal, keine externen Requests oder Browserfehler.
+- Der PWA-Audit umfasst 24 Ansichten bei 320×640 px in Hell- und Dunkelmodus, jeweils 471 Controls. Reports sind die beiden `current-complete-pwa-accessibility-audit-320x640-2026-12-30*.json`. Regression nach Änderungen: **1216/1216 PASS**; iOS-/Android-JavaScript-Exporte und Webexport PASS.
+- Signierte Android-Test-APK v46 geprüft: `app.haushalt.planer.test2`, VersionCode 46, VersionName `0.1.0-newtest.46`, RSA-3072/V2; Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`; APK-SHA-256 `25C1FE899E9AEBDE686AE6B9EFE9976F19F6428C646DCC3DE0C265781F592F64`. Datei `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v46.apk`. Physisches Installations-/Update-Erhalt bleibt NOT_RUN.
+- Live auf Render: Deploy `dep-dcqbsiou01pc73e3jtp0` steht auf `live`. `node scripts/verify-live-expo-pwa.cjs` PASS: SQLite-WASM HTTP 200, Service Worker aktiviert, Monatsbilanz sichtbar, synthetische Buchung nach Reload erhalten, Offline-Start erfolgreich, keine Seitenfehler. `indexedDbDatabases` lieferte im Browser-Audit keine enumerierbaren Datenbanknamen; Persistenz wurde über den Testbuchungsfluss nach Reload nachgewiesen.
+- Echte iPhone-Safari und physisches Android bleiben **NOT_RUN**. GitHub Actions mit fehlenden Runner-Schritten/Logs ist kein PASS und blockiert die reguläre Veröffentlichung nach den geltenden Regeln.
+
+## Arbeitsnachtrag 30.12.2026 – 320×640-Smartphoneprüfung
+
+- **UX/Web:** Die 24 erreichbaren Ansichten wurden zusätzlich auf 320×640 px in Hell- und Dunkelmodus geprüft. Je Modus 469 Controls, 0 Touch-Ziele unter 44×44 px, abgeschnittene Controls, horizontaler Überlauf, unbenannte Elemente, Fokus- oder Browserfehler. Neue Reports: `current-complete-pwa-accessibility-audit-320x640-2026-12-30.json` und `current-complete-pwa-accessibility-audit-320x640-dark-2026-12-30.json`.
+- **Qualität:** Viewportparametrisierung und Regressionstest **3/3 PASS**; vollständige Regression **1216/1216 PASS**. Keine App-Codeänderung in diesem Paket; APK v44 bleibt aktuell. Echtes iPhone-Safari/native Android bleiben **NOT_RUN**.
+
+## Arbeitsnachtrag 30.12.2026 – Touchflächen, PWA und Release v44
+
+- **UX/Web:** Die reale Expo-PWA prüft 24 Ansichten bei 390×844 px in Hell- und Dunkelmodus. Je Ansichtssatz 469 Controls; 0 Ziele unter 44×44 px, 0 abgeschnittene Controls, 0 horizontaler Überlauf, 0 unbenannte Controls, 0 Fokusfehler und 0 Browserfehler. Hell-/Dunkelberichte `current-complete-pwa-accessibility-audit-2026-12-30.json` und `current-complete-pwa-accessibility-audit-dark-2026-12-30.json`.
+- **Code/Qualität:** Gemeinsame Links, Chips, Auswahlfelder, Menügruppen, Kategorie-Aufklapper und Sortierpfeile nutzen größere Touch-Flächen. PWA-Build `d56866b492141a54`; gezielte Auditregression 2/2 und Gesamtregression **1215/1215 PASS**. Chromium und Playwright WebKit bestehen vollständige synthetische OCR-/Beleg-/Buchungs-/Kategorien-/LohnCheck-Flows; null externe Requests/Browserfehler. Keine tatsächliche iPhone-Safari-Abnahme.
+- **Android:** APK v44 für `app.haushalt.planer.test2`, VersionCode 44, `0.1.0-newtest.44`, RSA-3072/V2. Zertifikat `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`; APK-SHA-256 `BD2D2084D183B96ED1A8D7EF5EA6AF341D464E37BCC3A1E88AAB59255B86C337`. Native Installation, TalkBack und Update-Datenerhalt bleiben mangels Gerät **NOT_RUN**.
+- **Abschluss/Plattformgrenzen:** Diff-Check und lokaler Changed-file-Secret-Pattern-Scan (9 Dateien, 0 Treffer) PASS. Commit `3d1cd9a0` wurde normal gepusht; Render-Deploy `dep-dcqagccs728c73a241a0` live, Live-Smoke-Test PASS. GitHub-Läufe `52697028710` und `52697028949` FAIL mit `steps: null`/`logs_url: null`; nicht als bestanden gewertet, deshalb kein Merge. Native Android- und iPhone-Prüfungen bleiben NOT_RUN.
+
+## Arbeitsnachtrag 29.12.2026 – Liveprüfung und Abschluss des Accessibility-Pakets
+
+- Commit `bcc2d2b24d9283436dd2c8e7c6190c066b985b70` ist auf `integration/complete-haushaltsapp-consolidation`; Render-Deploy `dep-dcq0oes9v7es73cujff0` steht auf `live`.
+- Live-Smoke-Test der Render-PWA: HTTP/WASM 200, Service Worker aktiviert, synthetische Buchung nach Reload vorhanden, Offline-Start bestanden, keine Browserfehler. Es wurden keine echten Finanzdaten verwendet.
+- Im Commit sind zusätzlich die zuvor fehlenden `aria-expanded`-Zustände für Startseiten- und Planungsdetails enthalten. Zusammen mit App.js und LohnCheck sind alle 15 Disclosure-Steuerungen statisch abgedeckt; Chromium und Playwright WebKit bestehen die praktischen Zustandsprüfungen.
+- Signierte APK v43 liegt unter `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v43.apk`; SHA-256 `9C56ACEF317E5FEC2F905B51921B0BD851364BBC033F2A530C5ECD1F50EC915E`. Paket/Version/Zertifikat sind im vorherigen Nachtrag dokumentiert. Native Installation und Update-Datenerhalt bleiben **NOT_RUN** (kein angeschlossenes Gerät).
+- GitHub Actions Push-Lauf `52598430040` ist fehlgeschlagen: Jobs `pwa` und `backend` beendeten sich ohne Steps oder abrufbare Logs (`steps: null`, `logs_url: null`). Der lokale Gate-Lauf **1215/1215 PASS** ersetzt diesen nicht; es wurde kein Merge vorgenommen.
+
+## Arbeitsnachtrag 29.12.2026 – vollständige UI-Accessibility und v43
+
+- UX/Web: 24 aktuelle Routen je im Hell- und Dunkelmodus bei 390×844 px geprüft. Je Modus 469 sichtbare Controls; 0 unbenannte, 0 Fokusfehler, 0 Browserfehler. Vollberichte `current-complete-pwa-accessibility-audit-2026-12-29.json` und `current-complete-pwa-accessibility-audit-dark-2026-12-29.json`.
+- 15 Disclosure-Steuerelemente setzen `aria-expanded`; WebKit und Chromium bestehen vollständige synthetische Haushalts-/LohnCheck-E2E einschließlich Bild-/Scan-PDF-OCR, Persistenz, Händler-/Kategorievorschlag. **1215/1215 PASS**, Webexport `79501032e6fd22f8`.
+- APK v43 (VersionCode 43, Paket `app.haushalt.planer.test2`, RSA-3072/V2) signaturverifiziert. SHA-256 `9C56ACEF317E5FEC2F905B51921B0BD851364BBC033F2A530C5ECD1F50EC915E`.
+- Reale Android-/TalkBack-, Update-Datenerhalt- und iPhone-Safari-Abnahme weiterhin **NOT_RUN**.
+
+## Arbeitsnachtrag 29.12.2026 – Expanded-Accessibility und APK v42
+
+- Programm/UX: App- und LohnCheck-Aufklappschalter liefern `aria-expanded`; statischer Browserguard prüft alle 10 Deklarationen. WebKit und Chromium bestehen den vollständigen synthetischen Haushalts-/LohnCheck-Ablauf inklusive Bild-/PDF-OCR und Kategorien; 759/981 ms OCR, null externe Requests/Fehler.
+- Qualität: **1215/1215 PASS**, PWA-Export `573345414b210825` PASS. Android-Testrelease v42 (Paket `app.haushalt.planer.test2`, VersionCode 42, RSA-3072/V2) signaturverifiziert; APK SHA-256 `365E2EE70C503EA875220FCDDC5B9F5B4012AC03E3B3DD8F886E9726F9DD61E9`.
+- Android-Gerät fehlt; reale native Accessibility- und Update-/Datenerhalt-Abnahme bleibt **NOT_RUN**. Browser-WebKit ersetzt keine physische Safari-Prüfung.
+- Push-Commit `80ff45ae` und Render-Deploy `dep-dcq08f6c6qcc73epjfhg`: live; Live-Smoke-Test PASS. GitHub-Läufe `52592359740` und `52592359707` FAIL ohne verfügbare Jobschritte/-logs; kein Merge.
+
+## Arbeitsnachtrag 29.12.2026 – LohnCheck-Zustandsansage und Release v41
+
+- UX/Web: Disclosure-Buttons setzen explizit `aria-expanded` und erhalten einen dynamischen Hinweis. Chromium-Prüfung bei 320×640 px/Dunkelmodus bestätigte geschlossen/geöffnet-Zustand in Gehalt und KV, verzögertes Anzeigen der erweiterten Inhalte sowie keinen horizontalen Überlauf.
+- Code/Regression: **1215/1215 PASS**; Expo dependency check, Webexport `d0a1b238acc4dea4`, OCR-/PDF-/Persistenz-Browserablauf und vollständiges npm audit (0 vulnerabilities) PASS. Lokale Scan-PDF-OCR 1.114 ms; keine externen Requests/Browserfehler. Gitleaks 8.30.1 repo-weit PASS.
+- Android-Artefakt: signierte APK v41 unabhängig auf Paket `app.haushalt.planer.test2`, VersionCode 41, RSA-3072/V2 und bestehendes Zertifikat geprüft. APK SHA-256 `2B0922F77B992F5277EF7A022CFA61D219E542BAF0C47A88E40F00A51BDE081B`.
+- Render-Deployment `dep-dcpvsbjncjis738ivgv0` für `9337d5e6` live; Live-Smoke-Test bestätigt aktiven Service Worker, WASM 200, persistente synthetische Buchung, Offline-Start und null Browserfehler.
+- Playwright WebKit besteht den vollständigen synthetischen Haushalts- und LohnCheck-Ablauf: Buchungspersistenz/Reload, Belegbild, Scan-PDF-OCR, wiederverwendete Händler-/Kategoriesuggestion, hierarchische Kategoriepflege, privates LohnCheck-Archiv und bestätigungspflichtiger Einnahmenentwurf; 773 ms OCR, null externe Requests/Fehler. Reale iPhone-Safari-Abnahme bleibt NOT_RUN.
+- GitHub-Lauf `52587759688` ist FAIL; Job-Schritte fehlen und Logs ergeben `BlobNotFound`. Weiter offen: echte Android/TalkBack- und iPhone/Safari/Kamera-Abnahme sowie APK-Update samt gespeicherten Inhaltsdaten. Nicht ausgeführte oder nicht abrufbare Prüfungen werden nicht als PASS gewertet.
+
+## Arbeitsnachtrag 29.12.2026 – LohnCheck-Navigation kompakt
+
+- Programm-/Strukturprüfung: doppelte Prognoseverwaltung entfernt; häufige Funktionen direkt, seltene KV-Prüfungen einklappbar; 2/2 gezielte Strukturtests und Gesamtregression 1215/1215 PASS.
+- Expo-Abhängigkeiten aktuell; lokaler PWA-Export PASS; repo-weiter Gitleaks-Scan 8.30.1 PASS. Signierte Test-APK v40 (VersionCode 40, Paket `app.haushalt.planer.test2`, RSA-3072/V2) unabhängig verifiziert.
+- Der dokumentierte 100-Bild-PWA-OCR-Lauf besteht: Händler 100/100, Datum 100/100, Betrag 95/100, fünf unsichere Beträge leer und null falsche Vorausfüllungen. Native Kamera-/Safari-Abnahme, Android-TalkBack, APK-Update-Datenerhalt bleiben **NOT_RUN**. Vollständiges npm audit: 0 Schwachstellen. Render-Smoke-Test für c8690cb2 **PASS**. Dies ist keine vollständige Plattform- oder Release-Abnahme.
+- Zusätzliche Threshold- und Belichtungsvarianten auf den fünf bekannten schwierigen Belegen verbesserten die Endbeträge nicht; alle blieben sicher leer. Keine zusätzliche Vorverarbeitung bleibt aktiv. Zwei 5-Fall-Diagnostiken sind unter `docs/ui-screenshots/receipt-ocr-image-diagnostic-*-2026-12-29.json` dokumentiert.
+
+## Arbeitsnachtrag 28.12.2026 – LohnCheck-Vollbackup
+
+## Arbeitsnachtrag 28.12.2026 – Node-22-Gates und Expo-CLI-Audit
+
+- Lokale Gleichwertprüfungen zu den aktiven Workflows mit Node 22.24.0: Gesamt **1211/1211**, Mobile **39/39**, Backend **80/80**, PWA-Suite **167/167**; Expo-Abhängigkeitscheck und iOS/Android/Web-Export PASS.
+- Lockfile setzt transitives Expo-CLI-`node-forge` auf 1.5.0. Frische Installation und `npm audit --audit-level=low`: **0 vulnerabilities**.
+- PR #93 GitHub-Jobs meldeten `failure`, jedoch ohne verfügbare Steps/Logs; Ursache nicht nachweisbar. Kein Check als bestanden gewertet und kein Retry/Schutzregel-Bypass.
+- PWA-Build `d3ec32464b9dec69`; Render-Liveprüfung bezieht sich weiterhin auf vorher gepushten Stand `c6d7d3f7`. Geräte/Safari weiterhin NOT_RUN.
+
+## Arbeitsnachtrag 28.12.2026 – LohnCheck-Vollbackup
+
+- **Navigation:** Die echte LohnCheck-App zeigt fünf Hauptziele (Start, Zeit, Prüfen, Gehalt, Mehr). Planung, KV, Archiv/Fristen und Datenschutz/Backup sind in einer einzigen „Mehr“-Liste gebündelt. Die bestehenden Direktaufrufe der Kernansichten bleiben erhalten.
+- **Vollbackup v2:** Das neue AES-GCM-Backupfile enthält neben dem validierten LohnCheck-Zustand auch verschlüsselte Originale. Es verwendet die bestätigte Backup-Passphrase mit PBKDF2-SHA256/600.000 Iterationen und AES-256-GCM. Alte v1-Textbackups bleiben lesbar.
+- **Wiederherstellung:** Nur in einen leeren LohnCheck-Vault. Originale werden nach Entschlüsselung mit dem lokalen Vault-Schlüssel neu archiviert; Metadaten/Hashes werden neu geprüft. Bis zu 8 MB Gesamtdaten pro Vollbackup. Ein unterbrochener Import kann Originale teilweise archivieren; erneutes Einspielen dedupliziert.
+- **Verifikation:** Gesamtregression **1208/1208 PASS**, davon **20/20 LohnCheck-Integration**. Expo-PWA Build-ID `7785b2ef5c77adcc`. Chromium-E2E **PASS**: neuer LohnCheck-Navigationsablauf, lokales OCR, Dokumentarchiv und bestätigter privater Einnahmenentwurf; synthetische Bon-OCR 1.046 ms, Browserheap 29,4 MB, 0 externe Requests/Fehler. WebKit durchlief den LohnCheck-Abschnitt und scheiterte später im Haushalts-Belegablauf an einer nicht angezeigten wiederverwendeten Händler-/Kategoriesuggestion (**FAIL**). iPhone bleibt **NOT_RUN**.
+- **Offen:** Nativer Backup-Dateidialog und native Wiederherstellung sind **NOT_RUN**; ebenfalls iPhone/Safari, OCR-Qualität auf realen Kassenbons, Bankauszugsabgleich und fachliche Vollständigkeit des KV-Katalogs. APK, Commit, Push, PR und Deployment wurden in diesem Schritt nicht erstellt.
+- **Android-Testartefakt:** APK v34, Paket `app.haushalt.planer.test2`, VersionCode 34, RSA-3072/V2, Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`, SHA-256 `8272370D10277ED3E9CC808AD8FA5F896DCD80B21F9035C503E573FC3B74B5E2`; liegt im Smartphone-Testordner. Native Installation/Update und Datenerhalt **NOT_RUN**.
+
+## Arbeitsnachtrag 28.12.2026 – LohnCheck-Belege und bestätigte Einnahmen
+
+- **Privates Belegarchiv:** Ausgewählte Lohnzettel/TXT, PDFs und Bilder werden nach lokalem Einlesen in einer eigenen Tabelle `lohncheck_private_documents` verschlüsselt abgelegt. Dateiname, Typ, Inhalt und SHA-256-Prüfsumme liegen im AES-GCM-Umschlag; nur ein zufälliger Dokumentverweis und der Besitzer stehen außerhalb davon. Byte-identische Wiederholungen pro Besitzer erzeugen keinen zweiten Eintrag. Dateien bis 8 MB sind zugelassen.
+- **Nutzung:** Das bestehende LohnCheck-Archiv listet Originale und öffnet sie auf ausdrückliche Berührung. Für das Öffnen wird eine temporäre Cachedatei erstellt und nach Rückkehr aus dem Systemdialog entfernt. Beim Tresor-Sperren werden Dateioperationen beendet und der Vault-Schlüssel verworfen.
+- **Einnahmenfluss:** Eine bestätigte Abrechnung kann den festgestellten positiven Netto-Istbetrag als private Einnahme vorbereiten. Die App öffnet die übliche Buchungsmaske; Datum und Konto sind zu prüfen und die normale Schaltfläche muss weiterhin ausdrücklich speichern. Kein automatischer oder gemeinsamer Eintrag.
+- **Verifikation:** LohnCheck gezielt **14/14 PASS**; vollständige lokale Regression **1202/1202 PASS**; Chromium-PWA-Ablauf **PASS** mit lokalem synthetischem Belegimport, verschlüsseltem Originalarchiv, vorausgefülltem privaten Nettoentwurf und Buchung nur nach Bestätigung. Keine externen Requests oder Browserfehler. Expo-Webexport/PWA-Aufbereitung PASS, Build-ID `e660deb194adbe12`; `git diff --check` PASS.
+- **Android-Testartefakt:** signierte APK v33 für `app.haushalt.planer.test2`, Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`; APK-SHA-256 `3BF964881E54FE20C55D031F88E2A215BA48D667B83A328DE12E00DC82148389`, bereitgestellt unter `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v33.apk`. Update über bestehende v32-Installation mit `adb install -r` und App-Start bestanden; Installationszeitpunkt blieb erhalten. Inhaltliche Prüfung vorhandener Finanzdatensätze auf einem echten Smartphone ist **NOT_RUN**.
+- **Offen:** iPhone/Safari und nativer Android-Dateiauswahldialog wurden mit diesem Arbeitspaket nicht praktisch geprüft. Die separate LohnCheck-Textbackup-Funktion schließt archivierte Originaldateien noch nicht ein; vor Gerätewechsel daher nicht als vollständiges Dokumentbackup verwenden. Commit, Push, PR und Live-Deployment sind für diesen Arbeitsstand **NOT_RUN**.
+
+## Aktueller UX-Nachtrag 27.12.2026 – Kurzanleitung
+
+- **Navigation:** Die kompakte Kurzanleitung ist unter Mehr erreichbar und verlinkt direkt in die fünf Hauptbereiche. Menütexte unter Mehr und Planung wurden gekürzt. Die bestehende Navigation und Finanzbereichstrennung bleiben unverändert.
+- **Verifikation:** Gesamtregression 1187/1187 PASS. Expo-Webexport/PWA-Vorbereitung PASS (`7f6108c8cf1b733a`). Chromium-PWA-Ablauf PASS einschließlich Hilfe, LohnCheck-Vault-Neustart, synthetischem Belegbild, Text-/Scan-PDF und hierarchischer Kategoriepflege; null externe Requests und null Browserfehler. Visuelle Abnahme am echten Gerät bleibt offen.
+- **Android:** Signierte APK v26, Paket `app.haushalt.planer.test2`, VersionCode 26, RSA-3072/V2; Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`, APK-SHA-256 `F67619D45AD0A3DD49CA69AEC39F7BFDE02FEECF210F79A20CDB66EC1F711ACC`; Datei `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v26.apk`. Kein angeschlossenes Gerät; Installation und Datenerhalt **NOT_RUN**.
+- **iOS:** Expo-JavaScript-Export **PASS**; kein IPA-/iPhone-Nachweis. **Offen:** Node-22-Gate und vollständiger Secret-Scanner **NOT_RUN**. Daher kein Push/Deployment dieses Pakets. Verwendete Laufzeit Node 24.19.0; gezielter manueller Secret-Pattern-Scan ohne Treffer.
+
+## Arbeitsnachtrag 27.12.2026 – OCR-Bildtest und Konfidenzschutz
+
+- **Bildverarbeitung:** Wenn kein Endbetrag geparst wird, erzeugt die Web-OCR zwei lokale adaptive Schwellenwertvarianten. Ein Wert wird nur übernommen, wenn beide dieselbe Summe mit mindestens 90 % Zeilenkonfidenz liefern und kein vorhandener OCR-Wert widerspricht. `Lid!` wird als konkrete Lidl-OCR-Verwechslung normalisiert.
+- **100 synthetische PNG-Kassenbons:** Echter Expo-PWA-Bildimport, lokales Tesseract-WASM, sechs österreichische Händler und 13 Zustände. Händler **100/100**, Datum **100/100**, Endbetrag **95/100**, falsche Vorausfüllungen **0**, bearbeitbare Entwürfe **100/100**, automatische Buchungen **0**, externe Requests **0**, Browserfehler **0**. Fünf Endbeträge bleiben manuell zu ergänzen. Bericht `docs/ui-screenshots/receipt-ocr-image-benchmark-adaptive-2026-12-27.json`.
+- **Gate:** Vollständige Regression **1187/1187 PASS** und PWA-Webexport PASS unter Node 24.19.0. Node 22 ist lokal nicht installiert; der dokumentierte Node-22-Lauf bleibt **NOT_RUN**. Native Kamera, echte Geräte und iPhone/Safari bleiben ebenfalls **NOT_RUN**.
+
+## Arbeitsnachtrag 26.12.2026 – LohnCheck-Einbettung
+
+- **Einbindung:** Die mobile App öffnet den übernommenen LohnCheck-Bereich aus „Mehr → Lohnprüfung“ und kann zur Haushaltsapp zurückkehren. Lokales Scanner-Modul wird durch Expo autolinking erkannt.
+- **Datenschutzgrenze:** LohnCheck-Inhalt liegt verschlüsselt in einem getrennten lokalen Vault pro `financeOwnerKey`; die bestehende Haushaltsdatenbank bleibt unverschlüsselt und unverändert. Cloud-Snapshot-Allowlist schließt den Vault aus. Kein automatischer Gehaltstransfer in gemeinsame Finanzen.
+- **Qualitätsnachweis:** Vault 4/4 und vollständige Regression 1183/1183 PASS; Expo-Abhängigkeitsprüfung PASS; nativer Android-Debug-APK-Build für alle vier ABI PASS. Chromium-PWA-E2E speichert eine synthetische Schicht im Vault, sperrt und öffnet ihn erneut, liest die Schicht erfolgreich zurück; 0 externe Requests und 0 Browserfehler.
+- **Abnahme offen:** Der Android-Emulator bootete, aber `Pixel Launcher meldete „App antwortet nicht“`; `MainActivity`-Start blieb ohne Antwort. Kein physisches Android-Gerät angeschlossen. Screenshot-/UI-Abnahme fehlt; iOS unter Windows NOT_RUN. APK ist ein lokales Debug-Artefakt; keine Release- oder Produktionsbereitstellung.
 
 ## Arbeitsnachtrag 28.12.2026 – private Lohnzettel-Originale
 
@@ -3052,3 +3216,133 @@ Aufteilungs- und Transferempfehlungen.
 
 - Diff- und Secret-Gates bestanden. Commit `e8b48008a68996585305d7baa214771c12c0acfa` wurde regulär gepusht; PR #73 ist regulär nach `main` gemergt (Merge-Commit `f510049b2a80626130813b9c0648df91ecc7d9ac`), Integration ist per Fast-Forward synchron.
 - Render-Testbereitstellung noch zu verifizieren; der Render-Connector erfordert zunächst die Auswahl des Workspaces „My Workspace“ (`tea-da5cvhgu01pc73eqrbe0`).
+# Aktueller Abgleich 27.12.2026 – OCR-Bildbenchmark und Android v25
+
+- **Phase 1 / Belegerfassung:** 100 unterschiedliche synthetische Belegbilder über den Expo-PWA-Upload und lokale Tesseract-WASM-OCR verarbeitet. Händler 100/100, Datum 100/100, Endbetrag 95/100; falsche Vorschläge 0, unerkannte Beträge 5, editierbare Entwürfe 100/100, automatische Buchungen 0, externe Requests 0, Browserfehler 0. Unsichere Endbeträge bleiben leer. Vollständiger Nachweis: `docs/ui-screenshots/receipt-ocr-image-benchmark-adaptive-2026-12-27.json`. Das ist Chromium/Edge-Bildimport, keine Geräte-/Kamera- oder Safari-Abnahme.
+- **Programmierung und Tests:** Lidl-OCR-Korrektur und konservativer Retry über zwei adaptive lokale Bildvarianten; gleiche erkannte Summe und jeweils mindestens 90 % Zeilenkonfidenz erforderlich. Gesamtregression 1187/1187 PASS, OCR-Tests 16/16 PASS, Expo-Webexport PASS, `git diff --check` PASS, manueller Secret-Pattern-Scan ohne Treffer. Ausgeführt unter Node 24.19.0. Node 22 nicht installiert (**NOT_RUN**); vollständiger Secret-Scanner nicht verfügbar.
+- **Android:** Signierte Test-APK VersionCode 25 erstellt: Paket `app.haushalt.planer.test2`, VersionName `0.1.0-newtest.25`, RSA-3072/V2; Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`; APK-SHA-256 `EF1BAD13BC416C30A4F6DA000797553C8E80B1481C1C20540D570512C05A1067`. Datei `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v25.apk`. ADB meldet keine Geräte; Installation/Update und Datenerhalt **NOT_RUN**.
+- **Veröffentlichung:** Stand ist lokal in `C:\HA21`; Commit, Push, PR, Merge und Render-Deployment dieses Pakets **NOT_RUN**. Echte iPhone/Safari- sowie native Android-Kameraabnahme **NOT_RUN**.
+
+## Zusatznachweis 27.12.2026 – OPFS-Quellkopie für Safari
+
+- Der Web-only Migrationsbaustein liest eine geschlossene Expo-OPFS-Dateihülle, validiert Metadaten/SQLite-Version und importiert Quellbytes mit SHA-256, SQLite-Integritäts- und Fremdschlüsselprüfung atomar in das persistente IndexedDB-Ziel. Exakte Quellbytes werden als Rücksicherung aufbewahrt. Wiederholung derselben Quelle ist idempotent; bestehendes abweichendes Ziel oder nicht bestätigter Quellverschluss wird abgewiesen.
+- Prüfung mit synthetischer OPFS-Hülle und SQLite-Datenbank in Playwright WebKit und Chromium. Dies ist ein Browser-Engine-Test, keine iPhone-Safari-Abnahme und kein Beweis realer OPFS-Exklusivität. Da `sourceClosed` eine Caller-Assertion ist, bleibt Aktivierung im normalen Start gesperrt.
+- Implementierung und synthetischer Nachweis PASS; reale Safari-OPFS-Migration, Appstart mit umgeschaltetem Backend, iPhone-Reload/Offline/Update und native Gerätetests **NOT_RUN**. Kein Benutzerdatenbestand wurde verändert.
+- PR #80 regulär gemergt (`53d6d3b31503f682432d9e119676c115b05bb7ef`); Render-Testdeploy `dep-dcol0aom7kps739jkr10` live, HTTPS 200 und COOP/COEP/CORP bestätigt. Mobile-/Backend-Audit jeweils 0 Findings; betroffene alte CSS-Pakete nicht im aktuellen Mobile-Baum.
+- Signierte Android-Test-APK v27 ist für den synchronisierten App-Stand erstellt und geprüft: Paket `app.haushalt.planer.test2`, VersionCode 27, RSA-3072/V2, Zertifikat `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`, SHA-256 `2E4A6B3E3514C80C4EF8ABB9627E9970ABC03C29C7A9FA9C4CC13F95A2172FD2`; lokaler Smartphone-Testordner. Installation/Update und Datenerhalt auf echtem Android **NOT_RUN**.
+
+## Navigationsnachtrag 28.12.2026 – Finanz- und Planungsbereiche
+
+- **Struktur:** Finanzen enthält Buchungsjournal, Ausgabenanalyse, Konten und Haushalt. Budgets, Fixkosten/Abos, Kredite und Sparziele sind zentral unter Planung gruppiert. Die zentrale Seitentab-Zuordnung und Strukturregression sichern diese Plätze ab; keine zweite Verwaltungsoberfläche wurde angelegt.
+- **Benutzerführung:** Planungsseiten zeigen den gewählten privaten/gemeinsamen Bereich kompakt mit einem Link zum Ändern. Der irreführende zusätzliche Titel „Meine Finanzen“ ist dort entfernt. Die vier Funktionsgruppen bleiben zunächst eingeklappt.
+- **Nachweise:** Gezielte Navigation-/Strukturtests **53/53 PASS**; Gesamtregression **1192/1192 PASS**; Expo-PWA-Export `90c6ebb764eef840` **PASS**. Tatsächliche Expo-PWA-Galerie: 52 Screenshots mit synthetischen Daten, **0** Dialogen und **0** Browserfehlern. Galerie-Manifest: `docs/ui-screenshots/current-complete-product-gallery-2026-12-28.json`; mobile Planung: `docs/ui-screenshots/product-app-complete-2026-12-28-planning-light-390x844.png`.
+- **Android:** Signierte Release-APK v31 erstellt und verifiziert: Paket `app.haushalt.planer.test2`, VersionCode 31, RSA-3072/V2, Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`, APK-SHA-256 `EEAAB91637094DBC0EC8368BCED71C148BAD253631DA1650873F821664972ADE`; Datei `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v31.apk`. Geräteinstallation und Datenerhalt **NOT_RUN**.
+- **Veröffentlichung / Grenzen:** Diese Änderung ist lokal geprüft; Commit, Push, PR, Merge und Render-Deployment dieses Pakets stehen noch aus. Echte iPhone-/Safari-Prüfung, persistente Safari-Datenbankmigration und Android-Update auf einem Gerät bleiben **NOT_RUN**. Android-Build meldete vorhandene CMake-/Gradle-Deprecations, aber keinen Buildfehler.
+
+## UX-Nachtrag 28.12.2026 – Nutzerfeedback und progressive Planung
+
+- **Nutzerfeedback:** Eine qualitative Sichtung öffentlicher YNAB-, Wallet-, Splitwise- und Finanzguru-Seiten fand wiederkehrendes Lob für schnelle Erfassung, verständliche verfügbare Mittel, nützliche Erklärungen und einfaches Teilen. Wiederkehrende Kritik betraf zusätzliche Schritte, überladene bzw. häufig veränderte Navigation, schwer anpassbare Kategorien und Vertrauen in Synchronisierung/Salden. Das Material ist anekdotisch und nicht repräsentativ; Quellen und Grenzen stehen in `docs/USER-RESEARCH-UX-2026-12-28.md`.
+- **Umsetzung:** Die echte Planungsseite beginnt mit „Monatsplanung“ und einer verfügbaren Kennzahl. Seltenere Werkzeuge sind hinter einer beschrifteten, zugänglichen Aufklappaktion verborgen. Keine neue Verwaltungsoberfläche und keine Datenlogik wurden eingeführt.
+- **Prüfung:** `node scripts/mobile-ui-structure.test.cjs` **46/46 PASS**; `node scripts/run-full-regression.cjs` **1192/1192 PASS**; `npm.cmd --prefix mobile run pwa:build` **PASS**, Export-ID `c07f41fd18f2f5f0`. Produktgalerie **53 Aufnahmen, 0 Dialoge, 0 Browserfehler**; Manifest `docs/ui-screenshots/current-complete-product-gallery-2026-12-28.json`. Mobile 390×844 zeigt die kompakte und die geöffnete Planung. Das sind Browsernachweise, keine native iPhone-/Android-Abnahme.
+- **Android:** Signierte Release-Test-APK v32: `app.haushalt.planer.test2`, VersionCode 32, VersionName `0.1.0-newtest.32`, Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`. APK `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v32.apk`, SHA-256 `D88E278975A7695F1C645D732FCD168E4C17D65899F334EAB8084B301D71090A`. Der Release-Build war erfolgreich; Installation/Upgrade und Datenerhalt auf einem physischen Android-Gerät **NOT_RUN**.
+- **Offene Nachweise:** Echte iPhone-/Safari-Ausführung, reale Android-Geräteprüfung und erneuter Live-Render-Smoketest für diesen Änderungssatz sind vorerst **NOT_RUN**. Diese UX-Änderung schließt die bekannten Safari-OPFS-/Migrationsgrenzen nicht.
+
+## Android-Praxisnachtrag 28.12.2026 – APK v32, Buchung, OCR und Updatepfad
+
+- **Gerät:** Android-35-Emulator `HaushaltsappCryptoApi35Fresh2`, API 35, Pixel-6-Profil. Zu Testbeginn war `app.haushalt.planer.test2` nicht installiert. Nur synthetische Testinhalte verwendet.
+- **Buchung:** Auf dem echten nativen Expo-Screen eine private Ausgabe mit € 12,34, synthetischem Geschäft „SynthetischerMarkt“ und Hauptkategorie „Lebensmittel“ gespeichert. Bestätigungsdialog erschien. Anschließend stand der Eintrag mit Datum, Betrag und Kategorie im privaten Buchungsjournal: **PASS**.
+- **Update/Datenhalt:** Erstinstallation VersionCode 32; `firstInstallTime` 16:15:12. Danach APK v31 mit gleicher Signatur und ADB-Downgrade-Option installiert. `firstInstallTime` blieb gleich und der synthetische Eintrag war in v31 sichtbar. Anschließend v32 regulär darüber installiert; `firstInstallTime` blieb gleich und der Eintrag war in v32 weiterhin sichtbar: **PASS** für diesen Emulatorlauf. Das ist kein Test mit einem früheren echten Benutzerdatenbestand oder physischem Smartphone.
+- **Native OCR-Bildimport:** Synthetisches Receipt-PNG über den Android-Systembildwähler ausgewählt. Lokale ML-Kit-Erkennung übernahm Betrag € 12,34 und Datum 28.12.2026 in den bearbeitbaren Entwurf. Die App zeigte „Bitte die Angaben prüfen; es wurde noch nichts gebucht.“: **PASS** für Betrag/Datum und Bestätigungsschutz. Händlererkennung und Kategorie-/Unterkategorievorschlag wurden bei diesem Beleg nicht nachgewiesen; Fotoaufnahme/Kamera wurde nicht getestet. Der OCR-Entwurf wurde nicht gespeichert.
+- **Screenshots:** `docs/ui-screenshots/product-app-android-v32-ocr-draft-api35-1080x2400.png` und `docs/ui-screenshots/product-app-android-v32-journal-api35-1080x2400.png`; synthetische Daten, Emulatorhellmodus.
+- **Offen:** Physisches Android, echte Kamera, Android-Offline/Neustart nach OCR und echtes iPhone/Safari bleiben **NOT_RUN**. Der Android-Emulatorlauf ist kein physischer Gerätebeweis.
+
+## Produktnachtrag 28.12.2026 – LohnCheck und Haushaltseinnahmen
+
+- **Ist-Analyse:** LohnCheck hält Monatsdaten in einem AES-GCM-verschlüsselten lokalen Tresor. Der Quellimport liest Dokumenttext/OCR zur Prüfung, archiviert die Originaldatei aber aktuell nicht dauerhaft im Vault. Bestätigte LohnCheck-Monate erzeugen noch keine Haushaltseinnahme. Das allgemeine Haushalts-Belegarchiv ist ein separater lokaler Speicher.
+- **Fachliche Grenze:** Der lokale KV-Katalog enthält ausgewählte Metall-KV-Referenzen mit offenem Quellen-/Fachabnahmestatus, keine allgemeine österreichische Anspruchsprüfung. Die Steuerreferenz 2026/2027 ist kein vollständiger Brutto-Netto-Rechner.
+- **Nächster Umsetzungsvorschlag:** Dokumente lokal prüfen; Original-Lohnzettel und Detaildaten im verschlüsselten privaten Tresor archivieren; bestätigtes Netto danach optional als private Einnahme in die normale Buchungsmaske vorbereiten. Kontoauszug ohne Bankverbindung lokal vergleichen und Treffer vor Duplikatvermeidung bestätigen. Kein automatischer Import oder gemeinsames Teilen.
+- **Spezifikation:** `docs/LOHNCHECK-EINNAHMEN-UND-BELEGFLUSS-2026-12-28.md` enthält Datenfluss, Speichergrenzen, fachliche Prüfregeln, Navigation und Abnahmekriterien. Dies ist eine Anforderungsspezifikation, keine implementierte Funktion und kein Testnachweis.
+
+## Aktueller Arbeitsnachtrag 28.12.2026 – WebKit-Händlerfluss
+
+- Programmierung: Händlerauflösung beim bestätigten Speichern ergänzt; kontogebundene Belege speichern bestätigte Händler-/Kategorieempfehlungen transaktional und owner-/scope-getrennt.
+- Regression: **1211/1211 PASS**. Browserpraxis: synthetischer Ablauf in Playwright WebKit und Chromium **PASS** für persistente Buchung, Bild-/PDF-OCR, wiederholte Händlerkategorie, Kategorienhierarchie, LohnCheck-Vollbackup und bestätigungspflichtigen Nettoentwurf.
+- Expo-PWA-Build `de7633229e29f1af`.
+- Android-Gerät nicht verbunden; native Installations-/Upgrade-/Datenerhalt und iOS-Geräteprüfung **NOT_RUN**. Echte Safari-Bestandsmigration **NOT_RUN**.
+- KV-Quellenprüfung: Metallgewerbe-Arbeiter:innen 2027 mit WKO-Tabelle abgeglichen; übrige Angestellten-/Branchen-KVs und fachliche Abnahme offen.
+- Veröffentlichung bleibt aus: lokaler Secret-Scanner fehlt; kein Push/PR/Deploy ausgeführt.
+- Signierte Android-APK v35 erstellt; Paket `app.haushalt.planer.test2`, VersionCode 35, Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`, APK-SHA-256 `A6CF1667B1424B60F34C0FA92935629639DECC9442A9F70E2C858FD7DF4BECAB`. Geräteinstallation und Update-/Datenerhalt bleiben NOT_RUN.
+
+- **Secret-Scan-Korrektur:** Gitleaks v8.30.1 verifiziert und staged Diff 0 Leaks. Kein Push oder PR, bevor der Branchabstand zum Integrationsziel geklärt und die reguläre Mergebasis hergestellt ist.
+
+## Arbeitsnachtrag 28.12.2026 – Android-LohnCheck OCR
+
+- Android-LohnCheck Contract 3 erlaubt ab Android 15 lokale Bilddateien sowie Text-/Scan-PDFs. ML Kit Text Recognition ist als gebündelte Bibliothek im Android-Modul eingebunden; Scan-PDF-Seiten werden im bestehenden isolierten Prozess auf höchstens 2600 px gerendert, Bilder auf höchstens 3000 px / 40 MP begrenzt. Es gibt keinen Netzwerk- oder Dateischreibpfad im Scanner.
+- Importvertragstests: **6/6 PASS**; Gesamtregression unter Node 22: **1212/1212 PASS**; `:app:compileDebugKotlin` PASS; geschützter Release-Build PASS.
+- APK v36: `app.haushalt.planer.test2`, VersionCode 36 / `0.1.0-newtest.36`, RSA-3072/V2, Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`, APK-SHA-256 `C236053E6AFA0FF46C2198108E7744257C9E12F52038E2065423513BBCABE55B`; `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v36.apk`.
+- Expo-PWA neu gebaut: `0237557d4aaa0d55`. Android-Debug- und Release-Kompilierung sind PASS; echte Android-Dateiauswahl, On-device ML Kit OCR und iPhone-Prüfung bleiben **NOT_RUN** mangels verbundenem Gerät. Keine neue Render-Liveprüfung in diesem Arbeitspaket.
+
+## Arbeitsnachtrag 29.12.2026 – OCR-Ressourcensicherheit und APK v37
+
+- Android-Bild-OCR schließt jetzt den übergebenen Read-only-Dateideskriptor auch bei Decoderfehlern zuverlässig. Nach der lokalen ML-Kit-Erkennung wird die Dateigröße erneut verglichen; Änderungen am Quelldokument schlagen fehlgeschlossen fehl.
+- `:app:compileDebugKotlin` **PASS**; LohnCheck-Importtests **6/6 PASS**; Gesamtregression **1212/1212 PASS**.
+- Geschützte Android-Test-APK v37 gebaut und unabhängig verifiziert: Paket `app.haushalt.planer.test2`, VersionCode 37, Version `0.1.0-newtest.37`, RSA-3072, Signatur v2, Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`. APK-SHA-256 `B1703AFC2799921660C9A3CEE9ECE275EA0EA66DB23835200FDC5AE3FDC771F7`; Ablage `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v37.apk`.
+- Expo-PWA neu exportiert: Build-ID `225defa9e3af0eda`, SQLite-WASM im Webbundle enthalten. Kein neuer Live-Deploy in diesem Arbeitspaket.
+- Echte Android-Kamera-/Dateiauswahl und OCR-Laufzeit, APK-Update samt Datenerhalt, iPhone/Safari und nativer gerätebezogener OCR bleiben **NOT_RUN**; kein Gerät angeschlossen.
+
+## Arbeitsnachtrag 29.12.2026 – Live- und OCR-Vertragsprüfung
+
+- Render-Testdienst `srv-dccmt3vlot8c73df00kg`: Deployment `dep-dcptuei9lscs73eusl9g` für Commit `2bc0ff5a` steht auf **live**. `node scripts/verify-live-expo-pwa.cjs` besteht: crossOriginIsolated, aktiver Service Worker, SQLite-WASM HTTP 200 (641254 Byte), synthetische Buchung nach Reload und Offline-Start erhalten, keine Browserfehler.
+- Scanner-Vertragstest ergänzt: falsche Dokumentmethode, Seitenzuordnung, unsicherer Text und überhöhte Seitenzahl werden abgelehnt. Zieltests **7/7 PASS**, Gesamtregression **1213/1213 PASS**.
+- PR #93 für `2bc0ff5a`: vier GitHub-Actions-Jobs `backend`, `pwa`, `unit`, `expo-bundle` stehen auf `failure`; Diagnostik hat keine Logs/Annotationen. Ein gezielter Logdetailabruf lieferte HTTP 502. Lokale Gates sind bestanden; verbindliche Remote-Prüfungen werden nicht umgangen und der Merge bleibt offen.
+- `emulator-5554` ist nicht verbunden; native Foto-/Scan-OCR und Installations-/Datenerhalt bleiben **NOT_RUN**. iPhone/Safari-Gerätetest ebenfalls **NOT_RUN**. APK v37 ist der aktuelle signierte Testbuild; der reine Testcode-Nachtrag ändert keine Android-Binärdatei.
+
+## Arbeitsnachtrag 29.12.2026 – EXIF-Ausrichtung für Android-Belegbilder
+
+- Android-Bild-OCR liest nun die lokale EXIF-Orientierung und richtet gedrehte oder gespiegelte Fotos vor ML Kit aus. Fehlerhafte/fehlende EXIF-Daten verwenden die normale Orientierung. Die Verarbeitung bleibt im isolierten Prozess und vollständig lokal.
+- `:app:compileDebugKotlin` **PASS**; Gesamtregression **1213/1213 PASS**.
+- Signierte Test-APK v38 unabhängig verifiziert: Paket `app.haushalt.planer.test2`, VersionCode 38 / `0.1.0-newtest.38`, RSA-3072/V2; Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`. APK-SHA-256 `C2FCB7EECDC7395B5DC54E959CA76EAD0CD2A72B05ED3164B1F99651FC7F4324`; Datei `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v38.apk`.
+- Die Orientierungskorrektur ist kompiliert, aber ohne Android-Gerät nicht bildbasiert praktisch bestätigt (**NOT_RUN**). Das ist kein OCR-Genauigkeitsnachweis.
+
+## Arbeitsnachtrag 29.12.2026 – sichtbarer LohnCheck-Importstatus
+
+- Beim Öffnen des privaten LohnCheck-Tresors werden jetzt verständliche, für Android-Live-Regionen markierte Schritte angezeigt: Tresor öffnen, Dokument lokal lesen/OCR ausführen und Original verschlüsselt archivieren. Der Buchungs-/Prüfentwurf bleibt weiterhin bestätigungspflichtig.
+- Gesamtregression **1213/1213 PASS** unter lokal vorhandenem Node **24.19.0**. Der dokumentierte Node-22-Lauf ist in dieser Umgebung **NOT_RUN**, da Node 22 nicht installiert ist. Android-Debug-Kompilierung **PASS**.
+- Expo-PWA neu exportiert: Build-ID `437c84b0680ee7fa`; SQLite-WASM enthalten.
+- Signierte APK v39 unabhängig geprüft: Paket `app.haushalt.planer.test2`, VersionCode 39 / `0.1.0-newtest.39`, RSA-3072/V2; Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`. APK-SHA-256 `21FE11D57DB737A29909B4F94CF4D5C6D91F3CA3DC201CE7D7BED35861D48296`; Datei `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v39.apk`.
+- Echte Android-Geräte-/Screenreaderprüfung, Foto-OCR und Update-Datenerhalt bleiben mangels Gerät **NOT_RUN**. Der PWA-Export wurde gebaut; Render-Liveprüfung für diesen noch lokalen Stand **NOT_RUN**.
+# Aktueller Nachtrag 30.12.2026 – Abhängigkeiten und lokale Plattformartefakte
+
+## Nachtrag 30.12.2026 – vollständiger WebKit-App-E2E
+
+- Synthetischer Expo-PWA-Ablauf in WebKit, IndexedDB-Testadapter: Belegbild, Text-/Scan-PDF, editierbarer Buchungsentwurf, Händler-Kategorievorschlag, Kategoriehierarchie, Scope-Persistenz und Disclosure-Steuerelemente **PASS**.
+- OCR 937 ms, externe Requests 0, Browserfehler 0. Das ist kein physischer Safari-/iOS-Nachweis; iPhone bleibt **NOT_RUN**.
+
+- Moderate npm-Prüfung: **0 vulnerabilities** nach kompatiblen Overrides (`minimatch` 11.0.31, `ua-parser-js` 1.0.42). Expo SDK-Abhängigkeitsprüfung PASS.
+- iOS- und Android-JavaScript-Export PASS; Expo-Web-/PWA-Export PASS (`d56866b492141a54`); vollständige Regression **1216/1216 PASS**.
+- Chromium- und WebKit-OCR-/Buchungs-/LohnCheck-E2E PASS (zuletzt 1038 ms / 752 ms), keine externen Requests oder Browserfehler. Der automatisierte Ablauf wartet vor der Kategorieauswahl auf den Abschluss der OCR-Händleraktualisierung.
+- „Mehr“-Navigation praktisch in Chromium und WebKit geprüft: alle sechs Ziele öffnen; Startseitenmodul aus-/einschalten und Rückkehrnavigation bestehen. OCR im letzten Lauf 1038/752 ms, null externe Requests/Browserfehler.
+- APK v45 wurde erfolgreich signiert und anhand von Paket, VersionCode, RSA-3072-Zertifikat und SHA-256 verifiziert. Physischer Android-Update-/Datenerhalt-Test und echte iPhone-Safari-Abnahme **NOT_RUN**.
+- Push-Commit `0d57a709` und Render-Deploy `dep-dcqb44uc6qcc73f8vca0` live; Live-Smoke-Test für COI, WASM, Service Worker, lokale Persistenz und Offline-Start PASS. GitHub-Lauf `52702929749` mit fehlenden Job-Steps/Logs bleibt failure; kein Merge daraus abgeleitet.
+
+## Nachtrag 30.12.2026 – persistente Safari-Migration
+
+- Ein bereits migrierter IndexedDB-Snapshot trägt das Übergabe-SHA-256 über normale Schreibvorgänge weiter. App-Neustart überspringt OPFS nur, wenn der aktuelle Datenbank-Snapshot und das exakte Quellbackup beide erfolgreich verifiziert sind.
+- Unit **2/2 PASS**, Gesamtregression **1223/1223 PASS**, synthetischer Adapterlauf in WebKit und Chromium PASS. Expo-PWA-Build `6ee790b4dcba42f4` PASS.
+- Commit `649d4cd6` auf Integrationsbranch, Render-Deploy `dep-dcqkmbff3r2c73ckr6d0` live; Live-Smoke PASS für WASM, Service Worker, synthetische Persistenz/Reload und Offline-Start. Reale iPhone-Safari-Ausführung **NOT_RUN**; Browserautomation ist kein physischer Safari-Nachweis.
+
+## Nachtrag 30.12.2026 – lokaler LohnCheck-Bankdokumentimport
+
+- Web-LohnCheck: PDF-Textauslesung sowie lokale Bild-/Scan-PDF-OCR implementiert. Erlaubte Eingaben PDF/JPG/PNG, begrenzte Dateigröße/Seitenanzahl, editierbarer Entwurf und expliziter Vergleich; keine automatische Buchung und keine externen OCR-Requests.
+- Scanner-Vertragstests **8/8 PASS**, Gesamtregression **1229/1229 PASS**. Chromium und WebKit synthetische End-to-End-Szenarien **PASS**; native iOS-/Android-Scannerpfade wurden dadurch nicht abgenommen.
+- Expo PWA-Export samt lokalem OCR-Chunk, Android-JS-Export und iOS-JS-Export **PASS**. Signierte APK v55 unabhängig geprüft; Paket `app.haushalt.planer.test2`, VersionCode 55, RSA-3072/V2, APK-SHA-256 `17A2AD6E1A3E61C0B0DD6B140F089E62F971C83BEB35E5ECDF2C3987E4971FB9`.
+- Commit `0c94d576b1a6ec8fa836c1cd3d816557d6272cc7` gepusht; Render-Deploy `dep-dcqmv8s9v7es73e1ck10` **live**. Live-Smoke: crossOriginIsolated, WASM, Service Worker, synthetische persistente Buchung, Offline-Start **PASS**; Browserfehler 0.
+- Physisches iPhone/Safari, Android-Dateiauswahl/Kamera und Update-Datenerhalt **NOT_RUN**. Keine reale Dokumentenerkennungsquote erhoben; synthetische Belege erlauben keine Aussage zur Genauigkeit echter Bankunterlagen.
+
+## Nachtrag 31.12.2026 – CSV-Kontoauszüge und produktionsnaher Archivblocker
+
+- CSV-Parser für Semikolon/Tabulator sowie Buchungsdatum, Buchungstext, Betrag und Haben/Soll implementiert; uneindeutige Daten werden nicht geraten. CSV bis 400 KB wird lokal in den privaten LohnCheck-Import geführt. Keine automatische Buchung.
+- Dokument-ID-Kollisionen im privaten Archiv werden begrenzt wiederholt; gezielter Kollisions-/Archivtest **PASS**. Gesamtregression **1234/1234 PASS**. Expo PWA-Paketierung **PASS**, iOS-/Android-JS-Exporte **PASS**.
+- WebKit IndexedDB-Testadapter: drei CSV-Importe, verschlüsseltes Archiv, keine externen Requests oder Browserfehler **PASS**. Chromium Expo-SQLite-WASM: CSV-Auswertung sichtbar, verschlüsseltes Originalarchiv meldet `OperationError` bei dem Kontoauszugsablauf (**BLOCKED**). Dieser Adapterunterschied ist nicht als produktive SQLite-Abnahme zu werten.
+- APK v56 signiert und unabhängig verifiziert: `app.haushalt.planer.test2`, VersionCode 56, RSA-3072/V2, Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`; APK-SHA-256 `9B67C9C3CDC0E3856A0A5BED0153A71AF2A37B39F3B27AC8CF3964692E8E11B7`.
+- Wegen des noch offenen Chromium-/Expo-SQLite-Archivpfads bleibt dieses Änderungspaket lokal. Push, PR und Render-Deploy **NOT_RUN**. Echte iPhone-Safari- und physische Android-Tests/Datenerhalt **NOT_RUN**.

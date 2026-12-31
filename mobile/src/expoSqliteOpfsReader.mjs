@@ -39,15 +39,18 @@ function parseHeader(bytes, name) {
 }
 
 /**
- * Read one explicitly quiesced Expo SQLite OPFS database without changing the source.
+ * Read one Expo SQLite OPFS database while the caller holds read locks on every
+ * source file without changing the source.
  * This intentionally rejects active rollback/WAL sidecars; callers must never
  * migrate a main file while SQLite recovery data could still contain commits.
- * sourceClosed is a caller assertion, not an OS-level OPFS lock.
+ * sourceLockHeld is true only after a dedicated worker acquired exclusive sync
+ * access handles for every file in the Expo SQLite directory. The caller only
+ * reads through those handles and performs no OPFS write operation.
  */
-export async function readExpoSqliteOpfsDatabase(directoryHandle, databasePath, { sourceClosed = false } = {}) {
+export async function readExpoSqliteOpfsDatabase(directoryHandle, databasePath, { sourceLockHeld = false } = {}) {
   if (!directoryHandle || typeof directoryHandle.values !== 'function') throw new TypeError('An Expo SQLite OPFS directory handle is required');
   if (typeof databasePath !== 'string' || !databasePath) throw new TypeError('A database path is required');
-  if (sourceClosed !== true) throw new Error('Refusing to read Expo SQLite OPFS while the source database may be open');
+  if (sourceLockHeld !== true) throw new Error('Refusing to read Expo SQLite OPFS without read locks on the source files');
   const matches = [];
   for await (const handle of directoryHandle.values()) {
     if (handle.kind !== 'file' || typeof handle.getFile !== 'function') continue;

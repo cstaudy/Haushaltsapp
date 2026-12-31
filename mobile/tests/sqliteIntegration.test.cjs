@@ -10,6 +10,8 @@ const money=fs.readFileSync(path.join(__dirname,'../src/moneyRules.js'),'utf8');
 const moneyUrl='data:text/javascript;base64,'+Buffer.from(money).toString('base64');
 const modulePreferences=fs.readFileSync(path.join(__dirname,'../src/modulePreferences.mjs'),'utf8');
 const modulePreferencesUrl='data:text/javascript;base64,'+Buffer.from(modulePreferences).toString('base64');
+const merchantNameMatch=fs.readFileSync(path.join(__dirname,'../src/merchantNameMatch.mjs'),'utf8');
+const merchantNameMatchUrl='data:text/javascript;base64,'+Buffer.from(merchantNameMatch).toString('base64');
 let databaseSource=fs.readFileSync(path.join(__dirname,'../src/database.js'),'utf8');
 const fakeSQLite={openDatabaseAsync:async()=>adapter};
 const adapter={
@@ -23,6 +25,7 @@ const adapter={
 const sqlite=new DatabaseSync(':memory:');
 databaseSource=databaseSource.replace("import {checkedBalanceChange} from './moneyRules';",'import {checkedBalanceChange} from '+JSON.stringify(moneyUrl)+';');
 databaseSource=databaseSource.replace("import {mergeLegacyModuleRows,modulePreferenceScope,normalizeModuleUserKey} from './modulePreferences.mjs';",'import {mergeLegacyModuleRows,modulePreferenceScope,normalizeModuleUserKey} from '+JSON.stringify(modulePreferencesUrl)+';');
+databaseSource=databaseSource.replace("import {resolveMerchantNameMatch} from './merchantNameMatch.mjs';",'import {resolveMerchantNameMatch} from '+JSON.stringify(merchantNameMatchUrl)+';');
 databaseSource=databaseSource.replace("import * as SQLite from 'expo-sqlite';",'const SQLite=globalThis.__testSQLite;');
 assert.ok(databaseSource.includes('globalThis.__testSQLite'),'Expo SQLite import replacement failed');
 globalThis.__testSQLite=fakeSQLite;
@@ -37,6 +40,7 @@ test('SQLite: posting validation, rollback, journal void and account guard',asyn
  const date=new Date().toISOString().slice(0,10);
  const suggestedCategory=await db.addCategory('Test-Haendler-Vorschlag');
  const merchant=await adapter.runAsync('INSERT INTO merchants(name,country) VALUES(?,?)','Synthetikmarkt','AT');
+ assert.equal((await db.findExistingMerchantByName('Synthetik-Markt','AT')).id,merchant.lastInsertRowId,'OCR punctuation variants should reuse the unique local merchant');
  const suggestionEntry=await db.saveExpense({householdId,merchantId:merchant.lastInsertRowId,amountCents:1234,date,description:'Synthetischer Vorschlagstest',allocations:[{categoryId:suggestedCategory.lastInsertRowId,amountCents:1234}],financeScope:'private',ownerUserKey:'user-a'});
  assert.equal((await db.getMerchantCategorySuggestion(householdId,merchant.lastInsertRowId,'private','user-a')).category_id,suggestedCategory.lastInsertRowId);
  assert.equal(await db.getMerchantCategorySuggestion(householdId,merchant.lastInsertRowId,'private','user-b'),null,'private merchant suggestions must not cross user boundaries');
@@ -155,6 +159,16 @@ test('SQLite: posting validation, rollback, journal void and account guard',asyn
   assert.equal((await db.listBookingJournal(householdId,100,'private','user-a')).some(row=>row.id===sharedReceiptEntry),false);
   assert.equal((await db.listLocalDocuments(householdId,'shared','user-b')).some(row=>row.entry_id===sharedReceiptEntry),true);
   assert.equal((await db.listLocalDocuments(householdId,'private','user-b')).some(row=>row.entry_id===sharedReceiptEntry),false);
+  const sharedReceiptReport=await db.getPeriodReport(householdId,'custom',idempotencyDate,idempotencyDate,'shared','user-b');
+  assert.equal(Number(sharedReceiptReport.diagnostics.expense_count),1,'finance diagnostics count only expenses in the selected shared scope');
+  assert.equal(Number(sharedReceiptReport.diagnostics.fully_allocated_count),1,'finance diagnostics detect a complete category allocation');
+  assert.equal(Number(sharedReceiptReport.diagnostics.receipt_linked_count),1,'finance diagnostics find the linked receipt in the same scope');
+  assert.equal(Number(sharedReceiptReport.diagnostics.unlinked_receipt_count),0);
+  const privateReceiptReport=await db.getPeriodReport(householdId,'custom',idempotencyDate,idempotencyDate,'private','user-b');
+  const privateUserBReceiptCount=Number(privateReceiptReport.diagnostics.receipt_linked_count);
+  await db.saveExpenseWithReceipt({householdId,amountCents:1600,date:idempotencyDate,description:'Privater Beleg nur für Nutzer A',allocations:[{categoryId,amountCents:1600}],financeScope:'private',ownerUserKey:'user-a',receipt:{name:'synthetic-user-a-private.png',mimeType:'image/png',relativePath:'synthetic_user_a_private.png',sha256:'c'.repeat(64)},operationKey:'sqlite_private_user_a_receipt_01'});
+  const privateReportAfterOtherOwnerWrite=await db.getPeriodReport(householdId,'custom',idempotencyDate,idempotencyDate,'private','user-b');
+  assert.equal(Number(privateReportAfterOtherOwnerWrite.diagnostics.receipt_linked_count),privateUserBReceiptCount,'another private owner’s receipt must not enter this user’s diagnostics');
   await assert.rejects(db.saveExpenseWithReceipt({...receiptPayload,operationKey:'sqlite_receipt_bad_hash',receipt:{...receiptPayload.receipt,sha256:'bad'}}),/Belegintegrität/);
   await assert.rejects(db.saveExpenseWithReceipt({...receiptPayload,operationKey:'sqlite_receipt_bad_category',allocations:[{categoryId:999999,amountCents:1300}]}),/Kategorie nicht gefunden/);
   const expenseCountBeforeInvalid=(await adapter.getFirstAsync("SELECT COUNT(*) count FROM entries WHERE kind='expense'")).count;
@@ -224,6 +238,13 @@ test('SQLite: posting validation, rollback, journal void and account guard',asyn
   const scopedAccount=await db.addFinancialAccount(householdId,'Privates Nutzerkonto',25000,date,'Testbank','private','user-a');
   assert.equal((await db.listFinancialAccounts(householdId,'private','user-a')).some(row=>row.id===scopedAccount.lastInsertRowId),true);
   assert.equal((await db.listFinancialAccounts(householdId,'private','user-b')).some(row=>row.id===scopedAccount.lastInsertRowId),false);
+  const linkedExpenseCategory=await db.addCategory('Test-Kontobuchungskategorie');
+  const linkedExpense=await db.saveAccountLinkedBooking({householdId,accountId:scopedAccount.lastInsertRowId,kind:'expense',amountCents:1250,date,merchantId:merchant.lastInsertRowId,categoryId:linkedExpenseCategory.lastInsertRowId,financeScope:'private',ownerUserKey:'user-a'});
+  assert.ok(linkedExpense>0);
+  assert.equal((await db.getMerchantCategorySuggestion(householdId,merchant.lastInsertRowId,'private','user-a')).category_id,linkedExpenseCategory.lastInsertRowId,'confirmed account-linked expense should teach the same scoped merchant suggestion');
+  assert.equal(await db.getMerchantCategorySuggestion(householdId,merchant.lastInsertRowId,'private','user-b'),null,'account-linked private suggestion must not cross users');
+  assert.equal(await db.getMerchantCategorySuggestion(householdId,merchant.lastInsertRowId,'shared','user-a'),null,'account-linked private suggestion must not cross finance scopes');
+  await db.voidAccountLinkedBooking(householdId,linkedExpense,'private','user-a');
   await db.updateFinancialAccount(householdId,scopedAccount.lastInsertRowId,'Privates Nutzerkonto neu',26000,date,'Testbank','private','user-a');
   await assert.rejects(db.updateFinancialAccount(householdId,scopedAccount.lastInsertRowId,'Fremder Versuch',27000,date,'Testbank','private','user-b'),/Konto nicht gefunden/);
   await assert.rejects(db.saveAccountLinkedBooking({householdId,accountId:scopedAccount.lastInsertRowId,kind:'income',amountCents:100,date,categoryId,financeScope:'private',ownerUserKey:'user-b'}),/Konto nicht gefunden/);
