@@ -92,7 +92,10 @@ function patchAndroidBuildGradle(appGradle) {
   // Keep debug signing only for non-release Gradle invocations.
   appGradle = appGradle.replace(
     /(\r?\n        release \{\r?\n            if \(releaseTaskRequested\) \{\r?\n                signingConfig signingConfigs\.testRelease\r?\n            \} else \{\r?\n                signingConfig signingConfigs\.debug\r?\n            \}\r?\n)([\s\S]*?)(\r?\n            signingConfig signingConfigs\.debug\r?\n)/,
-    '$1$2',
+    // Keep a line break when removing the template assignment. Without it,
+    // the preceding template comment can swallow the following shrinkResources
+    // declaration and Gradle errors may print the signingConfig object.
+    '$1$2\n',
   );
 
   return appGradle;

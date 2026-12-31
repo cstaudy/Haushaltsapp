@@ -75,6 +75,8 @@ android {
         release {
             // Expo template fallback must not override the protected signer.
             signingConfig signingConfigs.debug
+            def enableShrinkResources = false
+            shrinkResources enableShrinkResources
         }
     }
 }
@@ -85,6 +87,7 @@ android {
   assert.match(patched, /versionCode configuredVersionCode/);
   assert.match(patched, /versionName configuredVersionName/);
   assert.match(patched, /applicationId configuredApplicationId/);
+  assert.match(patched, /Expo template fallback must not override the protected signer\.\s+def enableShrinkResources = false\s+shrinkResources enableShrinkResources/);
   assert.match(patched, /signingConfig signingConfigs\.testRelease/);
   assert.match(patched, /if \(releaseTaskRequested\) \{\s*signingConfig signingConfigs\.testRelease\s*\} else \{\s*signingConfig signingConfigs\.debug/);
   assert.equal((patched.match(/signingConfig signingConfigs\.debug/g) ?? []).length, 1, 'release must keep only the non-release debug fallback');
