@@ -7,7 +7,8 @@
 - APK v57: Paket `app.haushalt.planer.test2`, VersionCode 57, `0.1.0-newtest.57`, RSA-3072/V2, Zertifikat `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`; SHA-256 `9D0463621E91652D8D595527EB47F1096A4BE841C39AB7C65B3194730777B756`; Ablage `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v57.apk`.
 - npm-Audit fand zwei hohe Befunde in Expo-/React-Native-CLI-Transitivabhängigkeiten. `npm audit fix` aktualisierte nur innerhalb bestehender SemVer-Bereiche: `js-yaml` 4.3.2 → 4.3.3 sowie `ws` 7.5.14 → 7.5.16 und 6.2.7 → 6.2.9. Danach **0 vulnerabilities**, Expo-Abhängigkeitsprüfung **PASS**, Regression erneut **1236/1236 PASS**.
 - Gitleaks v8.30.1 aus offiziellem Release, SHA-256 verifiziert; staged Secret-Scan **0 Leaks**, Diff-Check **PASS**.
-- Geräteinstallation/Update samt Datenerhalt, Safari auf iPhone, Live-Renderprüfung und Veröffentlichung dieses Arbeitsstands sind **NOT_RUN**. Noch kein Push/Deploy. Native Releasebuild enthält bekannte CMake-/Gradle-Deprecations.
+- Commit `abc68c3f` (mit `0a9bff80`) ist auf den Integrationsbranch gepusht. Der öffentliche Live-Smoke der bestehenden Render-PWA besteht mit synthetischer Buchung, Reload und Offline-Start. Der live referenzierte App-Bundle-Dateiname weicht vom lokalen Bundle ab, deshalb ist der neue Commit **nicht als bereitgestellt verifiziert**. Render-Deploystatus steht mangels bestätigtem Workspace noch aus.
+- Für den Commit wurden keine GitHub-Actions-Läufe/Statuschecks gefunden. Die Branch-Protection-/Ruleset-API ist der verbundenen Integration mit HTTP 403 nicht zugänglich; PR #93 bleibt offen, kein Mergeversuch. Android-Installation/Update samt Datenerhalt und iPhone-Safari bleiben **NOT_RUN**. Der Releasebuild enthält bekannte CMake-/Gradle-Deprecations.
 
 ## Übergabeergänzung 30.12.2026 – lokale PWA-OCR für LohnCheck und APK v55
 
