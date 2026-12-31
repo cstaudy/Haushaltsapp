@@ -59,15 +59,21 @@ export async function createPrivateDocumentVault({db,ownerKey,key,cryptoProvider
    const digest=hex(digestBytes);wipe(digestBytes);
    const existing=await db.getAllAsync('SELECT document_id,sealed FROM lohncheck_private_documents WHERE owner_user_key=?',ownerKey);
    for(const row of existing){const item=await decodeRow(row);const duplicate=item.digest===digest;wipe(item.bytes);if(duplicate)return item.id}
-   const random=await cryptoProvider.random(16);if(!(random instanceof Uint8Array)||random.length!==16)throw Error('Zufallsquelle nicht verfügbar.');
-   const documentId=hex(random);wipe(random);
-   const clear=pack({format:FORMAT,ownerKey,documentId,name,mimeType,size:bytes.length,digest},bytes);
-   let sealed;
-   try{sealed=await cryptoProvider.encrypt(key,clear)}finally{wipe(clear)}
-   if(!(sealed instanceof Uint8Array)||sealed.length<28)throw Error('Verschlüsselung fehlgeschlagen.');
-   const result=await db.runAsync('INSERT INTO lohncheck_private_documents(owner_user_key,document_id,sealed) VALUES(?,?,?)',ownerKey,documentId,sealed);
-   if(result?.changes!==1)throw Error('Lohnzettel konnte nicht sicher archiviert werden.');
-   return documentId;
+   for(let attempt=0;attempt<4;attempt++){
+    const random=await cryptoProvider.random(16);if(!(random instanceof Uint8Array)||random.length!==16)throw Error('Zufallsquelle nicht verfügbar.');
+    const documentId=hex(random);wipe(random);
+    const clear=pack({format:FORMAT,ownerKey,documentId,name,mimeType,size:bytes.length,digest},bytes);
+    let sealed;
+    try{sealed=await cryptoProvider.encrypt(key,clear)}finally{wipe(clear)}
+    if(!(sealed instanceof Uint8Array)||sealed.length<28)throw Error('Verschlüsselung fehlgeschlagen.');
+    const result=await db.runAsync('INSERT INTO lohncheck_private_documents(owner_user_key,document_id,sealed) VALUES(?,?,?)',ownerKey,documentId,sealed);
+    if(result?.changes===1)return documentId;
+    const collision=await db.getFirstAsync('SELECT document_id,sealed FROM lohncheck_private_documents WHERE owner_user_key=? AND document_id=?',ownerKey,documentId);
+    if(!collision)throw Error('Lohnzettel konnte nicht sicher archiviert werden.');
+    const existingDocument=await decodeRow(collision);
+    try{if(existingDocument.digest===digest)return documentId}finally{wipe(existingDocument.bytes)}
+   }
+   throw Error('Sichere Dokument-ID konnte nicht erzeugt werden.');
   })},
   list(){return run(async()=>{
    assertOpen();const rows=await db.getAllAsync('SELECT document_id,sealed FROM lohncheck_private_documents WHERE owner_user_key=? ORDER BY document_id',ownerKey);

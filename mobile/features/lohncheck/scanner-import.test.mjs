@@ -37,7 +37,7 @@ test('rejects source size changes and refuses inactive archive reads',async()=>{
 test('Android contract 3 enables local image and scanned-PDF OCR only on supported builds',async()=>{
  const mode=scannerMode('android',35,{androidPdfContract:3,extractPage(){}});
  assert.equal(mode,'android-pdf-ocr');
- assert.deepEqual(payrollPickerTypes(mode),['text/plain','application/pdf','image/jpeg','image/png','image/heic']);
+ assert.deepEqual(payrollPickerTypes(mode),['text/plain','text/csv','application/pdf','image/jpeg','image/png','image/heic']);
  const io={pick:async()=>({canceled:false,assets:[{name:'synthetic-scan.pdf',uri:'content://provider/document/1',size:4}]}),open:()=>({size:async()=>4})};
  const selected=await selectPayrollSource(io,mode);
  const result=await readPayrollSource(selected,io,{mode,extractPage:async(_uri,kind)=>({text:'Netto: 1.234,56',page:1,pageCount:1,method:kind==='pdf'?'pdf-ocr':'image-ocr'})});
@@ -47,8 +47,8 @@ test('Android contract 3 enables local image and scanned-PDF OCR only on support
  assert.equal(scannerMode('android',34,{androidPdfContract:3,extractPage(){}}),false);
 });
 
-test('browser-local mode enables only local TXT, PDF, JPG and PNG imports',async()=>{
- assert.deepEqual(payrollPickerTypes('browser-local'),['text/plain','application/pdf','image/jpeg','image/png']);
+test('browser-local mode enables local TXT/CSV, PDF, JPG and PNG imports',async()=>{
+ assert.deepEqual(payrollPickerTypes('browser-local'),['text/plain','text/csv','application/pdf','image/jpeg','image/png']);
  const file={size:4,arrayBuffer:async()=>new Uint8Array([1,2,3,4]).buffer};
  const uri='blob:http://127.0.0.1:8081/123e4567-e89b-42d3-a456-426614174000';
  const selected=await selectPayrollSource({pick:async()=>({canceled:false,assets:[{name:'synthetic-bank.pdf',mimeType:'application/pdf',uri,size:4,file}]})},'browser-local');
@@ -58,6 +58,14 @@ test('browser-local mode enables only local TXT, PDF, JPG and PNG imports',async
  assert.equal(result.method,'pdf-text');
  assert.equal(result.text,'15.12.2026 Gehalt 1.500,00 EUR');
  await assert.rejects(selectPayrollSource({pick:async()=>({canceled:false,assets:[{name:'statement.heic',uri,size:4,file}]})},'browser-local'),/nicht unterstützt/);
+});
+
+test('selects a bounded local CSV as text for private bank-statement review',async()=>{
+ const uri='blob:http://127.0.0.1:8081/123e4567-e89b-42d3-a456-426614174000';
+ const file={size:42,arrayBuffer:async()=>new Uint8Array(42).buffer};
+ const selected=await selectPayrollSource({pick:async()=>({canceled:false,assets:[{name:'synthetic-bank.csv',mimeType:'text/csv',uri,size:42,file}]})},'browser-local');
+ assert.equal(selected.kind,'text');assert.equal(selected.mimeType,'text/csv');assert.equal(selected.file,file);
+ await assert.rejects(selectPayrollSource({pick:async()=>({canceled:false,assets:[{name:'large.csv',uri,size:400001}]})},'browser-local'),/400 KB/);
 });
 
 test('rejects OCR responses with a mismatched document method, page or unsafe text',()=>{

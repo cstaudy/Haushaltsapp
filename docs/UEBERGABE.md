@@ -2331,3 +2331,10 @@ APK v10 bleibt durch die `Restricted`-PowerShell-Ausführungsrichtlinie blockier
 - Gesamtregression **1229/1229 PASS**, lokale Scanner-Tests **8/8 PASS**, Chromium-/WebKit-Szenarien **PASS**, externe Requests **0**. iOS-/Android-JS-Exports und PWA-Export **PASS**.
 - APK v55 ist signiert und geprüft; Paket `app.haushalt.planer.test2`, VersionCode 55, SHA-256 `17A2AD6E1A3E61C0B0DD6B140F089E62F971C83BEB35E5ECDF2C3987E4971FB9`, abgelegt im Smartphone-Testordner.
 - Physisches iPhone/Safari, physisches Android, reale Dokumentenerkennungsquote und Update-Datenerhalt bleiben **NOT_RUN**. Die APK ist kein iPhone-Paket; iPhone-Nutzung erfolgt über die installierbare HTTPS-PWA.
+
+## Arbeitsnachtrag 31.12.2026 – CSV-Auszüge und offene SQLite-Prüfung
+
+- LohnCheck kann lokale UTF-8-CSV-Auszüge (Semikolon/Tabulator, maximal 400 KB) mit expliziten Bankspalten lesen und in den bestehenden bestätigungspflichtigen Vergleich geben. Keine Bankverbindung, keine automatische Buchung. Parser- und Tresortests bestehen; Gesamtregression **1234/1234 PASS**.
+- WebKit-Test mit IndexedDB-Testadapter: drei aufeinanderfolgende CSV-Originale verschlüsselt archiviert **PASS**. Chromium mit Expo-SQLite-WASM meldet bei der verschlüsselten Archivierung `OperationError`; dieser produktionsnahe Pfad bleibt **BLOCKED**. Das Änderungspaket ist deshalb lokal gespeichert, aber nicht gepusht oder deployed.
+- APK v56 liegt unter `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v56.apk`; SHA-256 `9B67C9C3CDC0E3856A0A5BED0153A71AF2A37B39F3B27AC8CF3964692E8E11B7`. Paket/Version/Signatur unabhängig geprüft.
+- Nächster Arbeitsschritt: Chromium-Expo-SQLite-Lesepfad des verschlüsselten Dokumentarchivs isoliert prüfen, ohne Testdatenbank zu löschen. Erst bei bestandenem produktionsnahem Import-/Archivtest weiter pushen/deployen.

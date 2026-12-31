@@ -4,8 +4,9 @@ import {openIntegratedLohnCheckStoreCore} from './integrated-store-core.mjs';
 import {createLocalCloudSnapshotAdapter} from '../../src/cloudBackupLocalAdapter.mjs';
 import {makeFullBackup,readBackupPackage} from './lib/backup.mjs';
 
+let randomCounter = 0;
 const fakeCrypto = {
-  async random(length) { return new Uint8Array(length).fill(17); },
+  async random(length) { return new Uint8Array(length).fill(++randomCounter); },
   async digest(bytes) { const result = new Uint8Array(32); for (let i=0;i<bytes.length;i++) result[i%32]=(result[i%32]+bytes[i])&255; return result; },
   async derive(password, salt) {
     const key = new Uint8Array(32);
@@ -88,10 +89,12 @@ test('archives original documents only as owner-bound ciphertext and restores af
   const first = await openIntegratedLohnCheckStoreCore(db, 'user-a', 'correct horse battery', fakeCrypto);
   const id = await first.archiveDocument({name: 'Abrechnung-Maerz.txt', mimeType: 'text/plain', bytes});
   assert.equal(await first.archiveDocument({name: 'Kopie.txt', mimeType: 'text/plain', bytes: bytes.slice()}), id);
+  const csvBytes = new TextEncoder().encode('Buchungsdatum;Buchungstext;Betrag\n15.12.2026;Gehalt;1.234,56');
+  const csvId = await first.archiveDocument({name: 'synthetic-bank.csv', mimeType: 'text/csv', bytes: csvBytes});
   const listed = await first.listDocuments();
-  assert.equal(listed.length, 1, 'same source bytes must not create a duplicate');
-  assert.equal(listed[0].name, 'Abrechnung-Maerz.txt');
-  assert.equal(listed[0].size, bytes.length);
+  assert.equal(listed.length, 2, 'same source bytes must not create a duplicate');
+  assert.ok(listed.some(item => item.name === 'Abrechnung-Maerz.txt' && item.size === bytes.length));
+  assert.ok(listed.some(item => item.name === 'synthetic-bank.csv' && item.size === csvBytes.length));
   const raw = db.documents.get(`user-a:${id}`).sealed;
   assert.equal(new TextDecoder().decode(raw).includes('Abrechnung-Maerz.txt'), false);
   assert.equal(new TextDecoder().decode(raw).includes('Netto'), false);
@@ -100,7 +103,24 @@ test('archives original documents only as owner-bound ciphertext and restores af
   const restored = await reopened.readDocument(id);
   assert.deepEqual(restored.bytes, bytes);
   assert.equal(restored.name, 'Abrechnung-Maerz.txt');
+  const restoredCsv = await reopened.readDocument(csvId);
+  assert.deepEqual(restoredCsv.bytes, csvBytes);
+  assert.equal(restoredCsv.mimeType, 'text/csv');
   await reopened.close();
+});
+
+test('retries a colliding random document id without dropping the new document', async () => {
+  const db = makeDb();
+  const values = [1, 2, 2, 3];
+  let call = 0;
+  const collisionCrypto = { ...fakeCrypto, async random(length) { return new Uint8Array(length).fill(values[call++] ?? 4); } };
+  const store = await openIntegratedLohnCheckStoreCore(db, 'user-collision', 'correct horse battery', collisionCrypto);
+  const first = await store.archiveDocument({name:'first.txt',mimeType:'text/plain',bytes:new Uint8Array([1,2,3])});
+  const second = await store.archiveDocument({name:'second.csv',mimeType:'text/csv',bytes:new Uint8Array([4,5,6])});
+  assert.notEqual(first, second);
+  assert.equal((await store.listDocuments()).length, 2);
+  assert.equal(call, 4, 'the second document should retry once after the deliberate ID collision');
+  await store.close();
 });
 
 test('full backup restores state and private originals into an empty owner vault', async () => {

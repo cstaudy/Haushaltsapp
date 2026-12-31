@@ -47,10 +47,101 @@ function inspectLine(raw, line) {
   return { transaction: Object.freeze({ line, date, month: date.slice(0, 7), description, amountCents: Math.abs(amountCents), direction, signExplicit: explicitSign }) };
 }
 
+function parseCsvRow(raw, separator) {
+  const cells = [];
+  let value = '';
+  let quoted = false;
+  for (let index = 0; index < raw.length; index += 1) {
+    const char = raw[index];
+    if (quoted) {
+      if (char === '"' && raw[index + 1] === '"') { value += '"'; index += 1; }
+      else if (char === '"') quoted = false;
+      else value += char;
+    } else if (char === '"' && value === '') quoted = true;
+    else if (char === separator) { cells.push(value.trim()); value = ''; }
+    else value += char;
+  }
+  if (quoted) throw new Error('CSV enthält ein nicht geschlossenes Anführungszeichen.');
+  cells.push(value.trim());
+  return cells;
+}
+
+const normalizedHeader = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('de-AT').replace(/[^a-z0-9]+/g, ' ').trim();
+const headerIs = (value, names) => names.includes(normalizedHeader(value));
+
+function parseCsv(text) {
+  const lines = text.split(/\r\n|\n|\r/).filter(line => line.trim());
+  if (lines.length < 2) throw new Error('CSV benötigt eine Kopfzeile und mindestens eine Buchungszeile.');
+  const separator = lines[0].includes(';') ? ';' : lines[0].includes('\t') ? '\t' : null;
+  if (!separator) throw new Error('CSV-Trennzeichen nicht eindeutig. Unterstützt werden Semikolon und Tabulator.');
+  const header = parseCsvRow(lines[0], separator);
+  if (header.length > 30 || new Set(header.map(normalizedHeader)).size !== header.length) throw new Error('CSV-Kopfzeile ist zu groß oder enthält doppelte Spalten.');
+  const dateIndex = header.findIndex(cell => headerIs(cell, ['buchungsdatum', 'buchungstag', 'valutadatum', 'wertstellung', 'datum', 'date', 'booking date']));
+  const descriptionIndex = header.findIndex(cell => headerIs(cell, ['buchungstext', 'buchung', 'verwendungszweck', 'beschreibung', 'description', 'name', 'auftraggeber empfaenger']));
+  const amountIndexes = header.map((cell, index) => ({ index, name: normalizedHeader(cell) }))
+    .filter(cell => ['betrag', 'umsatz', 'amount', 'betrag eur', 'amount eur'].includes(cell.name));
+  const creditIndex = header.findIndex(cell => headerIs(cell, ['haben', 'gutschrift', 'credit', 'eingang']));
+  const debitIndex = header.findIndex(cell => headerIs(cell, ['soll', 'belastung', 'debit', 'ausgang']));
+  const singleAmount = amountIndexes.length === 1 && creditIndex < 0 && debitIndex < 0;
+  const splitAmounts = amountIndexes.length === 0 && (creditIndex >= 0 || debitIndex >= 0);
+  if (dateIndex < 0 || descriptionIndex < 0 || !(singleAmount || splitAmounts) || (creditIndex >= 0 && creditIndex === debitIndex)) {
+    throw new Error('CSV-Spalten nicht eindeutig. Benötigt werden Datum, Buchungstext und Betrag oder getrennte Haben-/Soll-Spalten.');
+  }
+  const transactions = [];
+  const issues = [];
+  let ignored = 0;
+  lines.slice(1).forEach((raw, offset) => {
+    const line = offset + 2;
+    let cells;
+    try { cells = parseCsvRow(raw, separator); }
+    catch (error) { issues.push(Object.freeze({ line, reason: error.message })); return; }
+    if (cells.length !== header.length) { issues.push(Object.freeze({ line, reason: 'Spaltenanzahl stimmt nicht mit der Kopfzeile überein' })); return; }
+    const date = parseDate(cells[dateIndex]);
+    const description = cells[descriptionIndex].replace(/\s+/g, ' ').trim();
+    if (!date) { issues.push(Object.freeze({ line, reason: 'Ungültiges Buchungsdatum' })); return; }
+    if (!description || description.length > 240) { issues.push(Object.freeze({ line, reason: 'Buchungstext fehlt oder ist zu lang' })); return; }
+    let rawAmount;
+    let direction = 'unknown';
+    if (singleAmount) {
+      rawAmount = cells[amountIndexes[0].index];
+      const signed = /^[+-]/.test(rawAmount.trim());
+      if (signed) direction = rawAmount.trim().startsWith('-') ? 'expense' : 'income';
+      else {
+        const income = INCOME_WORDS.test(description);
+        const expense = EXPENSE_WORDS.test(description);
+        if (income !== expense) direction = income ? 'income' : 'expense';
+      }
+    } else {
+      const credit = creditIndex < 0 ? '' : cells[creditIndex];
+      const debit = debitIndex < 0 ? '' : cells[debitIndex];
+      if (credit && debit) { issues.push(Object.freeze({ line, reason: 'Haben- und Soll-Betrag gleichzeitig befüllt' })); return; }
+      if (!credit && !debit) { ignored += 1; return; }
+      rawAmount = credit || debit;
+      direction = credit ? 'income' : 'expense';
+    }
+    const amountCents = parseAmount(rawAmount);
+    if (!amountCents) { issues.push(Object.freeze({ line, reason: 'Betrag ungültig oder null' })); return; }
+    transactions.push(Object.freeze({ line, date, month: date.slice(0, 7), description, amountCents: Math.abs(amountCents), direction, signExplicit: /^[+-]/.test(rawAmount.trim()) }));
+  });
+  return { transactions, issues, ignored };
+}
+
 export function parseBankStatementText(text) {
   if (typeof text !== 'string' || text.length > MAX_TEXT || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(text)) throw new Error('Bankbelegtext ungültig oder zu groß.');
   const lines = text.split(/\r\n|\n|\r/);
   if (lines.length > MAX_LINES) throw new Error(`Der Bankbeleg enthält mehr als ${MAX_LINES} Zeilen.`);
+  const header = lines.find(line => line.trim());
+  if (header && (header.includes(';') || header.includes('\t')) && /(?:buchungsdatum|buchungstag|valutadatum|wertstellung|datum|date)/i.test(header)) {
+    const csv = parseCsv(text);
+    const seen = new Set();
+    const transactions = csv.transactions.map(transaction => {
+      const key = `${transaction.date}|${transaction.direction}|${transaction.amountCents}|${transaction.description.toLocaleLowerCase('de-AT')}`;
+      const possibleDuplicate = seen.has(key);
+      seen.add(key);
+      return Object.freeze({ ...transaction, possibleDuplicate });
+    });
+    return Object.freeze({ transactions: Object.freeze(transactions), issues: Object.freeze(csv.issues), ignored: csv.ignored, possibleDuplicateCount: transactions.filter(item => item.possibleDuplicate).length });
+  }
   const transactions = [];
   const issues = [];
   let ignored = 0;

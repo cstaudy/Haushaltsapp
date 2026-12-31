@@ -1,4 +1,4 @@
-import {selectDocument,readSelectedDocument,DOCUMENT_CHAR_LIMIT,validDocumentUri} from './document-files.mjs';
+import {selectDocument,readSelectedDocument,DOCUMENT_BYTE_LIMIT,DOCUMENT_CHAR_LIMIT,validDocumentUri} from './document-files.mjs';
 export const SCAN_BYTE_LIMIT=8_000_000;
 export const PDF_PAGE_LIMIT=10;
 const kindFor=name=>typeof name==='string'&&/\.pdf$/i.test(name)?'pdf':typeof name==='string'&&/\.(jpe?g|png|heic)$/i.test(name)?'image':null;
@@ -12,7 +12,7 @@ export function scannerMode(platform,version,module){
  return false;
 }
 export function payrollPickerTypes(mode){
- return mode==='browser-local'?['text/plain','application/pdf','image/jpeg','image/png']:mode===true||mode==='android-pdf-ocr'?['text/plain','application/pdf','image/jpeg','image/png','image/heic']:mode==='android-pdf'?['text/plain','application/pdf']:'text/plain';
+ return mode==='browser-local'?['text/plain','text/csv','application/pdf','image/jpeg','image/png']:mode===true||mode==='android-pdf-ocr'?['text/plain','text/csv','application/pdf','image/jpeg','image/png','image/heic']:mode==='android-pdf'?['text/plain','text/csv','application/pdf']:'text/plain';
 }
 export function requestedPdfPage(value){
  if(typeof value!=='string')throw Error('Ungültige Seitennummer.');
@@ -30,6 +30,11 @@ export async function selectPayrollSource(io,scannerAvailable=false){
  if(result?.canceled!==false||!Array.isArray(result.assets)||result.assets.length!==1)throw Error('Genau ein Dokument auswählen.');
  const asset=result.assets[0]??{};
  if(typeof asset.name==='string'&&/\.txt$/i.test(asset.name))return Object.freeze({...await selectDocument({pick:async()=>result}),name:asset.name,mimeType:'text/plain',file:asset.file,kind:'text'});
+ if(typeof asset.name==='string'&&/\.csv$/i.test(asset.name)){
+  if(!validDocumentUri(asset.uri))throw Error('Keine lokale CSV-Dateireferenz verfügbar.');
+  if(asset.size!==undefined&&(!Number.isSafeInteger(asset.size)||asset.size<1||asset.size>DOCUMENT_BYTE_LIMIT))throw Error('CSV-Datei ungültig oder größer als 400 KB.');
+  return Object.freeze({uri:asset.uri,name:asset.name,mimeType:'text/csv',file:asset.file,kind:'text',size:asset.size});
+ }
  const kind=kindFor(asset.name);
  const browserSupported=scannerAvailable==='browser-local'&&(kind==='pdf'||kind==='image'&&/\.(?:jpe?g|png)$/i.test(asset.name));
  if(!kind||!(scannerAvailable===true&&validUri(asset.uri)||browserSupported&&validUri(asset.uri)||scannerAvailable==='android-pdf'&&kind==='pdf'&&validAndroidUri(asset.uri)||scannerAvailable==='android-pdf-ocr'&&validAndroidUri(asset.uri)))throw Error('Dateityp oder Dateireferenz nicht unterstützt.');

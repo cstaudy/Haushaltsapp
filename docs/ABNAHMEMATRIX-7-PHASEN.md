@@ -3323,3 +3323,11 @@ Aufteilungs- und Transferempfehlungen.
 - Expo PWA-Export samt lokalem OCR-Chunk, Android-JS-Export und iOS-JS-Export **PASS**. Signierte APK v55 unabhängig geprüft; Paket `app.haushalt.planer.test2`, VersionCode 55, RSA-3072/V2, APK-SHA-256 `17A2AD6E1A3E61C0B0DD6B140F089E62F971C83BEB35E5ECDF2C3987E4971FB9`.
 - Commit `0c94d576b1a6ec8fa836c1cd3d816557d6272cc7` gepusht; Render-Deploy `dep-dcqmv8s9v7es73e1ck10` **live**. Live-Smoke: crossOriginIsolated, WASM, Service Worker, synthetische persistente Buchung, Offline-Start **PASS**; Browserfehler 0.
 - Physisches iPhone/Safari, Android-Dateiauswahl/Kamera und Update-Datenerhalt **NOT_RUN**. Keine reale Dokumentenerkennungsquote erhoben; synthetische Belege erlauben keine Aussage zur Genauigkeit echter Bankunterlagen.
+
+## Nachtrag 31.12.2026 – CSV-Kontoauszüge und produktionsnaher Archivblocker
+
+- CSV-Parser für Semikolon/Tabulator sowie Buchungsdatum, Buchungstext, Betrag und Haben/Soll implementiert; uneindeutige Daten werden nicht geraten. CSV bis 400 KB wird lokal in den privaten LohnCheck-Import geführt. Keine automatische Buchung.
+- Dokument-ID-Kollisionen im privaten Archiv werden begrenzt wiederholt; gezielter Kollisions-/Archivtest **PASS**. Gesamtregression **1234/1234 PASS**. Expo PWA-Paketierung **PASS**, iOS-/Android-JS-Exporte **PASS**.
+- WebKit IndexedDB-Testadapter: drei CSV-Importe, verschlüsseltes Archiv, keine externen Requests oder Browserfehler **PASS**. Chromium Expo-SQLite-WASM: CSV-Auswertung sichtbar, verschlüsseltes Originalarchiv meldet `OperationError` bei dem Kontoauszugsablauf (**BLOCKED**). Dieser Adapterunterschied ist nicht als produktive SQLite-Abnahme zu werten.
+- APK v56 signiert und unabhängig verifiziert: `app.haushalt.planer.test2`, VersionCode 56, RSA-3072/V2, Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`; APK-SHA-256 `9B67C9C3CDC0E3856A0A5BED0153A71AF2A37B39F3B27AC8CF3964692E8E11B7`.
+- Wegen des noch offenen Chromium-/Expo-SQLite-Archivpfads bleibt dieses Änderungspaket lokal. Push, PR und Render-Deploy **NOT_RUN**. Echte iPhone-Safari- und physische Android-Tests/Datenerhalt **NOT_RUN**.

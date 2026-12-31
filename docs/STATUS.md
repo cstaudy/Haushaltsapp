@@ -1512,3 +1512,12 @@ Stand: v0.4-Entwicklungsbasis in GitHub (16.11.2026)
 - Gesamtregression **1229/1229 PASS**, Zieltests **8/8 PASS**, PWA-Export und iOS-/Android-JavaScript-Exports **PASS**, Gitleaks und `git diff --check` **PASS**.
 - Signierte Android-Test-APK v55: Paket `app.haushalt.planer.test2`, VersionCode 55, RSA-3072/V2; Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`; APK-SHA-256 `17A2AD6E1A3E61C0B0DD6B140F089E62F971C83BEB35E5ECDF2C3987E4971FB9`; [haushaltsapp-test-v55.apk](C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v55.apk).
 - Echte iPhone-Safari- und physische Android-Installation/Update-/Datenerhaltstests bleiben **NOT_RUN**. Die synthetische OCR-Prüfung ist kein Genauigkeitswert für echte Bankdokumente.
+
+## Arbeitsnachtrag 31.12.2026 – CSV-Kontoauszug und Tresor-Retry
+
+- LohnCheck nimmt lokal semikolon- oder tabulatorgetrennte CSV-Kontoauszüge bis 400 KB an. Erkannte Header umfassen Buchungsdatum/Buchungstag/Valutadatum/Wertstellung und Betrag oder Haben/Soll. Uneindeutige Zeilen werden als Hinweise ausgegeben; es wird nichts automatisch gebucht.
+- Zufällige Dokument-ID-Kollisionen im privaten Tresor werden jetzt bis zu viermal sicher erneut versucht; Unit-Test deckt die Kollision ab. Gesamtregression **1234/1234 PASS**.
+- WebKit-End-to-End mit IndexedDB-Testadapter: drei CSV-Importe hintereinander, verschlüsselte Originale und keine Buchung **PASS**; externe Requests 0, Browserfehler 0. Das ist kein Nachweis für das produktive Expo-SQLite-WASM-Backend.
+- Chromium mit Expo-SQLite-WASM: CSV-Parsing gelingt, aber der verschlüsselte Originalimport endet bei wiederholter Archivierung mit `OperationError` (**BLOCKED**). Chromium mit IndexedDB-Testadapter besteht denselben Ablauf. Ursache im Expo-SQLite-WASM-/AES-Archivpfad noch offen; daher kein Push oder Render-Deploy dieses Änderungspakets.
+- Expo-Webexport/PWA-Paketprüfung und iOS-/Android-JS-Exporte **PASS**. Signierte Android-APK v56 unabhängig geprüft: Paket `app.haushalt.planer.test2`, VersionCode 56, RSA-3072/V2, Zertifikat `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`, SHA-256 `9B67C9C3CDC0E3856A0A5BED0153A71AF2A37B39F3B27AC8CF3964692E8E11B7`; Datei `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v56.apk`.
+- iPhone-Safari, physische Android-Installation/Update und Datenerhalt bleiben **NOT_RUN**. APK-Build-Warnungen zu CMake/Gradle-Deprecations bleiben offen.

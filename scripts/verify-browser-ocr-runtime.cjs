@@ -202,7 +202,7 @@ async function inspectSyntheticWebKitPreferences(page, SQL) {
   const browser = await browserType.launch({ headless: true });
   try {
     const page = await browser.newPage();
-    const sqliteTestBackend = browserName === 'WebKit' && process.argv[3] !== 'expo-sqlite-probe' ? 'indexeddb-test-adapter' : 'expo-sqlite';
+    const sqliteTestBackend = (browserName === 'WebKit' && process.argv[3] !== 'expo-sqlite-probe') || process.argv[4] === 'indexeddb-test-adapter' ? 'indexeddb-test-adapter' : 'expo-sqlite';
     if (sqliteTestBackend === 'indexeddb-test-adapter') await page.addInitScript(() => { window.__HAUSHALTSAPP_SQLITE_BACKEND_TEST__ = 'indexeddb'; });
     const errors = [];
     const transientBlobRequests = [];
@@ -306,6 +306,42 @@ async function inspectSyntheticWebKitPreferences(page, SQL) {
     catch (error) {
       const state = await page.evaluate(() => ({ body: document.body.innerText.slice(0, 1800), buttons: [...document.querySelectorAll('button,[role="tab"]')].map(button => button.innerText || button.getAttribute('aria-label')).filter(Boolean) }));
       throw new Error(`Synthetic private account missing after reload: ${JSON.stringify(state)}`);
+    }
+    if (process.argv[3] === 'bank-csv-only') {
+      await page.getByRole('tab', { name: 'Mehr' }).click();
+      await page.getByRole('button', { name: 'Organisation' }).click();
+      await page.getByRole('button', { name: 'LohnCheck' }).click();
+      await page.getByText('Dein lokaler Tresor', { exact: true }).waitFor({ timeout: 10000 });
+      const chooser = page.waitForEvent('filechooser');
+      await page.getByRole('button', { name: 'Bankbeleg / Kontoauszug prüfen' }).click();
+      await (await chooser).setFiles({ name: 'synthetic-bank-statement.csv', mimeType: 'text/csv', buffer: Buffer.from('Buchungsdatum;Buchungstext;Betrag\r\n15.12.2026;"Gehalt; Beispiel GmbH";+1.500,00 EUR\r\n', 'utf8') });
+      await page.getByText(/Bankbeleg ausgewählt/).waitFor({ timeout: 10000 });
+      await enterLohnPassphrase(page, 'browser-synthetic-lohncheck-passphrase');
+      await page.getByText('Bankzahlung prüfen · privat', { exact: true }).waitFor({ timeout: 15000 });
+      const importStatus = await page.locator('body').innerText();
+      assert.match(importStatus, /Original verschlüsselt im privaten LohnCheck-Archiv gespeichert/);
+      await page.getByRole('button', { name: 'Bankumsätze lokal erkennen' }).click();
+      const review = await page.locator('body').innerText();
+      assert.match(review, /1 Zeilen erkannt · 0 unklar/);
+      assert.match(review, /Gehalt; Beispiel GmbH/);
+      assert.match(review, /Nichts wird gebucht/);
+      assert.equal(errors.length, 0, JSON.stringify(errors));
+      assert.deepEqual(externalRequests, []);
+      for (const [index, amount] of [[2, '1.610,00'], [3, '1.720,00']]) {
+        await page.getByRole('button', { name: 'Sperren' }).click();
+        const nextChooser = page.waitForEvent('filechooser');
+        await page.getByRole('button', { name: 'Bankbeleg / Kontoauszug prüfen' }).click();
+        await (await nextChooser).setFiles({ name: `synthetic-bank-statement-${index}.csv`, mimeType: 'text/csv', buffer: Buffer.from(`Buchungsdatum;Buchungstext;Betrag\r\n15.12.2026;Gehalt Beispiel GmbH;+${amount} EUR\r\n`, 'utf8') });
+        await page.getByText(/Bankbeleg ausgewählt/).waitFor({ timeout: 10000 });
+        await enterLohnPassphrase(page, 'browser-synthetic-lohncheck-passphrase');
+        await page.getByText('Bankzahlung prüfen · privat', { exact: true }).waitFor({ timeout: 15000 });
+        assert.match(await page.locator('body').innerText(), /Original verschlüsselt im privaten LohnCheck-Archiv gespeichert/);
+      }
+      assert.equal(errors.length, 0, JSON.stringify(errors));
+      console.log(JSON.stringify({ result: 'PASS', browser: browserName, localBankCsvImport: true, encryptedOriginal: true, repeatedImports: 3, externalRequests, errors }, null, 2));
+      await browser.close();
+      await new Promise(resolve => server.close(resolve));
+      return;
     }
     if (process.argv[3] === 'hybrid-only') {
       await page.getByRole('tab', { name: 'Mehr' }).click();
@@ -514,7 +550,8 @@ async function inspectSyntheticWebKitPreferences(page, SQL) {
     catch (error) { throw new Error(`LohnCheck bank PDF import did not reach review. UI: ${await page.locator('body').innerText()}; browser errors: ${errors.join('; ') || 'none'}; wait: ${error.message}`); }
     await page.getByRole('button', { name: 'Bankumsätze lokal erkennen' }).click();
     await page.getByRole('button', { name: /2026-12 · Netto/ }).click();
-    await page.getByRole('button', { name: /Gehalt Beispiel GmbH/ }).click();
+    try { await page.getByRole('button', { name: /Gehalt Beispiel GmbH/ }).click({ timeout: 5000 }); }
+    catch (error) { throw new Error(`LohnCheck bank PDF transaction was not selectable. UI: ${await page.locator('body').innerText()}; browser errors: ${errors.join('; ') || 'none'}; wait: ${error.message}`); }
     await page.getByRole('button', { name: /Zahlung, Richtung und Abrechnungsmonat geprüft/ }).click();
     await page.getByRole('button', { name: 'Zahlung mit Lohnzettel vergleichen' }).click();
     await page.getByText('Betrag stimmt genau überein.', { exact: true }).waitFor({ timeout: 10000 });
@@ -562,10 +599,31 @@ async function inspectSyntheticWebKitPreferences(page, SQL) {
     await page.getByRole('button', { name: /Zahlung, Richtung und Abrechnungsmonat geprüft/ }).click();
     await page.getByRole('button', { name: 'Zahlung mit Lohnzettel vergleichen' }).click();
     await page.getByText('Betrag stimmt genau überein.', { exact: true }).waitFor({ timeout: 10000 });
+    await page.getByRole('button', { name: 'Sperren' }).click();
+    const bankCsvChooser = page.waitForEvent('filechooser');
+    await page.getByRole('button', { name: 'Bankbeleg / Kontoauszug prüfen' }).click();
+    await (await bankCsvChooser).setFiles({
+      name: 'synthetic-bank-statement.csv',
+      mimeType: 'text/csv',
+      buffer: Buffer.from('Buchungsdatum;Buchungstext;Betrag\r\n15.12.2026;"Gehalt; Beispiel GmbH";+1.500,00 EUR\r\n', 'utf8'),
+    });
+    await page.getByText(/Bankbeleg ausgewählt/).waitFor({ timeout: 10000 });
+    await enterLohnPassphrase(page, syntheticLohnPassphrase);
+    await page.getByText('Bankzahlung prüfen · privat', { exact: true }).waitFor({ timeout: 15000 });
+    const bankCsvText = await page.getByLabel('Auszugstext (synthetische Testdaten)').inputValue();
+    assert.match(bankCsvText, /Gehalt; Beispiel GmbH/);
+    const bankCsvStatus = await page.locator('body').innerText();
+    assert.match(bankCsvStatus, /Original verschlüsselt im privaten LohnCheck-Archiv gespeichert/);
+    await page.getByRole('button', { name: 'Bankumsätze lokal erkennen' }).click();
+    await page.getByRole('button', { name: /Gehalt; Beispiel GmbH/ }).waitFor({ timeout: 10000 });
+    const bankCsvReview = await page.locator('body').innerText();
+    assert.match(bankCsvReview, /1 Zeilen erkannt · 0 unklar/);
+    assert.match(bankCsvReview, /Nichts wird gebucht/);
+    assert.doesNotMatch(bankCsvReview, /Betrag stimmt genau|Abweichung:/);
     await page.getByRole('button', { name: '‹ Zurück' }).click();
     await page.getByRole('tab', { name: 'Mehr' }).click();
     await page.getByRole('tab', { name: 'Mehr' }).waitFor({ timeout: 10000 });
-    console.log('PASS integrated-lohncheck-browser: encrypted payslip archive, bank PDF text, bank photo OCR, scanned bank PDF OCR, exact payout comparison and confirmation-only booking');
+    console.log('PASS integrated-lohncheck-browser: encrypted payslip archive, bank PDF text/CSV, bank photo OCR, scanned bank PDF OCR, exact payout comparison and confirmation-only booking');
     await page.getByRole('button', { name: 'Organisation' }).click();
     await page.getByRole('button', { name: 'Belegarchiv' }).click();
     await page.getByRole('button', { name: 'Kassenbon als Ausgabe erfassen' }).click();

@@ -11,6 +11,31 @@ test('parses explicit synthetic salary credits and expenses from German statemen
   ]);
 });
 
+test('parses a quoted Austrian semicolon CSV without confusing a comma in the description', () => {
+  const result = parseBankStatementText('Buchungsdatum;Buchungstext;Betrag\n15.12.2026;"Gehalt; Beispiel GmbH";+2.345,67 EUR\n16.12.2026;Kartenzahlung Supermarkt;-48,90 EUR');
+  assert.equal(result.transactions.length, 2);
+  assert.deepEqual(result.transactions.map(({ date, description, direction, amountCents }) => ({ date, description, direction, amountCents })), [
+    { date: '2026-12-15', description: 'Gehalt; Beispiel GmbH', direction: 'income', amountCents: 234567 },
+    { date: '2026-12-16', description: 'Kartenzahlung Supermarkt', direction: 'expense', amountCents: 4890 },
+  ]);
+  assert.deepEqual(result.issues, []);
+});
+
+test('parses separate Haben/Soll columns and reports malformed rows instead of guessing', () => {
+  const result = parseBankStatementText('Buchungstag;Verwendungszweck;Haben;Soll\n15.12.2026;Gehalt Beispiel;2.345,67;\n16.12.2026;Supermarkt;;48,90\n17.12.2026;Widerspruch;1,00;1,00\n18.12.2026;Falsche Spalten;1,00');
+  assert.deepEqual(result.transactions.map(({ direction, amountCents }) => ({ direction, amountCents })), [
+    { direction: 'income', amountCents: 234567 },
+    { direction: 'expense', amountCents: 4890 },
+  ]);
+  assert.deepEqual(result.issues.map(issue => issue.reason), ['Haben- und Soll-Betrag gleichzeitig befüllt', 'Spaltenanzahl stimmt nicht mit der Kopfzeile überein']);
+});
+
+test('accepts a common Valutadatum/Buchung/Betrag EUR export header', () => {
+  const result = parseBankStatementText('Valutadatum;Buchung;Betrag (EUR)\n15.12.2026;Gehalt Beispiel GmbH;1.500,00');
+  assert.equal(result.transactions.length, 1);
+  assert.deepEqual({ date: result.transactions[0].date, direction: result.transactions[0].direction, amountCents: result.transactions[0].amountCents }, { date: '2026-12-15', direction: 'income', amountCents: 150000 });
+});
+
 test('does not classify unsigned generic transfers as income and flags ambiguous amount rows', () => {
   const result = parseBankStatementText('15.12.2026 Überweisung 120,00 EUR\n16.12.2026 Gehalt Firma 2.400,00 EUR Kontostand 3.100,00 EUR');
   assert.equal(result.transactions[0].direction, 'unknown');
