@@ -91,8 +91,8 @@ function patchAndroidBuildGradle(appGradle) {
   // release block. That would silently override the protected test key.
   // Keep debug signing only for non-release Gradle invocations.
   appGradle = appGradle.replace(
-    /(\r?\n        release \{\r?\n            if \(releaseTaskRequested\) \{\r?\n                signingConfig signingConfigs\.testRelease\r?\n            \}\r?\n)([\s\S]*?)(\r?\n            signingConfig signingConfigs\.debug\r?\n)/,
-    '$1            } else {\n                signingConfig signingConfigs.debug\n            }\n',
+    /(\r?\n        release \{\r?\n            if \(releaseTaskRequested\) \{\r?\n                signingConfig signingConfigs\.testRelease\r?\n            \} else \{\r?\n                signingConfig signingConfigs\.debug\r?\n            \}\r?\n)([\s\S]*?)(\r?\n            signingConfig signingConfigs\.debug\r?\n)/,
+    '$1$2',
   );
 
   return appGradle;
