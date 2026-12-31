@@ -33,6 +33,18 @@ $oldPhysicalRoot = $env:HAUSHALTSAPP_PHYSICAL_ROOT
 $oldLongRoot = $env:HAUSHALTSAPP_LONG_ROOT
 $oldShortNodeModulesRoot = $env:HAUSHALTSAPP_SHORT_NODE_MODULES_ROOT
 
+function Protect-AndroidBuildDiagnosticText {
+  param([AllowEmptyString()][string]$Text)
+  $safeText = $Text
+  foreach ($name in @('HAUSHALTSAPP_TEST_KEYSTORE_PASSWORD', 'HAUSHALTSAPP_TEST_KEY_PASSWORD')) {
+    $secret = [Environment]::GetEnvironmentVariable($name, 'Process')
+    if (-not [string]::IsNullOrEmpty($secret)) {
+      $safeText = $safeText.Replace($secret, '[REDACTED]')
+    }
+  }
+  return $safeText
+}
+
 try {
   if (-not (Test-Path -LiteralPath $androidProject -PathType Container)) {
     throw "Android-Projekt nicht gefunden: $androidProject"
@@ -98,13 +110,15 @@ $env:HAUSHALTSAPP_SHORT_NODE_MODULES_ROOT = "$NativeDriveLetter\"
       # Windows wrapper path and silently selected the debug signer.
       $gradleArgs += '-Phaushaltsapp.testRelease=true'
     }
-    & '.\gradlew.bat' @gradleArgs
+    & '.\gradlew.bat' @gradleArgs 2>&1 | ForEach-Object {
+      Write-Output (Protect-AndroidBuildDiagnosticText -Text ([string]$_))
+    }
     $exitCode = $LASTEXITCODE
   } finally {
     Pop-Location
   }
 } catch {
-  Write-Error $_
+  Write-Error (Protect-AndroidBuildDiagnosticText -Text ([string]$_))
   $exitCode = 1
 } finally {
   if ($mapped) {
