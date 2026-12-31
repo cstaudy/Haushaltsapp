@@ -159,6 +159,16 @@ test('SQLite: posting validation, rollback, journal void and account guard',asyn
   assert.equal((await db.listBookingJournal(householdId,100,'private','user-a')).some(row=>row.id===sharedReceiptEntry),false);
   assert.equal((await db.listLocalDocuments(householdId,'shared','user-b')).some(row=>row.entry_id===sharedReceiptEntry),true);
   assert.equal((await db.listLocalDocuments(householdId,'private','user-b')).some(row=>row.entry_id===sharedReceiptEntry),false);
+  const sharedReceiptReport=await db.getPeriodReport(householdId,'custom',idempotencyDate,idempotencyDate,'shared','user-b');
+  assert.equal(Number(sharedReceiptReport.diagnostics.expense_count),1,'finance diagnostics count only expenses in the selected shared scope');
+  assert.equal(Number(sharedReceiptReport.diagnostics.fully_allocated_count),1,'finance diagnostics detect a complete category allocation');
+  assert.equal(Number(sharedReceiptReport.diagnostics.receipt_linked_count),1,'finance diagnostics find the linked receipt in the same scope');
+  assert.equal(Number(sharedReceiptReport.diagnostics.unlinked_receipt_count),0);
+  const privateReceiptReport=await db.getPeriodReport(householdId,'custom',idempotencyDate,idempotencyDate,'private','user-b');
+  const privateUserBReceiptCount=Number(privateReceiptReport.diagnostics.receipt_linked_count);
+  await db.saveExpenseWithReceipt({householdId,amountCents:1600,date:idempotencyDate,description:'Privater Beleg nur für Nutzer A',allocations:[{categoryId,amountCents:1600}],financeScope:'private',ownerUserKey:'user-a',receipt:{name:'synthetic-user-a-private.png',mimeType:'image/png',relativePath:'synthetic_user_a_private.png',sha256:'c'.repeat(64)},operationKey:'sqlite_private_user_a_receipt_01'});
+  const privateReportAfterOtherOwnerWrite=await db.getPeriodReport(householdId,'custom',idempotencyDate,idempotencyDate,'private','user-b');
+  assert.equal(Number(privateReportAfterOtherOwnerWrite.diagnostics.receipt_linked_count),privateUserBReceiptCount,'another private owner’s receipt must not enter this user’s diagnostics');
   await assert.rejects(db.saveExpenseWithReceipt({...receiptPayload,operationKey:'sqlite_receipt_bad_hash',receipt:{...receiptPayload.receipt,sha256:'bad'}}),/Belegintegrität/);
   await assert.rejects(db.saveExpenseWithReceipt({...receiptPayload,operationKey:'sqlite_receipt_bad_category',allocations:[{categoryId:999999,amountCents:1300}]}),/Kategorie nicht gefunden/);
   const expenseCountBeforeInvalid=(await adapter.getFirstAsync("SELECT COUNT(*) count FROM entries WHERE kind='expense'")).count;

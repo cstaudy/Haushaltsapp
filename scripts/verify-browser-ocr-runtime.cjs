@@ -556,6 +556,10 @@ async function inspectSyntheticWebKitPreferences(page, SQL) {
     await page.getByRole('button', { name: /Zahlung, Richtung und Abrechnungsmonat geprüft/ }).click();
     await page.getByRole('button', { name: 'Zahlung mit Lohnzettel vergleichen' }).click();
     await page.getByText('Betrag stimmt genau überein.', { exact: true }).waitFor({ timeout: 10000 });
+    await page.getByRole('button', { name: 'Abgleich verschlüsselt im Tresor speichern' }).click();
+    await page.getByText('Letzte drei gespeicherte Gehaltsabgleiche', { exact: true }).waitFor({ timeout: 10000 });
+    assert.match(await page.locator('body').innerText(), /2026-12/);
+    assert.match(await page.locator('body').innerText(), /1500,00 €/);
     const bankCheckText = await page.locator('body').innerText();
     assert.match(bankCheckText, /keine Finanzbuchung erstellt/i);
     assert.match(bankCheckText, /Original verschlüsselt im privaten LohnCheck-Archiv gespeichert/);
@@ -573,6 +577,7 @@ async function inspectSyntheticWebKitPreferences(page, SQL) {
     await page.getByLabel('Passphrase (mindestens 12 Zeichen)').fill(syntheticLohnPassphrase);
     await page.getByRole('button', { name: 'Tresor öffnen / erstellen' }).click();
     await page.getByText('Bankzahlung prüfen · privat', { exact: true }).waitFor({ timeout: 15000 });
+    await page.getByText('Letzte drei gespeicherte Gehaltsabgleiche', { exact: true }).waitFor({ timeout: 10000 });
     const bankImageSourceText = await page.getByLabel('Auszugstext (synthetische Testdaten)').inputValue();
     assert.match(bankImageSourceText, /15\.12\.2026/);
     await page.getByRole('button', { name: 'Bankumsätze lokal erkennen' }).click();

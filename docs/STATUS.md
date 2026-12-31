@@ -1,4 +1,13 @@
 # Projektstatus – Haushaltsapp
+## Ergänzung 31.12.2026 – Finanzdiagnose und bestätigte LohnCheck-Abgleiche
+
+- Die Auswertung zeigt Diagnosewerte für Ausgaben im gewählten Zeitraum: vollständige Kategorienzuordnung, fehlende Kategorien, nicht deckungsgleiche Kategorieanteile und zugeordnete Belege. Archivierte, noch nicht gebuchte Kassenbons werden separat gezählt. SQL-Abfragen filtern Haushalt, Finanzbereich und privaten Eigentümer.
+- LohnCheck speichert bestätigte Bank-zu-Lohnzettel-Abgleiche jetzt im passwortgeschützten privaten Tresor und zeigt die letzten drei. Es werden nur die für den Vergleich bestätigten Zahlungsdaten gespeichert; keine Buchung wird erzeugt. Tresorversion 8 migriert ältere Zustände ohne Löschung ihrer Inhalte.
+- Regression **1239/1239 PASS** (LohnCheck **43/43**); Browser-End-to-End Chromium mit Expo-SQLite-WASM, lokalem Beleg-/Scan-PDF-OCR, Bestätigung, verschlüsseltem Abgleich und Wiederöffnung des Tresors **PASS**, externe Requests **0**.
+- Expo-PWA-Export `23c57830bbd8b9d5` **PASS**. APK v59 geprüft: Paket `app.haushalt.planer.test2`, VersionCode 59 / `0.1.0-newtest.59`, RSA-3072/V2, Zertifikat `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`, SHA-256 `8B162839609EFD35BD655B63A4286FE502A2720065E904B3536215F6DDD441D6`.
+- WebKit-Retest blieb beim LohnCheck-Tresor-Entsperren hängen, bevor Finanzdiagnose/Verlauf erreicht wurden. Echtes iPhone/Safari sowie physischer Android-Update-/Datenerhalt bleiben **NOT_RUN**.
+- Noch offen: automatische Zuordnung der letzten drei Kontoauszugseingänge zu drei Lohnzettelmonaten, Bank-Sync (nicht geplant) sowie Steuer-/Umsatzsteuerprüfung (nicht implementiert). Details stehen in `docs/FINANZDIAGNOSE-LOHNCHECK-2026-12-31.md`.
+
 ## Ergänzung 31.12.2026 – LohnCheck-Archivierung im Expo-SQLite-WASM-Pfad
 
 - Behoben: Das LohnCheck-Dokumentarchiv liest IDs zuerst und holt verschlüsselte BLOBs einzeln ab, bevor SQLite-WASM den Speicher wiederverwenden kann. Ciphertext wird vor asynchroner Entschlüsselung kopiert und danach aus dem temporären Speicher entfernt. Ein Regressionstest simuliert wiederverwendete WASM-BLOB-Ansichten.

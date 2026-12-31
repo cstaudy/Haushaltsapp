@@ -1,4 +1,13 @@
 # Projektübergabe – immer aktuell halten
+## Übergabeergänzung 31.12.2026 – Finanzdiagnose, LohnCheck-Verlauf und v59
+
+- Echte Auswertungsseite ergänzt um lokale Datenprüfung für Kategorien und Belegzuordnungen. Household-, finance-scope- und owner-Filter sind im SQLite-Integrationstest abgedeckt.
+- Bestätigte Bank-/Gehaltsabgleiche werden in Vault-Formatversion 8 verschlüsselt aufbewahrt. Tresorversionen 1–7 werden beim Öffnen auf den neuen Zustand migriert; LohnCheck zeigt die letzten drei bestätigten Abgleiche. Keine automatische Finanzbuchung.
+- Neue Tests decken Zustimmung, Eingangserkennung, Differenz, Duplikat, tamper-resistente Validierung, Begrenzung auf 36 Einträge und Migration ab. Vollregression **1239/1239 PASS**, LohnCheck **43/43 PASS**; Chromium-E2E mit Expo-SQLite-WASM und Wiederöffnung des Tresors **PASS**, externe Requests **0**.
+- PWA-Build `23c57830bbd8b9d5` **PASS**. Signierte APK v59: Paket `app.haushalt.planer.test2`, VersionCode 59, RSA-3072/V2, Zertifikat `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`; APK-SHA-256 `8B162839609EFD35BD655B63A4286FE502A2720065E904B3536215F6DDD441D6`.
+- WebKit-End-to-End ist in diesem Lauf vor dem geänderten Screen am Tresor-Unlock fehlgeschlagen; kein Safari-Nachweis. Echtes iPhone/Safari und physischer Android-Update-/Datenerhalt bleiben **NOT_RUN**.
+- Offen: automatische Drei-Monats-Zuordnung (derzeit eine bestätigte Zahlung je Abgleich), vollständige Steuer-/Umsatzsteuerprüfung, Bank-Sync (nicht geplant) und reale Geräteabnahmen. Grenzen: `docs/FINANZDIAGNOSE-LOHNCHECK-2026-12-31.md`.
+
 ## Übergabeergänzung 31.12.2026 – SQLite-WASM-BLOB-Lebensdauer, Regression 1236 und APK v57
 
 - Der LohnCheck-Tresor liest bestehende Dokument-IDs zuerst und ruft jeden AES-GCM-BLOB einzeln ab. BLOB-Bytes werden direkt kopiert, bevor asynchrone Krypto- oder weitere SQLite-Aufrufe stattfinden. So werden flüchtige Ansichten auf wiederverwendbaren WASM-Speicher nicht später als beschädigter Ciphertext entschlüsselt. Beschädigte Daten schlagen weiterhin geschlossen fehl; nichts wird gelöscht.
