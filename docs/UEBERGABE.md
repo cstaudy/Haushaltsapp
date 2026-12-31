@@ -1,4 +1,13 @@
 # Projektübergabe – immer aktuell halten
+## Übergabeergänzung 31.12.2026 – geschützter Android-Build v63 und Diagnose-Redaktion
+
+- PR #94 (`db38fef3`) behebt die Expo-Template-Überschreibung, die zuvor den geschützten Release-Signierer durch den Debug-Signierer ersetzt hatte. PR #95 (`491d8470`) erhält beim Entfernen dieser Vorlage die Zeilentrennung der folgenden Gradle-Release-Einstellungen. Der vollständige Regressionstest besteht mit **1245/1245 PASS**, der gezielte Android-Buildtest mit **7/7 PASS**.
+- Signierte Android-Test-APK v63 ist erstellt und vom geschützten Prüfer bestätigt: Paket `app.haushalt.planer.test2`, VersionCode 63, RSA-3072/V2. SHA-256 `1FD592DC59882D1603D413D1EEF5A4496733E2F94C4CA2611ECD8D120FEE0FF9`; Datei `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v63.apk`.
+- In einer Gradle-Fehlerdiagnose wurden zuvor Signatur-Konfigurationswerte ausgegeben. Das Kennwort des bestehenden PKCS#12-Keystores wurde danach lokal rotiert; derselbe Schlüssel und das Zertifikat blieben erhalten. Windows Credential Manager und DPAPI-verschlüsselte Sicherungen wurden aktualisiert. Keine Werte wurden in Git übernommen.
+- PR #96 (`5188cd3f`) redigiert jetzt Prozess-gebundene Signaturwerte aus Gradle-Ausgabe und abgefangenen Diagnosen. Synthetischer PowerShell-Redaktionstest **PASS**; Regression erneut **1245/1245 PASS**, Diff-Check **PASS**. `gitleaks` ist in dieser lokalen Umgebung nicht installiert; der staged Literal-Secret-Pattern-Scan fand **0 Treffer**.
+- Render-Deploy `dep-dcr5krdckfvc73evg6kg` für den bestehenden Testdienst ist **live**. HTTPS-Live-Smoke **PASS**: `crossOriginIsolated`, Service Worker, SQLite-WASM (HTTP 200), synthetische persistierte Buchung, Offline-Start und **0** Browserfehler.
+- Physischer Android-Installations-/Update-Test samt Datenerhalt und echtes iPhone/Safari bleiben **NOT_RUN**; `adb devices -l` meldet keine angeschlossenen Geräte. Der Browser-Smoke ersetzt diese Geräteabnahme nicht.
+
 ## Übergabeergänzung 31.12.2026 – Finanzdiagnose, LohnCheck-Verlauf und v59
 
 - Echte Auswertungsseite ergänzt um lokale Datenprüfung für Kategorien und Belegzuordnungen. Household-, finance-scope- und owner-Filter sind im SQLite-Integrationstest abgedeckt.
