@@ -140,6 +140,9 @@ test('protected Android update path verifies the original public certificate and
   assert.match(shortPathBuild, /-Pandroid\.applicationId=\$ApplicationId/);
   assert.match(shortPathBuild, /-Phaushaltsapp\.testRelease=true/);
   assert.match(shortPathBuild, /if \(\$GradleTask -eq 'app:assembleRelease'\)/);
+  assert.match(shortPathBuild, /function Protect-AndroidBuildDiagnosticText/);
+  assert.match(shortPathBuild, /\$safeText = \$safeText\.Replace\(\$secret, '\[REDACTED\]'\)/);
+  assert.match(shortPathBuild, /gradlew\.bat' @gradleArgs 2>&1 \| ForEach-Object/);
 });
 
 test('shortpath Gradle settings are written as separate UTF-8 lines and repair the exact prior malformed file', () => {
