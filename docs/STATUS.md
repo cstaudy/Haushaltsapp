@@ -1,4 +1,15 @@
 # Projektstatus – Haushaltsapp
+## Ergänzung 31.12.2026 – LohnCheck-Archivierung im Expo-SQLite-WASM-Pfad
+
+- Behoben: Das LohnCheck-Dokumentarchiv liest IDs zuerst und holt verschlüsselte BLOBs einzeln ab, bevor SQLite-WASM den Speicher wiederverwenden kann. Ciphertext wird vor asynchroner Entschlüsselung kopiert und danach aus dem temporären Speicher entfernt. Ein Regressionstest simuliert wiederverwendete WASM-BLOB-Ansichten.
+- Gesamtregression `node scripts/run-full-regression.cjs`: **1236/1236 PASS**; integrierte LohnCheck-Tests **40/40 PASS**. Expo-Abhängigkeiten aktuell; iOS- und Android-JavaScript-Exports **PASS**; PWA-Export/Packaging **PASS**, Build-ID `8792f773f0008125`.
+- Vollständiger synthetischer Chromium-Produktablauf auf Expo-SQLite-WASM **PASS**: Lohnzettelarchiv, Bank-PDF-Text/CSV, Bankfoto-OCR, Scan-PDF-OCR, exakter Auszahlungsvergleich und Buchung erst nach Bestätigung; keine externen Requests oder Browserfehler. Wiederholte CSV-Archivierung ebenfalls **PASS**.
+- Vollständiger WebKit-Browserablauf **PASS** mit dem isolierten IndexedDB-Testadapter. Das ist kein Safari-/iPhone-Gerätenachweis und kein WebKit-Nachweis für Expo-SQLite-WASM.
+- Signierte Android-Test-APK v57 unabhängig verifiziert: Paket `app.haushalt.planer.test2`, VersionCode 57 / `0.1.0-newtest.57`, RSA-3072/V2, Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`. APK-SHA-256 `9D0463621E91652D8D595527EB47F1096A4BE841C39AB7C65B3194730777B756`; Datei `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v57.apk`.
+- Registry-Audit fand zwei hohe transitive CLI-Befunde. Normale, kompatible Patchupdates (ohne Override/Force) heben `js-yaml` auf 4.3.3 sowie `ws` auf 7.5.16 und 6.2.9; erneuter `npm audit --audit-level=moderate`: **0 vulnerabilities**. Expo-Abhängigkeitsprüfung bleibt **PASS**; Regression nach Updates **1236/1236 PASS**.
+- Gitleaks v8.30.1 aus dem offiziellen Release mit verifizierter Prüfsumme; gestagte Änderungen **0 Leaks**. `git diff --cached --check` **PASS**.
+- Native APK-Installation/Update samt Datenerhalt und iPhone-Safari bleiben **NOT_RUN**. Android-Build erfolgreich, mit vorhandenen CMake-/Gradle-Abkündigungswarnungen. Noch kein Push oder Render-Deploy für diesen Arbeitsstand.
+
 ## Ergänzung 30.12.2026 – LohnCheck-Bankdokumente in der PWA und Android v55
 
 - LohnCheck kann in der PWA neben TXT jetzt auch lokale PDF-, JPG- und PNG-Dateien prüfen. Bei durchsuchbaren PDFs wird der Text der gewählten Seite extrahiert; Scan-PDFs und Bilder verwenden den vorhandenen deutschen OCR-Worker im Browser. Kontoauszug und Lohnzettel bleiben privat im verschlüsselten Tresor. Es gibt keinen externen OCR-Aufruf.

@@ -4,6 +4,7 @@ const encoder=new TextEncoder();
 const decoder=new TextDecoder('utf-8',{fatal:true});
 const wipe=value=>{if(value instanceof Uint8Array)value.fill(0)};
 const hex=value=>Array.from(value,b=>b.toString(16).padStart(2,'0')).join('');
+const copyBytes=value=>value instanceof Uint8Array?value.slice():value instanceof ArrayBuffer?new Uint8Array(value.slice(0)):ArrayBuffer.isView(value)?new Uint8Array(value.buffer.slice(value.byteOffset,value.byteOffset+value.byteLength)):null;
 
 function validateDocument(input){
  if(!input||typeof input!=='object'||Array.isArray(input))throw Error('Ungültiger Beleg.');
@@ -47,8 +48,25 @@ export async function createPrivateDocumentVault({db,ownerKey,key,cryptoProvider
    PRIMARY KEY(owner_user_key,document_id)
  )`);
  async function decodeRow(row){
-  assertOpen();let clear;
-  try{clear=await cryptoProvider.decrypt(key,row.sealed);return unpack(ownerKey,row.document_id,clear)}finally{wipe(clear)}
+  assertOpen();let clear,sealed;
+  try{
+   // Expo SQLite's web BLOB result can be a view into reusable WASM memory.
+   // Copy it before awaiting WebCrypto so another SQLite call cannot change
+   // the ciphertext while AES-GCM is reading it.
+   sealed=copyBytes(row?.sealed);
+   if(!sealed)throw Error('ARCHIVE_DECRYPTION_FAILED');
+   try{clear=await cryptoProvider.decrypt(key,sealed)}catch{throw Error('ARCHIVE_DECRYPTION_FAILED')}
+   return unpack(ownerKey,row.document_id,clear)
+  }finally{wipe(clear);wipe(sealed)}
+ }
+ async function readStableRows(ownerKey){
+  const ids=await db.getAllAsync('SELECT document_id FROM lohncheck_private_documents WHERE owner_user_key=? ORDER BY document_id',ownerKey);
+  const rows=[];
+  for(const item of ids){
+   const row=await db.getFirstAsync('SELECT document_id,sealed FROM lohncheck_private_documents WHERE owner_user_key=? AND document_id=?',ownerKey,item.document_id);
+   if(row)rows.push({...row,sealed:copyBytes(row.sealed)});
+  }
+  return rows;
  }
  return {
   archive(input){return run(async()=>{
@@ -57,14 +75,14 @@ export async function createPrivateDocumentVault({db,ownerKey,key,cryptoProvider
    const digestBytes=await cryptoProvider.digest(bytes);
    if(!(digestBytes instanceof Uint8Array)||digestBytes.length!==32)throw Error('Dateiprüfung fehlgeschlagen.');
    const digest=hex(digestBytes);wipe(digestBytes);
-   const existing=await db.getAllAsync('SELECT document_id,sealed FROM lohncheck_private_documents WHERE owner_user_key=?',ownerKey);
-   for(const row of existing){const item=await decodeRow(row);const duplicate=item.digest===digest;wipe(item.bytes);if(duplicate)return item.id}
+   const existing=await readStableRows(ownerKey);
+   try{for(const row of existing){const item=await decodeRow(row);const duplicate=item.digest===digest;wipe(item.bytes);if(duplicate)return item.id}}finally{for(const row of existing)wipe(row.sealed)}
    for(let attempt=0;attempt<4;attempt++){
     const random=await cryptoProvider.random(16);if(!(random instanceof Uint8Array)||random.length!==16)throw Error('Zufallsquelle nicht verfügbar.');
     const documentId=hex(random);wipe(random);
     const clear=pack({format:FORMAT,ownerKey,documentId,name,mimeType,size:bytes.length,digest},bytes);
     let sealed;
-    try{sealed=await cryptoProvider.encrypt(key,clear)}finally{wipe(clear)}
+    try{try{sealed=await cryptoProvider.encrypt(key,clear)}catch{throw Error('ARCHIVE_ENCRYPTION_FAILED')}}finally{wipe(clear)}
     if(!(sealed instanceof Uint8Array)||sealed.length<28)throw Error('Verschlüsselung fehlgeschlagen.');
     const result=await db.runAsync('INSERT INTO lohncheck_private_documents(owner_user_key,document_id,sealed) VALUES(?,?,?)',ownerKey,documentId,sealed);
     if(result?.changes===1)return documentId;
@@ -76,8 +94,8 @@ export async function createPrivateDocumentVault({db,ownerKey,key,cryptoProvider
    throw Error('Sichere Dokument-ID konnte nicht erzeugt werden.');
   })},
   list(){return run(async()=>{
-   assertOpen();const rows=await db.getAllAsync('SELECT document_id,sealed FROM lohncheck_private_documents WHERE owner_user_key=? ORDER BY document_id',ownerKey);
-   const result=[];for(const row of rows){const item=await decodeRow(row);result.push({id:item.id,name:item.name,mimeType:item.mimeType,size:item.size});wipe(item.bytes)}return result;
+   assertOpen();const stableRows=await readStableRows(ownerKey);
+   try{const result=[];for(const row of stableRows){const item=await decodeRow(row);result.push({id:item.id,name:item.name,mimeType:item.mimeType,size:item.size});wipe(item.bytes)}return result}finally{for(const row of stableRows)wipe(row.sealed)}
   })},
   read(documentId){return run(async()=>{
    assertOpen();if(typeof documentId!=='string'||!/^[a-f0-9]{32}$/.test(documentId))throw Error('Ungültiger Archivverweis.');

@@ -1,4 +1,14 @@
 # Projektübergabe – immer aktuell halten
+## Übergabeergänzung 31.12.2026 – SQLite-WASM-BLOB-Lebensdauer, Regression 1236 und APK v57
+
+- Der LohnCheck-Tresor liest bestehende Dokument-IDs zuerst und ruft jeden AES-GCM-BLOB einzeln ab. BLOB-Bytes werden direkt kopiert, bevor asynchrone Krypto- oder weitere SQLite-Aufrufe stattfinden. So werden flüchtige Ansichten auf wiederverwendbaren WASM-Speicher nicht später als beschädigter Ciphertext entschlüsselt. Beschädigte Daten schlagen weiterhin geschlossen fehl; nichts wird gelöscht.
+- Gezielter Regressionstest für wiederverwendete BLOB-Ansichten sowie Archiv-, Duplikat- und Besitzertrennung **PASS**. Vollregression **1236/1236 PASS**, LohnCheck-Integration **40/40 PASS**.
+- Expo-Abhängigkeitsprüfung **PASS**; iOS-/Android-JS-Exporte **PASS**; aktueller Expo-PWA-Export **PASS**, Build-ID `8792f773f0008125`. Chromium mit produktivem Expo-SQLite-WASM: vollständiger OCR-/Bankimport- und Buchungsbestätigungsablauf **PASS**, 0 externe Requests/Browserfehler. WebKit voller Ablauf **PASS** mit IndexedDB-Testadapter; echtes Safari/SQLite-Gerät bleibt **NOT_RUN**.
+- APK v57: Paket `app.haushalt.planer.test2`, VersionCode 57, `0.1.0-newtest.57`, RSA-3072/V2, Zertifikat `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`; SHA-256 `9D0463621E91652D8D595527EB47F1096A4BE841C39AB7C65B3194730777B756`; Ablage `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\haushaltsapp-test-v57.apk`.
+- npm-Audit fand zwei hohe Befunde in Expo-/React-Native-CLI-Transitivabhängigkeiten. `npm audit fix` aktualisierte nur innerhalb bestehender SemVer-Bereiche: `js-yaml` 4.3.2 → 4.3.3 sowie `ws` 7.5.14 → 7.5.16 und 6.2.7 → 6.2.9. Danach **0 vulnerabilities**, Expo-Abhängigkeitsprüfung **PASS**, Regression erneut **1236/1236 PASS**.
+- Gitleaks v8.30.1 aus offiziellem Release, SHA-256 verifiziert; staged Secret-Scan **0 Leaks**, Diff-Check **PASS**.
+- Geräteinstallation/Update samt Datenerhalt, Safari auf iPhone, Live-Renderprüfung und Veröffentlichung dieses Arbeitsstands sind **NOT_RUN**. Noch kein Push/Deploy. Native Releasebuild enthält bekannte CMake-/Gradle-Deprecations.
+
 ## Übergabeergänzung 30.12.2026 – lokale PWA-OCR für LohnCheck und APK v55
 
 - Die LohnCheck-PWA akzeptiert jetzt lokale Kontoauszugs- und Lohnzetteldateien als TXT, PDF, JPG oder PNG. Bei PDF wird eine Seite ausgewählt; vorhandener PDF-Text wird extrahiert, eine Scan-Seite oder ein Bild wird lokal mit dem deutschen OCR-Worker gelesen. Dokumente bleiben nach dem Entsperren im privaten verschlüsselten Archiv.

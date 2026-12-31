@@ -198,7 +198,8 @@ async function inspectSyntheticWebKitPreferences(page, SQL) {
     fs.createReadStream(file).pipe(response);
   });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
-  const origin = `http://127.0.0.1:${server.address().port}`;
+  const originHost = process.argv[5] === 'localhost' ? 'localhost' : '127.0.0.1';
+  const origin = `http://${originHost}:${server.address().port}`;
   const browser = await browserType.launch({ headless: true });
   try {
     const page = await browser.newPage();

@@ -123,6 +123,45 @@ test('retries a colliding random document id without dropping the new document',
   await store.close();
 });
 
+test('fails closed with a stable archive error when an older encrypted original is corrupted', async () => {
+  const db = makeDb();
+  const store = await openIntegratedLohnCheckStoreCore(db, 'user-corrupt-doc-test', 'correct horse battery', fakeCrypto);
+  const existingId = await store.archiveDocument({name:'first.txt',mimeType:'text/plain',bytes:new Uint8Array([1,2,3])});
+  db.documents.get(`user-corrupt-doc-test:${existingId}`).sealed.fill(0);
+  await assert.rejects(store.archiveDocument({name:'second.csv',mimeType:'text/csv',bytes:new Uint8Array([4,5,6])}), /Lohnzettelarchiv beschädigt/);
+  await store.close();
+});
+
+test('copies SQLite BLOB views before asynchronous decryption can observe reused WASM memory', async () => {
+  const backingDb = makeDb();
+  const volatileDb = {
+    ...backingDb,
+    async getAllAsync(sql, ...args) {
+      const rows = await backingDb.getAllAsync(sql, ...args);
+      return rows.map(row => ({document_id:row.document_id}));
+    },
+    async getFirstAsync(sql, ...args) {
+      const row = await backingDb.getFirstAsync(sql, ...args);
+      if (!row?.sealed) return row;
+      const wasmMemory = new Uint8Array(row.sealed);
+      setTimeout(() => wasmMemory.fill(0), 0);
+      return {...row, sealed: wasmMemory.subarray(0)};
+    },
+  };
+  const delayedCrypto = {
+    ...fakeCrypto,
+    async decrypt(key, sealed) {
+      await new Promise(resolve => setTimeout(resolve, 5));
+      return fakeCrypto.decrypt(key, sealed);
+    },
+  };
+  const store = await openIntegratedLohnCheckStoreCore(volatileDb, 'user-wasm-blob-test', 'correct horse battery', delayedCrypto);
+  await store.archiveDocument({name:'first.txt',mimeType:'text/plain',bytes:new Uint8Array([1,2,3])});
+  await store.archiveDocument({name:'second.csv',mimeType:'text/csv',bytes:new Uint8Array([4,5,6])});
+  assert.equal((await store.listDocuments()).length, 2);
+  await store.close();
+});
+
 test('full backup restores state and private originals into an empty owner vault', async () => {
   const sourceDb=makeDb(),targetDb=makeDb();
   const source=await openIntegratedLohnCheckStoreCore(sourceDb,'user-a','correct horse battery',fakeCrypto);
