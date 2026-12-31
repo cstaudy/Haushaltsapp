@@ -137,7 +137,7 @@ test('malformed document household identifiers block all cleanup candidates',()=
 });
 
 test('unsafe document paths fail closed even if another file appears unreferenced',()=>{
- for(const relative_path of ['../secret.pdf','1_1000_ABCDEF.pdf','1_1000_abcdef.exe','1_1000_abcdef.pdf/../x','1_1000_abcdef.pdf\u0000']){
+ for(const relative_path of ['../private-document.pdf','1_1000_NOTHEX.pdf','1_1000_testdoc.exe','1_1000_testdoc.pdf/../x','1_1000_testdoc.pdf\u0000']){
   const result=run({documents:[{household_id:2,relative_path}]});
   assert.deepEqual(result.eligible,[]);
   assert.deepEqual(result.waiting,[]);

@@ -15,12 +15,12 @@ const signingPlugin = fs.readFileSync(
   path.join(__dirname, '../mobile/plugins/withProtectedAndroidSigning.js'),
   'utf8',
 );
-const buildCompatibilityPlugin = fs.readFileSync(
-  path.join(__dirname, '../mobile/plugins/withAndroidBuildCompatibility.js'),
+const shortPathPlugin = fs.readFileSync(
+  path.join(__dirname, '../mobile/plugins/withAndroidShortPath.js'),
   'utf8',
 );
 const patchAndroidBuildGradle = require('../mobile/plugins/withProtectedAndroidSigning').patchAndroidBuildGradle;
-const patchAndroidNativeBuildGradle = require('../mobile/plugins/withAndroidBuildCompatibility').patchAndroidBuildGradle;
+const patchAndroidNativeBuildGradle = require('../mobile/plugins/withAndroidShortPath').patchAndroidBuildGradle;
 const releaseVerifier = fs.readFileSync(path.join(__dirname, 'verify-android-release-apk.cjs'), 'utf8');
 const shortPathBuild = fs.readFileSync(path.join(__dirname, 'build-android-debug-short-path.ps1'), 'utf8');
 const cmakeGradleHome = fs.readFileSync(path.join(__dirname, 'android-cmake-gradle-home.ps1'), 'utf8');
@@ -38,8 +38,7 @@ test('Android debug configuration does not require protected release credentials
   assert.match(buildGradle, /HAUSHALTSAPP_PHYSICAL_ROOT/);
   assert.match(buildGradle, /release \{\s*if \(releaseTaskRequested\) \{\s*signingConfig signingConfigs\.testRelease/);
   assert.match(buildGradle, /if \(releaseTaskRequested\) \{\s*signingConfig signingConfigs\.testRelease\s*\} else \{[\s\S]*?signingConfig signingConfigs\.debug/);
-  const releaseBuildType = buildGradle.match(/release \{([\s\S]*?)\r?\n        \}/)?.[1] ?? '';
-  assert.equal((releaseBuildType.match(/signingConfig signingConfigs\.debug/g) ?? []).length, 1, 'release must keep only the non-release debug fallback');
+  assert.doesNotMatch(buildGradle, /release \{[\s\S]*?signingConfig signingConfigs\.debug\s*def enableShrinkResources/);
   assert.match(signingPlugin, /module\.exports\.patchAndroidBuildGradle = patchAndroidBuildGradle/);
   assert.match(signingPlugin, /withAppBuildGradle\(config/);
   assert.doesNotMatch(signingPlugin, /withDangerousMod/);
@@ -74,9 +73,6 @@ android {
     buildTypes {
         debug { }
         release {
-            // Expo template fallback must not override the protected branch above.
-            signingConfig signingConfigs.debug
-            def enableShrinkResources = false
         }
     }
 }
@@ -89,8 +85,6 @@ android {
   assert.match(patched, /applicationId configuredApplicationId/);
   assert.match(patched, /signingConfig signingConfigs\.testRelease/);
   assert.match(patched, /if \(releaseTaskRequested\) \{\s*signingConfig signingConfigs\.testRelease\s*\} else \{\s*signingConfig signingConfigs\.debug/);
-  const releaseBuildType = patched.match(/release \{([\s\S]*?)\r?\n        \}/)?.[1] ?? '';
-  assert.equal((releaseBuildType.match(/signingConfig signingConfigs\.debug/g) ?? []).length, 1, 'release must keep only the non-release debug fallback');
   assert.equal(patchAndroidBuildGradle(patched), patched, 'config plugin must be idempotent');
   const partiallyWrittenVersionConfig = patched.replace(
     /def configuredVersionCode[^\r\n]*/,
@@ -102,12 +96,13 @@ android {
   assert.equal(patchAndroidBuildGradle(repaired), repaired, 'repaired config must be idempotent');
 });
 
-test('Android build compatibility stays independent of the removed SVG dependency', () => {
-  assert.match(buildCompatibilityPlugin, /module\.exports\.patchAndroidBuildGradle = patchAndroidBuildGradle/);
-  assert.match(buildCompatibilityPlugin, /withAppBuildGradle\(config/);
-  assert.doesNotMatch(buildCompatibilityPlugin, /react-native-svg|SvgPackage|withMainApplication|withDangerousMod/);
-  assert.match(buildCompatibilityPlugin, /haushaltsappBuildRoot/);
-  assert.match(buildCompatibilityPlugin, /HAUSHALTSAPP_LONG_ROOT/);
+test('Android short-path build plugin embeds debug JS and supports the short CMake alias', () => {
+  assert.match(shortPathPlugin, /module\.exports\.patchAndroidBuildGradle = patchAndroidBuildGradle/);
+  assert.match(shortPathPlugin, /withAppBuildGradle\(config/);
+  assert.doesNotMatch(shortPathPlugin, /readFileSync\(appGradlePath/);
+  assert.doesNotMatch(shortPathPlugin, /SvgPackage|react-native-svg/);
+  assert.match(shortPathPlugin, /haushaltsappBuildRoot/);
+  assert.match(shortPathPlugin, /HAUSHALTSAPP_LONG_ROOT/);
   const generatedGradle = `apply plugin: "com.facebook.react"\nreact {\n    /* Folders */\n    /* Bundling */\n}\ndependencies {\n}\n`;
   const patched = patchAndroidNativeBuildGradle(generatedGradle);
   assert.match(patched, /debuggableVariants\s*=\s*\[\]/);
@@ -117,11 +112,10 @@ test('Android build compatibility stays independent of the removed SVG dependenc
   assert.match(patched, /generateAutolinkingNewArchitectureFiles/);
   assert.match(patched, /outputs\.upToDateWhen \{ false \}/);
   assert.match(patched, /replaceAll\('\/\+\$'/);
-  assert.match(patched, /generated\/autolinking\/autolinking\.json/);
-  assert.match(patched, /new groovy\.json\.JsonSlurper\(\)\.parse\(autolinkingJson\)/);
-  assert.match(patched, /discoveredNodeModules/);
-  assert.match(patched, /rewrittenJson = jsonContents\.replace\(discoveredNodeModules, normalizedShortNodeModules\)/);
-  assert.match(patched, /escapedDiscoveredNodeModules = discoveredNodeModules\.replace\('\/', '\\\\\\\\'\)/);
+  assert.match(patched, /generated\/autolinking\/src\/main\/jni\/Android-autolinking\.cmake/);
+  assert.match(patched, /normalizedLongRoot/);
+  assert.match(patched, /contents\.replace\(normalizedNodeModules, normalizedShortNodeModules\)/);
+  assert.match(patched, /autolinkingCmake\.write\(rewritten, 'UTF-8'\)/);
   assert.equal(patchAndroidNativeBuildGradle(patched), patched, 'native build plugin must be idempotent');
 });
 

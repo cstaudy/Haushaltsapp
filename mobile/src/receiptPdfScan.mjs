@@ -16,6 +16,7 @@ export function receiptPdfProgressText(message = {}) {
 /** Process scanned pages one at a time so only one rendered page stays in memory. */
 export async function recognizeScannedReceiptPages({
   pageCount,
+  pageNumbers = null,
   maxPages = 10,
   renderPage,
   recognizePage,
@@ -27,28 +28,34 @@ export async function recognizeScannedReceiptPages({
   if (typeof renderPage !== 'function' || typeof recognizePage !== 'function' || typeof releasePage !== 'function') {
     throw new Error('Die lokale PDF-Texterkennung ist nicht vollständig verfügbar.');
   }
+  const selectedPages = pageNumbers ?? Array.from({ length: pageCount }, (_, index) => index + 1);
+  if (!Array.isArray(selectedPages) || selectedPages.length === 0 || selectedPages.some((page, index) => !Number.isSafeInteger(page) || page < 1 || page > pageCount || (index > 0 && page <= selectedPages[index - 1]))) {
+    throw new Error('Ungültige Seitenauswahl für die PDF-Texterkennung.');
+  }
 
   const textPages = [];
   const confidences = [];
-  for (let pageNumber = 1; pageNumber <= pageCount; pageNumber++) {
-    onProgress({ status: 'pdf-render', pageNumber, pageCount, progress: (pageNumber - 1) / pageCount });
+  for (let index = 0; index < selectedPages.length; index += 1) {
+    const pageNumber = selectedPages[index];
+    onProgress({ status: 'pdf-render', pageNumber, pageCount, progress: index / selectedPages.length });
     const image = await renderPage(pageNumber);
     try {
-      onProgress({ status: 'pdf-ocr-page', pageNumber, pageCount, progress: (pageNumber - 1) / pageCount });
+      onProgress({ status: 'pdf-ocr-page', pageNumber, pageCount, progress: index / selectedPages.length });
       const result = await recognizePage(image, { pageNumber, pageCount });
-      if (typeof result?.text === 'string' && result.text.trim()) textPages.push(result.text.trim());
+      if (typeof result?.text === 'string' && result.text.trim()) textPages.push(Object.freeze({ pageNumber, text: result.text.trim() }));
       if (Number.isFinite(result?.confidence)) confidences.push(Math.max(0, Math.min(100, result.confidence)));
     } finally {
       await releasePage(image, { pageNumber, pageCount });
     }
-    onProgress({ status: 'pdf-page-complete', pageNumber, pageCount, progress: pageNumber / pageCount });
+    onProgress({ status: 'pdf-page-complete', pageNumber, pageCount, progress: (index + 1) / selectedPages.length });
   }
 
-  const text = textPages.join('\n');
+  const text = textPages.map(page => page.text).join('\n');
   if (text.length > MAX_OCR_TEXT_LENGTH) throw new Error('Der erkannte PDF-Text ist zu umfangreich für eine sichere automatische Auswertung. Bitte einzelne Belegseiten oder die manuelle Erfassung verwenden.');
   return Object.freeze({
     text,
+    pageTexts: Object.freeze(textPages),
     confidence: confidences.length ? Math.round(confidences.reduce((sum, value) => sum + value, 0) / confidences.length) : null,
-    pagesRecognized: pageCount,
+    pagesRecognized: selectedPages.length,
   });
 }

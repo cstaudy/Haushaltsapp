@@ -189,6 +189,10 @@ export function createIndexedDbSqliteAdapter({
             digest,
             byteLength: bytes.byteLength,
             bytes,
+            // Keep the one-time handoff proof attached to every later snapshot.
+            // The immutable migration backup is stored separately and survives
+            // normal transactions, so Safari can verify the handoff on restart.
+            sourceDigest: current?.sourceDigest || null,
             updatedAt: new Date().toISOString(),
           };
           await putSnapshot(record, current?.generation ?? 0, null);

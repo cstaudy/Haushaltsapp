@@ -150,7 +150,7 @@ async function restoreDocumentState(fileSystem, state) {
   if (info?.exists) throw new Error('Neue lokale Datei konnte nicht zurueckgesetzt werden');
 }
 
-export function createLocalCloudSnapshotAdapter({ db, fileSystem, householdId, owner, pendingSyncStore } = {}) {
+export function createLocalCloudSnapshotAdapter({ db, fileSystem, householdId } = {}) {
   const household = requireHousehold(householdId);
   if (!db || typeof db.getAllAsync !== 'function') throw new Error('SQLite-Cloudadapter fehlt');
   return Object.freeze({
@@ -161,7 +161,6 @@ export function createLocalCloudSnapshotAdapter({ db, fileSystem, householdId, o
       const documents = [];
       for (const row of tables.local_documents) documents.push({ ...row, ...(await readDocumentBytesWithHash(fileSystem, row.relative_path)) });
       tables.local_documents = documents;
-      const pendingSync = pendingSyncStore ? await pendingSyncStore.export(owner) : undefined;
       return createCloudSnapshot({
         finance: tables.entries,
         accounts: tables.financial_accounts,
@@ -175,7 +174,6 @@ export function createLocalCloudSnapshotAdapter({ db, fileSystem, householdId, o
         documents,
         outbox: tables.booking_operation_keys,
         conflicts: [],
-        ...(pendingSync ? { pendingSync } : {}),
         settings: { householdId: household, tables },
       });
     },
@@ -196,23 +194,19 @@ function rows(snapshot) {
   return tables;
 }
 
-export function createLocalCloudRestoreAdapter({ db, fileSystem, householdId, owner, pendingSyncStore } = {}) {
+export function createLocalCloudRestoreAdapter({ db, fileSystem, householdId } = {}) {
   const household = requireHousehold(householdId);
   if (!db || (typeof db.withExclusiveTransactionAsync !== 'function' && typeof db.then !== 'function')) throw new Error('SQLite-Restoreadapter fehlt');
   const getDatabase = () => typeof db.then === 'function' ? db : Promise.resolve(db);
   return Object.freeze({
     async preview(snapshot) {
       const tables = rows(snapshot);
-      if (snapshot.pendingSync && (!pendingSyncStore || typeof owner !== 'string' || snapshot.pendingSync.owner !== owner)) throw new Error('Offline-Sicherung ist an ein anderes oder nicht angemeldetes Konto gebunden');
-      const pending = snapshot.pendingSync ? await pendingSyncStore.preview(owner, snapshot.pendingSync) : { entries: 0, conflicts: 0 };
-      return { counts: { ...Object.fromEntries(Object.entries(tables).map(([name, value]) => [name, Array.isArray(value) ? value.length : 0])), pendingSync: pending.entries, pendingConflicts: pending.conflicts } };
+      return { counts: Object.fromEntries(Object.entries(tables).map(([name, value]) => [name, Array.isArray(value) ? value.length : 0])) };
     },
-    async apply(snapshot, { explicitConfirmation = false, restoreId } = {}) {
+    async apply(snapshot, { explicitConfirmation = false } = {}) {
       if (explicitConfirmation !== true) throw new Error('Restore benötigt ausdrückliche Bestätigung');
       const tables = rows(snapshot);
       if (!Array.isArray(tables.households) || tables.households.length !== 1) throw new Error('Restore benötigt genau einen Haushalt');
-      if (snapshot.pendingSync && (!pendingSyncStore || typeof pendingSyncStore.merge !== 'function' || typeof owner !== 'string' || snapshot.pendingSync.owner !== owner)) throw new Error('Offline-Sicherung ist an ein anderes oder nicht angemeldetes Konto gebunden');
-      if (pendingSyncStore && (typeof owner !== 'string' || typeof restoreId !== 'string' || typeof pendingSyncStore.beginRestore !== 'function' || typeof pendingSyncStore.completeRestore !== 'function')) throw new Error('Dauerhafte Synchronisierungssperre für Restore fehlt');
       const database = await getDatabase();
       const other = await database.getFirstAsync('SELECT id FROM households WHERE id<>?', household);
       if (other) throw new Error('Restore auf diesem Gerät würde fremde Haushalte überschreiben');
@@ -232,14 +226,6 @@ export function createLocalCloudRestoreAdapter({ db, fileSystem, householdId, ow
         if (bytes.length !== row.sizeBytes || sha256Hex(bytes) !== row.sha256) throw new Error('Dokument-Hash oder Größe stimmt nicht überein');
       }
       for (const row of documents) { requirePath(row.relative_path); if (typeof row.bytesBase64 !== 'string') throw new Error('Dokumentbytes fehlen'); decodeBase64(row.bytesBase64); }
-      if (snapshot.pendingSync) await pendingSyncStore.preview(owner, snapshot.pendingSync);
-      if (pendingSyncStore) {
-        const gate = await pendingSyncStore.beginRestore(owner, restoreId);
-        if (gate?.blocked !== true) throw new Error('Synchronisierung konnte nicht dauerhaft angehalten werden');
-      }
-      // Merge the encrypted outbox before replacing household tables. Queue import
-      // is additive and idempotent, so an interrupted household restore can retry.
-      const pendingResult = snapshot.pendingSync ? await pendingSyncStore.merge(owner, snapshot.pendingSync) : null;
       const previousFiles = await Promise.all(documents.map(row => captureDocumentState(fileSystem, row.relative_path)));
       try {
         for (const row of documents) await writeDocumentBytes(fileSystem, row);
@@ -273,11 +259,7 @@ export function createLocalCloudRestoreAdapter({ db, fileSystem, householdId, ow
         if (rollbackError) throw new Error('Restore abgebrochen; lokaler Dateistatus konnte nicht sicher zurueckgesetzt werden');
         throw error;
       }
-      if (pendingSyncStore) {
-        const gate = await pendingSyncStore.completeRestore(owner, restoreId);
-        if (gate?.released !== true) throw new Error('Synchronisierungssperre konnte nach dem Restore nicht sicher aufgehoben werden');
-      }
-      return { restored: true, tables: Object.fromEntries(Object.entries(tables).map(([name, value]) => [name, Array.isArray(value) ? value.length : 0])), pendingSync: pendingResult };
+      return { restored: true, tables: Object.fromEntries(Object.entries(tables).map(([name, value]) => [name, Array.isArray(value) ? value.length : 0])) };
     },
   });
 }

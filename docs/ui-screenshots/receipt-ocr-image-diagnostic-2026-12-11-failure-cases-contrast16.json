@@ -1,0 +1,220 @@
+{
+  "schema": "haushaltsapp.synthetic-receipt-ocr-image-benchmark.v1",
+  "generatedAt": "2026-12-11T01:25:56.003Z",
+  "sourceCommit": "working-tree",
+  "testMaterial": {
+    "count": 3,
+    "source": "synthetically drawn PNG receipt images",
+    "merchants": [
+      "BILLA",
+      "dm-drogerie markt"
+    ],
+    "distortionClasses": [
+      "shadow",
+      "faded"
+    ],
+    "noRealReceiptImages": true
+  },
+  "method": "Actual Expo PWA image upload -> local Tesseract.js WebAssembly OCR -> shared receipt parser -> editable app booking form; synthetic images only; camera capture NOT_RUN",
+  "fieldAccuracy": {
+    "merchantCorrect": {
+      "correct": 3,
+      "total": 3,
+      "ratePercent": 100
+    },
+    "dateCorrect": {
+      "correct": 3,
+      "total": 3,
+      "ratePercent": 100
+    },
+    "amountCorrect": {
+      "correct": 0,
+      "total": 3,
+      "ratePercent": 0
+    }
+  },
+  "accuracyByDistortion": {
+    "clean": {
+      "merchantCorrect": {
+        "correct": 0,
+        "total": 0
+      },
+      "dateCorrect": {
+        "correct": 0,
+        "total": 0
+      },
+      "amountCorrect": {
+        "correct": 0,
+        "total": 0
+      }
+    },
+    "small-print": {
+      "merchantCorrect": {
+        "correct": 0,
+        "total": 0
+      },
+      "dateCorrect": {
+        "correct": 0,
+        "total": 0
+      },
+      "amountCorrect": {
+        "correct": 0,
+        "total": 0
+      }
+    },
+    "rotation": {
+      "merchantCorrect": {
+        "correct": 0,
+        "total": 0
+      },
+      "dateCorrect": {
+        "correct": 0,
+        "total": 0
+      },
+      "amountCorrect": {
+        "correct": 0,
+        "total": 0
+      }
+    },
+    "shadow": {
+      "merchantCorrect": {
+        "correct": 2,
+        "total": 2
+      },
+      "dateCorrect": {
+        "correct": 2,
+        "total": 2
+      },
+      "amountCorrect": {
+        "correct": 0,
+        "total": 2
+      }
+    },
+    "blur": {
+      "merchantCorrect": {
+        "correct": 0,
+        "total": 0
+      },
+      "dateCorrect": {
+        "correct": 0,
+        "total": 0
+      },
+      "amountCorrect": {
+        "correct": 0,
+        "total": 0
+      }
+    },
+    "faded": {
+      "merchantCorrect": {
+        "correct": 1,
+        "total": 1
+      },
+      "dateCorrect": {
+        "correct": 1,
+        "total": 1
+      },
+      "amountCorrect": {
+        "correct": 0,
+        "total": 1
+      }
+    },
+    "crease": {
+      "merchantCorrect": {
+        "correct": 0,
+        "total": 0
+      },
+      "dateCorrect": {
+        "correct": 0,
+        "total": 0
+      },
+      "amountCorrect": {
+        "correct": 0,
+        "total": 0
+      }
+    },
+    "low-light": {
+      "merchantCorrect": {
+        "correct": 0,
+        "total": 0
+      },
+      "dateCorrect": {
+        "correct": 0,
+        "total": 0
+      },
+      "amountCorrect": {
+        "correct": 0,
+        "total": 0
+      }
+    },
+    "combined": {
+      "merchantCorrect": {
+        "correct": 0,
+        "total": 0
+      },
+      "dateCorrect": {
+        "correct": 0,
+        "total": 0
+      },
+      "amountCorrect": {
+        "correct": 0,
+        "total": 0
+      }
+    },
+    "skew-and-crease": {
+      "merchantCorrect": {
+        "correct": 0,
+        "total": 0
+      },
+      "dateCorrect": {
+        "correct": 0,
+        "total": 0
+      },
+      "amountCorrect": {
+        "correct": 0,
+        "total": 0
+      }
+    }
+  },
+  "draftsEditable": 3,
+  "automaticBookingCount": 0,
+  "externalRequests": [],
+  "browserErrors": [],
+  "cases": [
+    {
+      "index": 44,
+      "merchant": "BILLA",
+      "distortion": "shadow",
+      "status": "PROCESSED",
+      "merchantCorrect": true,
+      "dateCorrect": true,
+      "amountCorrect": false,
+      "hasEditableDraft": true,
+      "foundAmount": "6090,03",
+      "expectedAmount": "69,03"
+    },
+    {
+      "index": 74,
+      "merchant": "BILLA",
+      "distortion": "shadow",
+      "status": "PROCESSED",
+      "merchantCorrect": true,
+      "dateCorrect": true,
+      "amountCorrect": false,
+      "hasEditableDraft": true,
+      "foundAmount": "390,53",
+      "expectedAmount": "39,53"
+    },
+    {
+      "index": 96,
+      "merchant": "dm-drogerie markt",
+      "distortion": "faded",
+      "status": "PROCESSED",
+      "merchantCorrect": true,
+      "dateCorrect": true,
+      "amountCorrect": false,
+      "hasEditableDraft": true,
+      "foundAmount": "38,04",
+      "expectedAmount": "8,04"
+    }
+  ]
+}

@@ -194,7 +194,7 @@ async function recognizeImageSource(image, { householdId, onProgress = () => {},
   return task;
 }
 
-export async function recognizeBrowserReceiptImagePages({ pageCount, renderPage, releasePage, householdId, onProgress = () => {}, extraWarnings = [] } = {}) {
+export async function recognizeBrowserReceiptImagePages({ pageCount, pageNumbers, existingPageTexts = [], renderPage, releasePage, householdId, onProgress = () => {}, extraWarnings = [] } = {}) {
   if (!Number.isSafeInteger(householdId) || householdId <= 0) throw new Error('Haushalt für die lokale PDF-Prüfung ungültig.');
   let worker;
   let failureStage = 'OCR-Worker-Start';
@@ -204,6 +204,7 @@ export async function recognizeBrowserReceiptImagePages({ pageCount, renderPage,
     await worker.setParameters({ preserve_interword_spaces: '1', user_defined_dpi: '300' });
     const recognized = await recognizeScannedReceiptPages({
       pageCount,
+      pageNumbers,
       renderPage: async pageNumber => {
         failureStage = `PDF-Seite-${pageNumber}-Rendern`;
         return renderPage(pageNumber);
@@ -222,12 +223,15 @@ export async function recognizeBrowserReceiptImagePages({ pageCount, renderPage,
       },
     });
     failureStage = 'Buchungsvorschlag-Auswertung';
-    const draft = prepareReceiptOcrDraft(recognized.text, { householdId, source: 'file' });
+    if (existingPageTexts.length && existingPageTexts.length !== pageCount) throw new Error('PDF-Textseiten passen nicht zur Seitenanzahl.');
+    const combinedPageTexts = existingPageTexts.length ? [...existingPageTexts] : Array(pageCount).fill('');
+    for (const page of recognized.pageTexts) combinedPageTexts[page.pageNumber - 1] = page.text;
+    const draft = prepareReceiptOcrDraft(combinedPageTexts.filter(text => String(text || '').trim()).join('\n'), { householdId, source: 'file' });
     return Object.freeze({
       ...draft,
       warnings: Object.freeze([...(draft.warnings || []), ...extraWarnings]),
       ocrConfidence: recognized.confidence,
-      pagesRecognized: recognized.pagesRecognized,
+      pagesRecognized: existingPageTexts.length ? pageCount : recognized.pagesRecognized,
     });
   } catch (error) {
     if (error instanceof Error && /undeutlich|umfangreich|mehr als .*Seiten|ungültige Seitenanzahl/i.test(error.message)) throw error;
@@ -240,6 +244,27 @@ export async function recognizeBrowserReceiptImagePages({ pageCount, renderPage,
 
 export async function recognizeBrowserReceiptImageSource(image, options = {}) {
   return recognizeImageSource(image, { ...options, source: options.source || 'file' });
+}
+
+export async function recognizeBrowserTextImage(image, { onProgress = () => {} } = {}) {
+  if (!image || typeof image !== 'object') throw new Error('Das Dokumentbild kann nicht vorbereitet werden.');
+  const task = imageRecognitionQueue.then(async () => {
+    try {
+      const preparedImage = await prepareImage(image);
+      const worker = await getSharedImageWorker(onProgress);
+      const result = await worker.recognize(preparedImage, { rotateAuto: true });
+      const text = typeof result?.data?.text === 'string' ? result.data.text.trim() : '';
+      if (!text || (Number.isFinite(result?.data?.confidence) && result.data.confidence < 15)) {
+        throw new Error('Das Dokumentbild ist zu undeutlich. Bitte ein schärferes Bild auswählen oder den Text einfügen.');
+      }
+      return Object.freeze({ text, confidence: Number.isFinite(result?.data?.confidence) ? Math.round(result.data.confidence) : null });
+    } catch (error) {
+      if (error instanceof Error && /undeutlich/.test(error.message)) throw error;
+      throw new Error('Lokale Texterkennung konnte nicht abgeschlossen werden. Bitte erneut versuchen oder den Text einfügen.');
+    }
+  });
+  imageRecognitionQueue = task.catch(() => {});
+  return task;
 }
 
 export async function recognizeBrowserReceipt(file, { householdId, onProgress = () => {} } = {}) {

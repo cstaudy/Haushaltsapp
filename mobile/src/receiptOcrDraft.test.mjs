@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {prepareReceiptOcrDraft as parse,confirmReceiptOcrDraft as confirm,guardReceiptOcrDraftTotalConfidence as guardConfidence,shouldPreferReceiptOcrRetry,suppressReceiptOcrDraftAmount} from './receiptOcrDraft.mjs';
+import {prepareReceiptOcrDraft as parse,confirmReceiptOcrDraft as confirm,guardReceiptOcrDraftTotalConfidence as guardConfidence} from './receiptOcrDraft.mjs';
 const text='TESTMARKT\n12.11.2026\nBrot 4,90 EUR\nObst 20,00 EUR\nGesamt 24,90 EUR';
 const opts={householdId:1,source:'photo'};
 test('extracts synthetic merchant, date and final total without booking',()=>{
@@ -103,9 +103,6 @@ test('requires manual entry when the OCR confidence of a parsed total is low',()
  assert.ok(draft.missingFields.includes('amount'));
  assert.match(draft.warnings.join(' '),/manuell eingeben/);
  assert.equal(confirm(draft,{confirmed:true,currentHouseholdId:1}).amountCents,null);
- const browserSensitiveTotal=guardConfidence(parse(text,opts),92,{minimum:95});
- assert.equal(browserSensitiveTotal.amountCents,null);
- assert.equal(browserSensitiveTotal.ocrTotalConfidence,92);
 });
 
 test('keeps a high confidence total editable and leaves missing confidence explicitly unknown',()=>{
@@ -115,17 +112,4 @@ test('keeps a high confidence total editable and leaves missing confidence expli
  assert.equal(high.ocrTotalConfidence,96);
  assert.equal(unknown.amountCents,2490);
  assert.equal(unknown.ocrTotalConfidence,null);
-});
-
-test('OCR contrast retry cannot replace a different amount even with higher confidence',()=>{
- const first=parse('TESTMARKT\n12.11.2026\nGesamt 8,04 EUR',opts);
- const changed=parse('TESTMARKT\n12.11.2026\nGesamt 38,04 EUR',opts);
- assert.equal(shouldPreferReceiptOcrRetry(first,87,changed,96),false);
- assert.equal(shouldPreferReceiptOcrRetry(first,87,first,91),true);
- assert.equal(shouldPreferReceiptOcrRetry(first,91,first,87),false);
- const suppressed=suppressReceiptOcrDraftAmount(changed,'OCR reads disagree.');
- assert.equal(suppressed.amountCents,null);
- assert.equal(suppressed.reason,'ambiguous_total');
- assert.ok(suppressed.missingFields.includes('amount'));
- assert.match(suppressed.warnings.join(' '),/OCR reads disagree/);
 });

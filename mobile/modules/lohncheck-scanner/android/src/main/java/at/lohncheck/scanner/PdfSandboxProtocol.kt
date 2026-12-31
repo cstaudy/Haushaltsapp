@@ -12,9 +12,10 @@ internal object PdfSandboxProtocol {
     require(expected >= 0 && expected.toLong() <= PdfPolicy.MAX_BYTES)
     require(requested in 0..PdfPolicy.MAX_PAGES)
   }
-  fun response(text: String, page: Int, count: Int, requested: Int): Map<String, Any> {
-    require(PdfPolicy.pageIndex(count, requested) + 1 == page)
+  fun response(text: String, page: Int, count: Int, requested: Int, method: String): Map<String, Any> {
+    require(method in setOf("pdf-text", "pdf-ocr", "image-ocr"))
+    require(if (method == "image-ocr") page == 1 && count == 1 && requested == 0 else PdfPolicy.pageIndex(count, requested) + 1 == page)
     val checked = PdfPolicy.text(sequenceOf(text))
-    return mapOf("text" to checked, "page" to page, "pageCount" to count, "method" to "pdf-text")
+    return mapOf("text" to checked, "page" to page, "pageCount" to count, "method" to method)
   }
 }

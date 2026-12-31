@@ -9,8 +9,8 @@ Die Haushaltsapp soll wiederkehrende Einnahmen und Ausgaben verständlich zusamm
 ## Was der Quellstand heute macht
 
 - **Haushaltsbelege:** Die Haushaltsapp legt ausgewählte Dateien lokal unter ihrem Belegspeicher ab und speichert Metadaten, Zuordnung und gegebenenfalls OCR-Text in `local_documents`. Eine Ausgabe kann separat nach Bestätigung mit einem Beleg verknüpft werden.
-- **LohnCheck:** Der eingebettete LohnCheck hat einen AES-GCM-verschlüsselten lokalen Tresor je `financeOwnerKey`. Er kann je nach Build Text, Text-PDF und in geeigneten nativen Builds Bild-/PDF-OCR lesen. Er extrahiert eine begrenzte Menge beschrifteter Abrechnungspositionen und verlangt Prüfung und Bestätigung, bevor ein Monatsdatensatz im LohnCheck-Verlauf landet.
-- **Grenze:** Der aktuelle LohnCheck-Import liest die ausgewählte Quelldatei und übernimmt analysierten Text. Er legt keine dauerhafte verschlüsselte Originaldatei im Vault ab. Ein bestätigter LohnCheck-Monat erzeugt auch noch keine Haushaltseinnahme. Diese beiden Abläufe müssen bewusst verbunden werden.
+- **LohnCheck:** Der eingebettete LohnCheck hat einen AES-GCM-verschlüsselten lokalen Tresor je `financeOwnerKey`. Er kann je nach Build Text, Text-PDF und in geeigneten nativen Builds Bild-/PDF-OCR lesen. Originaldateien können owner-isoliert verschlüsselt archiviert und in einem verschlüsselten Vollbackup v2 mitgenommen werden. Erkannte Monatswerte bleiben prüf- und bestätigungspflichtig.
+- **Grenze:** Ein bestätigter positiver Netto-Istbetrag kann eine private Haushaltseinnahme vorbereiten; die normale Buchungsbestätigung bleibt erforderlich. Es gibt keinen Bankzugriff, keine automatische Buchung und keine Synchronisierung der Lohnzettel-Originale in den Haushalt. Der KV-Katalog ist ein begrenzter Quellenhinweis, keine allgemeine Anspruchsprüfung.
 - **Tarifabdeckung:** Der lokale KV-Katalog enthält nur ausgewählte Metall-Kollektivvertragsregeln. Die Datensätze tragen den Status `quellenabgleich-fachabnahme-offen`. Das ist ein Hinweis-/Referenzstand, keine verlässliche allgemeine KV-Prüfung.
 - **Bestehende Rechenlogik:** Die LohnCheck-Steuerreferenz ist ausdrücklich keine vollständige Brutto-Netto-Abrechnung. Die Haushaltsapp unterscheidet bereits gebuchte Einnahmen von wiederkehrenden Einnahmenplänen; das muss erhalten bleiben.
 
@@ -90,3 +90,31 @@ Die Bedienung soll in einer zentralen Ansicht **Belege** erfolgen. Die Datenspei
 - Monatseinnahmen landen erst nach ausdrücklicher Prüfung in Finanzen; mögliche Kontoauszugsübereinstimmungen erzeugen keine Doppelbuchung.
 - KV-, Steuer- und Brutto-Netto-Aussagen sind getrennt, auf eine gültige Quelle bezogen und bei unvollständigen Eingaben als unvollständig markiert.
 - Einnahmen, Ausgaben, Planwerte, Belegdateien und gemeinsame Haushaltswerte bleiben in der Übersicht unterscheidbar.
+
+## Umsetzungsnachtrag 28.12.2026
+
+- Originale aus dem LohnCheck-Import werden nach erfolgreichem Lesen in `lohncheck_private_documents` abgelegt. Die komplette Nutzlast inklusive Dateiname, MIME-Typ, Größe und SHA-256-Prüfsumme wird mit AES-GCM und dem bestehenden privaten Vault-Schlüssel verschlüsselt. Der Cloud-Snapshot-Allowlist-Test schließt die Tabelle aus.
+- Byte-identische Belege je Owner werden beim Import anhand einer verschlüsselten SHA-256-Angabe erkannt. Das Archiv zeigt Originale an und öffnet sie nur nach Nutzeraktion; die entschlüsselte temporäre Cachedatei wird nach dem System-Share-/Öffnen-Dialog entfernt.
+- Ein bestätigter positiver Netto-Istbetrag kann nun als private Einnahme vorbereitet werden. Das öffnet die vorhandene Buchungsmaske; Auszahlungstag und Konto bleiben durch den Nutzer zu prüfen. Es erfolgt keine automatische Buchung.
+- Gezielte Tests: 14/14 PASS. Vollständige lokale Regression: 1202/1202 PASS. Chromium-PWA-Ablauf: PASS (lokaler Import/Archiv, bestätigter privater Einnahmenentwurf, keine externen Requests oder Browserfehler). Expo-Webexport/PWA-Aufbereitung: PASS (`e660deb194adbe12`). Signierte APK v33 gebaut und Updateinstallation v32→v33 per `adb install -r` sowie App-Start bestanden.
+- **Noch offen:** physischer iPhone/Safari- und nativer Android-Quelldateizugriff, verschlüsselte Dokumente im separaten LohnCheck-Backup, tatsächlicher Bankauszugabgleich und Vollständigkeit des KV-Katalogs. Die Dokumente bleiben bis zur Implementierung des Backup-Anhangs lokal; das vorhandene Textbackup schützt sie noch nicht vor Geräteverlust.
+
+## Arbeitsnachtrag 28.12.2026 – Vollbackup mit Originalen
+
+- **Navigation:** Start, Zeit, Prüfen, Gehalt und Mehr sind die fünf LohnCheck-Hauptziele. Planung, Kollektivvertrag, Archiv/Fristen und Datenschutz/Backup liegen in einer einzigen kompakten Mehr-Liste; die Funktionen selbst bleiben vorhanden.
+- Backup v2 verpackt den LohnCheck-Zustand und bis zu 8 MB archivierte Originalbytes in einem AES-GCM-verschlüsselten Envelope. Das frühere v1-Textbackup bleibt importierbar. Der Textbackup-Button bleibt klar getrennt und sagt, dass er keine Originaldateien enthält.
+- Datei-Restore ist nur in leerem Vault zulässig. Dateien werden lokal erneut mit dem Vault-Key verschlüsselt; SHA-256 und Deduplizierung greifen beim Einspielen. Teilweise Wiederherstellung löscht nichts; ein erneuter Import ist idempotent.
+- Paket-, Dateigrenzen-, Integritäts-, Passphrasen- und Core-Restore-Tests bestehen; Gesamtregression **1208/1208 PASS**, LohnCheck **20/20 PASS**. Expo-PWA-Build `7785b2ef5c77adcc`; Chromium-E2E mit neuer Navigation **PASS**, inklusive privatem Tresor und Einnahmenentwurf, ohne externe Requests oder Browserfehler. WebKit durchlief den LohnCheck-Abschnitt, scheiterte danach am haushaltsweiten Händler-/Kategoriesuggestions-Test. Echtes iPhone **NOT_RUN**.
+- **Weiter offen:** Nativer Dateidialog/Wiederherstellung auf Android, iPhone/Safari, echte Geräte, manuelle Bankauszugsabstimmung ohne Bankverbindung und offizielle Vollständigkeitsprüfung des KV-Katalogs.
+
+## Arbeitsnachtrag 28.12.2026 – Händlerzuordnung und LohnCheck-Vollbackup
+
+- WebKit zeigte: Händlertext sichtbar ausgewählt, aber gespeicherte Ausgabe hatte keinen `merchant_id`. Der Save-Pfad löst den lokalen Händler vor dem Commit auf. Die kontogebundene Ausgabenfunktion lernt jetzt ebenfalls die vom Nutzer bestätigte Kategorie; DB-Integrationstest sichert private owner-/scope-Trennung.
+- Browservollablauf WebKit und Chromium sowie Regression 1211/1211 PASS. LohnCheck-Fullbackup, OCR-Entwurf und Einnahmenbestätigung ebenfalls im Browserablauf abgedeckt.
+- KV-Abgleich 2027 nur für Metallgewerbe-Arbeiter:innen; Gesamtvollständigkeit des Katalogs und individuelle KV-Einstufung bleiben offen.
+- Keine Veröffentlichung dieses lokalen Quellstands. Fehlende Secret-Scan-CLI blockiert Push; Geräteprüfungen bleiben NOT_RUN.
+
+## Ergänzung 28.12.2026 – Secret-Scan-Gate
+
+- Gitleaks v8.30.1 stammt aus dem offiziellen GitHub-Release; SHA-256 des Archivs geprüft. Der gestagte Diff (ca. 93,6 KB) meldet **0 Leaks**. Das frühere Scanner-Blockerprotokoll ist erledigt.
+- Es steht noch aus, den Arbeitscommit ohne Force-Push in die freigegebene Integrationslinie zu übernehmen und den regulären PR-/Deploymentpfad zu prüfen.

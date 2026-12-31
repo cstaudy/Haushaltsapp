@@ -1,0 +1,214 @@
+{
+  "schema": "haushaltsapp.synthetic-receipt-ocr-image-benchmark.v1",
+  "generatedAt": "2026-12-11T01:24:04.539Z",
+  "sourceCommit": "working-tree",
+  "testMaterial": {
+    "count": 3,
+    "source": "synthetically drawn PNG receipt images",
+    "merchants": [
+      "HOFER",
+      "SPAR"
+    ],
+    "distortionClasses": [
+      "blur",
+      "crease"
+    ],
+    "noRealReceiptImages": true
+  },
+  "method": "Actual Expo PWA image upload -> local Tesseract.js WebAssembly OCR -> shared receipt parser -> editable app booking form; synthetic images only; camera capture NOT_RUN",
+  "fieldAccuracy": {
+    "merchantCorrect": {
+      "correct": 3,
+      "total": 3,
+      "ratePercent": 100
+    },
+    "dateCorrect": {
+      "correct": 3,
+      "total": 3,
+      "ratePercent": 100
+    },
+    "amountCorrect": {
+      "correct": 3,
+      "total": 3,
+      "ratePercent": 100
+    }
+  },
+  "accuracyByDistortion": {
+    "clean": {
+      "merchantCorrect": {
+        "correct": 0,
+        "total": 0
+      },
+      "dateCorrect": {
+        "correct": 0,
+        "total": 0
+      },
+      "amountCorrect": {
+        "correct": 0,
+        "total": 0
+      }
+    },
+    "small-print": {
+      "merchantCorrect": {
+        "correct": 0,
+        "total": 0
+      },
+      "dateCorrect": {
+        "correct": 0,
+        "total": 0
+      },
+      "amountCorrect": {
+        "correct": 0,
+        "total": 0
+      }
+    },
+    "rotation": {
+      "merchantCorrect": {
+        "correct": 0,
+        "total": 0
+      },
+      "dateCorrect": {
+        "correct": 0,
+        "total": 0
+      },
+      "amountCorrect": {
+        "correct": 0,
+        "total": 0
+      }
+    },
+    "shadow": {
+      "merchantCorrect": {
+        "correct": 0,
+        "total": 0
+      },
+      "dateCorrect": {
+        "correct": 0,
+        "total": 0
+      },
+      "amountCorrect": {
+        "correct": 0,
+        "total": 0
+      }
+    },
+    "blur": {
+      "merchantCorrect": {
+        "correct": 2,
+        "total": 2
+      },
+      "dateCorrect": {
+        "correct": 2,
+        "total": 2
+      },
+      "amountCorrect": {
+        "correct": 2,
+        "total": 2
+      }
+    },
+    "faded": {
+      "merchantCorrect": {
+        "correct": 0,
+        "total": 0
+      },
+      "dateCorrect": {
+        "correct": 0,
+        "total": 0
+      },
+      "amountCorrect": {
+        "correct": 0,
+        "total": 0
+      }
+    },
+    "crease": {
+      "merchantCorrect": {
+        "correct": 1,
+        "total": 1
+      },
+      "dateCorrect": {
+        "correct": 1,
+        "total": 1
+      },
+      "amountCorrect": {
+        "correct": 1,
+        "total": 1
+      }
+    },
+    "low-light": {
+      "merchantCorrect": {
+        "correct": 0,
+        "total": 0
+      },
+      "dateCorrect": {
+        "correct": 0,
+        "total": 0
+      },
+      "amountCorrect": {
+        "correct": 0,
+        "total": 0
+      }
+    },
+    "combined": {
+      "merchantCorrect": {
+        "correct": 0,
+        "total": 0
+      },
+      "dateCorrect": {
+        "correct": 0,
+        "total": 0
+      },
+      "amountCorrect": {
+        "correct": 0,
+        "total": 0
+      }
+    },
+    "skew-and-crease": {
+      "merchantCorrect": {
+        "correct": 0,
+        "total": 0
+      },
+      "dateCorrect": {
+        "correct": 0,
+        "total": 0
+      },
+      "amountCorrect": {
+        "correct": 0,
+        "total": 0
+      }
+    }
+  },
+  "draftsEditable": 3,
+  "automaticBookingCount": 0,
+  "externalRequests": [],
+  "browserErrors": [],
+  "cases": [
+    {
+      "index": 45,
+      "merchant": "HOFER",
+      "distortion": "blur",
+      "status": "PROCESSED",
+      "merchantCorrect": true,
+      "dateCorrect": true,
+      "amountCorrect": true,
+      "hasEditableDraft": true
+    },
+    {
+      "index": 75,
+      "merchant": "HOFER",
+      "distortion": "blur",
+      "status": "PROCESSED",
+      "merchantCorrect": true,
+      "dateCorrect": true,
+      "amountCorrect": true,
+      "hasEditableDraft": true
+    },
+    {
+      "index": 97,
+      "merchant": "SPAR",
+      "distortion": "crease",
+      "status": "PROCESSED",
+      "merchantCorrect": true,
+      "dateCorrect": true,
+      "amountCorrect": true,
+      "hasEditableDraft": true
+    }
+  ]
+}

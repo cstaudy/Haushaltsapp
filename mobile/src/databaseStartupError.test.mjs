@@ -8,11 +8,14 @@ test('persistent SQLite backend failures explain the safe startup behavior in Ge
     'Failed to initialize AccessHandlePoolVFS',
     'createSyncAccessHandle unavailable',
     'The operation failed for an unknown transient reason',
+    'Die lokale Datenbank antwortet nicht. Prüfe im Browser die SQLite-Web-Header oder starte die App erneut.',
   ]) {
     const result = describeDatabaseStartupError(new Error(message));
-    assert.match(result, /dauerhaften SQLite-Speicher/);
-    assert.match(result, /keinen flüchtigen Ersatzspeicher/);
-    assert.match(result, /keine Buchungen in einen temporären Speicher/);
+    assert.match(result, /dauerhaften Gerätespeicher/);
+    assert.match(result, /nicht durch einen leeren Ersatz/);
+    assert.match(result, /Privates Surfen/);
+    assert.match(result, /keine Daten gelöscht/);
+    assert.doesNotMatch(result, /SQLite-Web-Header|temporären Speicher/);
   }
 });
 
