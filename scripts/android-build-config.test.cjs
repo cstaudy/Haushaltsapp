@@ -73,6 +73,8 @@ android {
     buildTypes {
         debug { }
         release {
+            // Expo template fallback must not override the protected signer.
+            signingConfig signingConfigs.debug
         }
     }
 }
@@ -85,6 +87,7 @@ android {
   assert.match(patched, /applicationId configuredApplicationId/);
   assert.match(patched, /signingConfig signingConfigs\.testRelease/);
   assert.match(patched, /if \(releaseTaskRequested\) \{\s*signingConfig signingConfigs\.testRelease\s*\} else \{\s*signingConfig signingConfigs\.debug/);
+  assert.equal((patched.match(/signingConfig signingConfigs\.debug/g) ?? []).length, 1, 'release must keep only the non-release debug fallback');
   assert.equal(patchAndroidBuildGradle(patched), patched, 'config plugin must be idempotent');
   const partiallyWrittenVersionConfig = patched.replace(
     /def configuredVersionCode[^\r\n]*/,
