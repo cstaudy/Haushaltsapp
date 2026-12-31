@@ -23,7 +23,7 @@ test('aktuelle echte Produktgalerie deckt synthetische Zustände und Viewports a
   assert.equal(manifest.browser, 'Microsoft Edge');
   assert.match(manifest.commit, /^[0-9a-f]{7,40}$/);
   assert.match(manifest.ios, /^NOT_RUN:/);
-  assert.equal(manifest.screenshots.length, 10);
+  assert.equal(manifest.screenshots.length, 14);
   const names = new Set(manifest.screenshots.map(item => item.name));
   for (const required of [
     'overview-desktop-light', 'finances-desktop-light', 'capture-desktop-light',

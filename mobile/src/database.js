@@ -1,11 +1,10 @@
 import {checkedBalanceChange} from './moneyRules';
 import {mergeLegacyModuleRows,modulePreferenceScope,normalizeModuleUserKey} from './modulePreferences.mjs';
-import {resolveMerchantNameMatch} from './merchantNameMatch.mjs';
 import * as SQLite from 'expo-sqlite';
 let dbPromise;
 let webConfigured=false;
 export const resetDbConnection=()=>{dbPromise=undefined};
-export const getDb=()=>dbPromise||(dbPromise=(async()=>{if(typeof window!=='undefined'&&window.__HAUSHALTSAPP_SQLITE_BACKEND_TEST__==='indexeddb'){const {openSafariIndexedDbSqlite}=await import('./safariIndexedDbSqlite');return openSafariIndexedDbSqlite('haushaltsplaner.db')}if(typeof window!=='undefined'&&!webConfigured&&typeof SQLite.configureWeb==='function'){const wasmURL=window.__HAUSHALTSAPP_SQLITE_WASM_URL__;SQLite.configureWeb(wasmURL?{wasmURL}:{});webConfigured=true}return SQLite.openDatabaseAsync('haushaltsplaner.db')})());
+export const getDb=()=>dbPromise||(dbPromise=(async()=>{if(typeof window!=='undefined'&&window.__HAUSHALTSAPP_SQLITE_INDEXEDDB_TEST__===true){const {openSafariIndexedDbSqlite}=await import('./safariIndexedDbSqlite');return openSafariIndexedDbSqlite('haushaltsplaner.db')}if(typeof window!=='undefined'&&!webConfigured&&typeof SQLite.configureWeb==='function'){const wasmURL=window.__HAUSHALTSAPP_SQLITE_WASM_URL__;SQLite.configureWeb(wasmURL?{wasmURL}:{});webConfigured=true}return SQLite.openDatabaseAsync('haushaltsplaner.db')})());
 async function withLocalTransaction(db,work){if(typeof window!=='undefined'&&typeof db.withTransactionAsync==='function')return db.withTransactionAsync(()=>work(db));if(typeof db.withExclusiveTransactionAsync==='function')return db.withExclusiveTransactionAsync(work);return work(db)}
 const today=()=>new Date().toISOString().slice(0,10);
 const iso=d=>d.toISOString().slice(0,10);
@@ -200,8 +199,7 @@ export async function getMerchantCategorySuggestion(householdId,merchantId,finan
 export async function findExistingMerchantByName(name,country='AT'){
  if(typeof name!=='string'||name.trim().length<2||name.trim().length>100||typeof country!=='string'||!/^[A-Z]{2}$/.test(country))throw Error('Händlerangabe ungültig');
  const db=await getDb();
- const candidates=await db.getAllAsync('SELECT id,name,country FROM merchants WHERE country=? ORDER BY id',country);
- return resolveMerchantNameMatch(name,candidates);
+ return db.getFirstAsync('SELECT id,name,country FROM merchants WHERE country=? AND lower(trim(name))=lower(trim(?)) ORDER BY id LIMIT 1',country,name.trim());
 }
 
 const HOUSEHOLD_MODULE_KEYS=['accounts','loans','fixed','budgets','shopping','goals','family','pets','vehicles','subscriptions','documents','journal','analysis'];

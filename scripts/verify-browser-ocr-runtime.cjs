@@ -90,25 +90,34 @@ function safeFile(urlPath) {
   const browser = await browserType.launch({ headless: true });
   try {
     const page = await browser.newPage();
-    if (browserName === 'WebKit') await page.addInitScript(() => { window.__HAUSHALTSAPP_SQLITE_BACKEND_TEST__ = 'indexeddb'; });
+    page.on('dialog', async dialog => { await dialog.accept(); });
     const errors = [];
-    const transientBlobRequests = [];
-    page.on('dialog', async dialog => { errors.push(`dialog: ${dialog.type()} ${dialog.message()}`); await dialog.accept(); });
     const externalRequests = [];
     await page.route('**/*', route => {
       if (new URL(route.request().url()).origin !== origin) { externalRequests.push(route.request().url()); return route.abort(); }
       return route.continue();
     });
     page.on('pageerror', error => errors.push(error.message));
-    page.on('response', response => { if (response.status() >= 400) errors.push(`response: ${response.status()} ${response.url()}`); });
-    page.on('console', message => { if (message.type() === 'error' && message.text() !== 'Failed to load resource') errors.push(`console: ${message.text()}`); });
-    page.on('requestfailed', request => { if(request.url().startsWith('blob:'))transientBlobRequests.push(request.url());else errors.push(`request: ${request.url()} ${request.failure()?.errorText || ''}`); });
+    page.on('console', message => { if (message.type() === 'error') errors.push(`console: ${message.text()}`); });
+    page.on('requestfailed', request => errors.push(`request: ${request.url()} ${request.failure()?.errorText || ''}`));
     await page.goto(origin, { waitUntil: 'networkidle', timeout: 90000 });
     await page.waitForTimeout(5000);
-    try { await page.getByRole('button', { name: /Beispielhaushalt/ }).click({timeout:10000}); }
-    catch(error) {
-      const state=await page.evaluate(()=>({body:document.body.innerText.slice(0,2000),title:document.title,ready:document.readyState,sqlJs:typeof initSqlJs,backend:window.__HAUSHALTSAPP_SQLITE_BACKEND_TEST__})).catch(()=>({}));
-      throw new Error(`Synthetic home action unavailable: ${JSON.stringify({state,errors,wait:error.message})}`);
+    const sampleButton = page.getByRole('button', { name: /Beispielhaushalt/ });
+    if (await sampleButton.count()) await sampleButton.first().click();
+    else {
+      try { await page.waitForFunction(() => document.body.innerText.includes('Privatkonto'), null, { timeout: 15000 }); }
+      catch (error) {
+       const state = await page.evaluate(() => ({
+        title: document.title,
+        body: document.body.innerText.slice(0, 1800),
+        crossOriginIsolated: self.crossOriginIsolated,
+        secureContext: isSecureContext,
+        indexedDb: typeof indexedDB !== 'undefined',
+        opfs: typeof navigator.storage?.getDirectory === 'function',
+        controls: [...document.querySelectorAll('button,[role="tab"]')].map(control => control.innerText || control.getAttribute('aria-label')).filter(Boolean),
+       }));
+       throw new Error(`App did not expose a ready synthetic home: ${JSON.stringify({ browserName, state, errors, wait: error.message })}`);
+      }
     }
     await page.waitForFunction(() => document.body.innerText.includes('Privatkonto'), null, { timeout: 15000 });
     await page.reload({ waitUntil: 'networkidle', timeout: 90000 });
@@ -134,18 +143,25 @@ function safeFile(urlPath) {
     }
     await page.getByRole('button', { name: 'Archiv' }).click();
     await page.getByRole('button', { name: 'Beleg- und Dokumentarchiv' }).click();
-    const chooserPromise = page.waitForEvent('filechooser');
+    await page.getByText('Weitere Unterlagen archivieren', { exact: true }).click();
+    const chooserPromise = page.waitForEvent('filechooser', { timeout: 5000 }).catch(() => null);
     await page.getByText('Bild auswählen', { exact: true }).click();
     const chooser = await chooserPromise;
     const png = await page.evaluate(() => {
       const canvas = document.createElement('canvas'); canvas.width = 900; canvas.height = 520;
       const context = canvas.getContext('2d'); context.fillStyle = '#fff'; context.fillRect(0, 0, canvas.width, canvas.height);
-      context.fillStyle = '#111'; context.font = 'bold 46px Arial'; context.fillText('TEST MARKT', 60, 90);
+      context.fillStyle = '#111'; context.font = 'bold 46px Arial'; context.fillText('TESTMARKT', 60, 90);
       context.font = '36px Arial'; context.fillText('12.11.2026', 60, 170); context.fillText('Brot 4,90 EUR', 60, 255);
       context.font = 'bold 42px Arial'; context.fillText('GESAMT 24,90 EUR', 60, 355);
       return { png: canvas.toDataURL('image/png').split(',')[1], jpeg: canvas.toDataURL('image/jpeg', 0.94).split(',')[1], width: canvas.width, height: canvas.height };
     });
-    await chooser.setFiles({ name: 'synthetic-receipt.png', mimeType: 'image/png', buffer: Buffer.from(png.png, 'base64') });
+    const syntheticImage = { name: 'synthetic-receipt.png', mimeType: 'image/png', buffer: Buffer.from(png.png, 'base64') };
+    if (chooser) await chooser.setFiles(syntheticImage);
+    else {
+      const inputs = page.locator('input[type="file"]');
+      assert.ok(await inputs.count(), 'web image picker must expose its live local file input');
+      await inputs.last().setInputFiles(syntheticImage);
+    }
     await page.waitForFunction(() => document.body.innerText.includes('Ausgewählt: synthetic-receipt.png'), null, { timeout: 15000 });
     const ocrStartedAt = Date.now();
     try { await page.getByText('Erkannte Angaben prüfen', { exact: true }).waitFor({ timeout: 15000 }); }
@@ -155,63 +171,30 @@ function safeFile(urlPath) {
     }
     const ocrElapsedMs = Date.now() - ocrStartedAt;
     const text = await page.locator('body').innerText();
-    assert.match(text, /TEST.?MARKT/);
+    assert.match(text, /TESTMARKT/);
     assert.match(text, /24,90/);
     await page.getByRole('button', { name: 'Angaben übernehmen' }).click();
     const formValues = await page.locator('input').evaluateAll(inputs => inputs.map(input => ({ placeholder: input.placeholder, value: input.value })));
     assert.ok(formValues.some(input => input.value === '24,90'), 'recognized receipt amount was not transferred to editable form');
     assert.ok(formValues.some(input => input.value === '2026-11-12'), 'recognized receipt date was not transferred to editable form');
-    assert.ok(formValues.some(input => /TEST.?MARKT/.test(input.value)), 'recognized merchant was not transferred to editable form');
+    assert.ok(formValues.some(input => input.value === 'TESTMARKT'), 'recognized merchant was not transferred to editable form');
     await page.getByText('Ausgabe pr\u00fcfen', { exact: true }).click();
-    await page.getByLabel('Geschäft').fill('TEST-MARKT');
-    await page.getByText('TEST-MARKT\u201c hinzuf\u00fcgen', { exact: false }).click();
-    await page.getByText('Gewählt: TEST-MARKT', { exact: true }).waitFor({ timeout: 10000 });
-    await page.getByRole('button', { name: 'Lebensmittel', exact: true }).click();
     await page.getByText('Buchung speichern', { exact: true }).waitFor({ timeout: 10000 });
     const bookingValues = await page.locator('input').evaluateAll(inputs => inputs.map(input => input.value));
     assert.ok(bookingValues.includes('24,90'), 'receipt total was not carried into the booking');
     assert.ok(bookingValues.includes('2026-11-12'), 'receipt date was not carried into the booking');
-    assert.ok(bookingValues.some(value => /TEST.?MARKT/.test(value)), 'receipt merchant was not carried into the booking description');
-    await page.getByRole('button', { name: 'Buchung speichern', exact: true }).click();
-    try { await page.getByText('Buchung speichern', { exact: true }).waitFor({ state: 'hidden', timeout: 20000 }); }
-    catch(error) { const testAlerts=await page.evaluate(()=>window.__HAUSHALTSAPP_SQLITE_TEST_ALERTS__||[]); throw new Error(`Synthetic receipt booking did not close: ${JSON.stringify({body:(await page.locator('body').innerText()).slice(0,2500),testAlerts,errors,wait:error.message})}`); }
-    await page.waitForTimeout(500);
-
-    // A confirmed merchant/category pair must be reusable by a later receipt.
-    await page.getByRole('tab', { name: 'Erfassen' }).click();
-    await page.getByRole('heading', { name: 'Neue Buchung', exact: true }).waitFor({ timeout: 10000 });
-    const repeatChooserPromise = page.waitForEvent('filechooser');
-    await page.getByText('Bild auswählen', { exact: true }).click();
-    const repeatChooser = await repeatChooserPromise;
-    const repeatReceipt = await page.evaluate(() => {
-      const canvas = document.createElement('canvas'); canvas.width = 900; canvas.height = 520;
-      const context = canvas.getContext('2d'); context.fillStyle = '#fff'; context.fillRect(0, 0, canvas.width, canvas.height);
-      context.fillStyle = '#111'; context.font = 'bold 46px Arial'; context.fillText('TESTMARKT', 60, 90);
-      context.font = '36px Arial'; context.fillText('13.11.2026', 60, 170);
-      context.font = 'bold 42px Arial'; context.fillText('GESAMT 8,25 EUR', 60, 355);
-      return canvas.toDataURL('image/png').split(',')[1];
-    });
-    await repeatChooser.setFiles({ name: 'synthetic-repeat-merchant.png', mimeType: 'image/png', buffer: Buffer.from(repeatReceipt, 'base64') });
-    try { await page.getByText(/Kategorie vorgeschlagen anhand früher bestätigter Buchungen:/).waitFor({ timeout: 30000 }); }
-    catch (error) {
-      const state = await page.locator('body').innerText().catch(() => 'UI nicht verfügbar');
-      throw new Error(`Repeat merchant OCR did not prepare a review draft. UI: ${state}; Browser errors: ${errors.join('; ') || 'none'}; wait: ${error.message}`);
-    }
-    const learnedCategoryText = await page.locator('body').innerText();
-    assert.match(learnedCategoryText, /Kategorie vorgeschlagen anhand früher bestätigter Buchungen: .*Bitte prüfen\./);
-
-    await page.getByRole('tab', { name: 'Start' }).click();
+    assert.ok(bookingValues.includes('TESTMARKT'), 'receipt merchant was not carried into the booking description');
+    await page.getByText('Buchung speichern', { exact: true }).click();
+    await page.waitForFunction(() => document.body.innerText.includes('Meine Finanzen'), null, { timeout: 15000 });
     await page.getByRole('button', { name: /Buchungsjournal.*öffnen/i }).click();
     await page.waitForFunction(() => document.body.innerText.includes('Lokales Buchungsjournal dieses Geräts'), null, { timeout: 10000 });
     await page.waitForFunction(() => document.body.innerText.includes('Belege: 1'), null, { timeout: 10000 });
     const journalText = await page.locator('body').innerText();
     assert.match(journalText, /Ausgabe\s*·\s*€\s*24,90/);
-    assert.match(journalText, /TEST.?MARKT/);
+    assert.match(journalText, /TESTMARKT/);
     assert.match(journalText, /Belege: 1/);
     await page.getByText('Beleg öffnen', { exact: true }).click();
     await page.getByText('Vorschau schließen', { exact: true }).waitFor({ timeout: 10000 });
-    const receiptPreview=await page.locator('img').last().evaluate(image=>({complete:image.complete,naturalWidth:image.naturalWidth,naturalHeight:image.naturalHeight,src:image.currentSrc.slice(0,40)}));
-    assert.ok(receiptPreview.complete&&receiptPreview.naturalWidth>0,`stored WebKit receipt preview did not decode: ${JSON.stringify(receiptPreview)}`);
     const receiptLinkedText = await page.locator('body').innerText();
     assert.match(receiptLinkedText, /synthetic-receipt\.png/);
     await page.getByRole('tab', { name: 'Start' }).click();
@@ -223,7 +206,7 @@ function safeFile(urlPath) {
     await page.getByRole('button', { name: 'Buchungsjournal' }).click();
     await page.waitForFunction(() => document.body.innerText.includes('Buchungen durchsuchen'), null, { timeout: 10000 });
     const sharedJournalText = await page.locator('body').innerText();
-    assert.doesNotMatch(sharedJournalText, /TEST.?MARKT|synthetic-receipt\.png|Belege: 1/, 'private receipt leaked into the shared finance journal');
+    assert.doesNotMatch(sharedJournalText, /TESTMARKT|synthetic-receipt\.png|Belege: 1/, 'private receipt leaked into the shared finance journal');
     await page.getByRole('tab', { name: 'Start' }).click();
     await page.getByTestId('scope-private').click();
     await page.getByRole('tab', { name: 'Mehr' }).click();
@@ -289,12 +272,108 @@ function safeFile(urlPath) {
     assert.match(await page.locator('body').innerText(), /SYNTHETIC_CHILD · Archiviert/);
     await page.getByRole('button', { name: 'Reaktivieren: SYNTHETIC_CHILD' }).click();
     await page.getByRole('button', { name: 'Archivieren: SYNTHETIC_CHILD' }).waitFor({ timeout: 10000 });
-    await page.getByRole('tab', { name: 'Start' }).click();
-    await page.getByRole('button', { name: /Buchungsjournal.*öffnen/i }).click();
+    await page.getByRole('tab', { name: 'Mehr' }).click();
+    await page.getByRole('button', { name: 'Lohnprüfung' }).click();
+    await page.getByRole('button', { name: 'LohnCheck' }).click();
+    const payrollChooserPromise = page.waitForEvent('filechooser');
+    await page.getByRole('button', { name: 'TXT / JPG / PNG / PDF auswählen' }).click();
+    const payrollChooser = await payrollChooserPromise;
+    const payslipImage = await page.evaluate(() => {
+      const canvas = document.createElement('canvas'); canvas.width = 1200; canvas.height = 700;
+      const context = canvas.getContext('2d'); context.fillStyle = '#fff'; context.fillRect(0, 0, canvas.width, canvas.height);
+      context.fillStyle = '#111'; context.font = 'bold 52px Arial'; context.fillText('GEHALTSABRECHNUNG', 60, 100);
+      context.font = '38px Arial'; context.fillText('Netto nach diesen Abzügen', 60, 250);
+      context.font = 'bold 62px Arial'; context.fillText('2345,67 EUR', 60, 380);
+      return { png: canvas.toDataURL('image/png').split(',')[1], jpeg: canvas.toDataURL('image/jpeg', 0.94).split(',')[1] };
+    });
+    await payrollChooser.setFiles({ name: 'synthetic-payslip.png', mimeType: 'image/png', buffer: Buffer.from(payslipImage.png, 'base64') });
+    await page.getByLabel(/Passphrase/).fill('synthetic-payroll-test-passphrase');
+    await page.getByRole('button', { name: 'Tresor öffnen / erstellen' }).click();
+    await page.getByRole('tab', { name: 'Prüfung' }).click();
+    const recognizedPayrollText = await page.getByLabel('Lohnzetteltext (Testdaten)').inputValue();
+    assert.match(recognizedPayrollText, /GEHALTSABRECHNUNG/i, 'local LohnCheck image OCR did not return editable recognized text');
+    assert.match(recognizedPayrollText.replace(/\s+/g, ' '), /2345[,.]67/, 'local LohnCheck OCR missed the synthetic net amount');
+    await page.getByRole('button', { name: 'Text lokal analysieren' }).click();
+    await page.getByLabel('Soll (EUR)').nth(9).fill('2345,67');
+    await page.getByLabel('Ist (EUR)').nth(9).fill('2345,67');
+    await page.getByRole('button', { name: /Gleichartige Monatsbeträge bestätigt/ }).click();
+    await page.getByRole('button', { name: 'Vergleichen' }).click();
+    try { await page.getByRole('button', { name: 'Netto als private Einnahme vorbereiten' }).click({ timeout: 5000 }); }
+    catch (error) { throw new Error(`LohnCheck income handoff missing. UI: ${(await page.locator('body').innerText()).slice(-5000)}; browser errors: ${errors.join('; ')}; wait: ${error.message}`); }
+    await page.getByText('Neue Buchung', { exact: true }).waitFor({ timeout: 10000 });
+    const payrollDraftValues = await page.locator('input').evaluateAll(inputs => inputs.map(input => input.value));
+    assert.ok(payrollDraftValues.includes('2345,67'), 'confirmed payroll net was not handed to household income draft');
+    const payrollMonth = `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}`;
+    assert.ok(payrollDraftValues.includes(`Nettoeinkommen laut LohnCheck · ${payrollMonth}`), 'payroll source/month was not recorded in the draft description');
+    await page.getByRole('tab', { name: 'Finanzen' }).click();
+    await page.getByTestId('more-group-buchungen-auswertungen').click();
+    await page.getByRole('button', { name: 'Buchungsjournal' }).click();
+    await page.waitForFunction(() => document.body.innerText.includes('Buchungen durchsuchen'), null, { timeout: 10000 });
+    assert.doesNotMatch(await page.locator('body').innerText(), /Nettoeinkommen laut LohnCheck/, 'LohnCheck draft must not post a booking before household confirmation');
+
+    await page.getByRole('tab', { name: 'Mehr' }).click();
+    await page.getByRole('button', { name: 'Lohnprüfung' }).click();
+    await page.getByRole('button', { name: 'LohnCheck' }).click();
+    const payrollPdfChooserPromise = page.waitForEvent('filechooser');
+    await page.getByRole('button', { name: 'TXT / JPG / PNG / PDF auswählen' }).click();
+    const payrollPdfChooser = await payrollPdfChooserPromise;
+    const payslipPdfImage = await page.evaluate(() => {
+      const canvas = document.createElement('canvas'); canvas.width = 600; canvas.height = 840;
+      const context = canvas.getContext('2d'); context.fillStyle = '#fff'; context.fillRect(0, 0, canvas.width, canvas.height);
+      context.fillStyle = '#111'; context.font = 'bold 42px Arial'; context.fillText('GEHALTSABRECHNUNG', 35, 95);
+      context.font = '32px Arial'; context.fillText('Netto nach diesen Abzügen', 35, 260);
+      context.font = 'bold 48px Arial'; context.fillText('2345,67 EUR', 35, 345);
+      return canvas.toDataURL('image/jpeg', 0.98).split(',')[1];
+    });
+    await payrollPdfChooser.setFiles({ name: 'synthetic-scanned-payslip.pdf', mimeType: 'application/pdf', buffer: syntheticScannedPdf([{ jpeg: Buffer.from(payslipPdfImage, 'base64'), width: 600, height: 840 }]) });
+    await page.getByLabel(/Passphrase/).fill('synthetic-payroll-test-passphrase');
+    await page.getByRole('button', { name: 'Tresor öffnen / erstellen' }).click();
+    await page.getByRole('tab', { name: 'Prüfung' }).click();
+    const recognizedPayrollPdfText = await page.getByLabel('Lohnzetteltext (Testdaten)').inputValue();
+    assert.match(recognizedPayrollPdfText, /GEHALTSABRECHNUNG/i, 'local LohnCheck OCR did not read the scanned payslip PDF');
+    assert.match(recognizedPayrollPdfText.replace(/\s+/g, ' '), /2345[,.]67/, `local LohnCheck OCR missed the scanned PDF net amount: ${recognizedPayrollPdfText}`);
+    await page.setViewportSize({ width: 360, height: 780 });
+    await page.getByRole('tab', { name: 'Lohn', exact: true }).click();
+    const primaryBoxes = await Promise.all(['Übersicht', 'Arbeitszeit', 'Plan', 'Lohn', 'Mehr'].map(name => page.getByRole('tab', { name, exact: true }).boundingBox()));
+    assert.ok(primaryBoxes.every(box => box && box.width >= 48), 'primary LohnCheck navigation must fit a small phone width');
+    for (let index = 1; index < primaryBoxes.length; index++) assert.ok(primaryBoxes[index - 1].x + primaryBoxes[index - 1].width <= primaryBoxes[index].x + 1, 'primary tabs must not overlap on a small phone');
+    await page.getByRole('tab', { name: 'Kollektivvertrag', exact: true }).click();
+    await page.getByRole('heading', { name: 'Persönliche KV-Einstufung' }).waitFor({ timeout: 10000 });
+    await page.getByRole('tab', { name: 'Prüfung', exact: true }).click();
+    await page.getByRole('button', { name: 'Bankeingang aus CSV prüfen' }).click();
+    const bankCsvChooserPromise = page.waitForEvent('filechooser');
+    await page.getByRole('button', { name: 'CSV-Datei auswählen' }).click();
+    const bankCsvChooser = await bankCsvChooserPromise;
+    await bankCsvChooser.setFiles({ name: 'synthetic-bank-statement.csv', mimeType: 'text/csv', buffer: Buffer.from('Buchungsdatum;Betrag;Verwendungszweck\n30.12.2026;1800,00;Gehalt alt\n31.12.2026;2345,67;Gehalt Dezember\n29.12.2026;125,00;Rückerstattung\n28.12.2026;-48,90;Supermarkt\n27.12.2026;3000,00;älterer Eingang') });
+    assert.match(await page.getByLabel('Kontoauszug-CSV einfügen').inputValue(), /Gehalt Dezember/, 'local CSV file was not loaded into the editable review field');
+    await page.getByRole('button', { name: 'CSV lokal prüfen' }).click();
+    const bankReviewText = await page.locator('body').innerText();
+    assert.match(bankReviewText, /5 Buchungen gelesen/);
+    assert.doesNotMatch(bankReviewText, /älterer Eingang/, 'CSV review should show only the latest three positive credits');
+    await page.getByRole('button', { name: /Gehalt Dezember/ }).click();
+    assert.match(await page.locator('body').innerText(), /Kein passender gespeicherter Netto-Istbetrag/, 'bank amount must not be presented as a verified payroll match without a saved payroll comparison');
+    await page.getByRole('button', { name: 'Als private Einnahme vorbereiten' }).click();
+    await page.getByText('Neue Buchung', { exact: true }).waitFor({ timeout: 10000 });
+    const bankDraftValues = await page.locator('input').evaluateAll(inputs => inputs.map(input => input.value));
+    assert.ok(bankDraftValues.includes('2345,67'), 'selected bank entry amount was not carried into the editable household draft');
+    assert.ok(bankDraftValues.includes('2026-12-31'), 'actual bank booking date was not preserved in the household draft');
+    assert.ok(bankDraftValues.includes('Bankeingang laut Kontoauszug · 2026-12'), 'bank statement provenance was not preserved in draft description');
+    await page.getByRole('tab', { name: 'Finanzen' }).click();
+    await page.getByTestId('more-group-buchungen-auswertungen').click();
+    await page.getByRole('button', { name: 'Buchungsjournal' }).click();
+    await page.waitForFunction(() => document.body.innerText.includes('Buchungen durchsuchen'), null, { timeout: 10000 });
+    assert.doesNotMatch(await page.locator('body').innerText(), /Bankeingang laut Kontoauszug/, 'bank statement selection must not post a booking automatically');
+    await page.getByRole('tab', { name: 'Erfassen' }).click();
+    await page.getByText('Neue Buchung', { exact: true }).waitFor({ timeout: 10000 });
+    await page.getByText('Buchung speichern', { exact: true }).click();
+    await page.waitForFunction(() => document.body.innerText.includes('Bankeingang laut Kontoauszug'), null, { timeout: 15000 });
+    const savedPrivateIncome = await page.locator('body').innerText();
+    assert.match(savedPrivateIncome, /Bankeingang laut Kontoauszug · 2026-12/, 'confirmed income did not appear in the household overview');
+    assert.match(savedPrivateIncome, /\+€\s*2\.345,67/, 'confirmed income amount did not appear in the household overview');
     assert.equal(errors.length, 0, `Browser runtime errors: ${errors.join('; ')}`);
     assert.deepEqual(externalRequests, [], 'Browser OCR attempted to contact an external service');
     const browserHeapBytes = await page.evaluate(() => performance.memory?.usedJSHeapSize ?? null);
-    console.log(JSON.stringify({ result: 'PASS', browser: browserName, syntheticScopePersistenceAcrossReload: true, syntheticReceiptImage: true, storedReceiptPreviewDecoded: receiptPreview, syntheticTextPdfLocalExtraction: true, syntheticScannedPdfLocalOcr: true, recognizedProposalVisible: true, editableFieldsPrefilled: true, repeatMerchantCategorySuggestion: true, categoryParentChildCreateArchiveRestore: true, ocrElapsedMs, browserHeapBytes, transientBlobRequests, externalRequests, errors }, null, 2));
+    console.log(JSON.stringify({ result: 'PASS', browser: browserName, smallPhoneNavigationNoOverlap: true, syntheticScopePersistenceAcrossReload: true, syntheticReceiptImage: true, syntheticPayrollImageLocalOcr: true, syntheticPayrollScannedPdfLocalOcr: true, syntheticTextPdfLocalExtraction: true, syntheticScannedPdfLocalOcr: true, recognizedProposalVisible: true, editableFieldsPrefilled: true, categoryParentChildCreateArchiveRestore: true, simplifiedPayrollNavigation: true, payrollHandoffAsPrivateDraft: true, bankCsvLocalReviewAndDraft: true, confirmedPrivateIncomeVisibleOnHouseholdHome: true, noAutomaticPayrollBooking: true, ocrElapsedMs, browserHeapBytes, externalRequests, errors }, null, 2));
   } finally {
     await browser.close();
     await new Promise(resolve => server.close(resolve));

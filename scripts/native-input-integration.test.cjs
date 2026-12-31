@@ -49,8 +49,7 @@ test('receipt OCR is native, local-only, and confirmation-gated by the app flow'
   assert.match(app, /ocrSuggestionRequestRef/);
   const database = read('mobile/src/database.js');
   assert.match(database, /export async function findExistingMerchantByName/);
-  assert.match(database, /SELECT id,name,country FROM merchants WHERE country=\? ORDER BY id/);
-  assert.match(database, /resolveMerchantNameMatch\(name,candidates\)/);
+  assert.match(database, /lower\(trim\(name\)\)=lower\(trim\(\?\)\)/);
   const browserAdapter = read('mobile/src/receiptBrowserOcr.mjs');
   assert.match(browserAdapter, /workerPath: new URL\('worker\.min\.js'/);
   assert.match(browserAdapter, /corePath: new URL\('core\/tesseract-core-lstm\.wasm\.js'/);
@@ -80,8 +79,7 @@ test('document imports verify file signatures before local copy', () => {
   assert.match(signature, /assertDocumentSignature/);
   assert.match(app, /assertDocumentSignature\(new Uint8Array\(await source\.file\.slice\(0,16\)\.arrayBuffer\(\)\),mime\)/);
   assert.match(app, /assertDocumentSignature\(Uint8Array\.from\(binary/);
-  assert.match(app, /const blob=new Blob\(\[await source\.file\.arrayBuffer\(\)\],\{type:mime\|\|source\.file\.type\|\|'application\/octet-stream'\}\)/);
-  assert.match(app, /const uri=await putWebDocument\(filename,blob\)/);
+  assert.match(app, /const uri=await putWebDocument\(filename,source\.file\)/);
   assert.match(app, /sha256:await sha256Blob\(await getWebDocument\(webFileName\(uri\)\)\)/);
   assert.match(app, /sha256:await sha256File\(FileSystem,destination\)/);
 });

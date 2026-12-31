@@ -1,5 +1,20 @@
 # Abnahmematrix der sieben Entwicklungsphasen
 
+## Arbeitsnachtrag 28.12.2026 – private Lohnzettel-Originale
+
+- **Originalarchiv:** Importierte Lohnzettel werden nach lokalem Lesen zusätzlich AES-GCM-verschlüsselt in `lohncheck_private_documents` gespeichert. Dateiname, Typ, Größe, SHA-256 und Originalbytes liegen im chiffrierten Umschlag. Der Besitzer ist an die Zeile gebunden; identische Inhalte je Besitzer werden dedupliziert. Limit: 8 MB je Datei.
+- **Bedienung:** Unter LohnCheck → Sicherheit sind archivierte Originale einzeln zu öffnen/zu sichern. Zum Teilen wird kurz eine entschlüsselte Cachedatei erzeugt und nach Rückkehr aus dem Systemdialog entfernt. OCR-Vorschläge bleiben auch dann verfügbar, wenn der Dateiarchiv-Schritt fehlschlägt. Kein Cloud-Upload.
+- **Verifikation:** Gezielte LohnCheck-/Importtests **9/9 PASS**; `npx expo install --check` PASS; Expo-Webexport PASS; `git diff --check` PASS.
+- **Gesamtgate:** **1165/1165 PASS**. Vier Root-CJS-Abweichungen wurden behoben: Webdokument-/SQLite-Testpfad, reale Gruppenzahl unter „Mehr“ und Galeriegröße (14 Screenshots). Expo-Webexport/PWA **PASS**, Build-ID `3b6e48867698926f`. Chromium-OCR-Prüfung **PASS**: Belegbild, Text-PDF, Scan-PDF und editierbarer Entwurf; 828 ms OCR, keine externen Requests oder Laufzeitfehler.
+- **Offen:** Das bestehende separate LohnCheck-Backup enthält die Originaldateien noch nicht. Native Dateiauswahl/Teilen, echtes Android, iPhone/Safari und APK-Update sind **NOT_RUN**. Die Arbeitskopie steht auf `main` 57 Commits hinter `origin/main` und enthält viele bereits vorhandene lokale Änderungen; daher kein Commit, Push, PR oder Deployment.
+
+## Arbeitsnachtrag 26.12.2026 – LohnCheck-Einbettung
+
+- **Einbindung:** Die mobile App öffnet den übernommenen LohnCheck-Bereich aus „Mehr → Lohnprüfung“ und kann zur Haushaltsapp zurückkehren. Lokales Scanner-Modul wird durch Expo autolinking erkannt.
+- **Datenschutzgrenze:** LohnCheck-Inhalt liegt verschlüsselt in einem getrennten lokalen Vault pro `financeOwnerKey`; die bestehende Haushaltsdatenbank bleibt unverschlüsselt und unverändert. Cloud-Snapshot-Allowlist schließt den Vault aus. Kein automatischer Gehaltstransfer in gemeinsame Finanzen.
+- **Qualitätsnachweis:** Vault 4/4 und vollständige Regression 1183/1183 PASS; Expo-Abhängigkeitsprüfung PASS; nativer Android-Debug-APK-Build für alle vier ABI PASS. Chromium-PWA-E2E speichert eine synthetische Schicht im Vault, sperrt und öffnet ihn erneut, liest die Schicht erfolgreich zurück; 0 externe Requests und 0 Browserfehler.
+- **Abnahme offen:** Der Android-Emulator bootete, aber `Pixel Launcher meldete „App antwortet nicht“`; `MainActivity`-Start blieb ohne Antwort. Kein physisches Android-Gerät angeschlossen. Screenshot-/UI-Abnahme fehlt; iOS unter Windows NOT_RUN. APK ist ein lokales Debug-Artefakt; keine Release- oder Produktionsbereitstellung.
+
 ## Fortsetzung 11.12.2026 – Pending-Queue im verschlüsselten Backup
 
 - **Phase 1 / Backup und Restore:** Die mobile Snapshotintegration enthält jetzt `pendingSync` als separaten Abschnitt; serverseitige `booking_operation_keys` bleiben in der bisherigen `outbox` und Daten aus v1-Backups ohne `pendingSync` lassen eine vorhandene lokale Queue unberührt. AES-GCM verschlüsselt die gesamte Snapshotstruktur vor Upload.

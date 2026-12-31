@@ -1,9 +1,9 @@
 {
   "schema": "haushaltsapp.current-product-gallery.v1",
-  "generatedAt": "2026-12-03T17:48:11.023Z",
+  "generatedAt": "2026-12-27T12:42:01.447Z",
   "source": "mobile/dist actual Expo PWA",
   "fixture": "synthetic-multimonth-household-v1",
-  "commit": "3a522ec",
+  "commit": "f15244f0",
   "browser": "Microsoft Edge",
   "ios": "NOT_RUN: Xcode/Apple device unavailable on Windows",
   "screenshots": [
@@ -16,9 +16,9 @@
       "viewport": "1440x1100",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "3a522ec",
+      "commit": "f15244f0",
       "status": "current-actual-app",
-      "sha256": "EA0691A362F405A98EA3E10B534A6CE2C63C50F3A873ABFE188CB684E74C5E08"
+      "sha256": "9E0F1AA6F13184E6F9D6DA511CAF55BDFDB92866E3E3CC3721CE8F27AB5202B2"
     },
     {
       "name": "product-app-current-2026-12-02-finances-desktop-light",
@@ -29,9 +29,9 @@
       "viewport": "1440x1100",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "3a522ec",
+      "commit": "f15244f0",
       "status": "current-actual-app",
-      "sha256": "687F610516906023C768F815F88952756571110A4140F1A9D3D140BE5C868833"
+      "sha256": "3E6C5013CC6862A1B9B4B7277ABE233898326306E0687CCF3C2EE1BCA7AF1BDE"
     },
     {
       "name": "product-app-current-2026-12-02-capture-desktop-light",
@@ -42,9 +42,9 @@
       "viewport": "1440x1100",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "3a522ec",
+      "commit": "f15244f0",
       "status": "current-actual-app",
-      "sha256": "0D8F25B903D78F3FA0BBCC6830CEDC4A8616D596578A6550EB41AEE261F963D8"
+      "sha256": "61C12E0EE214E3218575A1480FBF5AFEA7B1A7C3A0B1422ED008E70CED6A9DCE"
     },
     {
       "name": "product-app-current-2026-12-02-planning-desktop-light",
@@ -55,9 +55,9 @@
       "viewport": "1440x1100",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "3a522ec",
+      "commit": "f15244f0",
       "status": "current-actual-app",
-      "sha256": "7FB5A6E34C52C1AAE708E3F45084ADEE557B9D8796E8B53404A9414A6AAFAB88"
+      "sha256": "6C7F2AD957D7F56477AEAE6B7B1F16A1CAE4CFAA7C89FE9E021B9AD358CA1425"
     },
     {
       "name": "product-app-current-2026-12-02-more-desktop-light",
@@ -68,9 +68,9 @@
       "viewport": "1440x1100",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "3a522ec",
+      "commit": "f15244f0",
       "status": "current-actual-app",
-      "sha256": "531AFBD11AFBBE6B4438A82689203C8B40B90D7D0DF3EEB33BA5CD7180DA04F5"
+      "sha256": "7D889DCA29A1BDD6E41217485E93FECDE67D8FC3CB06F4121A75EC0B6EC9D7DB"
     },
     {
       "name": "product-app-current-2026-12-02-settings-desktop-dark",
@@ -81,9 +81,9 @@
       "viewport": "1440x1100",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "dark",
-      "commit": "3a522ec",
+      "commit": "f15244f0",
       "status": "current-actual-app",
-      "sha256": "C766F155A86CDC6C86BF6E8D0D3C9EEA1A2E00D47DEF74724A4E2F8B0B8BFC5C"
+      "sha256": "9CD05D90AD84F2804265D1578244BCB0934EB83C6C77BACC256CDCE8A5DDEC60"
     },
     {
       "name": "product-app-current-2026-12-02-overview-desktop-dark",
@@ -94,9 +94,9 @@
       "viewport": "1440x1100",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "dark",
-      "commit": "3a522ec",
+      "commit": "f15244f0",
       "status": "current-actual-app",
-      "sha256": "9FA6FA9213429A12489EDF19C79A69B726F103D9FEFA94709B6FA8A0D57B91B8"
+      "sha256": "5B6E3C64AD4D0FCDA9C28E2D2FB5A4C27130C6A6C9BC256C73F7E2C73F9BB105"
     },
     {
       "name": "product-app-current-2026-12-02-overview-mobile-dark",
@@ -107,9 +107,35 @@
       "viewport": "390x844",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "dark",
-      "commit": "3a522ec",
+      "commit": "f15244f0",
       "status": "current-actual-app",
-      "sha256": "7C1C5CC8359611F8CA9FBC4E3C45D2FF48EF59228350290027896C9599A1F26F"
+      "sha256": "9D9A8A4F93C054B67EC1B9DB2DD682015174FD792313B041D5731B315DD131EF"
+    },
+    {
+      "name": "product-app-current-2026-12-02-capture-mobile-dark",
+      "label": "Aktuelle echte Expo-PWA · Smartphone · Erfassung dunkel",
+      "file": "docs/ui-screenshots/product-app-current-2026-12-02-capture-mobile-dark.png",
+      "platform": "browser",
+      "browser": "Microsoft Edge",
+      "viewport": "390x844",
+      "fixture": "synthetic-multimonth-household-v1",
+      "mode": "dark",
+      "commit": "f15244f0",
+      "status": "current-actual-app",
+      "sha256": "8AF1A00F8C75C447A3CE136FCBD1F7DEB8DE26E1328E56465C8605E29F0F3CD7"
+    },
+    {
+      "name": "product-app-current-2026-12-02-planning-mobile-dark",
+      "label": "Aktuelle echte Expo-PWA · Smartphone · Planung dunkel",
+      "file": "docs/ui-screenshots/product-app-current-2026-12-02-planning-mobile-dark.png",
+      "platform": "browser",
+      "browser": "Microsoft Edge",
+      "viewport": "390x844",
+      "fixture": "synthetic-multimonth-household-v1",
+      "mode": "dark",
+      "commit": "f15244f0",
+      "status": "current-actual-app",
+      "sha256": "BE51103317804214F240E245A48723586A39D867A15188FC8ADA76B0F8F98C9D"
     },
     {
       "name": "product-app-current-2026-12-02-overview-mobile-light",
@@ -120,9 +146,22 @@
       "viewport": "390x844",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "3a522ec",
+      "commit": "f15244f0",
       "status": "current-actual-app",
-      "sha256": "9CA8D2CFEF34A8A67521783B9C554BE8F3DDA3F4A741452730C5F86D571B6337"
+      "sha256": "1FDDF5EF185659B4ABF7FA0657829A0FBF72305571F11D34B7DAF90A163810F9"
+    },
+    {
+      "name": "product-app-current-2026-12-02-capture-mobile-light",
+      "label": "Aktuelle echte Expo-PWA · Smartphone · Erfassung",
+      "file": "docs/ui-screenshots/product-app-current-2026-12-02-capture-mobile-light.png",
+      "platform": "browser",
+      "browser": "Microsoft Edge",
+      "viewport": "390x844",
+      "fixture": "synthetic-multimonth-household-v1",
+      "mode": "light",
+      "commit": "f15244f0",
+      "status": "current-actual-app",
+      "sha256": "F545BDCD943A4B33572A90C7D2EFB143106CE740D66D2D2D000B012D1E5C0B3A"
     },
     {
       "name": "product-app-current-2026-12-02-planning-mobile-light",
@@ -133,9 +172,22 @@
       "viewport": "390x844",
       "fixture": "synthetic-multimonth-household-v1",
       "mode": "light",
-      "commit": "3a522ec",
+      "commit": "f15244f0",
       "status": "current-actual-app",
-      "sha256": "B9B378A0CF70E01F84674AC6EA8A265A890B5625190AB6C2C90FC3A749C8CA96"
+      "sha256": "B43D97C7CAADDE56F589EC4FE5DC6A7CE6F4B99AC4F48DFD502B039DEEB1B0A2"
+    },
+    {
+      "name": "product-app-current-2026-12-02-planning-details-open-mobile-light",
+      "label": "Aktuelle echte Expo-PWA · Smartphone · Planungsdetails geöffnet",
+      "file": "docs/ui-screenshots/product-app-current-2026-12-02-planning-details-open-mobile-light.png",
+      "platform": "browser",
+      "browser": "Microsoft Edge",
+      "viewport": "390x844",
+      "fixture": "synthetic-multimonth-household-v1",
+      "mode": "light",
+      "commit": "f15244f0",
+      "status": "current-actual-app",
+      "sha256": "42F9C919546EDA3F0F369050975FE2A1E837AF21AC960D83F7A9EDF3FFE97E95"
     }
   ]
 }

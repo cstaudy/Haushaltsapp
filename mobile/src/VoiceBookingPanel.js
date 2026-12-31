@@ -1,10 +1,19 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Alert, Platform, Pressable as NativePressable, View } from 'react-native';
 import { ThemeText as Text, usePanelStyles } from './ThemeProvider';
-import { ExpoSpeechRecognitionModule, useSpeechRecognitionEvent } from 'expo-speech-recognition';
+import { requireOptionalNativeModule } from 'expo';
 import { parseVoiceIntent } from './voiceIntent.mjs';
 import { prepareConfirmedVoiceBooking } from './voiceBookingConfirmation.mjs';
 import { accessibleText } from './accessibilityText.mjs';
+
+const ExpoSpeechRecognitionModule = requireOptionalNativeModule('ExpoSpeechRecognition');
+function useSpeechRecognitionEvent(eventName, listener) {
+  useEffect(() => {
+    if (typeof ExpoSpeechRecognitionModule?.addListener !== 'function') return undefined;
+    const subscription = ExpoSpeechRecognitionModule.addListener(eventName, listener);
+    return () => subscription?.remove?.();
+  }, [eventName, listener]);
+}
 
 const stableId = value => String(value || 'action').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'action';
 const childLabel = accessibleText;
@@ -29,6 +38,7 @@ export default function VoiceBookingPanel({ onDraft }) {
   });
   const start = async () => {
     setIssue(null);
+    if (!ExpoSpeechRecognitionModule) return setIssue(Platform.OS === 'web' ? 'Spracheingabe ist in dieser Browseransicht nicht verfügbar.' : 'Dieses Testprogramm enthält keine lokale Spracherkennung. Sie ist im nativen App-Build verfügbar.');
     if (Platform.OS === 'web') return setIssue('Spracheingabe ist im Browser nur verfügbar, wenn der Browser SpeechRecognition unterstützt.');
     try {
       const permission = await ExpoSpeechRecognitionModule.requestPermissionsAsync();
@@ -50,7 +60,7 @@ export default function VoiceBookingPanel({ onDraft }) {
   return <View style={styles.card} accessibilityLabel="Lokale Spracheingabe">
     <Text style={styles.title}>Spracheingabe (lokal)</Text>
     <Text style={styles.note}>Die Erkennung wird als bearbeitbarer Vorschlag angezeigt. Es wird nie automatisch gespeichert; ein Bestätigungsdialog ist immer erforderlich.</Text>
-    <Pressable accessibilityRole="button" style={styles.button} onPress={listening ? () => ExpoSpeechRecognitionModule.stop() : start}><Text style={styles.buttonText}>{listening ? 'Spracheingabe beenden' : 'Buchung sprechen'}</Text></Pressable>
+    <Pressable accessibilityRole="button" disabled={!ExpoSpeechRecognitionModule} style={[styles.button,!ExpoSpeechRecognitionModule&&{opacity:.55}]} onPress={listening ? () => ExpoSpeechRecognitionModule.stop() : start}><Text style={styles.buttonText}>{!ExpoSpeechRecognitionModule?'Spracheingabe in dieser Vorschau nicht verfügbar':listening?'Spracheingabe beenden':'Buchung sprechen'}</Text></Pressable>
     {transcript ? <Text style={styles.note}>Erkannt: „{transcript}“</Text> : null}
     {draft ? <View style={styles.info}><Text style={styles.note}>Vorschlag: {draft.type === 'income' ? 'Einnahme' : 'Ausgabe'} · {(draft.amountCents / 100).toFixed(2)} EUR · {draft.bookedOn}{draft.category ? ` · ${draft.category}` : ''}</Text><Pressable accessibilityRole="button" style={styles.secondary} onPress={accept}><Text>Vorschlag prüfen und übernehmen</Text></Pressable></View> : null}
     {issue ? <Text style={styles.note}>{issue}</Text> : null}

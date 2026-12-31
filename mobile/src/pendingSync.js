@@ -31,38 +31,6 @@ const dateOk=value=>{
  return !Number.isNaN(date.getTime())&&date.toISOString().slice(0,10)===value;
 };
 const optionalTextOk=(value,max)=>value===undefined||value===null||(typeof value==='string'&&value.length<=max);
-const BACKUP_KINDS=new Set(['personal','personal_update','personal_delete','household','household_update','household_delete']);
-const STAGE_KEY=(owner,id)=>`pending_restore_${encodeURIComponent(owner)}_${id}`;
-const stableJson=value=>JSON.stringify(value&&typeof value==='object'&&!Array.isArray(value)?Object.fromEntries(Object.keys(value).sort().map(key=>[key,stableValue(value[key])])):Array.isArray(value)?value.map(stableValue):value);
-const stableValue=value=>value&&typeof value==='object'?(Array.isArray(value)?value.map(stableValue):Object.fromEntries(Object.keys(value).sort().map(key=>[key,stableValue(value[key])]))):value;
-function validateBackupPayload(row,payload){
- validatePayload(row,payload);
- const allowed=row.kind==='personal'||row.kind==='household'?new Set(['request_id','amount_cents','booked_on','merchant','category','visibility','notes','entry_id']):row.kind.endsWith('_update')?new Set(['request_id','entry_id','changes']):new Set(['request_id','entry_id','expected_version']);
- if(Object.keys(payload).some(key=>!allowed.has(key))||Object.keys(payload).some(key=>/(?:token|password|secret|credential|authorization|cookie)/i.test(key)))invalidPayload();
- if(row.kind.endsWith('_update')){
-  const changesAllowed=new Set(['expected_version','amount_cents','booked_on','merchant','category','visibility','notes']);
-  if(Object.keys(payload.changes).some(key=>!changesAllowed.has(key)||/(?:token|password|secret|credential|authorization|cookie)/i.test(key)))invalidPayload();
- }
- return payload;
-}
-function validateBackupBundle(owner,bundle){
- if(typeof owner!=='string'||!owner||!isObject(bundle)||bundle.version!==1||bundle.owner!==owner||!Array.isArray(bundle.entries)||!Array.isArray(bundle.conflicts)||bundle.entries.length>10000||bundle.conflicts.length>10000)throw new Error('Offline-Sicherung ist ungültig oder gehört zu einem anderen Konto');
- const seen=new Set();
- for(const item of bundle.entries){
-  if(!isObject(item)||Object.keys(item).some(key=>!['id','kind','householdId','createdAt','payload'].includes(key))||typeof item.id!=='string'||!/^[A-Za-z0-9_-]{16,100}$/.test(item.id)||!BACKUP_KINDS.has(item.kind)||!(item.householdId===null||typeof item.householdId==='string')||typeof item.createdAt!=='string'||!Number.isFinite(Date.parse(item.createdAt))||seen.has(item.id))throw new Error('Offline-Sicherung enthält einen ungültigen oder doppelten Auftrag');
-  const row={id:item.id,owner,kind:item.kind,household_id:item.householdId,payload:''};
-  validateBackupPayload(row,item.payload);
-  seen.add(item.id);
- }
- const conflicts=new Set();
- for(const issue of bundle.conflicts){
-  if(!isObject(issue)||Object.keys(issue).some(key=>!['request_id','kind'].includes(key))||typeof issue.request_id!=='string'||!BACKUP_KINDS.has(issue.kind)||conflicts.has(issue.request_id))throw new Error('Offline-Sicherung enthält einen ungültigen Konflikt');
-  const item=bundle.entries.find(entry=>entry.id===issue.request_id);
-  if(!item||item.kind!==issue.kind)throw new Error('Offline-Konflikt verweist auf keinen passenden Auftrag');
-  conflicts.add(issue.request_id);
- }
- return {entries:bundle.entries,conflicts};
-}
 function invalidPayload(){throw new Error('Offline-Buchung strukturell ungültig; Warteschlange nicht verändert')}
 function validatePayload(row,payload){
  if(!isObject(row)||typeof row.kind!=='string'||!isObject(payload)||payload.request_id!==row.id)invalidPayload();
@@ -116,11 +84,9 @@ async function readPayload(row){
  return payload;
 }
 async function db(){
- if(!connection){connection=(async()=>{if(typeof window!=='undefined'&&window.__HAUSHALTSAPP_SQLITE_BACKEND_TEST__==='indexeddb'){const {openSafariIndexedDbSqlite}=await import('./safariIndexedDbSqlite');return openSafariIndexedDbSqlite('haushaltsapp_pending_dev.db')}return SQLite.openDatabaseAsync('haushaltsapp_pending_dev.db')})().then(async d=>{
+ if(!connection){connection=(async()=>{if(typeof window!=='undefined'&&window.__HAUSHALTSAPP_SQLITE_INDEXEDDB_TEST__===true){const {openSafariIndexedDbSqlite}=await import('./safariIndexedDbSqlite');return openSafariIndexedDbSqlite('haushaltsapp_pending_dev.db')}return SQLite.openDatabaseAsync('haushaltsapp_pending_dev.db')})().then(async d=>{
   await d.execAsync('CREATE TABLE IF NOT EXISTS pending(id TEXT PRIMARY KEY, owner TEXT NOT NULL, kind TEXT NOT NULL, household_id TEXT, payload TEXT NOT NULL, created_at TEXT NOT NULL)');
   await d.execAsync('CREATE TABLE IF NOT EXISTS pending_conflicts(request_id TEXT PRIMARY KEY, owner TEXT NOT NULL, kind TEXT NOT NULL)');
-  await d.execAsync('CREATE TABLE IF NOT EXISTS pending_backup_stage(request_id TEXT PRIMARY KEY, owner TEXT NOT NULL, kind TEXT NOT NULL, household_id TEXT, created_at TEXT NOT NULL, payload_key TEXT NOT NULL, conflict_kind TEXT)');
-  await d.execAsync('CREATE TABLE IF NOT EXISTS pending_restore_gate(owner TEXT PRIMARY KEY, restore_id TEXT NOT NULL, created_at TEXT NOT NULL)');
   return d;
  }).catch(e=>{connection=null;throw e})}
  return connection;
@@ -150,7 +116,7 @@ async function recoverStagedUnlocked(owner){
 export async function recoverStagedPending(owner){
  if(activeSyncs.has(owner)||activeReplacements.has(owner))throw new Error('Synchronisierung oder Bearbeitung läuft. Bitte danach erneut versuchen.');
  activeReplacements.add(owner);
- try{const ordinary=await recoverStagedUnlocked(owner);const restored=await recoverPendingBackupUnlocked(owner);return ordinary||restored>0}finally{activeReplacements.delete(owner);notifyOwnerIdle(owner)}
+ try{return await recoverStagedUnlocked(owner)}finally{activeReplacements.delete(owner);notifyOwnerIdle(owner)}
 }
 export async function enqueuePending(owner,kind,householdId,payload){
  // The check and reservation must be in the same synchronous turn.
@@ -162,7 +128,6 @@ export async function enqueuePending(owner,kind,householdId,payload){
  pendingWriteWaiters.set(owner,gate);
  try{
  await recoverStagedUnlocked(owner);
- await recoverPendingBackupUnlocked(owner);
  const d=await db();
  if(!/^[A-Za-z0-9_-]{16,100}$/.test(payload.request_id||''))throw new Error('Ungültige Buchungskennung');
  const existing=await d.getFirstAsync('SELECT owner,kind,household_id FROM pending WHERE id=?',payload.request_id);
@@ -183,9 +148,6 @@ export async function replacePending(owner,oldId,kind,householdId,payload){
  if(activeSyncs.has(owner)||activeReplacements.has(owner))throw new Error('Synchronisierung oder Bearbeitung läuft. Bitte danach erneut versuchen.');
  activeReplacements.add(owner);
  try{
- if(await pendingRestoreGateUnlocked(owner))throw restoreInProgressError();
- await recoverStagedUnlocked(owner);
- await recoverPendingBackupUnlocked(owner);
  const d=await db();
  if(!/^[A-Za-z0-9_-]{16,100}$/.test(payload.request_id||'')||payload.request_id===oldId)throw new Error('Ungültige neue Buchungskennung');
  const original=await d.getFirstAsync('SELECT * FROM pending WHERE id=? AND owner=?',oldId,owner);
@@ -204,140 +166,14 @@ export async function replacePending(owner,oldId,kind,householdId,payload){
  await SecureStore.deleteItemAsync(secretKey(oldId)).catch(()=>{});
  }finally{activeReplacements.delete(owner);notifyOwnerIdle(owner)}
 }
-async function listPendingUnlocked(owner){const d=await db();const rows=await d.getAllAsync('SELECT * FROM pending WHERE owner=? ORDER BY created_at,id',owner);return Promise.all(rows.map(async r=>({...r,payload:await readPayload(r)})))}
-export async function listPending(owner){
- // Preserve responsive read access during replay. Recovery reserves the queue
- // only when it is idle; active writers already run recovery before mutation.
- if(activeSyncs.has(owner)||activeReplacements.has(owner))return listPendingUnlocked(owner);
- activeReplacements.add(owner);
- try{await recoverStagedUnlocked(owner);await recoverPendingBackupUnlocked(owner);return await listPendingUnlocked(owner)}finally{activeReplacements.delete(owner);notifyOwnerIdle(owner)}
-}
+export async function listPending(owner){const d=await db();const rows=await d.getAllAsync('SELECT * FROM pending WHERE owner=? ORDER BY created_at,id',owner);return Promise.all(rows.map(async r=>({...r,payload:await readPayload(r)})))}
 export async function removePending(owner,id){const d=await db();const result=await d.runAsync('DELETE FROM pending WHERE owner=? AND id=?',owner,id);await d.runAsync('DELETE FROM pending_conflicts WHERE owner=? AND request_id=?',owner,id);if(result.changes)await SecureStore.deleteItemAsync(secretKey(id)).catch(()=>{});}
 // Metadata only: safe to display an offline count without decrypting financial payloads.
-async function countPendingUnlocked(owner){const d=await db();const row=await d.getFirstAsync('SELECT COUNT(*) AS total FROM pending WHERE owner=?',owner);return row?.total||0;}
-export async function countPending(owner){return countPendingUnlocked(owner)}
-async function listSyncConflictsUnlocked(owner){
+export async function countPending(owner){const d=await db();const row=await d.getFirstAsync('SELECT COUNT(*) AS total FROM pending WHERE owner=?',owner);return row?.total||0;}
+export async function listSyncConflicts(owner){
  const d=await db();
  const rows=await d.getAllAsync('SELECT request_id,kind FROM pending_conflicts WHERE owner=?',owner);
  return rows.map(row=>({status:409,request_id:row.request_id,kind:row.kind,message:'Buchungskonflikt – bitte prüfen'}));
-}
-export async function listSyncConflicts(owner){return listSyncConflictsUnlocked(owner)}
-async function recoverPendingBackupUnlocked(owner){
- const d=await db();
- const stages=await d.getAllAsync('SELECT request_id,owner,kind,household_id,created_at,payload_key,conflict_kind FROM pending_backup_stage WHERE owner=? ORDER BY created_at,request_id',owner);
- for(const stage of stages){
-  if(stage.owner!==owner||stage.payload_key!==STAGE_KEY(owner,stage.request_id))throw new Error('Offline-Wiederherstellungsvormerkung ungültig; Warteschlange bleibt erhalten');
-  const raw=await SecureStore.getItemAsync(stage.payload_key);
-  if(!raw)throw new Error('Offline-Wiederherstellung unterbrochen; bitte erneut wiederherstellen');
-  let payload;try{payload=JSON.parse(raw)}catch{throw new Error('Offline-Wiederherstellung beschädigt; Warteschlange bleibt erhalten')}
-  const row={id:stage.request_id,owner,kind:stage.kind,household_id:stage.household_id,payload:''};
-  validateBackupPayload(row,payload);
-  const existing=await d.getFirstAsync('SELECT * FROM pending WHERE id=?',stage.request_id);
-  if(existing){
-   if(existing.owner!==owner||existing.kind!==stage.kind||existing.household_id!==stage.household_id)throw new Error('Offline-Wiederherstellung kollidiert mit einem anderen Auftrag');
-   if(stableJson(validateBackupPayload(existing,await readPayload(existing)))!==stableJson(payload))throw new Error('Offline-Wiederherstellung enthält eine abweichende Buchung mit gleicher Kennung');
-  }
-  const stored=await SecureStore.getItemAsync(secretKey(stage.request_id));
-  if(stored){let current;try{current=JSON.parse(stored)}catch{throw new Error('Geschützter Offline-Auftrag beschädigt; Warteschlange bleibt erhalten')};if(stableJson(validateBackupPayload(row,current))!==stableJson(payload))throw new Error('Geschützter Offline-Auftrag hat abweichende Daten; Warteschlange bleibt erhalten')}
-  else await SecureStore.setItemAsync(secretKey(stage.request_id),raw);
-  await d.withTransactionAsync(async()=>{
-   const current=await d.getFirstAsync('SELECT id,owner,kind,household_id FROM pending WHERE id=?',stage.request_id);
-   if(current){if(current.owner!==owner||current.kind!==stage.kind||current.household_id!==stage.household_id)throw new Error('Offline-Wiederherstellung kollidiert mit einem anderen Auftrag')}
-   else await d.runAsync("INSERT INTO pending(id,owner,kind,household_id,payload,created_at) VALUES(?,?,?,?,?,?)",stage.request_id,owner,stage.kind,stage.household_id,'',stage.created_at);
-   if(stage.conflict_kind)await d.runAsync('INSERT OR IGNORE INTO pending_conflicts(request_id,owner,kind) VALUES(?,?,?)',stage.request_id,owner,stage.conflict_kind);
-   await d.runAsync('DELETE FROM pending_backup_stage WHERE owner=? AND request_id=?',owner,stage.request_id);
-  });
-  await SecureStore.deleteItemAsync(stage.payload_key);
- }
- return stages.length;
-}
-async function pendingRestoreGateUnlocked(owner){const d=await db();return d.getFirstAsync('SELECT owner,restore_id,created_at FROM pending_restore_gate WHERE owner=?',owner)}
-function restoreInProgressError(){const error=new Error('Synchronisierung ist während der Haushaltswiederherstellung angehalten');error.status=409;error.kind='restore';return error}
-export async function beginPendingRestore(owner,restoreId){
- if(typeof owner!=='string'||!owner||typeof restoreId!=='string'||!/^[A-Za-z0-9._:-]{1,256}$/.test(restoreId))throw new Error('Wiederherstellungskennung ungültig');
- await waitForOwner(owner);activeReplacements.add(owner);
- try{
-  await recoverStagedUnlocked(owner);await recoverPendingBackupUnlocked(owner);
-  const d=await db();
-  await d.withTransactionAsync(async()=>{
-   const existing=await d.getFirstAsync('SELECT restore_id FROM pending_restore_gate WHERE owner=?',owner);
-   if(existing&&existing.restore_id!==restoreId)throw new Error('Andere Haushaltswiederherstellung hält die Synchronisierung an');
-   if(!existing)await d.runAsync('INSERT INTO pending_restore_gate(owner,restore_id,created_at) VALUES(?,?,?)',owner,restoreId,new Date().toISOString());
-  });
-  return {blocked:true,restoreId};
- }finally{activeReplacements.delete(owner);notifyOwnerIdle(owner)}
-}
-export async function completePendingRestore(owner,restoreId){
- if(typeof owner!=='string'||!owner||typeof restoreId!=='string'||!restoreId)throw new Error('Wiederherstellungskennung ungültig');
- await waitForOwner(owner);activeReplacements.add(owner);
- try{
-  const d=await db(),gate=await pendingRestoreGateUnlocked(owner);
-  if(!gate)return {released:false};
-  if(gate.restore_id!==restoreId)throw new Error('Andere Haushaltswiederherstellung hält die Synchronisierung an');
-  await d.withTransactionAsync(async()=>{await d.runAsync('DELETE FROM pending_restore_gate WHERE owner=? AND restore_id=?',owner,restoreId)});
-  return {released:true};
- }finally{activeReplacements.delete(owner);notifyOwnerIdle(owner)}
-}
-export async function hasPendingRestoreGate(owner){return Boolean(await pendingRestoreGateUnlocked(owner))}
-export async function exportPendingBackup(owner){
- if(typeof owner!=='string'||!owner)throw new Error('Kontoinhaber für Offline-Sicherung fehlt');
- await waitForOwner(owner);activeReplacements.add(owner);
- try{
-  if(await pendingRestoreGateUnlocked(owner))throw restoreInProgressError();
-  await recoverStagedUnlocked(owner);await recoverPendingBackupUnlocked(owner);
-  const pending=await listPendingUnlocked(owner);
-  const entries=pending.map(item=>({id:item.id,kind:item.kind,householdId:item.household_id??null,createdAt:item.created_at,payload:validateBackupPayload(item,item.payload)}));
-  const conflicts=(await listSyncConflictsUnlocked(owner)).map(item=>({request_id:item.request_id,kind:item.kind}));
-  return {version:1,owner,entries,conflicts};
- }finally{activeReplacements.delete(owner);notifyOwnerIdle(owner)}
-}
-export async function previewPendingBackup(owner,bundle){
- const {entries,conflicts}=validateBackupBundle(owner,bundle);
- return {entries:entries.length,conflicts:conflicts.size};
-}
-export async function mergePendingBackup(owner,bundle){
- await waitForOwner(owner);activeReplacements.add(owner);
- try{
-  await recoverStagedUnlocked(owner);await recoverPendingBackupUnlocked(owner);
-  const {entries,conflicts}=validateBackupBundle(owner,bundle);
-  const d=await db();
-  const existing=(await listPendingUnlocked(owner));
-  const byId=new Map(existing.map(item=>[item.id,item]));
-  const toStage=[],temporaryKeys=[];let alreadyPresent=0,stageMetadataCommitted=false;
-  try{
-  for(const item of entries){
-   const local=byId.get(item.id);
-   if(local){
-    if(local.kind!==item.kind||local.household_id!==item.householdId||stableJson(validateBackupPayload(local,local.payload))!==stableJson(item.payload))throw new Error('Offline-Sicherung kollidiert mit einer abweichenden lokalen Buchung');
-    const marked=conflicts.has(item.id);
-    const currentConflict=await d.getFirstAsync('SELECT request_id,kind FROM pending_conflicts WHERE owner=? AND request_id=?',owner,item.id);
-    if(currentConflict&&currentConflict.kind!==item.kind)throw new Error('Lokaler Offline-Konflikt hat einen widersprüchlichen Auftragstyp');
-    if(!marked||currentConflict){alreadyPresent++;continue}
-   }
-   const foreign=await d.getFirstAsync('SELECT owner FROM pending WHERE id=?',item.id);
-   if(foreign&&foreign.owner!==owner)throw new Error('Offline-Sicherung verweist auf eine andere lokale Benutzerkennung');
-   const key=STAGE_KEY(owner,item.id),raw=JSON.stringify(item.payload),stageRaw=await SecureStore.getItemAsync(key);
-   if(stageRaw&&stableJson(JSON.parse(stageRaw))!==stableJson(item.payload))throw new Error('Unterbrochene Offline-Wiederherstellung enthält abweichende Daten');
-   if(!stageRaw){await SecureStore.setItemAsync(key,raw);temporaryKeys.push(key)}
-   toStage.push({id:item.id,kind:item.kind,householdId:item.householdId,createdAt:local?.created_at||item.createdAt,payloadKey:key,conflictKind:conflicts.has(item.id)?item.kind:null});
-   if(local)alreadyPresent++;
-  }
-  if(toStage.length){
-   await d.withTransactionAsync(async()=>{
-    for(const item of toStage)await d.runAsync('INSERT INTO pending_backup_stage(request_id,owner,kind,household_id,created_at,payload_key,conflict_kind) VALUES(?,?,?,?,?,?,?)',item.id,owner,item.kind,item.householdId,item.createdAt,item.payloadKey,item.conflictKind);
-   });
-   stageMetadataCommitted=true;
-   await recoverPendingBackupUnlocked(owner);
-  }
-  }catch(error){
-   let durable=stageMetadataCommitted;
-   if(!durable)try{for(const item of toStage){const row=await d.getFirstAsync('SELECT payload_key FROM pending_backup_stage WHERE owner=? AND request_id=?',owner,item.id);if(row?.payload_key===item.payloadKey){durable=true;break}}}catch{durable=true}
-   if(!durable)for(const key of temporaryKeys)await SecureStore.deleteItemAsync(key).catch(()=>{});
-   throw error
-  }
-  const restoredConflicts=(await listSyncConflictsUnlocked(owner)).length;
-  return {added:toStage.filter(item=>!byId.has(item.id)).length,alreadyPresent,conflicts:restoredConflicts};
- }finally{activeReplacements.delete(owner);notifyOwnerIdle(owner)}
 }
 // Manual discard is destructive: refuse it while any replay or rebase may be using the same row.
 // Reserve the per-account lock synchronously, before awaiting SQLite or SecureStore.
@@ -345,13 +181,11 @@ export async function discardPending(owner,id){
  if(activeSyncs.has(owner)||activeReplacements.has(owner))throw new Error('Synchronisierung oder Bearbeitung läuft. Bitte danach erneut versuchen.');
  activeReplacements.add(owner);
  try{
-  if(await pendingRestoreGateUnlocked(owner))throw restoreInProgressError();
-  await recoverStagedUnlocked(owner);await recoverPendingBackupUnlocked(owner);
   const d=await db();
   const existing=await d.getFirstAsync('SELECT id FROM pending WHERE id=? AND owner=?',id,owner);
   if(!existing)throw new Error('Der offene Auftrag ist nicht mehr vorhanden');
   await removePending(owner,id);
- }finally{activeReplacements.delete(owner);notifyOwnerIdle(owner)}
+ }finally{activeReplacements.delete(owner)}
 }
 export async function syncPending(owner,api){
  // Share an in-flight promise for the same account to avoid concurrent replay.
@@ -360,14 +194,13 @@ export async function syncPending(owner,api){
  const task=(async()=>{
   // Receipt recovery and replay share the same owner lock; neither can race a manual discard.
   try{await reconcileReceiptsUnlocked(owner,api)}catch(error){
-   if(error?.kind==='restore')return {sent:0,remaining:await countPendingUnlocked(owner),conflicts:await listSyncConflictsUnlocked(owner),error:{status:409,message:error.message,kind:'restore',request_id:null}};
    // A failed receipt check means we cannot safely decide which requests to replay.
    // Keep every remaining request intact and return a visible, structured failure.
-   const remaining=await countPendingUnlocked(owner);
-   return {sent:0,remaining,conflicts:await listSyncConflictsUnlocked(owner),error:{status:error?.status||null,message:error?.message||'Bestätigungen nicht erreichbar',kind:'receipts',request_id:null}};
+   const remaining=await countPending(owner);
+   return {sent:0,remaining,conflicts:await listSyncConflicts(owner),error:{status:error?.status||null,message:error?.message||'Bestätigungen nicht erreichbar',kind:'receipts',request_id:null}};
   }
-  const pending=await listPendingUnlocked(owner);let sent=0;
-  const conflicts=await listSyncConflictsUnlocked(owner);
+  const pending=await listPending(owner);let sent=0;
+  const conflicts=await listSyncConflicts(owner);
   const knownConflicts=new Set(conflicts.map(issue=>issue.request_id));
   const blockedEntries=new Set();
   for(const item of pending){if(knownConflicts.has(item.id)&&item.payload.entry_id){
@@ -412,11 +245,9 @@ export async function reconcilePending(owner,personalEntries,householdEntriesByI
  if(activeSyncs.has(owner)||activeReplacements.has(owner))throw new Error('Synchronisierung oder Bearbeitung läuft. Bitte danach erneut versuchen.');
  activeReplacements.add(owner);
  try{
- if(await pendingRestoreGateUnlocked(owner))throw restoreInProgressError();
  // Only acknowledge server entries carrying the same request_id.
  // Never infer a match from amount/date/merchant; those can legitimately repeat.
- await recoverStagedUnlocked(owner);await recoverPendingBackupUnlocked(owner);
- const queued=await listPendingUnlocked(owner);
+ const queued=await listPending(owner);
  let acknowledged=0;
  for(const item of queued){
   if(!['personal','household'].includes(item.kind))continue; // PATCH acknowledgements cannot be inferred from creation IDs.
@@ -428,16 +259,14 @@ export async function reconcilePending(owner,personalEntries,householdEntriesByI
   }
  }
  return acknowledged;
- }finally{activeReplacements.delete(owner);notifyOwnerIdle(owner)}
+ }finally{activeReplacements.delete(owner)}
 }
 
 async function reconcileReceiptsUnlocked(owner,api){
- if(await pendingRestoreGateUnlocked(owner))throw restoreInProgressError();
  await recoverStagedUnlocked(owner);
- await recoverPendingBackupUnlocked(owner);
  // Recover committed writes whose HTTP response was lost (including PATCH and DELETE).
  // Only the authenticated user's committed request IDs are acknowledged by the server.
- const pending=await listPendingUnlocked(owner);
+ const pending=await listPending(owner);
  let acknowledged=0;
  for(let offset=0;offset<pending.length;offset+=100){
   const batch=pending.slice(offset,offset+100);

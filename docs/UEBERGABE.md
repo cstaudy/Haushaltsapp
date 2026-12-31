@@ -1,5 +1,61 @@
 # Projektübergabe – immer aktuell halten
 
+## Arbeitsnachtrag 28.12.2026 – Lohnzettel-Originale privat archiviert
+
+- Der integrierte LohnCheck speichert importierte Originaldateien nun zusätzlich AES-GCM-verschlüsselt, pro Besitzer getrennt und mit bytegleicher Deduplizierung. Unter **Sicherheit** können sie auf Nutzeraktion geöffnet/gesichert werden; temporäre Klartextdateien werden nach dem Systemdialog entfernt.
+- Gezielte Import-/Vaulttests **9/9 PASS**, Expo-Abhängigkeitsprüfung PASS, Expo-Webexport/PWA **PASS** (`3b6e48867698926f`). Gesamtregression **1165/1165 PASS**. Chromium-OCR-Ablauf mit Bild, Text-PDF, Scan-PDF und bestätigungsgebundenem Entwurf PASS; 828 ms, keine externen Requests/Browserfehler.
+- Originaldateien fehlen noch im Textbackup. Native Dateiauswahl/Teilen, iPhone/Safari, reale Geräte und aktueller Android-Release-Build bleiben **NOT_RUN**. Kein Commit/Push/Deployment: `main` ist 57 Commits hinter `origin/main`, und die Arbeitskopie enthält weitere lokale Änderungen.
+
+## Arbeitsnachtrag 27.12.2026 – geprüfter Gesamtstand und Android v20
+
+- Belegerfassung aus **Erfassen**: ein vorausgefüllter, bearbeitbarer Entwurf mit ausdrücklicher Wahl zwischen bestätigter Ausgabe und **„Nur archivieren – keine Ausgabe buchen“**; das Archiv dient zum Suchen, Öffnen und späteren Verbuchen. Weitere Dokumente bleiben eingeklappt.
+- LohnCheck wurde aus dem aktuellen Integrationsbranch mit aufgenommen. Seine privaten Daten bleiben im AES-GCM-verschlüsselten separaten Vault; keine automatische Übertragung in gemeinsame Haushaltsbuchungen.
+- Gegen den zusammengeführten Stand: vollständige Regression **1183/1183 PASS**, Expo-Abhängigkeitsprüfung PASS, Webexport/PWA-Aufbereitung PASS, Chromium-OCR-End-to-End PASS (0 externe Requests, 0 Browserfehler, 1,426 s), `npm ci` **0 Schwachstellen**, `git diff --check` PASS.
+- APK v20: `app.haushalt.planer.test2`, VersionCode `20`, VersionName `0.1.0-newtest.20`, RSA-3072/V2; Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`, APK-SHA-256 `50619C898BA927396337C64140A8DEB59871407C7CA5E10C05E2DFFF2E631712`. Pfad `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\Haushaltsapp-neuer-test-v20.apk`. Der Release-Build bestand nach Erhöhung des Metaspace-Limits nur für den Buildlauf; die eingecheckte Gradle-Einstellung blieb unverändert. Android-Geräteupdate und Datenerhalt **NOT_RUN**.
+- PR #76 wurde regulär nach `integration/complete-haushaltsapp-consolidation` gemergt: `73e92d5f34f1a4d8d290570e32a4976dc3eabf81`. Render-Deploy `dep-dco4oc7b9u1s73eku010` ist live auf `https://haushaltsapp-expo-pwa-test.onrender.com`.
+- Live-Abgleich: HTTP 200 über HTTPS; COOP `same-origin`, COEP `require-corp`, CORP `same-origin`; `crossOriginIsolated=true`; Manifest, Service Worker, App-JS, Worker und SQLite-WASM laden mit 200. Im Chromium-Test erschien der synthetische Beispielhaushalt nach Reload erneut; keine JavaScript-Fehler. `navigator.storage.persisted()` war `false`, daher sind Browserneustartpersistenz und Safari/iPhone **NOT_RUN**.
+- Echter iPhone-/Safari-Test, APK-Installation/Update mit vorhandenen Gerätedaten und vollständige native Geräteabnahme bleiben offen.
+
+## Arbeitsnachtrag 26.12.2026 – Navigation und Belegerfassung
+
+- Unterseiten werden über `mainTabForPage` den fünf Hauptreitern zugeordnet.
+- Der Kassenbon wird in **Erfassen** fotografiert oder ausgewählt. Lokale OCR bereitet einen korrigierbaren Buchungsentwurf vor. Dort gibt es die klare Wahl zwischen bestätigter Ausgabe und **„Nur archivieren – keine Ausgabe buchen“**. Das Belegarchiv dient zum Durchsuchen, Öffnen und späteren Verbuchen. Weitere Dokumente sind eingeklappt.
+- Praktischer Chromium-End-to-End-Lauf mit synthetischem Beleg: OCR und editierbare Felder, Archivierung ohne Ausgabe, späteres Verbuchen desselben Inhalts, Vorschau, Text-PDF, Scan-PDF, Kategoriehinweis und private/gemeinsame Trennung **PASS**. 0 externe Anfragen, 0 Browserfehler, OCR 2,484 s.
+- Expo-Webexport, `expo install --check`, Gesamtregression **1179/1179 PASS**. Native Android-Kamera und iPhone/Safari sind **NOT_RUN**. Expo Go enthält kein natives ML-Kit-OCR-Modul.
+- APK v19 ist mit dem bestehenden geschützten Schlüssel gebaut: Paket `app.haushalt.planer.test2`, VersionCode `19`, RSA-3072/v2, Zertifikat-SHA-256 `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`, APK-SHA-256 `2C17E21CDF7FB4F63A1CD9A0619BC9767E71A8440CA3179084D3708C627BEFC8`. Datei: `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\Haushaltsapp-neuer-test-v19.apk`. APK-Prüfung nach dem Kopieren: **PASS**. Installation/Update mit erhaltenen Gerätedaten: **NOT_RUN**.
+- Gradle 9.4.1 meldete während des erfolgreichen Builds viele beschädigte/fehlende Transformationseinträge im vorhandenen `%TEMP%\g`. Keine Cacheinhalte gelöscht; den Cache bei Folgebuilds nicht weiterverwenden und ein neues isoliertes Gradle-User-Home wählen.
+
+## Arbeitsnachtrag 26.12.2026 – LohnCheck in Haushaltsapp integriert
+
+- LohnCheck ist als eingebetteter Bereich unter **Mehr → Lohnprüfung** in die mobile Haushaltsapp aufgenommen. Die bestehende LohnCheck-Oberfläche, Prüf-/OCR-Logik und das lokale Android-Scanner-Modul sind übernommen; Zurück führt wieder in die Haushaltsapp.
+- Private LohnCheck-Daten liegen getrennt vom Haushaltsbestand in `lohncheck_private_vault`, AES-GCM-verschlüsselt mit PBKDF2-abgeleitetem Schlüssel und optimistischer Revisionsprüfung. Die Cloud-Snapshot-Allowlist nimmt diesen Vault nicht auf. Es gibt keine automatische Übernahme von Gehaltsbeträgen in gemeinsame Haushaltsbuchungen.
+- **Nachweise:** gezielte Vault-Tests 4/4 PASS; vollständige Regression 1183/1183 PASS; Expo-Abhängigkeiten aktuell; Android `assembleDebug` PASS (alle vier ABI); Chromium-PWA-E2E PASS: Tresor erstellen, synthetische Schicht verschlüsselt speichern, sperren, erneut öffnen und Schicht wiederlesen. Keine externen Requests oder Browserfehler. Debug-Artefakt lokal `mobile/android/app/build/outputs/apk/debug/app-debug.apk` (203 MB, nicht ins Git aufnehmen); Webexport/PWA wurde ebenfalls erfolgreich gebaut.
+- **Noch offen vor Freigabe als installierbares Haushaltsapp-Update:** Android-UI-Abnahme bleibt offen: `HaushaltsappCryptoApi35Fresh2` bootete, aber der Pixel Launcher meldete ANR und `MainActivity` lief beim Start in einen Timeout. Kein physisches Android-Gerät angeschlossen. Abschließende Screenshot-/UI-Abnahme fehlt. iOS-Geräteprüfung unter Windows bleibt NOT_RUN. Arbeitspaket liegt auf dem autorisierten Integrationsbranch; die Geräteabnahme bleibt vor einer Releasefreigabe offen.
+
+
+## Arbeitsnachtrag 26.12.2026 – Expo-Go-Kompatibilität für iPhone-Tests
+
+- Native OCR und Spracheingabe laden ihre kundenspezifischen nativen Pakete nun verzögert. `appOwnership === 'expo'` hält diese Aufrufe in Expo Go aus und zeigt deren Einschränkung klar an; die übrigen Funktionen bleiben testbar. Native Builds behalten lokale ML-Kit-OCR und Spracheingabe.
+- `expo-constants` ist als direkte, SDK-kompatible Abhängigkeit eingetragen. Runtime-Capability-Tests **2/2 PASS**, native Integrationsprüfungen **12/12 PASS**, Expo SDK-Abhängigkeitsprüfung PASS, iOS-/Android-JS-Exporte PASS und Gesamtregression **1178/1178 PASS**.
+- Kein iPhone angeschlossen und Expo Go nicht auf einem Gerät ausgeführt: iOS-Geräteverhalten **NOT_RUN**. Expo Go ist nur eine Testhülle, benötigt während der Sitzung einen laufenden Metro-Server auf dem Windows-PC und enthält nicht die lokale OCR-/Spracheingabe. Daraus entsteht keine unabhängig installierbare iPhone-App.
+- **Android v17 PASS:** Der Build lief nach Expo-Prebuild und sauberem CMake-Zustand im isolierten Kurzpfad `C:\HA17`; alle vier ABI-CMake-Schritte, Release und Signaturprüfung bestanden. Paket `app.haushalt.planer.test2`, Code `17`, Name `0.1.0-newtest.17`, RSA-3072/V2, Zertifikat `59a710806a274326ec4a77c1134924a16fcae6c970185f0efab9c8ecbb2c8cab`, APK-SHA-256 `AF0D6FFD0290274BDF0CAA0EAACDC65A8689F9BA19047B17627440E757B14C29`; Artefakt `C:\Users\cstau\Desktop\Haushaltsapp – Smartphone-Test\Haushaltsapp-neuer-test-v17.apk`. Physischer Android-Update-/Datenerhaltstest **NOT_RUN**.
+- Der ursprüngliche Buildfehler kam von absoluten React-Native-Autolinking-Quellpfaden. Das Kurzpfad-Plugin wurde erweitert, um den realen Autolinking-Node-Modul-Stamm in JSON und CMake zu normalisieren; gezielte Android-Buildkonfiguration **7/7 PASS**.
+- Chromium-PWA-Praxislauf nach der Änderung: PASS, OCR 1887 ms, ca. 27,6 MB JS-Heap, keine externen Requests oder Laufzeitfehler.
+
+## Arbeitsnachtrag 26.12.2026 – vorhandene Expo-App als Electron-Desktop
+
+- `desktop/electron` ergänzt eine Windows-Portable-Hülle um denselben Expo-Webexport. Sie bindet lokal an `127.0.0.1:41739` und verwendet den festen Origin `http://localhost:41739`, damit der PWA-Service-Worker aktiviert wird. COOP/COEP/CORP und CSP sind aktiv, Node-Zugriff im Renderer ist aus und externe Requests, Fenster sowie Navigation sind gesperrt.
+- **Desktoppaket v0.1.1** liegt unter `C:\Users\cstau\Desktop\Haushaltsplaner-Test-0.1.1-win-x64`. Die App wurde nicht gestartet. Headless Chromium gegen die echten Paketdateien besteht Start, SQLite-WASM, Service-Worker, synthetische Buchung, Reload, Offline-Neustart; 0 externe Requests, 0 Seitenfehler. Desktopdaten liegen separat im Electron-Profil; keine Datenmigration.
+- Electron-Server-/Paketlayouttests **4/4 PASS**, vollständige Regression **1176/1176 PASS**, Electron-Runtime `npm audit`: **0 vulnerabilities**. Ein zunächst geprüfter `electron-builder` wurde wegen 8 Auditbefunden (1 high) verworfen.
+- Expo-Abhängigkeitsprüfung und Web-/iOS-/Android-JS-Exporte **PASS**; native iOS-/Android-Ausführung bleibt davon getrennt. iOS unter Windows, echtes Android-Gerät und Electron-Laufzeittest bleiben **NOT_RUN**.
+
+## Arbeitsnachtrag 25.12.2026 – Expo-OPFS-Reader als Migrationsbaustein
+
+- Neuer read-only Baustein `mobile/src/expoSqliteOpfsReader.mjs`: enumeriert Expo-SQLite-OPFS-Dateien, prüft den dokumentierten 4096-Byte-VFS-Header inklusive Digest, exakten Datenbankpfad, Main-DB-Flag und SQLite-Signatur. Er verweigert fehlende/mehrdeutige, beschädigte oder falsche Dateien und jeden Export mit Journal-/WAL-Sidecar. Die Quelle wird nicht geschrieben oder gelöscht.
+- **Nachweise:** 4/4 gezielte Tests; Regression 1172/1172 PASS. Laufzeit Node v24.19.0; kein Node-22-Nachweis in dieser Runde.
+- **Ursachenabgrenzung:** Persistentes Playwright-WebKit kann OPFS-Verzeichnisse und `getFile()` verwenden. Expo-Worker-`createSyncAccessHandle()` ist dort nicht unterstützt; selbst ein `createWritable()`-Probeversuch scheitert mit `UnknownError`. Keine Aussage über iPhone-Safari.
+- **Offen:** `sourceClosed` ist eine Aufrufer-Zusicherung und kein OPFS-Lock. Kein befüllter Expo-OPFS-Bestand zum Ende-zu-Ende-Export, keine Prüfung der echten App-Start-/Migrationsreihenfolge, kein Vergleich synthetischer App-Schemadaten in einem Gerät. Reader bleibt unverbunden, IndexedDB-Switch bleibt test-only, echtes iPhone **NOT_RUN**.
+
 ## Fortsetzung 11.12.2026 – verschlüsselte Offline-Queue-Sicherung
 
 - `pendingSync` wird jetzt separat von den serverseitigen `booking_operation_keys` im bestehenden verschlüsselten Snapshot übertragen. Der Backupinhalt enthält nur angemeldeten Owner, erlaubte Warteschlangenpayloads, request IDs und Konfliktmarker; credentialartige Felder werden abgewiesen.

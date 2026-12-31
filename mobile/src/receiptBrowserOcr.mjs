@@ -1,5 +1,5 @@
 import { createWorker } from 'tesseract.js';
-import { guardReceiptOcrDraftTotalConfidence, prepareReceiptOcrDraft, shouldPreferReceiptOcrRetry, suppressReceiptOcrDraftAmount } from './receiptOcrDraft.mjs';
+import { guardReceiptOcrDraftTotalConfidence, prepareReceiptOcrDraft } from './receiptOcrDraft.mjs';
 import { recognizeScannedReceiptPages } from './receiptPdfScan.mjs';
 
 const OCR_ROOT = new URL('./ocr/', window.location.href).href;
@@ -60,61 +60,19 @@ async function prepareImage(file) {
   }
 }
 
-async function prepareContrastRetry(image) {
-  if (typeof OffscreenCanvas !== 'function' || !(image instanceof OffscreenCanvas)) return null;
-  const scale = Math.min(1, 2200 / Math.max(image.width, image.height));
-  const canvas = new OffscreenCanvas(Math.max(1, Math.round(image.width * scale)), Math.max(1, Math.round(image.height * scale)));
-  const context = canvas.getContext('2d');
-  if (!context) return null;
-  context.filter = 'grayscale(1) contrast(2) brightness(1.15)';
-  context.drawImage(image, 0, 0, canvas.width, canvas.height);
-  return canvas;
-}
-
-function totalLineConfidence(result) {
-  const lines = (Array.isArray(result?.data?.blocks) ? result.data.blocks : [])
-    .flatMap(block => Array.isArray(block?.paragraphs) ? block.paragraphs : [])
-    .flatMap(paragraph => Array.isArray(paragraph?.lines) ? paragraph.lines : [])
-    .filter(line => /\b(?:zu\s+zahlen|zahlbetrag|zahl\s*betrag|endbetrag|gesamt(?:betrag|summe)?|summe|total|rechnungsbetrag|betrag)\b/i.test(String(line?.text || '')) && Number.isFinite(line?.confidence));
-  return lines.length ? Math.round(Math.min(...lines.map(line => line.confidence))) : null;
-}
-
 async function recognizeImageSource(image, { householdId, onProgress = () => {}, source = 'photo', extraWarnings = [] } = {}) {
   if (!image || typeof image !== 'object') throw new Error('Belegbild kann nicht vorbereitet werden.');
   const task = imageRecognitionQueue.then(async () => {
     try {
       const worker = await getSharedImageWorker(onProgress);
-      let result = await worker.recognize(image, { rotateAuto: true }, { blocks: true });
-      let text = result?.data?.text || '';
+      const result = await worker.recognize(image, { rotateAuto: true }, { blocks: true });
+      const text = result?.data?.text || '';
       if (!text.trim() || (result?.data?.confidence != null && result.data.confidence < 15)) {
         throw new Error('Das Foto ist zu undeutlich. Bitte neu und gut beleuchtet fotografieren oder die Angaben manuell erfassen.');
       }
-      let draft = prepareReceiptOcrDraft(text, { householdId, source });
-      let ocrTotalConfidence = totalLineConfidence(result);
-      // Retry only when the printed total is uncertain; this avoids adding latency to clean images.
-      if (ocrTotalConfidence !== null && ocrTotalConfidence < 98) {
-        const retryImage = await prepareContrastRetry(image);
-        if (retryImage) {
-          const retry = await worker.recognize(retryImage, { rotateAuto: true }, { blocks: true });
-          const retryConfidence = totalLineConfidence(retry);
-          const retryDraft = prepareReceiptOcrDraft(retry?.data?.text || '', { householdId, source });
-          if (retryConfidence !== null) {
-            const amountAgrees = draft.amountCents === retryDraft.amountCents;
-            if (!amountAgrees) {
-              result = retry;
-              text = retry?.data?.text || text;
-              draft = suppressReceiptOcrDraftAmount(retryDraft, 'Zwei Texterkennungen lesen unterschiedliche Endbeträge. Bitte den Betrag manuell ergänzen.');
-              ocrTotalConfidence = Math.min(ocrTotalConfidence, retryConfidence);
-            } else if (shouldPreferReceiptOcrRetry(draft, ocrTotalConfidence, retryDraft, retryConfidence)) {
-              result = retry;
-              text = retry?.data?.text || text;
-              draft = retryDraft;
-              // A retry may corroborate but may not raise total confidence.
-              ocrTotalConfidence = Math.min(ocrTotalConfidence, retryConfidence);
-            }
-          }
-        }
-      }
+      const draft = prepareReceiptOcrDraft(text, { householdId, source });
+      const totalLines = (Array.isArray(result?.data?.blocks) ? result.data.blocks : []).flatMap(block => Array.isArray(block?.paragraphs) ? block.paragraphs : []).flatMap(paragraph => Array.isArray(paragraph?.lines) ? paragraph.lines : []).filter(line => /\b(?:zu\s+zahlen|zahlbetrag|zahl\s*betrag|endbetrag|gesamt(?:betrag|summe)?|summe|total|rechnungsbetrag|betrag)\b/i.test(String(line?.text || '')) && Number.isFinite(line?.confidence));
+      const ocrTotalConfidence = totalLines.length ? Math.round(Math.min(...totalLines.map(line => line.confidence))) : null;
       const guardedDraft = guardReceiptOcrDraftTotalConfidence(draft, ocrTotalConfidence);
       return Object.freeze({ ...guardedDraft, warnings: Object.freeze([...(guardedDraft.warnings || []), ...extraWarnings]), ocrConfidence: Number.isFinite(result?.data?.confidence) ? Math.round(result.data.confidence) : null });
     } catch (error) {
@@ -186,6 +144,33 @@ export async function recognizeBrowserReceipt(file, { householdId, onProgress = 
     if (error instanceof Error && /undeutlich|größer als|JPG- oder PNG/.test(error.message)) throw error;
     throw new Error('Lokale Texterkennung konnte nicht abgeschlossen werden. Prüfe die Internetverbindung für den erstmaligen Modell-Download oder fotografiere den Beleg erneut.');
   }
+}
+
+// Payroll OCR returns only local text for the existing LohnCheck review form.
+// The image is processed in the app origin by the same locally hosted WASM worker.
+export async function recognizeBrowserPayrollImage(file, { onProgress = () => {} } = {}) {
+  if (!file || typeof file !== 'object') throw new Error('Lohnzettelbild fehlt.');
+  const isImageFile = ['image/jpeg', 'image/png'].includes(file.type);
+  const isCanvas = Number.isSafeInteger(file.width) && file.width > 0 && Number.isSafeInteger(file.height) && file.height > 0;
+  if (!isImageFile && !isCanvas) throw new Error('Bitte ein JPG- oder PNG-Foto des Lohnzettels auswählen.');
+  if (isImageFile && (!Number.isSafeInteger(file.size) || file.size < 1 || file.size > 8 * 1024 * 1024)) throw new Error('Das Lohnzettelbild ist zu groß oder leer. Bitte ein JPG/PNG bis 8 MB wählen.');
+  const task = imageRecognitionQueue.then(async () => {
+    try {
+      const preparedImage = await prepareImage(file);
+      const worker = await getSharedImageWorker(onProgress);
+      const result = await worker.recognize(preparedImage, { rotateAuto: true });
+      const text = String(result?.data?.text || '').trim();
+      if (!text || text.length > 12000 || (Number.isFinite(result?.data?.confidence) && result.data.confidence < 15)) {
+        throw new Error('Das Foto ist zu undeutlich. Bitte neu und gut beleuchtet fotografieren oder den Text einfügen.');
+      }
+      return Object.freeze({ text, confidence: Number.isFinite(result?.data?.confidence) ? Math.round(result.data.confidence) : null });
+    } catch (error) {
+      if (error instanceof Error && /undeutlich|zu groß|JPG- oder PNG/.test(error.message)) throw error;
+      throw new Error('Lokale Lohnzettel-OCR konnte nicht abgeschlossen werden. Bitte erneut fotografieren oder Text einfügen.');
+    }
+  });
+  imageRecognitionQueue = task.catch(() => {});
+  return task;
 }
 
 export { progressText as receiptOcrProgressText };

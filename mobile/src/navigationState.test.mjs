@@ -1,6 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { resolveNavigation } from './navigationState.mjs';
+import { mainTabForPage, resolveNavigation } from './navigationState.mjs';
+
+test('maps each page to one stable main navigation tab', () => {
+  assert.equal(mainTabForPage('overview'), 'overview');
+  assert.equal(mainTabForPage('finances'), 'finances');
+  assert.equal(mainTabForPage('shared'), 'finances');
+  assert.equal(mainTabForPage('entry'), 'capture');
+  assert.equal(mainTabForPage('planning'), 'planning');
+  assert.equal(mainTabForPage('pets'), 'planning');
+  assert.equal(mainTabForPage('lohncheck'), 'more');
+  assert.equal(mainTabForPage(null), 'overview');
+});
 
 test('returning to overview keeps the selected shared finance scope', () => {
   assert.deepEqual(resolveNavigation('overview', 'shared'), { page: 'overview', financeScope: 'shared' });

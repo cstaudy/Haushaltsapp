@@ -8,11 +8,9 @@ const {DatabaseSync}=require('node:sqlite');
 const root=path.join(__dirname,'..','..');
 const money=fs.readFileSync(path.join(root,'mobile','src','moneyRules.js'),'utf8');
 const modulePreferences=fs.readFileSync(path.join(root,'mobile','src','modulePreferences.mjs'),'utf8');
-const merchantNameMatch=fs.readFileSync(path.join(root,'mobile','src','merchantNameMatch.mjs'),'utf8');
 let source=fs.readFileSync(path.join(root,'mobile','src','database.js'),'utf8');
 const moneyUrl='data:text/javascript;base64,'+Buffer.from(money).toString('base64');
 const modulePreferencesUrl='data:text/javascript;base64,'+Buffer.from(modulePreferences).toString('base64');
-const merchantNameMatchUrl='data:text/javascript;base64,'+Buffer.from(merchantNameMatch).toString('base64');
 const sqlite=new DatabaseSync(':memory:');
 const adapter={
  execAsync:async sql=>sqlite.exec(sql),
@@ -25,7 +23,6 @@ const adapter={
 source=source
  .replace("import {checkedBalanceChange} from './moneyRules';",'import {checkedBalanceChange} from '+JSON.stringify(moneyUrl)+';')
  .replace("import {mergeLegacyModuleRows,modulePreferenceScope,normalizeModuleUserKey} from './modulePreferences.mjs';",'import {mergeLegacyModuleRows,modulePreferenceScope,normalizeModuleUserKey} from '+JSON.stringify(modulePreferencesUrl)+';')
- .replace("import {resolveMerchantNameMatch} from './merchantNameMatch.mjs';",'import {resolveMerchantNameMatch} from '+JSON.stringify(merchantNameMatchUrl)+';')
  .replace("import * as SQLite from 'expo-sqlite';",'const SQLite=globalThis.__testSQLite;');
 globalThis.__testSQLite={openDatabaseAsync:async()=>adapter};
 const modulePromise=import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));

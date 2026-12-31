@@ -90,18 +90,10 @@ function patchAndroidBuildGradle(appGradle) {
   // Expo's generated template may leave a later debug assignment in the
   // release block. That would silently override the protected test key.
   // Keep debug signing only for non-release Gradle invocations.
-  const releaseBuildType = appGradle.match(/(\r?\n        release \{)([\s\S]*?)(\r?\n        \})/);
-  if (releaseBuildType && releaseBuildType[2].includes('signingConfig signingConfigs.testRelease')) {
-    let body = releaseBuildType[2];
-    const shrinkSettingsStart = body.indexOf('def enableShrinkResources');
-    const debugAssignments = [...body.matchAll(/^[ \t]*signingConfig signingConfigs\.debug[ \t]*$/gm)]
-      .filter((match) => shrinkSettingsStart < 0 || match.index < shrinkSettingsStart);
-    if (debugAssignments.length > 1) {
-      const staleExpoDefault = debugAssignments[debugAssignments.length - 1];
-      body = `${body.slice(0, staleExpoDefault.index)}${body.slice(staleExpoDefault.index + staleExpoDefault[0].length)}`;
-      appGradle = appGradle.replace(releaseBuildType[0], `${releaseBuildType[1]}${body}${releaseBuildType[3]}`);
-    }
-  }
+  appGradle = appGradle.replace(
+    /(\r?\n        release \{\r?\n            if \(releaseTaskRequested\) \{\r?\n                signingConfig signingConfigs\.testRelease\r?\n            \}\r?\n)([\s\S]*?)(\r?\n            signingConfig signingConfigs\.debug\r?\n)/,
+    '$1            } else {\n                signingConfig signingConfigs.debug\n            }\n',
+  );
 
   return appGradle;
 }

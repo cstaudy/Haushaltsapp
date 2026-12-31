@@ -96,7 +96,7 @@ export function createAuthenticatedCloudBackupController({ transport, owner, sna
     const encrypted = await transport.download({ owner: actor, id: prepared.backupId });
     if (await sha256(encrypted) !== prepared.checksum) throw new Error('Sicherungsintegrität nach Vorschau fehlgeschlagen');
     const snapshot = await decryptCloudSnapshot(encrypted, key);
-    const result = await restoreProvider.apply(snapshot, { explicitConfirmation: true, restoreId: `${prepared.backupId}:${prepared.checksum}` });
+    const result = await restoreProvider.apply(snapshot, { explicitConfirmation: true });
     previews.delete(token);
     return Object.freeze({ restored: true, result });
   }

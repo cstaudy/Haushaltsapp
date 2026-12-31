@@ -3,6 +3,7 @@ node_modules/
 mobile/android/
 mobile/android-build-backup/
 .gradle-local/
+.gradle-user/
 backend/*.sqlite-wal
 backend/*.sqlite-shm
 dist/
