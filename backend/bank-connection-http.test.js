@@ -81,6 +81,10 @@ test('callback consumes its one-time state without creating a session and disabl
   assert.equal(result.res.status, 200);
   assert.equal(result.res.headers['cache-control'], 'no-store, max-age=0');
   assert.equal(result.res.headers['referrer-policy'], 'no-referrer');
+  const nonce = result.res.headers['content-security-policy'].match(/script-src 'nonce-([^']+)'/)?.[1];
+  assert.ok(nonce);
+  assert.ok(result.res.body.includes(`<script nonce="${nonce}">history.replaceState(null,'','/bank/callback')</script>`));
+  assert.doesNotMatch(result.res.body, /synthetic-code|synthetic-state/);
   assert.equal(result.res.body.includes('synthetic-code'), false);
   assert.deepEqual(f.calls, [['finish', { code: 'synthetic-code', state: 'synthetic-state' }]]);
   assert.equal(f.authCalls(), 0);

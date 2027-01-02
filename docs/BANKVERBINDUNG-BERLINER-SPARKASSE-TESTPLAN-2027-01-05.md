@@ -66,6 +66,7 @@ Bis alle erforderlichen Gates bestanden sind, bleibt die bestehende manuelle Imp
 ## Sicherheitsnachtrag · 08.01.2027
 
 - Die Session-Autorisierung akzeptiert jetzt ausschließlich die Scope-Felder `balances`, `transactions` und `valid_until`. Zusätzliche oder unbekannte Rechte, insbesondere `payments`, werden vor der verschlüsselten Speicherung abgewiesen.
+- Die Callback-Antwort entfernt den einmaligen Autorisierungscode mit einem nonce-geschützten Same-Origin-Script aus der sichtbaren Browseradresse. Der Response nutzt eine restriktive CSP, `no-store` und `no-referrer`; der Code wird nicht in die Antwort geschrieben.
 - Neuer synthetischer Negativtest: Ein Anbietergrant mit Kontostand, Umsätzen **und** Zahlungsrecht wird verworfen; es wird keine Bankverbindung angelegt.
 - Bank-Client-, Mapper-, Feed-, Service- und HTTP-Tests: **26/26 PASS**. Vollständige Backend-Suite unter Node 24.19.0: **106/106 PASS**. `npm audit --prefix backend --audit-level=moderate`: **0 vulnerabilities**.
 - Diese Korrektur macht die Routen nicht live: `server.js` bindet das isolierte Routenmodul weiterhin nicht ein. Ein sicheres dauerhaftes HTTPS-Backend, providerseitige Bedingungen/Einwilligung und ein Sandbox-Ende-zu-Ende-Nachweis fehlen weiterhin. Kein Anbieterzugriff und keine echten Bankdaten wurden verwendet.

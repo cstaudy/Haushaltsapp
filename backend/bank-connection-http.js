@@ -1,5 +1,6 @@
 'use strict';
 
+const crypto = require('node:crypto');
 const MAX_BODY_BYTES = 16 * 1024;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -56,15 +57,16 @@ function createBankConnectionHttpRoutes({ service, authenticate } = {}) {
         const state = url.searchParams.get('state');
         if (url.searchParams.has('error') || !code || !state) fail('Bankfreigabe wurde nicht abgeschlossen.', 400);
         await service.finish({ code, state });
+        const nonce = crypto.randomBytes(18).toString('base64url');
         res.writeHead(200, {
           'content-type': 'text/html; charset=utf-8',
           'cache-control': 'no-store, max-age=0',
           'pragma': 'no-cache',
           'referrer-policy': 'no-referrer',
-          'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'",
+          'content-security-policy': `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'`,
           'x-content-type-options': 'nosniff',
         });
-        res.end('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Bankverbindung</title><p>Die Freigabe wurde verarbeitet. Kehre zur Haushaltsapp zurück.</p>');
+        res.end(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Bankverbindung</title><p>Die Freigabe wurde verarbeitet. Kehre zur Haushaltsapp zurück.</p><script nonce="${nonce}">history.replaceState(null,'','/bank/callback')</script>`);
         return true;
       }
 
