@@ -25,6 +25,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Install backend dependencies from lockfile
+        working-directory: backend
+        run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Backend integration tests
         working-directory: backend
         run: |

@@ -48,6 +48,25 @@ export function guardReceiptOcrDraftTotalConfidence(draft,confidence,{minimum=90
  const warnings=[...(draft.warnings||[]),'Endbetrag unsicher erkannt. Bitte den Betrag manuell eingeben.'];
  return Object.freeze({...draft,amountCents:null,reason:'low_confidence_total',missingFields:Object.freeze(missingFields),warnings:Object.freeze(warnings),ocrTotalConfidence:Math.round(confidence)});
 }
+export function shouldPreferReceiptOcrRetry(original,originalConfidence,retry,retryConfidence){
+ if(original?.ok!==true||retry?.ok!==true||!Number.isSafeInteger(original.amountCents)||original.amountCents!==retry.amountCents)return false;
+ if(!Number.isFinite(originalConfidence)||!Number.isFinite(retryConfidence)||retryConfidence<90||retryConfidence<originalConfidence+5)return false;
+ return (retry.missingFields?.length||0)<=(original.missingFields?.length||0);
+}
+export function suppressReceiptOcrDraftAmount(draft,warning='Endbetrag bitte manuell prüfen.'){
+ if(!draft||draft.ok!==true||draft.kind!=='receipt_ocr_draft')return draft;
+ return Object.freeze({...draft,amountCents:null,reason:'conflicting_total',missingFields:Object.freeze([...new Set([...(draft.missingFields||[]),'amount'])]),warnings:Object.freeze([...new Set([...(draft.warnings||[]),String(warning)])]),ocrTotalConfidence:null});
+}
+export function selectCorroboratedReceiptCropTotal(candidates,conflictingAmounts=[]){
+ const trusted=(Array.isArray(candidates)?candidates:[]).filter(item=>Number.isSafeInteger(item?.amountCents)&&item.amountCents>0&&Number.isFinite(item.confidence)&&item.confidence>=90);
+ const groups=new Map();
+ for(const item of trusted){const group=groups.get(item.amountCents)||[];group.push(item.confidence);groups.set(item.amountCents,group)}
+ const corroborated=[...groups.entries()].filter(([,confidence])=>confidence.length>=2);
+ if(corroborated.length!==1)return null;
+ const [amountCents,confidence]=corroborated[0];
+ if((Array.isArray(conflictingAmounts)?conflictingAmounts:[]).some(value=>Number.isSafeInteger(value)&&value>0&&value!==amountCents))return null;
+ return Object.freeze({amountCents,confidence:Math.min(...confidence)});
+}
 export function confirmReceiptOcrDraft(draft,{confirmed=false,currentHouseholdId}={}){
  const deny=reason=>Object.freeze({ok:false,reason});
  if(confirmed!==true)return deny('confirmation_required');

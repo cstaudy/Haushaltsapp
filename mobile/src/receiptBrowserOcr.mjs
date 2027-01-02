@@ -1,5 +1,5 @@
 import { createWorker } from 'tesseract.js';
-import { guardReceiptOcrDraftTotalConfidence, prepareReceiptOcrDraft, shouldPreferReceiptOcrRetry, suppressReceiptOcrDraftAmount } from './receiptOcrDraft.mjs';
+import { guardReceiptOcrDraftTotalConfidence, prepareReceiptOcrDraft, selectCorroboratedReceiptCropTotal, shouldPreferReceiptOcrRetry, suppressReceiptOcrDraftAmount } from './receiptOcrDraft.mjs';
 import { recognizeScannedReceiptPages } from './receiptPdfScan.mjs';
 
 const OCR_ROOT = new URL('./ocr/', window.location.href).href;
@@ -29,6 +29,31 @@ async function getSharedImageWorker(onProgress) {
       .catch(error => { sharedImageWorker = null; throw error; });
   }
   return sharedImageWorker;
+}
+
+async function resetSharedImageWorker() {
+  const pendingWorker = sharedImageWorker;
+  sharedImageWorker = null;
+  if (!pendingWorker) return;
+  try {
+    const worker = await pendingWorker;
+    await worker.terminate();
+  } catch {
+    // A worker that already failed is discarded; the next request creates a fresh one.
+  }
+}
+
+async function recognizeImageWithWorkerRecovery(image, onProgress, { rotateAuto = true } = {}) {
+  let worker = await getSharedImageWorker(onProgress);
+  try {
+    return await worker.recognize(image, { rotateAuto }, { blocks: true });
+  } catch {
+    // WebAssembly workers can become unusable after another local OCR flow. Recreate
+    // the local worker once, then retry the same in-memory image without network I/O.
+    await resetSharedImageWorker();
+    worker = await getSharedImageWorker(onProgress);
+    return worker.recognize(image, { rotateAuto }, { blocks: true });
+  }
 }
 
 function progressText(message) {
@@ -68,6 +93,33 @@ async function prepareContrastRetry(image) {
   if (!context) return null;
   context.filter = 'grayscale(1) contrast(2) brightness(1.15)';
   context.drawImage(image, 0, 0, canvas.width, canvas.height);
+  return canvas;
+}
+
+async function prepareOriginalReceiptCanvas(file) {
+  if (!file || typeof createImageBitmap !== 'function' || typeof OffscreenCanvas !== 'function') return null;
+  const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+  try {
+    const scale = Math.min(1, 2200 / Math.max(bitmap.width, bitmap.height));
+    const canvas = new OffscreenCanvas(Math.max(1, Math.round(bitmap.width * scale)), Math.max(1, Math.round(bitmap.height * scale)));
+    const context = canvas.getContext('2d');
+    if (!context) return null;
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    return canvas;
+  } finally {
+    bitmap.close?.();
+  }
+}
+
+function prepareReceiptTotalCrop(image, { top, height, scale = 2, filter = 'none' } = {}) {
+  if (typeof OffscreenCanvas !== 'function' || !(image instanceof OffscreenCanvas)) return null;
+  const cropTop = Math.max(0, Math.min(image.height - 1, Math.round(image.height * top)));
+  const cropHeight = Math.max(1, Math.min(image.height - cropTop, Math.round(image.height * height)));
+  const canvas = new OffscreenCanvas(Math.max(1, Math.round(image.width * scale)), Math.max(1, Math.round(cropHeight * scale)));
+  const context = canvas.getContext('2d');
+  if (!context) return null;
+  context.filter = filter;
+  context.drawImage(image, 0, cropTop, image.width, cropHeight, 0, 0, canvas.width, canvas.height);
   return canvas;
 }
 
@@ -123,26 +175,31 @@ function totalLineConfidence(result) {
   return lines.length ? Math.round(Math.min(...lines.map(line => line.confidence))) : null;
 }
 
-async function recognizeImageSource(image, { householdId, onProgress = () => {}, source = 'photo', extraWarnings = [] } = {}) {
+async function recognizeImageSource(image, { householdId, onProgress = () => {}, source = 'photo', extraWarnings = [], originalFile = null } = {}) {
   if (!image || typeof image !== 'object') throw new Error('Belegbild kann nicht vorbereitet werden.');
   const task = imageRecognitionQueue.then(async () => {
+    let failureStage = 'worker';
     try {
-      const worker = await getSharedImageWorker(onProgress);
-      let result = await worker.recognize(image, { rotateAuto: true }, { blocks: true });
+      let result = await recognizeImageWithWorkerRecovery(image, onProgress);
       let text = result?.data?.text || '';
       if (!text.trim() || (result?.data?.confidence != null && result.data.confidence < 15)) {
         throw new Error('Das Foto ist zu undeutlich. Bitte neu und gut beleuchtet fotografieren oder die Angaben manuell erfassen.');
       }
+      failureStage = 'receipt-analysis';
       let draft = prepareReceiptOcrDraft(text, { householdId, source });
+      failureStage = 'worker';
       let ocrTotalConfidence = totalLineConfidence(result);
       const observedAmounts = [{ amountCents: draft.amountCents, confidence: ocrTotalConfidence }];
       // Retry only when the printed total is uncertain; this avoids adding latency to clean images.
       if (ocrTotalConfidence !== null && ocrTotalConfidence < 98) {
         const retryImage = await prepareContrastRetry(image);
         if (retryImage) {
-          const retry = await worker.recognize(retryImage, { rotateAuto: true }, { blocks: true });
+          failureStage = 'contrast-retry';
+          const retry = await recognizeImageWithWorkerRecovery(retryImage, onProgress);
           const retryConfidence = totalLineConfidence(retry);
+          failureStage = 'receipt-analysis';
           const retryDraft = prepareReceiptOcrDraft(retry?.data?.text || '', { householdId, source });
+          failureStage = 'worker';
           if (retryConfidence !== null) {
             observedAmounts.push({ amountCents: retryDraft.amountCents, confidence: retryConfidence });
             const amountAgrees = draft.amountCents === retryDraft.amountCents;
@@ -161,16 +218,20 @@ async function recognizeImageSource(image, { householdId, onProgress = () => {},
           }
         }
       }
-      if (draft.amountCents === null && typeof OffscreenCanvas === 'function' && image instanceof OffscreenCanvas) {
+      const needsAmountCorroboration = draft.amountCents === null || (Number.isFinite(ocrTotalConfidence) && ocrTotalConfidence < 90);
+      if (needsAmountCorroboration && typeof OffscreenCanvas === 'function' && image instanceof OffscreenCanvas) {
         const existingAmounts = [...new Set(observedAmounts.map(candidate => candidate.amountCents).filter(Number.isSafeInteger))];
         if (existingAmounts.length <= 1) {
           const adaptiveCandidates = [];
           for (const windowSize of [31, 61]) {
             const adaptiveImage = prepareAdaptiveThresholdRetry(image, windowSize);
             if (!adaptiveImage) break;
-            const adaptiveResult = await worker.recognize(adaptiveImage, { rotateAuto: true }, { blocks: true });
+            failureStage = 'adaptive-retry';
+            const adaptiveResult = await recognizeImageWithWorkerRecovery(adaptiveImage, onProgress);
             const adaptiveConfidence = totalLineConfidence(adaptiveResult);
+            failureStage = 'receipt-analysis';
             const adaptiveDraft = prepareReceiptOcrDraft(adaptiveResult?.data?.text || '', { householdId, source });
+            failureStage = 'adaptive-retry';
             adaptiveCandidates.push({ result: adaptiveResult, draft: adaptiveDraft, confidence: adaptiveConfidence });
           }
           const [first, second] = adaptiveCandidates;
@@ -182,12 +243,47 @@ async function recognizeImageSource(image, { householdId, onProgress = () => {},
             ocrTotalConfidence = Math.min(first.confidence, second.confidence);
           }
         }
+        if (draft.amountCents === null && originalFile) {
+          const originalCanvas = await prepareOriginalReceiptCanvas(originalFile);
+          if (originalCanvas) {
+            const cropCandidates = [];
+            for (const cropOption of [
+              { top: 0.61, height: 0.2, scale: 2 },
+              { top: 0.655, height: 0.14, scale: 3 },
+              { top: 0.61, height: 0.2, scale: 2, filter: 'grayscale(1) contrast(1.8) brightness(1.08)' },
+            ]) {
+              const crop = prepareReceiptTotalCrop(originalCanvas, cropOption);
+              if (!crop) continue;
+              failureStage = 'original-total-crop-retry';
+              const cropResult = await recognizeImageWithWorkerRecovery(crop, onProgress, { rotateAuto: false });
+              failureStage = 'receipt-analysis';
+              const cropDraft = prepareReceiptOcrDraft(cropResult?.data?.text || '', { householdId, source });
+              cropCandidates.push({ amountCents: cropDraft.amountCents, confidence: totalLineConfidence(cropResult) });
+            }
+            const trustedExistingAmounts = observedAmounts
+              .filter(candidate => Number.isFinite(candidate.confidence) && candidate.confidence >= 90)
+              .map(candidate => candidate.amountCents);
+            const corroborated = selectCorroboratedReceiptCropTotal(cropCandidates, trustedExistingAmounts);
+            if (corroborated) {
+              const missingFields = (draft.missingFields || []).filter(field => field !== 'amount');
+              const warnings = (draft.warnings || []).filter(warning => !/endbetrag|betrag/i.test(warning));
+              draft = Object.freeze({ ...draft, amountCents: corroborated.amountCents, reason: null, missingFields: Object.freeze(missingFields), warnings: Object.freeze([...warnings, 'Endbetrag durch zwei lokale Bildzuschnitte bestätigt. Bitte vor dem Speichern prüfen.']) });
+              ocrTotalConfidence = corroborated.confidence;
+            }
+          }
+        }
       }
       const guardedDraft = guardReceiptOcrDraftTotalConfidence(draft, ocrTotalConfidence);
       return Object.freeze({ ...guardedDraft, warnings: Object.freeze([...(guardedDraft.warnings || []), ...extraWarnings]), ocrConfidence: Number.isFinite(result?.data?.confidence) ? Math.round(result.data.confidence) : null });
     } catch (error) {
       if (error instanceof Error && /undeutlich/.test(error.message)) throw error;
-      throw new Error('Lokale Texterkennung konnte nicht abgeschlossen werden. Bitte erneut fotografieren oder manuell erfassen.');
+      const errorType = String(error?.name || 'Error').replace(/[^A-Za-z0-9]/g, '').slice(0, 24) || 'Error';
+      const debugDetail = typeof window !== 'undefined' && window.__APP_OCR_DIAGNOSTICS__ === true
+        ? `: ${String(error?.message || '').replace(/[\r\n]/g, ' ').slice(0, 160)}`
+        : '';
+      const wrapped = new Error(`Lokale Texterkennung fehlgeschlagen. Bitte erneut fotografieren oder manuell erfassen.${debugDetail}`);
+      wrapped.code = `OCR_${failureStage.toUpperCase().replace(/-/g, '_')}_${errorType.toUpperCase()}`;
+      throw wrapped;
     }
   });
   imageRecognitionQueue = task.catch(() => {});
@@ -274,10 +370,11 @@ export async function recognizeBrowserReceipt(file, { householdId, onProgress = 
   if (file.size > 20 * 1024 * 1024) throw new Error('Das Foto ist größer als 20 MB. Bitte kleiner zuschneiden oder neu fotografieren.');
   try {
     const preparedImage = await prepareImage(file);
-    return await recognizeImageSource(preparedImage, { householdId, onProgress, source: 'photo' });
+    return await recognizeImageSource(preparedImage, { householdId, onProgress, source: 'photo', originalFile: file });
   } catch (error) {
     if (error instanceof Error && /undeutlich|größer als|JPG- oder PNG/.test(error.message)) throw error;
-    throw new Error('Lokale Texterkennung konnte nicht abgeschlossen werden. Prüfe die Internetverbindung für den erstmaligen Modell-Download oder fotografiere den Beleg erneut.');
+    if (error instanceof Error && error.code) throw error;
+    throw new Error('Lokale Texterkennung fehlgeschlagen (Bildvorbereitung). Bitte das Bild prüfen oder die Angaben manuell erfassen.');
   }
 }
 

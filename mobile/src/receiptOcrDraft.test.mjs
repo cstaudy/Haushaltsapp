@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {prepareReceiptOcrDraft as parse,confirmReceiptOcrDraft as confirm,guardReceiptOcrDraftTotalConfidence as guardConfidence} from './receiptOcrDraft.mjs';
+import {prepareReceiptOcrDraft as parse,confirmReceiptOcrDraft as confirm,guardReceiptOcrDraftTotalConfidence as guardConfidence,selectCorroboratedReceiptCropTotal,shouldPreferReceiptOcrRetry,suppressReceiptOcrDraftAmount} from './receiptOcrDraft.mjs';
 const text='TESTMARKT\n12.11.2026\nBrot 4,90 EUR\nObst 20,00 EUR\nGesamt 24,90 EUR';
 const opts={householdId:1,source:'photo'};
 test('extracts synthetic merchant, date and final total without booking',()=>{
@@ -104,7 +104,6 @@ test('requires manual entry when the OCR confidence of a parsed total is low',()
  assert.match(draft.warnings.join(' '),/manuell eingeben/);
  assert.equal(confirm(draft,{confirmed:true,currentHouseholdId:1}).amountCents,null);
 });
-
 test('keeps a high confidence total editable and leaves missing confidence explicitly unknown',()=>{
  const high=guardConfidence(parse(text,opts),96);
  const unknown=guardConfidence(parse(text,opts),null);
@@ -112,4 +111,28 @@ test('keeps a high confidence total editable and leaves missing confidence expli
  assert.equal(high.ocrTotalConfidence,96);
  assert.equal(unknown.amountCents,2490);
  assert.equal(unknown.ocrTotalConfidence,null);
+});
+
+test('prefers only a materially stronger corroborating OCR retry',()=>{
+ const draft=parse(text,opts);
+ assert.equal(shouldPreferReceiptOcrRetry(draft,93,draft,98),true);
+ assert.equal(shouldPreferReceiptOcrRetry(draft,96,draft,98),false);
+ assert.equal(shouldPreferReceiptOcrRetry(draft,93,{...draft,amountCents:2500},99),false);
+ assert.equal(shouldPreferReceiptOcrRetry(draft,null,draft,99),false);
+});
+
+test('suppresses an OCR amount when two passes disagree and leaves it editable',()=>{
+ const draft=suppressReceiptOcrDraftAmount(parse(text,opts),'Erkennungen widersprechen sich.');
+ assert.equal(draft.amountCents,null);
+ assert.equal(draft.reason,'conflicting_total');
+ assert.ok(draft.missingFields.includes('amount'));
+ assert.match(draft.warnings.join(' '),/widersprechen/);
+ assert.equal(confirm(draft,{confirmed:true,currentHouseholdId:1}).amountCents,null);
+});
+
+test('requires two agreeing high-confidence receipt crops and rejects trusted conflicts',()=>{
+ assert.deepEqual(selectCorroboratedReceiptCropTotal([{amountCents:12920,confidence:96},{amountCents:12920,confidence:92}]),{amountCents:12920,confidence:92});
+ assert.equal(selectCorroboratedReceiptCropTotal([{amountCents:3356,confidence:96},{amountCents:3356,confidence:88}]),null);
+ assert.equal(selectCorroboratedReceiptCropTotal([{amountCents:3356,confidence:96},{amountCents:3356,confidence:92}],[356]),null);
+ assert.equal(selectCorroboratedReceiptCropTotal([{amountCents:2478,confidence:89},{amountCents:2478,confidence:88}]),null);
 });
