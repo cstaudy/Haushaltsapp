@@ -72,6 +72,14 @@ Bis alle erforderlichen Gates bestanden sind, bleibt die bestehende manuelle Imp
 - Beide Backend-Workflows fehlten zuvor die Lockfile-Installation; der integrierte Qualitätsworkflow ist korrigiert, und die separate Backend-Prüfung erhält dieselbe `npm ci`-Stufe.
 - Diese Korrektur macht die Routen nicht live: `server.js` bindet das isolierte Routenmodul weiterhin nicht ein. Ein sicheres dauerhaftes HTTPS-Backend, providerseitige Bedingungen/Einwilligung und ein Sandbox-Ende-zu-Ende-Nachweis fehlen weiterhin. Kein Anbieterzugriff und keine echten Bankdaten wurden verwendet.
 
+## Anbieterbedingungen geprüft · 08.01.2027
+
+- Enable Banking nennt Control Panel und API unter seinen am 09.01.2026 aktualisierten Bedingungen als kostenfrei. Der Production-Modus ohne Vertrag ist jedoch nur zur Evaluation oder persönlichen Nutzung mit verknüpften eigenen Konten erlaubt; öffentliche Nutzung, Konten anderer Personen und geschäftliche Nutzung fallen nicht darunter. Bestehende individuelle Verträge können Vorrang haben.
+- Damit ist ein eigener, auf das verknüpfte eigene Konto beschränkter Test grundsätzlich als kostenlose Anbieteroption beschrieben. Das ist keine Freigabe zur Nutzung echter Finanzdaten in unseren synthetischen Entwicklungstests.
+- Die deutsche Anbieteranleitung beschreibt für Sparkassen den Redirect zur Bank und S-pushTAN beziehungsweise chipTAN. Ein Enable-Banking-Changelog führt Berliner Sparkasse als Integration auf; die Verfügbarkeit für das konkrete Konto und ein erfolgreicher persönlicher Autorisierungsablauf wurden hier nicht praktisch bestätigt.
+- Der aktuelle Haushaltsapp-Renderdienst ist eine statische PWA. Es fehlt weiterhin ein sicherer, dauerhaft erreichbarer HTTPS-Backendpfad für Anbieterschlüssel, Callback und verschlüsselte Verbindungsdaten. Daher gibt es noch keinen nutzbaren In-App-Bankzugang. CSV/PDF-Import bleibt der verwendbare Weg.
+- Quellen: [Enable Banking Terms](https://enablebanking.com/terms/), [FAQ](https://enablebanking.com/docs/faq), [eigene Konten im eingeschränkten Modus](https://enablebanking.com/docs/api/linked-accounts), [Deutschland/Sparkasse](https://enablebanking.com/docs/markets/de), [Januar-2026-Changelog](https://enablebanking.com/blog/2026/02/17/enable-banking-changelog-january-2026).
+
 ## Android-Build-Nachtrag · 01.01.2027
 
 - Der geschützte Testsignaturschlüssel war vorhanden; der zuletzt verzeichnete Release war VersionCode 63. VersionCode 64 wurde einmal über `build-android-new-test-release.ps1` angestoßen.
