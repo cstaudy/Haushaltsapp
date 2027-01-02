@@ -63,7 +63,7 @@ Die Verbindung darf Konten, Salden und Umsätze lesen. Zahlungsinitiierung, Übe
 
 Bis alle erforderlichen Gates bestanden sind, bleibt die bestehende manuelle Importmöglichkeit der nutzbare Weg. Keine Bankzugangsdaten an Codex übermitteln. Eine PWA-UI-Schaltfläche ohne sicheren Backendpfad wäre kein funktionsfähiger oder sicherer Bankanschluss und wird daher nicht als solcher ausgewiesen.
 
-## Sicherheitsnachtrag · 08.01.2027
+## Sicherheitsnachtrag · 02.01.2027
 
 - Die Session-Autorisierung akzeptiert jetzt ausschließlich die Scope-Felder `balances`, `transactions` und `valid_until`. Zusätzliche oder unbekannte Rechte, insbesondere `payments`, werden vor der verschlüsselten Speicherung abgewiesen.
 - Die Callback-Antwort entfernt den einmaligen Autorisierungscode mit einem nonce-geschützten Same-Origin-Script aus der sichtbaren Browseradresse. Der Response nutzt eine restriktive CSP, `no-store` und `no-referrer`; der Code wird nicht in die Antwort geschrieben.
@@ -72,7 +72,7 @@ Bis alle erforderlichen Gates bestanden sind, bleibt die bestehende manuelle Imp
 - Beide Backend-Workflows fehlten zuvor die Lockfile-Installation; der integrierte Qualitätsworkflow ist korrigiert, und die separate Backend-Prüfung erhält dieselbe `npm ci`-Stufe.
 - Diese Korrektur macht die Routen nicht live: `server.js` bindet das isolierte Routenmodul weiterhin nicht ein. Ein sicheres dauerhaftes HTTPS-Backend, providerseitige Bedingungen/Einwilligung und ein Sandbox-Ende-zu-Ende-Nachweis fehlen weiterhin. Kein Anbieterzugriff und keine echten Bankdaten wurden verwendet.
 
-## Anbieterbedingungen geprüft · 08.01.2027
+## Anbieterbedingungen geprüft · 02.01.2027
 
 - Enable Banking nennt Control Panel und API unter seinen am 09.01.2026 aktualisierten Bedingungen als kostenfrei. Der Production-Modus ohne Vertrag ist jedoch nur zur Evaluation oder persönlichen Nutzung mit verknüpften eigenen Konten erlaubt; öffentliche Nutzung, Konten anderer Personen und geschäftliche Nutzung fallen nicht darunter. Bestehende individuelle Verträge können Vorrang haben.
 - Damit ist ein eigener, auf das verknüpfte eigene Konto beschränkter Test grundsätzlich als kostenlose Anbieteroption beschrieben. Das ist keine Freigabe zur Nutzung echter Finanzdaten in unseren synthetischen Entwicklungstests.
