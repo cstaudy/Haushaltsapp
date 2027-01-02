@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "start": "node server.js",
-    "test": "node --test test.js accounts.test.js pilot.test.js pilot-config.test.js browser-origin.test.js session-security.test.js profile.test.js snapshot.test.js concurrent-changes.test.js creation-ack.test.js sync-receipts.test.js shared-finance-contract.test.js shared-finance-store.test.js shared-finance-endpoints.test.js shared-finance-http.test.js cloud-storage/boundary.test.cjs cloud-storage/postgres.test.cjs cloud-storage/encrypted-storage.test.cjs cloud-storage/persistent.test.cjs cloud-storage/backup-manifest.test.cjs cloud-storage/complete-backup-verification.test.cjs cloud-storage/cloud-backup-feature.test.cjs cloud-storage/http-routes.test.cjs"
+    "test": "node --test test.js accounts.test.js pilot.test.js pilot-config.test.js browser-origin.test.js session-security.test.js profile.test.js snapshot.test.js concurrent-changes.test.js creation-ack.test.js sync-receipts.test.js shared-finance-contract.test.js shared-finance-store.test.js shared-finance-endpoints.test.js shared-finance-http.test.js read-only-bank-feed.test.js enable-banking-client.test.js enable-banking-mapper.test.js bank-connection-service.test.js bank-connection-http.test.js cloud-storage/boundary.test.cjs cloud-storage/postgres.test.cjs cloud-storage/encrypted-storage.test.cjs cloud-storage/persistent.test.cjs cloud-storage/backup-manifest.test.cjs cloud-storage/complete-backup-verification.test.cjs cloud-storage/cloud-backup-feature.test.cjs cloud-storage/http-routes.test.cjs"
   },
   "engines": {
     "node": ">=22"
